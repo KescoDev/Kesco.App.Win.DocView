@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+		<xsd:element name="root" msdata:IsDataTable="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="metadata">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" />
+							</xsd:sequence>
+							<xsd:attribute name="name" use="required" type="xsd:string" />
+							<xsd:attribute name="type" type="xsd:string" />
+							<xsd:attribute name="mimetype" type="xsd:string" />
+							<xsd:attribute ref="xml:space" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="assembly">
+						<xsd:complexType>
+							<xsd:attribute name="alias" type="xsd:string" />
+							<xsd:attribute name="name" type="xsd:string" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+							<xsd:attribute ref="xml:space" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<data name="sBPCount.ToolTipText" xml:space="preserve">
+    <value>Krahv pildid dokumendis</value>
+  </data>
+	<data name="sBPPage.ToolTipText" xml:space="preserve">
+    <value>Lehekülg</value>
+  </data>
+	<data name="mIMain.Text" xml:space="preserve">
+    <value>Avatud dokumenti</value>
+  </data>
+	<data name="mIArchive.Text" xml:space="preserve">
+    <value>mis dokument arhiiv</value>
+  </data>
+	<data name="toolStripButtonSave.ToolTipText" xml:space="preserve">
+    <value>Salvesta dokument (F2)</value>
+  </data>
+	<data name="toolStripButtonSavePart.ToolTipText" xml:space="preserve">
+    <value>Salvesta osa pildi uue dokumendi</value>
+  </data>
+	<data name="toolStripButtonProperty.ToolTipText" xml:space="preserve">
+    <value>Dokumendi omadused</value>
+  </data>
+	<data name="toolStripButtonThumb.ToolTipText" xml:space="preserve">
+    <value>Näita leheküljed</value>
+  </data>
+	<data name="toolStripButtonWeb.ToolTipText" xml:space="preserve">
+    <value>Näita el.vormi tehtud</value>
+  </data>
+	<data name="ToolStripMenuItemNewWindow.Text" xml:space="preserve">
+    <value>Väliste aken</value>
+  </data>
+	<data name="ToolStripMenuItemLeft.Text" xml:space="preserve">
+    <value>Vasakule dokumendi</value>
+  </data>
+	<data name="ToolStripMenuItemBottom.Text" xml:space="preserve">
+    <value>Slumine dokumente</value>
+  </data>
+	<data name="toolStripSplitButtonMessage.ToolTipText" xml:space="preserve">
+    <value>Näita selle dokumendi lugemiseks</value>
+  </data>
+	<data name="toolStripButtonBefore.ToolTipText" xml:space="preserve">
+    <value>Eelmine lehekülje</value>
+  </data>
+	<data name="toolStripTextBoxPageNum.ToolTipText" xml:space="preserve">
+    <value>Numbri praeguse lehekülje</value>
+  </data>
+	<data name="toolStripButtonNext.ToolTipText" xml:space="preserve">
+    <value>Järgmine lehekülje</value>
+  </data>
+	<data name="toolStripComboBoxZoom.Items5" xml:space="preserve">
+    <value>akna järgi</value>
+  </data>
+	<data name="toolStripComboBoxZoom.Items6" xml:space="preserve">
+    <value>laiuse järgi</value>
+  </data>
+	<data name="toolStripComboBoxZoom.Items7" xml:space="preserve">
+    <value>kõrguse järgi</value>
+  </data>
+	<data name="toolStripComboBoxZoom.ToolTipText" xml:space="preserve">
+    <value>Määra pildi suum</value>
+  </data>
+	<data name="toolStripButtonZoomIn.ToolTipText" xml:space="preserve">
+    <value>Suurenda</value>
+  </data>
+	<data name="toolStripButtonZoomOut.ToolTipText" xml:space="preserve">
+    <value>Vähenda</value>
+  </data>
+	<data name="toolStripButtonZoomToSelection.ToolTipText" xml:space="preserve">
+    <value>Vähenda valiku</value>
+  </data>
+	<data name="toolStripButtonArrow.ToolTipText" xml:space="preserve">
+    <value>Fragment valik</value>
+  </data>
+	<data name="toolStripButtonStamp.ToolTipText" xml:space="preserve">
+    <value>Sisesta tempel</value>
+  </data>
+	<data name="toolStripButtonRotateLeft.ToolTipText" xml:space="preserve">
+    <value>Pööra vasakule</value>
+  </data>
+	<data name="toolStripButtonRotateRight.ToolTipText" xml:space="preserve">
+    <value>Pööra paremale</value>
+  </data>
+	<data name="ToolStripMenuItemPrintPage.Text" xml:space="preserve">
+    <value>Prindi lehekülg</value>
+  </data>
+	<data name="ToolStripMenuItemPrintImage.Text" xml:space="preserve">
+    <value>Prindi kujutis</value>
+  </data>
+	<data name="ToolStripMenuItemPrintDoc.Text" xml:space="preserve">
+    <value>Prindi dokument</value>
+  </data>
+	<data name="toolStripButtonPrint.ToolTipText" xml:space="preserve">
+    <value>Prindi kujutis (Ctrl+P)</value>
+  </data>
+	<data name="toolStripButtonSendMessage.ToolTipText" xml:space="preserve">
+    <value>Saada sõnum töötaja (F7)</value>
+  </data>
+	<data name="toolStripButtonSendDocumentFromArchive.ToolTipText" xml:space="preserve">
+    <value>Saada dokument arhiivist</value>
+  </data>
+        <data name="SendDocumentsByEmail" xml:space="preserve">
+    <value>Saada valitud dokument e-posti teel</value>
+  </data>
+        <data name="SaveDocumentsToDisk" xml:space="preserve">
+    <value>Saada valitud dokument allalaadimiseks</value>
+  </data>
+        <data name="toolStripButtonLinks.ToolTipText" xml:space="preserve">
+    <value>Seose lisamine</value>
+  </data>
+	<data name="$this.Text" xml:space="preserve">
+    <value>Dokument:</value>
+  </data>
+	<data name="toolStripMenuItemNewDocEform.Text" xml:space="preserve">
+		<value>Uus dokument luuakse malli el. vorm</value>
+	</data>
+	<data name="toolStripMenuItemDoc.Text" xml:space="preserve">
+		<value>Dokumendid</value>
+	</data>
+	<data name="toolStripButtonHand.ToolTipText" xml:space="preserve">
+    <value>Lohista pilti</value>
+  </data>
+	<data name="toolStripButtonArrow.ToolTipText" xml:space="preserve">
+    <value>Fragment valik</value>
+  </data>
+	<data name="toolStripButtonSelect.ToolTipText" xml:space="preserve">
+		<value>Fragment valik</value>
+	</data>
+	<data name="toolStripMenuItemScanDocImage.Text" xml:space="preserve">
+		<value>Skaneeri jooksva dokumendi kujutist...</value>
+	</data>
+	<data name="toolStripMenuItemSave.Text" xml:space="preserve">
+		<value>Salvesta...</value>
+	</data>
+	<data name="toolStripMenuItemSavePart.Text" xml:space="preserve">
+		<value>Salvesta osa...</value>
+	</data>
+	<data name="toolStripMenuItemSaveSelected.Text" xml:space="preserve">
+		<value>Salvesta valitud...</value>
+	</data>
+	<data name="toolStripMenuItemSaveStamp.Text" xml:space="preserve">
+		<value>Salvesta valitud tempel...</value>
+	</data>
+	<data name="toolStripMenuItemAddToWork.Text" xml:space="preserve">
+		<value>Lisa töösse...</value>
+	</data>
+	<data name="toolStripMenuItemEditPlaces.Text" xml:space="preserve">
+		<value>Paigutus töökataloogides...</value>
+	</data>
+	<data name="toolStripMenuItemEndWork.Text" xml:space="preserve">
+		<value>Lõpeta töö dokumendiga</value>
+	</data>
+	<data name="toolStripMenuItemEditDesc.Text" xml:space="preserve">
+		<value>Muuda kirjeldus...</value>
+	</data>
+	<data name="toolStripMenuItemSpam.Text" xml:space="preserve">
+		<value>Rämpspost</value>
+	</data>
+	<data name="toolStripMenuItemProperties.Text" xml:space="preserve">
+		<value>Omadused...</value>
+	</data>
+	<data name="toolStripMenuItemDocPartDelete.Text" xml:space="preserve">
+		<value>Kustuta dokumendi osa</value>
+	</data>
+	<data name="toolStripMenuItemDelFrom.Text" xml:space="preserve">
+		<value>Kustuta arhiivist</value>
+	</data>
+	<data name="toolStripMenuItemDelFromSearch.Text" xml:space="preserve">
+		<value>Kustuta leitud artiklitest</value>
+	</data>
+	<data name="toolStripMenuItemAddEform.Text" xml:space="preserve">
+		<value>Lisa elektrooniline vorm jooksvale dokumendile...</value>
+	</data>
+	<data name="toolStripMenuItemGotoPerson.Text" xml:space="preserve">
+		<value>Mine isiku kausta...</value>
+	</data>
+	<data name="toolStripButtonSaveSelected.ToolTipText" xml:space="preserve">
+		<value>Salvesta fragmendi dokument arhiivi</value>
+	</data>
+	<data name="toolStripMenuItemJoin.Text" xml:space="preserve">
+    <value>Seosed...</value>
+  </data>
+<data name="statusBarPanelDSP.ToolTipText" xml:space="preserve">
+	<value>Dokumendi pilt, mida kasutatakse ettevõtte sees</value>
+</data>
+<data name="tiffAnnotationsMenuTitle" xml:space="preserve">
+<value>Märkused</value>
+</data>
+        <data name="showTiffAnnotationBar" xml:space="preserve">
+<value>Märgib panel</value>
+</data>
+<data name="setMarkerTiffAnnotation" xml:space="preserve">
+<value>Märkus-marker</value>
+</data>
+        <data name="setFrameTiffAnnotation" xml:space="preserve">
+<value>Märkus-raam</value>
+</data>
+        <data name="setSimpleTextTiffAnnotation" xml:space="preserve">
+<value>Märkus-tekst</value>
+</data>
+        <data name="setTextWithBackgroundTiffAnnotation" xml:space="preserve">
+<value>Märkus-tekst taustaga</value>
+</data>
+        <data name="setStamp" xml:space="preserve">
+<value>Tempel</value>
+</data>
+        <data name="setDSP" xml:space="preserve">
+<value>Piiratud</value>
+</data>
+        <data name="hideAllTiffAnnotations" xml:space="preserve">
+<value>Ära näita</value>
+</data>
+        <data name="showCurrentUserTiffAnnotationsOnly" xml:space="preserve">
+<value>Ainult ise</value>
+</data>
+        <data name="showAllTiffAnnotations" xml:space="preserve">
+<value>Näita kõik</value>
+</data>
+</root>

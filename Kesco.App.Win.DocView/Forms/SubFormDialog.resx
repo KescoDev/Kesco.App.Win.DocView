@@ -1,0 +1,1417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="&gt;&gt;toolStripContainer1.BottomToolStripPanel.Name" xml:space="preserve">
+    <value>toolStripContainer1.BottomToolStripPanel</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.BottomToolStripPanel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.BottomToolStripPanel.Parent" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.BottomToolStripPanel.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="toolStripContainer1.ContentPanel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 438</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.ContentPanel.Name" xml:space="preserve">
+    <value>toolStripContainer1.ContentPanel</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.ContentPanel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripContentPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.ContentPanel.Parent" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.ContentPanel.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="toolStripContainer1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.LeftToolStripPanel.Name" xml:space="preserve">
+    <value>toolStripContainer1.LeftToolStripPanel</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.LeftToolStripPanel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.LeftToolStripPanel.Parent" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.LeftToolStripPanel.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="toolStripContainer1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 70</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.RightToolStripPanel.Name" xml:space="preserve">
+    <value>toolStripContainer1.RightToolStripPanel</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.RightToolStripPanel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.RightToolStripPanel.Parent" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.RightToolStripPanel.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="toolStripContainer1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 463</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="toolStripContainer1.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="toolStripContainer1.Text" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.TopToolStripPanel.Name" xml:space="preserve">
+    <value>toolStripContainer1.TopToolStripPanel</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.TopToolStripPanel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.TopToolStripPanel.Parent" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.TopToolStripPanel.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.Name" xml:space="preserve">
+    <value>toolStripContainer1</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripContainer, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;toolStripContainer1.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="splitContainer.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="splitContainer.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel1.Name" xml:space="preserve">
+    <value>splitContainer.Panel1</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.SplitterPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel1.Parent" xml:space="preserve">
+    <value>splitContainer</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="splitContainer.Panel1MinSize" type="System.Int32, mscorlib">
+    <value>100</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel2.Name" xml:space="preserve">
+    <value>splitContainer.Panel2</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.SplitterPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel2.Parent" xml:space="preserve">
+    <value>splitContainer</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Panel2.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="splitContainer.Panel2MinSize" type="System.Int32, mscorlib">
+    <value>100</value>
+  </data>
+  <data name="splitContainer.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 463</value>
+  </data>
+  <data name="splitContainer.SplitterDistance" type="System.Int32, mscorlib">
+    <value>218</value>
+  </data>
+  <data name="splitContainer.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Name" xml:space="preserve">
+    <value>splitContainer</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Type" xml:space="preserve">
+    <value>System.Windows.Forms.SplitContainer, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.Parent" xml:space="preserve">
+    <value>panelDoc</value>
+  </data>
+  <data name="&gt;&gt;splitContainer.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="docControl.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="docControl.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="docControl.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 463</value>
+  </data>
+  <data name="docControl.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;docControl.Name" xml:space="preserve">
+    <value>docControl</value>
+  </data>
+  <data name="&gt;&gt;docControl.Type" xml:space="preserve">
+    <value>Kesco.Lib.Win.Document.Controls.DocControl, Document, Version=1.0.7125.39652, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;docControl.Parent" xml:space="preserve">
+    <value>panelDoc</value>
+  </data>
+  <data name="&gt;&gt;docControl.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="panelDoc.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="panelDoc.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 70</value>
+  </data>
+  <data name="panelDoc.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 463</value>
+  </data>
+  <data name="panelDoc.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;panelDoc.Name" xml:space="preserve">
+    <value>panelDoc</value>
+  </data>
+  <data name="&gt;&gt;panelDoc.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Panel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;panelDoc.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;panelDoc.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <metadata name="toolStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>0, 24</value>
+  </metadata>
+  <metadata name="toolStripImageList.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>126, 17</value>
+  </metadata>
+  <data name="toolStripImageList.ImageStream" mimetype="application/x-microsoft.net.object.binary.base64">
+    <value>
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFdTeXN0ZW0uV2luZG93cy5Gb3JtcywgVmVyc2lvbj00LjAuMC4w
+        LCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPWI3N2E1YzU2MTkzNGUwODkFAQAAACZTeXN0
+        ZW0uV2luZG93cy5Gb3Jtcy5JbWFnZUxpc3RTdHJlYW1lcgEAAAAERGF0YQcCAgAAAAkDAAAADwMAAABW
+        IQAAAk1TRnQBSQFMAgEBGgEAAbwBAAG8AQABEAEAARABAAT/AQkBAAj/AUIBTQE2AQQGAAE2AQQCAAEo
+        AwABQAMAAXADAAEBAQABCAYAARwYAAGAAgABgAMAAoABAAGAAwABgAEAAYABAAKAAgADwAEAAcAB3AHA
+        AQAB8AHKAaYBAAEzBQABMwEAATMBAAEzAQACMwIAAxYBAAMcAQADIgEAAykBAANVAQADTQEAA0IBAAM5
+        AQABgAF8Af8BAAJQAf8BAAGTAQAB1gEAAf8B7AHMAQABxgHWAe8BAAHWAucBAAGQAakBrQIAAf8BMwMA
+        AWYDAAGZAwABzAIAATMDAAIzAgABMwFmAgABMwGZAgABMwHMAgABMwH/AgABZgMAAWYBMwIAAmYCAAFm
+        AZkCAAFmAcwCAAFmAf8CAAGZAwABmQEzAgABmQFmAgACmQIAAZkBzAIAAZkB/wIAAcwDAAHMATMCAAHM
+        AWYCAAHMAZkCAALMAgABzAH/AgAB/wFmAgAB/wGZAgAB/wHMAQABMwH/AgAB/wEAATMBAAEzAQABZgEA
+        ATMBAAGZAQABMwEAAcwBAAEzAQAB/wEAAf8BMwIAAzMBAAIzAWYBAAIzAZkBAAIzAcwBAAIzAf8BAAEz
+        AWYCAAEzAWYBMwEAATMCZgEAATMBZgGZAQABMwFmAcwBAAEzAWYB/wEAATMBmQIAATMBmQEzAQABMwGZ
+        AWYBAAEzApkBAAEzAZkBzAEAATMBmQH/AQABMwHMAgABMwHMATMBAAEzAcwBZgEAATMBzAGZAQABMwLM
+        AQABMwHMAf8BAAEzAf8BMwEAATMB/wFmAQABMwH/AZkBAAEzAf8BzAEAATMC/wEAAWYDAAFmAQABMwEA
+        AWYBAAFmAQABZgEAAZkBAAFmAQABzAEAAWYBAAH/AQABZgEzAgABZgIzAQABZgEzAWYBAAFmATMBmQEA
+        AWYBMwHMAQABZgEzAf8BAAJmAgACZgEzAQADZgEAAmYBmQEAAmYBzAEAAWYBmQIAAWYBmQEzAQABZgGZ
+        AWYBAAFmApkBAAFmAZkBzAEAAWYBmQH/AQABZgHMAgABZgHMATMBAAFmAcwBmQEAAWYCzAEAAWYBzAH/
+        AQABZgH/AgABZgH/ATMBAAFmAf8BmQEAAWYB/wHMAQABzAEAAf8BAAH/AQABzAEAApkCAAGZATMBmQEA
+        AZkBAAGZAQABmQEAAcwBAAGZAwABmQIzAQABmQEAAWYBAAGZATMBzAEAAZkBAAH/AQABmQFmAgABmQFm
+        ATMBAAGZATMBZgEAAZkBZgGZAQABmQFmAcwBAAGZATMB/wEAApkBMwEAApkBZgEAA5kBAAKZAcwBAAKZ
+        Af8BAAGZAcwCAAGZAcwBMwEAAWYBzAFmAQABmQHMAZkBAAGZAswBAAGZAcwB/wEAAZkB/wIAAZkB/wEz
+        AQABmQHMAWYBAAGZAf8BmQEAAZkB/wHMAQABmQL/AQABzAMAAZkBAAEzAQABzAEAAWYBAAHMAQABmQEA
+        AcwBAAHMAQABmQEzAgABzAIzAQABzAEzAWYBAAHMATMBmQEAAcwBMwHMAQABzAEzAf8BAAHMAWYCAAHM
+        AWYBMwEAAZkCZgEAAcwBZgGZAQABzAFmAcwBAAGZAWYB/wEAAcwBmQIAAcwBmQEzAQABzAGZAWYBAAHM
+        ApkBAAHMAZkBzAEAAcwBmQH/AQACzAIAAswBMwEAAswBZgEAAswBmQEAA8wBAALMAf8BAAHMAf8CAAHM
+        Af8BMwEAAZkB/wFmAQABzAH/AZkBAAHMAf8BzAEAAcwC/wEAAcwBAAEzAQAB/wEAAWYBAAH/AQABmQEA
+        AcwBMwIAAf8CMwEAAf8BMwFmAQAB/wEzAZkBAAH/ATMBzAEAAf8BMwH/AQAB/wFmAgAB/wFmATMBAAHM
+        AmYBAAH/AWYBmQEAAf8BZgHMAQABzAFmAf8BAAH/AZkCAAH/AZkBMwEAAf8BmQFmAQAB/wKZAQAB/wGZ
+        AcwBAAH/AZkB/wEAAf8BzAIAAf8BzAEzAQAB/wHMAWYBAAH/AcwBmQEAAf8CzAEAAf8BzAH/AQAC/wEz
+        AQABzAH/AWYBAAL/AZkBAAL/AcwBAAJmAf8BAAFmAf8BZgEAAWYC/wEAAf8CZgEAAf8BZgH/AQAC/wFm
+        AQABIQEAAaUBAANfAQADdwEAA4YBAAOWAQADywEAA7IBAAPXAQAD3QEAA+MBAAPqAQAD8QEAA/gBAAHw
+        AfsB/wEAAaQCoAEAA4ADAAH/AgAB/wMAAv8BAAH/AwAB/wEAAf8BAAL/AgAD/xEAAcgwAALPAaYBZgLs
+        AW0BZgGmAWYFAAHIMAABrwHWAewCbQEAAQcBrQGGAaYDAAGoAQACyAMAAcgrAAHPAtYBQwEAAbwB7AGM
+        AYYBZgMAAagBAALIAwAByCsAAbUBCQG1Ac8D7AHPAewBhgEABKgGyAEAAd0CyAIAAcgCAAHIIQAB1gHd
+        Aa0BzwGtAYYCpgHPAYYDAAGoAQAByAEAAcgCAAHIAQAByAEZAcgBzgEAAcgCAAHIIQABtQHPAgAB9AEA
+        AbwB8wGmAa0DAAGoAQAByAEAAcgCAAHIAQAByAIAAcgBAAHIAgAByCEAAdYBzwMAAfQB8wH0AaYBjAUA
+        AcgBAAHIAgAByAEAAcgEAAHIAgAByCEAAtYEAAH0AQABhgHPAwABqAEAAcgBAAHIAgAByAEAAcgEAAHI
+        AgAByCEAAQkB1gYAAaYBZgMAAagBAAHIAQAByAIAAcgBAAHIBAAByAIAAcghAAG1AdYC3QG8AQkBvAHd
+        AYwBrQUAAcgBAAHIAgAByAEAAcgEAAHIAgAByC4AAagBAAHIAQAByAIAAcgBAAHIAQAB8wHIAQAByAIA
+        AcguAAGoAQAByAEABMgBAAPIAgAEyCMAAagMAAHIAQAEyAIAAcgBzgIABMgjAAGoCgABqAEAAcgyAAKo
+        AQACqAEAAqgBAAOoAQAQyCMAAbUBzwGLAYYBrgGMBYYCZhgAA6gYAAHPAdYBzwFlAW0CvAEAAW0DhgFm
+        AwABBwHqAW0B7AG8AfQPAAGoAgABqAYACwEGAAHPAtYBzwJDAbwBAAGSBIYBAAHzAewB6wGSAuwCbQHr
+        AfcB8AH/CgABqAIAAagGAA0BBQABtQLWAc8CQwGSAQABbQGLAacChgEAAeoB7AEHAe0BbQLrAuwB6wJt
+        AesB7wQAAagDAAGoAgABqAcAARwBGwEcARsBHAEbARwBGwEcARsBHAMAAqgBAAK1AdYBtQOuAW0BrgLP
+        AacBhgEAAW0B9wEHAe0FbQPrAewBbQQAAqgBAAGoAgABqAgAARsBHAEbARwBGwEcARsBHAEbARwBGwMA
+        A6gB1gHdAdYBAAHmA88BrQGnAs8BhgEAAW0B9wHvAewBbQLqARMBMgExBG0EAAGoAQABqAMAAagWAAGo
+        AQAEqAO1ArQCzwGtAc8BhgEAAewB9wHvAW0D6wHqAlkBEgHqAW0B6wQAAagEAAGoDQADBAcAAagEAAKo
+        BAABvAEAAYYBzwGMAQAB7AGSAQcBbQPsAesCUgLrAm0EAAGoBQADqAoAAwQHAAGoAQADqAEABKgBvAEA
+        AbwBiwHPAa4BAAH3Ae0BBwFtCewBbQQAAagGAAGoCwADBAcAAagBAAGoAQABqAQAA6gBAAGtAdABrgEA
+        Ae8B7AHvAesJ7AFtBAABqAUAAagMAAMEBwABqAEAA6gBAASoAQABqAHDAc8BZgGLAQABBwHsAe8B6wPt
+        BewB7QFtBAABqAQAAagNAAMEBwABqAoAAagBAAHPAYYBrgEAAfEB6wGSAewB9wKSBe0BkgFtBAABqAMA
+        AagNAAUEBgABqAEACKgBAAGoAbUDzwEAAfQBbQHsAbwB7wHtAfABvAEHAe8B7ALvAesEAAGoAgABqA4A
+        BQQGAAGoAQAIqAEAAagFAAH/AbwB7wHtAW0B6wFtAesB7AJtAewB6wEHBAABqAEAAagQAAMEBwABqAoA
+        AagJAAH0AewC6gHsAe8B8gH0Af8FAAKoGwAMqBcAAahAAAzsHAABqAQAAbUCzwOuAYwFhgJmAwABYAGt
+        C/8B7BwAAagEAAHPAdYBtQGnAUMC8wL/ARIDhgFmAwABmQGtAf8DrQH/Ba0B/wHsEQACqAEAAqgBAAKo
+        AQAFqAIAAc8C1gG1AeoBFAHsAv8B7ASGAwABmQGtAf8BrQH/Aa0H/wHsEQABqAoAAagEAAHPA9YB6gEA
+        ARQC/wHrAqcChgMAAZkBrQH/A60B/wWtAf8B7AIADNMOAAGoBAABrwHXAtYE6gFtAa4CzwGnAYYDAAGZ
+        Aa0L/wHsAQAB0wEACtMBAAHTAgABqA8AAbUCCQPWAbUBrwXPAYYDAAGZAa0B/wmtAf8B7AEAAtMBAAPT
+        AgAD0wEAAtMCAAGoCgABqAQAAbUB3QEJA88CrQGnAYYBpgLPAYYDAAGZAa0B/wmtAf8B7AEAA9MBAAHT
+        AQAC0wEAAdMBAAPTDQABqAQAAbUB3QHPA/8B9AHzARkB8AG8AaYBzwGMAwABmQGtC/8B7AEABNMBAATT
+        AQAE0wIAAagPAAG1Ad0BzwT/AfQB8wEZAfABhgHPAa4DAAGZDK0CAAPTAQAG0wEAA9MCAAGoCgABqAQA
+        AdYB3QHPBf8B9AHzARkBpwHPAa4DAAGZCOwBmQHsBAAC0wEACNMBAALTDQABqAQAAdYB3QG1Bv8B9AHz
+        Aa0BrwGuAwAB/wEAAf8BAAH/BAAB/wUAAdMBAArTAQAB0wIAAagPAAEJAd0B1gf/AfQBrQFmAc8DAAH/
+        AwAB/wQAAf8GAAzTAwABqAoAAagEAAEJAd0B1gj/A88DAAr/FQACqAEAAqgBAAKoAQADqAQABAkB1wHW
+        BbUBrwLPZwAJkhYAAagEtQK0AagIAAGoEAABkgT/A7wBkgIAC88JAAGoAgkCuwK1AagHAAOoBAAEqAcA
+        AZIE/wO8AZICAAGuAf8BBwO8AgcB7wH3AbUIAAGoBQkBuwG1AagGAAGoAQABqAEAAagFAAKoBwABkgP/
+        BLwBkgIAAbQB/wfbAfcBtQcAAagBCQLdBAkBuwG0AagHAAGoBgABqAEAAagHAAGSAv8FvAGSAgABtAH/
+        AfME9AH/AfQBBwG1BgABqAG0AfMCGQHxAd0DCQG0AagHAAGoBQABqAIAAagHAAGSBLwEkgIAAbQB/wfb
+        AQcBtQUAAagBtAH/AvQC8wEZAt0CCQG0AagRAAmoArwEkgIAAbQB/wf0AQcBtQQAAagBtAX/AvQB8wEZ
+        AfEBCQG7AagCAAKoAQADqAEAAqgGAAGoAbsB4gH/AeIB/wHiAf8BqAK8A5IDAAG0Af8H2wEHAbUEAAGo
+        Av8BGQGoBP8C9AHzARkBCQGtAagBAAGoBwABqAYAAagBuwH/AeIB/wHiAv8BqASSBAABtAH/A/QB8gHr
+        AXMBSgHvAbUEAAGoAv8CqAT/ARkB/wHzAQkB9AG1AagNAAGoAgABqAG7AeIB/wHiAf8B4gH/AagIAAG1
+        Af8BmQFtARwBSgEcAUsBdAMjAUoCUAEAAqgBAAGoAf8BGQL/AbQB/wHxAbMB9AEZAagBAAGoBwABqAQA
+        AagBAAGoAbsB/wHiAf8B4gL/AagEAAGoAwABtQH/AXMBBwFKAZkBSgGaASkBdAFSAksCUAMAAagC/wG0
+        Av8BqAH/AfMBqAH/AfMBqAEAAagHAAGoAQAJqAHiAf8B4gH/AagDAAOoAgADtQFzARoBSgGaASkBmgN5
+        AVECUAMAAagC/wGoAv8BqAH/AfQBqAIJAagBAAGoBwABqAQAAagBAAGoArsBqAH/AeIC/wGoBAABqAcA
+        AXMBmQFKAZoBeQF6AnkBdAJ4AgABqAL/AQkBqAL/AagB/wH0A6gOAAGoAwABqAG7AagE/wGoBAABqAgA
+        ARwBmQEaAZkCmgQcAgABqAL/AqgC/wGoAf8BGQGoBAABqAcAAagIAAeoAQADqAoAAxwCcwIAAhwDAAKo
+        AQABqAH/ARkDqAUAAqgBAAOoAQACqC0AAqgZAAtDEwAIqAEoAwAEqAEACZIHAAFDArwCBwLvAfcBkgHt
+        AuwBQwQACxIDAAf/AagCKAIAAagD/wEAAZIDvAT/AZIGAAJDArwCBwLvAfcBkgHtAuwBbQFDAgABZgEH
+        Cu0BZgIAA6gE/wGoASgBlQEoAQABqAH/AqgBAAGSA7wE/wGSBgACQwzsAW0BQwEAARIB9ALzAd0BvAIJ
+        A08BbQESAgAD/wYoAZUBvgEoAagD/wEAAZIEvAP/AZIGAAFDAfMB7AfyAfoB5AHwAuwBQwFmAbwE/wH0
+        ARkBCQEzATYBLQLsAYYBAAKoAf8BKAEtAVQBdwF2AZYBlQG+Ab8BKAH/AqgBAAGSBbwC/wGSBgABQwLz
+        AewB7wFDAQcBQwEHAUMBWgFRARcB8AHsAUMBEgb/AfQBGQH6ATkBLQL3ARIBAAP/BigBlQG+ASgBqAP/
+        AQAEkgS8AZIHAAFDAvMB7AEHAUMBBwFDAQcBQwHtAZMB8gHxARUBEgeSAe0CTwFJAvcBEgEAA6gE/wGo
+        ASgBlQEoAQABqAH/AqgBAASSArwJqAIAAUMC8wHsAQcBQwEHAUMBBwFDAe8BEwHvARUBEgvvAewB9wES
+        AQAH/wIoAUkCAAGoA/8CAAOSArwBqAH/AeIB/wHiAf8B4gG7A6gBAAFDAvMB7Ab/AUMB6wEAAYYC7wLx
+        AfACvAQHARIB9wESAQACqAH/A6gDKAMAAagB/wKoAwAEkgGoAv8B4gH/AeIB/wG7AagDAAqoAf8BQwIA
+        AoYB6wK8AQcB7wG1AfcBkgISAfcBEgEAAf8BqAP/AUkBlQFJBAABqAH/AagB/wcAAagB/wHiAf8B4gH/
+        AeIBuwOoAQACqAG1BOIBtQKoAf8BQwQAAQ8B/wUHAf8BDwEUAe0BZgEAAqgB/wGoAUMBvgGVBkkB/wKo
+        AgABqAQAAagC/wHiAf8B4gH/AbsBqAMAAagB4gGoAbUCCQG1AagB4gGoAv8BQwMAAQoBBwUSAf8BEgEP
+        AWYCAAP/AUkBvwG+AZUBuAGVAXYBVAFOAUkD/wEAA6gDAAGoAf8B4gH/AeIGqAEAAagBGQEJBKgBCQEZ
+        AagC/wFDBAABDwH/BfAB/wEPAwAEqAEoAb4BlQZJAf8CqAIAAagEAAGoAv8B4gH/AagCuwGoAwABqAEJ
+        AagBCQLiAbUBqAEJAagDQwQAARAB8gUVAf8BFQGhAgAFqAEoAZUBSQQAAagB/wKoAgABqAQAAagE/wGo
+        AbsBqAEAAqgBAAKoAbUBGQIJARkBtQKoCAABDwf0AQ8CAAb/ASgBSQQAAagD/wMAA6gBAAeoBQAKqAkA
+        CA8CAAeoAUkEAASoFQABGQEnGQAQqAgACE8EAAEZAicZAAGoBP8BqAj/AbwBqAgAAk8GVQMAARkBJwGb
+        AScUAAHkBAABqAH/AgAB/wGoAf8HAAG8AagIAAFPAlUBlwEIAZgBlwFVAgABGQEnApsEJxEAAuQDAAGo
+        BP8BqAj/AbwBqAkAAXIBTwFyAZoBmAKXAQABGQFIAXsDmwK+AScLAAnkAgABqAH/AgAB/wGoAf8HAAG8
+        AagKAAHsAVIBUwFRAgABGQFIAR0BewObAr4BJxEAAuQDAAGoAf8CAAH/AagI/wG8A6gHAAEcAVIDUwEc
+        AgABGQEnAXsDmwK+AScBDgERAQ4BEQIQCwAB5AQAAagE/wGoAf8HAAG8AagDAAWoAYwBUgJTAVkBUwF0
+        AwABGQEnAXsBmwQnBf8BQxAAAagB/wIAAf8BqAj/AbwDqAEAAqgDCQEHAVICUwF6AVIBkwQAARkBAgGb
+        AScB7Qf/AREQAAGoAf8CAAH/AagB/wMAAf8DAAG8AagDAAGoAbUBqAEZAeIBGQF0AUsCdAFSAagFAAEZ
+        AQIBJwHtAf8B6wHqAf8B6gGuAf8BEQQAAeQLAAGoBP8BqAH/AQABvAEABP8BvAOoAQABqAH0AbUBqAEJ
+        AeIB8AFLA3QBqAYAARkBJwH3B/8BEQMAAuQLAAGoAf8CAAH/AagB/wMAAf8DAAG8AagDAAGoAhkB1gSo
+        Ac8CGQGoCAAB7AH/AeoBbQH/Aq4B/wEQAgAJ5AUAAagB/wIAAf8BqAj/AbwDqAEAAagBGQIJAagBtQHy
+        AagBtQEJARkBqAgAAewH/wEQAwAC5AsAAagE/wGoAf8HAAG8AagDAAGoARkBtQGoAQkD4gGoAa8BCQGo
+        CAACtAHPBa0BiwQAAeQLAAGoBPABqAH/BwABvAOoAQABqAG1AagBCQEZAwkBGQGoAQkBqAgAAbQH/wFm
+        EAABqATwAagI/wG8AagDAAKoBwkBGQKoCAADzwKLA4YBbBAAEKgDAAyoAgANqAQADagNAAH3AesB7w0A
+        AfcB6wHvAgABqAv/AagEAAGoC/8BqAwAAfcBbgFMAXQMAAH3AW4BTAF0AgABqAv/AagEAAGoC/8BqAsA
+        AfcBbgFMAVMBmgsAAfcBbgFMAVMBmgIAAagL/wGoBAABqAv/AagKAAH3AW4BTAFTAXoLAAH3AW4BTAFT
+        AXoDAAGoBP8BqAb/AagEAAGoBv8BqAT/AagJAAEHAW4BTAFTAXoLAAEHAW4BTAFTAXoEAAGoA/8CqAb/
+        AagEAAGoBv8CqAP/AagDAAG1BLQBtQHtAUwBUwF6BgABtQS0AbUB7QFMAVMBegUAAagC/wioAf8BqAQA
+        AagB/wioAv8BqAIAArUBCQIZAQkBtAGuAQcBmgYAArUBCQIZAQkBtAGuAQcBmgYAAagB/wmoAf8BqAQA
+        AagB/wmoAf8BqAEAArUC/wITAhkBtAG1BgACtQL/AfQB4gIZAbQBtQcAAagC/wioAf8BqAQAAagB/wio
+        Av8BqAEAAbQBCQL/AhMBGQHcAQkBtAYAAbQBCQL/AfQB4gEZAdwBCQG0BwABqAP/AqgG/wGoBAABqAb/
+        AqgD/wGoAQABtAEZBhMBGQG0BgABtAEZBhMBGQG0BwABqAT/AagG/wGoBAABqAb/AagE/wGoAQABtAEZ
+        BhMBGQG0BgABtAEZBhMBGQG0BwABqAv/AagEAAGoC/8BqAEAAbQBCQIZAhMB3AEZAQkBtAYAAbQBCQIZ
+        AuEB3AEZAQkBtAcABKgI/wGoBAABqAj/BKgBAAG1AbQBGQHcAhMB9AH/AbUBBwYAAbUBtAEZAtwBGQH0
+        Af8BtQEHCAABqAH/AagI/wGoBAABqAj/AagB/wGoAwACtAEJAhkBCQK1CAACtAEJAhkBCQK1CgACqAj/
+        AagEAAGoCP8CqAUAAbUEtAEHCgABtQS0AQcMAAqoBAAKqCQAAUIBTQE+BwABPgMAASgDAAFAAwABcAMA
+        AQEBAAEBBQABgAEDFgAD/wEAAv8BfwH/BAABgAEfAX8B/wQAAYABHQE7Af8EAAGAAR0BOwH/BAABgAEQ
+        AQIBNgQAAYABHQFaARYEAAGaAR0BWgHWBAABnAEfAVoB9gQAAZ4BnQFaAfYEAAGfAZ0BWgH2BAABgAEf
+        AVoB9gQAAf8B/QFaAZYEAAH/Af0BQgEwBAAB7wH/AUMBMAQAAe8B/QF/Af8EAAHkAZEGAAHgAQAD/wEf
+        Av8B4AEgAeABfwH/AW8BwAEHAeABIAGAAQcB/gHfAYABAwHgASABgAEBAe4B3wGAAQMBIAEAAYABAQHl
+        Ab8BgAEDAQIBAAGAAQEB6wG/AYABAwFAAQABgAEBAe8BfwH8AX8BeQHoAYABAQHvAY8B/AF/AUQBEAGA
+        AQEB7wHfAfwBfwFXAYgBgAEBAe8BvwH8AX8BRAEgAYABAQHvAX8B/AJ/AegBgAEBAe4B/wH4AT8BQAEg
+        AYABAQHtAf8B+AE/AUABLwGAAQEB6wH/AfwCfwHvAfgBAwHnA/8BAAEPAv8B7wf/AfABAAP/AfcBgAEB
+        AYABAAP/AfcBgAEBAYABAAL/AZIBQQGAAQEBgAMAAb8B9wGAAQEBgAMAAf8B9wGAAQEBgAMAAb8B/wGA
+        AQEBgAMAAb8B9wGAAQEBgAMAAf8B9wGAAQEBgAMAAb8B/wGAAQEBgAEBAgABvwH3AYABAQGAAQcCAAH/
+        AfcBgAEBAYABBwIAAb8B/wGAAQEBgAEHAgABvwH3AYABAQGAAQcCAAGSAUcBgAEBAYABBwr/AfwBAQL/
+        AfgBBwH7Af8B/AEBAYABDwH4AQcB8QHhAfwBAQGAAQ8B8AEHAeoB+QH8AQEBgAEPAeABAwH7AfUB/AEB
+        AYABDwHAAQMB+wHtAfwBAQGAAQ8BgAEBAv8BAAEBAYABDwEAAQEBkQE/AQABAwGAAQ8CAAK/AQABBwGA
+        AQ8CAAH/AfsBAAF/AYABAAGQAQABvwG9AQABewGAAQAB4AEAAb8BoAEAAXEBgAEAAeABAAG/Ab0BAAF7
+        AfgBAAHAAQEB/wH7AYABewH8AQABwAEHAr8BwAFHAf4BDAHkAQ8BkQE/BP8B/gF/Av8BwAEHAv8BAAFw
+        AYABPwGAAQMBwAEHAQABMAGAAT8BAAEBAYABAwEAARABgAE/AgABgAEDAgABgAE/AwABAQIAAYABPwMA
+        AQECAAGAAT8BgAIAAQEBAAEQAYABAAHAAgABAQEAATABwAEAASABAQEAAQEBAAFwAeABAAHgAQEBgAEB
+        AQAB8AH+AQABIAEBAeABAQIAAd4BAAHgAQAB4AEDAgABjgEAASABAAHwAQcCAAHeAQAB4AEAAfABAwEA
+        AfAB3gEBASABBwH4AQMBAAHwAeIBAwHgAQcB/AEDAQAB8AL/AfkC/wHeAgAB/wEAAfEC/wHOAgAB/wEA
+        AeEC/wHGAgAB/wEAAcABPwHwAQICAAH/AoABPwHwAwAB/wHDAQABPwHwAQICAAE/AYEBgAEAAf8BxgIA
+        AeABAQHAAQABewHOAgABIAEBAeABAAFzAd4CAAHgAQEB8AEAAWMB/wIAASABAQH4AQABQAEPAgAB4AEB
+        Af4CAAEPAgABIAEBAf4BAAFAAQ8CAAHgAQEB/gEAAWMB/wIAASABAQH+AQABcwH/AgAB4AEBAf4BAAF7
+        Af8CAAHgAQEBgAEDAcABAQH/AfEB/wHxAYABAwHAAQEB/wHhAf8B4QGAAQMBwAEBAf8BwQH/AcEBgAED
+        AcABAQH/AYMB/wGDAYABAwHAAQEB/wEHAf8BBwGAAQMBwAEBAcABDwHAAQ8BgAEDAcABAQGAAR8BgAEf
+        AYABAwHAAQEBAAE/AQABPwGAAQMBwAEBAQABPwEAAT8BgAEDAcABAQEAAT8BAAE/AYABAwHAAQEBAAE/
+        AQABPwGAAQMBwAEBAQABPwEAAT8BgAEDAcABAQEAAT8BAAE/AcABAwHAAQMBgAF/AYABfwHgAQMBwAEH
+        AcAB/wHAAf8B8AEDAcABDwT/Cw==
+</value>
+  </data>
+  <data name="toolStripButtonReturn.ImageIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="toolStripButtonReturn.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripSeparator1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripButtonProperty.ImageIndex" type="System.Int32, mscorlib">
+    <value>13</value>
+  </data>
+  <data name="toolStripButtonProperty.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonProperty.ToolTipText" xml:space="preserve">
+    <value>Document property</value>
+  </data>
+  <data name="toolStripButtonSave.ImageIndex" type="System.Int32, mscorlib">
+    <value>17</value>
+  </data>
+  <data name="toolStripButtonSave.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonSave.ToolTipText" xml:space="preserve">
+    <value>Save document (F2)</value>
+  </data>
+  <data name="toolStripButtonSavePart.ImageIndex" type="System.Int32, mscorlib">
+    <value>20</value>
+  </data>
+  <data name="toolStripButtonSavePart.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonSavePart.ToolTipText" xml:space="preserve">
+    <value>Save several pages of image as new document</value>
+  </data>
+  <data name="toolStripButtonSaveSelected.ImageIndex" type="System.Int32, mscorlib">
+    <value>24</value>
+  </data>
+  <data name="toolStripButtonSaveSelected.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonSaveSelected.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonSaveSelected.ToolTipText" xml:space="preserve">
+    <value>Save fragment of document to archive</value>
+  </data>
+  <data name="toolStripSeparator3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripButtonThumb.ImageIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="toolStripButtonThumb.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonThumb.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonThumb.ToolTipText" xml:space="preserve">
+    <value>Show pages panel</value>
+  </data>
+  <data name="toolStripButtonWeb.ImageIndex" type="System.Int32, mscorlib">
+    <value>18</value>
+  </data>
+  <data name="toolStripButtonWeb.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonWeb.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonWeb.ToolTipText" xml:space="preserve">
+    <value>Show e-form under document</value>
+  </data>
+  <data name="ToolStripMenuItemNewWindow.Size" type="System.Drawing.Size, System.Drawing">
+    <value>200, 22</value>
+  </data>
+  <data name="ToolStripMenuItemNewWindow.Text" xml:space="preserve">
+    <value>In external window</value>
+  </data>
+  <data name="ToolStripMenuItemLeft.Size" type="System.Drawing.Size, System.Drawing">
+    <value>200, 22</value>
+  </data>
+  <data name="ToolStripMenuItemLeft.Text" xml:space="preserve">
+    <value>To the left of document</value>
+  </data>
+  <data name="ToolStripMenuItemBottom.Size" type="System.Drawing.Size, System.Drawing">
+    <value>200, 22</value>
+  </data>
+  <data name="ToolStripMenuItemBottom.Text" xml:space="preserve">
+    <value>Under the document</value>
+  </data>
+  <data name="toolStripSplitButtonMessage.ImageIndex" type="System.Int32, mscorlib">
+    <value>19</value>
+  </data>
+  <data name="toolStripSplitButtonMessage.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripSplitButtonMessage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>32, 20</value>
+  </data>
+  <data name="toolStripSplitButtonMessage.ToolTipText" xml:space="preserve">
+    <value>Show this document messages</value>
+  </data>
+  <data name="toolStripSeparator4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripButtonBefore.ImageIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="toolStripButtonBefore.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonBefore.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonBefore.ToolTipText" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="toolStripTextBoxPageNum.Size" type="System.Drawing.Size, System.Drawing">
+    <value>20, 23</value>
+  </data>
+  <data name="toolStripTextBoxPageNum.ToolTipText" xml:space="preserve">
+    <value>Number of current page</value>
+  </data>
+  <data name="toolStripButtonNext.ImageIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="toolStripButtonNext.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonNext.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonNext.ToolTipText" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="toolStripSeparator5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items" xml:space="preserve">
+    <value>10%</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items1" xml:space="preserve">
+    <value>25%</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items2" xml:space="preserve">
+    <value>50%</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items3" xml:space="preserve">
+    <value>75%</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items4" xml:space="preserve">
+    <value>100%</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items5" xml:space="preserve">
+    <value>to window</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items6" xml:space="preserve">
+    <value>to width</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Items7" xml:space="preserve">
+    <value>to height</value>
+  </data>
+  <data name="toolStripComboBoxZoom.Size" type="System.Drawing.Size, System.Drawing">
+    <value>80, 23</value>
+  </data>
+  <data name="toolStripComboBoxZoom.ToolTipText" xml:space="preserve">
+    <value>Set the image zoom</value>
+  </data>
+  <data name="toolStripButtonZoomIn.ImageIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="toolStripButtonZoomIn.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonZoomIn.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonZoomIn.ToolTipText" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="toolStripButtonZoomOut.ImageIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="toolStripButtonZoomOut.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonZoomOut.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonZoomOut.ToolTipText" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="toolStripButtonZoomToSelection.ImageIndex" type="System.Int32, mscorlib">
+    <value>15</value>
+  </data>
+  <data name="toolStripButtonZoomToSelection.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonZoomToSelection.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonZoomToSelection.ToolTipText" xml:space="preserve">
+    <value>Zoom to selection</value>
+  </data>
+  <data name="toolStripSeparator6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripButtonHand.ImageIndex" type="System.Int32, mscorlib">
+    <value>14</value>
+  </data>
+  <data name="toolStripButtonHand.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonHand.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonHand.ToolTipText" xml:space="preserve">
+    <value>Drag the image</value>
+  </data>
+  <data name="toolStripButtonArrow.ImageIndex" type="System.Int32, mscorlib">
+    <value>22</value>
+  </data>
+  <data name="toolStripButtonArrow.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonArrow.ToolTipText" xml:space="preserve">
+    <value>Notes selection</value>
+  </data>
+  <data name="toolStripButtonSelect.ImageIndex" type="System.Int32, mscorlib">
+    <value>16</value>
+  </data>
+  <data name="toolStripButtonSelect.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonSelect.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonSelect.ToolTipText" xml:space="preserve">
+    <value>Fragment selection</value>
+  </data>
+  <data name="toolStripSeparator9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripButtonRotateLeft.ImageIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="toolStripButtonRotateLeft.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonRotateLeft.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonRotateLeft.ToolTipText" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="toolStripButtonRotateRight.ImageIndex" type="System.Int32, mscorlib">
+    <value>12</value>
+  </data>
+  <data name="toolStripButtonRotateRight.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonRotateRight.ToolTipText" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="ToolStripMenuItemPrintPage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>157, 22</value>
+  </data>
+  <data name="ToolStripMenuItemPrintPage.Text" xml:space="preserve">
+    <value>Print page</value>
+  </data>
+  <data name="ToolStripMenuItemPrintImage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>157, 22</value>
+  </data>
+  <data name="ToolStripMenuItemPrintImage.Text" xml:space="preserve">
+    <value>Print image</value>
+  </data>
+  <data name="ToolStripMenuItemPrintDoc.Size" type="System.Drawing.Size, System.Drawing">
+    <value>157, 22</value>
+  </data>
+  <data name="ToolStripMenuItemPrintDoc.Text" xml:space="preserve">
+    <value>Print document</value>
+  </data>
+  <data name="toolStripButtonPrint.ImageIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="toolStripButtonPrint.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonPrint.Size" type="System.Drawing.Size, System.Drawing">
+    <value>32, 20</value>
+  </data>
+  <data name="toolStripButtonPrint.ToolTipText" xml:space="preserve">
+    <value>Print page (Ctrl+P)</value>
+  </data>
+  <data name="toolStripButtonSendMessage.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="toolStripButtonSendMessage.ImageIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="toolStripButtonSendMessage.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonSendMessage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonSendMessage.ToolTipText" xml:space="preserve">
+    <value>Send message to employee (F7)</value>
+  </data>
+  <data name="toolStripButtonSendDocumentFromArchive.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="toolStripButtonSendDocumentFromArchive.ImageIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="toolStripButtonSendDocumentFromArchive.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonSendDocumentFromArchive.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripSeparator8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="toolStripButtonLinks.ImageIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="toolStripButtonLinks.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripButtonLinks.Size" type="System.Drawing.Size, System.Drawing">
+    <value>23, 20</value>
+  </data>
+  <data name="toolStripButtonLinks.ToolTipText" xml:space="preserve">
+    <value>Create link with document</value>
+  </data>
+  <data name="sBPName.Name" xml:space="preserve">
+    <value>sBPName</value>
+  </data>
+  <data name="sBPName.Width" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="sBPCount.Alignment" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="sBPCount.Name" xml:space="preserve">
+    <value>sBPCount</value>
+  </data>
+  <data name="sBPCount.ToolTipText" xml:space="preserve">
+    <value>Count of images in document</value>
+  </data>
+  <data name="sBPCount.Width" type="System.Int32, mscorlib">
+    <value>40</value>
+  </data>
+  <data name="sBPPage.Alignment" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="sBPPage.MinWidth" type="System.Int32, mscorlib">
+    <value>80</value>
+  </data>
+  <data name="sBPPage.Name" xml:space="preserve">
+    <value>sBPPage</value>
+  </data>
+  <data name="sBPPage.ToolTipText" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="sBPPage.Width" type="System.Int32, mscorlib">
+    <value>80</value>
+  </data>
+  <data name="statusBar.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="statusBar.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 533</value>
+  </data>
+  <data name="statusBarPanelProtected.Name" xml:space="preserve">
+    <value>statusBarPanelProtected</value>
+  </data>
+  <data name="statusBarPanelProtected.Width" type="System.Int32, mscorlib">
+    <value>56</value>
+  </data>
+  <data name="statusBarPanelDSP.Name" xml:space="preserve">
+    <value>statusBarPanelDSP</value>
+  </data>
+  <data name="statusBarPanelDSP.ToolTipText" xml:space="preserve">
+    <value>Image of the document for use inside the company</value>
+  </data>
+  <data name="statusBarPanelDSP.Width" type="System.Int32, mscorlib">
+    <value>34</value>
+  </data>
+  <data name="statusBar.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 22</value>
+  </data>
+  <data name="statusBar.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;statusBar.Name" xml:space="preserve">
+    <value>statusBar</value>
+  </data>
+  <data name="&gt;&gt;statusBar.Type" xml:space="preserve">
+    <value>System.Windows.Forms.StatusBar, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;statusBar.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;statusBar.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <metadata name="linkContextMenu.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>361, 17</value>
+  </metadata>
+  <data name="linkContextMenu.Size" type="System.Drawing.Size, System.Drawing">
+    <value>61, 4</value>
+  </data>
+  <data name="&gt;&gt;linkContextMenu.Name" xml:space="preserve">
+    <value>linkContextMenu</value>
+  </data>
+  <data name="&gt;&gt;linkContextMenu.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ContextMenuStrip, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="mIMain.Size" type="System.Drawing.Size, System.Drawing">
+    <value>209, 22</value>
+  </data>
+  <data name="mIMain.Text" xml:space="preserve">
+    <value>With open document</value>
+  </data>
+  <data name="mIArchive.Size" type="System.Drawing.Size, System.Drawing">
+    <value>209, 22</value>
+  </data>
+  <data name="mIArchive.Text" xml:space="preserve">
+    <value>with document in archive</value>
+  </data>
+  <data name="toolStripSeparator10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemNewDocEform.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
+    <value>F8</value>
+  </data>
+  <data name="toolStripMenuItemNewDocEform.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemNewDocEform.Text" xml:space="preserve">
+    <value>Create new document by e-form</value>
+  </data>
+  <data name="toolStripMenuItemScanDocImage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemScanDocImage.Text" xml:space="preserve">
+    <value>Scan current document...</value>
+  </data>
+  <data name="toolStripMenuItemLinkEform.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemLinkEform.Text" xml:space="preserve">
+    <value>Create  subsequent document...</value>
+  </data>
+  <data name="toolStripMenuItemJoin.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="toolStripMenuItemJoin.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 20</value>
+  </data>
+  <data name="toolStripMenuItemJoin.Text" xml:space="preserve">
+    <value>Link...</value>
+  </data>
+  <data name="toolStripMenuItemSave.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
+    <value>F2</value>
+  </data>
+  <data name="toolStripMenuItemSave.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemSave.Text" xml:space="preserve">
+    <value>Save...</value>
+  </data>
+  <data name="toolStripMenuItemSavePart.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
+    <value>Ctrl+F2</value>
+  </data>
+  <data name="toolStripMenuItemSavePart.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemSavePart.Text" xml:space="preserve">
+    <value>Save pages...</value>
+  </data>
+  <data name="toolStripMenuItemSaveSelected.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemSaveSelected.Text" xml:space="preserve">
+    <value>Save selected...</value>
+  </data>
+  <data name="toolStripMenuItemSaveStamp.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemSaveStamp.Text" xml:space="preserve">
+    <value>Save selected as stamp...</value>
+  </data>
+  <data name="toolStripSeparator11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemAddEform.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemAddEform.Text" xml:space="preserve">
+    <value>Add e-form to curent document...</value>
+  </data>
+  <data name="toolStripSeparator12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemAddToWork.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemAddToWork.Text" xml:space="preserve">
+    <value>Add to work...</value>
+  </data>
+  <data name="toolStripMenuItemEditPlaces.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemEditPlaces.Text" xml:space="preserve">
+    <value>Placing in the work folders...</value>
+  </data>
+  <data name="toolStripMenuItemEndWork.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
+    <value>Del</value>
+  </data>
+  <data name="toolStripMenuItemEndWork.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemEndWork.Text" xml:space="preserve">
+    <value>End work with document </value>
+  </data>
+  <data name="toolStripSeparator13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemEditDesc.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemEditDesc.Text" xml:space="preserve">
+    <value>Change description...</value>
+  </data>
+  <data name="toolStripMenuItemSpam.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemSpam.Text" xml:space="preserve">
+    <value>Spam</value>
+  </data>
+  <data name="toolStripSeparator14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemProperties.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemProperties.Text" xml:space="preserve">
+    <value>Properties...</value>
+  </data>
+  <data name="toolStripSeparator15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemGotoPerson.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemGotoPerson.Text" xml:space="preserve">
+    <value>Goto person folder</value>
+  </data>
+  <data name="toolStripSeparator16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>263, 6</value>
+  </data>
+  <data name="toolStripMenuItemDocPartDelete.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
+    <value>Ctrl+Del</value>
+  </data>
+  <data name="toolStripMenuItemDocPartDelete.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemDocPartDelete.Text" xml:space="preserve">
+    <value>Delete part of document</value>
+  </data>
+  <data name="toolStripMenuItemDelFrom.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemDelFrom.Text" xml:space="preserve">
+    <value>Delete from archiv</value>
+  </data>
+  <data name="toolStripMenuItemDelFromSearch.Size" type="System.Drawing.Size, System.Drawing">
+    <value>266, 22</value>
+  </data>
+  <data name="toolStripMenuItemDelFromSearch.Text" xml:space="preserve">
+    <value>Delete from found</value>
+  </data>
+  <data name="toolStripMenuItemDoc.Size" type="System.Drawing.Size, System.Drawing">
+    <value>80, 20</value>
+  </data>
+  <data name="toolStripMenuItemDoc.Text" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="tableLayoutPanel1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="tableLayoutPanel1.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="tableLayoutPanel1.ColumnCount" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="opinionControl.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="opinionControl.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="opinionControl.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="opinionControl.Location" type="System.Drawing.Point, System.Drawing">
+    <value>612, 0</value>
+  </data>
+  <data name="opinionControl.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 0</value>
+  </data>
+  <data name="opinionControl.Size" type="System.Drawing.Size, System.Drawing">
+    <value>44, 22</value>
+  </data>
+  <data name="opinionControl.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="opinionControl.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;opinionControl.Name" xml:space="preserve">
+    <value>opinionControl</value>
+  </data>
+  <data name="&gt;&gt;opinionControl.Type" xml:space="preserve">
+    <value>Kesco.Lib.Win.Opinion.OpinionControl, Win, Version=1.0.7123.35029, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;opinionControl.Parent" xml:space="preserve">
+    <value>tableLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;opinionControl.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="tableLayoutPanel1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
+  </data>
+  <data name="tableLayoutPanel1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 24</value>
+  </data>
+  <data name="tableLayoutPanel1.RowCount" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="tableLayoutPanel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>656, 46</value>
+  </data>
+  <data name="tableLayoutPanel1.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.Name" xml:space="preserve">
+    <value>tableLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TableLayoutPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="$this.AutoScaleBaseSize" type="System.Drawing.Size, System.Drawing">
+    <value>5, 13</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>656, 555</value>
+  </data>
+  <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        AAABAAEAEBAAAAEACABoBQAAFgAAACgAAAAQAAAAIAAAAAEACAAAAAAAAAEAAAAAAAAAAAAAAAEAAAAB
+        AAAAAAAAAACAAACAAAAAgIAAgAAAAIAAgACAgAAAwMDAAICAgAAAAP8AAP8AAAD//wD/AAAA/wD/AP//
+        AAD///8ACAgIABcXFwAnJycANzc3AEdHRwBXV1cAZ2dnAHd3dwCHh4cAl5eXAKenpwC3t7cAx8fHANfX
+        1wDn5+cA9/f3AAAATAAAAH8AAACyAAAA5QAZGf8ATEz+AH9//wCysv8AABBMAAAbfwAAJrIAADHlABlK
+        /wBMcv4Af5r/ALLC/wAAIEwAADZ/AABMsgAAYuUAGXv/AEyZ/gB/tv8AstP/AAAxTAAAUX8AAHKyAACT
+        5QAZrf8ATL/+AH/R/wCy4/8AAEFMAABtfwAAmbIAAMTlABne/wBM5f4Af+z/ALL0/wAATEcAAH92AACy
+        pQAA5dUAGf/uAEz+8gB///UAsv/5AABMNgAAf1sAALJ/AADlowAZ/70ATP7MAH//2gCy/+kAAEwmAAB/
+        PwAAslkAAOVyABn/jABM/qUAf/+/ALL/2AAATBUAAH8kAACyMwAA5UEAGf9bAEz+fwB//6MAsv/IAABM
+        BQAAfwkAALIMAADlEAAZ/ykATP5ZAH//iACy/7cACkwAABJ/AAAZsgAAIOUAADr/GQBm/kwAkf9/AL3/
+        sgAbTAAALX8AAD+yAABR5QAAa/8ZAIz+TACt/38Azf+yACtMAABIfwAAZbIAAIPlAACc/xkAsv5MAMj/
+        fwDe/7IAPEwAAGR/AACMsgAAtOUAAM3/GQDY/kwA4/9/AO7/sgBMTAAAf38AALKyAADl5QAA//8ZAP7+
+        TAD//38A//+yAEw8AAB/ZAAAsowAAOW0AAD/zRkA/thMAP/jfwD/7rIATCsAAH9IAACyZgAA5YMAAP+c
+        GQD+skwA/8h/AP/esgBMGwAAfy0AALI/AADlUQAA/2sZAP6MTAD/rX8A/82yAEwKAAB/EgAAshkAAOUg
+        AAD/OhkA/mVMAP+RfwD/vbIATAAFAH8ACQCyAAwA5QAQAP8ZKQD+TFkA/3+IAP+ytwBMABUAfwAkALIA
+        MgDlAEEA/xlbAP5MfwD/f6MA/7LIAEwAJgB/AD8AsgBZAOUAcgD/GYwA/kylAP9/vwD/stgATAA2AH8A
+        WwCyAH8A5QCjAP8ZvQD+TMwA/3/aAP+y6QBMAEcAfwB2ALIApQDlANUA/xnuAP5M8gD/f/UA/7L5AEEA
+        TABtAH8AmQCyAMQA5QDeGf8A5Uz+AOx//wD0sv8AMQBMAFEAfwByALIAkwDlAK0Z/wC/TP4A0X//AOOy
+        /wAgAEwANgB/AEwAsgBiAOUAexn/AJlM/gC2f/8A07L/ABAATAAbAH8AJgCyADEA5QBKGf8Ackz+AJp/
+        /wDCsv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AADgBwAA7/cAAOgXAADv9wAA6BcAAO/3AADoFwAA7/cAAOgX
+        AADv9wAA6BcAAO/3AADoFwAA7/cAAOAHAAA=
+</value>
+  </data>
+  <data name="$this.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>300, 300</value>
+  </data>
+  <data name="$this.StartPosition" type="System.Windows.Forms.FormStartPosition, System.Windows.Forms">
+    <value>CenterParent</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Document:</value>
+  </data>
+        <data name="toolbarImageList.ImageStream" mimetype="application/x-microsoft.net.object.binary.base64">
+                <value>
+                        AAEAAAD/////AQAAAAAAAAAMAgAAAFdTeXN0ZW0uV2luZG93cy5Gb3JtcywgVmVyc2lvbj00LjAuMC4w
+                        LCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPWI3N2E1YzU2MTkzNGUwODkFAQAAACZTeXN0
+                        ZW0uV2luZG93cy5Gb3Jtcy5JbWFnZUxpc3RTdHJlYW1lcgEAAAAERGF0YQcCAgAAAAkDAAAADwMAAABO
+                        NAAAAk1TRnQBSQFMAgEBMAEAAZQBAwGUAQMBEAEAARABAAT/AQkBAAj/AUIBTQE2AQQGAAE2AQQCAAEo
+                        AwABQAMAAdADAAEBAQABCAYAATQYAAGAAgABgAMAAoABAAGAAwABgAEAAYABAAKAAgADwAEAAcAB3AHA
+                        AQAB8AHKAaYBAAEzBQABMwEAATMBAAEzAQACMwIAAxYBAAMcAQADIgEAAykBAANVAQADTQEAA0IBAAM5
+                        AQABgAF8Af8BAAJQAf8BAAGTAQAB1gEAAf8B7AHMAQABxgHWAe8BAAHWAucBAAGQAakBrQIAAf8BMwMA
+                        AWYDAAGZAwABzAIAATMDAAIzAgABMwFmAgABMwGZAgABMwHMAgABMwH/AgABZgMAAWYBMwIAAmYCAAFm
+                        AZkCAAFmAcwCAAFmAf8CAAGZAwABmQEzAgABmQFmAgACmQIAAZkBzAIAAZkB/wIAAcwDAAHMATMCAAHM
+                        AWYCAAHMAZkCAALMAgABzAH/AgAB/wFmAgAB/wGZAgAB/wHMAQABMwH/AgAB/wEAATMBAAEzAQABZgEA
+                        ATMBAAGZAQABMwEAAcwBAAEzAQAB/wEAAf8BMwIAAzMBAAIzAWYBAAIzAZkBAAIzAcwBAAIzAf8BAAEz
+                        AWYCAAEzAWYBMwEAATMCZgEAATMBZgGZAQABMwFmAcwBAAEzAWYB/wEAATMBmQIAATMBmQEzAQABMwGZ
+                        AWYBAAEzApkBAAEzAZkBzAEAATMBmQH/AQABMwHMAgABMwHMATMBAAEzAcwBZgEAATMBzAGZAQABMwLM
+                        AQABMwHMAf8BAAEzAf8BMwEAATMB/wFmAQABMwH/AZkBAAEzAf8BzAEAATMC/wEAAWYDAAFmAQABMwEA
+                        AWYBAAFmAQABZgEAAZkBAAFmAQABzAEAAWYBAAH/AQABZgEzAgABZgIzAQABZgEzAWYBAAFmATMBmQEA
+                        AWYBMwHMAQABZgEzAf8BAAJmAgACZgEzAQADZgEAAmYBmQEAAmYBzAEAAWYBmQIAAWYBmQEzAQABZgGZ
+                        AWYBAAFmApkBAAFmAZkBzAEAAWYBmQH/AQABZgHMAgABZgHMATMBAAFmAcwBmQEAAWYCzAEAAWYBzAH/
+                        AQABZgH/AgABZgH/ATMBAAFmAf8BmQEAAWYB/wHMAQABzAEAAf8BAAH/AQABzAEAApkCAAGZATMBmQEA
+                        AZkBAAGZAQABmQEAAcwBAAGZAwABmQIzAQABmQEAAWYBAAGZATMBzAEAAZkBAAH/AQABmQFmAgABmQFm
+                        ATMBAAGZATMBZgEAAZkBZgGZAQABmQFmAcwBAAGZATMB/wEAApkBMwEAApkBZgEAA5kBAAKZAcwBAAKZ
+                        Af8BAAGZAcwCAAGZAcwBMwEAAWYBzAFmAQABmQHMAZkBAAGZAswBAAGZAcwB/wEAAZkB/wIAAZkB/wEz
+                        AQABmQHMAWYBAAGZAf8BmQEAAZkB/wHMAQABmQL/AQABzAMAAZkBAAEzAQABzAEAAWYBAAHMAQABmQEA
+                        AcwBAAHMAQABmQEzAgABzAIzAQABzAEzAWYBAAHMATMBmQEAAcwBMwHMAQABzAEzAf8BAAHMAWYCAAHM
+                        AWYBMwEAAZkCZgEAAcwBZgGZAQABzAFmAcwBAAGZAWYB/wEAAcwBmQIAAcwBmQEzAQABzAGZAWYBAAHM
+                        ApkBAAHMAZkBzAEAAcwBmQH/AQACzAIAAswBMwEAAswBZgEAAswBmQEAA8wBAALMAf8BAAHMAf8CAAHM
+                        Af8BMwEAAZkB/wFmAQABzAH/AZkBAAHMAf8BzAEAAcwC/wEAAcwBAAEzAQAB/wEAAWYBAAH/AQABmQEA
+                        AcwBMwIAAf8CMwEAAf8BMwFmAQAB/wEzAZkBAAH/ATMBzAEAAf8BMwH/AQAB/wFmAgAB/wFmATMBAAHM
+                        AmYBAAH/AWYBmQEAAf8BZgHMAQABzAFmAf8BAAH/AZkCAAH/AZkBMwEAAf8BmQFmAQAB/wKZAQAB/wGZ
+                        AcwBAAH/AZkB/wEAAf8BzAIAAf8BzAEzAQAB/wHMAWYBAAH/AcwBmQEAAf8CzAEAAf8BzAH/AQAC/wEz
+                        AQABzAH/AWYBAAL/AZkBAAL/AcwBAAJmAf8BAAFmAf8BZgEAAWYC/wEAAf8CZgEAAf8BZgH/AQAC/wFm
+                        AQABIQEAAaUBAANfAQADdwEAA4YBAAOWAQADywEAA7IBAAPXAQAD3QEAA+MBAAPqAQAD8QEAA/gBAAHw
+                        AfsB/wEAAaQCoAEAA4ADAAH/AgAB/wMAAv8BAAH/AwAB/wEAAf8BAAL/AgAD//8A/wD/AP8ANQAByD8A
+                        AcgyAAsBAgACyAMAAcgsAA0BAQACyAMAAcgVAAHsAQQFAAEEAewPAAHsAQcB7AEHAewBBwHsAQcB7AEH
+                        AewCAAbIAQAB3QLIAgAByAIAAcgCAAUEBQABBAHsAwAB7AEEBQAFBAYAAQcB7AEHAewBBwHsAQcB7AEH
+                        AewBBwIAAcgBAAHIAgAByAEAAcgBGQHIAc4BAAHIAgAByAIABAQHAAEEAwABBAcABAQTAAHIAQAByAIA
+                        AcgBAAHIAgAByAEAAcgCAAHIAgADBAgAAQQDAAEECAADBAoAAwQGAAHIAQAByAIAAcgBAAHIBAAByAIA
+                        AcgCAAIEAQABBAcAAQQDAAEEBwABBAEAAgQKAAMEBgAByAEAAcgCAAHIAQAByAQAAcgCAAHIAgABBAMA
+                        AgQEAAEEAewDAAHsAQQEAAIEAwABBAoAAwQGAAHIAQAByAIAAcgBAAHIBAAByAIAAcgIAAQEAewFAAHs
+                        BAQQAAMEBgAByAEAAcgCAAHIAQAByAQAAcgCAAHIJwADBAYAAcgBAAHIAgAByAEAAcgBAAHzAcgBAAHI
+                        AgAByCYABQQFAAHIAQAEyAEAA8gCAATIJgAFBAUAAcgBAATIAgAByAHOAgAEyCcAAwQGAAHIPwAQyAQA
+                        DOwyAAFgAa0LAAHsAQACzwGmAWYC7AFtAWYBpgFmGAABBwHqAW0B7AG8AfQJAAGZAa0BAAOtAQAFrQEA
+                        AewBAAGvAdYB7AJtAQABBwGtAYYBpgMAAagSAAHzAewB6wGSAuwCbQHrAfcB8AYAAZkBrQEAAa0BAAGt
+                        BwAB7AEAAc8C1gFDAQABvAHsAYwBhgFmAwABqAIADewDAAHqAewBBwHtAW0C6wLsAesCbQHrAe8DAAGZ
+                        Aa0BAAOtAQAFrQEAAewBAAG1AQkBtQHPA+wBzwHsAYYBAASoAQAB7AEACccBAAHsAwABbQH3AQcB7QVt
+                        A+sB7AFtAwABmQGtCwAB7AEAAdYB3QGtAc8BrQGGAqYBzwGGAwABqAIAAewBzQEAAscDzQLHAQABzQHs
+                        AwABbQH3Ae8B7AFtAuoBEwEyATEEbQMAAZkBrQEACa0BAAHsAQABtQHPAgAB9AEAAbwB8wGmAa0DAAGo
+                        AgAB7AHTAc0BAAHNAwABzQEAAc0BxwHsAwAB7AH3Ae8BbQPrAeoCWQESAeoBbQHrAwABmQGtAQAJrQEA
+                        AewBAAHWAc8DAAH0AfMB9AGmAYwGAAHsAscBzQEAAtUB0wEAAc0B1QHHAewDAAHsAZIBBwFtA+wB6wJS
+                        AusCbQMAAZkBrQsAAewBAALWBAAB9AEAAYYBzwMAAagCAAHsAdMB1QEAAdUB0wLVAdMBAAHNAdUB7AMA
+                        AfcB7QEHAW0J7AFtAwABmQytAgABCQHWBgABpgFmAwABqAIAAewB1QEAAdMC1QTTAQABzQHsAwAB7wHs
+                        Ae8B6wnsAW0DAAGZCOwBmQHsBAABtQHWAt0BvAEJAbwB3QGMAa0GAAHsAQAB0wLVBtMBAAEDAwABBwHs
+                        Ae8B6wPtBewB7QFtHwABqAIAAewL0wQAAfEB6wGSAewB9wKSBe0BkgFtHwABqAIADewDAAH0AW0B7AG8
+                        Ae8B7QHwAbwBBwHvAewC7wHrFAABqB4AAbwB7wHtAW0B6wFtAesB7AJtAewB6wEHFAABqAoAAagWAAH0
+                        AewC6gHsAe8B8gH0FgACqAEAAqgBAAKoAQADqEMAAxQBEgMUARIDFAESARQiAAG1As8DrgGMBYYCZgMA
+                        ARQLAAEUAgALzxUAAc8B1gG1AacBQwLzAgABEgOGAWYDAAEUBgAB9AQAARQCAAGuAQABBwO8AgcB7wH3
+                        AbUVAAHPAtYBtQHqARQB7AIAAewEhgMAARQGAAH0BAABFAIAAbQBAAfbAfcBtRUAAc8D1gHqAQABFAIA
+                        AesCpwKGAwABFAgAAfQCAAEUAgABtAEAAfME9AEAAfQBBwG1FQABrwHXAtYE6gFtAa4CzwGnAYYDAAEU
+                        CwABFAIAAbQBAAfbAQcBtRUAAbUCCQPWAbUBrwXPAYYDAAEUCQAB9AEAARQCAAG0AQAH9AEHAbUVAAG1
+                        Ad0BCQPPAq0BpwGGAaYCzwGGAwABFAsAARQCAAG0AQAH2wEHAbUVAAG1Ad0BzwMAAfQB8wEZAfABvAGm
+                        Ac8BjAMAARQLAAEUAgABtAEAA/QB8gHrAXMBSgHvAbUVAAG1Ad0BzwQAAfQB8wEZAfABhgHPAa4DAAEU
+                        AwAB9AcAARQCAAG1AQABmQFtARwBSgEcAUsBdAMjAUoCUBEAAdYB3QHPBQAB9AHzARkBpwHPAa4DAAEU
+                        CAAB9AIAARQCAAG1AQABcwEHAUoBmQFKAZoBKQF0AVICSwJQEQAB1gHdAbUGAAH0AfMBrQGvAa4DAAEU
+                        AwAC9AIAAvQCAAEUAgADtQFzARoBSgGaASkBmgN5AVECUBEAAQkB3QHWBwAB9AGtAWYBzwMAARQHAAH0
+                        AxQBEgYAAXMBmQFKAZoBeQF6AnkBdAJ4EQABCQHdAdYIAAPPAwABFAgAARQBAAEUCAABHAGZARoBmQKa
+                        BBwRAAQJAdcB1gW1Aa8CzwMAARQIAAEUARIKAAMcAnMCAAIcIgABFAESAxQBEgIUARIBFBcAAbUBzwGL
+                        AYYBrgGMBYYCZhIAAxQBEgMUARIDFAESARQUAAHPAdYBzwFlAesBBwG8AfEB6wOGAWYFAAEHAvoEBwL5
+                        BAABFAsAARQUAAHPAtYBzwEVARQBBwEAAfcEhgEAAgcBAAIHAvoBBwIAAQcC+QEHAwABFAYAAfQEAAEU
+                        FAABtQLWAc8BEQEOAe0B8AHsAYsBpwKGAQABBwMACgcDAAEUBgAB9AQAARQRAAKoAQABtQEJAdYBtQOu
+                        AeoBrgLPAacBhgEAAQcBAAEHAQABBwIAAQcCAAEHAgABBwMAARQCAAH0CAABFAMADMMCAAOoAdYB3QHW
+                        AQAB5gPPAa0BpwLPAYYBAAEHAwAKBwMAARQLAAEUAgABwwEACsMBAAHDAQABqAEABKgDtQK0As8BrQHP
+                        AYYBAAEHAQABBwEAAQcCAAEHAgABBwIAAQcDAAEUAQAB9AkAARQCAALDAQADwwIAA8MBAALDAQABqAQA
+                        AqgCAAH2AfQC8wGGAc8BjAEAAQcDAAoHAwABFAsAARQCAAPDAQABwwEAAsMBAAHDAQADwwEAAagBAAOo
+                        AQAEqAH0AvMBiwHPAa4BAAEHAQABBwEAAQcCAAEHAgABBwIAAQcDAAEUCwABFAIABMMBAATDAQAEwwEA
+                        AagBAAGoAQABqAQAA6gB9AGtAdABrgEAAQcDAArsAwABFAcAAfQDAAEUAgADwwEABsMBAAPDAQABqAEA
+                        A6gBAASoAQABqAH2Ac8BZgGLAQABBxAAARQCAAH0CAABFAIAAsMBAAjDAQACwwEAAagKAAGoAQABzwGG
+                        Aa4BAAIHAwAH7AUAARQDAAL0AgAC9AIAARQCAAHDAQAKwwEAAcMBAAGoAQAIqAEAAagBtQPPEgABFAcA
+                        AfQDFAESAwAMwwIAAagBAAioAQABqA0ABOwFAAEUCAABFAEAARQSAAGoCgABqBYAARQIAAEUARITAAyo
+                        FgABFAESAxQBEgIUARIBFEQACKgCAAEoAQAEqDcAAagCAAIoAagiAAGoAgAJqAUABagC4gGoAgABKAGV
+                        ASgBAAKoEQAFqAEABagDAAGoAgABqAHlA14C+wFeAqgIAAHiBigBlQG+ASgEAA2oAQACqAIAAqgBAAKo
+                        AgACqAIAAagCAAGoAuUDXgL7AagB+wGoAwAEqAHiASgBLQFUAXcBdgGWAZUBvgG/ASgDAAGoCwABqAEA
+                        AqgCAAKoAQACqAIAAqgCAAGoAgABqAGgAuUDXgH7BKgGAAHiBigBlQG+ASgEAAGoCwABqAIAAqgBAAKo
+                        AQACqAIAAqgCAAGoAgABqAKgAuUDXgP7AagCAAWoAuIBqAIAASgBlQEoAQACqAIAAagLAAGoAwAEqAEA
+                        AqgCAAKoAgABqAIAAagCoAPlA14C+wGoCQABKAIAASgBSQGoBQABqAsAAagBAAKoAQADqAEAAqgCAAKo
+                        AgABqAIAAagBwwOgAuUDXgH7AagCAAKoAQADqAIoAgABKAEAAagBAAKoAgABqAsAAagCAASoAgAFqAMA
+                        AagCAAGoAsMDoALlA14BqAMAAagDAAFJAZUBSQQAAagBAAGoAwABqAsAAagIAAKoBgABqAIAAagB9gLD
+                        AqAD5QJeAagCAAKoAQABqAFDAb4BlQZJAQACqAIAAagLAAGoCAACqAYAAagCAAGoAvYCwwOgAuUBXgGo
+                        BQABSQG/Ab4BlQG4AZUBdgFUAU4BSQUADagIAAKoBgABqAIAAagBAAL2AsMDoALlAagCAASoASgBvgGV
+                        BkkBAAKoHwABqAIADKgCAAWoASgBlQFJBAABqAEAAqg2AAEoAUkEAAGoMwAHqAFJBAAEqAgAAgIQAAOo
+                        CAABDwIHA+8BkgEPGgABAgFWAQIQAAGoAgABqAcAAQ8EBwLvAQ8DAAVqEQABAgGXAVYBAg8AAagCAAGo
+                        BwABDwEHArwDBwHvAQ8DAARqAWkBRAFDDwABAgGeAVYBAgsAAagDAAGoAgABqAYAAQ8BvAHxAvACvAIH
+                        AewBDwYAARMBEgEQAUMDqAsAAQIBngFWAQILAAKoAQABqAIAAagGAAEPAZIB8wLyAfEC8AG8AQcB9wEP
+                        BgAB7AHtARIFqAoAAQIBngFWAQILAAGoAQABqAMAAagFAAEPAe0D9ALzAfIB8QLwAQcB7QEPBgAB6wSo
+                        AUQCaQkAAQIBngFWAQILAAGoBAABqAUAAQ8B7AH0AwAC9ALzAfIB8QHwAQcBDwYABKgBRAFqA2kIAAEC
+                        AZ4BVgECCwABqAUAA6gCAAEPAgAB8gEPAwAD9AHzAfIBvAHsAQ8FAAOoAUQBbwNpAWgBqAYAAQIBngGX
+                        AVYBIQECCgABqAYAAagDAAEPAQAB9AIPBAAB8gEAAfMBBwH0Ae8BDwUAAqgBRAKOAmkBaAOoBAABAgGe
+                        ApcBUAEnASEBAgkAAagFAAGoBQACDwEAAQ8BAAHyAQAB9AGSAQAB8QHsAfQB8gEPBQABqAFEAbECjgGx
+                        AWgBjAOoAwABAgGeAn0BlwFWAS0BJwEhAQIIAAGoBAABqAgAAQ8CAAEPAgABDwEAAfMBDwH0AfMBDwYA
+                        BI4BjQHsAq4CqAIAAQIBngJ9AZcDVgEtAScBIQECBwABqAMAAagJAAEPAgABDwIAAQ8BAAHzAQ8BBwHw
+                        AQ8HAAKOAY0E7AGuAYwBAAECAZ4BfQGXBlYBLQEnASEBAgYAAagCAAGoCQABDwIAAQcBDwIAAQ8BAAH0
+                        Aw8JAAKoAa4E7AGNEAIFAAGoAQABqAoAAQ8CAAIPAgABDwEAAfEBDwwAAqgBrgTsFQACqAwAAg8BAAEP
+                        AQAB8wMPDgACqAGuA+wVAAGoEQACDxIAAagBjAGuAuwhAAMEBAAIqAcAAa4CDwEOAREBDgERAhAFAAEH
+                        AvoEBwL5EgACBAMAAgQBAAGoBgABqAjsBwABQwEAAgcBAAIHAvoBBwIAAQcC+QEHDAAB5AQAAgQCAAIE
+                        AgABqAEABKgBAAGoAewDAAMHAe0HAAERAQABBwMACgcMAALkAwACBAIAAgQCAAGoBgABqAHsAwADBwHt
+                        AQAB6wHqAQAB6gGuAQABEQEAAQcBAAEHAQABBwIAAQcCAAEHAgABBwYACeQCAAIEAgACBAIAAagBAASo
+                        AQABqAHsAfECAAMHAfcHAAERAQABBwMACgcMAALkAwACBAMAAgQBAAGoBgABqAHsAgcBAAMHAewBAAHq
+                        AW0BAAKuAQABEAEAAQcBAAEHAQABBwIAAQcCAAEHAgABBwwAAeQEAAIEBgAIqAHsAwADBwHsBwABEAEA
+                        AQcHAAYHEQACBA4AAewD7QEHAvcCtAHPBa0BiwEAAQcCAATkAwABBwIAAQcRAAIEBwAB8wHvAuwB8QIA
+                        AewDAAEHAfcBAAG0BwABZgEAAQcDAAPkAQAG7AUAAeQLAAIEBgAB8wHcAQkCGQHHAa0B9wHsAwABBwH3
+                        AQADzwKLA4YBbAEAAQcCAATkCwAC5AsAAgQDAAIEAQABvAHcARkBtAG1AawBswHtAewDAAIfASABJQIH
+                        BAAB7AIAAQcBAAPkAQAB5AEABOwFAAnkBQACBAIAAgQCAAEZAfcBvAIJAa0BtAHtAewDBwHvASABRwFG
+                        AbwB8QEAAfEBkgEAAewDAAPkDgAC5AsAAgQCAAIEAgABCQElAUwBAAH0AhkCbQMAAUYBJgJGArwBAAHz
+                        AfABAAHsAgAD5AUABOwHAAHkCwACBAIAAgQBAAGaAUYBTAFGAUwB8wH0Ae8BvAESAR8BAAFGASUBRgHv
+                        AUYG7wHsAwAB5B0AAgQDAAIEAQABlAJGASUBTAEaAUsBAAHsAWcB6QJGCLUBRQHsIgADBAUAAZMCJQJF
+                        Ae8BAAHsBLUBBwG1Ae8BtQGZBLUB7AMAAQcB7wf3AbwIAAFmAosBrgEKAQ8BQwEOJQAB7QELBOoCbQHq
+                        AW0BEwFtAbwFAAEUAa0BpgGtAbQBiwKGAWYBFAEQBQABtAhlAWYCZQHsEAABEgFDAewBvAYHAbwBkgFt
+                        ARMBbQMAAWYBrQKsAbQB8QIJAbQBrQGLAa4FAAGLAvIB9AH2AfAB9AH2AfQB8gH2AfIBbBAAAW0B6wHv
+                        AfME8gHzAfEB8gG8AuwBbQHqAgABrQOsAbUB8QHwAQkBuwK1Ac8DAAHsAW0BpgHDAVgBGgH2AbsBkAEA
+                        ARoBbwHDAfMBrgEADvIBAAFtAfMB7AfyAfoB5AHwAuwBQwIAAawB0wKsAbUB8gEHAu0CtQG0AwACMQGG
+                        AXoBKQGgAQABdwGBAQABdQFfAhsBrgEACvID+gHyAQABbQLzAewB7wFtAQcBbQEHAW0BWgFRARcB8AHs
+                        AUMCAAGsAdMBsgGsAbUB8wG8Ae8BHAH3AbUBtAIAARoBegGgAa4BGgF6AfMBwwLcAfYBmgF1AfYB8QGu
+                        AQAO8gIAAW0C8wHsAQcBbQEHAW0BBwFtAe0BkwHyAfEBFQIAAawC0wHHAa4B9AHzAfEBvAIJAbQCAAEa
+                        AVgBoAGuAbsBcQG8AfYBlAF1AfYB8gG0AfIBGwGuEgABbQLzAewBBwFtAQcBbQEHAW0B7wETAe8B6wkA
+                        BAkBtAIAAZkBWAcAASUB9gHDASsBCQHDAa4B7AwAAgcBAAKoAQABbQLzAUMGAAFDAesDAAGyAQAE5AEA
+                        AQkBiwGGAYsBrgIAARoBeQGgAQAE5AEAARoC9gGTAvQBbQPsAQAE5AEAA+wBBwIAAewDAAqoAQABQwMA
+                        AbIB0wEAA+QBAAO1AYsBDwIAAZoBWAGgAYsBAAPkAQAB0wHNAdQB2gGzAYsBrgUAA+QFAALsAQACqAEA
+                        AqgBtQTiAbUCqAEAAUMDAAGzAQAE5AEAA7UBzwEPAgABGgF5AcMBAATkAQAEiwGtAYYFAATkAwAC7AYA
+                        AagB4gGoAbUCCQG1AagB4gGoAgABQwMAA+QBAAHkAQABcwH3AbUBtAENAgABGgFYAQAD5AEAAeQBAAHD
+                        AaABWQEUBgAD5AEAAeQBAALsBQACqAEAAagBGQEJBKgBCQEZAagCAAFDAgAD5AEAAfQCAAHwAgkBtAEN
+                        AgABGgEAA+QFAAH2AaABFAUAA+QOAAGoAQkBqAEJAuIBtQGoAQkBqANDAQAD5AEAAdQCCQEAAwkBtAEN
+                        AwAD5AEAAaABWAF6AQADmgFLBAAD5AEAAuwJAAKoAQACqAG1ARkCCQEZAbUCqAUAAeQBAAMJAbsBtQK0
+                        AYsBhgEPBAAB5AEAAcMBcwIaAZkBeQFYAXMGAAHkAQAB7A4ACqgGAAMVAkMBFQFDARUBDgUAARoBAAIa
+                        QwAITwEAAe8B6wH3CqgDAAG1As8DrgGMBYYCZgMACxILAAJPBlUBAAF0AUwBbgH3CAABqAMAAc8B1gG1
+                        AacBQwIHArwBEgOGAWYCAAFmAQcK7QFmCgABTwJVAZcBCAGYAZcBVQEAAZoBUwFMAW4B9waoAQABqAMA
+                        Ac8C1gG1AeoBFAHsAvMB7ASGAgABEgH0AvMB3QG8AgkDTwFtARILAAFyAU8BcgGaAZgClwIAAXoBUwFM
+                        AW4B9wYAAagDAAHPA9YB6gEAARQCGQHrAqcChgEAAWYBvAQAAfQBGQEJATMBNgEtAuwBhgsAAewBUgFT
+                        AVEEAAGoAXoBUwFMAW4BBwSoAQABqAMAAa8B1wLWBOoBbQGuAs8BpwGGAQABEgYAAfQBGQH6ATkBLQL3
+                        ARIBAAKoBwABHAFSA1MBHAMAAagBAAF6AVMBTAHtAbUEtAG1AwABtQIJA9YBtQGvBc8BhgEAARIHkgHt
+                        Ak8BSQL3ARIEAAWoAYwBUgJTAVkBUwF0AwABqAEAAagBmgEHAa4BtAG1AwkCtQIAAbUB3QEJA88CrQGn
+                        AYYBpgLPAYYBAAESC+8B7AH3ARIBAAKoAQACqAMJAQcBUgJTAXoBUgGTAwABqAMAAbUBtAIZAeICAAHd
+                        ArUBAAG1Ad0BzwMAAfQB8wEZAfABvAGmAc8BjAEAAYYC7wLxAfACvAQHARIB9wESBAABqAG1AagBGQHi
+                        ARkBdAFLAnQBUgGoAwABqAEAAqgBtAEJAdYDCQEAAd0BCQG0AQABtQHdAc8EAAH0AfMBGQHwAYYBzwGu
+                        AgAChgHrArwBBwHvAbUB9wGSAhIB9wESAQACqAEAAagB9AG1AagBCQHiAfABSwN0AagDAAGoAQABqAEA
+                        AbQBGQEJARkB4gH0AQABCQEZAbQBAAHWAd0BzwUAAfQB8wEZAacBzwGuBAABDwEABQcBAAEPARQB7QFm
+                        BAABqAIZAdYEqAHPAhkBqAMAAagBAAKoAbQBGQHWAwkB4gEJARkBtAEAAdYB3QG1BgAB9AHzAa0BrwGu
+                        BAABCgEHBRIBAAESAQ8BZgIAAqgBAAGoARkCCQGoAbUB8gGoAbUBCQEZAagDAAGoAwABtAEJBRkCCQG0
+                        AQABCQHdAdYHAAH0Aa0BZgHPBQABDwEABfABAAEPBgABqAEZAbUBqAEJA+IBqAGvAQkBqAMAAagBAAKo
+                        AQcBtQLdAQkB1gEZAQkBtAG1AQABCQHdAdYIAAPPBQABEAHyBRUBAAEVAaECAAKoAQABqAG1AagBCQEZ
+                        AwkBGQGoAQkBqAMAAagBAAOoA7UDCQK0AgAECQHXAdYFtQGvAs8GAAEPB/QBDwUAAqgHCQEZAqgDAAGo
+                        BQABBwS0AbUYAAgPBQAMqAMADKgTAA2oBAANqCIAAagLAAGoBAABqAsAAagiAAGoCwABqAQAAagLAAGo
+                        EwAJAwYAAagLAAGoBAABqAsAAagCAA7yAgAB+wEACQMFAAGoBAABqAYAAagEAAGoBgABqAQAAagCAAry
+                        A/oB8gMAAfsBAAkDBAABqAMAAqgGAAGoBAABqAYAAqgDAAGoAgAO8gIAAfsBAAH7AQAJAwMAAagCAAio
+                        AQABqAQAAagBAAioAgABqBMAAfsBAAH7DAABqAEACagBAAGoBAABqAEACagBAAGoAQAB7AwAAgcCAAH7
+                        AQAB+wEAAfsBAAH7AQAB+wcAAagCAAioAQABqAQAAagBAAioAgABqAEADOwBBwIAAewCAAH7AQAB+wEA
+                        AfsBAAH7CAABqAMAAqgGAAGoBAABqAYAAqgDAAGoDgAC7AIAAfsBAAH7DQABqAQAAagGAAGoBAABqAYA
+                        AagEAAGoDAAC7BQAAagLAAGoBAABqAsAAagKAALsFgAEqAgAAagEAAGoCAAEqAgAAuwZAAGoAQABqAgA
+                        AagEAAGoCAABqAEAAagFAAEOAQAC7BwAAqgIAAGoBAABqAgAAqgEAAHsAQAC7B8ACqgEAAqoKQABqAsA
+                        CZIMAAmSDQABqAcAA6gEAASoAgABkgO8BAABkgwAAZIEAAO8AZINAAGoBgABqAEAAagBAAGoBQACqAIA
+                        AZIDvAQAAZIMAAGSBAADvAGSAgACqAEAAqgBAAKoAQAFqAYAAagGAAGoAQABqAIAAZIEvAMAAZIMAAGS
+                        AwAEvAGSAgABqAoAAagIAAGoBQABqAIAAagCAAGSBbwCAAGSDAABkgIABbwBkg0AAagUAASSBLwBkgwA
+                        AZIEvASSAgABqA8AAqgBAAOoAQACqAcABJICvBKoArwEkgIAAagKAAGoBAABqAcAAagIAAOSArwBqAEA
+                        AeIBAAHiAQAB4gG7AqgBuwHiAQAB4gEAAeIBAAGoArwDkg4AAagQAAGoBQAEkgGoAgAB4gEAAeIBAAG7
+                        AqgBuwEAAeIBAAHiAgABqASSBAABqA8AAagHAAGoBAABqAgAAagBAAHiAQAB4gEAAeIBuwKoAbsB4gEA
+                        AeIBAAHiAQABqAgAAagKAAGoBAABqAcAAagBAAWoAgABqAQAAagCAAHiAQAB4gEAAbsCqAG7AQAB4gEA
+                        AeICAAGoBAABqA4AAagEAAGoBwABqAQAAagCAAOoAwABqAEAAeIBAAHiCKgB4gEAAeIBAAGoAwADqAIA
+                        AagbAAGoBAABqAQAAagCAAHiAQABqAK7AqgCuwGoAQAB4gIAAagEAAGoAwABqAoAAagEAAGoBwABqAgA
+                        AagEAAGoBAABqAG7AagCAAGoAbsBqAQAAagEAAGoAwACqAEAAqgBAAKoAQADqAQAAqgBAAOoAQACqAkA
+                        A6gBAAeoBAAHqAEAA6hDABCoAgANqA0AAfcB6wHvDQAB9wHrAe8BAAGoBAABqAgAAbwBqAIAAagDGQMJ
+                        BdwBqAwAAfcBbgFMAXQMAAH3AW4BTAF0AQABqAQAAagIAAG8AagCAAGoAhkBAgGYAZcBTwFxAQkD3AGo
+                        CwAB9wFuAUwBUwGaCwAB9wFuAUwBUwGaAQABqAQAAagIAAG8AagCAAGoAhkFAgFPA9wBqAoAAfcBbgFM
+                        AVMBegsAAfcBbgFMAVMBegIAAagEAAGoCAABvAGoAgABqALzAwIBuwEZAQID3AGoCQABBwFuAUwBUwF6
+                        CwABBwFuAUwBUwF6AwABqAQAAagIAAG8AagCAAGoAvMEAgEZAQkD3AGoAwABtQQTAbUB7QFMAVMBegYA
+                        AbUEEwG1Ae0BTAFTAXoEAAGoBAABqAgAAbwBqAIAAagG9AIJARkCCQGoAgABtQETAQkCGQEJARMBrgEH
+                        AZoGAAG1ARMBCQIZAQkBEwGuAQcBmgUAAagEAAGoCAABvAGoAgABqAH0AQAD9AMCARkCCQGoAQABtQET
+                        AgACEwIZARMBtQYAAbUBEwIAAfQB4gIZARMBtQYAAagEAAGoCAABvAGoAgABqAH0AQABAgGYAfQBmAIC
+                        AhkBCQGoAQABEwEJAgACEwEZAdwBCQETBgABEwEJAgAB9AHiARkB3AEJARMGAAGoBAABqAIAAbwFAAG8
+                        AagCAAGoAgABlwUCAxkBqAEAARMBGQYTARkBEwYAARMBGQYTARkBEwYAAagEAAGoCAABvAGoAgABqAMA
+                        AZcCAgGYAQIBGQEJAdYBqAEAARMBGQYTARkBEwYAARMBGQYTARkBEwYAAagEAAGoCAABvAGoAgABqAYA
+                        AvQB3QOoAQABEwEJAhkCEwHcARkBCQETBgABEwEJAhkC4QHcARkBCQETBgABqAQAAagIAAG8AagCAAGo
+                        BwAB9AEZAagBGQGoAQABtQETARkB3AITAfQBAAETAQcGAAG1ARMBGQLcARkB9AEAARMBBwYAAagE8AGo
+                        CAABvAGoAgABqAQAAvQC8wG8AqgDAAG0ARMBCQIZAQkBEwG1CAABtAETAQkCGQEJARMBtQcAAagE8AGo
+                        CAABvAGoAgALqAUAAbUEEwEHCgABtQQTAQcIABCoMAABQgFNAT4HAAE+AwABKAMAAUADAAHQAwABAQEA
+                        AQEFAAGAAQYWAAP/gQAG/wF/B/8BfwX/AeABAwE7Bf8BwAEBATsC/wHnAc8B/wHAAQEBAgE2AcEB8wGf
+                        AQcBwAEBAVoBFgHDAfsBvwGHAcABAQFaAdYBxwH7Ab8BxwH+AT8BWgH2AcsB+wG/AacB/gE/AVoB9gHc
+                        AfMBngF3Af4BPwFaAfYB/wEHAcEB/wH+AT8BWgH2BP8B/gE/AVoBlgT/AfwBHwFCATAE/wH8AR8BQwEw
+                        BP8B/gE/AX8H/wIAAfABAAb/AY8B/gGAAR8C/wHgAX8BiAKCAR0BgAEBAYABDwGKAf4BgAEdAYABAQGA
+                        AQEBiAGCAYABEAGAAQEBgAEBAY8B/gGAAR0BgAEBAYABAQGIAQIBmgEdAYABAQGAAQEBiAECAZwBHwGA
+                        AQEBgAEBAY8B/gGeAZ0BgAEBAYABAQGAAQEBnwGdAYABAQGAAQEBgAEHAYABHwGAAQEBgAEBAaoBFwH/
+                        Af0BgAEBAYABAQGiARcB/wH9AYABAQGAAQEBvwH3Ae8D/wHAAQEBgAEHAe8B/QL/AfgBBwL/AeQBkQT/
+                        AgAC/wHAAQEC/wF7Af4BgAEBAd8B/QGAAQ8BewH+AYABwQHfAb0BoAEPAUoBAgGAAcEB3wG9AaABDwFL
+                        Af4BgAHBAd8BrQGgAY8BSgECAYABAQHfAZ0BoAEPAXsB/gGAAQEB0AEFAaABDwFKAQIBgAEBAdABBQGg
+                        AQ8BSwH+AY4BAQHQAQ0BoAEPAUoBAgGPAQEB3QGdAaABAAF7Af4BjwGBAd8BrQGgAQABSgECAY8BwQHc
+                        Ac0BgAEAAUsB/gGPAeEB3wHBAfgBAAFKAQIBjwHxAd8B6wH8AQABewH+AYABAQHfAecB/gEMAgAC/wHA
+                        AQ8C/wHgAQAB+AEDAcABAQL/AeABAAGQAQEB3wH9Av8B4AEgAgAB3wG9Av8B4AEAARABAAHfAb0CAAEg
+                        AwAB2gH9AgABAgEAARABAAHcAf0CAAFAAwAB0AEFAgABeQGAARABAAHQAQUCAAFEAwAB2AEFAgABVwGA
+                        ARABAAHcAd0CAAFEASABFwH8AdoB/QIAAX8B6AIEAdwBzQIAAUABIAGXAf0B3wHBAgABQAEvAfcBhQHf
+                        AesCAAF/Ae8B9wH9Ad8B5wL/AQABDwHwAQEBwAEPCP8BAAHQBv8B/gHHA/8B/gHAAR8BAAHEAv8BggEO
+                        AcABDwHwAQMBwAEBATIBZgHAAQcBAAEBAd8B/QEyAWYBwAEDAfABAwHfAf0BkgFmAcABAwEAAcQB3wH9
+                        AcIBZgHAAQMB/gHHAd8B/QEiAWYBwAEDASAB1AHfAf0BhgEOAcABAwG4AfUB3wH9Af4BfgHAAQMBIAEE
+                        Ad8B/QH+AX4BwAEDAeABBwHAAQEB/gF+AdABAwEAAQQD/wH+AcABAwEAAfQG/wH8AfcG/wEAAfAB/wE/
+                        Af8BxwH4AQcC/wH+AT8B/wHbAfgCBwH/AfwBPwH/AbcB8AEHAQEB/wH8AT8B+wG3AeABAwHwAR8B/AE/
+                        AfkBbwHAAQMB8AEPAfwBPwH6Ae8BgAEBAfgBBwH8AT8B+wHfARwBAQH4AQMB/AE/AfsB4wFnAQAB+AEB
+                        AfgBHwH7AfcBRwGgAfgBAAHwAQ8B+wHvAZUBIAH4AQAB4AEHAfsB3wHtAaAB/AEAAcABAwH7Ab8B7QGg
+                        Af4BAAGAAQEB+wF/AdkBoQH/AwAB+gH/AdkBpwH/AYAC/wH5Af8B5QEPAf8BwAL/AfsB/wH+AX8B/wHg
+                        AfgBAwH/Ad4BjwEAAf4BAAGQAQEB/wHOATkBfgEAAf4CAAH/AcYBMwFCAXAB/gEQAQAB8AECATMBfgFw
+                        AZICAAHwAQABMwFCATAB/gEQAQAB8AECATkBfgEQAZICAAH/AcYBPwEAAXAB/gIAAXsBzgE/Af8EAAFz
+                        Ad4BPwGDAXIB/gEQAQABYwH/AT8BAAFyAgABfAFAAQ8BOQEAAXABPQEAAQQBAAEPATMCAAElAYIBfQFA
+                        AQ8BMwEQAXABJQEHAQUBYwH/ATIBAAEgAQEBhwH9AXMB/wE5AQEBAAEBAdABAQF7Af8BjwGBAQABAQHA
+                        AQ8B8AEPBP8BgAEDAeABAwHgAQAC/wEAAQEBwAEDAeABAAGAAQECAAHAAQMBgAEgBAABwAEDAYEBIAQA
+                        AcABAwQAAYABAAHAAQMCAAGAAQABwAEAAcABAwIAAUABcAEhAfkBwAEDBAAB4AEFAcABAwIAAfABYQEg
+                        AQUBwAEDAQABAQHgAQcB4AEGAcABAwEAAQcBwAEfASABBgGAAQMBAgFHAYABfwHgAgABAwEAAQcBAQF/
+                        ASABBwGAAQMBgAEPAYcB/wHgAQcBwAEPAYcB/wHfBv8BAAGAAQMBgAEBAcABBwH/AQABhwH7AYABAQGA
+                        AQMB/wEAAYABCwGAAQEBgAEDAf8BgAHBAfsBgAEBATwBAQH/AcMBwAELAYABAQF+AQEBPwGBAdABAwGA
+                        AQEBAAEBAeABAQHQAQEBgAEBAQABAQEgAQEB3AEYAY4BAQEAAQEB4AEBAdABCAGPAQEBgAEBASABAQHU
+                        AQgBjwGBAegBIQHgAQEB0AEAAY8BwQHgASMBIAEBAdwBAAGPAeEB9AEXAeABAQHQAQABjwHxAfABEwEg
+                        AQEB0AEBAYABAQH4AQMB4AEBAd8BAwL/AfwBAwHgAQEBwAEDAv8BgAEDAcABAQT/Ab8B+wHfAf0C/wEA
+                        AR8BvwH7Ad8B/QGAAQEBAAEPAb8B+wHfAf0DAAEHAb0B+wHfAb0CAAFAAQMBuQH7Ad8BnQIAASABAQGw
+                        AQsB0AENAYABAAFQAQABoAELAdABBQF/AfABKgGfAbABCwHQAQ0CAAFVAV8BuQH7Ad8BnQH/AeEBIAEf
+                        Ab0B+wHfAb0B/wGHAY8B8QG/AfsB3wH9Af4BHwH/AfkBhwH7Ad8B4QH4AX8B/wF1AdcB+wHfAesB4QL/
+                        AY8B5wH7Ad8B5wGHA/8B8AEDAcABDwT/AfsB/wGAAT8B/AEBAf8B9wHxAeEBhwG/Af0B4QH/AfcB6gH5
+                        AYcBvwH9AeEBkgFBAfsB9QGDAb8B/QHBAb8B9wH7Ae0BgQG/Af0BgQH/AfcC/wGAAT8B/AEBAb8B/wGR
+                        AT8BgAIAAQEBvwH3Ar8BwAGoARUBAwH/AfcB/wH7AeAB1AErAQcBvwH/Ab8BvQH+AagBFQF/Ab8B9wG/
+                        AaAB3gHUASsBewH/AfcBvwG9AY4BoAEFAXEBvwL/AfsB3gHQAQsBewG/AfcCvwHeAfEBjwF7AZIBRwGR
+                        AT8B4gEDAcABRwj/AgABwAEBAf8B8QH/AfEBewH8AcABAQH/AeEB/wHhAUoBAAHAAQEB/wHBAf8BwQF7
+                        AfwBwAEBAf8BgwH/AYMBSgEAAcABAQH/AQcB/wEHAUsB/AHAAQEBwAEPAcABDwF6AQABwAEBAYABHwGA
+                        AR8BSwH8AcgBAQEwAT8BMAE/AUoBIAHIAQEBMAE/ATABPwF6ATwB2AEBAQABPwEAAT8BSgEgAdwBAQEA
+                        AT8BAAE/AUsB/AHfAYEBAAE/AQABPwF6AQAB3wHBAQEBPwEBAT8BAgEAAd4BAwGAAX8BgAF/AQMB/AHA
+                        AQcBwAH/AcAB/wIABv8L
+                </value>
+        </data>
+</root>
