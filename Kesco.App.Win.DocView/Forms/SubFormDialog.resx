@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -949,7 +949,7 @@
     <value>Save...</value>
   </data>
   <data name="toolStripMenuItemSavePart.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
-    <value>Ctrl+F2</value>
+    <value>Control, F2</value>
   </data>
   <data name="toolStripMenuItemSavePart.Size" type="System.Drawing.Size, System.Drawing">
     <value>266, 22</value>
@@ -994,7 +994,7 @@
     <value>Placing in the work folders...</value>
   </data>
   <data name="toolStripMenuItemEndWork.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
-    <value>Del</value>
+    <value>Delete</value>
   </data>
   <data name="toolStripMenuItemEndWork.Size" type="System.Drawing.Size, System.Drawing">
     <value>266, 22</value>
@@ -1039,7 +1039,7 @@
     <value>263, 6</value>
   </data>
   <data name="toolStripMenuItemDocPartDelete.ShortcutKeys" type="System.Windows.Forms.Keys, System.Windows.Forms">
-    <value>Ctrl+Del</value>
+    <value>Control, Delete</value>
   </data>
   <data name="toolStripMenuItemDocPartDelete.Size" type="System.Drawing.Size, System.Drawing">
     <value>266, 22</value>
@@ -1415,3 +1415,4 @@
                 </value>
         </data>
 </root>
+
