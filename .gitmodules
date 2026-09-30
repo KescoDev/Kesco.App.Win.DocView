@@ -1,36 +1,36 @@
 [submodule "Kesco.Lib.Win.Data"]
 	path = Kesco.Lib.Win.Data
-	url = git@github.com:Postnn/Kesco.Lib.Win.Data.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Data.git
 [submodule "Kesco.Lib.Win.Document"]
 	path = Kesco.Lib.Win.Document
-	url = git@github.com:Postnn/Kesco.Lib.Win.Document.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Document.git
 [submodule "Kesco.Lib.Win.DocumentImageEditor"]
 	path = Kesco.Lib.Win.DocumentImageEditor
-	url = git@github.com:Postnn/Kesco.Lib.Win.DocumentImageEditor.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.DocumentImageEditor.git
 [submodule "Kesco.Lib.Win.DocViewHelp"]
 	path = Kesco.Lib.Win.DocViewHelp
-	url = git@github.com:Postnn/Kesco.Lib.Win.DocViewHelp.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.DocViewHelp.git
 [submodule "Kesco.Lib.Win.Error"]
 	path = Kesco.Lib.Win.Error
-	url = git@github.com:Postnn/Kesco.Lib.Win.Error.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Error.git
 [submodule "Kesco.Lib.Win.HtmlEditorControl"]
 	path = Kesco.Lib.Win.HtmlEditorControl
-	url = git@github.com:Postnn/Kesco.Lib.Win.HtmlEditorControl.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.HtmlEditorControl.git
 [submodule "Kesco.Lib.Win.Log"]
 	path = Kesco.Lib.Win.Log
-	url = git@github.com:Postnn/Kesco.Lib.Win.Log.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Log.git
 [submodule "Kesco.Lib.Win.Options"]
 	path = Kesco.Lib.Win.Options
-	url = git@github.com:Postnn/Kesco.Lib.Win.Options.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Options.git
 [submodule "Kesco.Lib.Win.PrintReport"]
 	path = Kesco.Lib.Win.PrintReport
-	url = git@github.com:Postnn/Kesco.Lib.Win.PrintReport.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.PrintReport.git
 [submodule "Kesco.Lib.Win.Receive"]
 	path = Kesco.Lib.Win.Receive
-	url = git@github.com:Postnn/Kesco.Lib.Win.Receive.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Receive.git
 [submodule "Kesco.Lib.Win.SingleInstance"]
 	path = Kesco.Lib.Win.SingleInstance
-	url = git@github.com:Postnn/Kesco.Lib.Win.SingleInstance.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.SingleInstance.git
 [submodule "Kesco.Lib.Win.Win"]
 	path = Kesco.Lib.Win.Win
-	url = git@github.com:Postnn/Kesco.Lib.Win.Win.git
+	url = git@github.com:KescoDev/Kesco.Lib.Win.Win.git
