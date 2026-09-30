@@ -160,3 +160,11 @@ before-add/added/placements и scenario.json сохраняет в TEMP либо
 `Test-DocViewMessages.ps1` — read-only --demo сценарий: сообщения/страницы,
 счётчики, hidden/show, очистка при multiple selection/смене папки и shutdown.
 Только scoped UIA; контрольные PNG и scenario.json — в TEMP/ArtifactDirectory.
+
+Test-DocViewMessageRead.ps1 проверяет ручное read/unread для всех текущих
+сотрудников --demo-substitution, mixed selection, общую историю и сохранение
+выделения/счётчиков. -NativeKeys дополнительно проверяет Space в проверенном HWND:
+прочтение и отсутствие обратного unread. -Automatic запускает --demo-auto-read:
+пятиисекундный deadline, смена выделения, отсутствие повторного auto после ручного
+unread и закрытие с ожидающим deadline. Синтетические данные только в памяти;
+скриншоты и JSON-результат сохраняются в TEMP/ArtifactDirectory, вне Git.

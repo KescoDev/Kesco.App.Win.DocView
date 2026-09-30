@@ -49,3 +49,10 @@ IMessageReader возвращает 125 сообщений для докумен
 чтение использует текущую видимость и состояние синтетических memberships.
 Workspace содержит точные счётчики этого симулятора под folderLock. Роли,
 приоритет получателей и язык проверяются SQL-тестами, а не этим набором.
+
+IMessageReadStore моделирует отдельные отметки основных сообщений под folderLock,
+диапазоны истории и счётчики. SimulatedSubstitutionArchive обходит два текущих
+контекста при активном Granted. ReadDelayMilliseconds по умолчанию 0;
+--demo-auto-read задаёт 5000. Это явный тестовый режим, а не значение SQL-настройки.
+MessageReadTests/ControllerTests и GUI проверяют очередь и историю; SQL side effects
+остаются предметом integration tests.

@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 /// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
-public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
+public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMessageReadStore, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
 {
     // Protects synthetic hierarchy/identity across overlapping reads and writes; no production authorization data.
     private readonly object folderLock = new();
@@ -18,6 +18,10 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFo
     // Base memberships can be removed without losing the synthetic archive or its independent message state.
     private readonly HashSet<(int DocumentId, int? FolderId)> removedWork = [];
     private readonly HashSet<int> readMessages = [];
+    // Receipt overrides share folderLock; end-work and explicit/history marks observe the same synthetic state.
+    private readonly Dictionary<(int Document, int Message), bool> messageMarks = [];
+    /// <summary>Explicit simulator setting: disabled in existing manual GUI scenarios; auto-read tests opt into a positive delay.</summary>
+    public int ReadDelayMilliseconds { get; set; }
     private static readonly DateTime Epoch = new(2026, 9, 30, 12, 0, 0);
     private static readonly WorkFolderKey Root = new(1);
     private static readonly WorkFolderKey Contracts = new(1, 10);
@@ -72,7 +76,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFo
         IEnumerable<WorkDocument> initial = folder == Root ? Documents : folder == Contracts ? Documents.Select(x => x with { WorkItemId = x.WorkItemId + 125 }) : [];
         return addedWork.Where(x => x.Key.FolderId == folder.FolderId).Select(x => x.Value)
             .Concat(initial.Where(x => !removedWork.Contains((x.DocumentId,folder.FolderId))))
-            .Select(x => readMessages.Contains(x.DocumentId) ? x with { IsRead=true } : x).ToArray();
+            .Select(x => x with { IsRead = IsDocumentRead(x.DocumentId) }).ToArray();
     }
 
     /// <summary>Reads a consistent synthetic batch under the same lock as hierarchy/membership mutations; not production authorization.</summary>
@@ -86,7 +90,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFo
                 .ToLookup(x=>x.doc.DocumentId);
             return new(documentIds.Select(id=>new DocumentWorkState(id,Lookup(id)!.Title,1,
                 all[id].Select(x=>new WorkPlacement(x.doc.WorkItemId,x.key)).ToArray())).ToArray(),
-                documentIds.Where(id=>!Lookup(id)!.IsRead && !readMessages.Contains(id)).ToArray());
+                documentIds.Where(id=>!IsDocumentRead(id)).ToArray());
         }
     }
 
@@ -111,7 +115,12 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFo
                     else if(!change.Present && existing is not null)
                     { addedWork.Remove((id,change.Folder.FolderId));removedWork.Add((id,change.Folder.FolderId));removed++; }
                 }
-                if(request.EndWork && request.ReadMessages && !Lookup(id)!.IsRead && readMessages.Add(id))read++;
+                if(request.EndWork && request.ReadMessages && !IsDocumentRead(id))
+                {
+                    readMessages.Add(id);
+                    foreach(var key in messageMarks.Keys.Where(k=>k.Document==id).ToArray())messageMarks.Remove(key);
+                    read++;
+                }
             }
             return new(added,removed,read);
         }
@@ -135,12 +144,49 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFo
         {
             var document = VisibleDocuments(folder).FirstOrDefault(d => d.DocumentId == documentId);
             if (document is null) return null;
-            var rows = Enumerable.Range(1, documentId == 1001 ? 125 : 3).Skip(page.Offset).Take(page.Size + 1)
-                .Select(i => new DocumentMessage(1000 - i, $"Тестовое сообщение {i:000}. Проверьте документ и его реквизиты.",
-                    Epoch.AddMinutes(-i), 2, "Тестовый отправитель", "Тестовый архив", document.IsRead || i > 1)).ToArray();
+            var rows = MessageRows(documentId).Skip(page.Offset).Take(page.Size + 1).ToArray();
             return new(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
         }
     }
+
+    private IEnumerable<DocumentMessage> MessageRows(int documentId) => Enumerable.Range(1, documentId == 1001 ? 125 : 3)
+        .Select(i => new DocumentMessage(1000-i, $"Тестовое сообщение {i:000}. Проверьте документ и его реквизиты.", Epoch.AddMinutes(-i),
+            2, "Тестовый отправитель", "Тестовый архив", messageMarks.TryGetValue((documentId,1000-i), out bool marked)
+                ? marked : readMessages.Contains(documentId) || Lookup(documentId)!.IsRead || i>1));
+    private bool IsDocumentRead(int documentId) => MessageRows(documentId).All(m=>m.IsRead);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<int>> GetEmployeesAsync(CancellationToken token)
+    { token.ThrowIfCancellationRequested(); return Task.FromResult<IReadOnlyList<int>>([1]); }
+    /// <inheritdoc />
+    public Task<MessageReadOptions> GetOptionsAsync(CancellationToken token)
+    { token.ThrowIfCancellationRequested(); return Task.FromResult(new MessageReadOptions(ReadDelayMilliseconds)); }
+    /// <summary>Simulates the exact original range/max-only initial unread behavior under folderLock.</summary>
+    public async Task<MessageReadReceipt?> MarkAsync(int employeeId,int documentId,bool read,CancellationToken token)
+    {
+        await Task.Delay(80,token).ConfigureAwait(false);
+        lock(folderLock)
+        {
+            token.ThrowIfCancellationRequested();
+            if(employeeId!=1 || Lookup(documentId) is null)return null;
+            var messages=MessageRows(documentId).Where(m=>!read || !m.IsRead).ToArray();if(messages.Length==0)return null;
+            int min=messages.Min(m=>m.Id),max=messages.Max(m=>m.Id);
+            MarkRange(documentId,read ? min : max,max,read);return new(1,documentId,min,max,read);
+        }
+    }
+    /// <summary>Replays the whole captured range without restoring an earlier snapshot; synthetic archive survives end-work.</summary>
+    public async Task<bool> ReplayAsync(MessageReadReceipt receipt,bool read,CancellationToken token)
+    {
+        await Task.Delay(80,token).ConfigureAwait(false);
+        lock(folderLock)
+        {
+            token.ThrowIfCancellationRequested();
+            if(receipt.EmployeeId!=1 || Lookup(receipt.DocumentId) is null || !MessageRows(receipt.DocumentId).Any(m=>m.Id==receipt.MaxMessageId))return false;
+            MarkRange(receipt.DocumentId,receipt.MinMessageId,receipt.MaxMessageId,read);return true;
+        }
+    }
+    private void MarkRange(int document,int min,int max,bool read)
+    {foreach(var message in MessageRows(document).Where(m=>m.Id>=min && m.Id<=max).ToArray())messageMarks[(document,message.Id)]=read;}
 
     /// <summary>In-memory rename simulator; enforces owner/root/missing checks and resets on application restart.</summary>
     public async Task<WorkFolder?> RenameAsync(WorkFolderKey folder, string name, CancellationToken cancellationToken)

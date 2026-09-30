@@ -23,9 +23,9 @@ public sealed class WorkHistoryController(WorkHistory history) : INotifyProperty
     /// <summary>Safe visible outcome, separate from archive navigation status.</summary>
     public string Status {get;private set;}="";
     /// <summary>Newest-first legacy entries for menu selection.</summary>
-    public IReadOnlyList<WorkHistoryEntry> Undo=>history.Undo;
+    public IReadOnlyList<ArchiveHistoryEntry> Undo=>history.Undo;
     /// <summary>Newest-first redo entries; a new legacy registration clears them.</summary>
-    public IReadOnlyList<WorkHistoryEntry> Redo=>history.Redo;
+    public IReadOnlyList<ArchiveHistoryEntry> Redo=>history.Redo;
     /// <summary>Whether a single undo command may enter the queue.</summary>
     public bool CanUndo=>!disposed && !IsBusy && !IsUncertain && Undo.Count>0;
     /// <summary>Whether a single redo command may enter the queue.</summary>
@@ -36,6 +36,8 @@ public sealed class WorkHistoryController(WorkHistory history) : INotifyProperty
     public void RecordAdded(WorkPlacementReceipt receipt){EnsureRegistration();history.RecordAdded(receipt);Changed();}
     /// <summary>Called by batch controller after commit, with the original UI selection/source captured before navigation.</summary>
     public void RecordBatch(WorkBatchRequest request,WorkFolderKey source){EnsureRegistration();history.RecordBatch(request,source);Changed();}
+    /// <summary>Registers a confirmed explicit/automatic message tuple before the next cancellable operation starts.</summary>
+    public void RecordRead(MessageReadReceipt receipt){EnsureRegistration();history.RecordRead(receipt);Changed();}
     private void EnsureRegistration(){ObjectDisposedException.ThrowIf(disposed,this);if(IsBusy)throw new InvalidOperationException("History replay owns state.");}
     /// <summary>Enqueues undo/redo for one or several entries; does not use a timer to discover command completion.</summary>
     public Task ReplayAsync(bool forward,int count=1)

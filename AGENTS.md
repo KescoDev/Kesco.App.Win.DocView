@@ -17,8 +17,11 @@ older branch/publication instructions below:
   `codex-baseline-20260930-125236` has already been published. Do not replace it.
 - Within the selected migration area/scenario, continue implementation and
   validation without routine confirmation pauses. Commit completed increments
-  locally and proceed to the next required step. Stop at a completed area/scenario
-  boundary, or for a genuinely mandatory unresolved user decision.
+  locally and proceed to the next required step. The user subsequently authorized
+  continuous work for ten hours (2026-09-30 19:33 UTC through 2026-10-01 05:33 UTC):
+  during this window, immediately start the next planned scenario after completing
+  one. Pause only for a genuinely mandatory unresolved user decision or at the
+  end of that window; do not request routine confirmation at scenario boundaries.
 - For B04.03 work undo/redo, the user explicitly selected the legacy limitations:
   group placement additions record only the first document; placement removal has
   no history; undo end-work restores only the captured source folder per document,

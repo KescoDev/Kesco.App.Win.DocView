@@ -10,7 +10,7 @@ view for own-folder create/rename; FolderController in Presentation.Core owns th
 workflow and applies results to the model. MainWindow drains the controller on close.
 Both toolbar and tree context menu open it. FolderCreateTests/FolderRenameTests and
 tools/Test-DocViewFolderCreate.ps1 / Test-DocViewFolderRename.ps1 validate these workflows.
-Selection does not mark the document read.
+Selection arms the separate B06.03 auto-read workflow when its delay is positive.
 
 FolderDeleteWindow is the passive, owned modeless confirmation view for deleting
 an own-folder subtree. It displays the captured target and Yes/No/Cancel (default
@@ -74,3 +74,12 @@ MessagePane — пассивная C# панель под вкладками д�
 MessageController. MainWindow отсоединяет подписки после дренирования модели.
 Дерево показывает собственные счётчики папок и выделяет непрочитанное жирным.
 Test-DocViewMessages.ps1 проверяет сценарий; размещение панели из настроек — B19.
+
+B06.03: Archive.MarkRead переключает прочтение выделенных документов; Space в
+таблице только читает. Archive.ReadStatus показывает результат, включая частичный.
+MainWindow делегирует команду MessageReadController, при записи отключает
+конфликтующие редакторы/history и восстанавливает UI-выбор после сверки модели.
+SQL использует сохранённый delay/default 5000 мс. --demo оставляет auto выключенным,
+--demo-auto-read явно включает пять секунд для GUI-теста. Закрытие сначала
+дожидается очереди отметок, затем истории. Test-DocViewMessageRead.ps1 проверяет
+ручную/автоматическую отметку и Space через -NativeKeys.

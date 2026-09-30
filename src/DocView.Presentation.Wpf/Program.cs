@@ -15,11 +15,13 @@ internal static class Program
     private static int Main(string[] args)
     {
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
-        bool demo = substitutions || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
+        bool demo = substitutions || autoReadDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
         var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
         var simulated = demo ? new SimulatedArchiveReader() : null;
+        if(autoReadDemo)simulated!.ReadDelayMilliseconds=5000;
         IArchiveReader reader = database is not null ? new SqlArchiveReader(database) :
             substitutions ? new SimulatedSubstitutionArchive(simulated!) : simulated!;
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
@@ -27,7 +29,6 @@ internal static class Program
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
-        var model = new ArchiveViewModel(browser, preview, messages);
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
@@ -37,7 +38,12 @@ internal static class Program
         var work = new DocumentWorkService(workStore, logging.CreateLogger<DocumentWorkService>());
         IWorkBatchStore batchStore=database is null ? (IWorkBatchStore)reader : new SqlWorkBatchStore(database);
         var batch=new WorkBatchService(batchStore,logging.CreateLogger<WorkBatchService>());
-        var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>()));
+        IMessageReadStore readStore=database is null ? (IMessageReadStore)reader : new SqlMessageReadStore(database);
+        var readService=new MessageReadService(readStore,logging.CreateLogger<MessageReadService>());
+        var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>(),readService));
+        ArchiveViewModel? model=null;
+        var readMarks=new MessageReadController(readService,history,()=>model!.ReconcileReadAsync());
+        model=new ArchiveViewModel(browser,preview,messages,readMarks);
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history,source),history));

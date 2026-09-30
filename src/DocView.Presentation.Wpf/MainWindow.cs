@@ -49,6 +49,8 @@ internal sealed class MainWindow : Window
     private IAsyncDisposable? workController;
     private Window? workWindow;
     private readonly MessagePane? messagePane;
+    private readonly Button? markRead;
+    private readonly TextBlock? readStatus;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
     internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null)
@@ -94,6 +96,15 @@ internal sealed class MainWindow : Window
             documentTools.Items.Add(ActionButton("Сообщения", "Archive.ToggleMessages", () => messages.SetVisibleAsync(!messages.IsVisible)));
         AttachHistoryMenu(undoWork,false);AttachHistoryMenu(redoWork,true);
         DockPanel.SetDock(documentTools, Dock.Top); layout.Children.Add(documentTools);
+        if(model.ReadMarks is {} readMarks)
+        {
+            var messageTools=new ToolBar {Padding=new Thickness(6)};
+            markRead=ActionButton("Отметить прочитанным","Archive.MarkRead",()=>MarkMessagesAsync(false));
+            messageTools.Items.Add(markRead);readStatus=new TextBlock {Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Center};
+            AutomationProperties.SetAutomationId(readStatus,"Archive.ReadStatus");messageTools.Items.Add(readStatus);
+            DockPanel.SetDock(messageTools,Dock.Top);layout.Children.Add(messageTools);
+            readMarks.PropertyChanged+=ModelChanged;
+        }
         historyStatus=new TextBlock{Margin=new Thickness(8,2,8,2),TextWrapping=TextWrapping.Wrap};
         AutomationProperties.SetAutomationId(historyStatus,"Archive.HistoryStatus");DockPanel.SetDock(historyStatus,Dock.Bottom);layout.Children.Add(historyStatus);
         var status = BoundText(nameof(model.Status), "Archive.Status");
@@ -168,8 +179,15 @@ internal sealed class MainWindow : Window
         documents = CreateDocumentGrid();
         documents.SelectionChanged += async (_, _) =>
         {
-            await RunAsync(() => model.SelectDocumentAsync(documents.SelectedItems.Count==1 ? documents.SelectedItem as WorkDocument : null));
+            if(model.IsReconcilingSelection)return;
+            var selected=documents.SelectedItems.Cast<WorkDocument>().ToArray();
+            await RunAsync(() => model.SelectDocumentsAsync(selected));
             UpdateState();
+        };
+        documents.PreviewKeyDown+=async(_,e)=>
+        {
+            if(e.Key==Key.Space && Keyboard.Modifiers==ModifierKeys.None)
+            {e.Handled=true;await RunAsync(()=>MarkMessagesAsync(true));}
         };
         list.Children.Add(documents); Grid.SetRow(list, 2); left.Children.Add(list);
         split.Children.Add(left);
@@ -178,7 +196,7 @@ internal sealed class MainWindow : Window
         var right = new DockPanel { Margin = new Thickness(12) };
         var heading = new TextBlock { Text = "Карточка документа", FontSize = 22, Margin = new Thickness(0, 0, 0, 16) };
         DockPanel.SetDock(heading, Dock.Top); right.Children.Add(heading);
-        var scope = new TextBlock { Text = "Реквизиты · просмотр без изменения отметки прочтения", Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18) };
+        var scope = new TextBlock { Text = "Реквизиты и описание документа", Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18) };
         DockPanel.SetDock(scope, Dock.Top); right.Children.Add(scope);
         card = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 26 };
         AutomationProperties.SetAutomationId(card, "Archive.DocumentCard");
@@ -200,10 +218,10 @@ internal sealed class MainWindow : Window
         model.PropertyChanged += ModelChanged;
         if(history is not null)history.PropertyChanged+=ModelChanged;
         if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
-        Loaded += async (_, _) => await RunAsync(model.RefreshAsync);
+        Loaded += async (_, _) => await RunAsync(async()=>{if(model.ReadMarks is {} reads)await reads.InitializeAsync();await model.RefreshAsync();});
         PreviewKeyDown += async (_, e) =>
         {
-            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true) await RunAsync(model.RefreshAsync); }
+            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true) await RunAsync(model.RefreshAsync); }
             if (e.Key == Key.Escape) { e.Handled = true; model.Cancel(); }
             if(Keyboard.Modifiers==ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
             {e.Handled=true;await RunAsync(()=>ReplayHistoryAsync(e.Key==Key.Y));}
@@ -247,14 +265,29 @@ internal sealed class MainWindow : Window
         var text = new TextBlock(); text.SetBinding(TextBlock.TextProperty, new Binding(property));
         AutomationProperties.SetAutomationId(text, id); return text;
     }
-    private void ModelChanged(object? sender, PropertyChangedEventArgs e) => UpdateState();
+    private void ModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if(ReferenceEquals(sender,model) && e.PropertyName==nameof(model.Documents) && model.IsReconcilingSelection)
+        {
+            documents.SelectedItems.Clear();var ids=model.SelectedWorkItemIds.ToHashSet();
+            foreach(var row in model.Documents.Where(d=>ids.Contains(d.WorkItemId)))documents.SelectedItems.Add(row);
+        }
+        UpdateState();
+    }
     private void UpdateState()
     {
-        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true;
+        model.ReadMarks?.SetSuspended(closing || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy==true);
+        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true;
+        if(markRead is not null)
+        {
+            markRead.IsEnabled=CanMarkMessages;
+            markRead.Content=CapturedDocuments().Any(d=>!d.IsRead) ? "Отметить прочитанным" : "Отметить непрочитанным";
+            readStatus!.Text=model.ReadMarks!.Status;
+        }
         renameFolder.IsEnabled = CanRenameFolder();
         createFolder.IsEnabled = CanCreateFolder();
-        deleteFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanDelete;
-        moveFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanMove;
+        deleteFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanDelete;
+        moveFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanMove;
         findDocument.IsEnabled = CanOpenDocumentWork;
         workPlaces.IsEnabled = CanOpenDocumentWork && model.SelectedDocument is not null && model.SelectedFolder?.CanManageWork == true;
         editWork.IsEnabled=endWork.IsEnabled=CanOpenDocumentWork && workBatchFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length>0;
@@ -262,7 +295,7 @@ internal sealed class MainWindow : Window
         clearHistory.IsEnabled=CanUseHistory && history is not null && (history.Undo.Count+history.Redo.Count>0 || history.IsUncertain);
         undoWork.ToolTip=history?.Undo.FirstOrDefault()?.Caption;redoWork.ToolTip=history?.Redo.FirstOrDefault()?.Caption;
         historyStatus.Text=history?.IsBusy==true ? "Выполняется действие истории…" : history?.Status ?? "";
-        cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true || model.Messages?.IsBusy == true);
+        cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true || model.Messages?.IsBusy == true || model.ReadMarks?.IsBusy==true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
         if (model.IsCardBusy) card.Text = "Загрузка реквизитов…";
@@ -331,7 +364,7 @@ internal sealed class MainWindow : Window
             pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
-    private bool CanRenameFolder() => !closing && workWindow is null && history?.IsBusy!=true && folderController.CanRename;
+    private bool CanRenameFolder() => !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanRename;
 
     /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
     private Task OpenRenameAsync()
@@ -349,7 +382,7 @@ internal sealed class MainWindow : Window
         return Task.CompletedTask;
     }
 
-    private bool CanCreateFolder() => !closing && workWindow is null && history?.IsBusy!=true && folderController.CanCreate;
+    private bool CanCreateFolder() => !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanCreate;
 
     /// <summary>Maps native ordinary/Ctrl drag gestures to the same captured controller used by the destination dialog.</summary>
     /// <remarks>DragDrop only tracks the user's gesture; database work starts asynchronously after it returns. Foreign/process data is rejected.</remarks>
@@ -368,7 +401,7 @@ internal sealed class MainWindow : Window
             var delta = e.GetPosition(tree) - start;
             if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             origin = null;
-            if (workWindow is not null || history?.IsBusy==true || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
+            if (workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
             await RunAsync(async () =>
             {
                 var operation = folderController.BeginMove(); drag = operation; destination = null; UpdateState();
@@ -410,7 +443,7 @@ internal sealed class MainWindow : Window
     /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
     private Task OpenMoveAsync()
     {
-        if (closing || workWindow is not null || history?.IsBusy==true || !folderController.CanMove) return Task.CompletedTask;
+        if (closing || workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanMove) return Task.CompletedTask;
         var operation = folderController.BeginMove();
         folderEditor = new FolderMoveWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -425,7 +458,7 @@ internal sealed class MainWindow : Window
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
     private Task OpenDeleteAsync()
     {
-        if (closing || workWindow is not null || history?.IsBusy==true || !folderController.CanDelete) return Task.CompletedTask;
+        if (closing || workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanDelete) return Task.CompletedTask;
         var operation = folderController.BeginDelete();
         folderEditor = new FolderDeleteWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -456,7 +489,12 @@ internal sealed class MainWindow : Window
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
     /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
     private int[] CapturedDocumentIds()=>documents?.SelectedItems.Cast<WorkDocument>().Where(x=>model.Documents.Contains(x)).Select(x=>x.DocumentId).Distinct().ToArray() ?? [];
-    private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
+    private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
+    private WorkDocument[] CapturedDocuments()=>documents?.SelectedItems.Cast<WorkDocument>().Where(d=>model.Documents.Contains(d)).ToArray() ?? [];
+    private bool CanMarkMessages=>!closing && !model.IsBusy && model.ReadMarks is {IsBusy:false,RequiresRefresh:false} &&
+        workWindow is null && folderController.ActiveEditor is null && history?.IsBusy!=true && CapturedDocuments().Length>0;
+    /// <summary>Captures the current selection for the controller; Space only reads, the toolbar toggles based on any unread row.</summary>
+    private Task MarkMessagesAsync(bool readOnly)=>CanMarkMessages ? model.ReadMarks!.MarkAsync(CapturedDocuments(),readOnly) : Task.CompletedTask;
 
     /// <summary>Opens the queued batch controller with immutable document identities and reconciles the owner after any attempted write.</summary>
     private Task OpenWorkBatchAsync(bool ending)
@@ -497,13 +535,14 @@ internal sealed class MainWindow : Window
         catch (Exception error) { logger.LogError("Presentation action failed: {ExceptionType}", error.GetType().Name); model.ShowInteractionFailure(); }
     }
 
-    private bool CanUseHistory=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && folderController.ActiveEditor is null;
+    private bool CanUseHistory=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null;
     /// <summary>Replays captured legacy entries and refreshes the current navigation context even after an uncertain result.</summary>
     private async Task ReplayHistoryAsync(bool forward,int count=1)
     {
         if(!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo))return;
+        bool messagesOnly=(forward ? history.Redo : history.Undo).Take(count).All(e=>e is MessageHistoryEntry);
         await history.ReplayAsync(forward,count);
-        if(!closing)await model.RefreshAsync();UpdateState();
+        if(!closing){if(messagesOnly)await model.ReconcileReadAsync();else await model.RefreshAsync();}UpdateState();
     }
     /// <summary>Provides legacy multi-undo/redo selection through an accessible context menu; each item includes all newer entries.</summary>
     private void AttachHistoryMenu(Button button,bool forward)
@@ -533,6 +572,7 @@ internal sealed class MainWindow : Window
         try
         {
             if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            if(model.ReadMarks is {} reads){await reads.DisposeAsync();reads.PropertyChanged-=ModelChanged;}
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
             else await folderController.DisposeAsync();
             if(history is not null){await history.DisposeAsync();history.PropertyChanged-=ModelChanged;}

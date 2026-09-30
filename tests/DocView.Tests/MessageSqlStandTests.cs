@@ -9,7 +9,7 @@ namespace DocView.Tests;
 [Collection("SQL stand")]
 public sealed class MessageSqlStandTests
 {
-    private static async Task<int> Message(Fixture db, string body, int sender = 2, int personal = 0, int document = 125)
+    internal static async Task<int> Message(Fixture db, string body, int sender = 2, int personal = 0, int document = 125)
     {
         return Assert.Single(await db.QueryAsync<int>("Test.MessageSeed", """
             INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель)
@@ -21,7 +21,7 @@ public sealed class MessageSqlStandTests
             SELECT @Id;
             """, new { Body = body, Document = document, Sender = sender, Personal = personal }, default));
     }
-    private static Task Receipt(Fixture db, int message, int employee, bool read = false, int? parent = null) => db.ExecuteAsync("""
+    internal static Task Receipt(Fixture db, int message, int employee, bool read = false, int? parent = null) => db.ExecuteAsync("""
         INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя,КодСообщенияОсновного,Прочитано)
             VALUES(@Message,@Employee,@Parent,CASE WHEN @Read=1 THEN '20260930 13:00:00' ELSE NULL END);
         """, new { Message = message, Employee = employee, Read = read, Parent = parent });

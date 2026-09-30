@@ -18,7 +18,8 @@
 [пакетные расположения и завершение работы](features/work-batch.md),
 [undo/redo рабочих операций с ограничениями legacy](features/work-history.md),
 [замещения и права рабочих операций](features/substitutions.md),
-[просмотр сообщений и счётчики](features/messages.md), а также
+[просмотр сообщений и счётчики](features/messages.md),
+[ручное и автоматическое прочтение с общей историей](features/message-read.md), а также
 [self-test схемы при сборке](../tools/DocView.SchemaGuard/README.md): быстрый
 отпечаток метаданных; полная сверка исходного DDL запускается отдельно.
 

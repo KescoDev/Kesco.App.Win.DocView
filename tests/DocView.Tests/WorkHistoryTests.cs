@@ -85,7 +85,7 @@ public sealed class WorkHistoryTests
         {await add.LoadAsync("2001");await add.AddAsync(new(1,11));Assert.Equal(2001,Assert.Single(history.Undo).DocumentId);}
         await using(var end=new WorkBatchController(1,[2001],true,Service(sim),browser,creator,history,new(1,11)))
         {await end.LoadAsync();await end.ApplyAsync();}
-        Assert.False(history.Undo[0].WasAddition);Assert.Equal(new(1,11),history.Undo[0].Folder);
+        var entry=Assert.IsType<WorkHistoryEntry>(history.Undo[0]);Assert.False(entry.WasAddition);Assert.Equal(new(1,11),entry.Folder);
         await history.ReplayAsync(false);Assert.Equal(new(1,11),Assert.Single((await sim.ReadAsync(2001,1,default))!.Placements).Folder);
     }
     [Theory][InlineData(0)][InlineData(51)]

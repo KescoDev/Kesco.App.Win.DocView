@@ -95,3 +95,12 @@ refresh недоступны во время replay. Закрытие дожид
 Runtime/визуальное сравнение legacy, SQL 2008 R2 и production права/UDP не проверены.
 Контекстное меню multi-undo реализовано; отдельный автоматизированный GUI-прогон
 самого меню пока не выполнен, multi-replay проверен в Application-тестах.
+
+## Расширение B06.03
+
+Общие стеки теперь хранят ArchiveHistoryEntry: WorkHistoryEntry для прежних
+рабочих операций и MessageHistoryEntry для отдельной команды отметки.
+Порядок LIFO и общий лимит 50 сохраняются. MessageReadService повторяет исходный
+диапазон employee/document/min/max; [контракт отметок](message-read.md) сохраняет
+max-only первоначальный unread и full-range redo. Это отдельная история команды
+прочтения: end-work undo по-прежнему не отменяет прочтение, выполненное внутри end-work.

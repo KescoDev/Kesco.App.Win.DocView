@@ -113,3 +113,12 @@ rollback-only Fixture из SubstitutionSqlStandTests; sender/time и язык �
 реальный receipt и work-trigger, а не произвольное присваивание флага.
 GUI: Test-DocViewMessages.ps1; регрессия отделения имени от счётчика —
 Test-DocViewFolderRename.ps1. Снимки и отчёты остаются вне Git.
+
+MessageReadTests/MessageReadControllerTests/MessageReadSqlStandTests покрывают
+B06.03: обход всех текущих сотрудников, продолжение после ошибки отдельной пары,
+сохранение подтверждений при поздней отмене, min/max и max-only unread, полную
+историю диапазонов, смешанную историю work/message, отзыв доступа, child/foreign
+изоляцию и отсутствие создания настроек. Виртуальные часы проверяют одноразовый
+deadline и отмену при смене выделения/закрытии без ожидания пяти секунд.
+Reconciliation сохраняет выделение и удаляет отозванную ветку. GUI находится в
+tools/Test-DocViewMessageRead.ps1 (-Automatic и -NativeKeys).
