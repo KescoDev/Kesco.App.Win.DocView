@@ -1548,6 +1548,13 @@ When asking, provide:
 
 ## Modernization workflow
 
+Use `docs/migration-plan.md` as the maintained cross-feature implementation plan.
+Before starting a new feature, identify its Bxx area, dependencies and acceptance
+criteria. Update its status and linked feature documentation at each completed
+stage. Keep UI commands, contexts, hidden event/timer behavior and database side
+effects in the coverage inventory. Do not equate a locally tested subset with
+complete legacy parity or silently pick unrelated features without updating the plan.
+
 For a substantial feature or subsystem:
 
 1. discover and document current legacy behavior;

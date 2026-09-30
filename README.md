@@ -44,6 +44,9 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 импорта: [docs/README.md](docs/README.md). Скриншоты, UI Automation, мышь и
 клавиатура: [tools/README.md](tools/README.md).
 
+[Общий план переноса бизнес-логики](docs/migration-plan.md) задаёт порядок,
+зависимости, критерии завершения и ещё не реализованные области.
+
 Локальная Release-сборка с worker и лицензиями (требует .NET 10 x64):
 
 ```powershell

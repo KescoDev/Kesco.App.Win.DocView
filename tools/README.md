@@ -113,3 +113,9 @@ UIA. They cover validation, captured targets during navigation, refresh, cancell
 and owner shutdown; creation also checks nested selection/expansion. No SQL writes
 or global input are used. Screenshots and scenario reports remain in a temporary
 artifact directory. Build Release before running these scripts.
+
+`Test-DocViewMigrationPlan.ps1` checks the maintained migration ledger: scenario
+IDs/statuses/dependencies, code/test/evidence paths, 80 MainForm command registrations
+and all ContextMode values against the pinned legacy checkout. It runs separately
+from the database build gate and does not mark features complete or claim parity.
+See [the implementation plan](../docs/migration-plan.md).
