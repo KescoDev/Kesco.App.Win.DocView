@@ -36,4 +36,4 @@
 "B18.01","B18","Входящие/исходящие факсы, свойства/spam/статусы","Planned","B17.01;B07.01;B00.03","","","","",""
 "B19.01","B19","Настройки/локализация/клавиши/web/help и UI parity","Planned","B02.01","","","","","Выполняется поэтапно вместе с каждой функцией, не только в конце"
 "B20.01","B20","Полная приёмка и поставка","Planned","B01.02;B02.02;B03.04;B04.02;B05.03;B06.02;B07.01;B08.02;B09.01;B10.03;B11.01;B12.02;B13.02;B14.01;B15.01;B16.01;B17.01;B18.01;B19.01;B00.03;B00.01;B04.03","","","","","Закрыть все обязательные сценарии, production parity/права, SQL 2008 R2, нагрузку, упаковку и rollback"
-"B04.03","B04","Work membership undo/redo history","Planned","B04.02","","","docs/features/document-work.md","","Legacy UndoRedoCommands.UndoAddToWork/RedoAddToWork and registration in FolderSelectDialog/MoveDocDialog"
+"B04.03","B04","Work membership undo/redo history","Analysis","B04.02","","","docs/features/work-history.md","","Awaiting user choice: whole action/all placements vs legacy first-document/source-folder restrictions; no implementation yet"
