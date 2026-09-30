@@ -168,3 +168,9 @@ Test-DocViewMessageRead.ps1 проверяет ручное read/unread для �
 пятиисекундный deadline, смена выделения, отсутствие повторного auto после ручного
 unread и закрытие с ожидающим deadline. Синтетические данные только в памяти;
 скриншоты и JSON-результат сохраняются в TEMP/ArtifactDirectory, вне Git.
+
+Test-DocViewMailingLists.ps1 — синтетический UIA-сценарий create/edit/share/delete,
+проверки обязательного имени, дубликатов, подтверждения удаления и закрытия
+владельца с child draft. Запускает --demo. Не отправляет сообщений и не пишет SQL.
+Артефакты в TEMP; пустой
+PrintWindow checkpoint сам по себе не подтверждает визуальную корректность.

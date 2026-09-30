@@ -20,6 +20,7 @@
 [замещения и права рабочих операций](features/substitutions.md),
 [просмотр сообщений и счётчики](features/messages.md),
 [ручное и автоматическое прочтение с общей историей](features/message-read.md), а также
+[списки рассылки в текущем B06.02](features/message-send.md) и
 [self-test схемы при сборке](../tools/DocView.SchemaGuard/README.md): быстрый
 отпечаток метаданных; полная сверка исходного DDL запускается отдельно.
 

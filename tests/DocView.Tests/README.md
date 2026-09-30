@@ -122,3 +122,10 @@ B06.03: обход всех текущих сотрудников, продол�
 deadline и отмену при смене выделения/закрытии без ожидания пяти секунд.
 Reconciliation сохраняет выделение и удаляет отозванную ветку. GUI находится в
 tools/Test-DocViewMessageRead.ps1 (-Automatic и -NativeKeys).
+
+MailingListTests проверяет правила, scoped draft, confirmation, deduplication,
+uncertain outcome, duplicate command, deadline и shutdown. MailingListSqlStandTests
+проверяет authorized views, владельца/shared/substitution, paging/eligibility,
+каскады и реальные rollback после ошибки/отмены/timeout; concurrent member/share
+writes не перетирают соседний набор. Коммитящие тесты используют уникальный DV-ML
+маркер на guarded стенде и удаляют созданную запись в finally.

@@ -51,15 +51,18 @@ internal sealed class MainWindow : Window
     private readonly MessagePane? messagePane;
     private readonly Button? markRead;
     private readonly TextBlock? readStatus;
+    private readonly Func<MailingListController>? mailingFactory;
+    private readonly Button? mailingLists;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
         this.documentWorkFactory = documentWorkFactory;
         this.workBatchFactory = workBatchFactory;
         this.history=history;
+        this.mailingFactory=mailingFactory;
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -99,6 +102,7 @@ internal sealed class MainWindow : Window
         if(model.ReadMarks is {} readMarks)
         {
             var messageTools=new ToolBar {Padding=new Thickness(6)};
+            if(mailingFactory is not null){mailingLists=ActionButton("Списки рассылки…","Archive.MailingLists",OpenMailingListsAsync);messageTools.Items.Add(mailingLists);}
             markRead=ActionButton("Отметить прочитанным","Archive.MarkRead",()=>MarkMessagesAsync(false));
             messageTools.Items.Add(markRead);readStatus=new TextBlock {Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Center};
             AutomationProperties.SetAutomationId(readStatus,"Archive.ReadStatus");messageTools.Items.Add(readStatus);
@@ -285,6 +289,7 @@ internal sealed class MainWindow : Window
             readStatus!.Text=model.ReadMarks!.Status;
         }
         renameFolder.IsEnabled = CanRenameFolder();
+        if(mailingLists is not null)mailingLists.IsEnabled=CanOpenMailingLists;
         createFolder.IsEnabled = CanCreateFolder();
         deleteFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanDelete;
         moveFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanMove;
@@ -487,6 +492,15 @@ internal sealed class MainWindow : Window
     }
 
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
+    private bool CanOpenMailingLists=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && mailingFactory is not null;
+    /// <summary>Owns the independent list manager and its queued controller for this window lifetime.</summary>
+    private Task OpenMailingListsAsync()
+    {
+        if(!CanOpenMailingLists)return Task.CompletedTask;
+        var operation=mailingFactory!();workController=operation;workWindow=new MailingListWindow(operation){Owner=this};
+        workWindow.Closed+=async(_,_)=>{await operation.DisposeAsync();workWindow=null;workController=null;UpdateState();};
+        workWindow.Show();UpdateState();return Task.CompletedTask;
+    }
     /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
     private int[] CapturedDocumentIds()=>documents?.SelectedItems.Cast<WorkDocument>().Where(x=>model.Documents.Contains(x)).Select(x=>x.DocumentId).Distinct().ToArray() ?? [];
     private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;

@@ -40,12 +40,15 @@ internal static class Program
         var batch=new WorkBatchService(batchStore,logging.CreateLogger<WorkBatchService>());
         IMessageReadStore readStore=database is null ? (IMessageReadStore)reader : new SqlMessageReadStore(database);
         var readService=new MessageReadService(readStore,logging.CreateLogger<MessageReadService>());
+        IMailingListStore mailingStore=database is null?new SimulatedMailingListStore(()=>reader is SimulatedSubstitutionArchive {Granted:true}):new SqlMailingListStore(database);
+        var mailingService=new MailingListService(mailingStore,logging.CreateLogger<MailingListService>());
         var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>(),readService));
         ArchiveViewModel? model=null;
         var readMarks=new MessageReadController(readService,history,()=>model!.ReconcileReadAsync());
         model=new ArchiveViewModel(browser,preview,messages,readMarks);
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
-            (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history,source),history));
+            (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history,source),history,
+            ()=>new MailingListController(mailingService)));
     }
 }

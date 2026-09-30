@@ -56,3 +56,9 @@ IMessageReadStore моделирует отдельные отметки осн�
 --demo-auto-read задаёт 5000. Это явный тестовый режим, а не значение SQL-настройки.
 MessageReadTests/ControllerTests и GUI проверяют очередь и историю; SQL side effects
 остаются предметом integration tests.
+
+SimulatedMailingListStore — отдельный явный in-memory адаптер B06.02: свои,
+замещаемые и shared списки, изменения только владельца, отдельные member/share
+наборы. Справочник содержит три синтетические записи; поиск в нём упрощён до
+совпадения частей имени и не доказывает SQL collation/parser parity. Все снимки
+и записи защищены коротким lock; внешних отправок и записей БД нет.

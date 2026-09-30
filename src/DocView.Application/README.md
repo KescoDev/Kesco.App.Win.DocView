@@ -73,3 +73,9 @@ MessageReadService/IMessageReadStore (B06.03) выполняют отметку 
 MessageReadBatchException после остальных попыток; явная отмена останавливает
 обход. Повторов записи нет. Undo/redo использует весь сохранённый min/max, включая
 legacy-различие первоначального unread и redo. MessageReadTests проверяет контракт.
+
+MailingListService/IMailingListStore обслуживают менеджер списков и справочник
+адресатов. Validate/capture до записи, 30-секундный deadline, отсутствие retry и
+сохранение подтверждения при поздней отмене. Имя/участники и общий доступ меняются
+отдельными транзакциями provider; владельца определяет текущая идентичность БД.
+MailingListTests и MailingListSqlStandTests проверяют контракт B06.02.

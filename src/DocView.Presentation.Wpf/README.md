@@ -83,3 +83,11 @@ SQL использует сохранённый delay/default 5000 мс. --demo 
 --demo-auto-read явно включает пять секунд для GUI-теста. Закрытие сначала
 дожидается очереди отметок, затем истории. Test-DocViewMessageRead.ps1 проверяет
 ручную/автоматическую отметку и Space через -NativeKeys.
+
+MailingListWindow сохраняет name/author columns и группу create/edit/delete/share;
+MailingListEditorWindow — отдельное owned modeless окно состава/общего доступа
+или подтверждения удаления. UI передаёт действия MailingListController; данные
+постраничные, списки виртуализированы. Обновление ItemsSource явно снимает старое
+выделение, чтобы повторный выбор той же строки загрузил детали. Закрытие владельца
+дожидается child/queue. Проверка: Test-DocViewMailingLists.ps1; текущий PrintWindow
+снимает чёрную клиентскую область, поэтому визуальная проверка остаётся открытой.
