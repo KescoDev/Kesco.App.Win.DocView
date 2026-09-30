@@ -1052,6 +1052,86 @@ For broad autonomous work:
 A broad instruction such as "modernize this subsystem" does not override the
 mandatory stop-and-ask conditions.
 
+## Codex workspace, baseline tags and branch discipline
+
+Before Codex starts any implementation work that can modify the repository, it
+must create a recoverable baseline of the exact state it is about to change.
+
+### Mandatory baseline tag before work
+
+Before the first edit:
+
+1. verify the repository and all required submodules are at the intended
+   revisions;
+2. verify and report the current branch and HEAD commit;
+3. verify whether the working tree is clean;
+4. create an annotated Git tag pointing to the exact pre-work parent HEAD;
+5. push that tag to the remote before making code changes;
+6. record the tag name and commit SHA in the task log.
+
+The tag is the rollback/reference point for the entire autonomous work session.
+
+Use a descriptive unique tag name that identifies the Codex baseline and avoids
+overwriting an existing tag, for example:
+
+    codex-baseline-YYYYMMDD-HHMMSS
+
+Do not move, reuse or overwrite an existing baseline tag.
+
+If the repository is dirty, the intended revision is ambiguous, a required
+submodule commit is unavailable, or the tag cannot be pushed, stop and ask the
+user before modifying code.
+
+For work that changes submodules, record the exact submodule SHAs represented by
+the baseline parent commit. If a submodule itself will be edited, create and push
+an equivalent baseline tag in that submodule before changing it.
+
+### Separate baseline and development directories on the Windows VM
+
+On the dedicated Windows development VM, Codex must keep two physically
+separate working directories:
+
+1. **Baseline/reference copy**
+   - contains the old/original project state used for comparison;
+   - remains unchanged during development;
+   - is used for behavior comparison, screenshots, regression checks and
+     reference builds.
+
+2. **Development copy**
+   - is the only copy where Codex may edit source files;
+   - contains the active development branch and commits;
+   - may be rebuilt, cleaned and modified as required by the task.
+
+Do not develop directly in the baseline/reference directory.
+
+Do not use one directory with uncommitted file switching as a substitute for the
+two-copy requirement.
+
+The baseline copy should be checked out at the baseline tag or exact baseline
+commit and should not be advanced automatically while the current migration or
+implementation stage is in progress.
+
+When comparing old and new behavior, state explicitly which directory/build is
+the baseline and which is the development build.
+
+### First commit and master branch
+
+After the first implementation commit has been created successfully in the
+development copy, Codex must create a branch named `master` pointing to that
+first commit and push `master` to the remote.
+
+Requirements:
+
+- do not delete or rewrite the existing `main` branch automatically;
+- do not force-push `master`;
+- if `master` already exists, do not move it silently;
+- if an existing `master` points somewhere else, stop and ask the user;
+- record the first implementation commit SHA and the resulting `master` branch
+  state in the task log.
+
+Subsequent branch strategy may evolve, but changing the repository default
+branch or deleting `main` requires explicit user approval.
+
 ## Git submodules
 
 Directories named `Kesco.Lib.Win.*` are independent Git repositories included
