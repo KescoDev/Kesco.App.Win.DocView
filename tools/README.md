@@ -106,3 +106,10 @@ checksum rejection and existing-database rejection, and does not import data:
 .\tools\Test-DocViewSchemaImportGuards.ps1 `
     -SchemaDirectory 'C:\Users\Nick\Documents\DocView-Database-Schema-Tools_Token\DbSchemas'
 ```
+
+`Test-DocViewFolderCreate.ps1` and `Test-DocViewFolderRename.ps1` launch the Release
+WPF executable with `--demo` and verify modeless folder workflows through scoped
+UIA. They cover validation, captured targets during navigation, refresh, cancellation
+and owner shutdown; creation also checks nested selection/expansion. No SQL writes
+or global input are used. Screenshots and scenario reports remain in a temporary
+artifact directory. Build Release before running these scripts.

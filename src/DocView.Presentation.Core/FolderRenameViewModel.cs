@@ -10,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// Closing cancels and observes the save. A confirmed result survives late cancellation. Failed/cancelled writes
 /// require a fresh workspace read before another attempt, preventing blind retries after an unknown commit outcome.
 /// </remarks>
-public sealed class FolderRenameViewModel : INotifyPropertyChanged, IAsyncDisposable
+public sealed class FolderRenameViewModel : IFolderNameEditor
 {
     private readonly FolderRenamer renamer;
     private readonly CancellationTokenSource lifetime = new();
@@ -27,6 +27,10 @@ public sealed class FolderRenameViewModel : INotifyPropertyChanged, IAsyncDispos
     public WorkFolderKey Target { get; }
     /// <summary>Initial caption used to populate the entry field.</summary>
     public string OriginalName { get; }
+    /// <inheritdoc />
+    public string InitialName => OriginalName;
+    /// <inheritdoc />
+    public bool IsComplete => SavedFolder is not null || Unchanged;
     /// <summary>Prevents overlapping writes and keeps the dialog open while a save settles.</summary>
     public bool IsBusy { get; private set; }
     /// <summary>Prevents retry until the window closes and the archive is refreshed.</summary>

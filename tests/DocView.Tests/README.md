@@ -31,7 +31,7 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 Remove-Item Env:\DOCVIEW_TEST_SQL
 ```
 
-Это не проверка production-базы, транзакций записи или SQL Server 2008 R2.
+Это не проверка production-базы или SQL Server 2008 R2.
 Настоящие query cancellation/timeout используют ограниченное время стенда;
 порядок конкурентных application-запросов задаётся TaskCompletionSource.
 GUI-тесты запускаются отдельно: tools/Test-DocViewArchive.ps1 (симулятор),
@@ -52,3 +52,13 @@ full-raster reference and verify alpha compositing on white. PreviewTests checks
 direct page boundaries/invalid input and that new Frame notifications observe
 the matching PageIndex. The 116.7 MB corpus stays out of regular unit tests;
 WorkerMeasurement and Test-DocViewPreview.ps1 -Stress provide the opt-in load test.
+
+FolderRenameTests / FolderCreateTests проверяют правила, права интерфейса,
+MVC-контроллер, неизменность цели, повторные команды, отмену, deadline, потерянный
+ответ commit и обновление дерева. FolderSqlStandTests / FolderCreateSqlStandTests
+в том же opt-in режиме выполняют DML только на проверенном синтетическом стенде:
+переименование/восстановление, создание/удаление своих пустых тестовых папок,
+конкуренция, аудит, вложенность, права и откат ошибки/отмены/тайм-аута. Коллекция
+SQL stand сериализует эти сценарии с чтением исходного набора. DDL отсутствует.
+GUI проверяется Test-DocViewFolderRename.ps1 и Test-DocViewFolderCreate.ps1;
+скриншоты сохраняются вне Git.

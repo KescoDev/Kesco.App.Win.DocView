@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Opt-in DML tests on the synthetic empty folder only; always restore its name and never change schema.</summary>
+[Collection("SQL stand")]
 public sealed class FolderSqlStandTests
 {
     private static SqlDatabaseExecutor Executor(int timeout = 25) => new(

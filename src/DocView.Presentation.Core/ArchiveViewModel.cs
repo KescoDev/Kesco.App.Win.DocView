@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using DocView.Application;
 using DocView.Domain;
@@ -6,20 +7,36 @@ using DocView.Domain;
 namespace DocView.Presentation.Core;
 
 /// <summary>A work-folder tree item with a stable automation identity; no WPF types are required.</summary>
-public sealed class FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canRename = false) : INotifyPropertyChanged
+public sealed class FolderNode : INotifyPropertyChanged
 {
-    private string name = name;
+    private string name;
+    private readonly ObservableCollection<FolderNode> children;
+    private bool expanded, selected;
+    /// <summary>Creates a navigation item from the authorized workspace; capability is rechecked by every write provider.</summary>
+    public FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canManageFolders = false)
+    {
+        Key = key; this.name = name; CanCreate = canManageFolders;
+        this.children = new(children); Children = new(this.children); expanded = key.FolderId is null;
+    }
     /// <summary>Owner/folder identity stays stable while a rename changes only the label.</summary>
-    public WorkFolderKey Key { get; } = key;
+    public WorkFolderKey Key { get; }
     /// <summary>Stored folder caption; notifications preserve tree selection/expansion during a rename.</summary>
     public string Name => name;
-    /// <summary>Navigation snapshot children in legacy order.</summary>
-    public IReadOnlyList<FolderNode> Children { get; } = children;
+    /// <summary>Ordered children with collection notifications for confirmed creates; mutation is owned by ArchiveViewModel.</summary>
+    public ReadOnlyObservableCollection<FolderNode> Children { get; }
     /// <summary>Enables own-folder editing only; the provider rechecks authorization on every write.</summary>
-    public bool CanRename { get; } = canRename && key.FolderId.HasValue;
+    public bool CanRename => CanCreate && Key.FolderId.HasValue;
+    /// <summary>Own roots and own folders accept new children; read-only substituted archives do not.</summary>
+    public bool CanCreate { get; }
+    /// <summary>Two-way expansion state; creation expands the destination path without collapsing other branches.</summary>
+    public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; Changed(nameof(IsExpanded)); } }
+    /// <summary>Model-to-view selection used after creation and refresh; user selection enters through SelectFolderAsync.</summary>
+    public bool IsSelected { get => selected; internal set { if (selected == value) return; selected = value; Changed(nameof(IsSelected)); } }
     /// <summary>Observed by the WPF tree header binding.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
     internal void ApplyName(string value) { name = value; PropertyChanged?.Invoke(this, new(nameof(Name))); }
+    internal void Append(FolderNode child) => children.Add(child);
+    private void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
     /// <summary>Stable selector for the scoped Windows UI test driver.</summary>
     public string AutomationId => $"Folder.{Key.EmployeeId}.{Key.FolderId ?? 0}";
     /// <summary>Only employee roots expand automatically; deep folder hierarchies remain lazy in WPF.</summary>
@@ -94,8 +111,14 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Switches the visible folder and resets paging, invalidating the previous card before loading.</summary>
     public Task SelectFolderAsync(FolderNode folder)
     {
-        if (!Flatten(Folders).Any(x => x.Key == folder.Key)) throw new ArgumentException("Folder is not in the visible workspace.");
+        folder = Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key) ?? throw new ArgumentException("Folder is not in the visible workspace.");
+        if (SelectedFolder is { } previous) previous.IsSelected = false;
         SelectedFolder = folder;
+        // Set the model first so WPF selection notifications cannot issue a second read for the same folder.
+        var parents = Flatten(Folders).SelectMany(x => x.Children.Select(child => (child.Key, Parent: x))).ToDictionary(x => x.Key, x => x.Parent);
+        var current = folder;
+        while (parents.TryGetValue(current.Key, out var parent)) { parent.IsExpanded = true; current = parent; }
+        folder.IsSelected = true;
         return LoadPageAsync(0);
     }
 
@@ -135,6 +158,19 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public void ApplyRenamedFolder(WorkFolder folder)
     {
         Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key)?.ApplyName(folder.Name);
+    }
+
+    /// <summary>Appends and selects a confirmed new child, clearing the old list/card/preview and cancelling obsolete reads.</summary>
+    /// <remarks>The owner prevents workspace refresh during the editor lifetime. Called/awaited on the presentation context.</remarks>
+    public Task ApplyCreatedFolderAsync(WorkFolder folder)
+    {
+        var nodes = Flatten(Folders).ToArray();
+        var parent = nodes.FirstOrDefault(x => x.Key == new WorkFolderKey(folder.Key.EmployeeId, folder.ParentId));
+        if (folder.Key.FolderId is null || parent?.CanCreate != true || nodes.Any(x => x.Key == folder.Key))
+            throw new ArgumentException("Created folder does not match the visible destination.", nameof(folder));
+        var child = new FolderNode(folder.Key, folder.Name, [], true);
+        parent.Append(child);
+        return SelectFolderAsync(child);
     }
 
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>

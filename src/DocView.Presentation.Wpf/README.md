@@ -5,10 +5,11 @@ WPF application lifetime. UI is constructed in C#, with no XAML or WinForms.
 The window contains a folder tree above the work list on the left and a metadata
 card/image tabs on the right. It supports refresh (F5), cancellation (Esc), page
 navigation, preview rotation/zoom, busy/error states and asynchronous close. SQL
-mode composes the isolated PDF/TIFF worker. FolderRenameWindow is an owned modeless
-editor for own-folder rename; MainWindow drains its save before shutting down.
-Both toolbar and tree context menu open it. FolderRenameTests and the scoped
-tools/Test-DocViewFolderRename.ps1 validate the workflow.
+mode composes the isolated PDF/TIFF worker. FolderNameWindow is an owned modeless
+view for own-folder create/rename; FolderController in Presentation.Core owns the
+workflow and applies results to the model. MainWindow drains the controller on close.
+Both toolbar and tree context menu open it. FolderCreateTests/FolderRenameTests and
+tools/Test-DocViewFolderCreate.ps1 / Test-DocViewFolderRename.ps1 validate these workflows.
 Selection does not mark the document read.
 
 Preview supports a validated one-based page number and direct first/last navigation

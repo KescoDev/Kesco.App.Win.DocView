@@ -20,3 +20,8 @@ FolderRenamer performs own-folder rename through IFolderWriter, normalizes legac
 names and propagates a 30-second deadline. One provider transaction owns the write;
 no retry occurs. FolderWriteException requires reconciling state after a possibly
 lost commit response. FolderRenameTests cover this workflow independently of SQL/WPF.
+
+FolderCreator invokes IFolderCreator for own root/nested-folder creation. It validates
+the full name and returned owner/parent/identity, bounds the operation to 30 seconds
+and preserves confirmed commits after late cancellation. FolderCreateTests covers
+these contracts; no schema, nested-set algorithm or WPF state belongs here.

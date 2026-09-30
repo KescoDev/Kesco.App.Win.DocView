@@ -216,6 +216,29 @@ behavior it implements.
 
 The new application must have explicit architectural boundaries.
 
+### MVC throughout development
+
+The user requires the **Model–View–Controller (MVC)** pattern to be maintained
+throughout development, including new features and changes to existing features.
+
+- **Model**: business entities/rules in Domain, Application use cases, and
+  presentation state independent of WPF controls. A presentation state class
+  may keep a `ViewModel` name; its name does not replace the MVC boundaries.
+- **View**: programmatic WPF windows, dialogs and controls that render state,
+  expose user input and delegate actions to controllers. Bindings and view-only
+  formatting/layout are allowed. Do not implement business workflows in event handlers.
+- **Controller**: explicit, testable classes that handle user actions, invoke
+  Application services, coordinate asynchronous operations/cancellation and
+  update presentation state. Keep controllers independent of concrete WPF
+  controls and database/provider implementations.
+
+MVC complements the assembly/layer boundaries below; it does not permit direct
+SQL or infrastructure access from Views or Controllers. Keep database execution
+in its dedicated assembly. Document the Model/View/Controller responsibilities
+for each migrated workflow and test controller behavior without launching WPF.
+Review MVC boundaries as part of every substantial change; do not gradually move
+workflow logic back into windows, dialogs or UI event handlers.
+
 At minimum separate the following responsibilities conceptually and normally
 into separate projects/assemblies:
 

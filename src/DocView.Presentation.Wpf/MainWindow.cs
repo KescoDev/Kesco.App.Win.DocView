@@ -36,16 +36,16 @@ internal sealed class MainWindow : Window
     private TextBox? pageNumber;
     private DocView.Imaging.Contracts.PageFrame? displayedFrame;
     private bool closing, allowClose;
-    private readonly FolderRenamer? folderRenamer;
-    private readonly Button renameFolder;
-    private FolderRenameWindow? renameWindow;
+    private readonly FolderController folderController;
+    private readonly Button renameFolder, createFolder;
+    private FolderNameWindow? folderEditor;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
-        this.folderRenamer = folderRenamer;
+        folderController = new(model, folderRenamer, folderCreator);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -57,6 +57,8 @@ internal sealed class MainWindow : Window
         cancel = ActionButton("Отмена (Esc)", "Archive.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
         toolbar.Items.Add(refresh); toolbar.Items.Add(cancel); toolbar.Items.Add(new Separator());
         renameFolder = ActionButton("Переименовать папку", "Archive.RenameFolder", OpenRenameAsync);
+        createFolder = ActionButton("Создать папку", "Archive.CreateFolder", OpenCreateAsync);
+        toolbar.Items.Add(createFolder);
         toolbar.Items.Add(renameFolder);
         toolbar.Items.Add(new TextBlock { Text = demo ? "Тестовый архив · синтетические данные" : "Рабочий архив", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(toolbar, Dock.Top); layout.Children.Add(toolbar);
@@ -82,14 +84,17 @@ internal sealed class MainWindow : Window
         treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(FolderNode.Name))));
         treeStyle.Setters.Add(new Setter(ItemsControl.ItemsSourceProperty, new Binding(nameof(FolderNode.Children))));
         treeStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(FolderNode.AutomationId))));
-        treeStyle.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(FolderNode.IsRoot)) { Mode = BindingMode.OneTime }));
+        treeStyle.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(FolderNode.IsExpanded)) { Mode = BindingMode.TwoWay }));
+        treeStyle.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new Binding(nameof(FolderNode.IsSelected)) { Mode = BindingMode.OneWay }));
         tree.Resources[typeof(TreeViewItem)] = treeStyle;
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
-        tree.SelectedItemChanged += async (_, e) => { if (e.NewValue is FolderNode folder) await RunAsync(() => model.SelectFolderAsync(folder)); };
+        tree.SelectedItemChanged += async (_, e) => { if (e.NewValue is FolderNode folder && !ReferenceEquals(folder, model.SelectedFolder)) await RunAsync(() => model.SelectFolderAsync(folder)); };
+        tree.AddHandler(TreeViewItem.SelectedEvent, new RoutedEventHandler((_, e) => { if (e.OriginalSource is TreeViewItem item) item.BringIntoView(); }));
         tree.ContextMenuOpening += (_, e) =>
         {
-            if (tree.SelectedItem is not FolderNode folder || !folder.CanRename) { e.Handled = true; return; }
-            ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanRenameFolder();
+            if (tree.SelectedItem is not FolderNode folder || !folder.CanCreate) { e.Handled = true; return; }
+            ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanCreateFolder();
+            ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
         };
         tree.PreviewMouseRightButtonDown += (_, e) =>
         {
@@ -101,7 +106,9 @@ internal sealed class MainWindow : Window
         };
         var renameItem = new MenuItem { Header = "Переименовать…" };
         renameItem.Click += async (_, _) => await RunAsync(OpenRenameAsync);
-        tree.ContextMenu = new ContextMenu(); tree.ContextMenu.Items.Add(renameItem);
+        var createItem = new MenuItem { Header = "Создать папку…" };
+        createItem.Click += async (_, _) => await RunAsync(OpenCreateAsync);
+        tree.ContextMenu = new ContextMenu(); tree.ContextMenu.Items.Add(createItem); tree.ContextMenu.Items.Add(renameItem);
         left.Children.Add(tree);
         var horizontal = new GridSplitter { Height = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Gainsboro };
         Grid.SetRow(horizontal, 1); left.Children.Add(horizontal);
@@ -138,7 +145,7 @@ internal sealed class MainWindow : Window
         Loaded += async (_, _) => await RunAsync(model.RefreshAsync);
         PreviewKeyDown += async (_, e) =>
         {
-            if (e.Key == Key.F5) { e.Handled = true; if (renameWindow is null) await RunAsync(model.RefreshAsync); }
+            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null) await RunAsync(model.RefreshAsync); }
             if (e.Key == Key.Escape) { e.Handled = true; model.Cancel(); }
         };
         UpdateState();
@@ -183,8 +190,9 @@ internal sealed class MainWindow : Window
     private void ModelChanged(object? sender, PropertyChangedEventArgs e) => UpdateState();
     private void UpdateState()
     {
-        refresh.IsEnabled = !closing && !model.IsBusy && renameWindow is null;
+        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null;
         renameFolder.IsEnabled = CanRenameFolder();
+        createFolder.IsEnabled = CanCreateFolder();
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -254,22 +262,39 @@ internal sealed class MainWindow : Window
             pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
-    private bool CanRenameFolder() => !closing && !model.IsBusy && renameWindow is null && folderRenamer is not null && model.SelectedFolder?.CanRename == true;
+    private bool CanRenameFolder() => !closing && folderController.CanRename;
 
     /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
     private Task OpenRenameAsync()
     {
         if (!CanRenameFolder()) return Task.CompletedTask;
-        var edit = new FolderRenameViewModel(model.SelectedFolder!, folderRenamer!);
-        renameWindow = new FolderRenameWindow(edit) { Owner = this };
-        renameWindow.Closed += async (_, _) =>
+        var edit = folderController.BeginRename();
+        folderEditor = new FolderNameWindow(edit) { Owner = this };
+        folderEditor.Closed += async (_, _) =>
         {
-            renameWindow = null;
-            if (edit.SavedFolder is { } folder) model.ApplyRenamedFolder(folder);
+            folderEditor = null;
+            if (!closing) await RunAsync(() => folderController.CompleteAsync(edit));
             UpdateState();
-            if (!closing && edit.RequiresRefresh) await RunAsync(model.RefreshAsync);
         };
-        renameWindow.Show(); UpdateState();
+        folderEditor.Show(); UpdateState();
+        return Task.CompletedTask;
+    }
+
+    private bool CanCreateFolder() => !closing && folderController.CanCreate;
+
+    /// <summary>Captures the destination once; confirmed creation selects its new child even if navigation moved during the write.</summary>
+    private Task OpenCreateAsync()
+    {
+        if (!CanCreateFolder()) return Task.CompletedTask;
+        var edit = folderController.BeginCreate();
+        folderEditor = new FolderNameWindow(edit, create: true) { Owner = this };
+        folderEditor.Closed += async (_, _) =>
+        {
+            folderEditor = null;
+            if (!closing) await RunAsync(() => folderController.CompleteAsync(edit));
+            UpdateState();
+        };
+        folderEditor.Show(); UpdateState();
         return Task.CompletedTask;
     }
 
@@ -291,7 +316,8 @@ internal sealed class MainWindow : Window
         closing = true; IsEnabled = false;
         try
         {
-            if (renameWindow is { } editor) { editor.IsEnabled = false; await editor.FinishAsync(); editor.Close(); }
+            if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
+            else await folderController.DisposeAsync();
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Opt-in, read-only tests against the existing localhost stand. No schemas or application rows are changed.</summary>
+[Collection("SQL stand")]
 public sealed class SqlStandTests
 {
     private static SqlDatabaseExecutor Executor(int timeout = 25) => new(
