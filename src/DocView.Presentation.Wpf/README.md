@@ -41,7 +41,7 @@ Presentation/application
 tests run without WPF in DocView.Tests. See docs/features/workspace-browser.md
 for legacy references, documented differences and unverified parity.
 
-DocumentWorkWindow — пассивное C# окно точечного поиска по коду, чтения собственных
+DocumentWorkWindow — пассивное C# окно точечного поиска по коду, чтения доступных
 расположений и добавления документа, ещё не находящегося в работе. MainWindow
 предоставляет отдельную строку команд «Документ по коду…» / «Расположения документа…».
 MVC-контроллер создаётся composition root; View не обращается к provider.
@@ -61,3 +61,9 @@ tools/Test-DocViewWorkBatch.ps1 проверяет полный путь и за
 HistoryStatus; на время replay отключает конфликтующие редакторы/refresh.
 Shutdown сначала дожидается дочерних редакторов, затем общей очереди истории.
 Test-DocViewWorkHistory.ps1 проверяет ограничения first-document/source-folder.
+
+B05.02: команды рабочих документов используют сотрудника выбранной ветки.
+У замещаемого доступны расположения/end-work, а управление деревом и создание
+папки в дочернем диалоге отключены. --demo-substitution явно включает два
+синтетических контекста. Test-DocViewSubstitution.ps1 проверяет UIA, исходную
+папку при undo и сохранение собственных записей. Общие папки отложены в B05.04.

@@ -24,6 +24,9 @@ older branch/publication instructions below:
   no history; undo end-work restores only the captured source folder per document,
   never all former placements. Message reading is not undone. Do not replace this
   with whole-batch snapshot restoration. See `docs/features/work-history.md`.
+- B05.02 covers active substitutions and work-operation permissions. The user
+  explicitly moved shared folders to separate scenario B05.04: legacy loaders
+  are disabled, so agree on restoration semantics before implementing them.
 - The user authorized required development dependencies and a partial import of
   the supplied schemas. That import is complete with documented omissions; it
   does not authorize further schema redesign, CLR enablement or production links.

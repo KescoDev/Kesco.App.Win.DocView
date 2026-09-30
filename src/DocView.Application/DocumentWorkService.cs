@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>DB-neutral authorized single-document lookup, placement read and idempotent own-folder insertion.</summary>
+/// <summary>DB-neutral authorized single-document lookup, placement read and idempotent authorized-folder insertion.</summary>
 public interface IDocumentWorkStore
 {
     /// <summary>Returns the current employee's placements or null for absent/inaccessible documents or a forged employee.</summary>
@@ -21,7 +21,7 @@ public sealed class DocumentWorkException(string diagnosticReference) : Exceptio
     public string DiagnosticReference { get; } = diagnosticReference;
 }
 
-/// <summary>Use cases behind DocumentWorkController: ID lookup, read-only placements and adding one document to own work.</summary>
+/// <summary>Use cases behind DocumentWorkController: ID lookup, read-only placements and adding one document to the captured employee's authorized work.</summary>
 /// <remarks>
 /// Caller owns/awaits tasks. No UI context; cancellation/deadline propagate to the provider, default 30 seconds.
 /// Reads reject late cancellation; committed writes survive it. No automatic retry after an uncertain response.

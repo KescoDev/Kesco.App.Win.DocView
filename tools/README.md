@@ -152,3 +152,7 @@ before-add/added/placements и scenario.json сохраняет в TEMP либо
 документа группы, source-folder-only восстановление после end-work, redo, очистку
 памяти и выход. `-NativeKeys` выполняет replay сочетаниями Ctrl+Z/Ctrl+Y с явным
 фокусом элемента проверенного окна. Скриншоты/JSON вне Git; SQL не изменяется.
+
+`Test-DocViewSubstitution.ps1` запускает --demo-substitution: выбранный сотрудник,
+запрет folder CRUD, single/batch work, end-work и source-only undo с изоляцией
+собственных записей. UIA scoped на созданный процесс, JSON/PNG остаются в TEMP.

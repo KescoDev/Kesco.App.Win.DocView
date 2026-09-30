@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL Server authorized document/own-placement adapter; all execution and errors pass through the dedicated DataAccess assembly.</summary>
+/// <summary>SQL Server authorized document/authorized-placement adapter; all execution and errors pass through the dedicated DataAccess assembly.</summary>
 /// <remarks>
 /// Uses SQL 2008 R2 syntax and existing views/triggers. Real 2008 R2 driver/runtime remains unverified.
 /// One query reads at most 10001 memberships; Application rejects oversized/inconsistent snapshots.
@@ -36,12 +36,8 @@ public sealed class SqlDocumentWorkStore(ITransactionalDatabaseExecutor database
         }
         catch (DatabaseFailureException error) { throw new DocumentWorkException(error.OperationId.ToString("N")); }
     }
-    /// <summary>Reads authorized archive metadata and own memberships in one bounded query, including documents outside work.</summary>
-    internal const string ReadSql = """
-        DECLARE @CurrentEmployeeId int;
-        SELECT @CurrentEmployeeId=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
-        IF @@ROWCOUNT<>1 RETURN;
-        IF @CurrentEmployeeId<>@EmployeeId RETURN;
+    /// <summary>Reads authorized archive metadata and authorized memberships in one bounded query, including documents outside work.</summary>
+    internal const string ReadSql = WorkAuthorizationSql.Read + """
         SELECT TOP (10001) CASE WHEN d.НазваниеДокумента<>'' THEN d.НазваниеДокумента ELSE t.ТипДокумента END AS Title,
             w.КодДокументаВРаботе AS WorkItemId,w.КодПапкиДокументов AS FolderId
         FROM dbo.vwДокументы d INNER JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=d.КодТипаДокумента
@@ -49,26 +45,23 @@ public sealed class SqlDocumentWorkStore(ITransactionalDatabaseExecutor database
         WHERE d.КодДокумента=@DocumentId ORDER BY w.КодПапкиДокументов,w.КодДокументаВРаботе;
         """;
     /// <summary>Uses the unique document/employee/folder key as a range lock, avoiding legacy NOLOCK check/insert races.</summary>
-    internal const string AddSql = """
+    internal const string AddSql = WorkAuthorizationSql.Write + """
         SET NOCOUNT ON;
-        DECLARE @CurrentEmployeeId int,@WorkItemId int,@Created bit=0;
-        SELECT @CurrentEmployeeId=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
-        IF @@ROWCOUNT<>1 RETURN;
-        IF @CurrentEmployeeId<>@EmployeeId RETURN;
+        DECLARE @WorkItemId int,@Created bit=0;
         IF @FolderId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WITH(HOLDLOCK)
-            WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@CurrentEmployeeId) RETURN;
+            WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@EmployeeId) RETURN;
         IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId) RETURN;
         SELECT @WorkItemId=КодДокументаВРаботе FROM dbo.vwДокументыВРаботе WITH(UPDLOCK,HOLDLOCK)
-            WHERE КодДокумента=@DocumentId AND КодСотрудника=@CurrentEmployeeId AND
+            WHERE КодДокумента=@DocumentId AND КодСотрудника=@EmployeeId AND
             (КодПапкиДокументов=@FolderId OR (КодПапкиДокументов IS NULL AND @FolderId IS NULL));
         IF @WorkItemId IS NULL
         BEGIN
             INSERT dbo.vwДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов)
-                VALUES(@DocumentId,@CurrentEmployeeId,@FolderId);
+                VALUES(@DocumentId,@EmployeeId,@FolderId);
             SET @WorkItemId=CONVERT(int,SCOPE_IDENTITY()); SET @Created=1;
         END;
         IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе WHERE КодДокументаВРаботе=@WorkItemId
-            AND КодДокумента=@DocumentId AND КодСотрудника=@CurrentEmployeeId AND
+            AND КодДокумента=@DocumentId AND КодСотрудника=@EmployeeId AND
             (КодПапкиДокументов=@FolderId OR (КодПапкиДокументов IS NULL AND @FolderId IS NULL)))
         BEGIN RAISERROR('Work placement receipt could not be verified',16,1); RETURN; END;
         SELECT КодДокумента AS DocumentId,КодДокументаВРаботе AS WorkItemId,КодСотрудника AS EmployeeId,

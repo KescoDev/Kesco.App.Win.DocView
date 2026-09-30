@@ -9,7 +9,7 @@ namespace DocView.Presentation.Core;
 public sealed class WorkFolderChoice(WorkFolderKey key, string caption, bool? initial) : INotifyPropertyChanged
 {
     private bool? present = initial;
-    /// <summary>Captured own destination, including the null root.</summary>
+    /// <summary>Captured authorized employee destination, including the null root.</summary>
     public WorkFolderKey Key { get; } = key;
     /// <summary>Full path for the virtualized WPF folder list.</summary>
     public string Caption { get; } = caption;
@@ -45,9 +45,11 @@ public sealed class WorkBatchController : INotifyPropertyChanged, IAsyncDisposab
     /// <summary>Captures employee, documents and mode once; main-window navigation cannot redirect the operation.</summary>
     public WorkBatchController(int employeeId,IReadOnlyList<int> documentIds,bool endWork,WorkBatchService service,ArchiveBrowser browser,FolderCreator creator,WorkHistoryController? history=null,WorkFolderKey? source=null)
     { EmployeeId=employeeId;ids=documentIds.ToArray();EndWork=endWork;this.service=service;this.browser=browser;this.creator=creator;this.history=history;this.source=source??new(employeeId);consumer=ConsumeAsync(); }
-    /// <summary>Authenticated own employee; provider rechecks this identity.</summary>
+    /// <summary>Captured authorized work employee; provider rechecks this identity.</summary>
     public int EmployeeId { get; }
-    /// <summary>End-work uses explicit confirmation and removes every own placement.</summary>
+    /// <summary>Folder administration remains own-only even when work is authorized by substitution.</summary>
+    public bool CanManageFolders { get; private set; }
+    /// <summary>End-work uses explicit confirmation and removes every placement of the captured employee.</summary>
     public bool EndWork { get; }
     /// <summary>Explicit user choice; remains false unless the user chooses message reading.</summary>
     public bool ReadMessages { get; set; }
@@ -77,11 +79,12 @@ public sealed class WorkBatchController : INotifyPropertyChanged, IAsyncDisposab
     /// <summary>Explicit refresh abandons staged checkbox changes and reconciles an uncertain write, without retrying it.</summary>
     public Task LoadAsync() => Enqueue(async () =>
     {
-        Snapshot=null;Folders=[];Receipt=null;
+        Snapshot=null;Folders=[];Receipt=null;CanManageFolders=false;
         var workspace=await browser.LoadWorkspaceAsync(lifetime.Token);
         var snapshot=await service.ReadAsync(EmployeeId,ids,lifetime.Token);
-        if(snapshot is null || !workspace.Employees.Any(x=>x.Id==EmployeeId && x.CanManageFolders))
+        if(snapshot is null || !workspace.Employees.Any(x=>x.Id==EmployeeId))
         {Status="Один из документов недоступен. Закройте окно и обновите список.";return;}
+        CanManageFolders=workspace.Employees.Single(x=>x.Id==EmployeeId).CanManageFolders;
         Snapshot=snapshot;BuildFolders(workspace,snapshot);RequiresRefresh=false;
         Status=EndWork ? $"Завершить работу с документами: {ids.Length}? Архивные документы сохранятся. Непрочитанных: {snapshot.UnreadDocumentIds.Count}."
             : "Отметьте нужные папки. Неопределённая отметка сохраняет частичное расположение.";
@@ -105,7 +108,7 @@ public sealed class WorkBatchController : INotifyPropertyChanged, IAsyncDisposab
     /// <summary>Reuses B03.01 with a captured parent; one child editor excludes queue actions until it closes.</summary>
     public IFolderNameEditor BeginCreateFolder(WorkFolderKey parent)
     {
-        if(!CanApply || EndWork || !Folders.Any(x=>x.Key==parent))throw new InvalidOperationException("Folder creation unavailable.");
+        if(!CanManageFolders || !CanApply || EndWork || !Folders.Any(x=>x.Key==parent))throw new InvalidOperationException("Folder creation unavailable.");
         FolderEditor=new FolderCreateViewModel(new(parent,"",[],true),creator);Changed();return FolderEditor;
     }
     /// <summary>Reloads destinations after child close while preserving staged explicit changes in existing folders.</summary>

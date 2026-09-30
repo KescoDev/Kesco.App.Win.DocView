@@ -13,9 +13,9 @@ public sealed class FolderNode : INotifyPropertyChanged
     private readonly ObservableCollection<FolderNode> children;
     private bool expanded, selected;
     /// <summary>Creates a navigation item from the authorized workspace; capability is rechecked by every write provider.</summary>
-    public FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canManageFolders = false)
+    public FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canManageFolders = false, bool canManageWork = false)
     {
-        Key = key; this.name = name; CanCreate = canManageFolders;
+        Key = key; this.name = name; CanCreate = canManageFolders; CanManageWork = canManageWork || canManageFolders;
         this.children = new(children); Children = new(this.children); expanded = key.FolderId is null;
     }
     /// <summary>Owner/folder identity stays stable while a rename changes only the label.</summary>
@@ -28,8 +28,10 @@ public sealed class FolderNode : INotifyPropertyChanged
     public bool CanRename => CanCreate && Key.FolderId.HasValue;
     /// <summary>Only own non-root folders can be deleted; the provider rechecks identity and the entire current subtree.</summary>
     public bool CanDelete => CanCreate && Key.FolderId.HasValue;
-    /// <summary>Own roots and own folders accept new children; read-only substituted archives do not.</summary>
+    /// <summary>Own roots and own folders accept new children; substituted archives do not.</summary>
     public bool CanCreate { get; }
+    /// <summary>Permits work for this authorized employee independently of folder administration; SQL rechecks each action.</summary>
+    public bool CanManageWork { get; }
     /// <summary>Two-way expansion state; creation expands the destination path without collapsing other branches.</summary>
     public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; Changed(nameof(IsExpanded)); } }
     /// <summary>Model-to-view selection used after creation and refresh; user selection enters through SelectFolderAsync.</summary>
@@ -230,7 +232,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         while (pending.TryPop(out var entry))
         {
             var descendants = children[(entry.Key.EmployeeId, entry.Key.FolderId)];
-            if (entry.Visited) built[entry.Key] = new(entry.Key, entry.Name, descendants.Select(x => built[x.Key]).ToArray(), editableOwners.Contains(entry.Key.EmployeeId));
+            if (entry.Visited) built[entry.Key] = new(entry.Key, entry.Name, descendants.Select(x => built[x.Key]).ToArray(), editableOwners.Contains(entry.Key.EmployeeId), true);
             else
             {
                 pending.Push((entry.Key, entry.Name, true));

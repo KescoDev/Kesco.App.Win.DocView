@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Persistence port for authorized own-work snapshots and atomic edits/end-work; implemented separately per DBMS.</summary>
+/// <summary>Persistence port for authorized employee-work snapshots and atomic edits/end-work; implemented separately per DBMS.</summary>
 public interface IWorkBatchStore
 {
     /// <summary>Returns null if any document or requested employee is inaccessible; reading has no side effects.</summary>

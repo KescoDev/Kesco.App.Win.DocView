@@ -19,7 +19,7 @@ public sealed record WorkFolderKey
     }
 }
 
-/// <summary>An employee workspace visible to the current principal. CanManageFolders is an own-identity UI capability, never a write authorization grant.</summary>
+/// <summary>An own/common/substituted employee workspace authorized for work operations by the current principal. CanManageFolders is an own-identity UI capability, never a write authorization grant.</summary>
 public sealed record ArchiveEmployee(int Id, string Name, bool CanManageFolders = false);
 
 /// <summary>A visible work folder, ordered by the legacy nested-set L field; ownership is part of its identity.</summary>

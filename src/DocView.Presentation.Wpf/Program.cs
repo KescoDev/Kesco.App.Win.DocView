@@ -14,23 +14,26 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        bool demo = args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
+        bool demo = substitutions || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
         var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
-        IArchiveReader reader = database is null ? new SimulatedArchiveReader() : new SqlArchiveReader(database);
+        var simulated = demo ? new SimulatedArchiveReader() : null;
+        IArchiveReader reader = database is not null ? new SqlArchiveReader(database) :
+            substitutions ? new SimulatedSubstitutionArchive(simulated!) : simulated!;
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         var model = new ArchiveViewModel(browser, preview);
-        IFolderWriter folderWriter = database is null ? (SimulatedArchiveReader)reader : new SqlFolderWriter(database);
+        IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
         var deleter = new FolderDeleter((IFolderDeleter)folderWriter, logging.CreateLogger<FolderDeleter>());
         var mover = new FolderMover((IFolderMover)folderWriter, logging.CreateLogger<FolderMover>());
-        IDocumentWorkStore workStore = database is null ? (SimulatedArchiveReader)reader : new SqlDocumentWorkStore(database);
+        IDocumentWorkStore workStore = database is null ? (IDocumentWorkStore)reader : new SqlDocumentWorkStore(database);
         var work = new DocumentWorkService(workStore, logging.CreateLogger<DocumentWorkService>());
-        IWorkBatchStore batchStore=database is null ? (SimulatedArchiveReader)reader : new SqlWorkBatchStore(database);
+        IWorkBatchStore batchStore=database is null ? (IWorkBatchStore)reader : new SqlWorkBatchStore(database);
         var batch=new WorkBatchService(batchStore,logging.CreateLogger<WorkBatchService>());
         var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>()));
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,

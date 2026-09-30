@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL Server 2008 R2-compatible XML batch adapter for own-work edits/end-work; execution belongs to DataAccess.</summary>
+/// <summary>SQL Server 2008 R2-compatible XML batch adapter for authorized-work edits/end-work; execution belongs to DataAccess.</summary>
 /// <remarks>One transaction rechecks all access and locks membership ranges. No DDL or automatic retry.
 /// Existing message procedures retain authorization/audit/UDP contracts; external UDP is not transactional.
 /// Input is typed, bounded by Application and encoded as XML parameters, never SQL text. Runtime verified on SQL 2022 only.</remarks>
@@ -39,10 +39,8 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
     }
     private static string EncodeIds(IEnumerable<int> ids) => new XElement("docs", ids.Select(x => new XElement("d", new XAttribute("id", x)))).ToString(SaveOptions.DisableFormatting);
     /// <summary>Reads every captured authorized document, including zero placements, without a query per document/folder.</summary>
-    internal const string ReadSql = """
-        DECLARE @Current int,@Xml xml=CONVERT(xml,@Documents);
-        SELECT @Current=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
-        IF @@ROWCOUNT<>1 OR @Current<>@EmployeeId RETURN;
+    internal const string ReadSql = WorkAuthorizationSql.Read + """
+        DECLARE @Xml xml=CONVERT(xml,@Documents);
         DECLARE @Ids table(Id int PRIMARY KEY);
         INSERT @Ids SELECT n.value('@id','int') FROM @Xml.nodes('/docs/d') AS x(n);
         IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=i.Id)) RETURN;
@@ -56,29 +54,27 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
         ORDER BY i.Id,w.КодДокументаВРаботе;
         """;
     /// <summary>Applies additions before removals; root is null. End-work optionally invokes the existing message procedures per document.</summary>
-    internal const string ApplySql = """
+    internal const string ApplySql = WorkAuthorizationSql.Write + """
         SET NOCOUNT ON;
-        DECLARE @Current int,@Xml xml=CONVERT(xml,@Documents),@ChangeXml xml=CONVERT(xml,@Changes),@Added int=0,@Removed int=0,@Read int=0,@Lock int;
-        SELECT @Current=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
-        IF @@ROWCOUNT<>1 OR @Current<>@EmployeeId RETURN;
+        DECLARE @Xml xml=CONVERT(xml,@Documents),@ChangeXml xml=CONVERT(xml,@Changes),@Added int=0,@Removed int=0,@Read int=0,@Lock int;
         DECLARE @Ids table(Id int PRIMARY KEY);
         DECLARE @Folders table(Id int PRIMARY KEY,Present bit);
         INSERT @Ids SELECT n.value('@id','int') FROM @Xml.nodes('/docs/d') AS x(n);
         INSERT @Folders SELECT n.value('@id','int'),n.value('@present','bit') FROM @ChangeXml.nodes('/changes/f') AS x(n);
         IF EXISTS(SELECT 1 FROM @Folders f WHERE f.Id<>0 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WITH(HOLDLOCK)
-            WHERE КодПапкиДокументов=f.Id AND КодСотрудника=@Current)) RETURN;
+            WHERE КодПапкиДокументов=f.Id AND КодСотрудника=@EmployeeId)) RETURN;
         IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=i.Id)) RETURN;
         SELECT @Lock=w.КодДокументаВРаботе FROM dbo.vwДокументыВРаботе w WITH(UPDLOCK,HOLDLOCK)
-            RIGHT JOIN @Ids i ON i.Id=w.КодДокумента AND w.КодСотрудника=@Current;
+            RIGHT JOIN @Ids i ON i.Id=w.КодДокумента AND w.КодСотрудника=@EmployeeId;
         IF @EndWork=0
         BEGIN
             INSERT dbo.vwДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов)
-                SELECT i.Id,@Current,NULLIF(f.Id,0) FROM @Ids i CROSS JOIN @Folders f WHERE f.Present=1
-                AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=i.Id AND w.КодСотрудника=@Current
+                SELECT i.Id,@EmployeeId,NULLIF(f.Id,0) FROM @Ids i CROSS JOIN @Folders f WHERE f.Present=1
+                AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=i.Id AND w.КодСотрудника=@EmployeeId
                     AND (w.КодПапкиДокументов=f.Id OR (w.КодПапкиДокументов IS NULL AND f.Id=0)));
             SET @Added=@@ROWCOUNT;
         END;
-        DELETE w FROM dbo.vwДокументыВРаботе w JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@Current
+        DELETE w FROM dbo.vwДокументыВРаботе w JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId
             AND (@EndWork=1 OR EXISTS(SELECT 1 FROM @Folders f WHERE f.Present=0 AND
                 (w.КодПапкиДокументов=f.Id OR (w.КодПапкиДокументов IS NULL AND f.Id=0))));
         SET @Removed=@@ROWCOUNT;
@@ -91,12 +87,12 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
                 SET @Doc=NULL; SELECT @Doc=MIN(Id) FROM @Ids WHERE Id>@Previous;
                 IF @Doc IS NULL BREAK;
                 DELETE @Range;
-                INSERT @Range EXEC @Result=dbo.sp_СообщенияMinMaxПоДокументуПоСотруднику @Doc,@Current,1;
+                INSERT @Range EXEC @Result=dbo.sp_СообщенияMinMaxПоДокументуПоСотруднику @Doc,@EmployeeId,1;
                 IF @Result<>0 BEGIN RAISERROR('Message range unavailable',16,1); RETURN; END;
                 SELECT @Min=MinId,@Max=MaxId FROM @Range;
                 IF @Min>0 AND @Max>0
                 BEGIN
-                    EXEC @Result=dbo.sp_СообщенияПрочитать @Current,@Min,@Max,1;
+                    EXEC @Result=dbo.sp_СообщенияПрочитать @EmployeeId,@Min,@Max,1;
                     IF @Result<>0 BEGIN RAISERROR('Message read failed',16,1); RETURN; END;
                     SET @Read=@Read+1;
                 END;

@@ -242,8 +242,8 @@ internal sealed class MainWindow : Window
         deleteFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanDelete;
         moveFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanMove;
         findDocument.IsEnabled = CanOpenDocumentWork;
-        workPlaces.IsEnabled = CanOpenDocumentWork && model.SelectedDocument is not null && model.SelectedFolder?.CanCreate == true;
-        editWork.IsEnabled=endWork.IsEnabled=CanOpenDocumentWork && workBatchFactory is not null && model.SelectedFolder?.CanCreate==true && CapturedDocumentIds().Length>0;
+        workPlaces.IsEnabled = CanOpenDocumentWork && model.SelectedDocument is not null && model.SelectedFolder?.CanManageWork == true;
+        editWork.IsEnabled=endWork.IsEnabled=CanOpenDocumentWork && workBatchFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length>0;
         undoWork.IsEnabled=CanUseHistory && history?.CanUndo==true;redoWork.IsEnabled=CanUseHistory && history?.CanRedo==true;
         clearHistory.IsEnabled=CanUseHistory && history is not null && (history.Undo.Count+history.Redo.Count>0 || history.IsUncertain);
         undoWork.ToolTip=history?.Undo.FirstOrDefault()?.Caption;redoWork.ToolTip=history?.Redo.FirstOrDefault()?.Caption;
@@ -448,7 +448,7 @@ internal sealed class MainWindow : Window
     private Task OpenWorkBatchAsync(bool ending)
     {
         var ids=CapturedDocumentIds();
-        if(!CanOpenDocumentWork || workBatchFactory is null || ids.Length==0 || model.SelectedFolder?.CanCreate!=true)return Task.CompletedTask;
+        if(!CanOpenDocumentWork || workBatchFactory is null || ids.Length==0 || model.SelectedFolder?.CanManageWork!=true)return Task.CompletedTask;
         var operation=workBatchFactory(model.SelectedFolder!.Key,ids,ending);workController=operation;
         workWindow=new WorkBatchWindow(operation){Owner=this};
         workWindow.Closed+=async(_,_)=>
@@ -464,7 +464,7 @@ internal sealed class MainWindow : Window
     private Task OpenDocumentWorkAsync(int? documentId)
     {
         if (!CanOpenDocumentWork) return Task.CompletedTask;
-        var operation = documentWorkFactory!(OwnEmployeeId!.Value); workController = operation;
+        var operation = documentWorkFactory!(model.SelectedFolder?.CanManageWork == true ? model.SelectedFolder.Key.EmployeeId : OwnEmployeeId!.Value); workController = operation;
         workWindow = new DocumentWorkWindow(operation, documentId) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {

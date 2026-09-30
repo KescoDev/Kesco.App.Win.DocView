@@ -17,11 +17,13 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
     private Task active = Task.CompletedTask;
     private Task? disposal;
     private bool disposed;
-    /// <summary>Captured own employee identity; providers verify the current login on every request.</summary>
+    /// <summary>Captured work employee identity (own/common/substitution); providers verify the current login on every request.</summary>
     public int EmployeeId { get; } = employeeId;
     /// <summary>Authorized document and its current placements, or null while loading/after failure.</summary>
     public DocumentWorkState? State { get; private set; }
-    /// <summary>Current own destinations with full display paths, including the explicit root.</summary>
+    /// <summary>Folder administration remains own-only even when work is authorized by substitution.</summary>
+    public bool CanManageFolders { get; private set; }
+    /// <summary>Current authorized destinations with full display paths, including the explicit root.</summary>
     public IReadOnlyList<FolderDestination> Destinations { get; private set; } = [];
     /// <summary>Display paths of actual placements; a concurrently removed folder is identified without guessing another destination.</summary>
     public IReadOnlyList<string> Locations
@@ -59,7 +61,7 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
         ObjectDisposedException.ThrowIf(disposed, this);
         if (IsBusy) return active;
         if (FolderEditor is not null) return Task.CompletedTask;
-        State = null; Receipt = null;
+        State = null; Receipt = null; Destinations = []; CanManageFolders = false;
         if (!int.TryParse(input.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int id) || id <= 0)
         { Status = "Введите положительный код документа."; Changed(); return Task.CompletedTask; }
         return StartAsync(async () =>
@@ -94,7 +96,7 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
     public IFolderNameEditor BeginCreateFolder(WorkFolderKey parent)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (IsBusy || FolderEditor is not null || RequiresRefresh || !Destinations.Any(x => x.Key == parent)) throw new InvalidOperationException("Folder creation unavailable.");
+        if (!CanManageFolders || IsBusy || FolderEditor is not null || RequiresRefresh || !Destinations.Any(x => x.Key == parent)) throw new InvalidOperationException("Folder creation unavailable.");
         return FolderEditor = new FolderCreateViewModel(new(parent, "", [], true), creator);
     }
 
@@ -111,7 +113,8 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
     private async Task LoadDestinationsAsync()
     {
         var workspace = await browser.LoadWorkspaceAsync(lifetime.Token);
-        var owner = workspace.Employees.SingleOrDefault(x => x.Id == EmployeeId && x.CanManageFolders);
+        var owner = workspace.Employees.SingleOrDefault(x => x.Id == EmployeeId);
+        CanManageFolders = owner?.CanManageFolders == true;
         if (owner is null) { Destinations = []; return; }
         var children = workspace.Folders.Where(x => x.Key.EmployeeId == EmployeeId).OrderBy(x => x.SortOrder).ToLookup(x => x.ParentId);
         var list = new List<FolderDestination>(); var pending = new Stack<FolderDestination>();

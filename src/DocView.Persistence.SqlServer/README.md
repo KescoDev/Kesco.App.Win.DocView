@@ -42,14 +42,21 @@ Production discovery/репликация не реализованы; лока�
 
 SqlDocumentWorkStore реализует IDocumentWorkStore через authorized views и
 DataAccess. Читает документ независимо от наличия work membership. Add повторно
-проверяет SID, документ и собственную папку, защищает check/insert диапазонной
+проверяет SID, актуальное замещение, документ и папку выбранного сотрудника, защищает check/insert диапазонной
 блокировкой и сохраняет штатный аудит/триггеры. Дубликат не вызывает UPDATE.
 DocumentWorkSqlStandTests проверяет root/folder, недоступные назначения,
 конкурентные вставки и rollback; [контракт B04.01](../../docs/features/document-work.md).
 
 SqlWorkBatchStore передаёт ID/дельту как XML-параметры (SQL 2008 R2), проверяет всю
 группу до DML, блокирует memberships через UPDLOCK/HOLDLOCK и пишет атомарно.
-End-work удаляет все собственные принадлежности; по согласию вызывает штатные
+End-work удаляет все принадлежности выбранного сотрудника; по согласию вызывает штатные
 sp_СообщенияMinMaxПоДокументуПоСотруднику/sp_СообщенияПрочитать. WorkBatchSqlStandTests
 проверяет конкурентные вставки, rollback и точный охват сообщений. См.
 [пакетный сценарий](../../docs/features/work-batch.md); DDL/UDP registration не меняются.
+
+B05.02: WorkAuthorizationSql отделяет права рабочих операций от own-only folder
+CRUD. Запись фиксирует SID/common mapping и диапазон назначений через HOLDLOCK,
+затем проверяет fn_ТекущийСотрудник; время оценивается при начале операции.
+SubstitutionSqlStandTests исполняет реальные provider batches в rollback-only
+транзакции и отдельно проверяет отмену записи при незакоммиченном назначении
+через production DataAccess. См. [контракт замещений](../../docs/features/substitutions.md).

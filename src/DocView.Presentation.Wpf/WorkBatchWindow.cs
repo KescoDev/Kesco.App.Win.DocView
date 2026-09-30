@@ -68,7 +68,7 @@ internal sealed class WorkBatchWindow : Window
         apply.IsEnabled=available && controller.CanApply;reload.IsEnabled=available;
         folders.IsEnabled=read.IsEnabled=available && controller.CanApply;
         create.Visibility=controller.EndWork ? Visibility.Collapsed : Visibility.Visible;
-        create.IsEnabled=available && controller.CanApply && folders.SelectedItem is WorkFolderChoice;
+        create.IsEnabled=available && controller.CanManageFolders && controller.CanApply && folders.SelectedItem is WorkFolderChoice;
     }
     /// <summary>Child creation preserves captured documents and staged checkbox changes in the controller.</summary>
     private void OpenCreate()

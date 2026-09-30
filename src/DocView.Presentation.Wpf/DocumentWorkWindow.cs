@@ -79,7 +79,7 @@ internal sealed class DocumentWorkWindow : Window
         load.IsEnabled = code.IsEnabled = available;
         targets.IsEnabled = available && !controller.RequiresRefresh;
         add.IsEnabled = available && targets.SelectedItem is FolderDestination target && controller.CanAddTo(target.Key);
-        create.IsEnabled = available && !controller.RequiresRefresh && controller.State is not null && targets.SelectedItem is FolderDestination;
+        create.IsEnabled = available && controller.CanManageFolders && !controller.RequiresRefresh && controller.State is not null && targets.SelectedItem is FolderDestination;
     }
     /// <summary>Delegates creation to the established MVC folder editor, then observes its result and reloads destination state.</summary>
     private void OpenCreate()
