@@ -53,6 +53,8 @@ internal static class Program
         }
         catch (Exception error)
         {
+            if (error is Microsoft.Data.SqlClient.SqlException sql)
+                Console.Error.WriteLine($"SCHEMA006: SQL diagnostic number={sql.Number}, state={sql.State}, class={sql.Class}; no query/connection values logged.");
             Console.Error.WriteLine($"SCHEMA004: comparison incomplete ({error.GetType().Name}). Check snapshots, verified fingerprint and localhost Windows SQL access; run --full for a complete comparison.");
             return 1;
         }
