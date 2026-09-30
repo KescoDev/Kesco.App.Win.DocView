@@ -458,6 +458,25 @@ simulated, stop and ask the user how it should be handled.
 
 ## Fully asynchronous runtime
 
+### Minimize timers; prefer consistent asynchronous queues
+
+Keep timer use to the minimum justified by an actual time-based contract.
+Do not use periodic timers or polling to coordinate work, discover completion,
+refresh state after known events or repeatedly launch background operations.
+Prefer event-driven, bounded asynchronous queues (for example Channels) with
+consistent state transitions and explicit ownership of producers and consumers.
+
+For each queue define capacity/backpressure, ordering where required, duplicate
+and stale-item handling, error observation, cancellation and shutdown/draining.
+Use one owning consumer for state that requires serialized updates; introduce
+bounded parallelism only where independent work can preserve the contract.
+Queue processing must not block the UI thread or create unobserved tasks.
+
+Timeouts/deadlines, deliberate debounce and externally required schedules remain
+valid when documented; they must not become periodic substitutes for completion
+signals. Document why any remaining timer is necessary, who owns/disposes it and
+how callbacks cannot overlap, outlive shutdown or apply stale state.
+
 The target runtime must be asynchronous end-to-end for operations that can
 block or take significant time.
 
