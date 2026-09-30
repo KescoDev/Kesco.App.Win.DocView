@@ -44,6 +44,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 var input = process!.StandardInput.BaseStream; var output = process.StandardOutput.BaseStream;
                 await input.WriteAsync(prefix, linked.Token).ConfigureAwait(false); await input.WriteAsync(json, linked.Token).ConfigureAwait(false);
                 await input.FlushAsync(linked.Token).ConfigureAwait(false);
+                logger.LogDebug(new EventId(2101, "PageRequestSent"), "Decoder request sent: image {ImageId}, page {PageIndex}", image.ImageId, pageIndex);
                 await output.ReadExactlyAsync(prefix, linked.Token).ConfigureAwait(false);
                 int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
                 if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid decoder response.");

@@ -85,6 +85,50 @@ public sealed class ImagingTests : IDisposable
     }
 
     [Fact]
+    public void NoisyMultipageTiffPreservesEveryPixelAtNativeSizeAndLastPageIdentity()
+    {
+        string path = Path.Combine(directory, "scan.tif"); StressCorpus.Write(path, 160, 240, 3);
+        using var decoder = new PageDecoder();
+        byte[]? first = null;
+        for (int page = 0; page < 3; page++)
+        {
+            var frame = decoder.Render(new(path, page, 160, 240));
+            using var tiff = Tiff.Open(path, "r"); Assert.True(tiff.SetDirectory((short)page));
+            Assert.Equal((int)Compression.LZW, tiff.GetField(TiffTag.COMPRESSION)[0].ToInt());
+            int[] raster = new int[160 * 240]; Assert.True(tiff.ReadRGBAImageOriented(160, 240, raster, Orientation.TOPLEFT));
+            byte[] expected = new byte[raster.Length * 4];
+            for (int i = 0; i < raster.Length; i++)
+            { expected[i * 4] = (byte)(raster[i] >> 16); expected[i * 4 + 1] = (byte)(raster[i] >> 8); expected[i * 4 + 2] = (byte)raster[i]; expected[i * 4 + 3] = 255; }
+            Assert.Equal(expected, frame.Pixels); Assert.Equal(3, frame.PageCount);
+            if (first is null) first = SHA256.HashData(frame.Pixels); else Assert.NotEqual(first, SHA256.HashData(frame.Pixels));
+        }
+    }
+
+    [Fact]
+    public void NativeSizeFastPathPreservesAssociatedAlphaOnWhiteAndRejectsUseAfterDispose()
+    {
+        string path = Path.Combine(directory, "alpha.tif");
+        using (var tiff = Tiff.Open(path, "w"))
+        {
+            tiff.SetField(TiffTag.IMAGEWIDTH, 2); tiff.SetField(TiffTag.IMAGELENGTH, 2);
+            tiff.SetField(TiffTag.BITSPERSAMPLE, 8); tiff.SetField(TiffTag.SAMPLESPERPIXEL, 4);
+            tiff.SetField(TiffTag.PHOTOMETRIC, Photometric.RGB); tiff.SetField(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG);
+            tiff.SetField(TiffTag.ROWSPERSTRIP, 2); tiff.SetField(TiffTag.EXTRASAMPLES, 1, new[] { ExtraSample.ASSOCALPHA });
+            for (int y = 0; y < 2; y++) Assert.True(tiff.WriteScanline(new byte[] { 40, 20, 10, 128, 0, 0, 0, 0 }, y));
+            Assert.True(tiff.WriteDirectory());
+        }
+        var decoder = new PageDecoder();
+        try
+        {
+            var frame = decoder.Render(new(path, 0, 2, 2));
+            Assert.Equal(new byte[] { 137, 147, 167, 255 }, Pixel(frame, 0, 0));
+            Assert.Equal(new byte[] { 255, 255, 255, 255 }, Pixel(frame, 1, 1));
+        }
+        finally { decoder.Dispose(); }
+        decoder.Dispose(); Assert.Throws<ObjectDisposedException>(() => decoder.Render(new(path, 0, 2, 2)));
+    }
+
+    [Fact]
     public void WangAnnotationsAreRejectedInsteadOfSilentlyDropped()
     {
         string path = Path.Combine(directory, "annotated.tif");

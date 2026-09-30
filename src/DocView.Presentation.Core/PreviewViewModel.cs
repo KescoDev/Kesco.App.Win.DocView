@@ -43,6 +43,19 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     /// <summary>Moves one page only within the decoded document's known bounds.</summary>
     public Task ChangePageAsync(int delta) => !IsBusy && Frame is { } f && PageIndex + delta >= 0 && PageIndex + delta < f.PageCount
         ? LoadAsync(PageIndex + delta, quarterTurns, resolution) : Task.CompletedTask;
+    /// <summary>Jumps directly to a one-based page number, preserving the view settings; invalid input keeps the current frame.</summary>
+    /// <remarks>Replaces the legacy page selector without constructing one UI element per page. Called by the toolbar and Enter key.</remarks>
+    public Task GoToPageAsync(string number)
+    {
+        if (IsBusy || Frame is null) return Task.CompletedTask;
+        if (!int.TryParse(number, out int page) || page < 1 || page > Frame.PageCount)
+        { Status = $"Введите номер страницы от 1 до {Frame.PageCount}."; return Task.CompletedTask; }
+        if (page - 1 == PageIndex)
+        { Status = $"Страница {page} из {Frame.PageCount} · {Frame.Width} × {Frame.Height}"; return Task.CompletedTask; }
+        return LoadAsync(page - 1, quarterTurns, resolution);
+    }
+    /// <summary>Opens the first or last page without decoding the intervening pages.</summary>
+    public Task GoToBoundaryAsync(bool last) => Frame is { } f ? GoToPageAsync((last ? f.PageCount : 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) : Task.CompletedTask;
     /// <summary>Rotates the rendition clockwise without changing file data or database state.</summary>
     public Task RotateAsync() => Frame is not null ? LoadAsync(PageIndex, (quarterTurns + 1) % 4, resolution) : Task.CompletedTask;
     /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
@@ -60,7 +73,7 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
         Frame = null; Status = "Загрузка страницы…";
         return loading.RunAsync(token => preview.LoadAsync(key, id, page, detail, detail, rotation, token), result =>
         {
-            Frame = result; PageIndex = page; quarterTurns = rotation; resolution = detail;
+            PageIndex = page; quarterTurns = rotation; resolution = detail; Frame = result;
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
         }, error => { Frame = null; Status = error is PreviewException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value);
     }

@@ -8,6 +8,11 @@ navigation, preview rotation/zoom, busy/error states and asynchronous close. SQL
 mode composes the isolated PDF/TIFF worker. Write commands are not yet implemented.
 Selection does not mark the document read.
 
+Preview supports a validated one-based page number and direct first/last navigation
+without generating controls or decoding frames for intermediate pages. Enter and
+the Go button call the same Presentation.Core action. The stress UI scenario uses
+the real SQL catalog with a compressed 116.7 MB, 200-page TIFF.
+
 MainWindow invokes ArchiveViewModel in Presentation.Core, which calls Application.
 Only Program composes SQL/simulation/logging implementations. The default is SQL
 with Windows authentication; `--demo` explicitly selects synthetic in-memory data.

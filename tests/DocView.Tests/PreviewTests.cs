@@ -39,6 +39,24 @@ public sealed class PreviewTests
     }
 
     [Fact]
+    public async Task DirectPageSelectionValidatesWithoutLosingTheFrameAndPublishesCoherentState()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer(); await using var model = new PreviewViewModel(UseCase(catalog, renderer));
+        await model.SelectDocumentAsync(new(1), Details(10));
+        var original = model.Frame;
+        foreach (string invalid in new[] { "0", "4", "-1", "abc", "999999999999999" })
+        { await model.GoToPageAsync(invalid); Assert.Same(original, model.Frame); Assert.Equal(0, model.PageIndex); }
+        Assert.Single(renderer.Requests);
+        await model.GoToPageAsync("1"); Assert.StartsWith("Страница 1 из 3", model.Status); Assert.Single(renderer.Requests);
+        int indexWhenFrameArrived = -1;
+        model.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(model.Frame) && model.Frame is not null) indexWhenFrameArrived = model.PageIndex; };
+        await model.GoToBoundaryAsync(true); Assert.Equal(2, model.PageIndex); Assert.Equal(2, indexWhenFrameArrived);
+        Assert.Equal(2, renderer.Requests.Count); // No intermediate pages were decoded.
+        await model.GoToBoundaryAsync(false); Assert.Equal(0, model.PageIndex);
+        model.Clear(); await model.GoToPageAsync("2"); Assert.Null(model.Frame); Assert.Equal(3, renderer.Requests.Count);
+    }
+
+    [Fact]
     public async Task SupersededSelectionCannotPublishEvenWhenRendererIgnoresCancellation()
     {
         var catalog = new Catalog(); await using var renderer = new Renderer { Pending = new(TaskCreationOptions.RunContinuationsAsynchronously) };

@@ -38,6 +38,10 @@ older branch/publication instructions below:
   then select independently. Do not equate download popularity with performance.
 - The user selected **PDFiumCore + LibTiff.NET in a separate worker process** for
   read-only preview. See ADR 0003 and the measured imaging workflow limitations.
+- The user's large-file target means approximately **100 MB of compressed TIFF on
+  disk**, not just a large expanded raster. The stress fixture has 200 pages and
+  116,737,622 bytes. Keep file size, page count, pixel size and memory measurements
+  separate; compare performance on the same corpus and verify unchanged pixels.
 - The user authorizes downloading publicly available icons and PDF/TIFF samples
   when needed for the test stand. Verify suitable usage/redistribution rights;
   public availability alone is not a license. Keep a provenance/checksum manifest

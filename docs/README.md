@@ -48,6 +48,7 @@ legacy-проекты, gitlinks, `.gitmodules` и `_Assemblies` удалены �
 - [ADO.NET + Dapper и отдельная сборка исполнения БД](adr/0002-data-access.md).
 - [Изолированный PDF/TIFF renderer](adr/0003-isolated-imaging.md).
 - [Просмотр документов: контракт, ограничения и измерения](features/document-preview.md).
+- [TIFF 116,7 МБ / 200 страниц: проверка и оптимизация](performance/tiff-100mb.md).
 - [Лицензии imaging-зависимостей](third-party-notices.md).
 - [Рабочие папки и карточка реквизитов](features/workspace-browser.md) —
   источники legacy, ограничения, воспроизводимые проверки и результаты.

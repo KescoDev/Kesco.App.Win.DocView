@@ -7,7 +7,7 @@ captures only that window, records each checkpoint, and verifies worker shutdown
 No SQL writes or source-file modifications. Artifacts stay outside Git.
 #>
 [CmdletBinding()]
-param([string]$ArtifactDirectory=(Join-Path ([IO.Path]::GetTempPath()) ('docview-preview-ui-'+[guid]::NewGuid().ToString('N'))),
+param([switch]$Stress, [string]$ArtifactDirectory=(Join-Path ([IO.Path]::GetTempPath()) ('docview-preview-ui-'+[guid]::NewGuid().ToString('N'))),
       [string]$Executable=(Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.Presentation.Wpf.exe'))
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -15,10 +15,11 @@ $connection=New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Dat
 $items=@{}
 try{
     $connection.Open();$cmd=$connection.CreateCommand();$cmd.CommandTimeout=10
-    $cmd.CommandText="SELECT d.НомерДокумента,w.КодДокументаВРаботе FROM dbo.vwДокументы d JOIN dbo.vwДокументыВРаботе w ON w.КодДокумента=d.КодДокумента WHERE d.НомерДокумента BETWEEN 'DV-TEST-120' AND 'DV-TEST-125' AND d.Описание LIKE N'DOCVIEW-TEST-v1:%'"
+    $cmd.CommandText="SELECT d.НомерДокумента,w.КодДокументаВРаботе FROM dbo.vwДокументы d JOIN dbo.vwДокументыВРаботе w ON w.КодДокумента=d.КодДокумента WHERE d.НомерДокумента BETWEEN @first AND 'DV-TEST-125' AND d.Описание LIKE N'DOCVIEW-TEST-v1:%'"
+    $null=$cmd.Parameters.AddWithValue('@first',$(if($Stress){'DV-TEST-119'}else{'DV-TEST-120'}))
     $reader=$cmd.ExecuteReader();while($reader.Read()){$items[$reader.GetString(0)]=$reader.GetInt32(1)};$reader.Close()
 }finally{$connection.Dispose()}
-if($items.Count -ne 6){throw 'Expected six synthetic image documents.'}
+if($items.Count -ne $(if($Stress){7}else{6})){throw 'Expected the synthetic image documents.'}
 $start=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath($Executable))
 $start.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($start)
@@ -58,6 +59,21 @@ try{
     Capture 'damaged-file'
     Select-Document 'DV-TEST-125';Wait-Condition {(Status) -like 'Страница 1 из 3*'} 'Preview did not recover after a damaged file.'
     Capture 'recovered-pdf'
+    if($Stress){
+        Select-Document 'DV-TEST-119';Wait-Condition {(Status) -like 'Страница 1 из 200*'} 'Compressed 100 MB TIFF did not open.'
+        Capture 'stress-first-page'
+        Invoke-Action 'Preview.Last';Wait-Condition {(Status) -like 'Страница 200 из 200*'} 'Direct last-page navigation failed.'
+        if((Get-Control 'Preview.Next').Current.IsEnabled -or (Get-Control 'Preview.Last').Current.IsEnabled){throw 'Navigation exceeded the last page.'}
+        $number=(Get-Control 'Preview.PageNumber').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+        if($number.Current.Value -ne '200'){throw 'Page number was published before the new page state.'}
+        Capture 'stress-last-page'
+        Invoke-Action 'Preview.Previous';Wait-Condition {(Status) -like 'Страница 199 из 200*'} 'Previous page failed on the stress TIFF.'
+        Invoke-Action 'Preview.First';Wait-Condition {(Status) -like 'Страница 1 из 200*'} 'First-page navigation failed.'
+        Invoke-Action 'Preview.Rotate';Wait-Condition {(Status) -like '*1600 × 1200'} 'Stress rotation failed.'
+        Capture 'stress-rotated'
+        Select-Document 'DV-TEST-125';Wait-Condition {(Status) -like 'Страница 1 из 3*'} 'Switching back from the stress TIFF failed.'
+        $checks.Add('stress-switch-back')
+    }
     $workers=@(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id) | Where-Object Name -eq 'DocView.Imaging.Worker.exe' | Select-Object -ExpandProperty ProcessId)
     if($workers.Count -ne 1){throw 'Expected one bounded decoder process.'}
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action close -ProcessId $process.Id

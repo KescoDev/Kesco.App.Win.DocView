@@ -26,6 +26,9 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 
 К шести тестовым документам подключены синтетические PDF/TIFF. Проверка окна:
 `tools/Test-DocViewPreview.ps1`; [возможности и ограничения просмотра](docs/features/document-preview.md).
+Дополнительно DV-TEST-119 содержит сжатый TIFF 116,7 МБ / 200 страниц;
+`Test-DocViewPreview.ps1 -Stress` проверяет его в окне. Доступны ввод номера и
+прямые переходы на первую/последнюю страницу. [Нагрузочный замер](docs/performance/tiff-100mb.md).
 Изменение документов, поиск, печать, сканирование и почта ещё не реализованы.
 Совместимость с SQL Server 2008 R2 требует отдельного
 испытания. Реализованная область и проверки: [рабочий архив](docs/features/workspace-browser.md).

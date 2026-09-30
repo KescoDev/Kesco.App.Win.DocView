@@ -13,12 +13,14 @@ namespace DocView.Imaging;
 /// </remarks>
 public sealed class PageDecoder : IDisposable
 {
-    /// <summary>Initializes the native PDF runtime once for the worker lifetime.</summary>
-    public PageDecoder() => fpdfview.FPDF_InitLibrary();
+    private bool pdfInitialized, disposed;
+    /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
+    public PageDecoder() { }
 
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request)
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
         PageProtocol.Validate(request);
         // File access stays inside the disposable worker and reports missing/access-denied separately.
         using var sourceLease = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -33,11 +35,18 @@ public sealed class PageDecoder : IDisposable
     }
 
     /// <summary>Releases PDFium after all per-request resources have been closed.</summary>
-    public void Dispose() => fpdfview.FPDF_DestroyLibrary();
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        if (pdfInitialized) fpdfview.FPDF_DestroyLibrary();
+    }
 
     /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
-    private static PageFrame RenderPdf(PageRequest request)
+    private PageFrame RenderPdf(PageRequest request)
     {
+        // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
+        if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
         if (document is null) throw new InvalidDataException("PDF cannot be opened.");
         try

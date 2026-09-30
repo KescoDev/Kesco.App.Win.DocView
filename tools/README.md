@@ -86,6 +86,13 @@ corpus once with `DocView.ImagingFixtures create <new-directory>`, then attach i
 using `Initialize-DocViewImages.ps1`. Files/manifests/screenshots stay outside Git.
 See [preview](../docs/features/document-preview.md) for measurements and limits.
 
+Add `-Stress` after preparing `DocView.ImagingFixtures create-stress` and
+`Initialize-DocViewImages.ps1 -Stress` to validate the 116.7 MB / 200-page document,
+direct first/last navigation, page-number synchronization and returning to PDF.
+`-Executable <absolute-path>` permits testing a Release build in the checkout.
+The reproducible worker benchmark and its limits are documented in
+[the 100 MB report](../docs/performance/tiff-100mb.md).
+
 UIA select/invoke/close address the verified window directly and work without
 foreground activation. Native keyboard/mouse and text entry still require it;
 they fail safely if Windows rejects activation. This does not prove native input

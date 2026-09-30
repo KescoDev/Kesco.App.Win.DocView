@@ -91,6 +91,17 @@ RGB TIFF (3 страницы), CCITT G4 (2), TIFF 4096×6144 (2), tiled TIFF (2)
 поворот, масштаб, форматы, порчу и восстановление; подробности и измерения —
 [document-preview](features/document-preview.md).
 
+## Нагрузочный корпус
+
+Перед восстановлением учитывайте и дополнительный stress fixture: DV-TEST-119,
+один TIFF на 200 страниц со сжатием LZW, 116 737 622 байта. Создаётся командой
+`DocView.ImagingFixtures create-stress C:\docView_migration\TestCorpus\stress-v1`,
+подключается `Initialize-DocViewImages.ps1 -Stress` в тот же archive/storage.
+Источник остаётся в `TestCorpus\stress-v1`, копия — в `TestArchive\v1` по legacy ID.
+Отдельный manifest этой VM:
+`C:\Users\Nick\Documents\DocView-Database-Schema-Tools_Token\StandFixtures\stress-v1.json`.
+Повторный запуск сверяет существующую запись и файл, не создаёт новый документ.
+
 ## Когда появится рабочая БД
 
 Приложение уже использует SQL без аргументов; `--demo` остаётся только отдельным

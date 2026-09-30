@@ -40,3 +40,9 @@ ProcessRendererTests запускает настоящий decoder и отдел
 SQL-проверка изображения требует tools/Initialize-DocViewImages.ps1. Отдельный
 GUI-сценарий: tools/Test-DocViewPreview.ps1. Нативные тесты не доказывают полную
 совместимость со всеми production PDF/TIFF или старым viewer.
+
+Native-size TIFF tests compare every pixel of small noisy LZW pages with a
+full-raster reference and verify alpha compositing on white. PreviewTests checks
+direct page boundaries/invalid input and that new Frame notifications observe
+the matching PageIndex. The 116.7 MB corpus stays out of regular unit tests;
+WorkerMeasurement and Test-DocViewPreview.ps1 -Stress provide the opt-in load test.

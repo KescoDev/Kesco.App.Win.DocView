@@ -2,10 +2,12 @@
 
 Read-only PDFiumCore/LibTiff.NET decoding, referenced by Imaging.Worker and the
 development corpus tool/tests, never by WPF or business implementations. One
-PageDecoder owns PDFium initialization; callers must serialize its entire lifetime.
+PageDecoder owns lazy PDFium initialization on the first PDF; TIFF-only sessions
+do not initialize that runtime. Callers must serialize its entire lifetime.
 Every render closes files, pages and bitmaps before returning an owned BGRA frame.
 PDF renders directly into a pinned output buffer. TIFF caches bounded strips/tiles,
-resamples a display rendition, applies TIFF orientation and view rotation. Original
+copies/converts native-size pixels directly or resamples a display rendition with
+precomputed bilinear taps, then applies TIFF orientation and view rotation. Original
 files are never rewritten. Wang TIFF annotations and PDF forms are refused until
 their content can be represented faithfully. Cancellation means terminating the
 worker; synchronous native decoding is intentionally confined to that process.

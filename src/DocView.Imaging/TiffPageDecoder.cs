@@ -36,38 +36,72 @@ internal static class TiffPageDecoder
         byte[] pixels = new byte[checked(rawWidth * rawHeight * 4)];
         var blocks = new Blocks(file, width, height);
         // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
-        for (int y = 0; y < rawHeight; y++)
-        for (int x = 0; x < rawWidth; x++)
+        if (rawWidth == width && rawHeight == height)
         {
-            double u = (x + 0.5) / rawWidth, v = (y + 0.5) / rawHeight;
-            double sx = Math.Clamp(u * width - 0.5, 0, width - 1), sy = Math.Clamp(v * height - 0.5, 0, height - 1);
-            int x0 = (int)sx, y0 = (int)sy, x1 = Math.Min(x0 + 1, width - 1), y1 = Math.Min(y0 + 1, height - 1);
-            double fx = sx - x0, fy = sy - y0;
-            int a = blocks.Pixel(x0, y0), b = blocks.Pixel(x1, y0), c = blocks.Pixel(x0, y1), d = blocks.Pixel(x1, y1);
-            int dest = (y * rawWidth + x) * 4;
-            for (int channel = 0; channel < 3; channel++)
+            // A 1:1 view needs no interpolation. Read each source sample once instead of four
+            // identical taps and twelve floating-point channel combinations per output pixel.
+            for (int y = 0; y < rawHeight; y++)
+                for (int x = 0; x < rawWidth; x++)
+                {
+                    int rgba = blocks.Pixel(x, y), white = 255 - (int)((uint)rgba >> 24), dest = (y * rawWidth + x) * 4;
+                    pixels[dest] = (byte)Math.Min(255, ((rgba >> 16) & 255) + white);
+                    pixels[dest + 1] = (byte)Math.Min(255, ((rgba >> 8) & 255) + white);
+                    pixels[dest + 2] = (byte)Math.Min(255, (rgba & 255) + white);
+                    pixels[dest + 3] = 255;
+                }
+        }
+        else
+        {
+            // Horizontal taps are invariant across rows, and vertical taps across a row.
+            // Precomputing them keeps the bilinear result unchanged while removing repeated division/clamping.
+            var columns = new (int First, int Second, double Fraction)[rawWidth];
+            for (int x = 0; x < rawWidth; x++)
             {
-                int shift = (2 - channel) * 8; // LibTiff ABGR integer to BGRA bytes, composited on white.
-                static int Component(int rgba, int shift) => Math.Min(255, ((rgba >> shift) & 255) + 255 - (int)((uint)rgba >> 24));
-                double top = Component(a, shift) * (1 - fx) + Component(b, shift) * fx;
-                double bottom = Component(c, shift) * (1 - fx) + Component(d, shift) * fx;
-                pixels[dest + channel] = (byte)Math.Clamp((int)Math.Round(top * (1 - fy) + bottom * fy), 0, 255);
+                double sx = Math.Clamp((x + 0.5) / rawWidth * width - 0.5, 0, width - 1);
+                int first = (int)sx; columns[x] = (first, Math.Min(first + 1, width - 1), sx - first);
             }
-            pixels[dest + 3] = 255;
+            for (int y = 0; y < rawHeight; y++)
+            {
+                double sy = Math.Clamp((y + 0.5) / rawHeight * height - 0.5, 0, height - 1);
+                int y0 = (int)sy, y1 = Math.Min(y0 + 1, height - 1); double fy = sy - y0;
+                for (int x = 0; x < rawWidth; x++)
+                {
+                    var (x0, x1, fx) = columns[x];
+                    int a = blocks.Pixel(x0, y0), b = blocks.Pixel(x1, y0), c = blocks.Pixel(x0, y1), d = blocks.Pixel(x1, y1);
+                    int dest = (y * rawWidth + x) * 4;
+                    for (int channel = 0; channel < 3; channel++)
+                    {
+                        int shift = (2 - channel) * 8; // LibTiff ABGR integer to BGRA bytes, composited on white.
+                        static int Component(int rgba, int shift) => Math.Min(255, ((rgba >> shift) & 255) + 255 - (int)((uint)rgba >> 24));
+                        double top = Component(a, shift) * (1 - fx) + Component(b, shift) * fx;
+                        double bottom = Component(c, shift) * (1 - fx) + Component(d, shift) * fx;
+                        pixels[dest + channel] = (byte)Math.Clamp((int)Math.Round(top * (1 - fy) + bottom * fy), 0, 255);
+                    }
+                    pixels[dest + 3] = 255;
+                }
+            }
         }
         if (orientation != 1 || request.QuarterTurns != 0)
         {
             byte[] transformed = new byte[pixels.Length];
             for (int y = 0; y < rawHeight; y++)
-            for (int x = 0; x < rawWidth; x++)
-            {
-                (int ox, int oy) = orientation switch { 2 => (rawWidth - 1 - x, y), 3 => (rawWidth - 1 - x, rawHeight - 1 - y),
-                    4 => (x, rawHeight - 1 - y), 5 => (y, x), 6 => (rawHeight - 1 - y, x),
-                    7 => (rawHeight - 1 - y, rawWidth - 1 - x), 8 => (y, rawWidth - 1 - x), _ => (x, y) };
-                int ow = transposed ? rawHeight : rawWidth, oh = transposed ? rawWidth : rawHeight;
-                (ox, oy) = request.QuarterTurns switch { 1 => (oh - 1 - oy, ox), 2 => (ow - 1 - ox, oh - 1 - oy), 3 => (oy, ow - 1 - ox), _ => (ox, oy) };
-                Buffer.BlockCopy(pixels, (y * rawWidth + x) * 4, transformed, (oy * size.Width + ox) * 4, 4);
-            }
+                for (int x = 0; x < rawWidth; x++)
+                {
+                    (int ox, int oy) = orientation switch
+                    {
+                        2 => (rawWidth - 1 - x, y),
+                        3 => (rawWidth - 1 - x, rawHeight - 1 - y),
+                        4 => (x, rawHeight - 1 - y),
+                        5 => (y, x),
+                        6 => (rawHeight - 1 - y, x),
+                        7 => (rawHeight - 1 - y, rawWidth - 1 - x),
+                        8 => (y, rawWidth - 1 - x),
+                        _ => (x, y)
+                    };
+                    int ow = transposed ? rawHeight : rawWidth, oh = transposed ? rawWidth : rawHeight;
+                    (ox, oy) = request.QuarterTurns switch { 1 => (oh - 1 - oy, ox), 2 => (ow - 1 - ox, oh - 1 - oy), 3 => (oy, ow - 1 - ox), _ => (ox, oy) };
+                    Buffer.BlockCopy(pixels, (y * rawWidth + x) * 4, transformed, (oy * size.Width + ox) * 4, 4);
+                }
             pixels = transformed;
         }
         return new(count, size.Width, size.Height, pixels, 0);

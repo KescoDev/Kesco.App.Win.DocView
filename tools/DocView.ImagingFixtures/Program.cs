@@ -8,7 +8,7 @@ namespace DocView.ImagingFixtures;
 /// <summary>Development-only corpus generator and bounded renderer measurement entry point; never referenced by the application.</summary>
 internal static class Program
 {
-    private static int Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
         if (args is ["--stdio"])
         {
@@ -23,6 +23,9 @@ internal static class Program
             return input.ReadByte(); // Parent is waiting for a reply and must terminate this owned child.
         }
         if (args is ["create", var directory]) { Console.WriteLine(JsonSerializer.Serialize(FixtureCorpus.Create(directory))); return 0; }
+        if (args is ["create-stress", var stressDirectory]) { Console.WriteLine(JsonSerializer.Serialize(StressCorpus.Create(stressDirectory))); return 0; }
+        if (args is ["measure-worker", var executable, var archive, var imageId, var report])
+        { await WorkerMeasurement.RunAsync(executable, archive, int.Parse(imageId), report); return 0; }
         if (args is [var mode, var file] && mode is "measure" or "measure-full")
         {
             using var decoder = new PageDecoder(); var rows = new List<object>();

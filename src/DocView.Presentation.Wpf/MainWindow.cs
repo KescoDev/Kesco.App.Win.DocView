@@ -31,6 +31,8 @@ internal sealed class MainWindow : Window
     private TextBlock? pageStatus;
     private ScrollViewer? imageScroll;
     private Button? pagePrevious, pageNext, pageRotate, zoomIn, zoomOut;
+    private Button? pageFirst, pageLast, pageGo;
+    private TextBox? pageNumber;
     private DocView.Imaging.Contracts.PageFrame? displayedFrame;
     private bool closing, allowClose;
 
@@ -176,12 +178,18 @@ internal sealed class MainWindow : Window
         var pane = new DockPanel { Margin = new Thickness(6), Background = Brushes.WhiteSmoke };
         var toolbar = new WrapPanel { Margin = new Thickness(0, 0, 0, 5) };
         var preview = model.Preview;
+        pageFirst = ActionButton("|◀", "Preview.First", () => preview?.GoToBoundaryAsync(false) ?? Task.CompletedTask);
         pagePrevious = ActionButton("◀", "Preview.Previous", () => preview?.ChangePageAsync(-1) ?? Task.CompletedTask);
         pageNext = ActionButton("▶", "Preview.Next", () => preview?.ChangePageAsync(1) ?? Task.CompletedTask);
+        pageLast = ActionButton("▶|", "Preview.Last", () => preview?.GoToBoundaryAsync(true) ?? Task.CompletedTask);
+        pageNumber = new TextBox { Width = 52, MaxLength = 10, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0), ToolTip = "Номер страницы" };
+        AutomationProperties.SetAutomationId(pageNumber, "Preview.PageNumber"); AutomationProperties.SetName(pageNumber, "Номер страницы");
+        pageNumber.PreviewKeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await RunAsync(() => preview?.GoToPageAsync(pageNumber.Text) ?? Task.CompletedTask); } };
+        pageGo = ActionButton("Перейти", "Preview.Go", () => preview?.GoToPageAsync(pageNumber.Text) ?? Task.CompletedTask);
         pageRotate = ActionButton("Повернуть", "Preview.Rotate", () => preview?.RotateAsync() ?? Task.CompletedTask);
         zoomOut = ActionButton("−", "Preview.ZoomOut", () => preview?.ZoomAsync(-1) ?? Task.CompletedTask);
         zoomIn = ActionButton("+", "Preview.ZoomIn", () => preview?.ZoomAsync(1) ?? Task.CompletedTask);
-        foreach (var button in new[] { pagePrevious, pageNext, pageRotate, zoomOut, zoomIn }) toolbar.Children.Add(button);
+        foreach (var control in new FrameworkElement[] { pageFirst, pagePrevious, pageNumber, pageGo, pageNext, pageLast, pageRotate, zoomOut, zoomIn }) toolbar.Children.Add(control);
         DockPanel.SetDock(toolbar, Dock.Top); pane.Children.Add(toolbar);
         pageStatus = new TextBlock { Padding = new Thickness(5), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(pageStatus, "Preview.Status"); DockPanel.SetDock(pageStatus, Dock.Bottom); pane.Children.Add(pageStatus);
@@ -199,6 +207,8 @@ internal sealed class MainWindow : Window
         bool ready = !closing && preview is { IsBusy: false, Frame: not null };
         pagePrevious!.IsEnabled = ready && preview!.PageIndex > 0;
         pageNext!.IsEnabled = ready && preview!.PageIndex + 1 < frame!.PageCount;
+        pageFirst!.IsEnabled = pagePrevious.IsEnabled; pageLast!.IsEnabled = pageNext.IsEnabled;
+        pageGo!.IsEnabled = ready; pageNumber!.IsEnabled = ready;
         pageRotate!.IsEnabled = ready; zoomIn!.IsEnabled = ready && preview!.Resolution < 3200; zoomOut!.IsEnabled = ready && preview!.Resolution > 800;
         if (!ReferenceEquals(displayedFrame, frame))
         {
@@ -207,6 +217,7 @@ internal sealed class MainWindow : Window
             else
             {
                 // WPF owns its copy; a frozen source is detached from decoder/IPC buffer lifetime.
+                pageNumber.Text = (preview!.PageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4);
                 bitmap.Freeze(); pageImage!.Source = bitmap; imageScroll!.ScrollToTop();
             }
