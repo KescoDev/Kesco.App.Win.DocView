@@ -458,13 +458,17 @@ simulated, stop and ask the user how it should be handled.
 
 ## Fully asynchronous runtime
 
-### Minimize timers; prefer consistent asynchronous queues
+### Event-driven processing through asynchronous queues is the default
+
+Prioritize event-driven processing through bounded asynchronous queues for
+background workflows and coordination. Producers enqueue actual events or work;
+consumers asynchronously await available items and process them with consistent
+state transitions. Do not drive these workflows with timer ticks or polling.
 
 Keep timer use to the minimum justified by an actual time-based contract.
 Do not use periodic timers or polling to coordinate work, discover completion,
 refresh state after known events or repeatedly launch background operations.
-Prefer event-driven, bounded asynchronous queues (for example Channels) with
-consistent state transitions and explicit ownership of producers and consumers.
+Use primitives such as Channels with explicit ownership of producers and consumers.
 
 For each queue define capacity/backpressure, ordering where required, duplicate
 and stale-item handling, error observation, cancellation and shutdown/draining.
