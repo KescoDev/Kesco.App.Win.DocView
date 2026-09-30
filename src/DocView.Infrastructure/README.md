@@ -1,7 +1,11 @@
 # DocView.Infrastructure
 
-Concrete filesystem, configuration, OS and integration adapters belong here or
-in dedicated provider assemblies. This empty .NET 10 boundary references
-Application; no ORM, imaging library or production adapter has been chosen.
-Domain and Application must never reference this assembly. The future composition
-root may use its implementations. Add integration/contract tests with each adapter.
+JsonFileLoggerProvider is the current concrete logging sink, injected by Program.
+It owns a bounded 256-entry queue and one asynchronous JSONL writer task. TryWrite
+never waits on the UI thread; dropped records and writer failure type are exposed.
+One run's file is capped at 16 MiB; DisposeAsync completes and drains the queue.
+Raw external exception messages are omitted. No old-file retention policy yet.
+
+The project references Application and its logging abstractions; Domain and
+Application must not reference it. Persistence execution has its own DataAccess
+assembly. LoggingTests verifies structured scopes and flush/ownership behavior.

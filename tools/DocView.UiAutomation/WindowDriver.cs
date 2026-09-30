@@ -95,6 +95,11 @@ internal static class WindowDriver
                 if (!button.TryGetCurrentPattern(InvokePattern.Pattern, out object invoke)) throw new InvalidOperationException("Control has no InvokePattern.");
                 ((InvokePattern)invoke).Invoke();
                 break;
+            case "select":
+                var item = Find(root, request);
+                if (!item.TryGetCurrentPattern(SelectionItemPattern.Pattern, out object selection)) throw new InvalidOperationException("Control has no SelectionItemPattern.");
+                ((SelectionItemPattern)selection).Select();
+                break;
             case "set-text":
                 var input = Find(root, request);
                 if (input.Current.IsPassword) throw new InvalidOperationException("Do not supply credentials through this diagnostic tool.");

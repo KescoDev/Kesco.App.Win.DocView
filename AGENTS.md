@@ -21,6 +21,21 @@ older branch/publication instructions below:
 - Use Windows authentication for the local SQL stand where possible. Alternative
   credentials are User-scope environment variables `DOCVIEW_SQL_SERVER`,
   `DOCVIEW_SQL_USER`, `DOCVIEW_SQL_PASSWORD`; never print or commit their values.
+- The user explicitly authorized synthetic employees/documents in the existing
+  local database tables pending real database data. The DOCVIEW-TEST-v1 fixture
+  contains 3 employees and 140 documents; its operator is bound to the current
+  Windows SID. Use `tools/Initialize-DocViewStand.ps1` only on the dedicated stand;
+  it refuses other populated datasets and changes no schema/trigger/login/role.
+  The normal application continues using SQL when real data becomes available.
+  See `docs/test-stand-data.md`; never merge synthetic records into a production restore.
+- The approved data-access strategy is **ADO.NET + Dapper**. Database connection
+  management, query execution and database-error handling must reside in a
+  dedicated assembly, as specified under "Database execution assembly" below.
+- The user authorizes downloading publicly available icons and PDF/TIFF samples
+  when needed for the test stand. Verify suitable usage/redistribution rights;
+  public availability alone is not a license. Keep a provenance/checksum manifest
+  and use a small representative corpus. Do not commit downloaded binaries or
+  screenshots automatically. Prefer synthetic fixtures where they meet the test.
 
 ### Canonical build and UI automation commands
 
@@ -28,8 +43,10 @@ Run from the development checkout in an unlocked interactive Windows session:
 
 ```powershell
 dotnet build '.\Архив документов.sln'
+dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 .\tools\Invoke-DocViewUi.ps1 -Action self-test
 .\tools\Test-DocViewShell.ps1
+.\tools\Test-DocViewArchive.ps1
 .\tools\Invoke-DocViewUi.ps1 -Action list
 ```
 
@@ -45,6 +62,7 @@ $targetProcessId = 1234 # Substitute the actual DocView test process ID.
 .\tools\Invoke-DocViewUi.ps1 -Action screenshot -ProcessId $targetProcessId `
     -OutputPath "$env:TEMP\docview-checkpoint-01.png"
 .\tools\Invoke-DocViewUi.ps1 -Action invoke -ProcessId $targetProcessId -AutomationId 'ActualControlId'
+.\tools\Invoke-DocViewUi.ps1 -Action select -ProcessId $targetProcessId -AutomationId 'ActualSelectableId'
 .\tools\Invoke-DocViewUi.ps1 -Action set-text -ProcessId $targetProcessId -AutomationId 'ActualInputId' -Text 'synthetic input'
 .\tools\Invoke-DocViewUi.ps1 -Action key -ProcessId $targetProcessId -Key 'CTRL+A'
 .\tools\Invoke-DocViewUi.ps1 -Action click -ProcessId $targetProcessId -X 100 -Y 160
@@ -240,6 +258,49 @@ without user approval.
 
 If ADO.NET, Dapper, EF Core or another option are all reasonable, present the
 trade-offs and ask the user before choosing.
+
+### Database execution assembly
+
+The user has selected ADO.NET + Dapper. Do not reopen that choice unless a new
+material constraint requires changing it.
+
+The entry point for database connections, execution of SQL queries/commands
+and stored procedures, and handling of database errors **must be implemented
+in a separate project/assembly**. A helper class inside Presentation or a
+business project does not satisfy this requirement.
+
+This database execution assembly owns:
+
+- creating, opening, closing and disposing connections;
+- executing parameterized queries, commands and stored procedures through
+  ADO.NET + Dapper;
+- connection/command deadlines, cancellation and resource ownership;
+- transaction execution/lifetime where a workflow requires it;
+- centralized classification and handling of database errors;
+- structured database diagnostics, without credentials, raw connection strings,
+  document contents or sensitive parameter values.
+
+Application-facing persistence providers keep provider-specific SQL, mapping
+and business-operation contracts, and call the execution assembly. They must
+not bypass it with direct connection opening, command execution or Dapper calls.
+Domain, Application and WPF presentation must not open database connections,
+execute SQL or interpret driver-specific exceptions. UI error presentation is
+separate from database-error processing and uses database-neutral results/errors.
+Error handlers must not mask the original failure, recursively call the same
+database execution path, or report cancellation as a database fault.
+
+The implementation may use [Clayzor.Lib.DALC](https://github.com/postnn/Clayzor.Lib.DALC)
+as its starting point/reference, particularly its DbManager and centralized
+error-handler boundary. Inspect the actual revision and record provenance,
+license/NOTICE requirements and the adaptation decision before reusing code.
+This permission does not automatically adopt every design choice of that library.
+Adapt cancellation, connection/concurrency lifetime, error privacy and ownership
+to this desktop application's contracts; do not import web/UI dependencies.
+Keep SQL Server implementation details isolated so a PostgreSQL execution
+implementation can be added without rewriting Domain, Application or WPF.
+
+Automated tests must cover execution/error contracts, cancellation, timeouts,
+disposal and transaction behavior as those capabilities are implemented.
 
 ### Imaging/document processing
 

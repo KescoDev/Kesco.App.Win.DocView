@@ -1,6 +1,10 @@
 # DocView.Domain
 
-Business concepts and verified rules belong here. This .NET 10 project currently
-contains no business implementation. It has no project or package dependencies;
-Application may depend on it. WPF, databases, files and integration SDKs must stay
-outside this layer. Add rule tests together with the first domain feature.
+Business concepts for the first read workflow: employee/folder identities,
+navigation hierarchy, list rows, metadata cards and bounded page requests.
+WorkspaceRules validates ownership, parents and cycles without reordering or
+silently hiding folders. No project/package dependencies; Application uses these
+models. UI, drivers and integration APIs remain outside this layer.
+
+Rule and boundary tests live in tests/DocView.Tests/ArchiveTests.cs. These models
+do not yet define document editing, lifecycle transitions or image ownership.

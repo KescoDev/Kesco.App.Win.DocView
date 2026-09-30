@@ -1,0 +1,85 @@
+﻿<#
+.SYNOPSIS
+Tests the archive window with an explicit synthetic provider or the populated SQL fixture.
+.DESCRIPTION
+Owns only the launched DocView process. Uses semantic UIA selection/invocation and
+window-scoped screenshots. No production data or database writes. Artifacts remain outside Git.
+#>
+[CmdletBinding()]
+param([switch]$SqlStand, [string]$ArtifactDirectory = (Join-Path ([IO.Path]::GetTempPath()) ('docview-archive-ui-' + [guid]::NewGuid().ToString('N'))))
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$start = [Diagnostics.ProcessStartInfo]::new($executable)
+$start.UseShellExecute = $false
+if (-not $SqlStand) { $start.Arguments = '--demo' }
+$employeeId=1; $workItemId=1; $documentId=1001; $emptyFolderId=11; $contractsFolderId=10; $contractsStatus='Документы 1–100'
+if ($SqlStand) {
+    # Test-only fixture discovery; production window still reads through Application/DataAccess.
+    $connection=New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5'
+    try {
+        $connection.Open(); $command=$connection.CreateCommand(); $command.CommandTimeout=10
+        $command.CommandText=@'
+SELECT TOP(1) e.КодСотрудника,w.КодДокументаВРаботе,w.КодДокумента,
+ (SELECT КодПапкиДокументов FROM dbo.ПапкиДокументов WHERE КодСотрудника=e.КодСотрудника AND ПапкаДокументов='Пустая тестовая папка'),
+ (SELECT КодПапкиДокументов FROM dbo.ПапкиДокументов WHERE КодСотрудника=e.КодСотрудника AND ПапкаДокументов='Тестовые договоры')
+FROM Инвентаризация.dbo.Сотрудники e JOIN dbo.vwДокументыВРаботеСообщения w ON w.КодСотрудника=e.КодСотрудника
+WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.КодПапкиДокументов IS NULL
+ORDER BY w.Сообщение DESC,w.КодДокументаВРаботе DESC;
+'@
+        $reader=$command.ExecuteReader()
+        if(-not $reader.Read()){throw 'Run Initialize-DocViewStand.ps1 before the populated SQL UI scenario.'}
+        $employeeId=$reader.GetInt32(0); $workItemId=$reader.GetInt32(1); $documentId=$reader.GetInt32(2)
+        $emptyFolderId=$reader.GetInt32(3); $contractsFolderId=$reader.GetInt32(4); $contractsStatus='Документы 1–10'
+        $reader.Close()
+    } finally { $connection.Dispose() }
+}
+$process = [Diagnostics.Process]::Start($start)
+$checks = [Collections.Generic.List[string]]::new()
+function Wait-Condition([scriptblock]$Condition, [string]$Failure) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    do { if (& $Condition) { return }; Start-Sleep -Milliseconds 80 } while ($timer.Elapsed.TotalSeconds -lt 15)
+    throw $Failure
+}
+function Get-Control([string]$AutomationId) {
+    $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
+    return $script:root.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+}
+function Read-Label([string]$AutomationId) {
+    $element = Get-Control $AutomationId
+    if ($null -eq $element) { return '' }
+    return $element.Current.Name
+}
+try {
+    Wait-Condition { $process.Refresh(); $process.MainWindowHandle -ne [IntPtr]::Zero } 'Main window did not appear.'
+    $script:root = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+    & {
+        Wait-Condition { (Read-Label 'Archive.Status') -eq 'Документы 1–100' } 'First page did not load.'
+        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Document.$workItemId"
+        Wait-Condition { (Read-Label 'Archive.DocumentCard') -like "*Код документа: $documentId*" } 'Selected document metadata did not load.'
+        $checks.Add('first-page-and-document-card')
+        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath (Join-Path $ArtifactDirectory 'document-card.png')
+        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -AutomationId 'Archive.NextPage'
+        Wait-Condition { (Read-Label 'Archive.Status') -eq 'Документы 101–125' } 'Next page did not load.'
+        if ((Get-Control 'Archive.NextPage').Current.IsEnabled) { throw 'Next page remained enabled past the last row.' }
+        $checks.Add('last-page-boundary')
+        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Folder.$employeeId.$emptyFolderId"
+        Wait-Condition { (Read-Label 'Archive.Status') -eq 'В папке нет документов.' } 'Empty folder did not clear the work list.'
+        if ((Read-Label 'Archive.DocumentCard') -like "*Код документа: $documentId*") { throw 'Previous metadata leaked into the empty folder.' }
+        $checks.Add('folder-switch-clears-card')
+        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Folder.$employeeId.$contractsFolderId"
+        Wait-Condition { (Read-Label 'Archive.Status') -eq $contractsStatus } 'Selecting another folder did not reset paging.'
+        $checks.Add('folder-navigation-resets-page')
+        if (Read-Label 'Archive.Error') { throw 'Archive displayed an unexpected error.' }
+    }
+    $capture = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath (Join-Path $ArtifactDirectory 'final.png')
+    $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -Key 'ALT+F4'
+    if (-not $process.WaitForExit(10000)) { throw 'Application did not complete its asynchronous shutdown.' }
+    if ($process.ExitCode -ne 0) { throw ('Unexpected exit code: ' + $process.ExitCode) }
+    $checks.Add('normal-shutdown')
+    [pscustomobject]@{ Scenario = if($SqlStand){'SQL stand archive'}else{'Synthetic archive workflow'}; Success=$true; Checks=$checks.ToArray(); Artifacts=$ArtifactDirectory; UnexpectedDialogs=@() }
+}
+finally {
+    if (-not $process.HasExited) { $process.Kill(); $null=$process.WaitForExit(5000) }
+    $process.Dispose()
+}

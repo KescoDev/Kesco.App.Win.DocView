@@ -6,5 +6,10 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
+    <ProjectReference Include="../DocView.Presentation.Core/DocView.Presentation.Core.csproj" />
+    <ProjectReference Include="../DocView.Persistence.SqlServer/DocView.Persistence.SqlServer.csproj" />
+    <ProjectReference Include="../DocView.Simulation/DocView.Simulation.csproj" />
+    <ProjectReference Include="../DocView.Infrastructure/DocView.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
   </ItemGroup>
 </Project>

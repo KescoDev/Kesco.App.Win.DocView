@@ -1,7 +1,9 @@
 # DocView
 
-Чистая реализация на C# / .NET 10 / WPF без XAML и WinForms. Сейчас созданы
-границы слоёв и стартовое окно; функции архива ещё не перенесены.
+Новая реализация на C# / .NET 10 / WPF без XAML и WinForms. Первый рабочий
+сценарий: дерево рабочих папок, постраничный список документов, карточка
+реквизитов, обновление и отмена загрузки. Доступ к БД: ADO.NET + Dapper,
+соединения и обработка ошибок вынесены в отдельную сборку DocView.DataAccess.
 
 Разработка: `C:\docView_migration\docView`, локальная ветка
 `codex/docview-rewrite`. Эталон: `C:\docView_migration\docView_old`.
@@ -9,9 +11,21 @@
 
 ```powershell
 dotnet build '.\Архив документов.sln'
+dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
+.\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.Presentation.Wpf.exe --demo
 .\tools\Invoke-DocViewUi.ps1 -Action self-test
-.\tools\Test-DocViewShell.ps1
+.\tools\Test-DocViewArchive.ps1
 ```
+
+`--demo` включает отдельный адаптер с синтетическими данными. Без аргумента
+приложение читает локальный SQL Server с Windows-аутентификацией. На стенде
+созданы 3 тестовых сотрудника и 140 документов; текущему Windows-входу доступны
+138 документов оператора. Автоматического перехода на симулятор нет.
+Состав и восстановление набора: [тестовые данные БД](docs/test-stand-data.md).
+
+Просмотр PDF/TIFF, изменение документов, поиск, печать, сканирование и почта
+ещё не реализованы. Совместимость с SQL Server 2008 R2 требует отдельного
+испытания. Реализованная область и проверки: [рабочий архив](docs/features/workspace-browser.md).
 
 Правила: [AGENTS.md](AGENTS.md). Анализ, архитектура, состояние стенда и отчёт
 импорта: [docs/README.md](docs/README.md). Скриншоты, UI Automation, мышь и

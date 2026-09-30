@@ -1,7 +1,12 @@
 # DocView.Application
 
-Database-neutral use cases, workflows and ports belong here. The current skeleton
-references only Domain and contains no migrated use cases. Presentation and
-Infrastructure may depend on its contracts. Cancellation, task ownership, failure
-semantics and transaction boundaries must be specified per workflow. Tests must
-exercise those workflows without WPF, production databases or hardware.
+Database-neutral archive reading. ArchiveBrowser orchestrates workspace/list/card
+loads through IArchiveReader, validates results, propagates cancellation and a
+30-second deadline, and logs safe correlation/outcome/duration information.
+Depends on Domain and Logging.Abstractions. Presentation calls its use cases;
+SQL and simulation adapters implement the port. No WPF or concrete DB APIs.
+
+Callers own and await tasks; adapters honor cancellation. No implicit retry,
+writes, image opening or read-state changes. Requests are not one transaction.
+ArchiveAccessException is the sanitized provider error contract. ArchiveTests
+exercises behavior without a UI or database; adapter tests cover the same port.

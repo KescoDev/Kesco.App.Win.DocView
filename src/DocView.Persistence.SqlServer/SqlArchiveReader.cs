@@ -1,0 +1,51 @@
+using DocView.Application;
+using DocView.DataAccess;
+using DocView.Domain;
+
+namespace DocView.Persistence.SqlServer;
+
+/// <summary>Maps legacy authorized work-folder views into neutral browsing models, using only the database execution assembly.</summary>
+/// <remarks>
+/// No connections, Dapper calls, writes or implicit retries here. Each executor call owns its own connection;
+/// navigation reads are not a transactional snapshot. Concurrent hierarchy changes surface as a reloadable validation error.
+/// Windows principal substitution/common-employee visibility remains in fn_ТекущийСотрудник and the views.
+/// </remarks>
+public sealed class SqlArchiveReader(IDatabaseExecutor database) : IArchiveReader
+{
+    /// <inheritdoc />
+    public Task<ArchiveWorkspace> GetWorkspaceAsync(CancellationToken cancellationToken) => TranslateAsync(async () =>
+    {
+        var employees = await database.QueryAsync<ArchiveEmployee>("Workspace.Employees", ArchiveSql.Employees, null, cancellationToken).ConfigureAwait(false);
+        var rows = await database.QueryAsync<FolderRow>("Workspace.Folders", ArchiveSql.Folders, null, cancellationToken).ConfigureAwait(false);
+        if (rows.Count > 10000) throw new InvalidDataException("Workspace exceeds the navigation capacity.");
+        return new ArchiveWorkspace(employees, rows.Select(r => new WorkFolder(new(r.EmployeeId, r.Id), r.ParentId, r.Name, r.SortOrder)).ToArray());
+    });
+
+    /// <inheritdoc />
+    public Task<DocumentPage> GetDocumentsAsync(WorkFolderKey folder, PageRequest page, CancellationToken cancellationToken) => TranslateAsync(async () =>
+    {
+        // Preserves legacy LocalObject.GetTimeDiff().Hours, including its current-offset semantics.
+        int offset = TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).Hours;
+        var rows = await database.QueryAsync<WorkDocument>("Workspace.Documents", ArchiveSql.Documents,
+            new { folder.EmployeeId, folder.FolderId, page.Offset, EndRow = page.Offset + page.Size + 1, TimeOffsetHours = offset }, cancellationToken).ConfigureAwait(false);
+        return new DocumentPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
+    });
+
+    /// <inheritdoc />
+    public Task<DocumentDetails?> GetDocumentAsync(WorkFolderKey folder, int documentId, CancellationToken cancellationToken) => TranslateAsync(async () =>
+    {
+        var rows = await database.QueryAsync<DocumentDetails>("Workspace.DocumentCard", ArchiveSql.Details,
+            new { folder.EmployeeId, folder.FolderId, DocumentId = documentId }, cancellationToken).ConfigureAwait(false);
+        return rows.SingleOrDefault();
+    });
+
+    /// <summary>Translates the centralized execution failure into the application-facing error contract.</summary>
+    private static async Task<T> TranslateAsync<T>(Func<Task<T>> operation)
+    {
+        try { return await operation().ConfigureAwait(false); }
+        catch (DatabaseFailureException error) { throw new ArchiveAccessException(error.OperationId.ToString(), error.Kind == DatabaseFailureKind.Timeout); }
+    }
+
+    /// <summary>Provider-only shape for Dapper mapping; never a presentation contract.</summary>
+    private sealed record FolderRow(int Id, int EmployeeId, int? ParentId, string Name, int SortOrder);
+}

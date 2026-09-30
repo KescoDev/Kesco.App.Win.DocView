@@ -20,7 +20,8 @@ as the target. Foreground acquisition/input can be denied by Windows or UIPI;
 the tool reports the failure instead of bypassing OS restrictions. Do not run
 parallel input scenarios or target unrelated user applications.
 
-Prefer unique AutomationId (or Name) with InvokePattern/ValuePattern. Inspection
+Prefer unique AutomationId (or Name) with InvokePattern/ValuePattern or
+SelectionItemPattern (`select` for tree nodes/grid rows). Inspection
 is bounded to 500 controls and depth six. Text values are omitted, but names,
 titles and screenshots can still contain sensitive data: use synthetic fixtures
 and keep artifacts outside Git. Password controls reject `set-text`.

@@ -1,0 +1,57 @@
+namespace DocView.Persistence.SqlServer;
+
+/// <summary>SQL Server 2008 R2-compatible read contracts traced to FolderDALC and DocumentDALC in the legacy reference.</summary>
+/// <remarks>Visibility stays in legacy views/functions. Never replace these with direct base-table reads for convenience.</remarks>
+internal static class ArchiveSql
+{
+    internal const string Employees = """
+        SELECT e.КодСотрудника AS Id, e.Сотрудник AS Name
+        FROM Инвентаризация.dbo.Сотрудники e
+        WHERE e.КодСотрудника IN (SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник())
+        ORDER BY e.КодСотрудника;
+        """;
+
+    internal const string Folders = """
+        SELECT TOP (10001) КодПапкиДокументов AS Id, КодСотрудника AS EmployeeId,
+            Parent AS ParentId, ПапкаДокументов AS Name, L AS SortOrder
+        FROM dbo.vwПапкиДокументов ORDER BY КодСотрудника, L;
+        """;
+
+    // ROW_NUMBER works on SQL Server 2008 R2. Work-item ID makes ties stable across pages.
+    internal const string Documents = """
+        SELECT WorkItemId, DocumentId, TypeName, Title, Number, DocumentDate, Description,
+            MessageAt, IsRead, MainImageId, AccountingMarks
+        FROM (
+            SELECT w.КодДокументаВРаботе AS WorkItemId, w.КодДокумента AS DocumentId,
+                w.ТипДокумента AS TypeName,
+                CASE WHEN w.НазваниеДокумента <> '' THEN w.НазваниеДокумента ELSE w.ТипДокумента END AS Title,
+                w.НомерДокумента AS Number, w.ДатаДокумента AS DocumentDate, w.Описание AS Description,
+                DATEADD(hour, @TimeOffsetHours, w.Сообщение) AS MessageAt,
+                CAST(CASE WHEN w.Прочитан=0 THEN 0 ELSE 1 END AS bit) AS IsRead,
+                w.КодИзображенияДокументаОсновного AS MainImageId,
+                CASE WHEN EXISTS(SELECT 1 FROM dbo.БухПараметрыДокумента b WHERE b.КодДокумента=w.КодДокумента AND b.ТипБазы=0)
+                       OR EXISTS(SELECT 1 FROM dbo.БухПараметрыДоговоров b WHERE b.КодДокумента=w.КодДокумента AND b.ТипБазы=0)
+                     THEN N'Б' ELSE N'' END +
+                CASE WHEN EXISTS(SELECT 1 FROM dbo.БухПараметрыДокумента b WHERE b.КодДокумента=w.КодДокумента AND b.ТипБазы=1)
+                       OR EXISTS(SELECT 1 FROM dbo.БухПараметрыДоговоров b WHERE b.КодДокумента=w.КодДокумента AND b.ТипБазы=1)
+                     THEN N'Р' ELSE N'' END AS AccountingMarks,
+                ROW_NUMBER() OVER(ORDER BY w.Сообщение DESC, w.КодДокументаВРаботе DESC) AS RowNumber
+            FROM dbo.vwДокументыВРаботеСообщения w
+            WHERE w.КодСотрудника=@EmployeeId AND
+                ((@FolderId IS NULL AND w.КодПапкиДокументов IS NULL) OR w.КодПапкиДокументов=@FolderId)
+        ) p WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
+        """;
+
+    internal const string Details = """
+        SELECT d.КодДокумента AS DocumentId,
+            CASE WHEN d.НазваниеДокумента<>'' THEN d.НазваниеДокумента ELSE t.ТипДокумента END AS Title,
+            t.ТипДокумента AS TypeName, d.НомерДокумента AS Number, d.ДатаДокумента AS DocumentDate,
+            d.Описание AS Description, d.Защищен AS Protection,
+            d.КодИзображенияДокументаОсновного AS MainImageId, d.Сохранено AS SavedAt, d.Изменено AS ModifiedAt
+        FROM dbo.vwДокументы d INNER JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=d.КодТипаДокумента
+        WHERE d.КодДокумента=@DocumentId AND EXISTS(
+            SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=d.КодДокумента
+            AND w.КодСотрудника=@EmployeeId AND
+            ((@FolderId IS NULL AND w.КодПапкиДокументов IS NULL) OR w.КодПапкиДокументов=@FolderId));
+        """;
+}

@@ -7,12 +7,25 @@ The .NET 10 SDK and Windows Desktop runtime are already available on this stand.
 dotnet build '.\Архив документов.sln'
 .\tools\Invoke-DocViewUi.ps1 -Action self-test
 .\tools\Test-DocViewShell.ps1
+.\tools\Test-DocViewArchive.ps1
+.\tools\Test-DocViewArchive.ps1 -SqlStand
 ```
 
 The first test verifies UIA inspection, setting text, invoking a button, native
 keyboard, mouse click and drag, rejected invalid targets/selectors/coordinates,
 and a window PNG. The second verifies only new-shell startup, identities,
 capture and normal close. Neither establishes DocView functional parity.
+
+`Test-DocViewArchive.ps1` owns a new application process in explicit `--demo`
+mode. It checks the first page and metadata selection, last-page boundary,
+empty-folder/card clearing, page reset and normal asynchronous shutdown.
+`-SqlStand` performs these actions through SQL using the DOCVIEW-TEST-v1 fixture.
+It discovers fixture IDs with read-only queries; no fixed database identities are
+assumed. A real database restore requires revising this test's data expectations.
+Results include scenario/check names, screenshot paths and unexpected dialogs.
+Screenshots use a fresh temporary directory; a supplied artifact directory must
+not contain files with the same checkpoint names. Both tests require an unlocked
+interactive desktop and must run sequentially. No application rows are written.
 
 Find a DocView window, then use its explicit process ID and, for a dialog,
 window handle from `list`:
@@ -24,6 +37,7 @@ $targetProcessId = 1234 # Replace with the actual test application's PID.
 .\tools\Invoke-DocViewUi.ps1 -Action screenshot -ProcessId $targetProcessId `
     -OutputPath "$env:TEMP\docview-checkpoint-01.png"
 .\tools\Invoke-DocViewUi.ps1 -Action invoke -ProcessId $targetProcessId -AutomationId 'Apply'
+.\tools\Invoke-DocViewUi.ps1 -Action select -ProcessId $targetProcessId -AutomationId 'Document.1'
 .\tools\Invoke-DocViewUi.ps1 -Action set-text -ProcessId $targetProcessId -AutomationId 'Input' -Text 'synthetic input'
 .\tools\Invoke-DocViewUi.ps1 -Action key -ProcessId $targetProcessId -Key 'CTRL+A'
 .\tools\Invoke-DocViewUi.ps1 -Action click -ProcessId $targetProcessId -X 100 -Y 160
@@ -39,6 +53,22 @@ timeouts, coordinate/DPI semantics, privacy and screenshot limitations.
 For each application scenario record its expected result, tested baseline/build,
 important actions, screenshot checkpoints, outcome and unexpected dialogs. Keep
 execution logs and screenshots in `%TEMP%` unless the user asks to commit them.
+
+## Synthetic database records
+
+`Initialize-DocViewStand.ps1` populates the explicitly authorized localhost SQL
+Developer stand in one transaction using existing triggers/constraints. It creates
+3 employees, 140 metadata documents, 3 document types and 4 folders plus required
+person/language references. It makes no schema or SQL login/role changes. It refuses
+other populated business tables and active notification subscriptions; a second
+run inspects the existing fixture without adding duplicates. Run only on this test
+stand, never as a migration or after restoring real data. See
+[the data manifest contract](../docs/test-stand-data.md).
+
+```powershell
+.\tools\Initialize-DocViewStand.ps1
+.\tools\Test-DocViewArchive.ps1 -SqlStand
+```
 
 ## Schema import
 

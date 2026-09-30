@@ -9,7 +9,7 @@ text is not echoed. Run in the interactive Windows test session.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('list','inspect','screenshot','focus','invoke','set-text','key','move','click','drag','self-test')]
+    [ValidateSet('list','inspect','screenshot','focus','invoke','select','set-text','key','move','click','drag','self-test')]
     [string]$Action = 'list',
     [int]$ProcessId,
     [long]$WindowHandle,

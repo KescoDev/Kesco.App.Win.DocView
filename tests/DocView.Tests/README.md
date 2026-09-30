@@ -1,0 +1,32 @@
+# DocView.Tests
+
+xUnit-тесты .NET 10 без запуска WPF. ArchiveTests проверяет идентичность/дерево,
+страницы симулятора, выбор/очистку карточки, отмену, deadline, закрытие и
+конкурентные завершения. PersistenceTests проверяет параметры/границы запросов
+и перевод ошибок через fake IDatabaseExecutor. LoggingTests проверяет
+структурированные scope и завершение записи при DisposeAsync.
+
+```powershell
+dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
+```
+
+SqlStandTests включаются только через `DOCVIEW_TEST_SQL=1`, иначе явно skipped.
+Они используют Windows login на localhost / Документы и существующий импорт
+схем. Выполняются SELECT и короткие WAITFOR, без DDL/DML. Проверяются компиляция
+views, страницы и карточка SQL fixture, изоляция чужих сотрудников/документов, mapping Unicode/null,
+отмена/возврат соединения, command timeout и безопасная ошибка некорректного SQL.
+Тест заполненного архива требует набора DOCVIEW-TEST-v1 из
+tools/Initialize-DocViewStand.ps1; после замены стенда реальной БД его fixture
+необходимо пересмотреть. До заполнения отдельно проверено поведение пустой БД.
+
+```powershell
+$env:DOCVIEW_TEST_SQL = '1'
+dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
+Remove-Item Env:\DOCVIEW_TEST_SQL
+```
+
+Это не проверка production-базы, транзакций записи или SQL Server 2008 R2.
+Настоящие query cancellation/timeout используют ограниченное время стенда;
+порядок конкурентных application-запросов задаётся TaskCompletionSource.
+GUI-тесты запускаются отдельно: tools/Test-DocViewArchive.ps1 (симулятор),
+затем тот же скрипт с -SqlStand. Скриншоты и журналы остаются вне Git.

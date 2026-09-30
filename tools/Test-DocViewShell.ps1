@@ -24,7 +24,7 @@ try {
     if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Main window startup timed out.' }
     $controls = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id
     if (@($controls.Controls | Where-Object AutomationId -eq 'DocView.MainWindow').Count -ne 1) { throw 'Main window automation identity missing.' }
-    if (@($controls.Controls | Where-Object AutomationId -eq 'DocView.MigrationStatus').Count -ne 1) { throw 'Migration status is missing.' }
+    if (@($controls.Controls | Where-Object AutomationId -eq 'Archive.Status').Count -ne 1) { throw 'Archive status is missing.' }
     $capture = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath $ScreenshotPath
     $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -Key 'ALT+F4'
     if (-not $process.WaitForExit(5000)) { throw 'Shell did not close normally.' }

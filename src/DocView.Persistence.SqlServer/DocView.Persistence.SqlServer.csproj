@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
+    <ProjectReference Include="../DocView.DataAccess/DocView.DataAccess.csproj" />
+    <InternalsVisibleTo Include="DocView.Tests" />
+  </ItemGroup>
+</Project>
