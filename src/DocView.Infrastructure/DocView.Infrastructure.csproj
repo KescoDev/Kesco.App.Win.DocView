@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
+  </ItemGroup>
+</Project>

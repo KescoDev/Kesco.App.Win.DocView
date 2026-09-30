@@ -1,0 +1,235 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+using Condition = System.Windows.Automation.Condition;
+
+namespace DocView.UiAutomation;
+
+/// <summary>Targets one explicit HWND/PID, preferring UIA patterns and validating native input before dispatch.</summary>
+/// <remarks>
+/// Only executable files beneath this checkout or its sibling docView_old are eligible.
+/// No windows, automation elements, processes, streams or GDI handles are retained between commands.
+/// Keyboard/mouse actions require foreground ownership; point actions additionally reject an occluding window.
+/// UIA calls run synchronously in this disposable tool process, bounded by the launcher deadline.
+/// </remarks>
+internal static class WindowDriver
+{
+    private static string CheckoutRoot
+    {
+        get
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AGENTS.md"))) directory = directory.Parent;
+            return directory?.FullName ?? throw new InvalidOperationException("Run the built tool inside the DocView checkout.");
+        }
+    }
+
+    /// <summary>Rejects unrelated applications before reading their UI or injecting input.</summary>
+    internal static bool IsAllowed(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            string path = Path.GetFullPath(process.MainModule?.FileName ?? "");
+            string root = CheckoutRoot;
+            string baseline = Path.Combine(Directory.GetParent(root)!.FullName, "docView_old");
+            return new[] { root, baseline }.Any(x => path.StartsWith(x.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
+    }
+
+    /// <summary>Runs a single request. Returned descriptions omit textbox values and supplied input text.</summary>
+    internal static object Execute(Request request)
+    {
+        if (request.Action == "list")
+        {
+            var windows = new List<object>();
+            NativeMethods.EnumWindows((window, _) =>
+            {
+                NativeMethods.GetWindowThreadProcessId(window, out uint id);
+                if (NativeMethods.IsWindowVisible(window) && IsAllowed((int)id))
+                {
+                    var element = AutomationElement.FromHandle(window);
+                    windows.Add(new { ProcessId = id, WindowHandle = window.ToInt64(), Title = element.Current.Name });
+                }
+                return true;
+            }, IntPtr.Zero);
+            return windows;
+        }
+        IntPtr handle = Resolve(request);
+        var root = AutomationElement.FromHandle(handle);
+        if (request.Action == "inspect")
+        {
+            var controls = new List<object>();
+            var queue = new Queue<(AutomationElement Element, int Depth)>();
+            queue.Enqueue((root, 0));
+            while (queue.Count > 0 && controls.Count < 500)
+            {
+                var item = queue.Dequeue();
+                var state = item.Element.Current;
+                controls.Add(new { state.AutomationId, state.Name, ControlType = state.ControlType.ProgrammaticName, state.IsEnabled, state.IsOffscreen, Bounds = state.BoundingRectangle.ToString(System.Globalization.CultureInfo.InvariantCulture), item.Depth });
+                if (item.Depth >= 6) continue;
+                var child = TreeWalker.ControlViewWalker.GetFirstChild(item.Element);
+                while (child is not null && queue.Count < 500)
+                {
+                    queue.Enqueue((child, item.Depth + 1));
+                    child = TreeWalker.ControlViewWalker.GetNextSibling(child);
+                }
+            }
+            return new { ProcessId = request.ProcessId, WindowHandle = handle.ToInt64(), Controls = controls, Limit = 500 };
+        }
+        if (request.Action == "screenshot")
+        {
+            string file = Capture(handle, request.OutputPath ?? throw new ArgumentException("OutputPath is required."));
+            return new { Action = request.Action, File = file, WindowHandle = handle.ToInt64() };
+        }
+        Focus(handle, request.ProcessId);
+        switch (request.Action)
+        {
+            case "focus": break;
+            case "invoke":
+                var button = Find(root, request);
+                if (!button.TryGetCurrentPattern(InvokePattern.Pattern, out object invoke)) throw new InvalidOperationException("Control has no InvokePattern.");
+                ((InvokePattern)invoke).Invoke();
+                break;
+            case "set-text":
+                var input = Find(root, request);
+                if (input.Current.IsPassword) throw new InvalidOperationException("Do not supply credentials through this diagnostic tool.");
+                if (!input.TryGetCurrentPattern(ValuePattern.Pattern, out object value)) throw new InvalidOperationException("Control has no ValuePattern.");
+                ((ValuePattern)value).SetValue(request.Text ?? "");
+                input.SetFocus();
+                break;
+            case "key":
+                if (request.AutomationId is not null || request.Name is not null) Find(root, request).SetFocus();
+                RequireForeground(request.ProcessId);
+                SendKey(request.Key ?? throw new ArgumentException("Key is required."));
+                break;
+            case "move": case "click":
+                Move(handle, request.ProcessId, request.X, request.Y);
+                if (request.Action == "click") NativeMethods.Send(NativeMethods.Mouse(2), NativeMethods.Mouse(4));
+                break;
+            case "drag":
+                Move(handle, request.ProcessId, request.X, request.Y);
+                NativeMethods.Send(NativeMethods.Mouse(2));
+                try
+                {
+                    for (int i = 1; i <= 20; i++)
+                    {
+                        Move(handle, request.ProcessId, request.X + (request.EndX - request.X) * i / 20, request.Y + (request.EndY - request.Y) * i / 20);
+                        Thread.Sleep(20); // Dedicated automation process; never an application UI thread.
+                    }
+                }
+                finally { NativeMethods.Send(NativeMethods.Mouse(4)); }
+                break;
+            default: throw new ArgumentException("Unsupported action.");
+        }
+        return new { request.Action, request.ProcessId, WindowHandle = handle.ToInt64(), Success = true, CoordinateFallback = request.Action is "move" or "click" or "drag" };
+    }
+
+    /// <summary>Resolves a requested child dialog or the main window, checking HWND ownership before UIA access.</summary>
+    internal static IntPtr Resolve(Request request)
+    {
+        if (!IsAllowed(request.ProcessId)) throw new InvalidOperationException("Target executable is outside the two DocView workspaces.");
+        using var process = Process.GetProcessById(request.ProcessId);
+        IntPtr handle = request.WindowHandle == 0 ? process.MainWindowHandle : new IntPtr(request.WindowHandle);
+        NativeMethods.GetWindowThreadProcessId(handle, out uint owner);
+        if (handle == IntPtr.Zero || owner != request.ProcessId || !NativeMethods.IsWindowVisible(handle))
+            throw new InvalidOperationException("Target must be a visible window owned by the specified process.");
+        return handle;
+    }
+
+    /// <summary>Requires a unique semantic selector; ambiguous matches never receive an action.</summary>
+    internal static AutomationElement Find(AutomationElement root, Request request)
+    {
+        if (string.IsNullOrEmpty(request.AutomationId) && string.IsNullOrEmpty(request.Name)) throw new ArgumentException("AutomationId or Name is required.");
+        var conditions = new List<Condition>();
+        if (!string.IsNullOrEmpty(request.AutomationId)) conditions.Add(new PropertyCondition(AutomationElement.AutomationIdProperty, request.AutomationId));
+        if (!string.IsNullOrEmpty(request.Name)) conditions.Add(new PropertyCondition(AutomationElement.NameProperty, request.Name));
+        Condition condition = conditions.Count == 1 ? conditions[0] : new AndCondition(conditions.ToArray());
+        var matches = root.FindAll(TreeScope.Descendants, condition);
+        if (matches.Count != 1) throw new InvalidOperationException($"Selector matched {matches.Count} controls; expected exactly one.");
+        if (!matches[0].Current.IsEnabled) throw new InvalidOperationException("Control is disabled.");
+        return matches[0];
+    }
+
+    internal static void Focus(IntPtr window, int processId)
+    {
+        if (NativeMethods.IsIconic(window)) NativeMethods.ShowWindow(window, 9);
+        NativeMethods.SetForegroundWindow(window);
+        RequireForeground(processId);
+    }
+
+    private static void RequireForeground(int processId)
+    {
+        NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint owner);
+        if (owner != processId) throw new InvalidOperationException("Target did not acquire the foreground; no input sent.");
+    }
+
+    private static void Move(IntPtr window, int processId, int x, int y)
+    {
+        RequireForeground(processId);
+        if (!NativeMethods.GetWindowRect(window, out var bounds) || x < 0 || y < 0 || x >= bounds.Right - bounds.Left || y >= bounds.Bottom - bounds.Top)
+            throw new ArgumentOutOfRangeException(nameof(x), "Coordinates must be inside the target window.");
+        var point = new NativeMethods.Point { X = bounds.Left + x, Y = bounds.Top + y };
+        NativeMethods.GetWindowThreadProcessId(NativeMethods.WindowFromPoint(point), out uint owner);
+        if (owner != processId) throw new InvalidOperationException("Another process covers this point; no mouse action sent.");
+        if (!NativeMethods.SetCursorPos(point.X, point.Y)) throw new InvalidOperationException("Mouse move failed.");
+    }
+
+    /// <summary>Injects a restricted key chord and releases every modifier even when Windows rejects input.</summary>
+    private static void SendKey(string chord)
+    {
+        ushort Parse(string key) => key.ToUpperInvariant() switch
+        {
+            "CTRL" => 0x11, "SHIFT" => 0x10, "ALT" => 0x12, "ENTER" => 0x0D, "TAB" => 9,
+            "ESC" => 0x1B, "SPACE" => 0x20, "BACKSPACE" => 8, "DELETE" => 0x2E,
+            "LEFT" => 0x25, "UP" => 0x26, "RIGHT" => 0x27, "DOWN" => 0x28,
+            "HOME" => 0x24, "END" => 0x23, "F4" => 0x73,
+            _ when key.Length == 1 && char.IsAsciiLetterOrDigit(key[0]) => char.ToUpperInvariant(key[0]),
+            _ => throw new ArgumentException("Unsupported key chord.")
+        };
+        var keys = chord.Split('+').Select(Parse).ToArray();
+        if (keys.Length is < 1 or > 4) throw new ArgumentException("A chord requires one to four keys.");
+        try { foreach (var key in keys) NativeMethods.Send(NativeMethods.Key(key)); }
+        finally { foreach (var key in keys.Reverse()) NativeMethods.Send(NativeMethods.Key(key, true)); }
+    }
+
+    /// <summary>Captures only the HWND via PrintWindow. Owns all temporary DCs, HBITMAP and the output stream.</summary>
+    /// <remarks>32 million pixels is a deliberate memory bound. GPU/protected windows may render blank and require manual assessment.</remarks>
+    private static string Capture(IntPtr window, string outputPath)
+    {
+        if (NativeMethods.IsIconic(window)) throw new InvalidOperationException("Restore the target window before capture.");
+        if (!NativeMethods.GetWindowRect(window, out var rect)) throw new InvalidOperationException("Cannot read window bounds.");
+        int width = rect.Right - rect.Left, height = rect.Bottom - rect.Top;
+        if (width <= 0 || height <= 0 || (long)width * height > 32_000_000) throw new InvalidOperationException("Window capture exceeds the configured size limit.");
+        string path = Path.GetFullPath(outputPath);
+        if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Screenshot output must be PNG.");
+        IntPtr source = NativeMethods.GetWindowDC(window), target = IntPtr.Zero, bitmap = IntPtr.Zero, previous = IntPtr.Zero;
+        try
+        {
+            if (source == IntPtr.Zero) throw new InvalidOperationException("Window DC unavailable.");
+            target = NativeMethods.CreateCompatibleDC(source);
+            bitmap = NativeMethods.CreateCompatibleBitmap(source, width, height);
+            if (target == IntPtr.Zero || bitmap == IntPtr.Zero) throw new InvalidOperationException("Capture allocation failed.");
+            previous = NativeMethods.SelectObject(target, bitmap);
+            if (!NativeMethods.PrintWindow(window, target, 2)) throw new InvalidOperationException("PrintWindow failed.");
+            var image = Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(image));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            encoder.Save(stream);
+            return path;
+        }
+        finally
+        {
+            if (previous != IntPtr.Zero) NativeMethods.SelectObject(target, previous);
+            if (bitmap != IntPtr.Zero) NativeMethods.DeleteObject(bitmap);
+            if (target != IntPtr.Zero) NativeMethods.DeleteDC(target);
+            if (source != IntPtr.Zero) NativeMethods.ReleaseDC(window, source);
+        }
+    }
+}

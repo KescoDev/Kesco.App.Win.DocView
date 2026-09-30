@@ -1,5 +1,73 @@
 # Kesco.App.Win.DocView
 
+## Active workspace decisions and local tools (2026-09-30)
+
+These user decisions govern this development checkout and take precedence over
+older branch/publication instructions below:
+
+- Write the new application from scratch in `C:\docView_migration\docView`, on
+  local branch `codex/docview-rewrite`. Source folder structure may differ from
+  legacy; preserve business behavior and recognizable UI structure/workflows.
+- `C:\docView_migration\docView_old` is the unchanged legacy reference at
+  `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Read its source and build it there.
+  The new branch has no legacy source, binary dependencies or submodule gitlinks
+  in its active source tree. Earlier revisions remain in Git history.
+- Do not publish intermediate branches to GitHub, including an automatic
+  `master` push during this intermediate stage. The pre-edit baseline tag
+  `codex-baseline-20260930-125236` has already been published. Do not replace it.
+- The user authorized required development dependencies and a partial import of
+  the supplied schemas. That import is complete with documented omissions; it
+  does not authorize further schema redesign, CLR enablement or production links.
+- Use Windows authentication for the local SQL stand where possible. Alternative
+  credentials are User-scope environment variables `DOCVIEW_SQL_SERVER`,
+  `DOCVIEW_SQL_USER`, `DOCVIEW_SQL_PASSWORD`; never print or commit their values.
+
+### Canonical build and UI automation commands
+
+Run from the development checkout in an unlocked interactive Windows session:
+
+```powershell
+dotnet build '.\Архив документов.sln'
+.\tools\Invoke-DocViewUi.ps1 -Action self-test
+.\tools\Test-DocViewShell.ps1
+.\tools\Invoke-DocViewUi.ps1 -Action list
+```
+
+The UI tool uses installed .NET 10 / WPF / Windows UI Automation, PrintWindow
+and native mouse/keyboard input. No additional package or machine-wide driver
+is needed. Production projects must not depend on this development tool.
+
+For a selected process returned by `list`:
+
+```powershell
+$targetProcessId = 1234 # Substitute the actual DocView test process ID.
+.\tools\Invoke-DocViewUi.ps1 -Action inspect -ProcessId $targetProcessId
+.\tools\Invoke-DocViewUi.ps1 -Action screenshot -ProcessId $targetProcessId `
+    -OutputPath "$env:TEMP\docview-checkpoint-01.png"
+.\tools\Invoke-DocViewUi.ps1 -Action invoke -ProcessId $targetProcessId -AutomationId 'ActualControlId'
+.\tools\Invoke-DocViewUi.ps1 -Action set-text -ProcessId $targetProcessId -AutomationId 'ActualInputId' -Text 'synthetic input'
+.\tools\Invoke-DocViewUi.ps1 -Action key -ProcessId $targetProcessId -Key 'CTRL+A'
+.\tools\Invoke-DocViewUi.ps1 -Action click -ProcessId $targetProcessId -X 100 -Y 160
+.\tools\Invoke-DocViewUi.ps1 -Action drag -ProcessId $targetProcessId -X 100 -Y 160 -EndX 220 -EndY 160
+```
+
+Inspect first; prefer a unique AutomationId or Name and UIA patterns. Pass
+`-WindowHandle` for a specific dialog. Mouse coordinates are physical pixels
+relative to the outer window; log coordinate fallback explicitly. Targets are
+restricted to executables in the two DocView checkouts, input requires foreground
+ownership, and screenshots capture only the selected window. Never target other
+applications or run overlapping input scenarios.
+
+Default operation timeout is 20 seconds (`-TimeoutSeconds`, maximum 60). The
+launcher terminates only its owned tool process tree on timeout. A successful
+PrintWindow call does not prove nonblank rendering: inspect screenshot checkpoints.
+Keep screenshots, request files and execution logs outside Git. Record scenario,
+expected result, actions, checkpoints, success/failure and unexpected dialogs.
+The synthetic tool test and development-shell check do not establish legacy parity.
+
+See `tools/README.md`, `tools/DocView.UiAutomation/README.md`, `docs/README.md`
+and `docs/database-import-result.md` for current scope and verification limits.
+
 ## Project mission
 
 Kesco.App.Win.DocView is a legacy Windows desktop document-management application
