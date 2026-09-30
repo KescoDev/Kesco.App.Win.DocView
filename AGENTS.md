@@ -27,6 +27,11 @@ older branch/publication instructions below:
 - B05.02 covers active substitutions and work-operation permissions. The user
   explicitly moved shared folders to separate scenario B05.04: legacy loaders
   are disabled, so agree on restoration semantics before implementing them.
+- The user explicitly confirmed that folder creation is owner-only, including
+  child dialogs opened from document-work workflows. Substitution permits work
+  operations on documents, but never creation of folders for the substituted
+  employee. Enforce this in controllers and persistence, not just disabled UI.
+  This resolves the contradictory legacy creation path; see `docs/features/substitutions.md`.
 - The user authorized required development dependencies and a partial import of
   the supplied schemas. That import is complete with documented omissions; it
   does not authorize further schema redesign, CLR enablement or production links.
