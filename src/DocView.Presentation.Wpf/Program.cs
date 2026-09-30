@@ -25,6 +25,7 @@ internal static class Program
         IFolderWriter folderWriter = database is null ? (SimulatedArchiveReader)reader : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
-        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator));
+        var deleter = new FolderDeleter((IFolderDeleter)folderWriter, logging.CreateLogger<FolderDeleter>());
+        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter));
     }
 }

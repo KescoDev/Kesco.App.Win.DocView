@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 /// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
-public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator
+public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator, IFolderDeleter
 {
     // Protects synthetic hierarchy/identity across overlapping reads and writes; no production authorization data.
     private readonly object folderLock = new();
@@ -53,10 +53,31 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
     }
 
     /// <inheritdoc />
+    public async Task<FolderDeletion?> DeleteAsync(WorkFolderKey folder, CancellationToken cancellationToken)
+    {
+        await Task.Delay(100, cancellationToken).ConfigureAwait(false);
+        lock (folderLock)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (folder.EmployeeId != 1 || folder.FolderId is not int id || !folders.TryGetValue(id, out var target)) return null;
+            var children = folders.Values.ToLookup(x => x.ParentId);
+            var pending = new Stack<int>(); pending.Push(id); int removed = 0, memberships = 0;
+            while (pending.TryPop(out int current))
+            {
+                foreach (var child in children[current]) pending.Push(child.Key.FolderId!.Value);
+                folders.Remove(current); removed++;
+                if (current == 10) memberships += Documents.Count;
+            }
+            return new(folder, new(1, target.ParentId), removed, memberships);
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<DocumentPage> GetDocumentsAsync(WorkFolderKey folder, PageRequest page, CancellationToken cancellationToken)
     {
         await Task.Delay(120, cancellationToken).ConfigureAwait(false);
-        var visible = folder == Root || folder == Contracts ? Documents : [];
+        IReadOnlyList<WorkDocument> visible;
+        lock (folderLock) visible = folder == Root || (folder == Contracts && folders.ContainsKey(10)) ? Documents : [];
         return new(visible.Skip(page.Offset).Take(page.Size).ToArray(), visible.Count > page.Offset + page.Size);
     }
 
@@ -64,7 +85,8 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
     public async Task<DocumentDetails?> GetDocumentAsync(WorkFolderKey folder, int documentId, CancellationToken cancellationToken)
     {
         await Task.Delay(80, cancellationToken).ConfigureAwait(false);
-        var row = (folder == Root || folder == Contracts ? Documents : []).FirstOrDefault(x => x.DocumentId == documentId);
+        WorkDocument? row;
+        lock (folderLock) row = (folder == Root || (folder == Contracts && folders.ContainsKey(10)) ? Documents : []).FirstOrDefault(x => x.DocumentId == documentId);
         return row is null ? null : new(row.DocumentId, row.Title, row.TypeName, row.Number, row.DocumentDate,
             row.Description, 0, row.MainImageId, Epoch.AddDays(-1), Epoch);
     }

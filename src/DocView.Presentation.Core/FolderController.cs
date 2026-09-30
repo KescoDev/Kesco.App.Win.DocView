@@ -8,47 +8,60 @@ namespace DocView.Presentation.Core;
 /// or concrete providers are referenced. MainWindow awaits completion and disposal; shutdown cancels/observes the write.
 /// Refresh and additional editors stay disabled until reconciliation completes. There are no automatic write retries.
 /// </remarks>
-public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? renamer, FolderCreator? creator) : IAsyncDisposable
+public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? renamer, FolderCreator? creator, FolderDeleter? deleter = null) : IAsyncDisposable
 {
     private Task completion = Task.CompletedTask;
     private Task? disposal;
     private bool stopping;
     /// <summary>Current edit state, shared with its passive dialog until reconciliation finishes.</summary>
-    public IFolderNameEditor? ActiveEditor { get; private set; }
+    public IFolderOperation? ActiveEditor { get; private set; }
     /// <summary>Creation is available only for an own root/folder while no folder operation is active.</summary>
     public bool CanCreate => !stopping && !archive.IsBusy && ActiveEditor is null && creator is not null && archive.SelectedFolder?.CanCreate == true;
     /// <summary>Rename additionally excludes employee roots.</summary>
     public bool CanRename => !stopping && !archive.IsBusy && ActiveEditor is null && renamer is not null && archive.SelectedFolder?.CanRename == true;
+    /// <summary>Deletion requires an own non-root folder and exclusive ownership of the confirmation workflow.</summary>
+    public bool CanDelete => !stopping && !archive.IsBusy && ActiveEditor is null && deleter is not null && archive.SelectedFolder?.CanDelete == true;
+
+    /// <summary>Captures the confirmed target without writing; only the child controller's explicit confirmation invokes deletion.</summary>
+    public FolderDeleteController BeginDelete()
+    {
+        if (!CanDelete) throw new InvalidOperationException("Folder deletion is unavailable.");
+        var operation = new FolderDeleteController(archive.SelectedFolder!, deleter!);
+        ActiveEditor = operation; return operation;
+    }
 
     /// <summary>Captures the selected parent before the view opens; later navigation cannot redirect the write.</summary>
     public IFolderNameEditor BeginCreate()
     {
         if (!CanCreate) throw new InvalidOperationException("Folder creation is unavailable.");
-        return ActiveEditor = new FolderCreateViewModel(archive.SelectedFolder!, creator!);
+        var editor = new FolderCreateViewModel(archive.SelectedFolder!, creator!);
+        ActiveEditor = editor; return editor;
     }
 
     /// <summary>Captures the selected non-root folder before the view opens.</summary>
     public IFolderNameEditor BeginRename()
     {
         if (!CanRename) throw new InvalidOperationException("Folder rename is unavailable.");
-        return ActiveEditor = new FolderRenameViewModel(archive.SelectedFolder!, renamer!);
+        var editor = new FolderRenameViewModel(archive.SelectedFolder!, renamer!);
+        ActiveEditor = editor; return editor;
     }
 
     /// <summary>Observes editor shutdown, applies confirmed state and refreshes uncertain outcomes; repeated close callbacks share one task.</summary>
-    public Task CompleteAsync(IFolderNameEditor editor)
+    public Task CompleteAsync(IFolderOperation editor)
     {
         if (!completion.IsCompleted) return completion;
         if (!ReferenceEquals(editor, ActiveEditor)) return Task.CompletedTask;
         return completion = CompleteCoreAsync(editor);
     }
 
-    private async Task CompleteCoreAsync(IFolderNameEditor editor)
+    private async Task CompleteCoreAsync(IFolderOperation editor)
     {
         try
         {
             await editor.DisposeAsync();
             if (stopping) return;
-            if (editor.SavedFolder is { } saved)
+            if (editor is FolderDeleteController { Result: { } deletion }) await archive.ApplyDeletedFolderAsync(deletion);
+            else if (editor is IFolderNameEditor { SavedFolder: { } saved })
             {
                 if (editor is FolderCreateViewModel) await archive.ApplyCreatedFolderAsync(saved);
                 else archive.ApplyRenamedFolder(saved);

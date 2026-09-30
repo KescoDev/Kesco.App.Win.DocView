@@ -12,6 +12,12 @@ Both toolbar and tree context menu open it. FolderCreateTests/FolderRenameTests 
 tools/Test-DocViewFolderCreate.ps1 / Test-DocViewFolderRename.ps1 validate these workflows.
 Selection does not mark the document read.
 
+FolderDeleteWindow is the passive, owned modeless confirmation view for deleting
+an own-folder subtree. It displays the captured target and Yes/No/Cancel (default
+No); FolderDeleteController owns the write and FolderController reconciles the
+tree. Closing drains the operation asynchronously. FolderDeleteTests and scoped
+UIA in tools/Test-DocViewFolderDelete.ps1 validate the workflow and owner lifetime.
+
 Preview supports a validated one-based page number and direct first/last navigation
 without generating controls or decoding frames for intermediate pages. Enter and
 the Go button call the same Presentation.Core action. The stress UI scenario uses

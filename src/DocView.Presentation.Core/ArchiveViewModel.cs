@@ -26,6 +26,8 @@ public sealed class FolderNode : INotifyPropertyChanged
     public ReadOnlyObservableCollection<FolderNode> Children { get; }
     /// <summary>Enables own-folder editing only; the provider rechecks authorization on every write.</summary>
     public bool CanRename => CanCreate && Key.FolderId.HasValue;
+    /// <summary>Only own non-root folders can be deleted; the provider rechecks identity and the entire current subtree.</summary>
+    public bool CanDelete => CanCreate && Key.FolderId.HasValue;
     /// <summary>Own roots and own folders accept new children; read-only substituted archives do not.</summary>
     public bool CanCreate { get; }
     /// <summary>Two-way expansion state; creation expands the destination path without collapsing other branches.</summary>
@@ -93,11 +95,12 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public int Offset { get => offset; private set => Set(ref offset, value); }
 
     /// <summary>Loads authorized navigation and the first root list. An unregistered login produces an explicit empty-workspace state.</summary>
-    public async Task RefreshAsync()
+    public Task RefreshAsync() => RefreshCoreAsync(SelectedFolder?.Key);
+
+    private async Task RefreshCoreAsync(WorkFolderKey? previous)
     {
         selectionVersion++; Preview?.Clear(); selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
         bool applied = false;
-        var previous = SelectedFolder?.Key;
         await navigation.RunAsync(browser.LoadWorkspaceAsync, snapshot =>
         {
             Folders = BuildTree(snapshot);
@@ -171,6 +174,15 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         var child = new FolderNode(folder.Key, folder.Name, [], true);
         parent.Append(child);
         return SelectFolderAsync(child);
+    }
+
+    /// <summary>Reloads authoritative state after deletion; selects the surviving parent only if the selection was in the removed subtree.</summary>
+    /// <remarks>Clears stale documents/card/preview before the asynchronous read. Navigation elsewhere during confirmation is retained.</remarks>
+    public Task ApplyDeletedFolderAsync(FolderDeletion deletion)
+    {
+        var target = Flatten(Folders).FirstOrDefault(x => x.Key == deletion.Folder);
+        bool selectionRemoved = target is not null && Flatten([target]).Any(x => x.Key == SelectedFolder?.Key);
+        return RefreshCoreAsync(selectionRemoved ? deletion.Parent : SelectedFolder?.Key);
     }
 
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>

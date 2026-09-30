@@ -114,6 +114,13 @@ and owner shutdown; creation also checks nested selection/expansion. No SQL writ
 or global input are used. Screenshots and scenario reports remain in a temporary
 artifact directory. Build Release before running these scripts.
 
+`Test-DocViewFolderDelete.ps1` uses the same Release/`--demo` scope. Seven UIA
+checks cover disabled root deletion, No/Cancel without writes, a captured subtree
+target while navigating, retained archive documents, refresh, parent selection
+and owner close with confirmation open. Confirmation/result screenshots remain
+outside Git. Run UI scenarios sequentially; real SQL cascade/rollback checks are
+in FolderDeleteSqlStandTests and require the guarded synthetic stand.
+
 `Test-DocViewMigrationPlan.ps1` checks the maintained migration ledger: scenario
 IDs/statuses/dependencies, code/test/evidence paths, 80 MainForm command registrations
 and all ContextMode values against the pinned legacy checkout. It runs separately

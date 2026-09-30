@@ -37,15 +37,15 @@ internal sealed class MainWindow : Window
     private DocView.Imaging.Contracts.PageFrame? displayedFrame;
     private bool closing, allowClose;
     private readonly FolderController folderController;
-    private readonly Button renameFolder, createFolder;
-    private FolderNameWindow? folderEditor;
+    private readonly Button renameFolder, createFolder, deleteFolder;
+    private Window? folderEditor;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
-        folderController = new(model, folderRenamer, folderCreator);
+        folderController = new(model, folderRenamer, folderCreator, folderDeleter);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -60,6 +60,8 @@ internal sealed class MainWindow : Window
         createFolder = ActionButton("Создать папку", "Archive.CreateFolder", OpenCreateAsync);
         toolbar.Items.Add(createFolder);
         toolbar.Items.Add(renameFolder);
+        deleteFolder = ActionButton("Удалить папку", "Archive.DeleteFolder", OpenDeleteAsync);
+        toolbar.Items.Add(deleteFolder);
         toolbar.Items.Add(new TextBlock { Text = demo ? "Тестовый архив · синтетические данные" : "Рабочий архив", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(toolbar, Dock.Top); layout.Children.Add(toolbar);
         var status = BoundText(nameof(model.Status), "Archive.Status");
@@ -95,6 +97,7 @@ internal sealed class MainWindow : Window
             if (tree.SelectedItem is not FolderNode folder || !folder.CanCreate) { e.Handled = true; return; }
             ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanCreateFolder();
             ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
+            ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && folderController.CanDelete;
         };
         tree.PreviewMouseRightButtonDown += (_, e) =>
         {
@@ -109,6 +112,9 @@ internal sealed class MainWindow : Window
         var createItem = new MenuItem { Header = "Создать папку…" };
         createItem.Click += async (_, _) => await RunAsync(OpenCreateAsync);
         tree.ContextMenu = new ContextMenu(); tree.ContextMenu.Items.Add(createItem); tree.ContextMenu.Items.Add(renameItem);
+        var deleteItem = new MenuItem { Header = "Удалить папку…" };
+        deleteItem.Click += async (_, _) => await RunAsync(OpenDeleteAsync);
+        tree.ContextMenu.Items.Add(deleteItem);
         left.Children.Add(tree);
         var horizontal = new GridSplitter { Height = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Gainsboro };
         Grid.SetRow(horizontal, 1); left.Children.Add(horizontal);
@@ -193,6 +199,7 @@ internal sealed class MainWindow : Window
         refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null;
         renameFolder.IsEnabled = CanRenameFolder();
         createFolder.IsEnabled = CanCreateFolder();
+        deleteFolder.IsEnabled = !closing && folderController.CanDelete;
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -281,6 +288,21 @@ internal sealed class MainWindow : Window
     }
 
     private bool CanCreateFolder() => !closing && folderController.CanCreate;
+
+    /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
+    private Task OpenDeleteAsync()
+    {
+        if (closing || !folderController.CanDelete) return Task.CompletedTask;
+        var operation = folderController.BeginDelete();
+        folderEditor = new FolderDeleteWindow(operation) { Owner = this };
+        folderEditor.Closed += async (_, _) =>
+        {
+            folderEditor = null;
+            if (!closing) await RunAsync(() => folderController.CompleteAsync(operation));
+            UpdateState();
+        };
+        folderEditor.Show(); UpdateState(); return Task.CompletedTask;
+    }
 
     /// <summary>Captures the destination once; confirmed creation selects its new child even if navigation moved during the write.</summary>
     private Task OpenCreateAsync()

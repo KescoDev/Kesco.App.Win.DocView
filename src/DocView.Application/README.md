@@ -25,3 +25,9 @@ FolderCreator invokes IFolderCreator for own root/nested-folder creation. It val
 the full name and returned owner/parent/identity, bounds the operation to 30 seconds
 and preserves confirmed commits after late cancellation. FolderCreateTests covers
 these contracts; no schema, nested-set algorithm or WPF state belongs here.
+
+FolderDeleter invokes IFolderDeleter after explicit presentation confirmation,
+rejects root deletion and validates the committed FolderDeletion receipt. It owns
+the 30-second deadline; the provider owns an atomic subtree transaction. Work
+memberships are removed while archive documents/files survive. FolderDeleteTests
+checks cancellation, invalid receipts and uncertainty without automatic retries.

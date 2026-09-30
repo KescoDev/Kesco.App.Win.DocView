@@ -12,7 +12,7 @@ namespace DocView.Tests;
 public sealed class FolderCreateSqlStandTests
 {
     private const string Connection = "Server=localhost;Database=Документы;Integrated Security=true;Encrypt=true;TrustServerCertificate=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.FolderCreateTests";
-    private static SqlDatabaseExecutor Executor() => new(Connection, NullLogger<SqlDatabaseExecutor>.Instance);
+    internal static SqlDatabaseExecutor Executor(int timeout = 25) => new(Connection, NullLogger<SqlDatabaseExecutor>.Instance, timeout);
 
     [SqlStandFact]
     public async Task RootNestedDuplicateAndConcurrentCreatesKeepTriggerHierarchyAndRejectForgedDestinations()
@@ -90,7 +90,7 @@ public sealed class FolderCreateSqlStandTests
         Assert.Equal(before, await ReadTree(executor));
     }
 
-    private static async Task<int> Guard(SqlDatabaseExecutor executor) => Assert.Single(await executor.QueryAsync<int>("Test.CreateGuard", """
+    internal static async Task<int> Guard(SqlDatabaseExecutor executor) => Assert.Single(await executor.QueryAsync<int>("Test.CreateGuard", """
         SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники
         WHERE SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания=N'DOCVIEW-TEST-v1'
           AND CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) LIKE '%Developer%'
@@ -99,12 +99,12 @@ public sealed class FolderCreateSqlStandTests
           AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%');
         """, null, default));
 
-    private static Task<IReadOnlyList<TreeRow>> ReadTree(SqlDatabaseExecutor executor) => executor.QueryAsync<TreeRow>("Test.Tree", """
+    internal static Task<IReadOnlyList<TreeRow>> ReadTree(SqlDatabaseExecutor executor) => executor.QueryAsync<TreeRow>("Test.Tree", """
         SELECT КодПапкиДокументов AS Id, КодСотрудника AS EmployeeId, Parent AS ParentId,
             ПапкаДокументов AS Name, L, R, Изменил AS EditorId FROM dbo.ПапкиДокументов ORDER BY КодПапкиДокументов;
         """, null, default);
 
-    private static async Task Cleanup(SqlDatabaseExecutor executor, int employee, string name)
+    internal static async Task Cleanup(SqlDatabaseExecutor executor, int employee, string name)
     {
         // Reverse nested-set order deletes children before their parent; only this run's empty, synthetic rows qualify.
         await Guard(executor);
@@ -120,5 +120,5 @@ public sealed class FolderCreateSqlStandTests
                 """, new { row.Id, EmployeeId = employee, Name = name }, default);
     }
 
-    private sealed record TreeRow(int Id, int EmployeeId, int? ParentId, string Name, int L, int R, int EditorId);
+    internal sealed record TreeRow(int Id, int EmployeeId, int? ParentId, string Name, int L, int R, int EditorId);
 }
