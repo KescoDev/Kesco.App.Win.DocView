@@ -1,0 +1,13 @@
+<Project>
+  <!-- Runs once through the shared SQL execution project, including incremental app/solution builds.
+       Design-time IDE evaluation is not a build. There is deliberately no skip-on-failure or auto-baseline mode. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'DocView.DataAccess'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/DocView.SchemaGuard/DocView.SchemaGuard.csproj"
+                      ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Target Name="VerifyOriginalDatabaseSchema" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(MSBuildProjectName)' == 'DocView.DataAccess' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)tools/DocView.SchemaGuard/bin/$(Configuration)/net10.0/DocView.SchemaGuard.dll&quot;"
+          Timeout="15000" />
+  </Target>
+</Project>
