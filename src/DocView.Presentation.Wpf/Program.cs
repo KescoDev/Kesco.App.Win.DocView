@@ -26,6 +26,7 @@ internal static class Program
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
         var deleter = new FolderDeleter((IFolderDeleter)folderWriter, logging.CreateLogger<FolderDeleter>());
-        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter));
+        var mover = new FolderMover((IFolderMover)folderWriter, logging.CreateLogger<FolderMover>());
+        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover));
     }
 }

@@ -4,17 +4,84 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Creates, renames and deletes own folders through the authorized view, retaining audit/nested-set/UDP trigger behavior.</summary>
+/// <summary>Creates, renames, moves and deletes own folders through the authorized view, retaining audit/nested-set/UDP trigger behavior.</summary>
 /// <remarks>
-/// WorkFolderNode forbids substituted owners even if the view permits their reads. Recheck SID ownership in the write
-/// transaction and lock the selected folder for rename or the global nested set for creation/deletion until commit.
+/// This own-folder scope excludes substituted owners even if the view permits their reads. Recheck SID ownership in the write
+/// transaction and lock the selected folder for rename or the global nested set for creation/move/deletion until commit.
 /// Name writes return the actual varchar(50) value after legacy conversion. Deletion uses one batch with child-first
 /// statements to preserve per-folder trigger effects; archive documents and files are retained.
 /// No schema changes, NOLOCK, retries or emulated production notifications. PostgreSQL needs its own provider.
 /// Uses SQL Server 2008 R2 syntax; runtime/driver compatibility still needs that server.
 /// </remarks>
-public sealed class SqlFolderWriter(ITransactionalDatabaseExecutor database) : IFolderWriter, IFolderCreator, IFolderDeleter
+public sealed class SqlFolderWriter(ITransactionalDatabaseExecutor database) : IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover
 {
+    /// <inheritdoc />
+    public async Task<WorkFolder?> MoveAsync(FolderMove move, CancellationToken cancellationToken)
+    {
+        if (!move.HasValidIdentities) return null;
+        try
+        {
+            var rows = await database.WriteAsync<FolderRow>("Folder.Move", MoveSql,
+                new { move.Source.EmployeeId, move.Source.FolderId, DestinationId = move.Destination.FolderId,
+                    Before = move.Kind == FolderMoveKind.Before }, cancellationToken).ConfigureAwait(false);
+            var row = rows.SingleOrDefault();
+            return row is null ? null : new(new(row.EmployeeId, row.Id), row.ParentId, row.Name, row.SortOrder);
+        }
+        catch (DatabaseFailureException error) { throw new FolderWriteException(error.OperationId.ToString("N")); }
+    }
+
+    /// <summary>Preserves legacy Parent-only / Parent-and-L updates; the existing trigger owns all nested-set shifts and audit.</summary>
+    /// <remarks>
+    /// Locks the same global hierarchy as create/delete before reading source/target. Rejects hidden/inconsistent descendants
+    /// and cycles. Verifies placement before the executor commits. One batch, no per-descendant network calls or copied trigger algorithm.
+    /// Root is explicit null; a missing target never silently becomes root. SQL Server 2008 R2 syntax, runtime still unverified.
+    /// </remarks>
+    internal const string MoveSql = """
+        SET NOCOUNT ON;
+        DECLARE @CurrentEmployeeId int,@LockValue int,@L int,@R int,@OldParent int,
+            @TargetL int,@TargetR int,@TargetParent int,@ParentId int;
+        SELECT @CurrentEmployeeId=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+        IF @@ROWCOUNT<>1 RETURN;
+        IF @CurrentEmployeeId<>@EmployeeId OR @FolderId IS NULL OR @FolderId=@DestinationId RETURN;
+        IF @Before=1 AND @DestinationId IS NULL RETURN;
+        SELECT @LockValue=MAX(R) FROM dbo.vwПапкиДокументов WITH(TABLOCKX,HOLDLOCK);
+        SELECT @L=L,@R=R,@OldParent=Parent FROM dbo.vwПапкиДокументов
+            WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@CurrentEmployeeId;
+        IF @@ROWCOUNT<>1 RETURN;
+        IF @DestinationId IS NOT NULL
+        BEGIN
+            SELECT @TargetL=L,@TargetR=R,@TargetParent=Parent FROM dbo.vwПапкиДокументов
+                WHERE КодПапкиДокументов=@DestinationId AND КодСотрудника=@CurrentEmployeeId;
+            IF @@ROWCOUNT<>1 RETURN;
+            IF @TargetL>=@L AND @TargetR<=@R RETURN;
+        END;
+        IF @L>=@R OR (SELECT COUNT(*)*2 FROM dbo.vwПапкиДокументов
+            WHERE КодСотрудника=@CurrentEmployeeId AND L>=@L AND R<=@R)<>@R-@L+1
+        BEGIN RAISERROR('Folder subtree is inconsistent or inaccessible',16,1); RETURN; END;
+        SET @ParentId=CASE WHEN @Before=1 THEN @TargetParent ELSE @DestinationId END;
+        IF @ParentId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов
+            WHERE КодПапкиДокументов=@ParentId AND КодСотрудника=@CurrentEmployeeId) RETURN;
+        IF @Before=1
+            UPDATE dbo.vwПапкиДокументов SET Parent=@ParentId,L=@TargetL
+                WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@CurrentEmployeeId;
+        ELSE
+            UPDATE dbo.vwПапкиДокументов SET Parent=@ParentId
+                WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@CurrentEmployeeId;
+        SELECT @L=L,@R=R FROM dbo.vwПапкиДокументов
+            WHERE КодПапкиДокументов=@FolderId AND ((Parent=@ParentId) OR (Parent IS NULL AND @ParentId IS NULL));
+        IF @@ROWCOUNT<>1
+        BEGIN RAISERROR('Moved folder parent could not be verified',16,1); RETURN; END;
+        IF @Before=1 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов
+            WHERE КодПапкиДокументов=@DestinationId AND L=@R+1)
+        BEGIN RAISERROR('Moved folder order could not be verified',16,1); RETURN; END;
+        IF @Before=0 AND (@ParentId IS NULL OR @OldParent IS NULL OR @OldParent<>@ParentId)
+            AND EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WHERE КодСотрудника=@CurrentEmployeeId
+                AND (Parent=@ParentId OR (Parent IS NULL AND @ParentId IS NULL)) AND L>@R)
+        BEGIN RAISERROR('Moved folder is not the last child',16,1); RETURN; END;
+        SELECT КодПапкиДокументов AS Id,КодСотрудника AS EmployeeId,Parent AS ParentId,
+            ПапкаДокументов AS Name,L AS SortOrder FROM dbo.vwПапкиДокументов WHERE КодПапкиДокументов=@FolderId;
+        """;
+
     /// <inheritdoc />
     public async Task<FolderDeletion?> DeleteAsync(WorkFolderKey folder, CancellationToken cancellationToken)
     {

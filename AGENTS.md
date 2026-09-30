@@ -15,6 +15,10 @@ older branch/publication instructions below:
 - Do not publish intermediate branches to GitHub, including an automatic
   `master` push during this intermediate stage. The pre-edit baseline tag
   `codex-baseline-20260930-125236` has already been published. Do not replace it.
+- Within the selected migration area/scenario, continue implementation and
+  validation without routine confirmation pauses. Commit completed increments
+  locally and proceed to the next required step. Stop at a completed area/scenario
+  boundary, or for a genuinely mandatory unresolved user decision.
 - The user authorized required development dependencies and a partial import of
   the supplied schemas. That import is complete with documented omissions; it
   does not authorize further schema redesign, CLR enablement or production links.

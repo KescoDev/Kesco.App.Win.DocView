@@ -37,15 +37,15 @@ internal sealed class MainWindow : Window
     private DocView.Imaging.Contracts.PageFrame? displayedFrame;
     private bool closing, allowClose;
     private readonly FolderController folderController;
-    private readonly Button renameFolder, createFolder, deleteFolder;
+    private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
     private Window? folderEditor;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
-        folderController = new(model, folderRenamer, folderCreator, folderDeleter);
+        folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -62,6 +62,8 @@ internal sealed class MainWindow : Window
         toolbar.Items.Add(renameFolder);
         deleteFolder = ActionButton("Удалить папку", "Archive.DeleteFolder", OpenDeleteAsync);
         toolbar.Items.Add(deleteFolder);
+        moveFolder = ActionButton("Переместить папку…", "Archive.MoveFolder", OpenMoveAsync);
+        toolbar.Items.Add(moveFolder);
         toolbar.Items.Add(new TextBlock { Text = demo ? "Тестовый архив · синтетические данные" : "Рабочий архив", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(toolbar, Dock.Top); layout.Children.Add(toolbar);
         var status = BoundText(nameof(model.Status), "Archive.Status");
@@ -98,12 +100,13 @@ internal sealed class MainWindow : Window
             ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanCreateFolder();
             ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
             ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && folderController.CanDelete;
+            ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && folderController.CanMove;
         };
         tree.PreviewMouseRightButtonDown += (_, e) =>
         {
             if (e.OriginalSource is DependencyObject source)
             {
-                var item = ItemsControl.ContainerFromElement(tree, source) as TreeViewItem;
+                var item = FolderItemFromElement(source);
                 if (item is not null) item.IsSelected = true;
             }
         };
@@ -115,6 +118,9 @@ internal sealed class MainWindow : Window
         var deleteItem = new MenuItem { Header = "Удалить папку…" };
         deleteItem.Click += async (_, _) => await RunAsync(OpenDeleteAsync);
         tree.ContextMenu.Items.Add(deleteItem);
+        var moveItem = new MenuItem { Header = "Переместить…" };
+        moveItem.Click += async (_, _) => await RunAsync(OpenMoveAsync); tree.ContextMenu.Items.Add(moveItem);
+        WireFolderDragging(tree);
         left.Children.Add(tree);
         var horizontal = new GridSplitter { Height = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Gainsboro };
         Grid.SetRow(horizontal, 1); left.Children.Add(horizontal);
@@ -200,6 +206,7 @@ internal sealed class MainWindow : Window
         renameFolder.IsEnabled = CanRenameFolder();
         createFolder.IsEnabled = CanCreateFolder();
         deleteFolder.IsEnabled = !closing && folderController.CanDelete;
+        moveFolder.IsEnabled = !closing && folderController.CanMove;
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -288,6 +295,77 @@ internal sealed class MainWindow : Window
     }
 
     private bool CanCreateFolder() => !closing && folderController.CanCreate;
+
+    /// <summary>Maps native ordinary/Ctrl drag gestures to the same captured controller used by the destination dialog.</summary>
+    /// <remarks>DragDrop only tracks the user's gesture; database work starts asynchronously after it returns. Foreign/process data is rejected.</remarks>
+    private void WireFolderDragging(TreeView tree)
+    {
+        Point? origin = null; FolderNode? source = null;
+        FolderMoveController? drag = null; WorkFolderKey? destination = null; FolderMoveKind kind = default;
+        tree.AllowDrop = true;
+        tree.ToolTip = "Перетащите папку внутрь другой. Ctrl + перетаскивание — перед папкой.";
+        FolderNode? NodeAt(object original) => original is DependencyObject element ? FolderItemFromElement(element)?.DataContext as FolderNode : null;
+        tree.PreviewMouseLeftButtonDown += (_, e) => { origin = e.GetPosition(tree); source = NodeAt(e.OriginalSource); };
+        tree.PreviewMouseLeftButtonUp += (_, _) => { origin = null; source = null; };
+        tree.PreviewMouseMove += async (_, e) =>
+        {
+            if (origin is not Point start || e.LeftButton != MouseButtonState.Pressed || drag is not null || closing) return;
+            var delta = e.GetPosition(tree) - start;
+            if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            origin = null;
+            if (!folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
+            await RunAsync(async () =>
+            {
+                var operation = folderController.BeginMove(); drag = operation; destination = null; UpdateState();
+                try
+                {
+                    DragDrop.DoDragDrop(tree, new DataObject(typeof(FolderMoveController), operation), DragDropEffects.Move);
+                    if (!closing && destination is { } target) await operation.ConfirmAsync(target, kind);
+                }
+                finally
+                {
+                    drag = null;
+                    await folderController.CompleteAsync(operation);
+                    if (!closing && operation.Error.Length > 0) model.ShowFolderOperationError(operation.Error);
+                    UpdateState();
+                }
+            });
+        };
+        void DragTarget(DragEventArgs e, bool drop)
+        {
+            var target = NodeAt(e.OriginalSource);
+            var mode = e.KeyStates.HasFlag(DragDropKeyStates.ControlKey) ? FolderMoveKind.Before : FolderMoveKind.Into;
+            bool allowed = !closing && drag is not null && e.Data.GetDataPresent(typeof(FolderMoveController)) &&
+                ReferenceEquals(e.Data.GetData(typeof(FolderMoveController)), drag) && target is not null && drag.CanMoveTo(target.Key, mode);
+            e.Effects = allowed ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true;
+            if (drop && allowed) { destination = target!.Key; kind = mode; }
+        }
+        tree.DragOver += (_, e) => DragTarget(e, false); tree.Drop += (_, e) => DragTarget(e, true);
+    }
+
+    /// <summary>Finds the nearest nested item, rather than the employee-root container owned directly by TreeView.</summary>
+    private static TreeViewItem? FolderItemFromElement(DependencyObject element)
+    {
+        for (DependencyObject? current = element; current is not null;
+            current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
+            if (current is TreeViewItem item) return item;
+        return null;
+    }
+
+    /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
+    private Task OpenMoveAsync()
+    {
+        if (closing || !folderController.CanMove) return Task.CompletedTask;
+        var operation = folderController.BeginMove();
+        folderEditor = new FolderMoveWindow(operation) { Owner = this };
+        folderEditor.Closed += async (_, _) =>
+        {
+            folderEditor = null;
+            if (!closing) await RunAsync(() => folderController.CompleteAsync(operation));
+            UpdateState();
+        };
+        folderEditor.Show(); UpdateState(); return Task.CompletedTask;
+    }
 
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
     private Task OpenDeleteAsync()

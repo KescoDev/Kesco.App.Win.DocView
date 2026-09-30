@@ -18,6 +18,13 @@ No); FolderDeleteController owns the write and FolderController reconciles the
 tree. Closing drains the operation asynchronously. FolderDeleteTests and scoped
 UIA in tools/Test-DocViewFolderDelete.ps1 validate the workflow and owner lifetime.
 
+FolderMoveWindow provides a virtualized destination list and Into/Before choices
+through FolderMoveController. MainWindow retains ordinary/Ctrl drag; it resolves
+the nearest nested item and starts asynchronous DB work only after the native
+gesture completes. Foreign drag data is rejected. The destination dialog uses
+the same controller and remains modeless; close cancels/drains the owned write.
+Test-DocViewFolderMove.ps1 verifies semantic UI, with -NativeDrag for real mouse/CTRL.
+
 Preview supports a validated one-based page number and direct first/last navigation
 without generating controls or decoding frames for intermediate pages. Enter and
 the Go button call the same Presentation.Core action. The stress UI scenario uses

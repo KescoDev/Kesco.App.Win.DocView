@@ -31,3 +31,9 @@ rejects root deletion and validates the committed FolderDeletion receipt. It own
 the 30-second deadline; the provider owns an atomic subtree transaction. Work
 memberships are removed while archive documents/files survive. FolderDeleteTests
 checks cancellation, invalid receipts and uncertainty without automatic retries.
+
+FolderMover validates FolderMove intent and the committed source receipt through
+IFolderMover. It bounds the write to 30 seconds and logs IDs/outcome/duration.
+The provider serializes hierarchy changes and preserves work/document identities;
+the MVC controller owns the task and reconciles unknown results without retry.
+FolderMoveTests and FolderMoveSqlStandTests cover these contracts.

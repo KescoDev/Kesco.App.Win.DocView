@@ -122,17 +122,24 @@ internal static class WindowDriver
                 if (request.Action == "click") NativeMethods.Send(NativeMethods.Mouse(2), NativeMethods.Mouse(4));
                 break;
             case "drag":
+                if (request.Key is not null && !string.Equals(request.Key, "CTRL", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Drag supports only the optional CTRL modifier.");
                 Move(handle, request.ProcessId, request.X, request.Y);
-                NativeMethods.Send(NativeMethods.Mouse(2));
                 try
                 {
+                    if (request.Key is not null) NativeMethods.Send(NativeMethods.Key(0x11));
+                    NativeMethods.Send(NativeMethods.Mouse(2));
                     for (int i = 1; i <= 20; i++)
                     {
                         Move(handle, request.ProcessId, request.X + (request.EndX - request.X) * i / 20, request.Y + (request.EndY - request.Y) * i / 20);
                         Thread.Sleep(20); // Dedicated automation process; never an application UI thread.
                     }
                 }
-                finally { NativeMethods.Send(NativeMethods.Mouse(4)); }
+                finally
+                {
+                    try { NativeMethods.Send(NativeMethods.Mouse(4)); }
+                    finally { if (request.Key is not null) NativeMethods.Send(NativeMethods.Key(0x11, true)); }
+                }
                 break;
             default: throw new ArgumentException("Unsupported action.");
         }
@@ -145,6 +152,23 @@ internal static class WindowDriver
         if (!IsAllowed(request.ProcessId)) throw new InvalidOperationException("Target executable is outside the two DocView workspaces.");
         using var process = Process.GetProcessById(request.ProcessId);
         IntPtr handle = request.WindowHandle == 0 ? process.MainWindowHandle : new IntPtr(request.WindowHandle);
+        if (request.WindowHandle == 0)
+        {
+            // WPF tooltips can temporarily become Process.MainWindowHandle. Prefer the application's stable UIA identity;
+            // dialogs still require an explicit HWND. Other allowed executables retain their existing resolution path.
+            NativeMethods.EnumWindows((candidate, _) =>
+            {
+                NativeMethods.GetWindowThreadProcessId(candidate, out uint candidateOwner);
+                if (candidateOwner != request.ProcessId || !NativeMethods.IsWindowVisible(candidate)) return true;
+                try
+                {
+                    if (AutomationElement.FromHandle(candidate).Current.AutomationId == "DocView.MainWindow")
+                    { handle = candidate; return false; }
+                }
+                catch (ElementNotAvailableException) { }
+                return true;
+            }, IntPtr.Zero);
+        }
         NativeMethods.GetWindowThreadProcessId(handle, out uint owner);
         if (handle == IntPtr.Zero || owner != request.ProcessId || !NativeMethods.IsWindowVisible(handle))
             throw new InvalidOperationException("Target must be a visible window owned by the specified process.");

@@ -31,6 +31,11 @@ corner. The tool is DPI-aware and rejects coordinates outside the window or
 covered by another process. Coordinate actions report `CoordinateFallback=true`;
 record that weaker selector in the scenario log. Key chords support Ctrl/Shift/Alt,
 letters/digits, Enter/Tab/Esc/Space/Backspace/Delete, arrows, Home/End and F4.
+`drag -Key CTRL` holds Ctrl for the gesture and releases it in finally, including
+failed mouse operations; other drag modifiers are rejected. For the modern app,
+default window resolution prefers the stable DocView.MainWindow UIA identity:
+Process.MainWindowHandle can temporarily identify a WPF tooltip. Explicit dialog
+HWNDs still take precedence and every resolved window is checked against its PID.
 
 Screenshots use PrintWindow for one HWND, not the desktop. The target must be
 restored; captures are limited to 32 million pixels, saved as a new PNG, and

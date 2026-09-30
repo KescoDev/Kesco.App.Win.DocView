@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 /// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
-public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator, IFolderDeleter
+public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover
 {
     // Protects synthetic hierarchy/identity across overlapping reads and writes; no production authorization data.
     private readonly object folderLock = new();
@@ -48,7 +48,30 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
             cancellationToken.ThrowIfCancellationRequested();
             if (parent.EmployeeId != 1 || (parent.FolderId is int id && !folders.ContainsKey(id))) return null;
             int newId = nextFolderId++;
-            return folders[newId] = new(new(1, newId), parent.FolderId, name, newId);
+            int order = folders.Values.Where(x => x.ParentId == parent.FolderId).Select(x => x.SortOrder).DefaultIfEmpty(0).Max() + 1;
+            return folders[newId] = new(new(1, newId), parent.FolderId, name, order);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<WorkFolder?> MoveAsync(FolderMove move, CancellationToken cancellationToken)
+    {
+        await Task.Delay(100, cancellationToken).ConfigureAwait(false);
+        lock (folderLock)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!move.HasValidIdentities || move.Source.EmployeeId != 1 || !folders.TryGetValue(move.Source.FolderId!.Value, out var source)) return null;
+            WorkFolder? target = null;
+            if (move.Destination.FolderId is int targetId && !folders.TryGetValue(targetId, out target)) return null;
+            for (var ancestor = target; ancestor is not null; ancestor = ancestor.ParentId is int id ? folders[id] : null)
+                if (ancestor.Key == source.Key) return null;
+            int? parent = move.Kind == FolderMoveKind.Before ? target!.ParentId : move.Destination.FolderId;
+            if (move.Kind == FolderMoveKind.Into && parent.HasValue && parent == source.ParentId) return source;
+            var siblings = folders.Values.Where(x => x.ParentId == parent && x.Key != source.Key).OrderBy(x => x.SortOrder).ToList();
+            int position = move.Kind == FolderMoveKind.Before ? siblings.FindIndex(x => x.Key == target!.Key) : siblings.Count;
+            siblings.Insert(position, source with { ParentId = parent });
+            for (int i = 0; i < siblings.Count; i++) folders[siblings[i].Key.FolderId!.Value] = siblings[i] with { SortOrder = i + 1 };
+            return folders[source.Key.FolderId!.Value];
         }
     }
 

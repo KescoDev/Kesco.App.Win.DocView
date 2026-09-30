@@ -185,6 +185,12 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         return RefreshCoreAsync(selectionRemoved ? deletion.Parent : SelectedFolder?.Key);
     }
 
+    /// <summary>Reconciles the entire ordered tree after a confirmed move and reveals/selects the moved source, as legacy drag does.</summary>
+    public Task ApplyMovedFolderAsync(WorkFolder folder) => RefreshCoreAsync(folder.Key);
+
+    /// <summary>Displays the controller's sanitized move outcome when drag has no owned dialog for its error.</summary>
+    public void ShowFolderOperationError(string message) => Error = message;
+
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
     public async ValueTask DisposeAsync() { selectionVersion++; Preview?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); }
 

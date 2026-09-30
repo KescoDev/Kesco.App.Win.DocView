@@ -13,3 +13,8 @@ FolderName preserves legacy normalization: rename truncates to 50 characters,
 creation rejects oversize names without silently truncating them.
 ArchiveEmployee.CanManageFolders is a presentation capability, not an authorization
 grant; the write provider rechecks the authenticated owner. FolderRenameTests and FolderCreateTests cover these rules.
+
+FolderMove/FolderMoveKind preserve ordinary drop (Into) and Ctrl-drop (Before)
+intent and reject source roots, self-targets, cross-owner moves and Before-root.
+Actual ancestry/authorization remains a transactional provider responsibility.
+FolderMoveTests covers the independent rules without SQL or WPF.

@@ -121,6 +121,15 @@ and owner close with confirmation open. Confirmation/result screenshots remain
 outside Git. Run UI scenarios sequentially; real SQL cascade/rollback checks are
 in FolderDeleteSqlStandTests and require the guarded synthetic stand.
 
+`Test-DocViewFolderMove.ps1` checks the Release `--demo` destination dialog:
+source capture, excluded descendants/root-before, cancel, subtree/documents,
+Into/Before, root append, refresh/selection and owner close. Add `-NativeDrag -Verbose`
+to exercise ordinary and Ctrl mouse drag on verified visible tree headers. This
+coordinate fallback is recorded and needs foreground access; the default script
+uses UIA. The driver supports `drag -Key CTRL`, releasing input in finally.
+SQL concurrency/rollback checks remain in FolderMoveSqlStandTests. Run UI scripts
+sequentially and keep screenshots/reports outside Git.
+
 `Test-DocViewMigrationPlan.ps1` checks the maintained migration ledger: scenario
 IDs/statuses/dependencies, code/test/evidence paths, 80 MainForm command registrations
 and all ContextMode values against the pinned legacy checkout. It runs separately

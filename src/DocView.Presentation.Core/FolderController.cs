@@ -8,7 +8,7 @@ namespace DocView.Presentation.Core;
 /// or concrete providers are referenced. MainWindow awaits completion and disposal; shutdown cancels/observes the write.
 /// Refresh and additional editors stay disabled until reconciliation completes. There are no automatic write retries.
 /// </remarks>
-public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? renamer, FolderCreator? creator, FolderDeleter? deleter = null) : IAsyncDisposable
+public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? renamer, FolderCreator? creator, FolderDeleter? deleter = null, FolderMover? mover = null) : IAsyncDisposable
 {
     private Task completion = Task.CompletedTask;
     private Task? disposal;
@@ -21,6 +21,17 @@ public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? re
     public bool CanRename => !stopping && !archive.IsBusy && ActiveEditor is null && renamer is not null && archive.SelectedFolder?.CanRename == true;
     /// <summary>Deletion requires an own non-root folder and exclusive ownership of the confirmation workflow.</summary>
     public bool CanDelete => !stopping && !archive.IsBusy && ActiveEditor is null && deleter is not null && archive.SelectedFolder?.CanDelete == true;
+
+    /// <summary>Move is available for an own non-root source while no hierarchy operation is active.</summary>
+    public bool CanMove => !stopping && !archive.IsBusy && ActiveEditor is null && mover is not null && archive.SelectedFolder?.CanRename == true;
+
+    /// <summary>Captures one source for either a drag or destination dialog; opening alone never writes.</summary>
+    public FolderMoveController BeginMove()
+    {
+        if (!CanMove) throw new InvalidOperationException("Folder move is unavailable.");
+        var operation = new FolderMoveController(archive.SelectedFolder!, archive.Folders, mover!);
+        ActiveEditor = operation; return operation;
+    }
 
     /// <summary>Captures the confirmed target without writing; only the child controller's explicit confirmation invokes deletion.</summary>
     public FolderDeleteController BeginDelete()
@@ -60,7 +71,8 @@ public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? re
         {
             await editor.DisposeAsync();
             if (stopping) return;
-            if (editor is FolderDeleteController { Result: { } deletion }) await archive.ApplyDeletedFolderAsync(deletion);
+            if (editor is FolderMoveController { Result: { } moved }) await archive.ApplyMovedFolderAsync(moved);
+            else if (editor is FolderDeleteController { Result: { } deletion }) await archive.ApplyDeletedFolderAsync(deletion);
             else if (editor is IFolderNameEditor { SavedFolder: { } saved })
             {
                 if (editor is FolderCreateViewModel) await archive.ApplyCreatedFolderAsync(saved);
