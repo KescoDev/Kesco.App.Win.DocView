@@ -1,63 +1,740 @@
 # Kesco.App.Win.DocView
 
-## Project
+## Project mission
 
-Kesco.App.Win.DocView is a legacy Windows desktop document-management application.
+Kesco.App.Win.DocView is a legacy Windows desktop document-management application
+that is being used as the behavioral and business-logic reference for a new
+implementation.
 
-Technology and environment:
+The primary objective is NOT merely to find and patch the current hang.
+
+The primary objective is to deliver a production-capable modern application that:
+
+- preserves the business logic and user-visible behavior of the legacy system;
+- is architecturally clean and layered;
+- uses modern .NET and Windows desktop technologies;
+- remains responsive while processing large images, PDFs, TIFFs, files,
+  printing, scanning, mail and database operations;
+- is testable even when some production integrations are unavailable;
+- can evolve without carrying forward unnecessary legacy implementation debt.
+
+The legacy implementation is the source of truth for behavior until an explicit
+replacement specification is approved.
+
+## Legacy baseline
+
+Current legacy application:
 
 - C#
 - WinForms
 - .NET Framework 4.7.2
-- Windows-only production environment
+- Windows-only
 - Main solution: `Архив документов.sln`
-- Main application project: `Kesco.App.Win.DocView/Kesco.App.Win.DocView.csproj`
-- Shared projects are independent Git repositories included as `Kesco.Lib.Win.*` Git submodules.
+- Main application project:
+  `Kesco.App.Win.DocView/Kesco.App.Win.DocView.csproj`
+- Shared projects are independent Git repositories included as
+  `Kesco.Lib.Win.*` Git submodules.
 - NuGet uses legacy `packages.config`.
-- `_Assemblies` contains legacy binary dependencies required by the solution.
+- `_Assemblies` contains legacy binary dependencies.
 
-The application includes document and image processing, TIFF/PDF handling,
-printing, scanning, messaging, mail/EWS integration, database access,
-background processing, and Windows-specific integrations.
+The legacy solution must remain buildable and usable as a behavioral reference
+until the replacement has sufficient functional parity.
 
-## Primary goal
+Do not silently change legacy behavior merely to simplify the new architecture.
 
-Preserve existing production behavior while improving reliability,
-diagnostics, maintainability, and correctness.
+## Target technology stack
 
-This is a mature legacy application. Prefer evidence-driven, incremental
-changes over broad modernization.
+The target implementation must use:
 
-## Compatibility rules
+- C#
+- .NET 10
+- WPF
+- Windows desktop
+- SQL Server 2022 on the development/test stand
+- SQL Server 2008 R2 compatibility for the SQL Server production provider
+- architecture that also allows PostgreSQL as an alternative DBMS
 
-Preserve:
+The new implementation must not depend on WinForms.
 
-- .NET Framework 4.7.2
-- WinForms
-- existing project format
-- existing public APIs unless a change is explicitly required
-- Windows compatibility
-- existing user-visible behavior unless the task explicitly requires changing it
+### WPF without XAML
 
-Do not:
+Do not use XAML for application UI layout.
 
-- migrate projects to SDK-style project files unless explicitly requested
-- migrate the application to modern .NET unless explicitly requested
-- replace working legacy APIs only for stylistic reasons
-- perform repository-wide formatting-only rewrites
-- modify generated `*.Designer.cs` files without a concrete need
-- modify generated resource code without a concrete need
-- remove legacy compatibility code merely because it appears obsolete
-- change `.gitmodules` URLs unless explicitly requested
-- run `git submodule update --remote` unless explicitly requested
+Build the WPF visual tree programmatically in C#.
 
-Prefer the smallest correct change that addresses the underlying problem.
+This includes:
 
-## Authoritative build
+- windows;
+- dialogs;
+- controls;
+- layouts;
+- styles required by application UI;
+- bindings and command wiring where practical.
 
-The authoritative build environment is Windows with Visual Studio / MSBuild.
+Do not introduce XAML views, XAML user controls or XAML resource dictionaries
+as the normal UI construction mechanism.
 
-Known-good Windows build:
+If there is a compelling technical reason to use XAML for a specific isolated
+case, stop and ask the user before doing so.
+
+## Core modernization principle
+
+Preserve behavior, not technical debt.
+
+Legacy constructs such as:
+
+- `Application.DoEvents()`;
+- synchronous UI waits;
+- blocking `Invoke`;
+- ad-hoc background threads;
+- static global state;
+- direct database access from UI;
+- UI-driven business logic;
+- unmanaged resource ownership without explicit contracts;
+- tightly coupled printing/scanning/mail/database code
+
+must not be reproduced merely because the old application used them.
+
+Before replacing a legacy mechanism, understand and preserve the business
+behavior it implements.
+
+## Target architecture
+
+The new application must have explicit architectural boundaries.
+
+At minimum separate the following responsibilities conceptually and normally
+into separate projects/assemblies:
+
+### Domain
+
+Contains business concepts and rules that do not depend on WPF, SQL Server,
+PostgreSQL, printers, scanners, filesystem APIs or network transports.
+
+The Domain layer must not reference infrastructure or presentation projects.
+
+### Application
+
+Contains use cases, workflows and orchestration.
+
+It may depend on Domain abstractions but must not contain WPF code or concrete
+database/provider implementations.
+
+Long-running operations must expose asynchronous APIs and cancellation where
+meaningful.
+
+### Presentation
+
+WPF application and presentation-specific state.
+
+Responsibilities include:
+
+- windows and dialogs;
+- commands;
+- view state;
+- user interaction;
+- UI-specific formatting;
+- navigation.
+
+Presentation must call Application services rather than implementing business,
+database or integration logic directly.
+
+### Infrastructure
+
+Concrete technical implementations such as:
+
+- filesystem;
+- process execution;
+- OS services;
+- configuration;
+- logging sinks;
+- persistence infrastructure;
+- Windows-specific adapters.
+
+### Persistence providers
+
+Database access must be abstracted so that application/business code is not
+coupled to one DBMS.
+
+Provide separate provider-specific implementations when required.
+
+The SQL Server provider must avoid SQL Server features unavailable in
+SQL Server 2008 R2 unless an explicitly isolated compatibility strategy is
+approved.
+
+Development may use SQL Server 2022, but passing against SQL Server 2022 does
+not prove SQL Server 2008 R2 compatibility.
+
+A PostgreSQL provider must be possible without rewriting the Domain,
+Application or WPF layers.
+
+Do not select an ORM/data-access strategy with major architectural consequences
+without user approval.
+
+If ADO.NET, Dapper, EF Core or another option are all reasonable, present the
+trade-offs and ask the user before choosing.
+
+### Imaging/document processing
+
+Heavy image and document processing must be isolated from WPF and business
+logic.
+
+It must support efficient TIFF/PDF/image operations without blocking the UI.
+
+Prefer streaming, bounded buffers, explicit ownership and reduced copying.
+
+Avoid loading entire large documents into memory when a streaming/page-based
+approach is practical.
+
+### Integration adapters
+
+External systems must be behind interfaces/adapters.
+
+Examples:
+
+- UDP notifications;
+- printers;
+- UDC integration;
+- EWS/mail;
+- scanners;
+- DDE/native IPC;
+- external processes;
+- PDF virtual printers.
+
+Production-specific technology must not leak into Application or Domain code.
+
+### Testing and simulation adapters
+
+Functionality that cannot be reproduced on the development stand must have a
+testable simulator or substitute adapter.
+
+Authorized examples include:
+
+#### Database UDP notifications
+
+Production may send UDP notifications from SQL Server using an extended stored
+procedure backed by a native C library.
+
+The development environment may replace the production source with a simulator
+that emits equivalent UDP messages and timing patterns.
+
+The simulator must preserve the message contract and allow:
+
+- normal messages;
+- bursts;
+- duplicates;
+- reordered messages where relevant;
+- dropped messages;
+- malformed messages;
+- delayed messages.
+
+#### UDC printer
+
+The UDC virtual printer may be unavailable on the development stand.
+
+Design printing through an abstraction.
+
+Keep the production UDC adapter as a separate implementation if still required.
+
+For development/testing, an additional PDF24-based implementation may be used
+to emulate the output workflow.
+
+The application must not hard-code PDF24 as if it were the production UDC
+contract.
+
+For any new external dependency that cannot be tested or realistically
+simulated, stop and ask the user how it should be handled.
+
+## Fully asynchronous runtime
+
+The target runtime must be asynchronous end-to-end for operations that can
+block or take significant time.
+
+This is especially important because the application handles large files,
+images, PDFs, TIFFs, printing, scanning, database operations and network I/O.
+
+Rules:
+
+- never block the WPF UI thread on long-running work;
+- no `.Result`, `.Wait()`, `Task.Wait*`, `Thread.Sleep` or equivalent
+  sync-over-async patterns on the UI thread;
+- avoid synchronous `Dispatcher.Invoke` when asynchronous dispatch is
+  sufficient;
+- use `async`/`await` end-to-end;
+- use `CancellationToken` for cancellable operations;
+- propagate cancellation through layers;
+- use explicit timeouts/deadlines for external dependencies;
+- bound concurrency for CPU-heavy and I/O-heavy workloads;
+- do not create unbounded fire-and-forget tasks;
+- every background operation must have clear ownership and completion/error
+  observation;
+- use progress reporting where meaningful;
+- preserve ordering only where the business contract requires it.
+
+For CPU-heavy image work, offload computation from the UI thread and control
+parallelism deliberately.
+
+For producer/consumer workflows, prefer modern bounded primitives such as
+Channels or other appropriate asynchronous queues when they fit the use case.
+
+Do not mechanically wrap synchronous legacy APIs in `Task.Run` and call the
+result asynchronous architecture.
+
+First determine whether the underlying dependency has a genuine asynchronous,
+streaming or isolated-worker design.
+
+If multiple concurrency designs are viable and materially affect architecture,
+ask the user before choosing.
+
+## Performance requirements
+
+Performance with large images and documents is a primary design concern.
+
+When selecting algorithms or libraries:
+
+- measure before assuming;
+- minimize full-buffer copies;
+- avoid unnecessary bitmap duplication;
+- prefer page-wise/streaming processing;
+- use pooled buffers where appropriate;
+- make resource ownership explicit;
+- dispose native/GDI/COM resources deterministically;
+- keep UI virtualization in mind;
+- avoid synchronous thumbnail generation on the UI thread;
+- design caches with explicit size/eviction policies;
+- use benchmarks for hot imaging paths.
+
+Performance optimizations must not silently change image fidelity, document
+content or business behavior.
+
+## Open-source dependencies
+
+Open-source libraries may be used.
+
+Selection criteria include:
+
+1. correctness;
+2. performance, especially for large TIFF/PDF/image workloads;
+3. maintenance activity;
+4. Windows/.NET 10 compatibility;
+5. predictable resource ownership;
+6. license suitability;
+7. security history.
+
+Prefer permissive licenses such as MIT, BSD or Apache-2.0 when practical.
+
+Do not introduce copyleft or otherwise restrictive licensing with significant
+distribution obligations without explicit user approval.
+
+If several libraries are credible choices, benchmark or compare them and ask
+the user before committing the architecture to one.
+
+## Database compatibility
+
+Development/test DBMS:
+
+- SQL Server 2022.
+
+Production SQL Server compatibility target:
+
+- SQL Server 2008 R2.
+
+Possible future/alternative DBMS:
+
+- PostgreSQL.
+
+Do not use a SQL Server 2022-only feature in shared application behavior unless
+there is a documented SQL Server 2008 R2-compatible alternative.
+
+Keep provider-specific SQL and behavior inside provider-specific persistence
+projects.
+
+Application/Domain layers must use database-neutral contracts.
+
+Do not assume identical SQL semantics between SQL Server and PostgreSQL.
+
+Explicitly account for differences such as:
+
+- identifiers and quoting;
+- collations;
+- case sensitivity;
+- date/time semantics;
+- identity/sequences;
+- OUTPUT vs RETURNING;
+- locking/isolation;
+- temp objects;
+- stored procedures/functions;
+- transaction behavior.
+
+If a business rule currently lives in a stored procedure or trigger, identify
+that rule before deciding whether it remains in the DB or moves into
+Application/Domain.
+
+If there are multiple reasonable migration strategies, ask the user.
+
+## UI design rules
+
+WPF UI must be built programmatically in C#.
+
+The UI layer must remain responsive.
+
+Use:
+
+- commands/actions;
+- testable presentation state;
+- dependency injection;
+- clear ownership/lifetime of windows and dialogs;
+- virtualization for large lists/grids where appropriate;
+- asynchronous loading with cancellation;
+- explicit busy/progress/error states.
+
+Do not use modal dialogs as hidden synchronization mechanisms.
+
+Do not use message pumping such as `DoEvents`.
+
+Do not put SQL, filesystem, printing, scanning or image-processing business
+logic directly in WPF event handlers.
+
+## Behavior preservation and parity
+
+The new application must preserve the functional logic of the old application.
+
+For each migrated feature:
+
+1. locate the corresponding legacy behavior;
+2. document inputs, outputs, side effects and error behavior;
+3. identify dependencies and hidden state;
+4. write tests or a reproducible validation scenario where possible;
+5. implement the new behavior through the modern architecture;
+6. compare results against the legacy application;
+7. record any intentional difference.
+
+Do not remove a behavior merely because its purpose is unclear.
+
+If a legacy behavior is ambiguous, ask the user before choosing a new behavior.
+
+## Logging and observability in the application
+
+Detailed operational logging is a design requirement.
+
+Use structured logging with at least:
+
+- Debug;
+- Information;
+- Warning;
+- Error;
+- Critical where appropriate.
+
+Prefer standard .NET logging abstractions so concrete sinks can be changed.
+
+Important operations should include:
+
+- operation/correlation ID;
+- start/end;
+- elapsed time;
+- outcome;
+- relevant non-sensitive IDs;
+- thread/task context where useful;
+- dependency/provider;
+- retry/attempt information;
+- cancellation;
+- exception chain.
+
+Long-running operations must have timing information.
+
+Warnings should identify degraded behavior, retries, fallback paths and
+recoverable inconsistencies.
+
+Debug logs may contain detailed development diagnostics but must still respect
+privacy/security rules.
+
+Do not log:
+
+- passwords;
+- tokens;
+- raw connection strings;
+- Authorization headers;
+- document contents;
+- email/message bodies unless explicitly approved;
+- unnecessary personal data.
+
+Logging itself must not be allowed to block critical application paths
+indefinitely or replace the original exception.
+
+## Codex operational logging
+
+During autonomous Codex work, provide detailed progress reporting.
+
+Use the following semantic levels in task output:
+
+### INFO
+
+Use for:
+
+- task phases;
+- files/projects being changed;
+- commands/builds/tests executed;
+- important architectural decisions already established by instructions;
+- completed validation.
+
+### WARNING
+
+Use for:
+
+- incomplete validation;
+- environmental limitations;
+- fallback or simulation use;
+- compatibility uncertainty;
+- potential regression risk;
+- unavailable external dependency;
+- behavior that could not be compared to legacy.
+
+### DEBUG
+
+Use for:
+
+- detailed investigation steps;
+- exact call paths;
+- timing/benchmark details;
+- relevant command output summaries;
+- dependency resolution details;
+- intermediate technical reasoning that is useful for review.
+
+Do not commit transient Codex execution logs unless the user explicitly asks.
+
+Final task summaries must clearly distinguish:
+
+- verified;
+- inferred;
+- simulated;
+- untested.
+
+## Windows test-machine permissions and UI automation
+
+Codex may run on a dedicated Windows test VM with elevated privileges.
+
+On that test stand, Codex is allowed to use GUI automation when needed for
+development and validation.
+
+Allowed capabilities include:
+
+- capture screenshots of the application window;
+- capture screenshots of relevant test dialogs/windows;
+- move the mouse;
+- click UI controls;
+- perform drag/drop where required;
+- type keyboard input;
+- activate/minimize/restore windows;
+- inspect UI Automation properties;
+- repeat scripted UI scenarios.
+
+Prefer Windows UI Automation or another deterministic automation mechanism when
+available.
+
+Mouse-coordinate automation is acceptable when a stable semantic automation
+path is unavailable, but it must be logged and treated as less robust.
+
+For each automated GUI scenario, record:
+
+- scenario name;
+- expected result;
+- important actions;
+- screenshot checkpoints;
+- success/failure;
+- unexpected dialogs or state.
+
+Screenshots and transient automation artifacts should not be committed unless
+explicitly requested.
+
+Do not interact with unrelated user applications or data outside the dedicated
+test scope.
+
+For destructive system-wide operations, credential changes, firewall changes,
+driver installation/removal or similar machine-wide changes, explain the action
+and ask the user unless the task explicitly authorized it.
+
+## Legacy investigation
+
+The current legacy code contains historical patterns including:
+
+- `Application.DoEvents()`;
+- multiple background threads;
+- `Control.Invoke`;
+- `Control.BeginInvoke`;
+- timers;
+- synchronous waits;
+- Windows message-loop interactions;
+- native / COM integrations;
+- long-running document and image operations.
+
+When investigating existing behavior:
+
+- inspect complete call paths;
+- distinguish deadlock, blocking, starvation, reentrancy, livelock and long
+  synchronous work;
+- understand the business purpose before replacing the mechanism;
+- use runtime evidence where static analysis is insufficient.
+
+The purpose of the investigation is primarily to preserve behavior and inform
+the new architecture, not to keep the old implementation indefinitely.
+
+## ThreadReanimator diagnostic state
+
+The legacy application contains `ThreadReanimator`.
+
+The current audited source may intentionally have `ThreadReanimator.Start(...)`
+disabled so that a natural hang can be captured without watchdog intervention.
+
+Do not interpret the disabled call as source/deployment mismatch without
+additional evidence.
+
+Historically the watchdog may post Windows messages and therefore can disturb
+the state being investigated.
+
+For clean hang diagnostics:
+
+- capture dumps before manual or watchdog recovery activity;
+- record the exact intervention;
+- capture again after recovery.
+
+Do not re-enable watchdog recovery as an automatic fix without user approval.
+
+## Testing strategy
+
+Use automated testing at multiple levels.
+
+### Unit tests
+
+Domain and Application logic should be testable without WPF or real external
+systems.
+
+### Integration tests
+
+Test provider-specific implementations against controlled services/databases.
+
+### Simulator tests
+
+Use explicit simulators for unavailable production dependencies such as UDP
+notification sources or UDC printing.
+
+### UI tests
+
+Use the dedicated Windows VM and UI automation.
+
+Capture screenshots where visual verification is useful.
+
+### Performance tests
+
+Create repeatable benchmarks/soak tests for:
+
+- TIFF/PDF loading;
+- page switching;
+- zoom/rotate;
+- image conversion;
+- thumbnail generation;
+- large grids;
+- save/export;
+- printing;
+- filesystem/network operations.
+
+### Compatibility tests
+
+SQL Server-specific tests must include compatibility assumptions for SQL Server
+2008 R2.
+
+PostgreSQL provider tests must be independent from SQL Server-specific SQL.
+
+## Mandatory stop-and-ask conditions
+
+Stop and ask the user before continuing when:
+
+- functionality cannot be tested or meaningfully simulated;
+- there are multiple materially different architectural solutions;
+- a library choice has long-term architectural/licensing implications;
+- behavior in the legacy application is ambiguous;
+- a proposed change intentionally alters user-visible or business behavior;
+- data ownership or transaction semantics are unclear;
+- an external integration contract is unknown;
+- a DBMS-specific strategy would constrain future PostgreSQL support;
+- a workaround would become production architecture;
+- a privileged machine-wide change is required and was not already authorized.
+
+Do not silently choose among substantially different options just to keep an
+autonomous task moving.
+
+When asking, provide:
+
+- the decision to make;
+- 2–4 realistic options;
+- trade-offs;
+- your recommended option;
+- what work is blocked by the decision.
+
+## Modernization workflow
+
+For a substantial feature or subsystem:
+
+1. discover and document current legacy behavior;
+2. identify business rules separately from implementation details;
+3. identify external dependencies;
+4. define target layer boundaries;
+5. identify what can be automated or simulated;
+6. propose architectural alternatives if there is more than one serious option;
+7. obtain user decision where required;
+8. create tests/fixtures/scenarios for behavioral parity;
+9. implement modern async code;
+10. validate on Windows;
+11. validate performance where relevant;
+12. compare with the legacy application;
+13. document intentional differences;
+14. keep commits logically isolated.
+
+## Large autonomous tasks
+
+For broad autonomous work:
+
+- divide work into coherent stages;
+- keep the repository buildable at meaningful checkpoints;
+- do not mix unrelated architectural changes in one commit;
+- separate instrumentation from behavioral changes;
+- separate provider implementations from provider-neutral contracts;
+- self-review each significant diff;
+- run all available tests/builds;
+- use GUI automation when a real behavioral check is valuable;
+- produce detailed INFO/WARNING/DEBUG progress;
+- stop for mandatory user decisions.
+
+A broad instruction such as "modernize this subsystem" does not override the
+mandatory stop-and-ask conditions.
+
+## Git submodules
+
+Directories named `Kesco.Lib.Win.*` are independent Git repositories included
+as submodules.
+
+The parent repository records exact submodule commit SHAs.
+
+When changing a submodule:
+
+1. identify the affected repository;
+2. work on an appropriate branch;
+3. make logically isolated commits inside that submodule;
+4. validate the submodule change;
+5. push/publish the submodule commit;
+6. update the parent gitlink in a separate parent commit;
+7. report both commit sets.
+
+Never create a parent commit that points to an unpublished submodule commit.
+
+Do not run `git submodule update --remote` unless explicitly requested.
+
+For analysis, always use the exact gitlink SHA unless the user explicitly asks
+to compare against a newer submodule revision.
+
+## Legacy authoritative build
+
+The legacy baseline build is Windows Visual Studio/MSBuild.
+
+Known-good legacy build:
 
     & "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" `
         '.\Архив документов.sln' `
@@ -66,186 +743,22 @@ Known-good Windows build:
         /p:Configuration=Debug `
         /m
 
-A successful reference build currently completes with zero errors.
+The exact Visual Studio path may differ; use `vswhere.exe` when required.
 
-The exact Visual Studio installation path may differ on another machine.
-Use `vswhere.exe` when necessary to locate MSBuild.
+Do not claim legacy build success unless it was actually built in an
+authoritative Windows environment.
 
-The hosted Codex cloud environment may not be able to perform an authoritative
-build because this solution depends on Windows, .NET Framework, WinForms,
-legacy resources, and Windows-specific components.
+## Modern authoritative build
 
-If a full Windows build cannot be performed:
+The modern implementation must build using the installed .NET 10 SDK on
+Windows.
 
-- do not claim that the solution builds successfully
-- perform all possible static validation
-- clearly distinguish verified facts from assumptions
-- provide an exact Windows validation checklist
+As the modern solution/project structure is introduced, document and maintain a
+single canonical build/test command for it.
 
-## NuGet and binary dependencies
-
-NuGet packages are restored from `packages.config`.
-
-Do not commit restored `packages/`, `bin/`, `obj/`, `.vs/`, or other generated
-build output.
-
-The root `_Assemblies` directory is intentional and currently contains legacy
-binary dependencies required by the projects.
-
-Do not delete, replace, or move files from `_Assemblies` without first checking
-all `Reference` / `HintPath` usages.
-
-## Git submodules
-
-Directories named `Kesco.Lib.Win.*` are independent Git repositories included
-as submodules.
-
-The parent `Kesco.App.Win.DocView` repository records an exact commit SHA for
-each submodule.
-
-For ordinary analysis and builds:
-
-- use the exact submodule commits recorded by the parent repository
-- do not advance submodules automatically
-
-When a task requires changing a submodule:
-
-1. identify the affected submodule explicitly
-2. make the code change inside that submodule repository
-3. keep the submodule change logically isolated
-4. the submodule change must ultimately exist in that submodule's `main`
-5. the parent repository must then update the gitlink SHA
-6. report both changes separately
-
-Never silently create a parent commit pointing to an unpublished submodule
-commit.
-
-Before considering a submodule change complete, verify that the referenced
-commit exists in the submodule remote repository.
-
-## Legacy UI and concurrency
-
-This application contains historical patterns including:
-
-- `Application.DoEvents()`
-- multiple background threads
-- `Control.Invoke`
-- `Control.BeginInvoke`
-- timers
-- synchronous waits
-- Windows message-loop interactions
-- native / COM integrations
-- long-running document and image operations
-
-Changes in these areas are high risk.
-
-When investigating UI hangs, freezes, reentrancy, or thread problems:
-
-- inspect complete call paths
-- distinguish deadlock, blocking, starvation, reentrancy, livelock, and long synchronous work
-- inspect synchronous waits on the UI thread
-- inspect lock ordering
-- inspect `Wait`, `Join`, `Monitor`, `lock`, `Sleep`, events and wait handles
-- inspect cross-thread UI access
-- inspect modal dialogs and nested message loops
-- inspect synchronous I/O on the UI thread
-- inspect event handlers for long-running operations
-- inspect exception paths that may leave UI state inconsistent
-
-Do not assume `Application.DoEvents()` is the sole root cause simply because it
-is present. Treat it as a strong reentrancy risk that must be analyzed in
-context.
-
-## ThreadReanimator
-
-The application contains a watchdog mechanism named `ThreadReanimator`.
-
-It periodically tests responsiveness of the UI thread and may post Windows
-messages to the main window when the application appears unresponsive.
-
-Treat `ThreadReanimator` primarily as:
-
-- a diagnostic clue
-- a mitigation
-- evidence about message-loop behavior
-
-Do not treat it as proof of the root cause of a hang.
-
-When analyzing it, consider why external Windows message activity can sometimes
-appear to restore responsiveness.
-
-## Resource lifetime
-
-Pay particular attention to lifetime and disposal of:
-
-- `Image`
-- `Bitmap`
-- TIFF/PDF resources
-- streams
-- file handles
-- GDI/GDI+ objects
-- printer resources
-- forms and controls
-- timers
-- event subscriptions
-- COM objects
-- native handles
-
-Long-running desktop applications may fail gradually because of leaked
-resources even when short tests succeed.
-
-## Exception handling and logging
-
-When reviewing error handling, look for:
-
-- empty `catch` blocks
-- catch-all handlers that suppress failures
-- lost stack traces
-- ignored background-thread exceptions
-- incomplete `InnerException` logging
-- failures that leave shared state partially modified
-- exceptions converted into silent UI failures
-
-Do not remove defensive exception handling without understanding why it exists.
-
-Prefer improving diagnostics before changing uncertain legacy behavior.
-
-## Investigation style
-
-For substantial tasks:
-
-1. inspect before editing
-2. search the whole solution when behavior crosses project boundaries
-3. establish evidence and call paths
-4. identify root cause or clearly label hypotheses
-5. make focused changes
-6. self-review the resulting diff
-7. validate as much as the environment allows
-8. state exactly what was and was not validated
-
-For legacy behavior with incomplete evidence, preserve uncertainty rather than
-inventing certainty.
-
-## Large autonomous tasks
-
-For broad audits or autonomous work:
-
-- divide findings into independent workstreams
-- separate confirmed defects from possible risks
-- prioritize correctness and regression risk over aesthetics
-- avoid unrelated cleanup
-- keep logical changes separable
-- leave the repository in a state that another engineer can review
-- provide a final summary of:
-  - findings
-  - changes made
-  - files/projects affected
-  - validation performed
-  - remaining Windows-only validation
-  - unresolved risks
-
-If an apparently useful cleanup would significantly expand task scope, document
-it rather than implementing it automatically.
+Do not delete the legacy build instructions until the legacy baseline is no
+longer needed for behavioral comparison and the user explicitly approves that
+transition.
 
 ## Security
 
@@ -253,12 +766,36 @@ Never add secrets to the repository.
 
 Do not introduce:
 
-- passwords
-- production connection strings with credentials
-- API tokens
-- SSH private keys
-- cloud credentials
-- domain credentials
+- passwords;
+- production connection strings with credentials;
+- API tokens;
+- SSH private keys;
+- cloud credentials;
+- domain credentials.
+
+Use test credentials/secrets through approved secret storage or environment
+configuration.
 
 If existing suspicious credentials are discovered, report them and avoid
 reproducing their values unnecessarily.
+
+## Definition of success
+
+The project is successful when the modern application:
+
+- is functionally compatible with required legacy behavior;
+- is implemented on WPF and .NET 10;
+- does not depend on XAML for UI layout;
+- has clear architectural layers;
+- uses asynchronous, cancellable runtime workflows for long operations;
+- remains responsive with large files and images;
+- supports SQL Server while preserving SQL Server 2008 R2 production
+  compatibility;
+- can add/use a PostgreSQL persistence provider without rewriting business/UI
+  layers;
+- isolates external integrations behind adapters;
+- can simulate unavailable production integrations on the test stand;
+- has detailed structured diagnostics;
+- is testable using automated and GUI-driven scenarios;
+- has known and measured performance characteristics;
+- does not silently lose business logic from the legacy application.
