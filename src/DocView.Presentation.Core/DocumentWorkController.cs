@@ -11,7 +11,7 @@ namespace DocView.Presentation.Core;
 /// Close cancels and drains both. A successful write or uncertain response requires owner-list refresh on close.
 /// Reading a new code clears old state first; errors never leave an old document actionable. No automatic write retries.
 /// </remarks>
-public sealed class DocumentWorkController(int employeeId, DocumentWorkService service, ArchiveBrowser browser, FolderCreator creator) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class DocumentWorkController(int employeeId, DocumentWorkService service, ArchiveBrowser browser, FolderCreator creator, WorkHistoryController? history = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
     private Task active = Task.CompletedTask;
@@ -83,6 +83,7 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
             RequiresOwnerRefresh = true; RequiresRefresh = true;
             Receipt = await service.AddAsync(id, destination, lifetime.Token);
             if (Receipt is null) { Status = "Документ или папка больше недоступны. Обновите данные."; return; }
+            history?.RecordAdded(Receipt);
             State = await service.ReadAsync(id, EmployeeId, lifetime.Token);
             RequiresRefresh = false;
             Status = State is null ? "Запись подтверждена, но документ больше недоступен." : Receipt.Created ? "Документ добавлен в работу." : "Документ уже находится в выбранной папке.";

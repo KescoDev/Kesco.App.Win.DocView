@@ -96,3 +96,10 @@ SQL создаёт только маркированные локальные д
 Требует пустых UDP registrations и stand activity, cleanup восстанавливает набор.
 tools/Test-DocViewWorkBatch.ps1 — отдельный --demo UIA сценарий, включая регрессию
 TwoWay-привязки ReadMessages и закрытие владельца с открытым дочерним редактором.
+
+WorkHistoryTests и WorkHistorySqlStandTests: 12 проверок выбранных пользователем
+ограничений legacy, 50 записей/LIFO/redo-clear, дубликата, mixed first-document,
+source-folder end-work, неизменности прочтения, регистрации MVC, очереди/закрытия,
+неопределённого ответа, недоступной папки и rollback. SQL использует маркированный
+Fixture B04.02 с полным cleanup. GUI — Test-DocViewWorkHistory.ps1;
+-NativeKeys дополнительно использует Ctrl+Z/Ctrl+Y в проверенном окне DocView.

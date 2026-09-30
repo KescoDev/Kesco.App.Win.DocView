@@ -41,18 +41,22 @@ internal sealed class MainWindow : Window
     private Window? folderEditor;
     private readonly Func<int, DocumentWorkController>? documentWorkFactory;
     private readonly Button findDocument, workPlaces, editWork, endWork;
-    private readonly Func<int,int[],bool,WorkBatchController>? workBatchFactory;
+    private readonly Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory;
+    private readonly WorkHistoryController? history;
+    private readonly Button undoWork,redoWork,clearHistory;
+    private readonly TextBlock historyStatus;
     private readonly DataGrid documents;
     private IAsyncDisposable? workController;
     private Window? workWindow;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<int,int[],bool,WorkBatchController>? workBatchFactory = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
         this.documentWorkFactory = documentWorkFactory;
         this.workBatchFactory = workBatchFactory;
+        this.history=history;
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -81,7 +85,14 @@ internal sealed class MainWindow : Window
         editWork=ActionButton("Изменить расположения…","Archive.EditWork",()=>OpenWorkBatchAsync(false));
         endWork=ActionButton("Завершить работу…","Archive.EndWork",()=>OpenWorkBatchAsync(true));
         documentTools.Items.Add(editWork);documentTools.Items.Add(endWork);
+        undoWork=ActionButton("Отменить","Archive.UndoWork",()=>ReplayHistoryAsync(false));
+        redoWork=ActionButton("Повторить","Archive.RedoWork",()=>ReplayHistoryAsync(true));
+        clearHistory=ActionButton("Очистить историю","Archive.ClearHistory",()=>{history?.Clear();return Task.CompletedTask;});
+        documentTools.Items.Add(undoWork);documentTools.Items.Add(redoWork);documentTools.Items.Add(clearHistory);
+        AttachHistoryMenu(undoWork,false);AttachHistoryMenu(redoWork,true);
         DockPanel.SetDock(documentTools, Dock.Top); layout.Children.Add(documentTools);
+        historyStatus=new TextBlock{Margin=new Thickness(8,2,8,2),TextWrapping=TextWrapping.Wrap};
+        AutomationProperties.SetAutomationId(historyStatus,"Archive.HistoryStatus");DockPanel.SetDock(historyStatus,Dock.Bottom);layout.Children.Add(historyStatus);
         var status = BoundText(nameof(model.Status), "Archive.Status");
         status.Padding = new Thickness(8); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var error = BoundText(nameof(model.Error), "Archive.Error");
@@ -115,8 +126,8 @@ internal sealed class MainWindow : Window
             if (tree.SelectedItem is not FolderNode folder || !folder.CanCreate) { e.Handled = true; return; }
             ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanCreateFolder();
             ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
-            ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && workWindow is null && folderController.CanDelete;
-            ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && workWindow is null && folderController.CanMove;
+            ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanDelete;
+            ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanMove;
         };
         tree.PreviewMouseRightButtonDown += (_, e) =>
         {
@@ -173,12 +184,15 @@ internal sealed class MainWindow : Window
         tabs.Items.Add(imageTab); tabs.Items.Add(metadataTab); tabs.SelectedIndex = model.Preview is null ? 1 : 0;
         Grid.SetColumn(tabs, 2); split.Children.Add(tabs); layout.Children.Add(split); Content = layout;
         model.PropertyChanged += ModelChanged;
+        if(history is not null)history.PropertyChanged+=ModelChanged;
         if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
         Loaded += async (_, _) => await RunAsync(model.RefreshAsync);
         PreviewKeyDown += async (_, e) =>
         {
-            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null) await RunAsync(model.RefreshAsync); }
+            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true) await RunAsync(model.RefreshAsync); }
             if (e.Key == Key.Escape) { e.Handled = true; model.Cancel(); }
+            if(Keyboard.Modifiers==ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
+            {e.Handled=true;await RunAsync(()=>ReplayHistoryAsync(e.Key==Key.Y));}
         };
         UpdateState();
     }
@@ -222,14 +236,18 @@ internal sealed class MainWindow : Window
     private void ModelChanged(object? sender, PropertyChangedEventArgs e) => UpdateState();
     private void UpdateState()
     {
-        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null && workWindow is null;
+        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true;
         renameFolder.IsEnabled = CanRenameFolder();
         createFolder.IsEnabled = CanCreateFolder();
-        deleteFolder.IsEnabled = !closing && workWindow is null && folderController.CanDelete;
-        moveFolder.IsEnabled = !closing && workWindow is null && folderController.CanMove;
+        deleteFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanDelete;
+        moveFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanMove;
         findDocument.IsEnabled = CanOpenDocumentWork;
         workPlaces.IsEnabled = CanOpenDocumentWork && model.SelectedDocument is not null && model.SelectedFolder?.CanCreate == true;
         editWork.IsEnabled=endWork.IsEnabled=CanOpenDocumentWork && workBatchFactory is not null && model.SelectedFolder?.CanCreate==true && CapturedDocumentIds().Length>0;
+        undoWork.IsEnabled=CanUseHistory && history?.CanUndo==true;redoWork.IsEnabled=CanUseHistory && history?.CanRedo==true;
+        clearHistory.IsEnabled=CanUseHistory && history is not null && (history.Undo.Count+history.Redo.Count>0 || history.IsUncertain);
+        undoWork.ToolTip=history?.Undo.FirstOrDefault()?.Caption;redoWork.ToolTip=history?.Redo.FirstOrDefault()?.Caption;
+        historyStatus.Text=history?.IsBusy==true ? "Выполняется действие истории…" : history?.Status ?? "";
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -299,7 +317,7 @@ internal sealed class MainWindow : Window
             pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
-    private bool CanRenameFolder() => !closing && workWindow is null && folderController.CanRename;
+    private bool CanRenameFolder() => !closing && workWindow is null && history?.IsBusy!=true && folderController.CanRename;
 
     /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
     private Task OpenRenameAsync()
@@ -317,7 +335,7 @@ internal sealed class MainWindow : Window
         return Task.CompletedTask;
     }
 
-    private bool CanCreateFolder() => !closing && workWindow is null && folderController.CanCreate;
+    private bool CanCreateFolder() => !closing && workWindow is null && history?.IsBusy!=true && folderController.CanCreate;
 
     /// <summary>Maps native ordinary/Ctrl drag gestures to the same captured controller used by the destination dialog.</summary>
     /// <remarks>DragDrop only tracks the user's gesture; database work starts asynchronously after it returns. Foreign/process data is rejected.</remarks>
@@ -336,7 +354,7 @@ internal sealed class MainWindow : Window
             var delta = e.GetPosition(tree) - start;
             if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             origin = null;
-            if (workWindow is not null || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
+            if (workWindow is not null || history?.IsBusy==true || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
             await RunAsync(async () =>
             {
                 var operation = folderController.BeginMove(); drag = operation; destination = null; UpdateState();
@@ -378,7 +396,7 @@ internal sealed class MainWindow : Window
     /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
     private Task OpenMoveAsync()
     {
-        if (closing || workWindow is not null || !folderController.CanMove) return Task.CompletedTask;
+        if (closing || workWindow is not null || history?.IsBusy==true || !folderController.CanMove) return Task.CompletedTask;
         var operation = folderController.BeginMove();
         folderEditor = new FolderMoveWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -393,7 +411,7 @@ internal sealed class MainWindow : Window
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
     private Task OpenDeleteAsync()
     {
-        if (closing || workWindow is not null || !folderController.CanDelete) return Task.CompletedTask;
+        if (closing || workWindow is not null || history?.IsBusy==true || !folderController.CanDelete) return Task.CompletedTask;
         var operation = folderController.BeginDelete();
         folderEditor = new FolderDeleteWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -424,14 +442,14 @@ internal sealed class MainWindow : Window
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
     /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
     private int[] CapturedDocumentIds()=>documents?.SelectedItems.Cast<WorkDocument>().Where(x=>model.Documents.Contains(x)).Select(x=>x.DocumentId).Distinct().ToArray() ?? [];
-    private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
+    private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
 
     /// <summary>Opens the queued batch controller with immutable document identities and reconciles the owner after any attempted write.</summary>
     private Task OpenWorkBatchAsync(bool ending)
     {
         var ids=CapturedDocumentIds();
         if(!CanOpenDocumentWork || workBatchFactory is null || ids.Length==0 || model.SelectedFolder?.CanCreate!=true)return Task.CompletedTask;
-        var operation=workBatchFactory(OwnEmployeeId!.Value,ids,ending);workController=operation;
+        var operation=workBatchFactory(model.SelectedFolder!.Key,ids,ending);workController=operation;
         workWindow=new WorkBatchWindow(operation){Owner=this};
         workWindow.Closed+=async(_,_)=>
         {
@@ -465,6 +483,31 @@ internal sealed class MainWindow : Window
         catch (Exception error) { logger.LogError("Presentation action failed: {ExceptionType}", error.GetType().Name); model.ShowInteractionFailure(); }
     }
 
+    private bool CanUseHistory=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && folderController.ActiveEditor is null;
+    /// <summary>Replays captured legacy entries and refreshes the current navigation context even after an uncertain result.</summary>
+    private async Task ReplayHistoryAsync(bool forward,int count=1)
+    {
+        if(!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo))return;
+        await history.ReplayAsync(forward,count);
+        if(!closing)await model.RefreshAsync();UpdateState();
+    }
+    /// <summary>Provides legacy multi-undo/redo selection through an accessible context menu; each item includes all newer entries.</summary>
+    private void AttachHistoryMenu(Button button,bool forward)
+    {
+        button.ContextMenu=new ContextMenu();
+        button.ContextMenuOpening+=(_,e)=>
+        {
+            if(!CanUseHistory || history is null){e.Handled=true;return;}
+            button.ContextMenu.Items.Clear();var entries=forward ? history.Redo : history.Undo;
+            for(int i=0;i<entries.Count;i++)
+            {
+                int count=i+1;var item=new MenuItem{Header=$"{count}. {entries[i].Caption}"};
+                AutomationProperties.SetAutomationId(item,$"History.{(forward ? "Redo" : "Undo")}.{count}");
+                item.Click+=async(_,_)=>await RunAsync(()=>ReplayHistoryAsync(forward,count));button.ContextMenu.Items.Add(item);
+            }
+        };
+    }
+
     /// <summary>Cancels owned loads and drains diagnostics before permitting the final window close.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
@@ -478,6 +521,7 @@ internal sealed class MainWindow : Window
             if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
             else await folderController.DisposeAsync();
+            if(history is not null){await history.DisposeAsync();history.PropertyChanged-=ModelChanged;}
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();

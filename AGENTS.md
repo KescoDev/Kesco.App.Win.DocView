@@ -19,6 +19,11 @@ older branch/publication instructions below:
   validation without routine confirmation pauses. Commit completed increments
   locally and proceed to the next required step. Stop at a completed area/scenario
   boundary, or for a genuinely mandatory unresolved user decision.
+- For B04.03 work undo/redo, the user explicitly selected the legacy limitations:
+  group placement additions record only the first document; placement removal has
+  no history; undo end-work restores only the captured source folder per document,
+  never all former placements. Message reading is not undone. Do not replace this
+  with whole-batch snapshot restoration. See `docs/features/work-history.md`.
 - The user authorized required development dependencies and a partial import of
   the supplied schemas. That import is complete with documented omissions; it
   does not authorize further schema redesign, CLR enablement or production links.

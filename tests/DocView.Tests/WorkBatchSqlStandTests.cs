@@ -73,7 +73,7 @@ public sealed class WorkBatchSqlStandTests
         Assert.Empty((await store.ReadBatchAsync(fixture.Owner,ids,default))!.UnreadDocumentIds);
         Assert.Equal(3,(await db.QueryAsync<int>("Test.BatchArchive","SELECT КодДокумента FROM dbo.Документы WHERE Описание=@Marker",new{fixture.Marker},default)).Count);
     }
-    private sealed class Fixture:IAsyncDisposable
+    internal sealed class Fixture:IAsyncDisposable
     {
         internal readonly SqlDatabaseExecutor Db=Executor();internal int Owner;internal WorkFolderKey Folder=null!;
         internal readonly string Marker="DV-BATCH-"+Guid.NewGuid().ToString("N");internal readonly List<int> Ids=[];
@@ -122,7 +122,7 @@ public sealed class WorkBatchSqlStandTests
             await Cleanup(Db,Owner,Marker);await Guard(Db);Assert.Equal(original,await ReadTree(Db));
         }
     }
-    private sealed record MessageRow(int DocumentId,int EmployeeId,int? ParentId,DateTime? ReadAt);
+    internal sealed record MessageRow(int DocumentId,int EmployeeId,int? ParentId,DateTime? ReadAt);
     private sealed class AfterWrite(ITransactionalDatabaseExecutor inner,string suffix):ITransactionalDatabaseExecutor
     {
         public Task<IReadOnlyList<T>> QueryAsync<T>(string name,string sql,object? p,CancellationToken ct,CommandType type=CommandType.Text)=>inner.QueryAsync<T>(name,sql,p,ct,type);

@@ -32,8 +32,9 @@ internal static class Program
         var work = new DocumentWorkService(workStore, logging.CreateLogger<DocumentWorkService>());
         IWorkBatchStore batchStore=database is null ? (SimulatedArchiveReader)reader : new SqlWorkBatchStore(database);
         var batch=new WorkBatchService(batchStore,logging.CreateLogger<WorkBatchService>());
+        var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>()));
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
-            employee => new DocumentWorkController(employee, work, browser, creator),
-            (employee,ids,ending)=>new WorkBatchController(employee,ids,ending,batch,browser,creator)));
+            employee => new DocumentWorkController(employee, work, browser, creator,history),
+            (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history,source),history));
     }
 }

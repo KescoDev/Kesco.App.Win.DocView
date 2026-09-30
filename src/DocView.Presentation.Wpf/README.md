@@ -54,3 +54,10 @@ preview отображается только для одиночного выб
 передают копию ID queued MVC controller. Tri-state Checkbox сохраняет смешанные
 принадлежности; ReadMessages использует TwoWay binding, включая UIA Toggle.
 tools/Test-DocViewWorkBatch.ps1 проверяет полный путь и закрытие дочерних окон.
+
+Главное окно предоставляет UndoWork/RedoWork/ClearHistory, Ctrl+Z/Ctrl+Y и
+контекстные меню нескольких действий. Текстовые поля сохраняют обычный undo ввода.
+Запись выполняет WorkHistoryController, окно обновляет текущую навигацию и отдельный
+HistoryStatus; на время replay отключает конфликтующие редакторы/refresh.
+Shutdown сначала дожидается дочерних редакторов, затем общей очереди истории.
+Test-DocViewWorkHistory.ps1 проверяет ограничения first-document/source-folder.

@@ -122,3 +122,10 @@ consumer и явные Load/Apply events. Повторный UI-вызов по�
 провайдер выполняет SQL асинхронно через DataAccess. Shutdown закрывает writer,
 отменяет I/O и дожидается принятых операций. Deadline зависимости допустим и не
 служит механизмом запуска работы. Контракт и ограничения: [B04.02](features/work-batch.md).
+
+WorkHistoryController разделяет ту же событийную модель для истории главного окна:
+Channel ёмкости 1, один потребитель, начало на первом UI-событии для правильного
+presentation context, отмена/дренирование при shutdown. WorkHistory в Application
+содержит legacy-политику по явному выбору пользователя; никакого доступа к WPF/SQL.
+Provider переиспользуется через WorkBatchService. История не является snapshot undo
+всей операции: [зафиксированные ограничения](features/work-history.md) обязательны.

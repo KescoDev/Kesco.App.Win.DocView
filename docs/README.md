@@ -15,7 +15,8 @@
 [удаление поддерева с сохранностью архива](features/folder-delete.md) и
 [перенос/порядок папок](features/folder-move.md),
 [добавление одного документа в работу и его расположения](features/document-work.md),
-[пакетные расположения и завершение работы](features/work-batch.md), а также
+[пакетные расположения и завершение работы](features/work-batch.md),
+[undo/redo рабочих операций с ограничениями legacy](features/work-history.md), а также
 [self-test схемы при сборке](../tools/DocView.SchemaGuard/README.md): быстрый
 отпечаток метаданных; полная сверка исходного DDL запускается отдельно.
 

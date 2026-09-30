@@ -33,6 +33,8 @@ public sealed class WorkBatchController : INotifyPropertyChanged, IAsyncDisposab
     private readonly WorkBatchService service;
     private readonly ArchiveBrowser browser;
     private readonly FolderCreator creator;
+    private readonly WorkHistoryController? history;
+    private readonly WorkFolderKey source;
     private readonly int[] ids;
     private readonly CancellationTokenSource lifetime=new();
     private readonly Channel<Job> queue=Channel.CreateBounded<Job>(new BoundedChannelOptions(1){SingleReader=true,SingleWriter=true,FullMode=BoundedChannelFullMode.Wait});
@@ -41,8 +43,8 @@ public sealed class WorkBatchController : INotifyPropertyChanged, IAsyncDisposab
     private Task? disposal;
     private bool disposed;
     /// <summary>Captures employee, documents and mode once; main-window navigation cannot redirect the operation.</summary>
-    public WorkBatchController(int employeeId,IReadOnlyList<int> documentIds,bool endWork,WorkBatchService service,ArchiveBrowser browser,FolderCreator creator)
-    { EmployeeId=employeeId;ids=documentIds.ToArray();EndWork=endWork;this.service=service;this.browser=browser;this.creator=creator;consumer=ConsumeAsync(); }
+    public WorkBatchController(int employeeId,IReadOnlyList<int> documentIds,bool endWork,WorkBatchService service,ArchiveBrowser browser,FolderCreator creator,WorkHistoryController? history=null,WorkFolderKey? source=null)
+    { EmployeeId=employeeId;ids=documentIds.ToArray();EndWork=endWork;this.service=service;this.browser=browser;this.creator=creator;this.history=history;this.source=source??new(employeeId);consumer=ConsumeAsync(); }
     /// <summary>Authenticated own employee; provider rechecks this identity.</summary>
     public int EmployeeId { get; }
     /// <summary>End-work uses explicit confirmation and removes every own placement.</summary>
@@ -95,6 +97,7 @@ public sealed class WorkBatchController : INotifyPropertyChanged, IAsyncDisposab
         {
             RequiresRefresh=true;RequiresOwnerRefresh=true;
             Receipt=await service.ApplyAsync(request,lifetime.Token);
+            if(Receipt is not null)history?.RecordBatch(request,source);
             Status=Receipt is null ? "Документ или папка недоступны. Обновите данные перед повторной попыткой."
                 : $"Готово. Добавлено: {Receipt.Added}; удалено из работы: {Receipt.Removed}; прочитано документов: {Receipt.ReadDocuments}.";
         });

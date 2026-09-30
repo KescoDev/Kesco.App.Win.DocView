@@ -62,3 +62,10 @@ presentation context. Load/Apply и обновление после создан
 shutdown завершает producer, отменяет I/O и дожидается consumer/child editor.
 WorkFolderChoice хранит tri-state и исходное состояние: mixed без действия
 сохраняется. WorkBatchTests проверяет captured IDs, очередь, закрытие и потерю ответа.
+
+WorkHistoryController — общая история одного главного окна. Регистрация commit
+из DocumentWorkController/WorkBatchController синхронна на presentation context;
+undo/redo — Channel ёмкости 1, один consumer, запускаемый первым UI-событием.
+Повтор разделяет задачу, неопределённый ответ блокирует replay до очистки памяти,
+Dispose отменяет I/O и дожидается очереди. История живёт до закрытия главного окна,
+а не до закрытия отдельного редактора. WorkHistoryTests проверяет этот контракт.
