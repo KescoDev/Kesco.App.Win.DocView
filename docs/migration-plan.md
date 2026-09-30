@@ -46,7 +46,7 @@ legacy class/method; входы/выходы; контекст и доступн
 | B01 | Запуск, текущий сотрудник, единственный экземпляр, аргументы, DDE/native IPC, открытие/активация документа, дополнительные окна, восстановление контекста и корректный выход | App/Program.cs; Forms/HideForm.cs, MainFormDialog.cs, SubFormDialog.cs; Document/Components/DocumentModel*.cs | Частично: новый запуск/выход есть; production IPC и multiwindow отсутствуют. Завершение: матрица аргументов/окон и shutdown при всех активных операциях |
 | B02 | Рабочее пространство: дерево, список/карточка, выделение, фильтры по лицу/дате, сортировка/группировка/колонки, бухгалтерские признаки, быстрые переходы и ошибки | App/Grids/DocGrid.cs, InfoGrid.cs, Grids/Styles; MainFormDialog.RealAnalyzeCurrentCell; Data/DocumentDALC.cs | Частично: чтение, paging, карточка, отмена проверены. Открыты InfoGrid, фильтры, полная доступность команд/настройки и parity |
 | B03 | Собственные папки: создание/переименование, удаление поддерева, перенос и изменение порядка; запрет корня/чужого владельца | App/FolderTree/FolderNodes/WorkNodes/WorkFolderNode.cs; Data/FolderDALC.cs; триггеры ПапкиДокументов | Все четыре сценария проверены на стенде, включая drag/Ctrl, конкуренцию и rollback. Production parity, SQL 2008 R2, большое дерево и совместная работа с legacy ещё открыты |
-| B04 | Документ «в работе»: добавление, расположения, перенос/копирование между рабочими папками, завершение работы, множественный выбор | MainFormDialog.On_AddToWork/On_WorkPlaces/On_EndWork; App/Dialogs/MoveDocDialog.cs; Data/WorkDocDALC.cs | Не начато. Завершение: точные эффекты принадлежности документа, root/null, дубликаты, права и атомарность пакетных действий |
+| B04 | Документ «в работе»: добавление, расположения, перенос/копирование между рабочими папками, завершение работы, множественный выбор | MainFormDialog.On_AddToWork/On_WorkPlaces/On_EndWork; App/Dialogs/MoveDocDialog.cs; Data/WorkDocDALC.cs | B04.01/B04.02 проверены на стенде для собственных папок: root/null, дубликаты, пакетные изменения, end-work и выбор прочтения. Открыты B04.03 undo/redo, замещения B05, настройки/drag B19 и production parity |
 | B05 | Авторизация: замещения, общие папки, права операций/отправки/штампов; правила папок, применение правил и свойства общего доступа | SharedWorkFolderNode; App/FolderTree/Dialogs/ShareWorkFolder.cs; Dialogs/RightEditDialog.cs, RuleEditDialog.cs; Data/SharedFolderDALC.cs, FolderRuleDALC.cs, SendRightsHolder.cs, StampRightsDALC.cs | Частично: own-folder SID и read views проверены; полная матрица не перенесена. Завершение: отказ обеспечивается use case/provider, а не только выключенной кнопкой; правила и каскады испытаны |
 | B06 | Сообщения: список/текст, прочитано/непрочитано, таймер чтения, отправка/ответ, адресаты, списки рассылки и их общий доступ | App/Forms/SendAnswerMessageClass.cs, Dialogs/MessageShowDialog.cs; MainFormDialog.ReadTimerProcessor; Document/Dialogs/SendMessageDialog.cs, MailingList*.cs; Data/MessageDALC.cs | Не начато. Завершение: отметки/счётчики и side effects совпадают, смена документа отменяет прежний таймер; отправка только в тестовом контуре |
 | B07 | Изменения извне: SQL-подписки, UDP-пакеты, объединение обновлений, восстановление после потерь, корректное завершение подписок | Kesco.Lib.Win.Receive/Receive.cs; MainFormDialog.receiver_Received/GotMessage/MessageWork; Document/Components/DocumentModel.cs | Не начато. Завершение: подтверждён wire format, bounded queue, simulator normal/burst/duplicate/reorder/drop/malformed/delay, отсутствие stale updates |
@@ -105,8 +105,9 @@ Controller → View → тесты/документацию/parity. Внешни
    доступный с клавиатуры диалог, циклы/права, конкуренция и rollback. Общая регрессия: 135 тестов.
 4. B04.01 завершён на стенде: [добавление одного документа и расположения](features/document-work.md),
    точечный доступ по коду, создание назначения, SQL concurrency/rollback, MVC и GUI.
-   Общая регрессия: 154 теста. Следующий B04.02 — перенос/копирование принадлежностей,
-   multiple selection и end-work; выявленная история undo/redo выделена в B04.03.
+   B04.02 также завершён на стенде: [пакетные расположения и end-work](features/work-batch.md),
+   multiple selection, атомарность, явный выбор прочтения и событийная очередь MVC.
+   Общая регрессия: 170 тестов. Следующий B04.03 — история undo/redo рабочих операций.
    Минимальный lookup B04.01 не закрывает полный поиск и Found-контексты B08.
 5. B05.02: матрица замещений/общего доступа для следующих команд; B06.01: список
    сообщений и правила прочтения. Эти исследования проводить до записи соответствующих данных.
@@ -115,7 +116,7 @@ Controller → View → тесты/документацию/parity. Внешни
 
 [Реестр исполнения](migration-progress.csv) — подробные статусы сценариев Bxx.yy:
 зависимости, файлы реализации, тесты, evidence и незавершённые проверки. Текущий
-срез содержит 38 сценариев; 10 ограниченных сценариев проверены на стенде, полная
+срез содержит 38 сценариев; 11 ограниченных сценариев проверены на стенде, полная
 parity ни для одного не заявлена. Число сценариев не является процентом готовности.
 Реестр детализируется перед началом каждого большого сценария.
 

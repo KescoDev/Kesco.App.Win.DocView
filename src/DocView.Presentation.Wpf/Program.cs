@@ -30,7 +30,10 @@ internal static class Program
         var mover = new FolderMover((IFolderMover)folderWriter, logging.CreateLogger<FolderMover>());
         IDocumentWorkStore workStore = database is null ? (SimulatedArchiveReader)reader : new SqlDocumentWorkStore(database);
         var work = new DocumentWorkService(workStore, logging.CreateLogger<DocumentWorkService>());
+        IWorkBatchStore batchStore=database is null ? (SimulatedArchiveReader)reader : new SqlWorkBatchStore(database);
+        var batch=new WorkBatchService(batchStore,logging.CreateLogger<WorkBatchService>());
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
-            employee => new DocumentWorkController(employee, work, browser, creator)));
+            employee => new DocumentWorkController(employee, work, browser, creator),
+            (employee,ids,ending)=>new WorkBatchController(employee,ids,ending,batch,browser,creator)));
     }
 }

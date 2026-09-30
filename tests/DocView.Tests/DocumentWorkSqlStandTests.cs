@@ -57,12 +57,12 @@ public sealed class DocumentWorkSqlStandTests
         }
         finally{await CleanupDocument(db,document,owner,marker);} await Guard(db);
     }
-    private static async Task<int> CreateDocument(SqlDatabaseExecutor db,string marker)=>Assert.Single(await db.WriteAsync<int>("Test.WorkFixture","""
+    internal static async Task<int> CreateDocument(SqlDatabaseExecutor db,string marker)=>Assert.Single(await db.WriteAsync<int>("Test.WorkFixture","""
         INSERT dbo.Документы(КодТипаДокумента,НазваниеДокумента,НомерДокумента,Описание)
             SELECT КодТипаДокумента,N'Синтетический документ вне работы',@Marker,@Marker FROM dbo.Документы WHERE НомерДокумента='DV-TEST-125';
         SELECT CONVERT(int,SCOPE_IDENTITY());
         """,new{Marker=marker},default));
-    private static async Task<MetadataRow> Metadata(SqlDatabaseExecutor db,int document)=>Assert.Single(await db.QueryAsync<MetadataRow>("Test.WorkMetadata","""
+    internal static async Task<MetadataRow> Metadata(SqlDatabaseExecutor db,int document)=>Assert.Single(await db.QueryAsync<MetadataRow>("Test.WorkMetadata","""
         SELECT НазваниеДокумента AS Title,НомерДокумента AS Number,Описание AS Description,Изменено AS Modified,
             Сохранено AS Saved,КодИзображенияДокументаОсновного AS ImageId FROM dbo.Документы WHERE КодДокумента=@Id;
         """,new{Id=document},default));
@@ -70,7 +70,7 @@ public sealed class DocumentWorkSqlStandTests
         SELECT КодДокументаВРаботе AS Id,КодСотрудника AS Owner,КодПапкиДокументов AS Folder,Изменил AS Editor,
             Изменено AS Modified,Прочитан AS IsRead,ВремяСообщения AS MessageAt FROM dbo.ДокументыВРаботе WHERE КодДокумента=@Id ORDER BY КодДокументаВРаботе;
         """,new{Id=document},default);
-    private static async Task CleanupDocument(SqlDatabaseExecutor db,int document,int owner,string marker)
+    internal static async Task CleanupDocument(SqlDatabaseExecutor db,int document,int owner,string marker)
     {
         if(document==0)return;
         // Fixed localhost executor, original stand guard before creation, and exact per-run ID+marker prevent touching original rows.
@@ -81,7 +81,7 @@ public sealed class DocumentWorkSqlStandTests
             SELECT 1;
             """,new{Id=document,Owner=owner,Marker=marker},default);
     }
-    private sealed record MetadataRow(string Title,string Number,string Description,DateTime Modified,DateTime Saved,int? ImageId);
+    internal sealed record MetadataRow(string Title,string Number,string Description,DateTime Modified,DateTime Saved,int? ImageId);
     private sealed record AuditRow(int Id,int Owner,int? Folder,int Editor,DateTime Modified,int IsRead,DateTime? MessageAt);
     private sealed class AfterInsert(ITransactionalDatabaseExecutor inner,string suffix):ITransactionalDatabaseExecutor
     {

@@ -40,16 +40,19 @@ internal sealed class MainWindow : Window
     private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
     private Window? folderEditor;
     private readonly Func<int, DocumentWorkController>? documentWorkFactory;
-    private readonly Button findDocument, workPlaces;
-    private DocumentWorkController? workController;
-    private DocumentWorkWindow? workWindow;
+    private readonly Button findDocument, workPlaces, editWork, endWork;
+    private readonly Func<int,int[],bool,WorkBatchController>? workBatchFactory;
+    private readonly DataGrid documents;
+    private IAsyncDisposable? workController;
+    private Window? workWindow;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<int,int[],bool,WorkBatchController>? workBatchFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
         this.documentWorkFactory = documentWorkFactory;
+        this.workBatchFactory = workBatchFactory;
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -75,6 +78,9 @@ internal sealed class MainWindow : Window
         findDocument = ActionButton("Документ по коду…", "Archive.FindDocument", () => OpenDocumentWorkAsync(null));
         workPlaces = ActionButton("Расположения документа…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(model.SelectedDocument?.DocumentId));
         documentTools.Items.Add(findDocument); documentTools.Items.Add(workPlaces);
+        editWork=ActionButton("Изменить расположения…","Archive.EditWork",()=>OpenWorkBatchAsync(false));
+        endWork=ActionButton("Завершить работу…","Archive.EndWork",()=>OpenWorkBatchAsync(true));
+        documentTools.Items.Add(editWork);documentTools.Items.Add(endWork);
         DockPanel.SetDock(documentTools, Dock.Top); layout.Children.Add(documentTools);
         var status = BoundText(nameof(model.Status), "Archive.Status");
         status.Padding = new Thickness(8); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
@@ -142,8 +148,12 @@ internal sealed class MainWindow : Window
         next = ActionButton("Далее", "Archive.NextPage", () => model.ChangePageAsync(1));
         pager.Children.Add(previous); pager.Children.Add(next);
         DockPanel.SetDock(pager, Dock.Bottom); list.Children.Add(pager);
-        var documents = CreateDocumentGrid();
-        documents.SelectionChanged += async (_, _) => await RunAsync(() => model.SelectDocumentAsync(documents.SelectedItem as WorkDocument));
+        documents = CreateDocumentGrid();
+        documents.SelectionChanged += async (_, _) =>
+        {
+            await RunAsync(() => model.SelectDocumentAsync(documents.SelectedItems.Count==1 ? documents.SelectedItem as WorkDocument : null));
+            UpdateState();
+        };
         list.Children.Add(documents); Grid.SetRow(list, 2); left.Children.Add(list);
         split.Children.Add(left);
         var vertical = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Gainsboro };
@@ -177,7 +187,7 @@ internal sealed class MainWindow : Window
     private DataGrid CreateDocumentGrid()
     {
         var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false,
-            CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Single,
+            CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Extended,
             SelectionUnit = DataGridSelectionUnit.FullRow, EnableRowVirtualization = true, EnableColumnVirtualization = true,
             HeadersVisibility = DataGridHeadersVisibility.Column, RowHeaderWidth = 0, GridLinesVisibility = DataGridGridLinesVisibility.Horizontal };
         AutomationProperties.SetAutomationId(grid, "Archive.Documents");
@@ -219,6 +229,7 @@ internal sealed class MainWindow : Window
         moveFolder.IsEnabled = !closing && workWindow is null && folderController.CanMove;
         findDocument.IsEnabled = CanOpenDocumentWork;
         workPlaces.IsEnabled = CanOpenDocumentWork && model.SelectedDocument is not null && model.SelectedFolder?.CanCreate == true;
+        editWork.IsEnabled=endWork.IsEnabled=CanOpenDocumentWork && workBatchFactory is not null && model.SelectedFolder?.CanCreate==true && CapturedDocumentIds().Length>0;
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -411,14 +422,32 @@ internal sealed class MainWindow : Window
     }
 
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
+    /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
+    private int[] CapturedDocumentIds()=>documents?.SelectedItems.Cast<WorkDocument>().Where(x=>model.Documents.Contains(x)).Select(x=>x.DocumentId).Distinct().ToArray() ?? [];
     private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
+
+    /// <summary>Opens the queued batch controller with immutable document identities and reconciles the owner after any attempted write.</summary>
+    private Task OpenWorkBatchAsync(bool ending)
+    {
+        var ids=CapturedDocumentIds();
+        if(!CanOpenDocumentWork || workBatchFactory is null || ids.Length==0 || model.SelectedFolder?.CanCreate!=true)return Task.CompletedTask;
+        var operation=workBatchFactory(OwnEmployeeId!.Value,ids,ending);workController=operation;
+        workWindow=new WorkBatchWindow(operation){Owner=this};
+        workWindow.Closed+=async(_,_)=>
+        {
+            await operation.DisposeAsync();workWindow=null;workController=null;
+            if(!closing && operation.RequiresOwnerRefresh)await RunAsync(model.RefreshAsync);
+            UpdateState();
+        };
+        workWindow.Show();UpdateState();return Task.CompletedTask;
+    }
 
     /// <summary>Captures a code or opens an empty lookup; the controller owns document actions and owner reconciliation.</summary>
     private Task OpenDocumentWorkAsync(int? documentId)
     {
         if (!CanOpenDocumentWork) return Task.CompletedTask;
         var operation = documentWorkFactory!(OwnEmployeeId!.Value); workController = operation;
-        workWindow = new(operation, documentId) { Owner = this };
+        workWindow = new DocumentWorkWindow(operation, documentId) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
             await operation.DisposeAsync(); workWindow = null; workController = null;

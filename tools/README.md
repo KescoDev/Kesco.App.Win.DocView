@@ -141,3 +141,9 @@ See [the implementation plan](../docs/migration-plan.md).
 дубликата, обновление списка, расположение выбранного документа, закрытие владельца
 с открытым дочерним редактором. Использует scoped UIA, не пишет SQL; PNG-checkpoints
 before-add/added/placements и scenario.json сохраняет в TEMP либо ArtifactDirectory.
+
+`Test-DocViewWorkBatch.ps1` запускает --demo и scoped UIA: multiple selection,
+перенос, сохранение других папок, end-work cancel/keep/read, сохранность архива,
+повторное включение в работу и закрытие с дочерним окном. Без SQL/внешних сообщений.
+Артефакты move-confirmation/moved/end-confirmation/end-read и scenario.json — TEMP
+или ArtifactDirectory. TogglePattern проверяет привязку флажка прочтения.

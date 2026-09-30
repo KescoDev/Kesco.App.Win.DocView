@@ -88,3 +88,11 @@ DocumentWorkTests и DocumentWorkSqlStandTests добавляют 19 прове�
 ID/маркеру/создателю удаляет только его. Общий stand guard и SQL collection исключают
 чужие наборы и пересечение сценариев. Новый GUI-сценарий —
 tools/Test-DocViewDocumentWork.ps1 (--demo), checkpoints/JSON вне Git.
+
+WorkBatchTests/WorkBatchSqlStandTests: 16 новых проверок пакетных расположений,
+очереди MVC, mixed/root/copy/move/end-work, отмены, commit/потери ответа и rollback.
+SQL создаёт только маркированные локальные документы, папку и сообщения; проверяет
+реальные процедуры read/keep, чужого получателя/другой документ/дочерние сообщения.
+Требует пустых UDP registrations и stand activity, cleanup восстанавливает набор.
+tools/Test-DocViewWorkBatch.ps1 — отдельный --demo UIA сценарий, включая регрессию
+TwoWay-привязки ReadMessages и закрытие владельца с открытым дочерним редактором.

@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 /// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
-public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore
+public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
 {
     // Protects synthetic hierarchy/identity across overlapping reads and writes; no production authorization data.
     private readonly object folderLock = new();
@@ -15,6 +15,9 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
     // Additional memberships share folderLock with hierarchy mutations; archive metadata remains independent of work membership.
     private readonly Dictionary<(int DocumentId, int? FolderId), WorkDocument> addedWork = new();
     private int nextWorkItemId = 251;
+    // Base memberships can be removed without losing the synthetic archive or its independent message state.
+    private readonly HashSet<(int DocumentId, int? FolderId)> removedWork = [];
+    private readonly HashSet<int> readMessages = [];
     private static readonly DateTime Epoch = new(2026, 9, 30, 12, 0, 0);
     private static readonly WorkFolderKey Root = new(1);
     private static readonly WorkFolderKey Contracts = new(1, 10);
@@ -35,8 +38,8 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
             var placements = new List<WorkPlacement>();
             if (documentId != Unassigned.DocumentId)
             {
-                placements.Add(new(document.WorkItemId, Root));
-                if (folders.ContainsKey(10)) placements.Add(new(document.WorkItemId + 125, Contracts));
+                if (!removedWork.Contains((documentId,null))) placements.Add(new(document.WorkItemId, Root));
+                if (folders.ContainsKey(10) && !removedWork.Contains((documentId,10))) placements.Add(new(document.WorkItemId + 125, Contracts));
             }
             placements.AddRange(addedWork.Where(x => x.Key.DocumentId == documentId).Select(x => new WorkPlacement(x.Value.WorkItemId, new(1, x.Key.FolderId))));
             return new(documentId, document.Title, 1, placements);
@@ -67,7 +70,51 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
     {
         if (folder.EmployeeId != 1 || (folder.FolderId is int id && !folders.ContainsKey(id))) return [];
         IEnumerable<WorkDocument> initial = folder == Root ? Documents : folder == Contracts ? Documents.Select(x => x with { WorkItemId = x.WorkItemId + 125 }) : [];
-        return addedWork.Where(x => x.Key.FolderId == folder.FolderId).Select(x => x.Value).Concat(initial).ToArray();
+        return addedWork.Where(x => x.Key.FolderId == folder.FolderId).Select(x => x.Value)
+            .Concat(initial.Where(x => !removedWork.Contains((x.DocumentId,folder.FolderId))))
+            .Select(x => readMessages.Contains(x.DocumentId) ? x with { IsRead=true } : x).ToArray();
+    }
+
+    /// <summary>Reads a consistent synthetic batch under the same lock as hierarchy/membership mutations; not production authorization.</summary>
+    public async Task<WorkBatchSnapshot?> ReadBatchAsync(int employeeId, IReadOnlyList<int> documentIds, CancellationToken token)
+    {
+        await Task.Delay(80,token).ConfigureAwait(false);
+        lock(folderLock)
+        {
+            if(employeeId!=1 || documentIds.Any(id=>Lookup(id) is null))return null;
+            var all=new[]{Root}.Concat(folders.Values.Select(x=>x.Key)).SelectMany(key=>VisibleDocuments(key).Select(doc=>(key,doc)))
+                .ToLookup(x=>x.doc.DocumentId);
+            return new(documentIds.Select(id=>new DocumentWorkState(id,Lookup(id)!.Title,1,
+                all[id].Select(x=>new WorkPlacement(x.doc.WorkItemId,x.key)).ToArray())).ToArray(),
+                documentIds.Where(id=>!Lookup(id)!.IsRead && !readMessages.Contains(id)).ToArray());
+        }
+    }
+
+    /// <summary>Atomically simulates explicit changes/end-work; archive metadata and unrelated memberships survive.</summary>
+    public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request,CancellationToken token)
+    {
+        await Task.Delay(100,token).ConfigureAwait(false);
+        lock(folderLock)
+        {
+            token.ThrowIfCancellationRequested();
+            if(request.EmployeeId!=1 || request.DocumentIds.Any(id=>Lookup(id) is null) ||
+                request.Changes.Any(c=>c.Folder.EmployeeId!=1 || (c.Folder.FolderId is int id && !folders.ContainsKey(id))))return null;
+            int added=0,removed=0,read=0;
+            foreach(int id in request.DocumentIds)
+            {
+                var changes=request.EndWork ? new[]{Root}.Concat(folders.Values.Select(x=>x.Key)).Select(x=>new WorkFolderChange(x,false)) : request.Changes;
+                foreach(var change in changes)
+                {
+                    var existing=VisibleDocuments(change.Folder).FirstOrDefault(x=>x.DocumentId==id);
+                    if(change.Present && existing is null)
+                    { addedWork.Add((id,change.Folder.FolderId),Lookup(id)! with { WorkItemId=nextWorkItemId++ });added++; }
+                    else if(!change.Present && existing is not null)
+                    { addedWork.Remove((id,change.Folder.FolderId));removedWork.Add((id,change.Folder.FolderId));removed++; }
+                }
+                if(request.EndWork && request.ReadMessages && !Lookup(id)!.IsRead && readMessages.Add(id))read++;
+            }
+            return new(added,removed,read);
+        }
     }
 
     /// <inheritdoc />
@@ -140,7 +187,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
             {
                 foreach (var child in children[current]) pending.Push(child.Key.FolderId!.Value);
                 folders.Remove(current); removed++;
-                if (current == 10) memberships += Documents.Count;
+                if (current == 10) memberships += Documents.Count(x=>!removedWork.Contains((x.DocumentId,10)));
                 var extra = addedWork.Keys.Where(x => x.FolderId == current).ToArray();
                 foreach (var key in extra) addedWork.Remove(key);
                 memberships += extra.Length;

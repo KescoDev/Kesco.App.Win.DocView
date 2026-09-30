@@ -1,0 +1,83 @@
+using System.Diagnostics;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Persistence port for authorized own-work snapshots and atomic edits/end-work; implemented separately per DBMS.</summary>
+public interface IWorkBatchStore
+{
+    /// <summary>Returns null if any document or requested employee is inaccessible; reading has no side effects.</summary>
+    Task<WorkBatchSnapshot?> ReadBatchAsync(int employeeId, IReadOnlyList<int> documentIds, CancellationToken token);
+    /// <summary>Rechecks all access before writes; owns transaction, preserves existing triggers and rolls back pre-commit failures.</summary>
+    /// <remarks>Null means access/target loss with no changes. No retry after an uncertain commit response.</remarks>
+    Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token);
+}
+
+/// <summary>Application boundary for multiple-selection placements and end-work, called by the queued MVC controller.</summary>
+/// <remarks>Copies inputs before asynchronous work. Caller owns tasks; no UI context. Default deadline 30 seconds.
+/// Reads reject stale cancellation; confirmed writes survive late cancellation. Logs counts and duration, never titles/messages.</remarks>
+public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchService> logger, TimeSpan? timeout = null)
+{
+    /// <summary>Bounds captured selections independently of WPF paging and provider parameter limits.</summary>
+    public const int MaximumDocuments = 1000;
+    /// <summary>Reads a complete bounded snapshot; missing members never become a partially actionable selection.</summary>
+    public Task<WorkBatchSnapshot?> ReadAsync(int employeeId, IReadOnlyList<int> ids, CancellationToken token)
+    {
+        var captured = Capture(employeeId, ids);
+        return RunAsync("WorkBatch.Read", captured.Length, async ct =>
+        {
+            var state = await store.ReadBatchAsync(employeeId, captured, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (state is not null && (state.Documents.Count != captured.Length ||
+                !state.Documents.Select(x => x.DocumentId).Order().SequenceEqual(captured) ||
+                state.Documents.Any(x => x.EmployeeId != employeeId || x.Placements.Any(p => p.WorkItemId <= 0 || p.Folder.EmployeeId != employeeId) ||
+                    x.Placements.Select(p => p.Folder).Distinct().Count() != x.Placements.Count) ||
+                state.Documents.Sum(x => x.Placements.Count) > 10000 ||
+                state.Documents.SelectMany(x => x.Placements).Select(x => x.WorkItemId).Distinct().Count() != state.Documents.Sum(x => x.Placements.Count) ||
+                state.UnreadDocumentIds.Distinct().Count() != state.UnreadDocumentIds.Count || state.UnreadDocumentIds.Except(captured).Any()))
+                throw new InvalidDataException("Invalid work batch snapshot.");
+            return state;
+        }, token);
+    }
+    /// <summary>Applies only explicit folder changes, or removes all memberships with optional message reading after confirmation.</summary>
+    public Task<WorkBatchReceipt?> ApplyAsync(WorkBatchRequest request, CancellationToken token)
+    {
+        var ids = Capture(request.EmployeeId, request.DocumentIds); var changes = request.Changes.ToArray();
+        if (changes.Length > 256 || (long)ids.Length * changes.Length > 10000 ||
+            changes.Any(x => x.Folder.EmployeeId != request.EmployeeId) || changes.Select(x => x.Folder).Distinct().Count() != changes.Length ||
+            (request.EndWork && changes.Length != 0) || (!request.EndWork && request.ReadMessages))
+            throw new ArgumentException("Invalid or oversized work batch.");
+        var captured = request with { DocumentIds = ids, Changes = changes };
+        return RunAsync("WorkBatch.Apply", ids.Length, async ct =>
+        {
+            var receipt = await store.ApplyBatchAsync(captured, ct).ConfigureAwait(false);
+            if (receipt is not null && (receipt.Added < 0 || receipt.Removed < 0 || receipt.ReadDocuments < 0 ||
+                receipt.Added > (long)ids.Length * changes.Count(x => x.Present) ||
+                receipt.ReadDocuments > (request.ReadMessages ? ids.Length : 0))) throw new InvalidDataException("Invalid work batch receipt.");
+            return receipt;
+        }, token);
+    }
+    private static int[] Capture(int employeeId, IReadOnlyList<int> ids)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId);
+        var captured = ids.ToArray();
+        if (captured.Length is 0 or > MaximumDocuments || captured.Any(x => x <= 0) || captured.Distinct().Count() != captured.Length)
+            throw new ArgumentException("Invalid document selection.");
+        Array.Sort(captured); return captured;
+    }
+    /// <summary>Owns deadline and structured outcome; provider diagnostics remain behind the safe error boundary.</summary>
+    private async Task<T> RunAsync<T>(string operation, int count, Func<CancellationToken, Task<T>> action, CancellationToken token)
+    {
+        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation,
+            ["DocumentCount"] = count, ["Provider"] = store.GetType().Name });
+        var watch = Stopwatch.StartNew(); string outcome = "Failed"; logger.LogInformation("Work batch started");
+        try { linked.Token.ThrowIfCancellationRequested(); var value = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return value; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Work batch deadline exceeded."); }
+        catch (Exception error) { logger.LogError("Work batch failed: {ExceptionType}", error.GetType().Name); throw; }
+        finally { logger.LogInformation("Work batch ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+    }
+}

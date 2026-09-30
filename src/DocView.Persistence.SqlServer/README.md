@@ -46,3 +46,10 @@ DataAccess. Читает документ независимо от наличи
 блокировкой и сохраняет штатный аудит/триггеры. Дубликат не вызывает UPDATE.
 DocumentWorkSqlStandTests проверяет root/folder, недоступные назначения,
 конкурентные вставки и rollback; [контракт B04.01](../../docs/features/document-work.md).
+
+SqlWorkBatchStore передаёт ID/дельту как XML-параметры (SQL 2008 R2), проверяет всю
+группу до DML, блокирует memberships через UPDLOCK/HOLDLOCK и пишет атомарно.
+End-work удаляет все собственные принадлежности; по согласию вызывает штатные
+sp_СообщенияMinMaxПоДокументуПоСотруднику/sp_СообщенияПрочитать. WorkBatchSqlStandTests
+проверяет конкурентные вставки, rollback и точный охват сообщений. См.
+[пакетный сценарий](../../docs/features/work-batch.md); DDL/UDP registration не меняются.

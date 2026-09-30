@@ -47,3 +47,10 @@ DocumentWorkWindow — пассивное C# окно точечного пои�
 MVC-контроллер создаётся composition root; View не обращается к provider.
 Дочернее создание папки использует FolderNameWindow. Закрытие отменяет/дожидается
 задач до освобождения окон. UIA: tools/Test-DocViewDocumentWork.ps1.
+
+WorkBatchWindow — пакетный редактор расположений или подтверждение end-work.
+Главная таблица допускает Ctrl/Shift multiple selection текущей страницы;
+preview отображается только для одиночного выбора. Кнопки EditWork/EndWork
+передают копию ID queued MVC controller. Tri-state Checkbox сохраняет смешанные
+принадлежности; ReadMessages использует TwoWay binding, включая UIA Toggle.
+tools/Test-DocViewWorkBatch.ps1 проверяет полный путь и закрытие дочерних окон.
