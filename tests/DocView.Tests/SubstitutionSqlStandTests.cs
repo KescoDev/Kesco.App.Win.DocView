@@ -96,7 +96,7 @@ public sealed class SubstitutionSqlStandTests
     /// <summary>Test-only execution boundary: a single connection/transaction sees its own uncommitted grants.
     /// Never commits. Original business triggers run; no schema, SQL login or SQL database-role changes.
     /// Application role 31 and two synthetic positions only satisfy the existing substitution-management trigger.</summary>
-    private sealed class Fixture(SqlConnection connection, SqlTransaction transaction) : ITransactionalDatabaseExecutor, IAsyncDisposable
+    internal sealed class Fixture(SqlConnection connection, SqlTransaction transaction) : ITransactionalDatabaseExecutor, IAsyncDisposable
     {
         internal static async Task<Fixture> CreateAsync()
         {
@@ -138,7 +138,7 @@ public sealed class SubstitutionSqlStandTests
             """);
         // The legacy trigger retains active/expired assignments on DELETE; rollback restores the exact pre-test data instead.
         internal Task ResetGrantAsync() => ExecuteAsync("ROLLBACK TRANSACTION BeforeGrant; SAVE TRANSACTION BeforeGrant;");
-        private Task ExecuteAsync(string sql, object? parameters = null) => connection.ExecuteAsync(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20));
+        internal Task ExecuteAsync(string sql, object? parameters = null) => connection.ExecuteAsync(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20));
         public async Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) =>
             (await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20, commandType: type, cancellationToken: token))).AsList();
         public Task<IReadOnlyList<T>> WriteAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) => QueryAsync<T>(name, sql, parameters, token, type);

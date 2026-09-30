@@ -156,3 +156,7 @@ before-add/added/placements и scenario.json сохраняет в TEMP либо
 `Test-DocViewSubstitution.ps1` запускает --demo-substitution: выбранный сотрудник,
 запрет folder CRUD, single/batch work, end-work и source-only undo с изоляцией
 собственных записей. UIA scoped на созданный процесс, JSON/PNG остаются в TEMP.
+
+`Test-DocViewMessages.ps1` — read-only --demo сценарий: сообщения/страницы,
+счётчики, hidden/show, очистка при multiple selection/смене папки и shutdown.
+Только scoped UIA; контрольные PNG и scenario.json — в TEMP/ArtifactDirectory.

@@ -13,15 +13,21 @@ public sealed class FolderNode : INotifyPropertyChanged
     private readonly ObservableCollection<FolderNode> children;
     private bool expanded, selected;
     /// <summary>Creates a navigation item from the authorized workspace; capability is rechecked by every write provider.</summary>
-    public FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canManageFolders = false, bool canManageWork = false)
+    public FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canManageFolders = false, bool canManageWork = false, FolderCounter? counter = null)
     {
-        Key = key; this.name = name; CanCreate = canManageFolders; CanManageWork = canManageWork || canManageFolders;
+        Key = key; this.name = name; Counter = counter; CanCreate = canManageFolders; CanManageWork = canManageWork || canManageFolders;
         this.children = new(children); Children = new(this.children); expanded = key.FolderId is null;
     }
     /// <summary>Owner/folder identity stays stable while a rename changes only the label.</summary>
     public WorkFolderKey Key { get; }
     /// <summary>Stored folder caption; notifications preserve tree selection/expansion during a rename.</summary>
     public string Name => name;
+    /// <summary>Direct-folder counts from the authoritative workspace; never include descendants.</summary>
+    public FolderCounter? Counter { get; }
+    /// <summary>Legacy count formatting, kept separate from the editable stored name.</summary>
+    public string Caption => Counter is null ? Name : Counter.Unread > 0 ? $"{Name} ({Counter.Unread}/{Counter.Total})" : $"{Name} ({Counter.Total})";
+    /// <summary>Highlights folders containing unread documents.</summary>
+    public bool HasUnread => Counter?.Unread > 0;
     /// <summary>Ordered children with collection notifications for confirmed creates; mutation is owned by ArchiveViewModel.</summary>
     public ReadOnlyObservableCollection<FolderNode> Children { get; }
     /// <summary>Enables own-folder editing only; the provider rechecks authorization on every write.</summary>
@@ -38,7 +44,7 @@ public sealed class FolderNode : INotifyPropertyChanged
     public bool IsSelected { get => selected; internal set { if (selected == value) return; selected = value; Changed(nameof(IsSelected)); } }
     /// <summary>Observed by the WPF tree header binding.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
-    internal void ApplyName(string value) { name = value; PropertyChanged?.Invoke(this, new(nameof(Name))); }
+    internal void ApplyName(string value) { name = value; Changed(nameof(Name)); Changed(nameof(Caption)); }
     internal void Append(FolderNode child) => children.Add(child);
     private void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
     /// <summary>Stable selector for the scoped Windows UI test driver.</summary>
@@ -50,11 +56,11 @@ public sealed class FolderNode : INotifyPropertyChanged
 /// <summary>Testable state for the archive tree, paged work list and metadata card.</summary>
 /// <remarks>
 /// The WPF window owns this model and calls/awaits its methods on the UI context. It owns two bounded
-/// request slots; shutdown also disposes the optional image preview. Selection loads metadata and
-/// the assigned main-image preview without marking documents read.
+/// request slots; shutdown also drains the optional message queue and disposes the image preview.
+/// After metadata authorization, messages and the main-image preview load independently without marking documents read.
 /// Every load has visible busy/error/cancel state. Changing a folder clears old documents and the card immediately.
 /// </remarks>
-public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? preview = null) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? preview = null, MessageController? messages = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation navigation = new();
     private readonly LatestOperation selection = new();
@@ -70,6 +76,8 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     private long selectionVersion;
     /// <summary>Optional read-only image pane, owned with the archive model; absent in metadata-only tests/demo.</summary>
     public PreviewViewModel? Preview { get; } = preview;
+    /// <summary>Optional read-only message controller; owned and drained with this archive.</summary>
+    public MessageController? Messages { get; } = messages;
 
     /// <summary>Notifies the owning presentation context after a current request updates visible state.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -101,7 +109,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
 
     private async Task RefreshCoreAsync(WorkFolderKey? previous)
     {
-        selectionVersion++; Preview?.Clear(); selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
+        selectionVersion++; Preview?.Clear(); Messages?.Clear(); selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
         bool applied = false;
         await navigation.RunAsync(browser.LoadWorkspaceAsync, snapshot =>
         {
@@ -138,7 +146,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Loads a visible row's metadata and optional preview, rejecting stale completions at each stage.</summary>
     public async Task SelectDocumentAsync(WorkDocument? document)
     {
-        long version = ++selectionVersion; Preview?.Clear();
+        long version = ++selectionVersion; Preview?.Clear(); Messages?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = document; Error = "";
         if (document is null || SelectedFolder is null) return;
         if (!Documents.Contains(document)) throw new ArgumentException("Document is not in the current page.");
@@ -148,12 +156,13 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
             Details = result;
             if (result is null) Status = "Документ больше недоступен в этой папке. Обновите список.";
         }, ReportError, value => IsCardBusy = value);
-        if (version == selectionVersion && Details is { } selected && Preview is not null)
-            await Preview.SelectDocumentAsync(folder, selected);
+        if (version == selectionVersion && Details is { } selected)
+            await Task.WhenAll(Messages?.SelectAsync(folder, selected.DocumentId) ?? Task.CompletedTask,
+                Preview?.SelectDocumentAsync(folder, selected) ?? Task.CompletedTask);
     }
 
     /// <summary>Cancels outstanding reads; previously selected document contents stay cleared.</summary>
-    public void Cancel() { selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Status = "Загрузка отменена."; }
+    public void Cancel() { selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
 
     /// <summary>Surfaces a logged presentation failure without exposing arbitrary exception messages.</summary>
     public void ShowInteractionFailure() { Error = "Не удалось выполнить действие. Подробности записаны в журнале."; }
@@ -173,7 +182,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         var parent = nodes.FirstOrDefault(x => x.Key == new WorkFolderKey(folder.Key.EmployeeId, folder.ParentId));
         if (folder.Key.FolderId is null || parent?.CanCreate != true || nodes.Any(x => x.Key == folder.Key))
             throw new ArgumentException("Created folder does not match the visible destination.", nameof(folder));
-        var child = new FolderNode(folder.Key, folder.Name, [], true);
+        var child = new FolderNode(folder.Key, folder.Name, [], true, counter: new(folder.Key, 0, 0));
         parent.Append(child);
         return SelectFolderAsync(child);
     }
@@ -194,12 +203,12 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public void ShowFolderOperationError(string message) => Error = message;
 
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
-    public async ValueTask DisposeAsync() { selectionVersion++; Preview?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); }
+    public async ValueTask DisposeAsync() { selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
 
     private Task LoadPageAsync(int newOffset)
     {
         if (SelectedFolder is null) return Task.CompletedTask;
-        selectionVersion++; Preview?.Clear();
+        selectionVersion++; Preview?.Clear(); Messages?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; HasMore = false; Error = "";
         Offset = newOffset; Status = "Загрузка документов…";
         var key = SelectedFolder.Key;
@@ -226,13 +235,20 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     {
         var children = snapshot.Folders.OrderBy(x => x.SortOrder).ToLookup(x => (x.Key.EmployeeId, x.ParentId));
         var editableOwners = snapshot.Employees.Where(x => x.CanManageFolders).Select(x => x.Id).ToHashSet();
+        var counts = snapshot.Counters.ToDictionary(x => x.Key);
         var built = new Dictionary<WorkFolderKey, FolderNode>();
         var pending = new Stack<(WorkFolderKey Key, string Name, bool Visited)>();
         foreach (var employee in snapshot.Employees) pending.Push((new(employee.Id), $"В работе ({employee.Name})", false));
         while (pending.TryPop(out var entry))
         {
             var descendants = children[(entry.Key.EmployeeId, entry.Key.FolderId)];
-            if (entry.Visited) built[entry.Key] = new(entry.Key, entry.Name, descendants.Select(x => built[x.Key]).ToArray(), editableOwners.Contains(entry.Key.EmployeeId), true);
+            if (entry.Visited)
+            {
+                var nodes = descendants.Select(x => built[x.Key]).ToArray();
+                built[entry.Key] = new(entry.Key, entry.Name, nodes, editableOwners.Contains(entry.Key.EmployeeId), true, counts.GetValueOrDefault(entry.Key));
+                // Reveal paths to unread descendants, as legacy WorkFolderNode updates do; do not aggregate their counts.
+                if (nodes.Any(n => n.HasUnread || n.IsExpanded)) built[entry.Key].IsExpanded = true;
+            }
             else
             {
                 pending.Push((entry.Key, entry.Name, true));

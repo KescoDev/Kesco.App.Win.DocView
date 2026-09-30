@@ -7,7 +7,7 @@ namespace DocView.Simulation;
 /// <remarks>Used by --demo-substitution and MVC tests. The owner handles folder administration;
 /// employee 2 only has work permissions. Each underlying simulator owns its bounded in-memory state.
 /// Revocation is explicit, without polling/timers. SQL date, audit and locking semantics require integration tests.</remarks>
-public sealed class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) : IArchiveReader, IDocumentWorkStore, IWorkBatchStore
+public sealed class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) : IArchiveReader, IMessageReader, IDocumentWorkStore, IWorkBatchStore
 {
     private readonly SimulatedArchiveReader substitute = new();
     private volatile bool granted = true;
@@ -27,8 +27,12 @@ public sealed class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) :
         if (!Granted) return own;
         var other = await substitute.GetWorkspaceAsync(token).ConfigureAwait(false);
         return new(own.Employees.Concat([new ArchiveEmployee(2, "Замещаемый сотрудник", false)]).ToArray(),
-            own.Folders.Concat(other.Folders.Select(f => new WorkFolder(External(f.Key), f.ParentId + 1000, f.Name, f.SortOrder))).ToArray());
+            own.Folders.Concat(other.Folders.Select(f => new WorkFolder(External(f.Key), f.ParentId + 1000, f.Name, f.SortOrder))).ToArray())
+        { Counters = own.Counters.Concat(other.Counters.Select(c => c with { Key = External(c.Key) })).ToArray() };
     }
+    /// <summary>Routes synthetic messages through the same explicit substitution grant as work navigation.</summary>
+    public async Task<MessagePage?> ReadAsync(WorkFolderKey folder, int id, PageRequest page, CancellationToken token) =>
+        Store(folder.EmployeeId) is { } store ? await store.ReadAsync(Local(folder), id, page, token).ConfigureAwait(false) : null;
     /// <inheritdoc />
     public async Task<DocumentPage> GetDocumentsAsync(WorkFolderKey folder, PageRequest page, CancellationToken token)
     {

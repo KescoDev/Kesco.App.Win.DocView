@@ -60,3 +60,12 @@ CRUD. Запись фиксирует SID/common mapping и диапазон н�
 SubstitutionSqlStandTests исполняет реальные provider batches в rollback-only
 транзакции и отдельно проверяет отмену записи при незакоммиченном назначении
 через production DataAccess. См. [контракт замещений](../../docs/features/substitutions.md).
+
+SqlMessageReader (B06.01) проверяет captured folder/document через authorized views,
+вызывает существующую sp_Сообщения и передаёт клиенту только страницу с look-ahead.
+Приоритет own/substituted/outgoing/observer и язык сохраняет процедура; null/empty
+различаются sentinel-строкой. ROW_NUMBER совместим с SQL 2008 R2 по синтаксису.
+SqlArchiveReader одним дополнительным вызовом sp_ПапкиДокументовНепрочитано читает
+все счётчики; это не транзакционный snapshot вместе с папками. Процедуры сохраняют
+legacy NOLOCK и полную серверную материализацию — важные ограничения.
+MessageSqlStandTests проверяет реальные процедуры в rollback-only транзакции.

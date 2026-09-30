@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 /// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
-public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
+public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
 {
     // Protects synthetic hierarchy/identity across overlapping reads and writes; no production authorization data.
     private readonly object folderLock = new();
@@ -122,7 +122,24 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IFolderWriter, IFol
     {
         await Task.Delay(80, cancellationToken).ConfigureAwait(false);
         lock (folderLock)
-            return new([new(1, "Тестовый архив", true)], folders.Values.ToArray());
+            return new([new(1, "Тестовый архив", true)], folders.Values.ToArray())
+            { Counters = new[] { Root }.Concat(folders.Values.Select(f => f.Key)).Select(key =>
+                { var rows = VisibleDocuments(key); return new FolderCounter(key, rows.Count, rows.Count(d => !d.IsRead)); }).ToArray() };
+    }
+
+    /// <summary>Deterministic synthetic messages for paging and cancellation; shares work visibility/read state, never models production roles.</summary>
+    public async Task<MessagePage?> ReadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
+    {
+        await Task.Delay(80, cancellationToken).ConfigureAwait(false);
+        lock (folderLock)
+        {
+            var document = VisibleDocuments(folder).FirstOrDefault(d => d.DocumentId == documentId);
+            if (document is null) return null;
+            var rows = Enumerable.Range(1, documentId == 1001 ? 125 : 3).Skip(page.Offset).Take(page.Size + 1)
+                .Select(i => new DocumentMessage(1000 - i, $"Тестовое сообщение {i:000}. Проверьте документ и его реквизиты.",
+                    Epoch.AddMinutes(-i), 2, "Тестовый отправитель", "Тестовый архив", document.IsRead || i > 1)).ToArray();
+            return new(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
+        }
     }
 
     /// <summary>In-memory rename simulator; enforces owner/root/missing checks and resets on application restart.</summary>

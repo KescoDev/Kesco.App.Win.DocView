@@ -16,6 +16,11 @@ public static class WorkspaceRules
             if (!folder.Key.FolderId.HasValue || !employees.Contains(folder.Key.EmployeeId) || !folders.TryAdd(folder.Key, folder))
                 throw new InvalidDataException("Invalid folder ownership or duplicate identity.");
         }
+        var counted = new HashSet<WorkFolderKey>();
+        foreach (var count in workspace.Counters)
+            if (!employees.Contains(count.Key.EmployeeId) || (count.Key.FolderId.HasValue && !folders.ContainsKey(count.Key)) ||
+                !counted.Add(count.Key) || count.Total < 0 || count.Unread < 0 || count.Unread > count.Total)
+                throw new InvalidDataException("Invalid folder counters.");
         var validated = new HashSet<WorkFolderKey>();
         foreach (var folder in workspace.Folders)
         {

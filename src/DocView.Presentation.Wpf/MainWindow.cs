@@ -48,6 +48,7 @@ internal sealed class MainWindow : Window
     private readonly DataGrid documents;
     private IAsyncDisposable? workController;
     private Window? workWindow;
+    private readonly MessagePane? messagePane;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
     internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null)
@@ -89,6 +90,8 @@ internal sealed class MainWindow : Window
         redoWork=ActionButton("Повторить","Archive.RedoWork",()=>ReplayHistoryAsync(true));
         clearHistory=ActionButton("Очистить историю","Archive.ClearHistory",()=>{history?.Clear();return Task.CompletedTask;});
         documentTools.Items.Add(undoWork);documentTools.Items.Add(redoWork);documentTools.Items.Add(clearHistory);
+        if (model.Messages is { } messages)
+            documentTools.Items.Add(ActionButton("Сообщения", "Archive.ToggleMessages", () => messages.SetVisibleAsync(!messages.IsVisible)));
         AttachHistoryMenu(undoWork,false);AttachHistoryMenu(redoWork,true);
         DockPanel.SetDock(documentTools, Dock.Top); layout.Children.Add(documentTools);
         historyStatus=new TextBlock{Margin=new Thickness(8,2,8,2),TextWrapping=TextWrapping.Wrap};
@@ -112,7 +115,10 @@ internal sealed class MainWindow : Window
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Folders)));
         var treeStyle = new Style(typeof(TreeViewItem));
-        treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(FolderNode.Name))));
+        treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(FolderNode.Caption))));
+        treeStyle.Setters.Add(new Setter(FontWeightProperty, FontWeights.Normal));
+        var unreadFolder = new DataTrigger { Binding = new Binding(nameof(FolderNode.HasUnread)), Value = true };
+        unreadFolder.Setters.Add(new Setter(FontWeightProperty, FontWeights.Bold)); treeStyle.Triggers.Add(unreadFolder);
         treeStyle.Setters.Add(new Setter(ItemsControl.ItemsSourceProperty, new Binding(nameof(FolderNode.Children))));
         treeStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(FolderNode.AutomationId))));
         treeStyle.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(FolderNode.IsExpanded)) { Mode = BindingMode.TwoWay }));
@@ -182,7 +188,15 @@ internal sealed class MainWindow : Window
         var metadataTab = new TabItem { Header = "Реквизиты", Content = right };
         AutomationProperties.SetAutomationId(imageTab, "Archive.ImageTab"); AutomationProperties.SetAutomationId(metadataTab, "Archive.MetadataTab");
         tabs.Items.Add(imageTab); tabs.Items.Add(metadataTab); tabs.SelectedIndex = model.Preview is null ? 1 : 0;
-        Grid.SetColumn(tabs, 2); split.Children.Add(tabs); layout.Children.Add(split); Content = layout;
+        var documentPane = new DockPanel();
+        if (model.Messages is { } messageController)
+        {
+            messagePane = new MessagePane(messageController, RunAsync);
+            DockPanel.SetDock(messagePane, Dock.Bottom); documentPane.Children.Add(messagePane);
+            messageController.PropertyChanged += ModelChanged;
+        }
+        documentPane.Children.Add(tabs);
+        Grid.SetColumn(documentPane, 2); split.Children.Add(documentPane); layout.Children.Add(split); Content = layout;
         model.PropertyChanged += ModelChanged;
         if(history is not null)history.PropertyChanged+=ModelChanged;
         if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
@@ -248,7 +262,7 @@ internal sealed class MainWindow : Window
         clearHistory.IsEnabled=CanUseHistory && history is not null && (history.Undo.Count+history.Redo.Count>0 || history.IsUncertain);
         undoWork.ToolTip=history?.Undo.FirstOrDefault()?.Caption;redoWork.ToolTip=history?.Redo.FirstOrDefault()?.Caption;
         historyStatus.Text=history?.IsBusy==true ? "Выполняется действие истории…" : history?.Status ?? "";
-        cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
+        cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true || model.Messages?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
         if (model.IsCardBusy) card.Text = "Загрузка реквизитов…";
@@ -523,6 +537,8 @@ internal sealed class MainWindow : Window
             else await folderController.DisposeAsync();
             if(history is not null){await history.DisposeAsync();history.PropertyChanged-=ModelChanged;}
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
+            if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;
+            messagePane?.Dispose();
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();
             await logs.DisposeAsync();

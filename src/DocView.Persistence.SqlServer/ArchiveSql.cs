@@ -4,6 +4,12 @@ namespace DocView.Persistence.SqlServer;
 /// <remarks>Visibility stays in legacy views/functions. Never replace these with direct base-table reads for convenience.</remarks>
 internal static class ArchiveSql
 {
+    // Exact legacy counter semantics differ from the work-list union of current employees' rights.
+    internal const string Counters = """
+        DECLARE @Counts table(EmployeeId int,FolderId int,Name varchar(max),Total int,Unread int,ParentId int);
+        INSERT @Counts EXEC dbo.sp_ПапкиДокументовНепрочитано;
+        SELECT TOP (10001) EmployeeId,FolderId,ISNULL(Total,0) AS Total,ISNULL(Unread,0) AS Unread FROM @Counts;
+        """;
     internal const string Employees = """
         SELECT e.КодСотрудника AS Id, e.Сотрудник AS Name,
             CAST(CASE WHEN e.SID=SUSER_SID() AND

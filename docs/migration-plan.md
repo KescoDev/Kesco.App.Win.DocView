@@ -48,7 +48,7 @@ legacy class/method; входы/выходы; контекст и доступн
 | B03 | Собственные папки: создание/переименование, удаление поддерева, перенос и изменение порядка; запрет корня/чужого владельца | App/FolderTree/FolderNodes/WorkNodes/WorkFolderNode.cs; Data/FolderDALC.cs; триггеры ПапкиДокументов | Все четыре сценария проверены на стенде, включая drag/Ctrl, конкуренцию и rollback. Production parity, SQL 2008 R2, большое дерево и совместная работа с legacy ещё открыты |
 | B04 | Документ «в работе»: добавление, расположения, перенос/копирование между рабочими папками, завершение работы, множественный выбор | MainFormDialog.On_AddToWork/On_WorkPlaces/On_EndWork; App/Dialogs/MoveDocDialog.cs; Data/WorkDocDALC.cs | B04.01–B04.03 проверены на стенде для собственных папок, включая undo/redo с выбранными пользователем ограничениями legacy. Открыты замещения B05, настройки/drag B19 и production parity |
 | B05 | Авторизация: замещения, общие папки, права операций/отправки/штампов; правила папок, применение правил и свойства общего доступа | SharedWorkFolderNode; App/FolderTree/Dialogs/ShareWorkFolder.cs; Dialogs/RightEditDialog.cs, RuleEditDialog.cs; Data/SharedFolderDALC.cs, FolderRuleDALC.cs, SendRightsHolder.cs, StampRightsDALC.cs | Частично: own-folder SID и read views проверены; полная матрица не перенесена. Завершение: отказ обеспечивается use case/provider, а не только выключенной кнопкой; правила и каскады испытаны |
-| B06 | Сообщения: список/текст, прочитано/непрочитано, таймер чтения, отправка/ответ, адресаты, списки рассылки и их общий доступ | App/Forms/SendAnswerMessageClass.cs, Dialogs/MessageShowDialog.cs; MainFormDialog.ReadTimerProcessor; Document/Dialogs/SendMessageDialog.cs, MailingList*.cs; Data/MessageDALC.cs | Не начато. Завершение: отметки/счётчики и side effects совпадают, смена документа отменяет прежний таймер; отправка только в тестовом контуре |
+| B06 | Сообщения: список/текст, прочитано/непрочитано, таймер чтения, отправка/ответ, адресаты, списки рассылки и их общий доступ | App/Forms/SendAnswerMessageClass.cs, Dialogs/MessageShowDialog.cs; MainFormDialog.ReadTimerProcessor; Document/Dialogs/SendMessageDialog.cs, MailingList*.cs; Data/MessageDALC.cs | B06.01 просмотр/счётчики проверен на стенде. B06.03 read/unread/автопрочтение/история и B06.02 отправка остаются. Завершение: отметки и side effects совпадают, смена документа отменяет отложенное прочтение; отправка только в тестовом контуре |
 | B07 | Изменения извне: SQL-подписки, UDP-пакеты, объединение обновлений, восстановление после потерь, корректное завершение подписок | Kesco.Lib.Win.Receive/Receive.cs; MainFormDialog.receiver_Received/GotMessage/MessageWork; Document/Components/DocumentModel.cs | Не начато. Завершение: подтверждён wire format, bounded queue, simulator normal/burst/duplicate/reorder/drop/malformed/delay, отсутствие stale updates |
 | B08 | Поиск по ID/критериям/XML, сохранённые запросы, «Найденные», поиск в найденных/добавление, удаление из найденных, пределы результата | App/Forms/XmlSearchForm.cs, FolderTree/FolderNodes/FoundNode.cs; Document/Search; Data/DocumentDALC.SearchDocs, QueryDALC.cs, Search/ | Не начато. Завершение: сравнение состава и побочных записей в БД для всех трёх режимов, изоляция сотрудников, отмена/частичный отказ |
 | B09 | Каталог по лицам/типам/организациям, текущая персона, связи навигации, фильтры и контексты каталога | App/FolderTree/FolderNodes/PathNodes/CatalogNodes; Blocks/CurPersonBlock.cs; MainFormDialog.On_GotoCatalog/On_SelectPersonFolder; Data/DocTreeSPDALC.cs | Не начато. Завершение: та же принадлежность документов, типы/группы/синонимы и переходы по контекстам с сохранением правил доступа |
@@ -113,14 +113,18 @@ Controller → View → тесты/документацию/parity. Внешни
 5. B05.02 завершён на стенде: рабочие операции замещаемого, 190 тестов и GUI.
    Пользователь подтвердил создание папок только у владельца, включая дочерние
    диалоги (см. [контракт](features/substitutions.md)). Общие папки вынесены в B05.04
-   по решению пользователя. Далее B06.01: список
-   сообщений и правила прочтения. Эти исследования проводить до записи соответствующих данных.
+   по решению пользователя.
+6. B06.01 завершён на стенде: [просмотр сообщений и счётчики](features/messages.md),
+   206 тестов и GUI. Следующий B06.03: ручное read/unread, отложенное автопрочтение
+   и история отметок для всех текущих сотрудников. После него B06.02 отправка/ответы.
+   Просмотр сам не меняет прочтение; новый сценарий записи требует сохранения
+   исследованных min/max диапазонов и ограничений legacy undo/redo.
 
 ## Контроль полноты
 
 [Реестр исполнения](migration-progress.csv) — подробные статусы сценариев Bxx.yy:
 зависимости, файлы реализации, тесты, evidence и незавершённые проверки. Текущий
-срез содержит 39 сценариев; 13 ограниченных сценариев проверены на стенде, полная
+срез содержит 40 сценариев; 14 ограниченных сценариев проверены на стенде, полная
 parity ни для одного не заявлена. Число сценариев не является процентом готовности.
 Реестр детализируется перед началом каждого большого сценария.
 

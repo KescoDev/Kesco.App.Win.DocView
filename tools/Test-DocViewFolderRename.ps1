@@ -44,6 +44,7 @@ try{
     Act 'invoke' 'Archive.RenameFolder'
     Wait-For {$null -ne (Find-Dialog)} 'Rename dialog missing'
     $dialog=Find-Dialog; $handle=[long]$dialog.Current.NativeWindowHandle
+    if(([Windows.Automation.ValuePattern](Find-Control $dialog 'FolderRename.Name').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)).Current.Value -ne 'Договоры'){throw 'Displayed counters leaked into editable name'}
     Act 'set-text' 'FolderRename.Name' $handle '  '
     Act 'invoke' 'FolderRename.Save' $handle
     Wait-For {(Find-Control $dialog 'FolderRename.Status').Current.Name -eq 'Введите название папки.'} 'Blank name accepted'
@@ -54,11 +55,11 @@ try{
     Act 'set-text' 'FolderRename.Name' $handle '  Проверка переименования  '
     Act 'invoke' 'FolderRename.Save' $handle
     Wait-For {$null -eq (Find-Dialog)} 'Save did not close dialog'
-    Wait-For {(Find-Control $root 'Folder.1.10').Current.Name -eq 'Проверка переименования'} 'Wrong folder renamed'
-    if((Find-Control $root 'Folder.1.11').Current.Name -ne 'Пустая папка'){throw 'New selection was renamed instead of captured folder'}
+    Wait-For {(Find-Control $root 'Folder.1.10').Current.Name -eq 'Проверка переименования (42/125)'} 'Wrong folder renamed'
+    if((Find-Control $root 'Folder.1.11').Current.Name -ne 'Пустая папка (0)'){throw 'New selection was renamed instead of captured folder'}
     $checks.Add('captured-target-preserved-while-navigating')
     Act 'invoke' 'Archive.Refresh'
-    Wait-For {(Find-Control $root 'Folder.1.10').Current.Name -eq 'Проверка переименования'} 'Rename lost on refresh'
+    Wait-For {(Find-Control $root 'Folder.1.10').Current.Name -eq 'Проверка переименования (42/125)'} 'Rename lost on refresh'
     Wait-For {(Find-Control $root 'Archive.Refresh').Current.IsEnabled} 'Refresh did not finish'
     $checks.Add('rename-retained-after-refresh')
     Act 'select' 'Folder.1.10'
@@ -69,7 +70,7 @@ try{
     Act 'set-text' 'FolderRename.Name' $handle 'Не сохранять'
     Act 'invoke' 'FolderRename.Cancel' $handle
     Wait-For {$null -eq (Find-Dialog)} 'Cancel did not close'
-    if((Find-Control $root 'Folder.1.10').Current.Name -ne 'Проверка переименования'){throw 'Cancel wrote name'}
+    if((Find-Control $root 'Folder.1.10').Current.Name -ne 'Проверка переименования (42/125)'){throw 'Cancel wrote name'}
     $checks.Add('cancel-does-not-write')
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath (Join-Path $ArtifactDirectory 'renamed.png')
     # Regression: synchronously completed disposal must not call Close reentrantly from WPF Closing.

@@ -26,7 +26,11 @@ public sealed record ArchiveEmployee(int Id, string Name, bool CanManageFolders 
 public sealed record WorkFolder(WorkFolderKey Key, int? ParentId, string Name, int SortOrder);
 
 /// <summary>Immutable navigation snapshot returned by the archive provider; an empty employee list means no registered workspace.</summary>
-public sealed record ArchiveWorkspace(IReadOnlyList<ArchiveEmployee> Employees, IReadOnlyList<WorkFolder> Folders);
+public sealed record ArchiveWorkspace(IReadOnlyList<ArchiveEmployee> Employees, IReadOnlyList<WorkFolder> Folders)
+{
+    /// <summary>Optional direct-folder counts supplied together with navigation, never inferred from a single visible page.</summary>
+    public IReadOnlyList<FolderCounter> Counters { get; init; } = [];
+}
 
 /// <summary>A visible work-list row. Read state and accounting marks are observations, never inferred permissions.</summary>
 /// <remarks>Title fallback, message time and newline formatting are supplied using the legacy query's semantics.</remarks>

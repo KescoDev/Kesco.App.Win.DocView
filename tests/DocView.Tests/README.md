@@ -103,3 +103,13 @@ source-folder end-work, неизменности прочтения, регис�
 неопределённого ответа, недоступной папки и rollback. SQL использует маркированный
 Fixture B04.02 с полным cleanup. GUI — Test-DocViewWorkHistory.ps1;
 -NativeKeys дополнительно использует Ctrl+Z/Ctrl+Y в проверенном окне DocView.
+
+MessageTests/MessageSqlStandTests: 16 проверок B06.01 — ограниченная очередь,
+последнее выделение, stale completion, hidden/clear/shutdown, ошибки/deadline,
+страницы, роли 23/24, own/substitution/outgoing/personal, дочерние сообщения,
+язык, отзыв замещения и отсутствие read side effects. SQL использует guarded
+rollback-only Fixture из SubstitutionSqlStandTests; sender/time и язык — только
+синтетические данные, триггеры не отключаются. Счётчик unread проверяется через
+реальный receipt и work-trigger, а не произвольное присваивание флага.
+GUI: Test-DocViewMessages.ps1; регрессия отделения имени от счётчика —
+Test-DocViewFolderRename.ps1. Снимки и отчёты остаются вне Git.

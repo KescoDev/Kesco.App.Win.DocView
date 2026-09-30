@@ -129,3 +129,11 @@ presentation context, отмена/дренирование при shutdown. Wor
 содержит legacy-политику по явному выбору пользователя; никакого доступа к WPF/SQL.
 Provider переиспользуется через WorkBatchService. История не является snapshot undo
 всей операции: [зафиксированные ограничения](features/work-history.md) обязательны.
+
+MessageController (B06.01) использует Channel ёмкости 1 и один consumer на
+presentation context. При новом выделении отменяется active read и заменяется
+ожидающий; task каждого отброшенного запроса завершается. Revision блокирует
+устаревшие результаты даже у неотменяемого adapter. Скрытие отменяет чтение;
+shutdown закрывает writer и дожидается consumer. MessageBrowser ограничивает
+deadline, SqlMessageReader вызывает legacy read procedure через DataAccess.
+Просмотр не меняет прочтение; его отдельный контракт — B06.03. См. [сообщения](features/messages.md).

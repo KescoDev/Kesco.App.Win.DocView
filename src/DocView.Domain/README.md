@@ -27,3 +27,8 @@ WorkPlacement, DocumentWorkState и WorkPlacementReceipt описывают пр
 WorkBatchSnapshot/Request/Receipt и WorkFolderChange задают явное намерение группы:
 сохранить неуказанные папки, добавить/удалить указанную принадлежность либо завершить
 всю собственную работу. Согласие на прочтение сообщений отделено от удаления memberships.
+
+DocumentMessage/MessagePage описывают доступные сообщения без команд записи.
+FolderCounter считает непосредственные memberships, а не сумму потомков.
+WorkspaceRules проверяет принадлежность, уникальность и границы счётчиков;
+MessageTests покрывает недопустимые данные до создания дерева.

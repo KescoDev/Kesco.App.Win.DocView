@@ -18,7 +18,10 @@ public sealed class SqlArchiveReader(IDatabaseExecutor database) : IArchiveReade
         var employees = await database.QueryAsync<ArchiveEmployee>("Workspace.Employees", ArchiveSql.Employees, null, cancellationToken).ConfigureAwait(false);
         var rows = await database.QueryAsync<FolderRow>("Workspace.Folders", ArchiveSql.Folders, null, cancellationToken).ConfigureAwait(false);
         if (rows.Count > 10000) throw new InvalidDataException("Workspace exceeds the navigation capacity.");
-        return new ArchiveWorkspace(employees, rows.Select(r => new WorkFolder(new(r.EmployeeId, r.Id), r.ParentId, r.Name, r.SortOrder)).ToArray());
+        var counts = await database.QueryAsync<CounterRow>("Workspace.Counters", ArchiveSql.Counters, null, cancellationToken).ConfigureAwait(false);
+        if (counts.Count > 10000) throw new InvalidDataException("Workspace exceeds the counter capacity.");
+        return new ArchiveWorkspace(employees, rows.Select(r => new WorkFolder(new(r.EmployeeId, r.Id), r.ParentId, r.Name, r.SortOrder)).ToArray())
+        { Counters = counts.Select(r => new FolderCounter(new(r.EmployeeId, r.FolderId == 0 ? null : r.FolderId), r.Total, r.Unread)).ToArray() };
     });
 
     /// <inheritdoc />
@@ -48,4 +51,5 @@ public sealed class SqlArchiveReader(IDatabaseExecutor database) : IArchiveReade
 
     /// <summary>Provider-only shape for Dapper mapping; never a presentation contract.</summary>
     private sealed record FolderRow(int Id, int EmployeeId, int? ParentId, string Name, int SortOrder);
+    private sealed record CounterRow(int EmployeeId, int FolderId, int Total, int Unread);
 }
