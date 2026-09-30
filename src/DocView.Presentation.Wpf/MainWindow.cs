@@ -39,12 +39,17 @@ internal sealed class MainWindow : Window
     private readonly FolderController folderController;
     private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
     private Window? folderEditor;
+    private readonly Func<int, DocumentWorkController>? documentWorkFactory;
+    private readonly Button findDocument, workPlaces;
+    private DocumentWorkController? workController;
+    private DocumentWorkWindow? workWindow;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
+        this.documentWorkFactory = documentWorkFactory;
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -66,6 +71,11 @@ internal sealed class MainWindow : Window
         toolbar.Items.Add(moveFolder);
         toolbar.Items.Add(new TextBlock { Text = demo ? "Тестовый архив · синтетические данные" : "Рабочий архив", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(toolbar, Dock.Top); layout.Children.Add(toolbar);
+        var documentTools = new ToolBar { Padding = new Thickness(6) };
+        findDocument = ActionButton("Документ по коду…", "Archive.FindDocument", () => OpenDocumentWorkAsync(null));
+        workPlaces = ActionButton("Расположения документа…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(model.SelectedDocument?.DocumentId));
+        documentTools.Items.Add(findDocument); documentTools.Items.Add(workPlaces);
+        DockPanel.SetDock(documentTools, Dock.Top); layout.Children.Add(documentTools);
         var status = BoundText(nameof(model.Status), "Archive.Status");
         status.Padding = new Thickness(8); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var error = BoundText(nameof(model.Error), "Archive.Error");
@@ -99,8 +109,8 @@ internal sealed class MainWindow : Window
             if (tree.SelectedItem is not FolderNode folder || !folder.CanCreate) { e.Handled = true; return; }
             ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanCreateFolder();
             ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
-            ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && folderController.CanDelete;
-            ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && folderController.CanMove;
+            ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && workWindow is null && folderController.CanDelete;
+            ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && workWindow is null && folderController.CanMove;
         };
         tree.PreviewMouseRightButtonDown += (_, e) =>
         {
@@ -157,7 +167,7 @@ internal sealed class MainWindow : Window
         Loaded += async (_, _) => await RunAsync(model.RefreshAsync);
         PreviewKeyDown += async (_, e) =>
         {
-            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null) await RunAsync(model.RefreshAsync); }
+            if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null) await RunAsync(model.RefreshAsync); }
             if (e.Key == Key.Escape) { e.Handled = true; model.Cancel(); }
         };
         UpdateState();
@@ -202,11 +212,13 @@ internal sealed class MainWindow : Window
     private void ModelChanged(object? sender, PropertyChangedEventArgs e) => UpdateState();
     private void UpdateState()
     {
-        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null;
+        refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null && workWindow is null;
         renameFolder.IsEnabled = CanRenameFolder();
         createFolder.IsEnabled = CanCreateFolder();
-        deleteFolder.IsEnabled = !closing && folderController.CanDelete;
-        moveFolder.IsEnabled = !closing && folderController.CanMove;
+        deleteFolder.IsEnabled = !closing && workWindow is null && folderController.CanDelete;
+        moveFolder.IsEnabled = !closing && workWindow is null && folderController.CanMove;
+        findDocument.IsEnabled = CanOpenDocumentWork;
+        workPlaces.IsEnabled = CanOpenDocumentWork && model.SelectedDocument is not null && model.SelectedFolder?.CanCreate == true;
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -276,7 +288,7 @@ internal sealed class MainWindow : Window
             pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
-    private bool CanRenameFolder() => !closing && folderController.CanRename;
+    private bool CanRenameFolder() => !closing && workWindow is null && folderController.CanRename;
 
     /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
     private Task OpenRenameAsync()
@@ -294,7 +306,7 @@ internal sealed class MainWindow : Window
         return Task.CompletedTask;
     }
 
-    private bool CanCreateFolder() => !closing && folderController.CanCreate;
+    private bool CanCreateFolder() => !closing && workWindow is null && folderController.CanCreate;
 
     /// <summary>Maps native ordinary/Ctrl drag gestures to the same captured controller used by the destination dialog.</summary>
     /// <remarks>DragDrop only tracks the user's gesture; database work starts asynchronously after it returns. Foreign/process data is rejected.</remarks>
@@ -313,7 +325,7 @@ internal sealed class MainWindow : Window
             var delta = e.GetPosition(tree) - start;
             if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             origin = null;
-            if (!folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
+            if (workWindow is not null || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
             await RunAsync(async () =>
             {
                 var operation = folderController.BeginMove(); drag = operation; destination = null; UpdateState();
@@ -355,7 +367,7 @@ internal sealed class MainWindow : Window
     /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
     private Task OpenMoveAsync()
     {
-        if (closing || !folderController.CanMove) return Task.CompletedTask;
+        if (closing || workWindow is not null || !folderController.CanMove) return Task.CompletedTask;
         var operation = folderController.BeginMove();
         folderEditor = new FolderMoveWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -370,7 +382,7 @@ internal sealed class MainWindow : Window
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
     private Task OpenDeleteAsync()
     {
-        if (closing || !folderController.CanDelete) return Task.CompletedTask;
+        if (closing || workWindow is not null || !folderController.CanDelete) return Task.CompletedTask;
         var operation = folderController.BeginDelete();
         folderEditor = new FolderDeleteWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -398,6 +410,24 @@ internal sealed class MainWindow : Window
         return Task.CompletedTask;
     }
 
+    private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
+    private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
+
+    /// <summary>Captures a code or opens an empty lookup; the controller owns document actions and owner reconciliation.</summary>
+    private Task OpenDocumentWorkAsync(int? documentId)
+    {
+        if (!CanOpenDocumentWork) return Task.CompletedTask;
+        var operation = documentWorkFactory!(OwnEmployeeId!.Value); workController = operation;
+        workWindow = new(operation, documentId) { Owner = this };
+        workWindow.Closed += async (_, _) =>
+        {
+            await operation.DisposeAsync(); workWindow = null; workController = null;
+            if (!closing && operation.RequiresOwnerRefresh) await RunAsync(model.RefreshAsync);
+            UpdateState();
+        };
+        workWindow.Show(); UpdateState(); return Task.CompletedTask;
+    }
+
     /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
     private async Task RunAsync(Func<Task> action)
     {
@@ -416,6 +446,7 @@ internal sealed class MainWindow : Window
         closing = true; IsEnabled = false;
         try
         {
+            if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
             else await folderController.DisposeAsync();
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;

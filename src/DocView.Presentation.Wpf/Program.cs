@@ -21,12 +21,16 @@ internal static class Program
         IArchiveReader reader = database is null ? new SimulatedArchiveReader() : new SqlArchiveReader(database);
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
-        var model = new ArchiveViewModel(new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>()), preview);
+        var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
+        var model = new ArchiveViewModel(browser, preview);
         IFolderWriter folderWriter = database is null ? (SimulatedArchiveReader)reader : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
         var deleter = new FolderDeleter((IFolderDeleter)folderWriter, logging.CreateLogger<FolderDeleter>());
         var mover = new FolderMover((IFolderMover)folderWriter, logging.CreateLogger<FolderMover>());
-        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover));
+        IDocumentWorkStore workStore = database is null ? (SimulatedArchiveReader)reader : new SqlDocumentWorkStore(database);
+        var work = new DocumentWorkService(workStore, logging.CreateLogger<DocumentWorkService>());
+        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
+            employee => new DocumentWorkController(employee, work, browser, creator)));
     }
 }

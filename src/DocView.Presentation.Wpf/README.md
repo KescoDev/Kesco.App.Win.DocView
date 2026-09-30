@@ -40,3 +40,10 @@ UI checks: tools/Test-DocViewArchive.ps1, then -SqlStand; tools/Test-DocViewPrev
 Presentation/application
 tests run without WPF in DocView.Tests. See docs/features/workspace-browser.md
 for legacy references, documented differences and unverified parity.
+
+DocumentWorkWindow — пассивное C# окно точечного поиска по коду, чтения собственных
+расположений и добавления документа, ещё не находящегося в работе. MainWindow
+предоставляет отдельную строку команд «Документ по коду…» / «Расположения документа…».
+MVC-контроллер создаётся composition root; View не обращается к provider.
+Дочернее создание папки использует FolderNameWindow. Закрытие отменяет/дожидается
+задач до освобождения окон. UIA: tools/Test-DocViewDocumentWork.ps1.

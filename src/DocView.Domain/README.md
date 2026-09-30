@@ -18,3 +18,8 @@ FolderMove/FolderMoveKind preserve ordinary drop (Into) and Ctrl-drop (Before)
 intent and reject source roots, self-targets, cross-owner moves and Before-root.
 Actual ancestry/authorization remains a transactional provider responsibility.
 FolderMoveTests covers the independent rules without SQL or WPF.
+
+WorkPlacement, DocumentWorkState и WorkPlacementReceipt описывают принадлежность
+архивного документа рабочей папке и подтверждённый результат добавления.
+Отсутствие рабочих записей не означает отсутствие документа. Root — отдельное
+назначение с null FolderId. Контракты использует B04.01 через Application.

@@ -13,7 +13,8 @@
 Добавлены [создание своих рабочих папок с MVC](features/folder-create.md),
 [переименование](features/folder-rename.md),
 [удаление поддерева с сохранностью архива](features/folder-delete.md) и
-[перенос/порядок папок](features/folder-move.md), а также
+[перенос/порядок папок](features/folder-move.md),
+[добавление одного документа в работу и его расположения](features/document-work.md), а также
 [self-test схемы при сборке](../tools/DocView.SchemaGuard/README.md): быстрый
 отпечаток метаданных; полная сверка исходного DDL запускается отдельно.
 

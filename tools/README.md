@@ -135,3 +135,9 @@ IDs/statuses/dependencies, code/test/evidence paths, 80 MainForm command registr
 and all ContextMode values against the pinned legacy checkout. It runs separately
 from the database build gate and does not mark features complete or claim parity.
 See [the implementation plan](../docs/migration-plan.md).
+
+`Test-DocViewDocumentWork.ps1` проверяет B04.01 на --demo: неверный и неизвестный
+код, отмена без записи, создание вложенного назначения, добавление, запрет
+дубликата, обновление списка, расположение выбранного документа, закрытие владельца
+с открытым дочерним редактором. Использует scoped UIA, не пишет SQL; PNG-checkpoints
+before-add/added/placements и scenario.json сохраняет в TEMP либо ArtifactDirectory.

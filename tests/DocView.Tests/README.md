@@ -80,3 +80,11 @@ captured source, commit/отмену/timeout, ошибочный ответ, о�
 проверяет целостность всего L/R, встречные конкурирующие переносы и создание,
 rollback после выполненного UPDATE. Только маркированные тестовые папки и DML;
 исходный набор восстанавливается, DDL не выполняется.
+
+DocumentWorkTests и DocumentWorkSqlStandTests добавляют 19 проверок B04.01:
+неверные коды/ответы, доступ, captured context, повтор/потерянный ответ, создание
+назначения, отмена/deadline, параллельное добавление и rollback. SQL-тест временно
+создаёт уникально маркированный документ без work memberships; cleanup по точному
+ID/маркеру/создателю удаляет только его. Общий stand guard и SQL collection исключают
+чужие наборы и пересечение сценариев. Новый GUI-сценарий —
+tools/Test-DocViewDocumentWork.ps1 (--demo), checkpoints/JSON вне Git.

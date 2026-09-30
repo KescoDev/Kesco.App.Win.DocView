@@ -37,3 +37,9 @@ IFolderMover. It bounds the write to 30 seconds and logs IDs/outcome/duration.
 The provider serializes hierarchy changes and preserves work/document identities;
 the MVC controller owns the task and reconciles unknown results without retry.
 FolderMoveTests and FolderMoveSqlStandTests cover these contracts.
+
+DocumentWorkService обслуживает точечное чтение по коду, чтение расположений и
+добавление одной рабочей записи через IDocumentWorkStore. Проверяет snapshot и
+квитанцию, передаёт отмену/deadline, сохраняет подтверждённый commit при поздней
+отмене, не повторяет записи автоматически. SQL и права текущего входа принадлежат
+provider; DocumentWorkTests проверяет контракт без WPF/БД.

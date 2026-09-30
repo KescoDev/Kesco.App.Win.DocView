@@ -39,3 +39,10 @@ SqlStandImageCatalog реализует IDocumentImageCatalog: основное 
 до 16 копий архива с сервером текущей машины. Только read-only SELECT.
 Production discovery/репликация не реализованы; локальный каталог стенда не
 маскирует их симулятором. SQL/mapping также проверяется SqlStandTests.
+
+SqlDocumentWorkStore реализует IDocumentWorkStore через authorized views и
+DataAccess. Читает документ независимо от наличия work membership. Add повторно
+проверяет SID, документ и собственную папку, защищает check/insert диапазонной
+блокировкой и сохраняет штатный аудит/триггеры. Дубликат не вызывает UPDATE.
+DocumentWorkSqlStandTests проверяет root/folder, недоступные назначения,
+конкурентные вставки и rollback; [контракт B04.01](../../docs/features/document-work.md).
