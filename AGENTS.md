@@ -195,6 +195,34 @@ case, stop and ask the user before doing so.
 
 Preserve behavior, not technical debt.
 
+### Clean and optimized reimplementation
+
+The user explicitly identifies the legacy implementation as **highly unoptimized
+and potentially redundant**. Treat its source as evidence of existing business
+rules and observable behavior, not as a template for new code, class structure,
+algorithm choice or implementation size.
+
+Implement the established business logic afresh with clean, minimal, maintainable
+code and deliberate performance/resource management. Do not mechanically port
+legacy methods, wrappers, repeated queries, duplicated calculations, intermediate
+objects, full-buffer copies or redundant layers merely because they already exist.
+Identify the purpose of each mechanism; consolidate, simplify or remove it when
+its business purpose can be preserved without it. Avoid replacing old complexity
+with speculative abstractions or unnecessary new infrastructure.
+
+Prefer algorithms and data-access patterns that avoid unnecessary work, repeated
+I/O, allocations and copying. Preserve lazy viewport loading, bounded concurrency
+and memory, asynchronous execution and explicit ownership. Measure hot paths and
+compare equivalent results before claiming a performance improvement.
+
+Potential redundancy is a reason to investigate, not permission to discard
+unexplained business rules, authorization checks, audit effects, error semantics
+or document content. Record which behavior is retained and which obsolete
+implementation mechanism is intentionally replaced. Verify the clean replacement
+through business tests, parity scenarios and relevant performance measurements.
+MVC, assembly boundaries and the prohibition on unauthorized schema changes remain
+mandatory; optimization must not silently change business behavior or image fidelity.
+
 Legacy constructs such as:
 
 - `Application.DoEvents()`;
