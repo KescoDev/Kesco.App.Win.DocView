@@ -1,0 +1,14 @@
+# DocView.Imaging
+
+Read-only PDFiumCore/LibTiff.NET decoding, referenced by Imaging.Worker and the
+development corpus tool/tests, never by WPF or business implementations. One
+PageDecoder owns PDFium initialization; callers must serialize its entire lifetime.
+Every render closes files, pages and bitmaps before returning an owned BGRA frame.
+PDF renders directly into a pinned output buffer. TIFF caches bounded strips/tiles,
+resamples a display rendition, applies TIFF orientation and view rotation. Original
+files are never rewritten. Wang TIFF annotations and PDF forms are refused until
+their content can be represented faithfully. Cancellation means terminating the
+worker; synchronous native decoding is intentionally confined to that process.
+See docs/features/document-preview.md for limits, parity and measurements.
+ImagingTests covers channels, orientations, tile edges, strips, page bounds and
+malformed data; ProcessRendererTests exercises the real child process.

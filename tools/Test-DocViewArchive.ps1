@@ -56,6 +56,7 @@ try {
     & {
         Wait-Condition { (Read-Label 'Archive.Status') -eq 'Документы 1–100' } 'First page did not load.'
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Document.$workItemId"
+        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId 'Archive.MetadataTab'
         Wait-Condition { (Read-Label 'Archive.DocumentCard') -like "*Код документа: $documentId*" } 'Selected document metadata did not load.'
         $checks.Add('first-page-and-document-card')
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath (Join-Path $ArtifactDirectory 'document-card.png')
@@ -73,7 +74,7 @@ try {
         if (Read-Label 'Archive.Error') { throw 'Archive displayed an unexpected error.' }
     }
     $capture = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath (Join-Path $ArtifactDirectory 'final.png')
-    $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -Key 'ALT+F4'
+    $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action close -ProcessId $process.Id
     if (-not $process.WaitForExit(10000)) { throw 'Application did not complete its asynchronous shutdown.' }
     if ($process.ExitCode -ne 0) { throw ('Unexpected exit code: ' + $process.ExitCode) }
     $checks.Add('normal-shutdown')

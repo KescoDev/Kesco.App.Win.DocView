@@ -31,6 +31,13 @@ older branch/publication instructions below:
 - The approved data-access strategy is **ADO.NET + Dapper**. Database connection
   management, query execution and database-error handling must reside in a
   dedicated assembly, as specified under "Database execution assembly" below.
+- The user delegates dependency selection to Codex: prioritize measured performance
+  and open, permissive licenses. This supersedes older instructions to ask the user
+  to choose between credible libraries. Compare relevant implementations on the
+  same corpus, record performance/fidelity/ownership evidence and license notices,
+  then select independently. Do not equate download popularity with performance.
+- The user selected **PDFiumCore + LibTiff.NET in a separate worker process** for
+  read-only preview. See ADR 0003 and the measured imaging workflow limitations.
 - The user authorizes downloading publicly available icons and PDF/TIFF samples
   when needed for the test stand. Verify suitable usage/redistribution rights;
   public availability alone is not a license. Keep a provenance/checksum manifest
@@ -72,8 +79,9 @@ $targetProcessId = 1234 # Substitute the actual DocView test process ID.
 Inspect first; prefer a unique AutomationId or Name and UIA patterns. Pass
 `-WindowHandle` for a specific dialog. Mouse coordinates are physical pixels
 relative to the outer window; log coordinate fallback explicitly. Targets are
-restricted to executables in the two DocView checkouts, input requires foreground
-ownership, and screenshots capture only the selected window. Never target other
+restricted to executables in the two DocView checkouts. Native keyboard/mouse and
+text input require foreground ownership. Semantic UIA select/invoke/close target
+only the verified window and need no global input. Screenshots capture only the selected window. Never target other
 applications or run overlapping input scenarios.
 
 Default operation timeout is 20 seconds (`-TimeoutSeconds`, maximum 60). The

@@ -1,0 +1,50 @@
+using System.Buffers.Binary;
+using System.Text.Json;
+using DocView.Imaging;
+using DocView.Imaging.Contracts;
+
+namespace DocView.Imaging.Worker;
+
+/// <summary>Private binary-stdio decoder host; one request at a time, owned and terminated by the parent application.</summary>
+/// <remarks>
+/// Synchronous codec work is intentionally isolated here. Stdout contains length-prefixed JSON plus BGRA only.
+/// EOF exits and closes resources; cancellation/deadline kills this process. It has no database or UI access.
+/// </remarks>
+internal static class Program
+{
+    private static int Main(string[] args)
+    {
+        if (args is not ["--stdio"]) return 2;
+        using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
+        // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
+        Console.SetError(TextWriter.Null);
+        using var decoder = new PageDecoder();
+        byte[] prefix = new byte[4];
+        while (true)
+        {
+            int first = input.ReadByte(); if (first < 0) return 0;
+            prefix[0] = (byte)first; input.ReadExactly(prefix.AsSpan(1));
+            int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+            if (length is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
+            byte[] json = new byte[length]; input.ReadExactly(json);
+            PageFrame? frame = null; PageReply reply;
+            try
+            {
+                var request = JsonSerializer.Deserialize<PageRequest>(json) ?? throw new InvalidDataException();
+                frame = decoder.Render(request);
+                reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds);
+            }
+            catch (Exception error)
+            {
+                string code = error switch { FileNotFoundException or DirectoryNotFoundException => "MissingFile",
+                    UnauthorizedAccessException => "AccessDenied", UnsupportedDocumentFeaturesException => "UnsupportedContent", NotSupportedException => "Unsupported",
+                    ArgumentOutOfRangeException => "PageRange", _ => "DecodeFailed" };
+                reply = new(0, 0, 0, 0, code, 0);
+            }
+            json = JsonSerializer.SerializeToUtf8Bytes(reply);
+            BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length); output.Write(prefix); output.Write(json);
+            if (frame is not null) output.Write(frame.Pixels);
+            output.Flush();
+        }
+    }
+}

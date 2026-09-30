@@ -1,0 +1,69 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>State of the read-only main-image preview: current page, view rotation, resolution and cancellable loading.</summary>
+/// <remarks>Window-owned, called on the presentation context. Each action owns its returned Task; stale completions are rejected.</remarks>
+public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyChanged, IAsyncDisposable
+{
+    private readonly LatestOperation loading = new();
+    private WorkFolderKey? folder;
+    private int documentId, pageIndex, quarterTurns, resolution = 1600;
+    private PageFrame? frame;
+    private bool busy;
+    private string status = "Выберите документ с изображением.";
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Current bounded BGRA buffer; presentation may copy it into a frozen BitmapSource.</summary>
+    public PageFrame? Frame { get => frame; private set => Set(ref frame, value); }
+    /// <summary>True until the owned preview operation completes or observes cancellation.</summary>
+    public bool IsBusy { get => busy; private set => Set(ref busy, value); }
+    /// <summary>Current zero-based page, kept separate from any uncompleted navigation request.</summary>
+    public int PageIndex { get => pageIndex; private set => Set(ref pageIndex, value); }
+    /// <summary>Page information, empty state or sanitized preview error.</summary>
+    public string Status { get => status; private set => Set(ref status, value); }
+    /// <summary>View-only rotation; never writes a stored rotation or modifies the document.</summary>
+    public int QuarterTurns => quarterTurns;
+    /// <summary>Requested maximum edge; zoom changes rendition resolution within the four-million-pixel budget.</summary>
+    public int Resolution => resolution;
+
+    /// <summary>Invalidates the previous preview immediately on document/folder changes.</summary>
+    public void Clear() { loading.Cancel(); folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; Frame = null; Status = "Выберите документ с изображением."; }
+    /// <summary>Loads page one after metadata has established the current selection.</summary>
+    public Task SelectDocumentAsync(WorkFolderKey key, DocumentDetails details)
+    {
+        Clear(); folder = key; documentId = details.DocumentId;
+        if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }
+        return LoadAsync(0, 0, 1600);
+    }
+    /// <summary>Moves one page only within the decoded document's known bounds.</summary>
+    public Task ChangePageAsync(int delta) => !IsBusy && Frame is { } f && PageIndex + delta >= 0 && PageIndex + delta < f.PageCount
+        ? LoadAsync(PageIndex + delta, quarterTurns, resolution) : Task.CompletedTask;
+    /// <summary>Rotates the rendition clockwise without changing file data or database state.</summary>
+    public Task RotateAsync() => Frame is not null ? LoadAsync(PageIndex, (quarterTurns + 1) % 4, resolution) : Task.CompletedTask;
+    /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
+    public Task ZoomAsync(int delta) => Frame is not null ? LoadAsync(PageIndex, quarterTurns, Math.Clamp(resolution + delta * 400, 800, 3200)) : Task.CompletedTask;
+    /// <summary>Cancels the decoder operation and clears its potentially outdated page.</summary>
+    public void Cancel() { loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
+    /// <summary>Cancels and awaits owned requests before the renderer process is disposed.</summary>
+    public ValueTask DisposeAsync() => loading.DisposeAsync();
+
+    /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
+    private Task LoadAsync(int page, int rotation, int detail)
+    {
+        if (folder is null) return Task.CompletedTask;
+        var key = folder; int id = documentId;
+        Frame = null; Status = "Загрузка страницы…";
+        return loading.RunAsync(token => preview.LoadAsync(key, id, page, detail, detail, rotation, token), result =>
+        {
+            Frame = result; PageIndex = page; quarterTurns = rotation; resolution = detail;
+            Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
+        }, error => { Frame = null; Status = error is PreviewException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value);
+    }
+    private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    { if (EqualityComparer<T>.Default.Equals(field, value)) return; field = value; PropertyChanged?.Invoke(this, new(name)); }
+}

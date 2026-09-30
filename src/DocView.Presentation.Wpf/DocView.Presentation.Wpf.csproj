@@ -10,6 +10,19 @@
     <ProjectReference Include="../DocView.Persistence.SqlServer/DocView.Persistence.SqlServer.csproj" />
     <ProjectReference Include="../DocView.Simulation/DocView.Simulation.csproj" />
     <ProjectReference Include="../DocView.Infrastructure/DocView.Infrastructure.csproj" />
+    <ProjectReference Include="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
   </ItemGroup>
+  <Target Name="CopyImagingWorker" AfterTargets="Build">
+    <ItemGroup>
+      <ImagingWorkerFiles Include="../DocView.Imaging.Worker/bin/$(Configuration)/net10.0/win-x64/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ImagingWorkerFiles)" DestinationFiles="@(ImagingWorkerFiles->'$(OutDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishImagingWorker" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishedWorkerFiles Include="../DocView.Imaging.Worker/bin/$(Configuration)/net10.0/win-x64/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PublishedWorkerFiles)" DestinationFiles="@(PublishedWorkerFiles->'$(PublishDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

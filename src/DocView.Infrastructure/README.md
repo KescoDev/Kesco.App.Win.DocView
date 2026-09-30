@@ -9,3 +9,10 @@ Raw external exception messages are omitted. No old-file retention policy yet.
 The project references Application and its logging abstractions; Domain and
 Application must not reference it. Persistence execution has its own DataAccess
 assembly. LoggingTests verifies structured scopes and flush/ownership behavior.
+
+ProcessPageRenderer implements IImagePageRenderer using one owned Windows job and
+child process, asynchronous binary pipes, bounded responses and a 20-second deadline.
+It serializes requests; cancellation kills the active owned child, never another
+call's worker while waiting for the gate. No native codec is loaded in this assembly.
+ArchiveImagePath preserves ID-derived legacy filenames. ProcessRendererTests verifies
+real decoding, malformed/missing-file recovery, active/queued cancellation and shutdown.

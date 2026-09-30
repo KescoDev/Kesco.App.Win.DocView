@@ -13,3 +13,9 @@ ROW_NUMBER обеспечивает ограниченную загрузку. �
 
 Контракт и ограничения: [сценарий](../../docs/features/workspace-browser.md).
 Проверки: PersistenceTests и SqlStandTests в DocView.Tests.
+
+SqlStandImageCatalog реализует IDocumentImageCatalog: основное изображение,
+авторизованные views и повторная проверка папки, сохранённый поворот страницы,
+до 16 копий архива с сервером текущей машины. Только read-only SELECT.
+Production discovery/репликация не реализованы; локальный каталог стенда не
+маскирует их симулятором. SQL/mapping также проверяется SqlStandTests.

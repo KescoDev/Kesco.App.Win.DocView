@@ -17,9 +17,11 @@ internal static class Program
         bool demo = args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
-        IArchiveReader reader = demo ? new SimulatedArchiveReader()
-            : new SqlArchiveReader(SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>()));
-        var model = new ArchiveViewModel(new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>()));
-        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>()));
+        var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
+        IArchiveReader reader = database is null ? new SimulatedArchiveReader() : new SqlArchiveReader(database);
+        var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
+        var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
+        var model = new ArchiveViewModel(new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>()), preview);
+        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer));
     }
 }

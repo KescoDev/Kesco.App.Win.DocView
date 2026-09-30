@@ -1,0 +1,122 @@
+using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.Contracts;
+
+namespace DocView.Imaging;
+
+/// <summary>Read-only TIFF rendition using bounded strip/tile caching and bilinear display resampling.</summary>
+/// <remarks>
+/// Called only by PageDecoder inside the worker. Never allocates a whole multi-page document.
+/// LibTiff RGBA conversion matches legacy's 8-bit display path; ICC/color-managed editing is not claimed.
+/// Handles TIFF orientations 1–8 before the requested view rotation. Buffers and Tiff handle are request-owned.
+/// </remarks>
+internal static class TiffPageDecoder
+{
+    /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
+    internal static PageFrame Render(PageRequest request)
+    {
+        using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
+        int count = file.NumberOfDirectories();
+        if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
+            throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
+        // Legacy ImageModel reads Wang/OI annotation tag 32932 separately from the raster.
+        // Refuse this page until that overlay renderer exists, rather than losing document content silently.
+        if (file.GetField((TiffTag)32932) is not null) throw new UnsupportedDocumentFeaturesException();
+        int width = file.GetField(TiffTag.IMAGEWIDTH)[0].ToInt(), height = file.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
+        if (width is < 1 or > 200000 || height is < 1 or > 200000) throw new InvalidDataException("Invalid TIFF dimensions.");
+        int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt();
+        if (orientation is < 1 or > 8) throw new NotSupportedException("Unsupported TIFF orientation.");
+        // Normalize only the decoder's in-memory tag; the source is opened read-only and is never rewritten.
+        file.SetField(TiffTag.ORIENTATION, Orientation.TOPLEFT);
+        bool transposed = orientation >= 5;
+        int orientedWidth = transposed ? height : width, orientedHeight = transposed ? width : height;
+        bool rotate = request.QuarterTurns % 2 != 0;
+        var size = PageProtocol.Fit(rotate ? orientedHeight : orientedWidth, rotate ? orientedWidth : orientedHeight, request.MaxWidth, request.MaxHeight);
+        bool swapped = transposed ^ rotate;
+        int rawWidth = swapped ? size.Height : size.Width, rawHeight = swapped ? size.Width : size.Height;
+        byte[] pixels = new byte[checked(rawWidth * rawHeight * 4)];
+        var blocks = new Blocks(file, width, height);
+        // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
+        for (int y = 0; y < rawHeight; y++)
+        for (int x = 0; x < rawWidth; x++)
+        {
+            double u = (x + 0.5) / rawWidth, v = (y + 0.5) / rawHeight;
+            double sx = Math.Clamp(u * width - 0.5, 0, width - 1), sy = Math.Clamp(v * height - 0.5, 0, height - 1);
+            int x0 = (int)sx, y0 = (int)sy, x1 = Math.Min(x0 + 1, width - 1), y1 = Math.Min(y0 + 1, height - 1);
+            double fx = sx - x0, fy = sy - y0;
+            int a = blocks.Pixel(x0, y0), b = blocks.Pixel(x1, y0), c = blocks.Pixel(x0, y1), d = blocks.Pixel(x1, y1);
+            int dest = (y * rawWidth + x) * 4;
+            for (int channel = 0; channel < 3; channel++)
+            {
+                int shift = (2 - channel) * 8; // LibTiff ABGR integer to BGRA bytes, composited on white.
+                static int Component(int rgba, int shift) => Math.Min(255, ((rgba >> shift) & 255) + 255 - (int)((uint)rgba >> 24));
+                double top = Component(a, shift) * (1 - fx) + Component(b, shift) * fx;
+                double bottom = Component(c, shift) * (1 - fx) + Component(d, shift) * fx;
+                pixels[dest + channel] = (byte)Math.Clamp((int)Math.Round(top * (1 - fy) + bottom * fy), 0, 255);
+            }
+            pixels[dest + 3] = 255;
+        }
+        if (orientation != 1 || request.QuarterTurns != 0)
+        {
+            byte[] transformed = new byte[pixels.Length];
+            for (int y = 0; y < rawHeight; y++)
+            for (int x = 0; x < rawWidth; x++)
+            {
+                (int ox, int oy) = orientation switch { 2 => (rawWidth - 1 - x, y), 3 => (rawWidth - 1 - x, rawHeight - 1 - y),
+                    4 => (x, rawHeight - 1 - y), 5 => (y, x), 6 => (rawHeight - 1 - y, x),
+                    7 => (rawHeight - 1 - y, rawWidth - 1 - x), 8 => (y, rawWidth - 1 - x), _ => (x, y) };
+                int ow = transposed ? rawHeight : rawWidth, oh = transposed ? rawWidth : rawHeight;
+                (ox, oy) = request.QuarterTurns switch { 1 => (oh - 1 - oy, ox), 2 => (ow - 1 - ox, oh - 1 - oy), 3 => (oy, ow - 1 - ox), _ => (ox, oy) };
+                Buffer.BlockCopy(pixels, (y * rawWidth + x) * 4, transformed, (oy * size.Width + ox) * 4, 4);
+            }
+            pixels = transformed;
+        }
+        return new(count, size.Width, size.Height, pixels, 0);
+    }
+
+    /// <summary>At most 1024 decoded blocks/128 MiB, with recycled evictions; enough to retain a row of tiles.</summary>
+    private sealed class Blocks
+    {
+        private readonly Tiff file;
+        private readonly int width, height, blockWidth, blockHeight;
+        private readonly bool tiled;
+        private readonly Dictionary<(int X, int Y), (int[] Pixels, long Access)> cache = [];
+        private long clock, bytes;
+        private int lastX = -1, lastY = -1;
+        private int[]? lastPixels;
+        internal Blocks(Tiff file, int width, int height)
+        {
+            this.file = file; this.width = width; this.height = height; tiled = file.IsTiled();
+            blockWidth = tiled ? file.GetField(TiffTag.TILEWIDTH)[0].ToInt() : width;
+            blockHeight = tiled ? file.GetField(TiffTag.TILELENGTH)[0].ToInt() : Math.Min(height, file.GetFieldDefaulted(TiffTag.ROWSPERSTRIP)[0].ToInt());
+            if (blockHeight == -1) blockHeight = height;
+            if (blockWidth <= 0 || blockHeight <= 0 || (long)blockWidth * blockHeight * 4 > 64 * 1024 * 1024)
+                throw new NotSupportedException("TIFF block exceeds the decoder budget.");
+        }
+        internal int Pixel(int x, int y)
+        {
+            var key = (X: x / blockWidth, Y: y / blockHeight);
+            // Adjacent resampling taps normally share a block. Avoid millions of dictionary writes
+            // per displayed page; LRU age only needs updating when the active block changes.
+            int actualHeight = tiled ? blockHeight : Math.Min(blockHeight, height - key.Y * blockHeight);
+            int index = (actualHeight - 1 - y % blockHeight) * blockWidth + x % blockWidth;
+            if (lastX == key.X && lastY == key.Y) return lastPixels![index];
+            if (!cache.TryGetValue(key, out var block))
+            {
+                long required = (long)blockWidth * blockHeight * 4;
+                int[]? recycled = null;
+                while (cache.Count >= (tiled ? 1024 : 4) || bytes + required > 128 * 1024 * 1024)
+                {
+                    var oldest = cache.MinBy(e => e.Value.Access); bytes -= oldest.Value.Pixels.LongLength * 4; cache.Remove(oldest.Key);
+                    if (oldest.Value.Pixels.LongLength * 4 == required) recycled = oldest.Value.Pixels;
+                }
+                int[] data = recycled ?? new int[blockWidth * blockHeight];
+                bool ok = tiled ? file.ReadRGBATile(key.X * blockWidth, key.Y * blockHeight, data) : file.ReadRGBAStrip(key.Y * blockHeight, data);
+                if (!ok) throw new InvalidDataException("TIFF block cannot be decoded.");
+                block = (data, 0); bytes += required;
+            }
+            cache[key] = (block.Pixels, ++clock);
+            lastX = key.X; lastY = key.Y; lastPixels = block.Pixels;
+            return block.Pixels[index];
+        }
+    }
+}

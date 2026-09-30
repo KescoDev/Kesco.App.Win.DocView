@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using DocView.Domain;
 using DocView.Infrastructure;
 using DocView.Presentation.Core;
@@ -13,10 +14,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Archive browser with navigation/work list on the left and the selected metadata card on the right.</summary>
+/// <summary>Archive browser with navigation/work list on the left and read-only image/metadata tabs on the right.</summary>
 /// <remarks>
 /// Retains the composition from legacy MainFormDialog.Designer/resx. Owns the model until async close;
-/// event-handler Tasks are awaited. Image opening, write commands and automatic read marking are not implemented.
+/// event-handler Tasks are awaited. Preview changes no files, stored rotations or read marks.
 /// </remarks>
 internal sealed class MainWindow : Window
 {
@@ -25,12 +26,19 @@ internal sealed class MainWindow : Window
     private readonly ILogger logger;
     private readonly Button refresh, cancel, previous, next;
     private readonly TextBlock card;
+    private readonly IAsyncDisposable? previewResources;
+    private Image? pageImage;
+    private TextBlock? pageStatus;
+    private ScrollViewer? imageScroll;
+    private Button? pagePrevious, pageNext, pageRotate, zoomIn, zoomOut;
+    private DocView.Imaging.Contracts.PageFrame? displayedFrame;
     private bool closing, allowClose;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
+        this.previewResources = previewResources;
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -86,7 +94,7 @@ internal sealed class MainWindow : Window
         split.Children.Add(left);
         var vertical = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Gainsboro };
         Grid.SetColumn(vertical, 1); split.Children.Add(vertical);
-        var right = new DockPanel { Margin = new Thickness(20) };
+        var right = new DockPanel { Margin = new Thickness(12) };
         var heading = new TextBlock { Text = "Карточка документа", FontSize = 22, Margin = new Thickness(0, 0, 0, 16) };
         DockPanel.SetDock(heading, Dock.Top); right.Children.Add(heading);
         var scope = new TextBlock { Text = "Реквизиты · просмотр без изменения отметки прочтения", Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18) };
@@ -94,8 +102,14 @@ internal sealed class MainWindow : Window
         card = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 26 };
         AutomationProperties.SetAutomationId(card, "Archive.DocumentCard");
         right.Children.Add(new ScrollViewer { Content = card, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        Grid.SetColumn(right, 2); split.Children.Add(right); layout.Children.Add(split); Content = layout;
+        var tabs = new TabControl();
+        var imageTab = new TabItem { Header = "Изображение", Content = CreatePreviewPane() };
+        var metadataTab = new TabItem { Header = "Реквизиты", Content = right };
+        AutomationProperties.SetAutomationId(imageTab, "Archive.ImageTab"); AutomationProperties.SetAutomationId(metadataTab, "Archive.MetadataTab");
+        tabs.Items.Add(imageTab); tabs.Items.Add(metadataTab); tabs.SelectedIndex = model.Preview is null ? 1 : 0;
+        Grid.SetColumn(tabs, 2); split.Children.Add(tabs); layout.Children.Add(split); Content = layout;
         model.PropertyChanged += ModelChanged;
+        if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
         Loaded += async (_, _) => await RunAsync(model.RefreshAsync);
         PreviewKeyDown += async (_, e) =>
         {
@@ -145,14 +159,64 @@ internal sealed class MainWindow : Window
     private void UpdateState()
     {
         refresh.IsEnabled = !closing && !model.IsBusy;
-        cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy);
+        cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
         if (model.IsCardBusy) card.Text = "Загрузка реквизитов…";
         else if (model.Details is { } d)
             card.Text = $"{d.Title}\n\nТип: {d.TypeName}\nНомер: {d.Number}\nДата: {d.DocumentDate:dd.MM.yyyy}\nКод документа: {d.DocumentId}\n\n{d.Description}\n\nПризнак защиты: {d.Protection}\nСохранено: {d.SavedAt:dd.MM.yyyy HH:mm}\nИзменено: {d.ModifiedAt:dd.MM.yyyy HH:mm}\n\n" +
-                (d.MainImageId is { } image ? $"Основное изображение: {image}. Просмотр изображений ещё недоступен." : "Основное изображение не назначено.");
+                (d.MainImageId is { } image ? $"Основное изображение: {image}. См. вкладку «Изображение»." : "Основное изображение не назначено.");
         else card.Text = "Выберите документ в списке слева.";
+        UpdatePreview();
+    }
+
+    /// <summary>Builds the page surface and view-only navigation; decoding stays behind the application port.</summary>
+    private FrameworkElement CreatePreviewPane()
+    {
+        var pane = new DockPanel { Margin = new Thickness(6), Background = Brushes.WhiteSmoke };
+        var toolbar = new WrapPanel { Margin = new Thickness(0, 0, 0, 5) };
+        var preview = model.Preview;
+        pagePrevious = ActionButton("◀", "Preview.Previous", () => preview?.ChangePageAsync(-1) ?? Task.CompletedTask);
+        pageNext = ActionButton("▶", "Preview.Next", () => preview?.ChangePageAsync(1) ?? Task.CompletedTask);
+        pageRotate = ActionButton("Повернуть", "Preview.Rotate", () => preview?.RotateAsync() ?? Task.CompletedTask);
+        zoomOut = ActionButton("−", "Preview.ZoomOut", () => preview?.ZoomAsync(-1) ?? Task.CompletedTask);
+        zoomIn = ActionButton("+", "Preview.ZoomIn", () => preview?.ZoomAsync(1) ?? Task.CompletedTask);
+        foreach (var button in new[] { pagePrevious, pageNext, pageRotate, zoomOut, zoomIn }) toolbar.Children.Add(button);
+        DockPanel.SetDock(toolbar, Dock.Top); pane.Children.Add(toolbar);
+        pageStatus = new TextBlock { Padding = new Thickness(5), TextWrapping = TextWrapping.Wrap };
+        AutomationProperties.SetAutomationId(pageStatus, "Preview.Status"); DockPanel.SetDock(pageStatus, Dock.Bottom); pane.Children.Add(pageStatus);
+        pageImage = new Image { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+        AutomationProperties.SetAutomationId(pageImage, "Preview.Page");
+        imageScroll = new ScrollViewer { Content = pageImage, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+        imageScroll.SizeChanged += (_, _) => UpdatePreviewWidth(); pane.Children.Add(imageScroll); return pane;
+    }
+
+    private void UpdatePreview()
+    {
+        if (pageStatus is null) return;
+        var preview = model.Preview; var frame = preview?.Frame;
+        pageStatus.Text = preview?.Status ?? "Синтетический режим списка не содержит файлов изображений.";
+        bool ready = !closing && preview is { IsBusy: false, Frame: not null };
+        pagePrevious!.IsEnabled = ready && preview!.PageIndex > 0;
+        pageNext!.IsEnabled = ready && preview!.PageIndex + 1 < frame!.PageCount;
+        pageRotate!.IsEnabled = ready; zoomIn!.IsEnabled = ready && preview!.Resolution < 3200; zoomOut!.IsEnabled = ready && preview!.Resolution > 800;
+        if (!ReferenceEquals(displayedFrame, frame))
+        {
+            displayedFrame = frame;
+            if (frame is null) pageImage!.Source = null;
+            else
+            {
+                // WPF owns its copy; a frozen source is detached from decoder/IPC buffer lifetime.
+                var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4);
+                bitmap.Freeze(); pageImage!.Source = bitmap; imageScroll!.ScrollToTop();
+            }
+        }
+        UpdatePreviewWidth();
+    }
+    private void UpdatePreviewWidth()
+    {
+        if (pageImage is not null && imageScroll is not null && model.Preview is { Frame: { } frame } preview)
+            pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
     /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
@@ -171,7 +235,13 @@ internal sealed class MainWindow : Window
         e.Cancel = true;
         if (closing) return;
         closing = true; IsEnabled = false;
-        try { await model.DisposeAsync(); model.PropertyChanged -= ModelChanged; await logs.DisposeAsync(); }
+        try
+        {
+            await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
+            if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
+            if (previewResources is not null) await previewResources.DisposeAsync();
+            await logs.DisposeAsync();
+        }
         finally { allowClose = true; Close(); }
     }
 }

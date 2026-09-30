@@ -45,6 +45,20 @@ public sealed class SqlStandTests
     }
 
     [SqlStandFact]
+    public async Task MainImageUsesAuthorizedFolderAndLocalArchiveMetadata()
+    {
+        var executor = Executor(); var reader = new SqlArchiveReader(executor);
+        var workspace = await reader.GetWorkspaceAsync(default); var root = new WorkFolderKey(workspace.Employees.Single().Id);
+        var document = (await reader.GetDocumentsAsync(root, new(), default)).Items.First();
+        var catalog = new SqlStandImageCatalog(executor, Environment.MachineName);
+        var image = await catalog.FindMainImageAsync(root, document.DocumentId, 0, default);
+        Assert.NotNull(image); Assert.Equal("PDF", image.Format); Assert.Equal(3, image.DeclaredPages); Assert.Equal(0, image.StoredQuarterTurns);
+        Assert.Equal(document.MainImageId, image.ImageId); Assert.Single(image.ArchiveRoots);
+        Assert.Null(await catalog.FindMainImageAsync(workspace.Folders.First().Key, document.DocumentId, 0, default));
+        Assert.Null(await new SqlStandImageCatalog(executor, "nonexistent-stand").FindMainImageAsync(root, document.DocumentId, 0, default));
+    }
+
+    [SqlStandFact]
     public async Task ExecutorMapsNullableAndCyrillicMetadataWithoutDroppingUnicode()
     {
         var rows = await Executor().QueryAsync<WorkDocument>("Test.Mapping", """

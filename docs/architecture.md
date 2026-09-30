@@ -2,20 +2,24 @@
 
 Новая реализация .NET 10 / WPF строит интерфейс в C#, без XAML и WinForms.
 Текущий вертикальный сценарий — чтение рабочих папок, списка и реквизитов
-документа. Реализация и ограничения описаны в [сценарии](features/workspace-browser.md).
+документа и [PDF/TIFF preview](features/document-preview.md). Реализация списка
+описана в [сценарии](features/workspace-browser.md).
 
 ## Границы сборок
 
 | Проект | Реализованная ответственность | Зависимости |
 | --- | --- | --- |
 | DocView.Domain | Идентичность папки, модели списка/карточки, границы страниц, проверка иерархии | Базовая библиотека .NET |
-| DocView.Application | ArchiveBrowser, порт IArchiveReader, проверка результата, отмена, deadline, диагностика | Domain, Logging.Abstractions |
+| DocView.Application | ArchiveBrowser, DocumentPreview, порты каталога/renderer, проверка результата, отмена, deadline, диагностика | Domain, Imaging.Contracts, Logging.Abstractions |
 | DocView.Presentation.Core | Состояние окна, дерево, выбор, страницы, защита от устаревших результатов | Application; без WPF |
 | DocView.Presentation.Wpf | Главное окно, дерево, таблица, карточка, UI actions и composition root | Presentation.Core и сборки, подключаемые только в Program |
 | DocView.DataAccess | Единственная точка соединений, ADO.NET/Dapper, выполнения и классификации ошибок БД | SqlClient, Dapper, Logging.Abstractions; без бизнес-слоёв |
 | DocView.Persistence.SqlServer | SQL авторизованных legacy views, параметры, mapping и перевод ошибки в контракт Application | Application, DataAccess |
 | DocView.Simulation | Явный тестовый архив с 125 синтетическими документами | Application |
-| DocView.Infrastructure | Ограниченная очередь структурированных JSON-журналов | Logging.Abstractions |
+| DocView.Infrastructure | Журналы, ProcessPageRenderer, Windows job, адресация архивных файлов | Application |
+| DocView.Imaging.Contracts | Ограниченные DTO кадра/IPC | Базовая библиотека .NET |
+| DocView.Imaging | PDFium/LibTiff, страничное декодирование | Imaging.Contracts, кодеки |
+| DocView.Imaging.Worker | Изолированный host, stdin/stdout protocol | Imaging; без WPF/БД |
 
 `Program` создаёт объекты и внедряет зависимости через конструкторы. WPF event
 handlers вызывают presentation model; SQL, драйверы и файловые операции в них
@@ -24,8 +28,8 @@ handlers вызывают presentation model; SQL, драйверы и файл�
 
 Для PostgreSQL потребуется новый IArchiveReader и соответствующий механизм
 исполнения в границе DataAccess. Domain/Application/Presentation не получают
-SQL, SqlConnection, DataTable или исключения драйвера. PostgreSQL-провайдер,
-Imaging и Integrations ещё не реализованы; пустых проектов-заглушек для них нет.
+SQL, SqlConnection, DataTable или исключения драйвера. PostgreSQL-провайдер
+и Integrations ещё не реализованы; пустых проектов-заглушек для них нет.
 
 ## Поток чтения и владение
 
@@ -40,7 +44,7 @@ SQL-реализация вызывает `IDatabaseExecutor`, который е
 могут измениться. API записи и транзакций ещё нет.
 
 Выбор новых данных отменяет старый запрос и делает его результат неактуальным.
-У навигации и карточки по одному `LatestOperation`: максимум один выполняющийся
+У навигации, карточки и preview по одному `LatestOperation`: максимум один выполняющийся
 запрос в каждом слоте; новые ожидающие запросы отменяют предыдущие. Версия
 запроса защищает состояние даже от провайдера, игнорирующего отмену. Presentation
 вызывается с UI context и возвращается на него; Application и провайдеры не
@@ -93,9 +97,9 @@ SQL integration tests; UI проверяется на интерактивной
 
 ## Следующие подсистемы
 
-Просмотр TIFF/PDF потребует отдельного Imaging-контракта с явным владением
-страницами, потоками и native resources. Библиотеки выбираются после сравнения
-лицензий, совместимости и измерений на тестовом корпусе. Изменение документа,
+Просмотр TIFF/PDF использует [отдельный worker](adr/0003-isolated-imaging.md).
+Каталог стенда пока поддерживает только локальные архивы. Production discovery,
+репликация, аннотации и формы требуют продолжения миграции. Изменение документа,
 прочтение, поиск и сохранение требуют анализа существующих SQL/триггеров и
 транзакционных границ. UDP, печать, сканирование и почта получат отдельные
 адаптеры и согласованные симуляторы. Эти функции ещё не реализованы.

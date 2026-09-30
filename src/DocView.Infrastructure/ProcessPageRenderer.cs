@@ -1,0 +1,119 @@
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.Text.Json;
+using DocView.Application;
+using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Owns one persistent decoder process and serializes its length-prefixed stdio protocol asynchronously.</summary>
+/// <remarks>
+/// Used by DocumentPreview. One in-flight request, a 20-second deadline, at most 16 MiB pixel response and
+/// a 512 MiB Windows job. Cancellation/invalid transport kills only the owned process; the next call restarts it.
+/// No file reads or codec calls happen on the WPF thread. Composition root disposes after presentation closes.
+/// </remarks>
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger) : IImagePageRenderer
+{
+    // Protects the request/response pairing and process lifecycle from overlapping callers.
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly CancellationTokenSource lifetime = new();
+    private Process? process;
+    private DecoderJob? job;
+    private bool disposed;
+
+    /// <inheritdoc />
+    public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
+        bool acquired = false;
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
+            ObjectDisposedException.ThrowIf(disposed, this);
+            foreach (string root in image.ArchiveRoots.Take(16))
+            {
+                var request = new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format), pageIndex, maxWidth, maxHeight, quarterTurns);
+                PageProtocol.Validate(request);
+                EnsureStarted();
+                byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
+                if (json.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Oversized decoder request.");
+                byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
+                var input = process!.StandardInput.BaseStream; var output = process.StandardOutput.BaseStream;
+                await input.WriteAsync(prefix, linked.Token).ConfigureAwait(false); await input.WriteAsync(json, linked.Token).ConfigureAwait(false);
+                await input.FlushAsync(linked.Token).ConfigureAwait(false);
+                await output.ReadExactlyAsync(prefix, linked.Token).ConfigureAwait(false);
+                int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+                if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid decoder response.");
+                json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
+                var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
+                if (reply.Error is not null)
+                {
+                    if (reply.ByteCount != 0) throw new InvalidDataException("Invalid error frame.");
+                    if (reply.Error == "MissingFile") continue;
+                    throw new PreviewException(reply.Error switch { "UnsupportedContent" => "Изображение содержит аннотации TIFF или формы PDF, просмотр которых ещё не реализован. Используйте исходный DocView.",
+                        "Unsupported" => "Формат или размер блока изображения пока не поддерживается.",
+                        "PageRange" => "Страница больше недоступна. Откройте документ заново.", "AccessDenied" => "Нет доступа к файлу изображения.",
+                        _ => "Не удалось прочитать страницу: файл повреждён, защищён паролем или имеет неподдерживаемые данные." });
+                }
+                if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
+                    (long)reply.Width * reply.Height > PageProtocol.MaxPixels || reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= pageIndex)
+                    throw new InvalidDataException("Unbounded decoder frame.");
+                byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, linked.Token).ConfigureAwait(false);
+                linked.Token.ThrowIfCancellationRequested();
+                logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
+                    image.ImageId, pageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
+                return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds);
+            }
+            throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
+        }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested)
+        {
+            if (acquired) await StopAsync().ConfigureAwait(false);
+            if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
+            throw new PreviewException("Декодирование страницы превысило время ожидания.");
+        }
+        catch (PreviewException) { throw; }
+        catch (Exception error)
+        {
+            if (acquired) await StopAsync().ConfigureAwait(false);
+            logger.LogError("Decoder transport failed: {ExceptionType}", error.GetType().Name);
+            throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
+        }
+        finally { if (acquired) gate.Release(); }
+    }
+
+    /// <summary>Creates the owned process and assigns resource/lifetime limits before any filename is sent.</summary>
+    private void EnsureStarted()
+    {
+        if (process is not null && !process.HasExited) return;
+        job?.Dispose(); process?.Dispose(); job = null; process = null;
+        var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true };
+        start.ArgumentList.Add("--stdio");
+        process = Process.Start(start) ?? throw new InvalidOperationException("Decoder did not start.");
+        job = new DecoderJob(process);
+        logger.LogDebug("Decoder worker started: {ProcessId}", process.Id);
+    }
+
+    /// <summary>Closes the job and observes child exit without masking the original request error; caller holds the request gate.</summary>
+    private async Task StopAsync()
+    {
+        if (process is null) return;
+        job?.Dispose(); job = null;
+        try { if (!process.HasExited) process.Kill(entireProcessTree: true); await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false); }
+        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
+        { logger.LogWarning("Decoder cleanup failed: {ExceptionType}", error.GetType().Name); }
+        finally { process.Dispose(); process = null; }
+    }
+
+    /// <summary>Cancels any request, observes its exit and closes the owned process; no worker survives window shutdown.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (disposed) return;
+        lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);
+        try { if (disposed) return; disposed = true; await StopAsync().ConfigureAwait(false); }
+        finally { gate.Release(); }
+    }
+}

@@ -1,0 +1,42 @@
+using System.Diagnostics;
+using System.Text.Json;
+using DocView.Imaging;
+using DocView.Imaging.Contracts;
+
+namespace DocView.ImagingFixtures;
+
+/// <summary>Development-only corpus generator and bounded renderer measurement entry point; never referenced by the application.</summary>
+internal static class Program
+{
+    private static int Main(string[] args)
+    {
+        if (args is ["--stdio"])
+        {
+            // Deliberately unresponsive test adapter: the marker proves the parent sent a request
+            // before cancellation/timeout. Only ProcessRendererTests launch this as a worker.
+            using var input = Console.OpenStandardInput(); byte[] prefix = new byte[4]; input.ReadExactly(prefix);
+            int count = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(prefix);
+            if (count is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
+            byte[] json = new byte[count]; input.ReadExactly(json);
+            var request = JsonSerializer.Deserialize<PageRequest>(json)!;
+            File.WriteAllText(request.FilePath + ".started", Environment.ProcessId.ToString());
+            return input.ReadByte(); // Parent is waiting for a reply and must terminate this owned child.
+        }
+        if (args is ["create", var directory]) { Console.WriteLine(JsonSerializer.Serialize(FixtureCorpus.Create(directory))); return 0; }
+        if (args is [var mode, var file] && mode is "measure" or "measure-full")
+        {
+            using var decoder = new PageDecoder(); var rows = new List<object>();
+            for (int i = 0; i < 4; i++)
+            {
+                var watch = Stopwatch.StartNew(); long before = GC.GetTotalAllocatedBytes(true);
+                var frame = mode == "measure-full" ? RasterBaseline.Render(file) : decoder.Render(new PageRequest(file, 0, 1600, 1600));
+                long elapsed = watch.ElapsedMilliseconds, allocated = GC.GetTotalAllocatedBytes(true) - before;
+                rows.Add(new { Iteration = i, ElapsedMs = elapsed,
+                    AllocatedBytes = allocated, frame.Width, frame.Height, frame.PageCount,
+                    PixelSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(frame.Pixels)) });
+            }
+            Console.WriteLine(JsonSerializer.Serialize(new { Rows = rows, PeakWorkingSet = Process.GetCurrentProcess().PeakWorkingSet64 })); return 0;
+        }
+        return 2;
+    }
+}

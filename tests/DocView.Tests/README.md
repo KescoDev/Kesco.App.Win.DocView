@@ -30,3 +30,13 @@ Remove-Item Env:\DOCVIEW_TEST_SQL
 порядок конкурентных application-запросов задаётся TaskCompletionSource.
 GUI-тесты запускаются отдельно: tools/Test-DocViewArchive.ps1 (симулятор),
 затем тот же скрипт с -SqlStand. Скриншоты и журналы остаются вне Git.
+
+ImagingTests проверяет PDF/TIFF на синтетическом корпусе, ориентацию, BGRA,
+частичные tiles/strips, G4, отказы при аннотациях и порче файла. Запускается на
+Windows x64 с native PDFium; один класс сериализует его глобальное состояние.
+ProcessRendererTests запускает настоящий decoder и отдельный зависающий stub,
+проверяет active/queued cancellation, deadline, restart и disposal; файлы создаются
+в собственных временных каталогах и удаляются. PreviewTests не требует кодеков.
+SQL-проверка изображения требует tools/Initialize-DocViewImages.ps1. Отдельный
+GUI-сценарий: tools/Test-DocViewPreview.ps1. Нативные тесты не доказывают полную
+совместимость со всеми production PDF/TIFF или старым viewer.

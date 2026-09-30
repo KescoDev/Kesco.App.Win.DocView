@@ -2,7 +2,7 @@ namespace DocView.Presentation.Core;
 
 /// <summary>Owns one active load and cancels superseded requests; a stale completion can never update presentation state.</summary>
 /// <remarks>
-/// Used separately for navigation and metadata. The gate bounds adapter concurrency to one per slot.
+/// Used separately for navigation, metadata and image preview. The gate bounds adapter concurrency to one per slot.
 /// New requests cancel the preceding queued/active request; providers that ignore cancellation still
 /// cannot overwrite a newer selection. RunAsync captures the caller's context for callbacks.
 /// Callers await every returned Task. Disposal cancels and waits for the active operation before closing.

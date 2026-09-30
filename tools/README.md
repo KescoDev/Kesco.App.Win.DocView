@@ -80,6 +80,17 @@ to run if any of the three target databases already exists. Current databases
 have already been imported; do not rerun as a repair or enable CLR/security
 objects automatically. See [the import report](../docs/database-import-result.md).
 
+`Test-DocViewPreview.ps1` checks the populated SQL image workflow: PDF page/rotation/zoom,
+RGB/G4/large TIFF, malformed file, recovery and owned worker shutdown. Create the
+corpus once with `DocView.ImagingFixtures create <new-directory>`, then attach it
+using `Initialize-DocViewImages.ps1`. Files/manifests/screenshots stay outside Git.
+See [preview](../docs/features/document-preview.md) for measurements and limits.
+
+UIA select/invoke/close address the verified window directly and work without
+foreground activation. Native keyboard/mouse and text entry still require it;
+they fail safely if Windows rejects activation. This does not prove native input
+works merely because a semantic UI scenario passed.
+
 The repeatable guard check requires the three existing stand databases, verifies
 checksum rejection and existing-database rejection, and does not import data:
 

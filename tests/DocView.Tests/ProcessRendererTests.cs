@@ -1,0 +1,94 @@
+using System.Diagnostics;
+using DocView.Application;
+using DocView.ImagingFixtures;
+using DocView.Infrastructure;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace DocView.Tests;
+
+public sealed class ProcessRendererTests : IDisposable
+{
+    private readonly string directory = Path.Combine(Path.GetTempPath(), "docview-process-" + Guid.NewGuid().ToString("N"));
+    public ProcessRendererTests() => Directory.CreateDirectory(Path.Combine(directory, "0000"));
+    public void Dispose() => Directory.Delete(directory, true);
+    private DocumentImage Image(int id = 1) => new(id, 1, "PDF", 3, [directory], 0);
+    private static ProcessPageRenderer Renderer(bool stub = false) => new(Path.Combine(AppContext.BaseDirectory,
+        stub ? "Stub" : "Worker", stub ? "DocView.ImagingFixtures.exe" : "DocView.Imaging.Worker.exe"), NullLogger<ProcessPageRenderer>.Instance);
+
+    [Fact]
+    public async Task RealWorkerRendersRecoversFromBadFilesAndFallsBackToExistingCopy()
+    {
+        FixtureCorpus.WritePdf(ArchiveImagePath.Resolve(directory, 1, "PDF"));
+        File.WriteAllText(ArchiveImagePath.Resolve(directory, 2, "PDF"), "malformed");
+        await using var renderer = Renderer();
+        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image(2), 0, 600, 800, 0, default));
+        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image(3), 0, 600, 800, 0, default));
+        var image = Image() with { ArchiveRoots = [Path.Combine(directory, "missing"), directory] };
+        var page = await renderer.RenderAsync(image, 2, 600, 800, 0, default);
+        Assert.Equal(3, page.PageCount); Assert.Equal(600, page.Width); Assert.Equal(800, page.Height);
+        var rotated = await renderer.RenderAsync(image, 0, 800, 800, 1, default);
+        Assert.Equal(800, rotated.Width); Assert.Equal(600, rotated.Height);
+    }
+
+    [Fact]
+    public async Task CancellationKillsAnActiveChildAndNextCallRestartsIt()
+    {
+        await using var renderer = Renderer(stub: true);
+        for (int i = 0; i < 2; i++)
+        {
+            using var cancellation = new CancellationTokenSource();
+            string marker = ArchiveImagePath.Resolve(directory, 1, "PDF") + ".started";
+            var task = renderer.RenderAsync(Image(), 0, 100, 100, 0, cancellation.Token);
+            using var child = await WaitForStarted(marker);
+            cancellation.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task.WaitAsync(TimeSpan.FromSeconds(8)));
+            Assert.True(child.HasExited); File.Delete(marker);
+        }
+    }
+
+    [Fact]
+    public async Task CancellingQueuedRequestDoesNotTerminateTheActiveOwner()
+    {
+        await using var renderer = Renderer(stub: true); using var activeCancellation = new CancellationTokenSource();
+        var active = renderer.RenderAsync(Image(), 0, 100, 100, 0, activeCancellation.Token);
+        using var child = await WaitForStarted(ArchiveImagePath.Resolve(directory, 1, "PDF") + ".started");
+        using var queuedCancellation = new CancellationTokenSource();
+        var queued = renderer.RenderAsync(Image(2), 0, 100, 100, 0, queuedCancellation.Token);
+        queuedCancellation.Cancel(); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
+        Assert.False(child.HasExited);
+        activeCancellation.Cancel(); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => active);
+        Assert.True(child.HasExited);
+    }
+
+    [Fact]
+    public async Task DisposalCancelsAndObservesAnActiveChild()
+    {
+        var renderer = Renderer(stub: true);
+        try
+        {
+            var active = renderer.RenderAsync(Image(), 0, 100, 100, 0, default);
+            using var child = await WaitForStarted(ArchiveImagePath.Resolve(directory, 1, "PDF") + ".started");
+            await renderer.DisposeAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => active);
+            Assert.True(child.HasExited);
+        }
+        finally { await renderer.DisposeAsync(); }
+    }
+
+    [Fact]
+    public async Task DeadlineTerminatesUnresponsiveDecoderWithSanitizedError()
+    {
+        await using var renderer = Renderer(stub: true);
+        var task = renderer.RenderAsync(Image(), 0, 100, 100, 0, default);
+        using var child = await WaitForStarted(ArchiveImagePath.Resolve(directory, 1, "PDF") + ".started");
+        var error = await Assert.ThrowsAsync<PreviewException>(() => task.WaitAsync(TimeSpan.FromSeconds(27)));
+        Assert.Contains("время ожидания", error.Message); Assert.DoesNotContain(directory, error.Message); Assert.True(child.HasExited);
+    }
+
+    private static async Task<Process> WaitForStarted(string marker)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        while (!File.Exists(marker) || new FileInfo(marker).Length == 0) await Task.Delay(20, timeout.Token);
+        return Process.GetProcessById(int.Parse(await File.ReadAllTextAsync(marker, timeout.Token)));
+    }
+}

@@ -86,9 +86,15 @@ internal static class WindowDriver
             string file = Capture(handle, request.OutputPath ?? throw new ArgumentException("OutputPath is required."));
             return new { Action = request.Action, File = file, WindowHandle = handle.ToInt64() };
         }
-        Focus(handle, request.ProcessId);
+        // Semantic UIA patterns address an element of the verified HWND directly; they do not
+        // inject global input and do not require Windows foreground-stealing permission.
+        if (request.Action is not ("invoke" or "select" or "close")) Focus(handle, request.ProcessId);
         switch (request.Action)
         {
+            case "close":
+                if (!root.TryGetCurrentPattern(WindowPattern.Pattern, out object windowPattern)) throw new InvalidOperationException("Window has no WindowPattern.");
+                ((WindowPattern)windowPattern).Close();
+                break;
             case "focus": break;
             case "invoke":
                 var button = Find(root, request);
@@ -164,6 +170,14 @@ internal static class WindowDriver
     {
         if (NativeMethods.IsIconic(window)) NativeMethods.ShowWindow(window, 9);
         NativeMethods.SetForegroundWindow(window);
+        // Activation crosses process input queues; a successful request is not necessarily visible immediately.
+        var deadline = Stopwatch.StartNew();
+        while (deadline.ElapsedMilliseconds < 1000)
+        {
+            NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint owner);
+            if (owner == processId) return;
+            Thread.Sleep(20); // Dedicated automation process, not the application's Dispatcher.
+        }
         RequireForeground(processId);
     }
 

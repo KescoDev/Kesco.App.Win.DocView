@@ -1,0 +1,65 @@
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace DocView.Tests;
+
+public sealed class PreviewTests
+{
+    private static DocumentDetails Details(int id) => new(id, "Synthetic", "PDF", "1", null, "", 0, id, default, default);
+    private static readonly PageFrame Frame = new(3, 1, 1, [0, 0, 0, 255], 0);
+    private static DocumentPreview UseCase(Catalog catalog, Renderer renderer) => new(catalog, renderer, NullLogger<DocumentPreview>.Instance);
+
+    [Fact]
+    public async Task EveryRenderRechecksVisibilityAndComposesStoredRotation()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer(); var preview = UseCase(catalog, renderer);
+        await preview.LoadAsync(new(1), 10, 2, 1600, 1600, 3, default);
+        Assert.Equal((2, 0), renderer.Requests.Single()); Assert.Equal(1, catalog.Calls);
+        catalog.Visible = false;
+        Assert.Null(await preview.LoadAsync(new(1), 10, 0, 1600, 1600, 0, default));
+        Assert.Single(renderer.Requests); Assert.Equal(2, catalog.Calls);
+    }
+
+    [Fact]
+    public async Task PageBoundsAndSourceChangesClearPreviousPixelsAndErrors()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer(); await using var model = new PreviewViewModel(UseCase(catalog, renderer));
+        await model.SelectDocumentAsync(new(1), Details(10));
+        await model.ChangePageAsync(-1); Assert.Single(renderer.Requests);
+        await model.ChangePageAsync(1); Assert.Equal(1, model.PageIndex);
+        await model.RotateAsync(); Assert.Equal(1, model.QuarterTurns);
+        renderer.Error = true; await model.ChangePageAsync(1);
+        Assert.Null(model.Frame); Assert.Equal("Synthetic safe error", model.Status);
+        await model.SelectDocumentAsync(new(1), Details(11) with { MainImageId = null });
+        Assert.Null(model.Frame); Assert.Equal(0, model.PageIndex); Assert.False(model.IsBusy);
+        Assert.DoesNotContain("Synthetic safe error", model.Status);
+    }
+
+    [Fact]
+    public async Task SupersededSelectionCannotPublishEvenWhenRendererIgnoresCancellation()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer { Pending = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        await using var model = new PreviewViewModel(UseCase(catalog, renderer));
+        var task = model.SelectDocumentAsync(new(1), Details(10));
+        Assert.True(model.IsBusy); model.Clear(); renderer.Pending.SetResult(Frame); await task;
+        Assert.Null(model.Frame); Assert.False(model.IsBusy); Assert.Equal(0, model.PageIndex);
+    }
+
+    private sealed class Catalog : IDocumentImageCatalog
+    {
+        internal int Calls; internal bool Visible = true;
+        public Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken)
+        { Calls++; return Task.FromResult<DocumentImage?>(Visible ? new(1, documentId, "PDF", 3, ["C:\\fixture"], 1) : null); }
+    }
+    private sealed class Renderer : IImagePageRenderer
+    {
+        internal readonly List<(int Page, int Rotation)> Requests = []; internal bool Error;
+        internal TaskCompletionSource<PageFrame>? Pending;
+        public Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
+        { Requests.Add((pageIndex, quarterTurns)); return Error ? Task.FromException<PageFrame>(new PreviewException("Synthetic safe error")) : Pending?.Task ?? Task.FromResult(Frame); }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}

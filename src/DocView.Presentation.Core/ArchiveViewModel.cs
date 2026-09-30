@@ -17,10 +17,11 @@ public sealed record FolderNode(WorkFolderKey Key, string Name, IReadOnlyList<Fo
 /// <summary>Testable state for the archive tree, paged work list and metadata card.</summary>
 /// <remarks>
 /// The WPF window owns this model and calls/awaits its methods on the UI context. It owns two bounded
-/// request slots; shutdown disposes both. Selection reads metadata only, without marking documents read.
+/// request slots; shutdown also disposes the optional image preview. Selection loads metadata and
+/// the assigned main-image preview without marking documents read.
 /// Every load has visible busy/error/cancel state. Changing a folder clears old documents and the card immediately.
 /// </remarks>
-public sealed class ArchiveViewModel(ArchiveBrowser browser) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? preview = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation navigation = new();
     private readonly LatestOperation selection = new();
@@ -33,6 +34,9 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser) : INotifyPropertyCh
     private string error = "";
     private bool busy, cardBusy, hasMore;
     private int offset;
+    private long selectionVersion;
+    /// <summary>Optional read-only image pane, owned with the archive model; absent in metadata-only tests/demo.</summary>
+    public PreviewViewModel? Preview { get; } = preview;
 
     /// <summary>Notifies the owning presentation context after a current request updates visible state.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -62,7 +66,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser) : INotifyPropertyCh
     /// <summary>Loads authorized navigation and the first root list. An unregistered login produces an explicit empty-workspace state.</summary>
     public async Task RefreshAsync()
     {
-        selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
+        selectionVersion++; Preview?.Clear(); selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
         bool applied = false;
         var previous = SelectedFolder?.Key;
         await navigation.RunAsync(browser.LoadWorkspaceAsync, snapshot =>
@@ -91,32 +95,36 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser) : INotifyPropertyCh
         _ => Task.CompletedTask
     };
 
-    /// <summary>Loads only a currently visible row's metadata and rejects stale completions after a new selection.</summary>
-    public Task SelectDocumentAsync(WorkDocument? document)
+    /// <summary>Loads a visible row's metadata and optional preview, rejecting stale completions at each stage.</summary>
+    public async Task SelectDocumentAsync(WorkDocument? document)
     {
+        long version = ++selectionVersion; Preview?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = document; Error = "";
-        if (document is null || SelectedFolder is null) return Task.CompletedTask;
+        if (document is null || SelectedFolder is null) return;
         if (!Documents.Contains(document)) throw new ArgumentException("Document is not in the current page.");
         var folder = SelectedFolder.Key;
-        return selection.RunAsync(token => browser.LoadDocumentAsync(folder, document.DocumentId, token), result =>
+        await selection.RunAsync(token => browser.LoadDocumentAsync(folder, document.DocumentId, token), result =>
         {
             Details = result;
             if (result is null) Status = "Документ больше недоступен в этой папке. Обновите список.";
         }, ReportError, value => IsCardBusy = value);
+        if (version == selectionVersion && Details is { } selected && Preview is not null)
+            await Preview.SelectDocumentAsync(folder, selected);
     }
 
     /// <summary>Cancels outstanding reads; previously selected document contents stay cleared.</summary>
-    public void Cancel() { navigation.Cancel(); selection.Cancel(); Status = "Загрузка отменена."; }
+    public void Cancel() { selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Status = "Загрузка отменена."; }
 
     /// <summary>Surfaces a logged presentation failure without exposing arbitrary exception messages.</summary>
     public void ShowInteractionFailure() { Error = "Не удалось выполнить действие. Подробности записаны в журнале."; }
 
-    /// <summary>Cancels and observes both owned loaders when the archive window closes.</summary>
-    public async ValueTask DisposeAsync() { await navigation.DisposeAsync(); await selection.DisposeAsync(); }
+    /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
+    public async ValueTask DisposeAsync() { selectionVersion++; Preview?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); }
 
     private Task LoadPageAsync(int newOffset)
     {
         if (SelectedFolder is null) return Task.CompletedTask;
+        selectionVersion++; Preview?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; HasMore = false; Error = "";
         Offset = newOffset; Status = "Загрузка документов…";
         var key = SelectedFolder.Key;

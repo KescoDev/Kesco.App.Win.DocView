@@ -2,7 +2,8 @@
 
 Новая реализация на C# / .NET 10 / WPF без XAML и WinForms. Первый рабочий
 сценарий: дерево рабочих папок, постраничный список документов, карточка
-реквизитов, обновление и отмена загрузки. Доступ к БД: ADO.NET + Dapper,
+реквизитов, просмотр основного PDF/TIFF, страницы, поворот, масштаб и отмена.
+Декодирование выполняется в отдельном процессе. Доступ к БД: ADO.NET + Dapper,
 соединения и обработка ошибок вынесены в отдельную сборку DocView.DataAccess.
 
 Разработка: `C:\docView_migration\docView`, локальная ветка
@@ -23,10 +24,19 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 138 документов оператора. Автоматического перехода на симулятор нет.
 Состав и восстановление набора: [тестовые данные БД](docs/test-stand-data.md).
 
-Просмотр PDF/TIFF, изменение документов, поиск, печать, сканирование и почта
-ещё не реализованы. Совместимость с SQL Server 2008 R2 требует отдельного
+К шести тестовым документам подключены синтетические PDF/TIFF. Проверка окна:
+`tools/Test-DocViewPreview.ps1`; [возможности и ограничения просмотра](docs/features/document-preview.md).
+Изменение документов, поиск, печать, сканирование и почта ещё не реализованы.
+Совместимость с SQL Server 2008 R2 требует отдельного
 испытания. Реализованная область и проверки: [рабочий архив](docs/features/workspace-browser.md).
 
 Правила: [AGENTS.md](AGENTS.md). Анализ, архитектура, состояние стенда и отчёт
 импорта: [docs/README.md](docs/README.md). Скриншоты, UI Automation, мышь и
 клавиатура: [tools/README.md](tools/README.md).
+
+Локальная Release-сборка с worker и лицензиями (требует .NET 10 x64):
+
+```powershell
+dotnet publish src/DocView.Presentation.Wpf -c Release --self-contained false -o bin/preview-release
+.\tools\Test-DocViewPreview.ps1 -Executable .\bin\preview-release\DocView.Presentation.Wpf.exe
+```
