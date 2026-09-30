@@ -88,7 +88,7 @@ internal static class WindowDriver
         }
         // Semantic UIA patterns address an element of the verified HWND directly; they do not
         // inject global input and do not require Windows foreground-stealing permission.
-        if (request.Action is not ("invoke" or "select" or "close")) Focus(handle, request.ProcessId);
+        if (request.Action is not ("invoke" or "select" or "close" or "set-text")) Focus(handle, request.ProcessId);
         switch (request.Action)
         {
             case "close":
@@ -111,7 +111,6 @@ internal static class WindowDriver
                 if (input.Current.IsPassword) throw new InvalidOperationException("Do not supply credentials through this diagnostic tool.");
                 if (!input.TryGetCurrentPattern(ValuePattern.Pattern, out object value)) throw new InvalidOperationException("Control has no ValuePattern.");
                 ((ValuePattern)value).SetValue(request.Text ?? "");
-                input.SetFocus();
                 break;
             case "key":
                 if (request.AutomationId is not null || request.Name is not null) Find(root, request).SetFocus();

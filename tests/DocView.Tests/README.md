@@ -1,5 +1,11 @@
 # DocView.Tests
 
+FolderRenameTests covers normalization, captured targets, duplicate submissions,
+timeouts/cancellation and preserving preview state. FolderSqlStandTests uses only
+the guarded synthetic empty folder, restores its name, and verifies authorization
+and transaction rollback without changing schema. SchemaGuardTests exercises
+schema differences with in-memory DDL/metadata; no test ALTER/CREATE is sent to SQL.
+
 xUnit-тесты .NET 10 без запуска WPF. ArchiveTests проверяет идентичность/дерево,
 страницы симулятора, выбор/очистку карточки, отмену, deadline, закрытие и
 конкурентные завершения. PersistenceTests проверяет параметры/границы запросов

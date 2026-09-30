@@ -6,8 +6,20 @@ using DocView.Domain;
 namespace DocView.Presentation.Core;
 
 /// <summary>A work-folder tree item with a stable automation identity; no WPF types are required.</summary>
-public sealed record FolderNode(WorkFolderKey Key, string Name, IReadOnlyList<FolderNode> Children)
+public sealed class FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canRename = false) : INotifyPropertyChanged
 {
+    private string name = name;
+    /// <summary>Owner/folder identity stays stable while a rename changes only the label.</summary>
+    public WorkFolderKey Key { get; } = key;
+    /// <summary>Stored folder caption; notifications preserve tree selection/expansion during a rename.</summary>
+    public string Name => name;
+    /// <summary>Navigation snapshot children in legacy order.</summary>
+    public IReadOnlyList<FolderNode> Children { get; } = children;
+    /// <summary>Enables own-folder editing only; the provider rechecks authorization on every write.</summary>
+    public bool CanRename { get; } = canRename && key.FolderId.HasValue;
+    /// <summary>Observed by the WPF tree header binding.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+    internal void ApplyName(string value) { name = value; PropertyChanged?.Invoke(this, new(nameof(Name))); }
     /// <summary>Stable selector for the scoped Windows UI test driver.</summary>
     public string AutomationId => $"Folder.{Key.EmployeeId}.{Key.FolderId ?? 0}";
     /// <summary>Only employee roots expand automatically; deep folder hierarchies remain lazy in WPF.</summary>
@@ -118,6 +130,13 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Surfaces a logged presentation failure without exposing arbitrary exception messages.</summary>
     public void ShowInteractionFailure() { Error = "Не удалось выполнить действие. Подробности записаны в журнале."; }
 
+    /// <summary>Applies a confirmed rename by identity, preserving the current folder/document/page even if selection moved while saving.</summary>
+    /// <remarks>The owner disables workspace refresh while the rename dialog exists, so a pre-write hierarchy read cannot overwrite this label.</remarks>
+    public void ApplyRenamedFolder(WorkFolder folder)
+    {
+        Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key)?.ApplyName(folder.Name);
+    }
+
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
     public async ValueTask DisposeAsync() { selectionVersion++; Preview?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); }
 
@@ -150,13 +169,14 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     private static IReadOnlyList<FolderNode> BuildTree(ArchiveWorkspace snapshot)
     {
         var children = snapshot.Folders.OrderBy(x => x.SortOrder).ToLookup(x => (x.Key.EmployeeId, x.ParentId));
+        var editableOwners = snapshot.Employees.Where(x => x.CanManageFolders).Select(x => x.Id).ToHashSet();
         var built = new Dictionary<WorkFolderKey, FolderNode>();
         var pending = new Stack<(WorkFolderKey Key, string Name, bool Visited)>();
         foreach (var employee in snapshot.Employees) pending.Push((new(employee.Id), $"В работе ({employee.Name})", false));
         while (pending.TryPop(out var entry))
         {
             var descendants = children[(entry.Key.EmployeeId, entry.Key.FolderId)];
-            if (entry.Visited) built[entry.Key] = new(entry.Key, entry.Name, descendants.Select(x => built[x.Key]).ToArray());
+            if (entry.Visited) built[entry.Key] = new(entry.Key, entry.Name, descendants.Select(x => built[x.Key]).ToArray(), editableOwners.Contains(entry.Key.EmployeeId));
             else
             {
                 pending.Push((entry.Key, entry.Name, true));

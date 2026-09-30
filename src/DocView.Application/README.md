@@ -7,7 +7,7 @@ Depends on Domain, Imaging.Contracts and Logging.Abstractions. Presentation call
 SQL and simulation adapters implement the port. No WPF or concrete DB APIs.
 
 Callers own and await tasks; adapters honor cancellation. No implicit retry,
-writes or read-state changes. Requests are not one transaction.
+or read-state changes in browsing. Read requests are not one transaction.
 ArchiveAccessException is the sanitized provider error contract. ArchiveTests
 exercises behavior without a UI or database; adapter tests cover the same port.
 
@@ -15,3 +15,8 @@ DocumentPreview rechecks visible main-image locations through IDocumentImageCata
 before each IImagePageRenderer call, combines stored/view rotation and owns the
 30-second cancellation deadline. Renderer disposal belongs to the composition root.
 PreviewTests validates visibility, rotations and presentation state without codecs.
+
+FolderRenamer performs own-folder rename through IFolderWriter, normalizes legacy
+names and propagates a 30-second deadline. One provider transaction owns the write;
+no retry occurs. FolderWriteException requires reconciling state after a possibly
+lost commit response. FolderRenameTests cover this workflow independently of SQL/WPF.

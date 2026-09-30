@@ -22,6 +22,8 @@ internal static class Program
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var model = new ArchiveViewModel(new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>()), preview);
-        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer));
+        IFolderWriter folderWriter = database is null ? (SimulatedArchiveReader)reader : new SqlFolderWriter(database);
+        var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
+        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer));
     }
 }

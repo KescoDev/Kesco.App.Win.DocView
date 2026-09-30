@@ -104,6 +104,6 @@ internal sealed class SqlStandFactAttribute : FactAttribute
 {
     public SqlStandFactAttribute()
     {
-        if (Environment.GetEnvironmentVariable("DOCVIEW_TEST_SQL") != "1") Skip = "Set DOCVIEW_TEST_SQL=1 for read-only localhost stand checks.";
+        if (Environment.GetEnvironmentVariable("DOCVIEW_TEST_SQL") != "1") Skip = "Set DOCVIEW_TEST_SQL=1 for localhost synthetic-stand checks; folder tests restore their fixture names.";
     }
 }

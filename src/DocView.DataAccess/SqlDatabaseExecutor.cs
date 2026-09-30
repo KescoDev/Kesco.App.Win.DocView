@@ -14,7 +14,7 @@ namespace DocView.DataAccess;
 /// SQL Server 2008 R2 query compatibility belongs to the provider; driver interoperability still needs real-server validation.
 /// Inspired by Clayzor.Lib.DALC's execution boundary; no source code is copied from that project.
 /// </remarks>
-public sealed class SqlDatabaseExecutor : IDatabaseExecutor
+public sealed class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
 {
     private readonly string connectionString;
     private readonly ILogger<SqlDatabaseExecutor> logger;
@@ -30,28 +30,47 @@ public sealed class SqlDatabaseExecutor : IDatabaseExecutor
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<T>> QueryAsync<T>(string operationName, string sql, object? parameters,
+    public Task<IReadOnlyList<T>> QueryAsync<T>(string operationName, string sql, object? parameters,
         CancellationToken cancellationToken, CommandType commandType = CommandType.Text)
+        => ExecuteAsync<T>(operationName, sql, parameters, cancellationToken, commandType, false);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<T>> WriteAsync<T>(string operationName, string sql, object? parameters,
+        CancellationToken cancellationToken, CommandType commandType = CommandType.Text)
+        => ExecuteAsync<T>(operationName, sql, parameters, cancellationToken, commandType, true);
+
+    /// <summary>Owns optional transaction disposal/rollback and preserves confirmed commits even if cancellation arrives afterwards.</summary>
+    private async Task<IReadOnlyList<T>> ExecuteAsync<T>(string operationName, string sql, object? parameters,
+        CancellationToken cancellationToken, CommandType commandType, bool write)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Guid id = Guid.NewGuid();
         var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" });
         string outcome = "Failed";
+        bool committing = false;
         logger.LogDebug("Database operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);
         try
         {
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-            var command = new CommandDefinition(sql, parameters, commandTimeout: commandTimeoutSeconds,
+            await using var transaction = write
+                ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;
+            var command = new CommandDefinition(sql, parameters, transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
             var rows = await connection.QueryAsync<T>(command).ConfigureAwait(false);
+            var result = rows.AsList().AsReadOnly();
             cancellationToken.ThrowIfCancellationRequested();
+            if (transaction is not null)
+            {
+                committing = true;
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            }
             outcome = "Completed";
-            return rows.AsList().AsReadOnly();
+            return result;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "Cancelled"; throw; }
-        catch (SqlException) when (cancellationToken.IsCancellationRequested)
+        catch (SqlException) when (cancellationToken.IsCancellationRequested && !committing)
         {
             outcome = "Cancelled";
             throw new OperationCanceledException(cancellationToken);
@@ -63,7 +82,7 @@ public sealed class SqlDatabaseExecutor : IDatabaseExecutor
             // Do not pass raw exception.Message, SQL, parameters or connection strings to a sink/UI.
             logger.LogError("SQL operation failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
                 kind, error.Number, error.Class, error.State, error.ClientConnectionId);
-            throw new DatabaseFailureException(kind, id);
+            throw new DatabaseFailureException(kind, id, committing);
         }
         finally { logger.LogInformation("Database operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }

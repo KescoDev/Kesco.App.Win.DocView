@@ -42,6 +42,22 @@ older branch/publication instructions below:
   disk**, not just a large expanded raster. The stress fixture has 200 pages and
   116,737,622 bytes. Keep file size, page count, pixel size and memory measurements
   separate; compare performance on the same corpus and verify unchanged pixels.
+- Images and thumbnails must load lazily according to the visible viewport.
+  Do not eagerly decode every page or thumbnail when a document/folder opens.
+  Schedule visible items first; any near-viewport prefetch must have explicit,
+  small limits. Cancel obsolete requests when items leave the viewport or the
+  document changes, and reject stale completions. Bound decoder concurrency,
+  pending requests and cache memory; evict offscreen items according to an explicit
+  policy and release their resources. Keep scrolling/navigation responsive and
+  show loading/error placeholders. Test viewport entry/exit, rapid scrolling,
+  document switches, cancellation and memory bounds on large documents.
+- Every normal application build must run a read-only schema self-test against
+  a fixed catalog fingerprint verified against the original database export,
+  accounting only for the explicitly recorded partial-import omissions. Keep
+  the normal check near one second; the roughly 19-second full DDL comparison
+  is an explicit separate command, never a per-build requirement. Fail the build on schema drift, unavailable databases,
+  missing/changed snapshots or an incomplete comparison. Never repair the schema
+  or regenerate the expected baseline automatically during a build.
 - The user authorizes downloading publicly available icons and PDF/TIFF samples
   when needed for the test stand. Verify suitable usage/redistribution rights;
   public availability alone is not a license. Keep a provenance/checksum manifest
@@ -83,8 +99,8 @@ $targetProcessId = 1234 # Substitute the actual DocView test process ID.
 Inspect first; prefer a unique AutomationId or Name and UIA patterns. Pass
 `-WindowHandle` for a specific dialog. Mouse coordinates are physical pixels
 relative to the outer window; log coordinate fallback explicitly. Targets are
-restricted to executables in the two DocView checkouts. Native keyboard/mouse and
-text input require foreground ownership. Semantic UIA select/invoke/close target
+restricted to executables in the two DocView checkouts. Native keyboard/mouse
+input requires foreground ownership. Semantic UIA select/invoke/close/set-text target
 only the verified window and need no global input. Screenshots capture only the selected window. Never target other
 applications or run overlapping input scenarios.
 

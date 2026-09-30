@@ -8,8 +8,14 @@ Application или WPF. SQL бизнес-операций остаётся в pe
 SqlDatabaseExecutor на вызов владеет pooled connection и буферизованным
 ограниченным результатом; вызывающий код не получает соединения/reader.
 SqlStandConfiguration читает environment и по умолчанию выбирает Windows login.
-Raw SQL, параметры, пароль и connection string не журналируются. API записи,
-транзакций и PostgreSQL ещё нет.
+Raw SQL, параметры, пароль и connection string не журналируются.
+ITransactionalDatabaseExecutor.WriteAsync выполняет один пакет в отдельной
+ReadCommitted-транзакции, материализует результат до commit, откатывает незавершённую
+транзакцию при освобождении. Запись не повторяется автоматически; потеря ответа
+во время commit требует перечитать состояние. PostgreSQL-провайдера пока нет.
+
+При сборке этого проекта Directory.Build.targets запускает быстрый schema self-test.
+Служебный проект SchemaGuard не входит в зависимости приложения во время исполнения.
 
 Решение и оценка Clayzor: [ADR](../../docs/adr/0002-data-access.md).
-Проверки: PersistenceTests и opt-in SqlStandTests в DocView.Tests.
+Проверки: PersistenceTests, opt-in SqlStandTests и FolderSqlStandTests в DocView.Tests.

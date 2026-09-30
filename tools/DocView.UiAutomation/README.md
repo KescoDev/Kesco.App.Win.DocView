@@ -43,6 +43,7 @@ Build, run and smoke-test commands are in [tools/README.md](../README.md).
 `select`, `invoke` and `close` use semantic UIA patterns on the verified HWND;
 they do not inject global input and do not require foreground-stealing permission.
 `close` exercises the application's normal WindowPattern close path. Keyboard,
-mouse and text actions retain the foreground guard. Activation is observed for
+mouse actions retain the foreground guard. `set-text` uses scoped UIA ValuePattern,
+rejects password controls and needs no global input or focus. Activation is observed for
 up to one second because Windows queues it across processes. A failed native
 input self-test is reported separately from successful semantic scenarios.

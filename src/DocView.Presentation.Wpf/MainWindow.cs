@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DocView.Domain;
+using DocView.Application;
 using DocView.Infrastructure;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging;
@@ -35,12 +36,16 @@ internal sealed class MainWindow : Window
     private TextBox? pageNumber;
     private DocView.Imaging.Contracts.PageFrame? displayedFrame;
     private bool closing, allowClose;
+    private readonly FolderRenamer? folderRenamer;
+    private readonly Button renameFolder;
+    private FolderRenameWindow? renameWindow;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
+        this.folderRenamer = folderRenamer;
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -51,6 +56,8 @@ internal sealed class MainWindow : Window
         refresh = ActionButton("Обновить (F5)", "Archive.Refresh", model.RefreshAsync);
         cancel = ActionButton("Отмена (Esc)", "Archive.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
         toolbar.Items.Add(refresh); toolbar.Items.Add(cancel); toolbar.Items.Add(new Separator());
+        renameFolder = ActionButton("Переименовать папку", "Archive.RenameFolder", OpenRenameAsync);
+        toolbar.Items.Add(renameFolder);
         toolbar.Items.Add(new TextBlock { Text = demo ? "Тестовый архив · синтетические данные" : "Рабочий архив", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(toolbar, Dock.Top); layout.Children.Add(toolbar);
         var status = BoundText(nameof(model.Status), "Archive.Status");
@@ -79,6 +86,22 @@ internal sealed class MainWindow : Window
         tree.Resources[typeof(TreeViewItem)] = treeStyle;
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
         tree.SelectedItemChanged += async (_, e) => { if (e.NewValue is FolderNode folder) await RunAsync(() => model.SelectFolderAsync(folder)); };
+        tree.ContextMenuOpening += (_, e) =>
+        {
+            if (tree.SelectedItem is not FolderNode folder || !folder.CanRename) { e.Handled = true; return; }
+            ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanRenameFolder();
+        };
+        tree.PreviewMouseRightButtonDown += (_, e) =>
+        {
+            if (e.OriginalSource is DependencyObject source)
+            {
+                var item = ItemsControl.ContainerFromElement(tree, source) as TreeViewItem;
+                if (item is not null) item.IsSelected = true;
+            }
+        };
+        var renameItem = new MenuItem { Header = "Переименовать…" };
+        renameItem.Click += async (_, _) => await RunAsync(OpenRenameAsync);
+        tree.ContextMenu = new ContextMenu(); tree.ContextMenu.Items.Add(renameItem);
         left.Children.Add(tree);
         var horizontal = new GridSplitter { Height = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Gainsboro };
         Grid.SetRow(horizontal, 1); left.Children.Add(horizontal);
@@ -115,7 +138,7 @@ internal sealed class MainWindow : Window
         Loaded += async (_, _) => await RunAsync(model.RefreshAsync);
         PreviewKeyDown += async (_, e) =>
         {
-            if (e.Key == Key.F5) { e.Handled = true; await RunAsync(model.RefreshAsync); }
+            if (e.Key == Key.F5) { e.Handled = true; if (renameWindow is null) await RunAsync(model.RefreshAsync); }
             if (e.Key == Key.Escape) { e.Handled = true; model.Cancel(); }
         };
         UpdateState();
@@ -160,7 +183,8 @@ internal sealed class MainWindow : Window
     private void ModelChanged(object? sender, PropertyChangedEventArgs e) => UpdateState();
     private void UpdateState()
     {
-        refresh.IsEnabled = !closing && !model.IsBusy;
+        refresh.IsEnabled = !closing && !model.IsBusy && renameWindow is null;
+        renameFolder.IsEnabled = CanRenameFolder();
         cancel.IsEnabled = !closing && (model.IsBusy || model.IsCardBusy || model.Preview?.IsBusy == true);
         previous.IsEnabled = !closing && !model.IsBusy && model.Offset > 0;
         next.IsEnabled = !closing && !model.IsBusy && model.HasMore;
@@ -230,6 +254,25 @@ internal sealed class MainWindow : Window
             pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
+    private bool CanRenameFolder() => !closing && !model.IsBusy && renameWindow is null && folderRenamer is not null && model.SelectedFolder?.CanRename == true;
+
+    /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
+    private Task OpenRenameAsync()
+    {
+        if (!CanRenameFolder()) return Task.CompletedTask;
+        var edit = new FolderRenameViewModel(model.SelectedFolder!, folderRenamer!);
+        renameWindow = new FolderRenameWindow(edit) { Owner = this };
+        renameWindow.Closed += async (_, _) =>
+        {
+            renameWindow = null;
+            if (edit.SavedFolder is { } folder) model.ApplyRenamedFolder(folder);
+            UpdateState();
+            if (!closing && edit.RequiresRefresh) await RunAsync(model.RefreshAsync);
+        };
+        renameWindow.Show(); UpdateState();
+        return Task.CompletedTask;
+    }
+
     /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
     private async Task RunAsync(Func<Task> action)
     {
@@ -248,11 +291,12 @@ internal sealed class MainWindow : Window
         closing = true; IsEnabled = false;
         try
         {
+            if (renameWindow is { } editor) { editor.IsEnabled = false; await editor.FinishAsync(); editor.Close(); }
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();
             await logs.DisposeAsync();
         }
-        finally { allowClose = true; Close(); }
+        finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
     }
 }

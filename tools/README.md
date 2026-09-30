@@ -94,7 +94,8 @@ The reproducible worker benchmark and its limits are documented in
 [the 100 MB report](../docs/performance/tiff-100mb.md).
 
 UIA select/invoke/close address the verified window directly and work without
-foreground activation. Native keyboard/mouse and text entry still require it;
+foreground activation. Native keyboard/mouse still require it; `set-text` now
+uses only the verified control's UIA ValuePattern and does not focus a window or inject global input;
 they fail safely if Windows rejects activation. This does not prove native input
 works merely because a semantic UI scenario passed.
 

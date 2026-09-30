@@ -5,7 +5,10 @@ namespace DocView.Persistence.SqlServer;
 internal static class ArchiveSql
 {
     internal const string Employees = """
-        SELECT e.КодСотрудника AS Id, e.Сотрудник AS Name
+        SELECT e.КодСотрудника AS Id, e.Сотрудник AS Name,
+            CAST(CASE WHEN e.SID=SUSER_SID() AND
+                (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())=1
+                THEN 1 ELSE 0 END AS bit) AS CanManageFolders
         FROM Инвентаризация.dbo.Сотрудники e
         WHERE e.КодСотрудника IN (SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник())
         ORDER BY e.КодСотрудника;
