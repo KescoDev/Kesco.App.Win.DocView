@@ -92,6 +92,9 @@ older branch/publication instructions below:
 - DIV-020 is approved: missing printed-form names are quantified separately.
   AND means every listed form is absent; OR means at least one is absent.
   An empty list retains the legacy test for absence of any positive printed-form ID.
+- DIV-021 is approved: restore Image.Получено using existing fax logs/links and
+  authorized images, Direction=1 without a status restriction. Do not recreate
+  vwlogFax or depend on __ToDel__ objects. Include it in the future criterion editor.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

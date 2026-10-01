@@ -1,5 +1,10 @@
 # DocView.Simulation
 
+IncomingFaxCriterion reuses owned visible distribution facts: channel Fax and
+Outgoing=false, irrespective of Successful. Unlinked or unauthorized fax events
+must not be supplied as visible image events. IncomingFaxSearchTests guards this
+distinction from DIV-010 outgoing success filtering.
+
 Content-presence searches reuse owned completion snapshots for form/image existence.
 Missing snapshot data is a fixture error, not inferred absence. Broken content is
 still returned with the approved independent integrity diagnostic.

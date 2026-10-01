@@ -153,6 +153,7 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                     $"выполнен; сотрудники ({(completion.EveryEmployee ? "все" : "любой")}): {(completion.Employees.Count == 0 ? "без ограничения" : string.Join(',', completion.Employees))}",
                 ImageDistributionCriterion distribution => DescribeDistribution(distribution),
                 FreeSearchCriterion free => "свободная строка: " + free.Input.Original,
+                IncomingFaxCriterion => "получено по факсу (статус передачи не ограничен)",
                 DocumentContentCriterion content => (content.Kind == DocumentContentKind.ElectronicForm ? "электронная форма: " : "изображения: ") +
                     (content.Exists ? "есть" : "отсутствуют"),
                 PrintedFormCriterion form => form.Names.Count == 0 ? (form.Exists ? "есть печатная форма" : "нет печатных форм") :

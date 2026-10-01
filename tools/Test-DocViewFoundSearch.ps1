@@ -168,6 +168,13 @@ try{
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.' -and $null -ne (Find-Control $dialog 'Found.Document.1008')} 'Absent image alias differs'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'content-presence-search.png')
     $checks.Add('content-existence-with-DIV-013-diagnostic-and-legacy-image-alias')
+    $incomingXml='<Options><Option name="Image.Получено"/></Options>'
+    Act 'set-text' 'Found.Xml' $incomingXml
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.' -and $null -ne (Find-Control $dialog 'Found.Document.1004') -and $null -ne (Find-Control $dialog 'Found.Document.1005')} 'Incoming fax direction or unrestricted status differs'
+    if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $incomingXml){throw 'Incoming fax search changed XML'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'incoming-fax-search.png')
+    $checks.Add('DIV-021-restored-incoming-fax-with-unrestricted-status')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

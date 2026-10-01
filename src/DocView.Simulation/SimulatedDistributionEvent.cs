@@ -3,7 +3,9 @@ using DocView.Domain;
 namespace DocView.Simulation;
 
 /// <summary>Synthetic visible image-log row for search contract tests; no real email, printer or fax is invoked.</summary>
-/// <remarks>Successful/Outgoing filter fax events only, matching the existing combined log view.
+/// <remarks>Successful/Outgoing filter outgoing distribution searches, matching the combined log view.
+/// IncomingFaxCriterion instead requires Fax and !Outgoing regardless of Successful (DIV-021).
+/// Rows represent events already linked to authorized images; an unlinked fax has no row here.
 /// Caller supplies visibility; the simulator does not reproduce production ACLs or database collation.</remarks>
 public sealed record SimulatedDistributionEvent(int DocumentId, int ImageId, ImageDistributionChannel Channel,
     int? EmployeeId, DateTime? At, string Destination, bool Successful = true, bool Outgoing = true);

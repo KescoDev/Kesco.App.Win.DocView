@@ -63,6 +63,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                         (string?)option.Attribute("value") ?? "", string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
+                    "Image.Получено" => new IncomingFaxCriterion(),
                     "ЭлФорма" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, true),
                     "ЭлФормаОтсутствует" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, false),
                     "Image.Изображение" => new DocumentContentCriterion(DocumentContentKind.Image, true),

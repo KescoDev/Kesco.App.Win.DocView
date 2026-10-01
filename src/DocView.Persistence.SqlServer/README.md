@@ -1,5 +1,10 @@
 # DocView.Persistence.SqlServer
 
+Incoming-fax search joins existing log/link tables to authorized image rows with
+Direction=1 and no status filter (DIV-021). It requires neither missing vwlogFax
+nor archived __ToDel__ views. IncomingFaxSearchSqlStandTests exercises actual rows,
+authorization and the three atomic found modes with rollback, without DDL.
+
 Content-presence searches use EXISTS/NOT EXISTS over authorized content views in the
 same found-set transaction. They inspect neither files nor the main-image pointer.
 DocumentContentSearchSqlStandTests covers form-only, image-only, both and damaged

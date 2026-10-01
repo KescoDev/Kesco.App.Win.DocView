@@ -116,6 +116,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 {
                     matches.RemoveWhere(id => !SimulatedPrintedFormSearch.Matches(printedForms.GetValueOrDefault(id) ?? [], form));
                 }
+                else if (criterion is IncomingFaxCriterion)
+                {
+                    matches.RemoveWhere(id => !(distributionEvents.GetValueOrDefault(id) ?? [])
+                        .Any(e => e.Channel == ImageDistributionChannel.Fax && !e.Outgoing));
+                }
                 else if (criterion is DocumentContentCriterion content)
                 {
                     matches.RemoveWhere(id => (content.Kind == DocumentContentKind.ElectronicForm

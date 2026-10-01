@@ -1,5 +1,8 @@
 # DocView.Domain
 
+IncomingFaxCriterion restores Image.Получено (DIV-021): a linked incoming fax,
+regardless of transmission status. It is separate from outgoing distribution.
+
 DocumentContentCriterion expresses electronic-form/image record existence independently
 of local files, main-image pointers and completion status. DocumentContentSearchTests
 covers both polarities, legacy XML aliases and retained integrity diagnostics.

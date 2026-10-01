@@ -40,7 +40,9 @@ internal static class Program
                 [
                     new(1001, 1, DocView.Domain.ImageDistributionChannel.Email, 1, new(2026, 10, 1), "demo@example.test"),
                     new(1002, 2, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111"),
-                    new(1003, 3, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111", Successful: false)
+                    new(1003, 3, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111", Successful: false),
+                    new(1004, 4, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+222", Outgoing: false),
+                    new(1005, 5, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+222", Successful: false, Outgoing: false)
                 ], completionSnapshots: Enumerable.Range(1, 125).ToDictionary(i => i + 1000, i => i switch
                 {
                     1 => new DocView.Domain.DocumentCompletionSnapshot(true, [1], [[],[]]),
