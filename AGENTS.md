@@ -30,8 +30,20 @@ older branch/publication instructions below:
 - B06.02 must reject sending when normalized text/recipient pairs produce no
   actual message; SendAndDel must not remove work in that case. Both approved
   business divergences are recorded in the single register `docs/legacy-divergences.md`.
-- Continue along the migration plan without routine pauses until the next
-  unresolved business decision, as the user reiterated on 2026-10-01.
+- Continue along the migration plan without routine pauses. On 2026-10-01 the
+  user delegated decisions for **every DIV**, regardless of feature or stage:
+  when a legacy divergence is identified, Codex may choose and implement its
+  recommended option without waiting for separate user confirmation.
+  Before applying it, record the next DIV and its decision in the single register
+  `docs/legacy-divergences.md`: legacy source/behavior, the recommended replacement,
+  reasons, consequences and validation status. Distinguish a Codex-selected
+  decision under this delegation from an individually user-approved decision;
+  do not present inferred legacy behavior or untested implementation as verified.
+  Maintain the entry as implementation progresses. This authorization supersedes
+  earlier requirements to stop for a DIV, ambiguous legacy behavior or an intentional
+  behavior difference, including references to the next substantive decision below.
+  It does not itself authorize database schema changes, restricted licenses,
+  privileged machine-wide changes or actions outside the migration scope.
 - The user changed the migration order: first transfer all business logic in
   `docs/migration-plan.md`, proceeding through its implementation stages; only
   after the planned logic is fully transferred, cover it comprehensively with
@@ -112,6 +124,9 @@ older branch/publication instructions below:
   in the database. JPEG and other formats may open locally but must be converted
   to TIF/PDF before database persistence. Keep legacy "both formats" search semantics;
   no narrower predicate or schema change is required for this clarification.
+- DIV-024 is individually approved: message FromTo searches must match a sender
+  from the first list AND a recipient from the second list in the same message.
+  Correct the legacy duplicated-recipient predicate; preserve single-list searches.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately
@@ -856,7 +871,9 @@ For each migrated feature:
 
 Do not remove a behavior merely because its purpose is unclear.
 
-If a legacy behavior is ambiguous, ask the user before choosing a new behavior.
+If a legacy behavior is ambiguous, follow the active delegation for every DIV:
+record the evidence, uncertainty and recommended decision in
+`docs/legacy-divergences.md`, then implement it within the authorized scope.
 
 ## Code documentation requirements
 
@@ -1750,6 +1767,10 @@ SQL Server-specific tests must include compatibility assumptions for SQL Server
 PostgreSQL provider tests must be independent from SQL Server-specific SQL.
 
 ## Mandatory stop-and-ask conditions
+
+Apply the active every-DIV delegation above before these older conditions.
+A documented DIV and its recommended decision do not require a separate pause;
+independent restrictions on scope, schema, licensing and machine-wide actions remain.
 
 Stop and ask the user before continuing when:
 
