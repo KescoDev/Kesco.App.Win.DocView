@@ -23,6 +23,30 @@ older branch/publication instructions below:
 - Write the new application from scratch in `C:\docView_migration\docView`, on
   local branch `codex/docview-rewrite`. Source folder structure may differ from
   legacy; preserve business behavior and recognizable UI structure/workflows.
+- **Visual legacy parity is mandatory:** reproduce the legacy GUI in the new
+  project as visually identically as practical, rather than merely preserving
+  its general style. This latest user requirement supersedes the weaker visual
+  guidance below. Design each window/dialog directly from its legacy counterpart:
+  preserve panel composition and order, placement and proportions, splitters,
+  menus/toolbars and command grouping, tabs, labels, grids/columns, visual hierarchy,
+  default visibility and important keyboard/mouse interactions. Inspect the legacy
+  layout/resources and runtime changes before implementing the View; compare
+  screenshots at equivalent window size, DPI, language and application state.
+  Run GUI scenarios in this actual target composition from the start, not in a
+  temporary simplified layout that is replaced after testing. Include layout and
+  screenshot checkpoints as well as functional assertions; record any remaining
+  difference and its validation status. Write the scenarios themselves against
+  the legacy visual workflow from the outset: the corresponding visible areas,
+  command locations, menu/dialog sequence and keyboard/mouse actions. Stable
+  semantic selectors may differ in the new controls, but they must exercise the
+  reproduced legacy layout. Do not design tests around an alternative simplified
+  UI and treat their success as validation of legacy visual parity.
+  New WPF controls, C#-only visual trees,
+  MVC/layer boundaries, asynchronous work, lazy loading and virtualization remain
+  mandatory. Do not copy obsolete control implementations or sacrifice these
+  requirements for pixel similarity. Document necessary intentional differences
+  in the single legacy-divergence register before applying them; never silently
+  redesign an already established user workflow.
 - `C:\docView_migration\docView_old` is the unchanged legacy reference at
   `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Read its source and build it there.
   The new branch has no legacy source, binary dependencies or submodule gitlinks
@@ -81,6 +105,22 @@ older branch/publication instructions below:
   screenshot checkpoints. Do not interrupt each implementation slice with GUI
   scenario runs. Simulator success does not establish production integration parity;
   keep screenshots and transient automation artifacts out of Git as required below.
+- Every GUI scenario must terminate even if it reaches an unhandled form state,
+  an unexpected dropdown/dialog, or a window that stays open indefinitely.
+  Define a finite overall deadline and a finite deadline for each action/state
+  transition. A polling timeout alone is insufficient: UI Automation, native calls
+  and diagnostic capture can also block. Run the scenario under an independent
+  supervisor capable of terminating only its owned process tree. Never wait
+  indefinitely for a menu to close, a control to become enabled, a form to close
+  or a background operation to finish. At timeout, report failure (non-zero exit),
+  record the last attempted action, expected and observed state, elapsed time and
+  owned window/process identities; attempt screenshots/UIA inspection only with
+  separate short deadlines. Diagnostic failure must not mask the scenario failure
+  or delay cleanup indefinitely. Close gracefully within a finite deadline, then
+  terminate remaining scenario-owned processes; never touch unrelated user windows.
+  An open responsive window, partial progress or an unfinished scenario is not a
+  pass. Include a reproducible stuck/unexpected-state failure scenario when changing
+  the GUI runner or fixing a confirmed hang; verify bounded failure and cleanup.
 - B08 XML policy (DIV-008): first repair known legacy formats, then warn about
   invalid/unsupported conditions. Skip any unrepaired condition only after an
   explicit user confirmation for the reviewed query/mode; editing invalidates it.
