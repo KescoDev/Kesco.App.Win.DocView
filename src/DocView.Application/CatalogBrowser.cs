@@ -11,6 +11,10 @@ public interface ICatalogReader
     Task<CatalogSession?> ReadSessionAsync(CancellationToken token);
     /// <summary>Reads one direct child page for the captured context, including nested type replacements.</summary>
     Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path,CatalogPreferences preferences,PageRequest page,CancellationToken token);
+    /// <summary>Finds the stable page offset containing one direct child; never loads all children across the provider boundary.</summary>
+    Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences preferences,CancellationToken token);
+    /// <summary>Reads the nested-type route for a saved context; it does not change filters or authorize document access.</summary>
+    Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path,CatalogPreferences preferences,CancellationToken token);
     /// <summary>Reads a bounded document page with the same organization/date/person/type rules as navigation.</summary>
     Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path,CatalogPreferences preferences,PageRequest page,CancellationToken token);
     /// <summary>Resolves an authorized document under current filters, retaining a compatible preferred person where possible.</summary>
@@ -55,6 +59,18 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
     ICatalogShareStore shares,ILogger<CatalogBrowser> logger,TimeSpan? timeout=null)
 {
     private readonly TimeSpan deadline=timeout??TimeSpan.FromSeconds(30);
+    private IPinnedDocumentStore Pins=>reader as IPinnedDocumentStore??throw new NotSupportedException("Pinned document adapter unavailable.");
+    /// <summary>Loads existing DocumentNode settings without creating or repairing them.</summary>
+    public Task<PinnedDocumentSettings?> PinnedAsync(CancellationToken token)=>Run("Catalog.Pins",Pins.ReadPinnedAsync,token);
+    /// <summary>Resolves bounded pinned captions under the current principal's authorization.</summary>
+    public Task<IReadOnlyList<CatalogDocument>> PinnedRowsAsync(PinnedDocumentSettings settings,CancellationToken token)=>Run("Catalog.PinRows",ct=>Pins.ReadPinnedRowsAsync(settings,ct),token);
+    /// <summary>Reads a direct-link row in its independent pinned-document context.</summary>
+    public Task<DocumentDetails?> NodeDetailsAsync(DocumentNodeContext context,int id,CancellationToken token)=>Run("Catalog.NodeDetails",async ct=>
+    {ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(context.RootDocumentId);
+     if(!Enum.IsDefined(context.Direction))throw new ArgumentException("Unknown relation direction.");
+     var details=await Pins.ReadNodeDetailsAsync(context,id,ct);if(details is not null&&details.DocumentId!=id)throw new InvalidDataException("Wrong linked document.");return details;},token);
+    /// <summary>Updates only the original pinned setting and requires reconciliation after uncertain outcomes.</summary>
+    public Task<CatalogWriteReceipt> SavePinnedAsync(PinnedDocumentSettings value,PinnedDocumentSettings expected,CancellationToken token)=>Run("Catalog.SavePins",ct=>Pins.SavePinnedAsync(value,expected,ct),token);
     /// <summary>Loads existing settings; initialization remains an explicit user workflow.</summary>
     public Task<CatalogSession?> SessionAsync(CancellationToken token) => Run("Catalog.Session",reader.ReadSessionAsync,token);
     /// <summary>Loads only the requested direct children; validates stable identities before publishing them.</summary>
@@ -62,10 +78,17 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
     {
         ValidateContext(path,preferences);
         var result=await reader.ReadChildrenAsync(path,preferences,page,ct).ConfigureAwait(false);
-        if(result.Items.Count>page.Size || result.Items.Select(x=>x.Path.Value).Distinct().Count()!=result.Items.Count || result.Items.Any(x=>!preferences.Accepts(x.Path)))
+        if(result.Items.Count>page.Size || result.Items.Select(x=>x.Path.Value).Distinct().Count()!=result.Items.Count || result.Items.Any(x=>!preferences.Accepts(x.Path)||!Enum.IsDefined(x.Kind)))
             throw new InvalidDataException("Invalid catalog node page.");
         return result;
     },token);
+    /// <summary>Locates a saved selection with a single server-side ordered query instead of scanning whole child pages.</summary>
+    public Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences prefs,CancellationToken token)=>Run("Catalog.Locate",async ct=>
+    {ValidateContext(parent,prefs);ValidateContext(child,prefs);var offset=await reader.LocateChildAsync(parent,child,prefs,ct);if(offset is {} position&&(position<0||position%100!=0))throw new InvalidDataException("Invalid child offset.");return offset;},token);
+    /// <summary>Reads a saved path's ancestry; actual child existence/visibility is rechecked during lazy restoration.</summary>
+    public Task<IReadOnlyList<CatalogPath>> RouteAsync(CatalogPath path,CatalogPreferences prefs,CancellationToken token)=>Run("Catalog.Route",async ct=>
+    {ValidateContext(path,prefs);var route=await reader.ReadRouteAsync(path,prefs,ct);
+     if(route.Count==0||route.Count>131||route[0]!=CatalogPath.Root||route[^1]!=path||route.Any(x=>!prefs.Accepts(x)))throw new InvalidDataException("Invalid route.");return route;},token);
     /// <summary>Loads one document viewport; intermediate paths can intentionally display no documents.</summary>
     public Task<CatalogDocumentPage> DocumentsAsync(CatalogPath path,CatalogPreferences preferences,PageRequest page,CancellationToken token) => Run("Catalog.Documents",async ct=>
     {
@@ -77,7 +100,8 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);ValidateContext(preferred,preferences);
         var result=await reader.ResolveAsync(id,preferred,preferences,ct).ConfigureAwait(false);
-        if(result.Path is {} path) ValidateContext(path,preferences);return result;
+        if(result.Path is {} path)
+        {ValidateContext(path,preferences);if(result.Route is {} route&&(route.Count>131||route.Count==0||route[0]!=CatalogPath.Root||route[^1]!=path||route.Any(x=>!preferences.Accepts(x))))throw new InvalidDataException("Invalid catalog route.");}return result;
     },token);
     /// <summary>Loads only the selected document's metadata under the captured catalog filters.</summary>
     public Task<DocumentDetails?> DetailsAsync(int id,CatalogPath path,CatalogPreferences preferences,CancellationToken token)=>Run("Catalog.Details",async ct=>
@@ -85,6 +109,16 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);ValidateContext(path,preferences);
         var result=await reader.ReadDetailsAsync(id,path,preferences,ct).ConfigureAwait(false);
         if(result is not null && result.DocumentId!=id)throw new InvalidDataException("Wrong catalog document.");return result;
+    },token);
+    /// <summary>Reads a bounded document-person submenu; provider rechecks the exact source context before revealing names.</summary>
+    public Task<LookupPage> DocumentPeopleAsync(DocumentReadContext context,int id,PageRequest page,CancellationToken token)=>Run("Catalog.DocumentPeople",async ct=>
+    {
+        ArgumentNullException.ThrowIfNull(context);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        var port=reader as IDocumentPeopleReader??throw new NotSupportedException("Document people are unavailable.");
+        var result=await port.ReadDocumentPeopleAsync(context,id,page,ct).ConfigureAwait(false);
+        if(result.Items.Count>page.Size||result.Items.Any(x=>x.Id<=0)||result.Items.Select(x=>x.Id).Distinct().Count()!=result.Items.Count)
+            throw new InvalidDataException("Invalid document people page.");
+        return result;
     },token);
     /// <summary>Loads one direct relation page; a view must explicitly request subsequent levels.</summary>
     public Task<CatalogDocumentPage> LinkedAsync(int id,CatalogLinkDirection direction,PageRequest page,CancellationToken token)=>Run("Catalog.Linked",async ct=>

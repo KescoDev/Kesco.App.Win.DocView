@@ -135,3 +135,9 @@ SavedSearchQuery defines bounded original query snapshots and provider-neutral l
 
 CatalogModels contains B09 typed path/grouping/preferences, paged navigation, lookup and grant contracts. Organization/person/operator identities remain distinct; see docs/features/catalog.md.
 
+CatalogRoute models actual grouped/type ancestor paths with a bounded, unique
+ancestry. DocumentReadContext distinguishes Work membership, captured catalog
+filters and direct DocumentNode relations without infrastructure or UI dependencies.
+PinnedDocumentSettings retains exact legacy CSV for compare-and-swap and enforces
+the existing 1000-character ASCII/positive-identity storage contract.
+

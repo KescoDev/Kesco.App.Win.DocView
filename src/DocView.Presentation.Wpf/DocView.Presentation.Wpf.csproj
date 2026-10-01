@@ -3,6 +3,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- Isolated stand builds keep manually opened archive windows usable during migration. -->
+    <OutputPath Condition="'$(DocViewStandOutputPath)' != ''">$(DocViewStandOutputPath)</OutputPath>
+    <AppendTargetFrameworkToOutputPath Condition="'$(DocViewStandOutputPath)' != ''">false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />

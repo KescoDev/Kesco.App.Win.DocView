@@ -209,9 +209,13 @@ varchar(50)`, корень `|`, сегменты `\L:<id>` / `\T:<id>`, поря
 Фильтры дат используют `Filter2Date` и серверное UTC-время; бухгалтерские признаки
 списка зависят от организации, типа документа и двух типов бухгалтерской базы.
 
-`CurPersonBlock.FillList/buttonOK_Click` читает доступные лица, сохраняет PersonID,
-сбрасывает кеш CompanyName и публикует изменение. Нельзя смешивать эту персону
-с оператором Windows/SID или владельцем рабочей папки.
+Runtime entry `CatalogNode.changePersonItem_Click` открывает
+`PropertiesCurrentPersonDialog` (файл `PropertiesDialogs/PropertesCurrentPersonDialog.cs`):
+DropDownList доступных организаций и OK/Cancel, client 178×72. Отдельный
+`CurPersonBlock.FillList/buttonOK_Click` содержит похожую реализацию, но ссылок
+на создание этого контрола в audited tree не найдено; это не подтверждённый
+runtime источник диалога. Нельзя смешивать текущую организацию с оператором
+Windows/SID или владельцем рабочей папки.
 
 **Запись.** `CatalogNode.UserDialog_DialogEvent/Mf_DialogEvent` подтверждает
 передачу папки сотруднику → `DocumentDALC.ShareArchiveFolder` →

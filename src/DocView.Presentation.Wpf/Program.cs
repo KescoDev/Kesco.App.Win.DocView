@@ -31,6 +31,12 @@ internal static class Program
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
+        using var simulatedCatalog = demo ? CatalogDemo.Create(reader) : null;
+        var sqlCatalog = database is null ? null : new SqlCatalogStore(database);
+        ICatalogReader catalogReader = sqlCatalog is not null ? sqlCatalog : simulatedCatalog!;
+        var catalogBrowser = new CatalogBrowser(catalogReader,(ILookupReader)catalogReader,(ICatalogSettingsStore)catalogReader,
+            (ICatalogShareStore)catalogReader,logging.CreateLogger<CatalogBrowser>());
+        var catalog = new CatalogController(catalogBrowser);
         IFoundSearchStore foundStore = database is not null ? new SqlFoundSearchStore(database) :
             new SimulatedFoundSearchStore(Enumerable.Range(1, 125).Select(i => new DocView.Domain.FoundDocument(1000 + i,
                 $"Тестовый договор {i:000}", "Договор", i switch { 5 => "MOTOR-123", 6 => "NoA-123", _ => $"Т-{i:000}" }, new DateTime(2026, 9, 30).AddDays(-i))
@@ -98,7 +104,7 @@ internal static class Program
         using var simulatedQueries = database is null ? new SimulatedSavedQueryStore() : null;
         ISavedQueryStore queryStore = database is null ? simulatedQueries! : new SqlSavedQueryStore(database);
         var savedQueries = new SavedQueryService(queryStore, new LegacySearchXmlAdapter(), logging.CreateLogger<SavedQueryService>());
-        IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
+        IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader) : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
@@ -153,6 +159,7 @@ internal static class Program
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
             () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
-                criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()))));
+                criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),catalog,
+            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple)));
     }
 }

@@ -11,7 +11,7 @@ namespace DocView.Presentation.Core;
 public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation loading = new();
-    private WorkFolderKey? folder;
+    private DocumentReadContext? folder;
     private int documentId, pageIndex, quarterTurns, resolution = 1600;
     // Preserve the user's latest requested viewport even when an external invalidation replaces an in-flight decode.
     private int requestedPage, requestedRotation, requestedResolution = 1600;
@@ -37,8 +37,12 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     public void Clear() { loading.Cancel(); folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; Frame = null; Status = "Выберите документ с изображением."; }
     /// <summary>Loads page one after metadata has established the current selection.</summary>
     public Task SelectDocumentAsync(WorkFolderKey key, DocumentDetails details)
+        => SelectContextAsync(new WorkDocumentContext(key), details);
+
+    /// <summary>Loads the shared catalog/work surface using an explicit provider-revalidated context.</summary>
+    public Task SelectContextAsync(DocumentReadContext context, DocumentDetails details)
     {
-        Clear(); folder = key; documentId = details.DocumentId;
+        Clear(); folder = context; documentId = details.DocumentId;
         if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }
         return LoadAsync(0, 0, 1600);
     }
@@ -46,7 +50,7 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     /// <summary>Reloads an externally changed image at the last requested viewport; the notification phase can cancel its owned preview slot.</summary>
     public Task RefreshCurrentAsync(WorkFolderKey key, DocumentDetails details, CancellationToken cancellationToken = default)
     {
-        if (folder != key || documentId != details.DocumentId) return Task.CompletedTask;
+        if (folder != new WorkDocumentContext(key) || documentId != details.DocumentId) return Task.CompletedTask;
         if (details.MainImageId is null) { Clear(); return Task.CompletedTask; }
         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
     }
@@ -82,7 +86,7 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
         requestedPage = page; requestedRotation = rotation; requestedResolution = detail;
         var key = folder; int id = documentId;
         Frame = null; Status = "Загрузка страницы…";
-        return loading.RunAsync(token => preview.LoadAsync(key, id, page, detail, detail, rotation, token), result =>
+        return loading.RunAsync(token => preview.LoadInContextAsync(key, id, page, detail, detail, rotation, token), result =>
         {
             PageIndex = page; quarterTurns = rotation; resolution = detail; Frame = result;
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";

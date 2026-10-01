@@ -12,13 +12,16 @@ The remaining XML criterion catalog and Found tree integration remain open.
 
 The .NET 10 Windows entry point is `Program.Main`; it owns `MainWindow` and the
 WPF application lifetime. UI is constructed in C#, with no XAML or WinForms.
-The window contains a folder tree above the work list on the left and a metadata
-card/image tabs on the right. It supports refresh (F5), cancellation (Esc), page
+MainWindow has the shared Work/pinned/Archive tree above InfoGrid and DocGrid on
+the left, with a common document surface on the right. MainWindow.Layout uses
+source menu order and three InfoGrid placements; DocControl sections and actual
+runtime screenshot comparison remain open, so visual acceptance is not claimed.
+It supports refresh (F5), cancellation (Esc), page
 navigation, preview rotation/zoom, busy/error states and asynchronous close. SQL
 mode composes the isolated PDF/TIFF worker. FolderNameWindow is an owned modeless
 view for own-folder create/rename; FolderController in Presentation.Core owns the
 workflow and applies results to the model. MainWindow drains the controller on close.
-Both toolbar and tree context menu open it. FolderCreateTests/FolderRenameTests and
+The tree context menu opens it. FolderCreateTests/FolderRenameTests and
 tools/Test-DocViewFolderCreate.ps1 / Test-DocViewFolderRename.ps1 validate these workflows.
 Selection arms the separate B06.03 auto-read workflow when its delay is positive.
 
@@ -78,12 +81,13 @@ B05.02: команды рабочих документов используют 
 синтетических контекста. Test-DocViewSubstitution.ps1 проверяет UIA, исходную
 папку при undo и сохранение собственных записей. Общие папки отложены в B05.04.
 
-MessagePane — пассивная C# панель под вкладками документа: виртуализированные
-карточки sender/time/recipients/body, выделение и копирование read-only текста,
+MessagePane — пассивная C# InfoGrid-панель в одном из трёх исходных размещений:
+виртуализированные sender/time/recipients/body, выделение и копирование read-only текста,
 страницы по 100 сообщений. Кнопка «Сообщения» скрывает/показывает панель через
 MessageController. MainWindow отсоединяет подписки после дренирования модели.
 Дерево показывает собственные счётчики папок и выделяет непрочитанное жирным.
-Test-DocViewMessages.ps1 проверяет сценарий; размещение панели из настроек — B19.
+Test-DocViewMessages.ps1 — прежняя functional evidence; его повтор требует
+адаптации supervision/layout. Placements реализованы, сохранение размеров — B02.02.
 
 B06.03: Archive.MarkRead переключает прочтение выделенных документов; Space в
 таблице только читает. Archive.ReadStatus показывает результат, включая частичный.
@@ -128,3 +132,12 @@ Application and remains reusable by an Avalonia UI adapter.
 FoundSearchWindow lazily constructs the saved-query tab. It reads name-only pages, opens selected XML without executing a search, and forwards save/save-as/rename/delete plus explicit confirmation to portable MVC state.
 
 FoundSearchWindow.CriteriaEditor creates selected option fields lazily. A captured found row may open one owned DocumentWorkWindow; closing drains both and propagates owner reconciliation. B09 catalog pickers and B10 full content remain separate.
+
+Program connects CatalogBrowser/Controller and the detached lookup factory.
+CurrentOrganizationWindow and CatalogPreferencesWindow follow audited source
+dialog layouts; settings/grants/pins write only through portable controllers.
+MainWindow.DocumentMenu owns lazy document-person submenu reads and rejects stale
+source rows. Closing awaits owned catalog dialogs and their reads/writes before
+disposing shared stores. See docs/features/catalog.md for remaining B09 acceptance.
+DocViewStandOutputPath optionally isolates WPF output for a build while a manually
+opened stand instance retains its executable; it is not used by ordinary builds.

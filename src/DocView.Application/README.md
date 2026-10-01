@@ -121,5 +121,9 @@ IFoundResultEditor is an optional port for legacy single-row remove-from-found, 
 
 ISearchCriteriaEditor is the pure bounded XML editing port: read original, patch one option, remove, clear while retaining fixed restrictions. No execution or omission permission is granted by editing.
 
-CatalogBrowser orchestrates B09 ICatalogReader/ILookupReader/ICatalogSettingsStore/ICatalogShareStore with deadlines and safe logs. Reads never initialize preferences; grants require a captured explicit request. See docs/features/catalog.md.
+CatalogBrowser orchestrates B09 ICatalogReader/ILookupReader/ICatalogSettingsStore/ICatalogShareStore,
+IPinnedDocumentStore and IDocumentPeopleReader with deadlines and safe logs.
+Reads never initialize preferences; grants require a captured explicit request.
+DocumentReadContext carries the actual Work/Catalog/DocumentNode access scope
+to preview and messages without UI or provider types. See docs/features/catalog.md.
 

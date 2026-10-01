@@ -86,9 +86,12 @@ WindowsWait/потоки/Invoke не переносить.
 
 ## Текущие ограничения и работа по плану
 
-Современный MainWindow имеет три ряда текстовых команд, новую правую metadata tab
-и MessagePane под документом без всех legacy placements. Это **не подтверждённая
-идентичная компоновка**. B01/B02/B06 functional stand evidence сохраняет силу
+Современный MainWindow переведён на исходный общий tree/InfoGrid/DocGrid слева,
+document surface справа, один menu/toolbar сверху и status bar снизу. Новые
+metadata/image tabs удалены; все placements 0/1/2 сообщений реализованы.
+Исходные menus/default proportions взяты из Designer/resx. Это **не подтверждённая
+идентичная компоновка**: DocControl variant/signature/conversation sections,
+исходные иконки и runtime comparison ещё открыты. B01/B02/B06 functional stand evidence сохраняет силу
 только для проверенных действий; требуются исправления View и повторная GUI
 приёмка с контролем структуры. До реализации надо уточнить соответствующие
 детализированные задания, не смешивать перенос логики со случайным редизайном.
@@ -105,9 +108,17 @@ B09 каталог должен использовать соответству�
 Скриншоты и transient отчёты остаются в TEMP; не включать их в Git автоматически.
 Runtime baseline и попиксельное сравнение на данном шаге **не выполнены**.
 
-При последнем прогоне `query session` показал пользовательский RDP-сеанс Nick
-в состоянии `Disc`. Native input не получает foreground, PrintWindow может
+Ранее `query session` показал RDP-сеанс Nick в состоянии `Disc`; затем сеанс
+стал Active. GUI в новой B09 composition пока не запускался, поэтому доступность
+native input и корректность screenshots ещё нужно подтвердить. При Disc PrintWindow может
 возвращать чёрное содержимое при доступном UIA tree. Это не валидный screenshot
 checkpoint и не доказательство соответствия legacy. Визуальные сравнения и
 mouse/keyboard сценарии повторить в подключённом незаблокированном сеансе;
 не обходить ограничение изменением пользовательской сессии без полномочий.
+
+Исходные каталожные диалоги: PropertiesCurrentPersonDialog client 178×72,
+SettingsGroupOrderDialog 234×175, SettingsDateFiltersDialog 314×187; координаты
+контролов перенесены в C# WPF. Общий LookupWindow пока требует form-specific
+сопоставления. Source InfoStyle: employees 80 px + stretched date/message,
+sender/date header и recipients/body rows; consecutive sender/date группируются
+под одним header. MessagePane имеет эти две колонки, но grouping ещё не перенесён.

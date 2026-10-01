@@ -12,7 +12,7 @@ public sealed record SimulatedCatalogDocument(CatalogDocument Row,IReadOnlyList<
 /// <remarks>Does not emulate SQL collation, SQL triggers or production stamp permission. One gate owns
 /// mutable preferences/rights. Fault hooks run before publication; cancellation then leaves state unchanged.
 /// Presentation owns tasks and lifetime; the store owns/disposes its semaphore.</remarks>
-public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalogSettingsStore,ICatalogShareStore,IDisposable
+public sealed partial class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalogSettingsStore,ICatalogShareStore,IDisposable
 {
     private readonly IReadOnlyList<SimulatedCatalogDocument> documents;
     private readonly IReadOnlyList<SimulatedCatalogType> types;
@@ -22,6 +22,8 @@ public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalo
     // Serializes settings CAS and grant copy/publish against reads of those same invariants.
     private readonly SemaphoreSlim gate=new(1,1);
     private HashSet<(int DocumentId,int RecipientId)> rights=[];
+    private IReadOnlyList<(int DocumentId,int RecipientId,byte Type)> existingRights=[];
+    private IReadOnlyList<(int Basis,int Result)> links=[];
     private CatalogPreferences? preferences;
     /// <summary>Optional deterministic cancellation/failure barrier before any simulated mutation becomes visible.</summary>
     public Func<CancellationToken,Task>? BeforeCommit { get; set; }
@@ -29,10 +31,31 @@ public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalo
     public SimulatedCatalogStore(IReadOnlyList<SimulatedCatalogDocument> documents,IReadOnlyList<SimulatedCatalogType> types,
         IReadOnlyDictionary<LookupKind,IReadOnlyList<LookupEntry>> lookups,CatalogPreferences? preferences=null,
         IReadOnlySet<int>? physicalPeople=null,TimeProvider? time=null)
-    {this.documents=documents.ToArray();this.types=types.ToArray();this.lookups=lookups;this.preferences=preferences;this.physicalPeople=physicalPeople??new HashSet<int>();this.time=time??TimeProvider.System;}
+    {this.documents=documents.Select(x=>x with{People=Array.AsReadOnly(x.People.ToArray()),ArchivedAt=Array.AsReadOnly(x.ArchivedAt.ToArray())}).ToArray();
+     this.types=types.ToArray();this.lookups=lookups.ToDictionary(x=>x.Key,x=>(IReadOnlyList<LookupEntry>)Array.AsReadOnly(x.Value.ToArray()));
+     this.preferences=preferences;pins=preferences is null?null:new("");this.physicalPeople=physicalPeople?.ToHashSet()??new HashSet<int>();this.time=time??TimeProvider.System;}
     /// <inheritdoc />
     public async Task<CatalogSession?> ReadSessionAsync(CancellationToken token)
     {await gate.WaitAsync(token);try{return new(1,preferences);}finally{gate.Release();}}
+    /// <inheritdoc />
+    public async Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences context,CancellationToken token)
+    {
+        int offset=0;
+        while(true){var page=await ReadChildrenAsync(parent,context,new(offset),token);token.ThrowIfCancellationRequested();
+            int index=page.Items.ToList().FindIndex(x=>x.Path==child);if(index>=0)return ((offset+index)/100)*100;if(!page.HasMore)return null;offset=checked(offset+100);}
+    }
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path,CatalogPreferences context,CancellationToken token)
+    {
+        await gate.WaitAsync(token);try
+        {Check(context);var ancestors=new List<int>();int? currentType=path.TypeId;var visited=new HashSet<int>();
+         while(currentType is {} next){if(!visited.Add(next)||ancestors.Count>=128)throw new InvalidDataException("Invalid type hierarchy.");
+            var type=types.SingleOrDefault(x=>x.Id==next);
+            if(type is null){if(ancestors.Count==0)throw new CatalogPathUnavailableException();throw new InvalidDataException("Missing type ancestor.");}
+            ancestors.Add(next);currentType=type.Parent;}
+         ancestors.Reverse();return CatalogRoute.Create(path,context,ancestors);}
+        finally{gate.Release();}
+    }
     /// <inheritdoc />
     public async Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path,CatalogPreferences context,PageRequest page,CancellationToken token)
     {
@@ -83,7 +106,11 @@ public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalo
             if(doc is null)return new(null,"Документ недоступен или исключён текущей организацией/датами. Настройки не изменены.");
             int person=doc.People.Where(x=>x!=context.CurrentOrganizationId).OrderBy(x=>x==preferred.PersonId?0:1).ThenBy(x=>x).FirstOrDefault();
             var path=CatalogPath.Root;foreach(char axis in context.Order)path=path.With(axis=='L'?CatalogAxis.Person:CatalogAxis.Type,axis=='L'?person:doc.Row.TypeId);
-            return new(path,null);
+            var ancestors=new List<int>();int? currentType=path.TypeId;var visited=new HashSet<int>();
+            while(currentType is {} next)
+            {if(!visited.Add(next)||ancestors.Count>=128)throw new InvalidDataException("Invalid type hierarchy.");
+             var type=types.SingleOrDefault(x=>x.Id==next)??throw new InvalidDataException("Missing document type.");ancestors.Add(next);currentType=type.Parent;}
+            ancestors.Reverse();return new(path,null,CatalogRoute.Create(path,context,ancestors));
         }finally{gate.Release();}
     }
     /// <inheritdoc />
@@ -96,12 +123,14 @@ public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalo
         }finally{gate.Release();}
     }
     /// <summary>Explicit synthetic graph; only a requested direct level is read, never eager recursion.</summary>
-    public IReadOnlyList<(int Basis,int Result)> Links { get; init; }=[];
+    public IReadOnlyList<(int Basis,int Result)> Links {get=>links;init=>links=Array.AsReadOnly(value.ToArray());}
+    /// <summary>Explicit preexisting stand rights of any type; archive sharing must not add type 8 when another right exists.</summary>
+    public IReadOnlyList<(int DocumentId,int RecipientId,byte Type)> ExistingRights {get=>existingRights;init=>existingRights=Array.AsReadOnly(value.ToArray());}
     /// <inheritdoc />
     public Task<CatalogDocumentPage> ReadLinkedAsync(int id,CatalogLinkDirection direction,PageRequest page,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();if(!documents.Any(x=>x.Row.DocumentId==id))return Task.FromResult(new CatalogDocumentPage([],false));
-        var related=Links.Where(x=>direction==CatalogLinkDirection.Bases?x.Result==id:x.Basis==id).Select(x=>direction==CatalogLinkDirection.Bases?x.Basis:x.Result).ToHashSet();
+        var related=RelatedIds(id,direction);
         return Task.FromResult(Page(documents.Where(x=>related.Contains(x.Row.DocumentId)).Select(x=>x.Row),page));
     }
     /// <inheritdoc />
@@ -117,7 +146,7 @@ public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalo
         {
             if(preferences!=expected)return new(CatalogWriteOutcome.ContextChanged);
             if(!Entries(LookupKind.CurrentOrganization).Any(x=>x.Id==(value.CurrentOrganizationId??0)))return new(CatalogWriteOutcome.OrganizationDenied);
-            if(BeforeCommit is {} hook)await hook(token);token.ThrowIfCancellationRequested();preferences=value;return new(CatalogWriteOutcome.Completed,1);
+            if(BeforeCommit is {} hook)await hook(token);token.ThrowIfCancellationRequested();preferences=value;pins??=new("");return new(CatalogWriteOutcome.Completed,1);
         }finally{gate.Release();}
     }
     /// <inheritdoc />
@@ -129,7 +158,8 @@ public sealed class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalo
             if(!Entries(LookupKind.Employee).Any(x=>x.Id==request.RecipientId))return new(CatalogWriteOutcome.RecipientMissing);
             if(!types.Any(x=>x.Id==request.Path.TypeId)||request.Path.PersonId is >0 && !Entries(LookupKind.Person).Any(x=>x.Id==request.Path.PersonId))return new(CatalogWriteOutcome.PathMissing);
             var copy=new HashSet<(int DocumentId,int RecipientId)>(rights);int count=0;
-            if(request.Preferences.ShowsDocuments(request.Path))foreach(var doc in Eligible(request.Path,request.Preferences).Where(x=>x.Protection==0))if(copy.Add((doc.Row.DocumentId,request.RecipientId)))count++;
+            if(request.Preferences.ShowsDocuments(request.Path))foreach(var doc in Eligible(request.Path,request.Preferences).Where(x=>x.Protection==0))
+                if(!existingRights.Any(x=>x.DocumentId==doc.Row.DocumentId&&x.RecipientId==request.RecipientId)&&copy.Add((doc.Row.DocumentId,request.RecipientId)))count++;
             if(BeforeCommit is {} hook)await hook(token);token.ThrowIfCancellationRequested();rights=copy;return new(CatalogWriteOutcome.Completed,count);
         }finally{gate.Release();}
     }

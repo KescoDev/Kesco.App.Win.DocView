@@ -9,6 +9,13 @@ namespace DocView.Presentation.Core;
 /// <summary>Framework-neutral lazy tree item; only one bounded direct-child page is retained per expanded node.</summary>
 public sealed class CatalogNavigationNode(CatalogNode item) : INotifyPropertyChanged
 {
+    private bool expanded,selected;
+    /// <summary>Catalog nodes have no work-folder unread counters; their row read state is independent.</summary>
+    public bool HasUnread=>false;
+    /// <summary>Portable expansion state used by the shared legacy tree.</summary>
+    public bool IsExpanded {get=>expanded;set{if(expanded==value)return;expanded=value;PropertyChanged?.Invoke(this,new(nameof(IsExpanded)));}}
+    /// <summary>Controller-restored selection, distinct from a placeholder expansion hint.</summary>
+    public bool IsSelected {get=>selected;internal set{if(selected==value)return;selected=value;PropertyChanged?.Invoke(this,new(nameof(IsSelected)));}}
     /// <summary>Stable catalog identity and server caption.</summary>
     public CatalogNode Item { get; }=item;
     /// <summary>Only loaded direct children; the View uses a placeholder for an unloaded expandable node.</summary>
@@ -38,7 +45,7 @@ public sealed class CatalogNavigationNode(CatalogNode item) : INotifyPropertyCha
 /// read and invalidates late completion. Writes are never superseded/retried: they block duplicate commands and
 /// require explicit refresh after unknown outcomes. Capacity is one pending request plus one consumer;
 /// closing cancels/drains both. Tree visuals/SQL/file access do not belong here.</remarks>
-public sealed class CatalogController(CatalogBrowser browser) : INotifyPropertyChanged,IAsyncDisposable
+public sealed partial class CatalogController(CatalogBrowser browser) : INotifyPropertyChanged,IAsyncDisposable
 {
     private sealed record Operation(long Version,bool Write,Func<CancellationToken,Task> Action,TaskCompletionSource Completion);
     private readonly Channel<Operation> queue=Channel.CreateBounded<Operation>(new BoundedChannelOptions(1){SingleReader=true,FullMode=BoundedChannelFullMode.Wait});
@@ -49,13 +56,13 @@ public sealed class CatalogController(CatalogBrowser browser) : INotifyPropertyC
     private bool closed,writing;
     private CatalogShareRequest? confirmation;
     private CatalogPath selectionTarget=CatalogPath.Root;
-    private readonly Stack<CatalogPath> back=[];
+    private readonly Stack<DocumentReadContext> back=[];
     /// <summary>Existing server preferences, not implicitly replaced by a default.</summary>
     public CatalogPreferences? Preferences { get; private set; }
     /// <summary>Executing operator, distinct from current organization/path person.</summary>
     public int? EmployeeId { get; private set; }
     /// <summary>Root is created only after the catalog is first opened.</summary>
-    public IReadOnlyList<CatalogNavigationNode> Roots { get; private set; }=[];
+    public IReadOnlyList<CatalogNavigationNode> Roots { get; private set; }=[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,true))];
     /// <summary>Current catalog path; selection changes reset the document page.</summary>
     public CatalogPath Path { get; private set; }=CatalogPath.Root;
     /// <summary>Only the current bounded document page.</summary>
@@ -70,6 +77,8 @@ public sealed class CatalogController(CatalogBrowser browser) : INotifyPropertyC
     public bool HasMore { get; private set; }
     /// <summary>Queue has an active or pending observed command.</summary>
     public bool IsBusy { get; private set; }
+    /// <summary>An accepted mutation exclusively owns context until its receipt/error is observed.</summary>
+    public bool IsWriting=>writing;
     /// <summary>Write may have committed; refresh is required before a new mutation.</summary>
     public bool RequiresReconciliation { get; private set; }
     /// <summary>Safe visible progress/error/recovery information.</summary>
@@ -80,14 +89,18 @@ public sealed class CatalogController(CatalogBrowser browser) : INotifyPropertyC
     public bool CanGoBack => back.Count>0&&!writing;
     /// <summary>Read navigation may replace an active read; a write owns the context until completion.</summary>
     public bool CanNavigate=>!writing&&!closed&&Preferences is not null;
+    /// <summary>Creates a detached person submenu; its View owns cancellation, Tasks and disposal independently of navigation.</summary>
+    public DocumentPeopleController CreatePeopleController(DocumentReadContext context,int documentId)
+    {ObjectDisposedException.ThrowIf(closed,this);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);return new(browser,context,documentId);}
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Reads authoritative settings and resets lazy navigation after errors or context changes.</summary>
     public Task RefreshAsync()=>Submit(false,async token=>
     {
         var session=await browser.SessionAsync(token);token.ThrowIfCancellationRequested();
-        EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;confirmation=null;back.Clear();Path=CatalogPath.Root;
+        EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;confirmation=null;back.Clear();Path=selectionTarget=CatalogPath.Root;
         Documents=[];LinkedDocuments=[];Details=null;Offset=0;HasMore=false;RequiresReconciliation=false;
+        nodeContext=null;await ReloadPinsAsync(token);
         Roots=session is null?[]:[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,session.Preferences is not null&&session.Preferences.Order.Length>0))];
         Status=session is null?"Текущий сотрудник не определён.":Preferences is null?"Выберите доступную организацию и сохраните настройки каталога.":"Выберите ветку архива.";
         if(Preferences is {} prefs){var page=await browser.DocumentsAsync(Path,prefs,new(),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;}
@@ -107,26 +120,47 @@ public sealed class CatalogController(CatalogBrowser browser) : INotifyPropertyC
     public Task SelectAsync(CatalogNavigationNode node)=>node.IsPlaceholder?Task.CompletedTask:NavigateAsync(node.Item.Path);
     /// <summary>Restores an explicit typed path; server authorization/filter checks still own its data.</summary>
     public Task NavigateAsync(CatalogPath path)
-    {if(writing||closed)return Task.CompletedTask;selectionTarget=path;Details=null;LinkedDocuments=[];Documents=[];Changed();return Submit(false,token=>LoadPathAsync(path,0,true,token));}
+    {if(writing||closed)return Task.CompletedTask;selectionTarget=path;pinnedSelectionTarget=null;Details=null;LinkedDocuments=[];Documents=[];Changed();return Submit(false,token=>LoadPathAsync(path,0,true,token));}
     private async Task LoadPathAsync(CatalogPath path,int offset,bool remember,CancellationToken token)
     {
         if(Preferences is not {} prefs)return;
         var page=await browser.DocumentsAsync(path,prefs,new(offset),token);token.ThrowIfCancellationRequested();
-        if(remember&&Path!=path&&back.Count<128)back.Push(Path);
+        if(remember&&(nodeContext is not null||Path!=path)&&ReadContext is {} previous)Remember(previous);
         Path=path;Documents=page.Items;Offset=offset;HasMore=page.HasMore;Details=null;LinkedDocuments=[];confirmation=null;
+        nodeContext=null;foreach(var pinned in PinnedNodes.SelectMany(x=>x.Children.Prepend(x)))pinned.IsSelected=false;
+        foreach(var node in Flatten(Roots))node.IsSelected=node.Item.Path==path;
         Status=Documents.Count==0?"В этом контексте документов нет.":$"Документы: {Offset+1}–{Offset+Documents.Count}.";
     }
     /// <summary>Returns to a previous explicit context without writing settings.</summary>
-    public Task BackAsync()=>Submit(false,async token=>{if(back.TryPeek(out var path)){await LoadPathAsync(path,0,false,token);back.Pop();}});
+    public Task BackAsync()=>Submit(false,async token=>
+    {
+        if(!back.TryPeek(out var context))return;
+        if(context is CatalogDocumentContext catalog)
+        {if(catalog.Preferences!=Preferences){Status="Настройки изменились. Обновите каталог.";return;}
+         var route=await browser.RouteAsync(catalog.Path,catalog.Preferences,token);token.ThrowIfCancellationRequested();
+         if(!await RestoreRouteAsync(route,catalog.Preferences,token))return;
+         selectionTarget=catalog.Path;pinnedSelectionTarget=null;await LoadPathAsync(catalog.Path,0,false,token);}
+        else if(context is DocumentNodeContext node){pinnedSelectionTarget=node;await LoadNodePageAsync(node,0,token);}
+        back.Pop();
+    });
+    /// <summary>Keeps the most recent 128 explicit contexts; caches no document content or recursive graph.</summary>
+    private void Remember(DocumentReadContext context)
+    {if(back.Count==128){var latest=back.Take(127).Reverse().ToArray();back.Clear();foreach(var item in latest)back.Push(item);}back.Push(context);}
     /// <summary>Requests another bounded document page, preserving path identity.</summary>
-    public Task PageAsync(int direction)=>Submit(false,token=>LoadPathAsync(Path,direction<0?Math.Max(0,Offset-100):HasMore?checked(Offset+100):Offset,false,token));
+    public Task PageAsync(int direction)=>direction is -1 or 1 ? Submit(false,token=>nodeContext is {} node
+        ?LoadNodePageAsync(node,direction<0?Math.Max(0,Offset-100):HasMore?checked(Offset+100):Offset,token)
+        :LoadPathAsync(Path,direction<0?Math.Max(0,Offset-100):HasMore?checked(Offset+100):Offset,false,token)) : Task.CompletedTask;
     /// <summary>Loads only the selected current-page row; a recycled/stale row cannot authorize metadata access.</summary>
     public Task SelectDocumentAsync(int id)=>Submit(false,async token=>
     {
-        if(Preferences is not {} prefs||!Documents.Any(x=>x.DocumentId==id))return;
-        var details=await browser.DetailsAsync(id,Path,prefs,token);token.ThrowIfCancellationRequested();Details=details;LinkedDocuments=[];
+        if(!Documents.Any(x=>x.DocumentId==id))return;
+        var details=nodeContext is {} node?await browser.NodeDetailsAsync(node,id,token)
+            :Preferences is {} prefs?await browser.DetailsAsync(id,Path,prefs,token):null;
+        token.ThrowIfCancellationRequested();Details=details;LinkedDocuments=[];
         if(details is null)Status="Документ больше не доступен в этом контексте.";
     });
+    /// <summary>Clears the catalog metadata selection when the shared grid has zero or multiple selected rows.</summary>
+    public void ClearDocumentSelection(){if(writing)return;current?.Cancel();Details=null;LinkedDocuments=[];Changed();}
     /// <summary>Resolves a document/person context using existing organization/dates; no implicit filter reset.</summary>
     public Task GoToDocumentAsync(int id,int? person=null)=>Submit(false,async token=>
     {
@@ -135,30 +169,60 @@ public sealed class CatalogController(CatalogBrowser browser) : INotifyPropertyC
         if(!prefs.Accepts(preferred))preferred=Path;
         var resolved=await browser.ResolveAsync(id,preferred,prefs,token);token.ThrowIfCancellationRequested();
         if(resolved.Path is null){Status=resolved.Reason??"Контекст недоступен.";return;}
-        await LoadPathAsync(resolved.Path,0,true,token);
+        if(resolved.Route is {} route&&!await RestoreRouteAsync(route,prefs,token))return;
+        selectionTarget=resolved.Path;pinnedSelectionTarget=null;await LoadPathAsync(resolved.Path,0,true,token);
         // The resolved row may lie beyond the first page. Read its authorized card independently of viewport membership.
         var details=await browser.DetailsAsync(id,Path,prefs,token);token.ThrowIfCancellationRequested();Details=details;
     });
+    /// <summary>Expands only route ancestors and seeks one bounded child page; missing nodes retain the nearest valid context.</summary>
+    private async Task<bool> RestoreRouteAsync(IReadOnlyList<CatalogPath> route,CatalogPreferences prefs,CancellationToken token)
+    {
+        var parent=Roots.SingleOrDefault(x=>x.Item.Path==CatalogPath.Root);if(parent is null)return false;
+        foreach(var path in route.Skip(1))
+        {
+            var child=parent.Children.FirstOrDefault(x=>!x.IsPlaceholder&&x.Item.Path==path);
+            if(child is null)
+            {
+                int? offset=await browser.LocateChildAsync(parent.Item.Path,path,prefs,token);token.ThrowIfCancellationRequested();
+                if(offset is null)
+                {selectionTarget=parent.Item.Path;await LoadPathAsync(parent.Item.Path,0,true,token);Status="Ветка больше недоступна. Выбран ближайший доступный контекст.";return false;}
+                if(Flatten(Roots).Take(5001).Count()-Flatten(parent.Children).Count()+100>5000)throw new InvalidOperationException("Обновите дерево: достигнут лимит загруженных узлов.");
+                var page=await browser.ChildrenAsync(parent.Item.Path,prefs,new(offset.Value),token);token.ThrowIfCancellationRequested();parent.Apply(page,offset.Value);
+                child=parent.Children.FirstOrDefault(x=>x.Item.Path==path);
+                if(child is null){Status="Состав ветки изменился. Обновите каталог.";return false;}
+            }
+            parent.IsExpanded=true;parent=child;
+        }
+        return true;
+    }
     /// <summary>Loads one direct bases/results level; returning to an already visited document is explicit, not recursive.</summary>
     public Task LinksAsync(CatalogLinkDirection direction)=>Submit(false,async token=>
     {if(Details is {} details){var page=await browser.LinkedAsync(details.DocumentId,direction,new(),token);token.ThrowIfCancellationRequested();LinkedDocuments=page.Items;Status=page.HasMore?"Первые 100 связей; выберите документ для перехода.":"Связи документа загружены.";}});
     /// <summary>Explicit preferences initialization/update, with captured CAS and no writes after unresolved failures.</summary>
-    public Task SavePreferencesAsync(CatalogPreferences value)=>Submit(true,async token=>
+    public Task SavePreferencesAsync(CatalogPreferences value)=>SavePreferencesAsync(value,Preferences);
+    /// <summary>Uses the snapshot captured when a settings dialog opened, even if another read later changed local preferences.</summary>
+    public Task SavePreferencesAsync(CatalogPreferences value,CatalogPreferences? expected)=>Submit(true,async token=>
     {
         if(RequiresReconciliation)return;RequiresReconciliation=true;
-        var receipt=await browser.SavePreferencesAsync(value,Preferences,token);
+        var receipt=await browser.SavePreferencesAsync(value,expected,token);
         if(receipt.Outcome!=CatalogWriteOutcome.Completed){RequiresReconciliation=false;Status=Describe(receipt.Outcome);return;}
-        Preferences=value;Path=CatalogPath.Root;back.Clear();Documents=[];Details=null;LinkedDocuments=[];
+        Preferences=value;Path=selectionTarget=CatalogPath.Root;back.Clear();Documents=[];Details=null;LinkedDocuments=[];nodeContext=null;
+        await ReloadPinsAsync(token);
         Roots=[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,value.Order.Length>0))];
         var page=await browser.DocumentsAsync(Path,value,new(),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;Offset=0;
         RequiresReconciliation=false;Status="Настройки каталога сохранены.";
     });
     /// <summary>Captures a separate folder-grant confirmation; editing/context navigation invalidates it.</summary>
     public void RequestShare(int recipient)
+        =>RequestCapturedShare(new(Path,Preferences??new(null),recipient));
+    /// <summary>Rejects a detached recipient choice if the folder/preferences changed while the picker was open.</summary>
+    public void RequestCapturedShare(CatalogShareRequest request)
     {
         confirmation=null;
-        if(IsBusy||RequiresReconciliation||Preferences is not {} prefs||recipient<=0||Path.TypeId is null||Path.PersonId is null&&prefs.CurrentOrganizationId is null)return;
-        confirmation=new(Path,prefs,recipient);Status=$"Передать текущий состав папки {Path.Value} сотруднику {recipient}? Защищённые документы исключаются.";Changed();
+        int recipient=request.RecipientId;
+        if(IsBusy||RequiresReconciliation||nodeContext is not null||Preferences is not {} prefs||recipient<=0||Path.TypeId is null||Path.PersonId is null&&prefs.CurrentOrganizationId is null)return;
+        if(request.Path!=Path||request.Preferences!=prefs){Status="Папка или настройки изменились. Повторите выбор получателя.";Changed();return;}
+        confirmation=request;Status=$"Передать текущий состав папки {Path.Value} сотруднику {recipient}? Защищённые документы исключаются.";Changed();
     }
     /// <summary>Invalidates captured grants on recipient edits/cancel without executing a write.</summary>
     public void CancelShare(){confirmation=null;Changed();}

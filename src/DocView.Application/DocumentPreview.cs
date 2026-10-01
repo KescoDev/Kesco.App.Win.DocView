@@ -15,6 +15,10 @@ public interface IDocumentImageCatalog
 {
     /// <summary>Returns null for no image/no visible copy; the provider rechecks authorization on every call.</summary>
     Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken);
+    /// <summary>Rechecks the shared viewer's typed read context; unsupported adapters must fail rather than invent work membership.</summary>
+    Task<DocumentImage?> FindMainImageInContextAsync(DocumentReadContext context, int documentId, int pageIndex, CancellationToken cancellationToken)
+        => context is WorkDocumentContext work ? FindMainImageAsync(work.Folder, documentId, pageIndex, cancellationToken)
+        : throw new NotSupportedException("This image adapter does not support catalog reads.");
 }
 
 /// <summary>Port for bounded page renditions; production uses an owned decoder process outside the UI.</summary>
@@ -36,7 +40,11 @@ public sealed class PreviewException(string message) : Exception(message);
 public sealed class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRenderer renderer, ILogger<DocumentPreview> logger)
 {
     /// <summary>Loads the currently authorized main image and a bounded page, or null if no visible image is available.</summary>
-    public async Task<PageFrame?> LoadAsync(WorkFolderKey folder, int documentId, int pageIndex, int width, int height,
+    public Task<PageFrame?> LoadAsync(WorkFolderKey folder, int documentId, int pageIndex, int width, int height,
+        int quarterTurns, CancellationToken cancellationToken) => LoadInContextAsync(new WorkDocumentContext(folder), documentId, pageIndex, width, height, quarterTurns, cancellationToken);
+
+    /// <summary>Loads a page after revalidating work membership or the exact catalog snapshot; owns no UI resources.</summary>
+    public async Task<PageFrame?> LoadInContextAsync(DocumentReadContext context, int documentId, int pageIndex, int width, int height,
         int quarterTurns, CancellationToken cancellationToken)
     {
         if (documentId <= 0 || pageIndex < 0 || quarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(documentId));
@@ -47,7 +55,7 @@ public sealed class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRen
         logger.LogInformation("Preview started");
         try
         {
-            var image = await catalog.FindMainImageAsync(folder, documentId, pageIndex, linked.Token).ConfigureAwait(false);
+            var image = await catalog.FindMainImageInContextAsync(context, documentId, pageIndex, linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();
             if (image is null) { outcome = "NoVisibleImage"; return null; }
             if (image.DocumentId != documentId || image.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid image metadata.");

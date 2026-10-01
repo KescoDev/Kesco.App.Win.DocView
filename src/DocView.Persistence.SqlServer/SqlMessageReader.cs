@@ -11,13 +11,30 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlMessageReader(IDatabaseExecutor database) : IMessageReader
 {
     /// <inheritdoc />
-    public async Task<MessagePage?> ReadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
+    public Task<MessagePage?> ReadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
+        => ReadInContextAsync(new WorkDocumentContext(folder),documentId,page,cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<MessagePage?> ReadInContextAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken cancellationToken)
     {
+        var parameters=new Dictionary<string,object?> { ["DocumentId"]=documentId,["Offset"]=page.Offset,["EndRow"]=page.Offset+page.Size+1,
+            ["TimeOffsetHours"]=TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).Hours };
+        string guard;
+        switch(context)
+        {
+            case WorkDocumentContext work:
+                parameters["EmployeeId"]=work.Folder.EmployeeId;parameters["FolderId"]=work.Folder.FolderId;guard=WorkGuard;break;
+            case CatalogDocumentContext catalog:
+                if(!catalog.Preferences.Accepts(catalog.Path))throw new ArgumentException("Invalid catalog context.");
+                foreach(var entry in CatalogSql.Parameters(catalog.Path,catalog.Preferences,page))parameters[entry.Key]=entry.Value;
+                guard=CatalogSql.ReadGuard+CatalogSql.Dates+$"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND {CatalogSql.DocumentFilter}) RETURN;";break;
+            case DocumentNodeContext node:
+                DocumentNodeSql.Parameters(node,parameters);guard=$"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND {DocumentNodeSql.Filter}) RETURN;";break;
+            default:throw new ArgumentException("Unknown document context.",nameof(context));
+        }
         try
         {
-            var rows = await database.QueryAsync<Row>("Messages.Read", Sql, new { folder.EmployeeId, folder.FolderId,
-                DocumentId = documentId, page.Offset, EndRow = page.Offset + page.Size + 1,
-                TimeOffsetHours = TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).Hours }, cancellationToken).ConfigureAwait(false);
+            var rows = await database.QueryAsync<Row>("Messages.Read", guard+MessageSql, parameters, cancellationToken).ConfigureAwait(false);
             if (rows.Count == 0) return null;
             var messages = rows.Where(r => r.Id.HasValue).Select(r => new DocumentMessage(r.Id!.Value, r.Body!, r.SentAt!.Value,
                 r.SenderId!.Value, r.Sender ?? "", r.Recipients ?? "", r.IsRead!.Value)).ToArray();
@@ -28,10 +45,12 @@ public sealed class SqlMessageReader(IDatabaseExecutor database) : IMessageReade
 
     // A sentinel row distinguishes an authorized empty page from an inaccessible work context.
     private sealed record Row(int? Id, string? Body, DateTime? SentAt, int? SenderId, string? Sender, string? Recipients, bool? IsRead);
-    private const string Sql = """
+    private const string WorkGuard = """
         IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d JOIN dbo.vwДокументыВРаботе w ON w.КодДокумента=d.КодДокумента
             WHERE d.КодДокумента=@DocumentId AND w.КодСотрудника=@EmployeeId AND
                 ((@FolderId IS NULL AND w.КодПапкиДокументов IS NULL) OR w.КодПапкиДокументов=@FolderId)) RETURN;
+        """;
+    private const string MessageSql = """
         DECLARE @Messages table(Id int, Body nvarchar(1000), SentAt datetime, SenderId int,
             Sender varchar(55), Recipients varchar(500), ReadAt datetime);
         INSERT @Messages EXEC dbo.sp_Сообщения @DocumentId;

@@ -147,7 +147,7 @@ public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items,bo
 /// <summary>Registered operator and existing preferences; missing preferences require an explicit initialization workflow.</summary>
 public sealed record CatalogSession(int EmployeeId,CatalogPreferences? Preferences);
 /// <summary>Resolved valid context or explicit reason for failure; absence never broadens authorization.</summary>
-public sealed record CatalogResolution(CatalogPath? Path,string? Reason);
+public sealed record CatalogResolution(CatalogPath? Path,string? Reason,IReadOnlyList<CatalogPath>? Route=null);
 
 /// <summary>Catalogs used by search/property pickers; each provider supplies its own authorized source.</summary>
 public enum LookupKind
@@ -209,5 +209,7 @@ public enum CatalogLinkDirection
     /// <summary>Documents from which the selected document derives.</summary>
     Bases,
     /// <summary>Documents derived from the selected document.</summary>
-    Results
+    Results,
+    /// <summary>Pinned document root lists the union of its direct bases and results.</summary>
+    Both
 }

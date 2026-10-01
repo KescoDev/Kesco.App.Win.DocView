@@ -87,6 +87,16 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Synchronous replacement guard: the view restores captured identities rather than interpreting ItemsSource reset as user input.</summary>
     public bool IsReconcilingSelection { get; private set; }
 
+    /// <summary>Invalidates work reads and automatic marks before the shared View switches to a non-work context.</summary>
+    /// <remarks>Does not modify memberships or clear the authorized tree. Late completions of owned request slots are rejected.</remarks>
+    public void DeactivateReadContext()
+    {
+        navigation.Cancel(); selection.Cancel(); external.Cancel(); selectionVersion++;
+        ReadMarks?.CancelAutomatic(); Preview?.Clear(); Messages?.Clear();
+        SelectedWorkItemIds=[]; SelectedDocument=null; Details=null;
+        if(SelectedFolder is {} folder)folder.IsSelected=false;
+    }
+
     /// <summary>Notifies the owning presentation context after a current request updates visible state.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Validated hierarchy for the current authenticated workspace.</summary>

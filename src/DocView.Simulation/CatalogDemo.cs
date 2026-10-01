@@ -1,0 +1,49 @@
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Simulation;
+
+/// <summary>Explicit B09 stand fixtures, shared by demo composition and later stage-level simulator scenarios.</summary>
+/// <remarks>No production discovery, fallback or permissions are implied. All documents/directory names are synthetic.</remarks>
+public static class CatalogDemo
+{
+    /// <summary>Creates 125 paged documents, nested types, three persons and every actual lookup kind.</summary>
+    /// <returns>A stand store owned and disposed by the composition root after its controller is drained.</returns>
+    public static SimulatedCatalogStore Create(IArchiveReader? work=null)
+    {
+        var lookups=Enum.GetValues<LookupKind>().ToDictionary(kind=>kind,kind=>(IReadOnlyList<LookupEntry>)(kind switch
+        {
+            LookupKind.CurrentOrganization=>[new(0,"[Все организации]"),new(1,"Тестовая организация"),new(2,"Тестовый контрагент")],
+            LookupKind.Person=>[new(1,"Тестовая организация"),new(2,"Тестовый контрагент"),new(3,"Тестовое физическое лицо")],
+            LookupKind.DocumentType=>[new(1,"Договор"),new(2,"Приложение к договору")],
+            LookupKind.Employee=>[new(1,"Тестовый оператор"),new(2,"Тестовый получатель"),new(3,"Тестовый сотрудник")],
+            _=>[new(1,$"Тестовый справочник {kind} — 1"),new(2,$"Тестовый справочник {kind} — 2")]
+        }));
+        return new(Enumerable.Range(1,125).Select(i=>new SimulatedCatalogDocument(
+            new(1000+i,i==6?2:1,i==6?"Приложение к договору":"Договор",$"Тестовый договор {i:000}",$"Т-{i:000}",
+                new DateTime(2026,9,30).AddDays(-i),"Синтетический документ для проверки каталога.",i%3!=1,null,i%5==0?"Б":""),
+            (i%3) switch {0=>new[]{1},1=>new[]{1,2},_=>new[]{1,3}},[new DateTime(2026,10,1)],i==125?(byte)1:(byte)0)).ToArray(),
+            [new(1,null,"Договор"),new(2,1,"Приложение к договору")],lookups,new(1,CatalogGrouping.PersonType),new HashSet<int>{3})
+            {Links=[(1001,1002),(1002,1003),(1003,1001),(1001,1006)],WorkSource=work};
+    }
+}
+
+/// <summary>Stand-only messages for the captured catalog document, never obtained through a fabricated work key.</summary>
+/// <remarks>The work adapter is delegated unchanged. Catalog reads recheck the synthetic facts/preferences;
+/// no read marks or real delivery occur. This is not proof of production receipt/substitution behavior.</remarks>
+public sealed class SimulatedCatalogMessageReader(IMessageReader work,ICatalogReader catalog) : IMessageReader
+{
+    /// <inheritdoc />
+    public Task<MessagePage?> ReadAsync(WorkFolderKey folder,int documentId,PageRequest page,CancellationToken token)=>work.ReadAsync(folder,documentId,page,token);
+    /// <inheritdoc />
+    public async Task<MessagePage?> ReadInContextAsync(DocumentReadContext context,int documentId,PageRequest page,CancellationToken token)
+    {
+        if(context is WorkDocumentContext membership)return await work.ReadAsync(membership.Folder,documentId,page,token);
+        var details=context switch
+        {CatalogDocumentContext archive=>await catalog.ReadDetailsAsync(documentId,archive.Path,archive.Preferences,token),
+         DocumentNodeContext node=>await ((IPinnedDocumentStore)catalog).ReadNodeDetailsAsync(node,documentId,token),
+         _=>throw new ArgumentException("Unknown read context.")};token.ThrowIfCancellationRequested();
+        if(details is null)return null;
+        return page.Offset>0?new([],false):new([new(documentId,"Тестовое сообщение каталога.",new(2026,10,1),2,"Тестовый получатель","Тестовый оператор",false)],false);
+    }
+}

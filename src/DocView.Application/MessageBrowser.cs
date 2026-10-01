@@ -12,7 +12,11 @@ public sealed class MessageBrowser(IMessageReader reader, ILogger<MessageBrowser
     private readonly TimeSpan deadline = timeout ?? TimeSpan.FromSeconds(30);
 
     /// <summary>Reads one page without changing read state; distinguishes caller cancellation from a dependency deadline.</summary>
-    public async Task<MessagePage?> LoadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
+    public Task<MessagePage?> LoadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
+        => LoadInContextAsync(new WorkDocumentContext(folder), documentId, page, cancellationToken);
+
+    /// <summary>Reads messages in the exact shared-surface context without assuming a work folder or changing read marks.</summary>
+    public async Task<MessagePage?> LoadInContextAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
         using var timer = new CancellationTokenSource(deadline);
@@ -23,7 +27,7 @@ public sealed class MessageBrowser(IMessageReader reader, ILogger<MessageBrowser
         try
         {
             linked.Token.ThrowIfCancellationRequested();
-            var result = await reader.ReadAsync(folder, documentId, page, linked.Token).ConfigureAwait(false);
+            var result = await reader.ReadInContextAsync(context, documentId, page, linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();
             if (result is not null && (result.Items.Count > page.Size || result.Items.Any(m => m.Id <= 0) ||
                 result.Items.Select(m => m.Id).Distinct().Count() != result.Items.Count))

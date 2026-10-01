@@ -21,6 +21,25 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         var row=rows.SingleOrDefault();return row is null?null:new CatalogSession(row.EmployeeId,row.Grouping is null?null:new(row.Organization,CatalogPreferences.ParseGrouping(row.Grouping),row.Sublevels??false,row.DocumentFilter??0,row.ArchiveFilter??0));
     });
     /// <inheritdoc />
+    public Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences preferences,CancellationToken token)=>Translate(async()=>
+    {
+        var parameters=CatalogSql.Parameters(parent,preferences);parameters["TargetPath"]=child.Value;
+        var positions=await database.QueryAsync<long>("Catalog.Locate",CatalogSql.Children(parent,preferences,parameters,true),parameters,token).ConfigureAwait(false);
+        return positions.Count==0?(int?)null:checked((int)(positions.Single()/100)*100);
+    });
+    /// <inheritdoc />
+    public Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path,CatalogPreferences preferences,CancellationToken token)=>Translate(async()=>
+    {
+        var parameters=CatalogSql.Parameters(path,preferences);
+        var ancestors=await database.QueryAsync<int>("Catalog.Route",CatalogSql.ReadGuard+"""
+            SELECT TOP(129) parent.КодТипаДокумента FROM dbo.ТипыДокументов child
+              JOIN dbo.ТипыДокументов parent ON child.L>=parent.L AND child.R<=parent.R
+              WHERE child.КодТипаДокумента=@Type ORDER BY parent.L;
+            """,parameters,token).ConfigureAwait(false);
+        if(path.TypeId is not null&&ancestors.Count==0)throw new CatalogPathUnavailableException();
+        return CatalogRoute.Create(path,preferences,ancestors);
+    });
+    /// <inheritdoc />
     public Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path,CatalogPreferences preferences,PageRequest page,CancellationToken token)=>Translate(async()=>
     {
         var parameters=CatalogSql.Parameters(path,preferences,page);
@@ -63,19 +82,25 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
             """,parameters,token).ConfigureAwait(false);
         var row=rows.SingleOrDefault();if(row is null)return new CatalogResolution(null,"Документ недоступен или исключён текущей организацией/датами. Настройки не изменены.");
         var path=CatalogPath.Root;foreach(char axis in preferences.Order)path=path.With(axis=='L'?CatalogAxis.Person:CatalogAxis.Type,axis=='L'?row.PersonId:row.TypeId);
-        return new CatalogResolution(path,null);
+        var ancestors=path.TypeId is null?[]:await database.QueryAsync<int>("Catalog.TypeRoute","""
+            SELECT TOP(129) parent.КодТипаДокумента FROM dbo.ТипыДокументов child
+              JOIN dbo.ТипыДокументов parent ON child.L>=parent.L AND child.R<=parent.R
+              WHERE child.КодТипаДокумента=@TypeId ORDER BY parent.L;
+            """,new{row.TypeId},token).ConfigureAwait(false);
+        return new CatalogResolution(path,null,CatalogRoute.Create(path,preferences,ancestors));
     });
     /// <inheritdoc />
     public Task<CatalogDocumentPage> ReadLinkedAsync(int documentId,CatalogLinkDirection direction,PageRequest page,CancellationToken token)=>Translate(async()=>
     {
-        string related=direction==CatalogLinkDirection.Bases?"КодДокументаОснования":"КодДокументаВытекающего";
-        string owner=direction==CatalogLinkDirection.Bases?"КодДокументаВытекающего":"КодДокументаОснования";
         var parameters=CatalogSql.Parameters(CatalogPath.Root,new(null,CatalogGrouping.None,true),page);parameters["Id"]=documentId;
+        parameters["Direction"]=(int)direction;
         var rows=await database.QueryAsync<CatalogDocument>("Catalog.Linked",CatalogSql.DocumentPrelude+$"""
             ;WITH Ordered AS (SELECT {CatalogSql.DocumentColumns},ROW_NUMBER() OVER(ORDER BY d.КодДокумента) AS RowNumber
               FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента
               WHERE EXISTS(SELECT 1 FROM dbo.vwДокументы owner WHERE owner.КодДокумента=@Id)
-                AND EXISTS(SELECT 1 FROM dbo.vwСвязиДокументов link WHERE link.{owner}=@Id AND link.{related}=d.КодДокумента))
+                AND EXISTS(SELECT 1 FROM dbo.vwСвязиДокументов link WHERE
+                  ((@Direction=0 OR @Direction=2) AND link.КодДокументаВытекающего=@Id AND link.КодДокументаОснования=d.КодДокумента)
+                  OR ((@Direction=1 OR @Direction=2) AND link.КодДокументаОснования=@Id AND link.КодДокументаВытекающего=d.КодДокумента)))
             SELECT DocumentId,TypeId,TypeName,Title,Number,DocumentDate,Description,IsRead,MainImageId,AccountingMarks FROM Ordered
               WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
             """,parameters,token).ConfigureAwait(false);return new CatalogDocumentPage(rows.Take(page.Size).ToArray(),rows.Count>page.Size);

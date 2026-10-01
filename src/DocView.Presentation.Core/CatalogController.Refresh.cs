@@ -1,0 +1,86 @@
+using DocView.Domain;
+using DocView.Application;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Restores the active archive viewport after authoritative refresh without changing server filters.</summary>
+public sealed partial class CatalogController
+{
+    /// <summary>Rechecks settings, pins, route and selected metadata in the existing single consumer.</summary>
+    /// <remarks>Called by F5 and notification reconciliation. A changed settings snapshot discards old paths;
+    /// unchanged settings retain the viewport and selected authorized card. No settings are initialized,
+    /// no mutation is replayed, and cancellation prevents publication of late reads. The caller owns the Task.</remarks>
+    public Task RefreshCurrentAsync()
+    {
+        var captured=ReadContext;int offset=Offset;int? document=Details?.DocumentId;
+        var ancestors=LoadedRoute(Path);
+        return Submit(false,async token=>
+        {
+            var session=await browser.SessionAsync(token);token.ThrowIfCancellationRequested();
+            bool same=session?.Preferences==Preferences&&session?.EmployeeId==EmployeeId;
+            EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;confirmation=null;
+            Documents=[];Details=null;LinkedDocuments=[];HasMore=false;Offset=0;nodeContext=null;
+            await ReloadPinsAsync(token);
+            Roots=session is null?[]:[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,Preferences is {} p&&p.Order.Length>0))];
+            if(!same)back.Clear();
+            if(session is null){Status="Текущий сотрудник не определён.";RequiresReconciliation=false;return;}
+            if(Preferences is not {} prefs)
+            {Status="Выберите доступную организацию и сохраните настройки каталога.";Path=selectionTarget=CatalogPath.Root;RequiresReconciliation=false;return;}
+            bool restored=false;
+            if(captured is DocumentNodeContext pinned&&PinnedNodes.Any(x=>x.DocumentId==pinned.RootDocumentId))
+            {
+                pinnedSelectionTarget=pinned;await LoadNodePageAsync(pinned,offset,token);
+                if(offset>0&&Documents.Count==0)await LoadNodePageAsync(pinned,0,token);
+                restored=true;
+            }
+            else if(same&&captured is CatalogDocumentContext catalog)
+            {
+                IReadOnlyList<CatalogPath> route;
+                bool missing=false;
+                try{route=await browser.RouteAsync(catalog.Path,prefs,token);}
+                catch(CatalogPathUnavailableException)
+                {
+                    missing=true;route=[CatalogPath.Root];
+                    foreach(var ancestor in ancestors.Reverse().Skip(1))
+                    {
+                        try{route=await browser.RouteAsync(ancestor,prefs,token);break;}
+                        catch(CatalogPathUnavailableException){ }
+                    }
+                }
+                token.ThrowIfCancellationRequested();
+                if(await RestoreRouteAsync(route,prefs,token))
+                {
+                    var target=route[^1];selectionTarget=target;pinnedSelectionTarget=null;
+                    await LoadPathAsync(target,missing?0:offset,false,token);
+                    if(offset>0&&Documents.Count==0)await LoadPathAsync(target,0,false,token);
+                    restored=!missing;
+                    if(missing)Status="Ветка больше не существует. Выбран ближайший доступный контекст.";
+                }
+            }
+            else {selectionTarget=CatalogPath.Root;pinnedSelectionTarget=null;await LoadPathAsync(CatalogPath.Root,0,false,token);}
+            if(restored&&document is {} id)
+            {
+                var details=nodeContext is {} node?await browser.NodeDetailsAsync(node,id,token)
+                    :await browser.DetailsAsync(id,Path,prefs,token);
+                token.ThrowIfCancellationRequested();Details=details;
+                if(details is null)Status="Выбранный документ больше недоступен в этом контексте.";
+            }
+            RequiresReconciliation=false;
+            if(!same&&captured is CatalogDocumentContext)Status="Настройки каталога изменились. Выбран корень архива.";
+        });
+    }
+    /// <summary>Captures only the loaded ancestor chain before refresh releases tree caches; traversal is bounded by the controller's node budget.</summary>
+    private IReadOnlyList<CatalogPath> LoadedRoute(CatalogPath target)
+    {
+        var pending=new Queue<(CatalogNavigationNode Node,IReadOnlyList<CatalogPath> Route)>();
+        foreach(var root in Roots)pending.Enqueue((root,new[]{root.Item.Path}));
+        var visited=new HashSet<CatalogNavigationNode>();
+        while(pending.TryDequeue(out var next))
+        {
+            if(next.Node.IsPlaceholder||!visited.Add(next.Node))continue;
+            if(next.Node.Item.Path==target)return next.Route;
+            foreach(var child in next.Node.Children)pending.Enqueue((child,next.Route.Append(child.Item.Path).ToArray()));
+        }
+        return [CatalogPath.Root,target];
+    }
+}

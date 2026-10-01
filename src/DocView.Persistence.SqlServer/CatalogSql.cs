@@ -70,7 +70,7 @@ internal static class CatalogSql
           WHERE parent.КодТипаДокумента=@Type AND (@Sublevels=1 OR child.КодТипаДокумента=@Type);
         """;
     /// <summary>Returns stable children while type hierarchy changes replace the current T component.</summary>
-    internal static string Children(CatalogPath path,CatalogPreferences prefs,Dictionary<string,object?> parameters)
+    internal static string Children(CatalogPath path,CatalogPreferences prefs,Dictionary<string,object?> parameters,bool locate=false)
     {
         var sources=new List<string>(); int consumed=path.Order.Length;
         void Types(int level,int? parent,bool filterExactType)
@@ -115,8 +115,9 @@ internal static class CatalogSql
                     """);
             }
         }
-        if(sources.Count==0)return ReadGuard+"SELECT CAST(NULL AS varchar(50)) AS Path,CAST(NULL AS nvarchar(1000)) AS Caption,0 AS Kind,CAST(0 AS bit) AS HasChildren WHERE 1=0;";
+        if(sources.Count==0)return ReadGuard+(locate?"SELECT CAST(NULL AS bigint) AS Position WHERE 1=0;":"SELECT CAST(NULL AS varchar(50)) AS Path,CAST(NULL AS nvarchar(1000)) AS Caption,0 AS Kind,CAST(0 AS bit) AS HasChildren WHERE 1=0;");
         return ReadGuard+Dates+"DECLARE @Language char(2)=(SELECT Язык FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID());"+
-            ";WITH Nodes AS ("+string.Join(" UNION ",sources)+"), Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY Level,SortOrder,Caption,Path) AS RowNumber FROM Nodes) SELECT Path,Caption,Kind,HasChildren FROM Ordered WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;";
+            ";WITH Nodes AS ("+string.Join(" UNION ",sources)+"), Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY Level,SortOrder,Caption,Path) AS RowNumber FROM Nodes) "+
+            (locate?"SELECT RowNumber-1 AS Position FROM Ordered WHERE Path=@TargetPath;":"SELECT Path,Caption,Kind,HasChildren FROM Ordered WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;");
     }
 }

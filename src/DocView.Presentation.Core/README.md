@@ -1,5 +1,14 @@
 # DocView.Presentation.Core
 
+ArchiveWorkspaceController coordinates the shared legacy Work/DocumentNode/Archive
+tree and DocGrid without WPF or provider dependencies. Typed DocumentReadContext
+keeps membership, archive filters and direct-link access distinct for preview and
+messages. CatalogController owns one bounded read/write queue, cached route
+restoration, current-context refresh, exact preferences/pin CAS and captured share.
+DocumentPeopleController owns one detached cancellable document-person submenu.
+Views own Tasks and drain controllers before shared providers are disposed.
+New B09 tests follow completion of its logic; see docs/features/catalog.md.
+
 FoundSearchController владеет вводом ID, очередью поиска/страниц и состоянием
 неопределённой записи: новые поиски разрешаются только после явной успешной
 сверки. Закрытие отменяет и дренирует очередь; подтверждённый receipt сохраняется.

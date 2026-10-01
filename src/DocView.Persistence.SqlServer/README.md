@@ -229,3 +229,10 @@ SqlSavedQueryStore reads current-operator names/XML through existing vwЗапр�
 
 SqlCatalogStore implements B09 against original authorized views with server paging, catalog-only settings CAS and transactional type-8 grants. DataAccess owns all connections/transactions; reads are side-effect free. Runtime validation follows complete B09 logic.
 
+SqlCatalogStore.Pins updates only the existing varchar(1000) pinned-document field
+with exact original-string CAS and transactional authorization for added IDs.
+Route/Locate read only bounded ancestor/child pages. SqlCatalogStore.People reads
+only a captured document's counterparties, rechecking Work/Catalog/DocumentNode
+access. Images and messages use the same typed read contexts; no fabricated
+WorkFolderKey or schema modification is introduced. SQL2008R2 runtime remains unverified.
+

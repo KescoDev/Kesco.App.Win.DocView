@@ -446,7 +446,8 @@ remove-found без удаления архива, открытие child/зак
 
 ## 14. B09 — каталог, текущая организация и lookup
 
-**Основа:** L09; CatalogNode family, CurPersonBlock, DocTreeSPDALC,
+**Основа:** L09; CatalogNode family, PropertiesCurrentPersonDialog
+(PropertesCurrentPersonDialog.cs), DocTreeSPDALC,
 `sp_TreeSubNodes/sp_DocsList/sp_DocFullPath/sp_ПередатьАрхивнуюПапку`.
 Зависимости: B08 и B05.02; sharing использует отдельный authorization use case.
 
@@ -482,6 +483,34 @@ remove-found без удаления архива, открытие child/зак
    документ — в правом docControl surface. Не вводить отдельную outer tab
    «Каталог» вместо этого размещения. Учесть InfoGrid placements 0/1/2 по
    SetInfoPlace. Подробная source map — legacy-ui-composition.md.
+   Общий MVC workspace в Presentation.Core объединяет только визуальную
+   проекцию work/catalog rows: рабочий WorkItemId остаётся nullable и не
+   подменяется кодом документа. Каталожная selection отменяет прежние work
+   reads/automatic marks. Preview и сообщения получают отдельный typed
+   read-context (work membership либо catalog path/preferences); каждый
+   provider повторно проверяет именно этот контекст перед чтением.
+   MainWindow воспроизводит default 309/8/right и tree/InfoGrid/DocGrid,
+   поддерживает все три размещения сообщений и меню в исходном порядке.
+   Это инфраструктура текущей B09 composition; variant/signature/content
+   sections остаются именованными заданиями B10, без заявления полной
+   визуальной приёмки до их реализации и runtime screenshot comparison.
+   DocumentNode roots загружаются из существующего КодыДокументовСвязующих
+   (varchar(1000)); сохранять исходный snapshot для CAS, не затирать чужие
+   добавления/удаления. Root DocGrid — union непосредственных оснований и
+   вытекающих; children — две ленивые direction-группы, а не рекурсивный граф.
+   Для них использовать отдельный DocumentNodeContext с повторной проверкой
+   доступности root/target и прямой связи. Организационные фильтры каталога
+   не подменяют исходный DocumentNode workflow. Недоступные сохранённые IDs
+   не удалять при чтении; узлы строить только по авторизованным captions.
+   F5/notification сохраняют текущий path/viewport/доступную карточку при
+   неизменном snapshot; обновление не должно возвращать каждый раз к root.
+   Отделять исчезнувший тип от повреждённой hierarchy/provider failure.
+   SelectPersonFolder — исходный DocGrid context submenu по лицам именно
+   выбранного документа, с authorized bounded read и owned cancellation.
+   DocumentNode addition — source links toolbar → MenuList popup →
+   «Показать в каталоге» → выбрать root; не вводить вместо него новую команду
+   главного меню. Изучить field/type grouping MenuList до реализации popup;
+   linked leaf opens separate document window по B10, удаление связи по B11.
 7. g: lookup для редактора B08 и будущих свойств: типы с descendants/similar,
    лица/организации, сотрудники, хранилища, печатные формы, штампы и другие
    реально используемые справочники. Single/multiple/empty/removed ID,

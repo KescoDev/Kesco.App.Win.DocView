@@ -16,7 +16,7 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
         { SingleReader = false, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
     private Task? consumer, disposal;
     private Job? active;
-    private WorkFolderKey? folder;
+    private DocumentReadContext? folder;
     private int documentId;
     private long revision;
     private bool disposed;
@@ -37,10 +37,14 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
 
     /// <summary>Captures authorized context; owns/awaits the returned read independently of image rendering.</summary>
     public Task SelectAsync(WorkFolderKey key, int id)
+        => SelectContextAsync(new WorkDocumentContext(key), id);
+
+    /// <summary>Captures a work/catalog context; every queued page revalidates it without marking messages read.</summary>
+    public Task SelectContextAsync(DocumentReadContext context, int id)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
-        folder = key; documentId = id; return LoadAsync(0);
+        folder = context; documentId = id; return LoadAsync(0);
     }
 
     /// <summary>Refreshes the visible message page without moving paging; the notification owner's phase token cancels and invalidates late reads.</summary>
@@ -82,7 +86,7 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
             active = job;
             try
             {
-                var page = await browser.LoadAsync(job.Folder, job.DocumentId, job.Page, job.Cancellation.Token);
+                var page = await browser.LoadInContextAsync(job.Folder, job.DocumentId, job.Page, job.Cancellation.Token);
                 if (job.Revision != revision || disposed || job.Cancellation.IsCancellationRequested) continue;
                 Items = page?.Items ?? []; HasMore = page?.HasMore ?? false;
                 Status = page is null ? "Документ больше недоступен. Обновите архив."
@@ -111,6 +115,6 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
         disposed = true; Cancel(); queue.Writer.TryComplete();
         if (consumer is not null) await consumer;
     }
-    private sealed record Job(long Revision, WorkFolderKey Folder, int DocumentId, PageRequest Page,
+    private sealed record Job(long Revision, DocumentReadContext Folder, int DocumentId, PageRequest Page,
         CancellationTokenSource Cancellation, TaskCompletionSource Completion);
 }

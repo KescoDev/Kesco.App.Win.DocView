@@ -80,14 +80,15 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
     /// <summary>Requests the first bounded literal search page; a newer request invalidates stale completion.</summary>
     public Task SearchAsync(string text){search=text;return ReadAsync(0);}
     /// <summary>Moves through names without changing the selected draft or original input.</summary>
-    public Task PageAsync(int direction)=>ReadAsync(direction<0?Math.Max(0,Offset-100):HasMore?checked(Offset+100):Offset);
+    public Task PageAsync(int direction)=>direction is -1 or 1?ReadAsync(direction<0?Math.Max(0,Offset-100):HasMore?checked(Offset+100):Offset):Task.CompletedTask;
     private Task ReadAsync(int offset)=>load.RunAsync(token=>browser.LookupAsync(Kind,search,new(offset),token),page=>
     {
         Items=page.Items;Offset=offset;HasMore=page.HasMore;
         foreach(var selected in Selected)
         {
             var item=Items.FirstOrDefault(x=>selected.Id is {} id?x.Id==id:x.Caption==selected.Caption);
-            if(item is not null){selected.Caption=item.Caption;selected.Observed=true;}
+            selected.Observed=item is not null;
+            if(item is not null)selected.Caption=item.Caption;
         }
         Status="Справочник загружен. Выбор ещё не применён.";Changed();
     },_=>{Status="Справочник недоступен. Исходный выбор сохранён.";Changed();},busy=>{IsBusy=busy;Changed();});

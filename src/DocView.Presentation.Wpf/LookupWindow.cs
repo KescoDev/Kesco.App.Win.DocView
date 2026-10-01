@@ -13,6 +13,8 @@ namespace DocView.Presentation.Wpf;
 /// its portable controller on close. Cancellable asynchronous completion replaces modal synchronization.</remarks>
 internal sealed class LookupWindow : Window
 {
+    /// <summary>Shows this already owned dialog and completes only after its detached draft and controller lifetime close.</summary>
+    internal Task<string?> PickAsync(){Show();return completion.Task;}
     private readonly LookupController controller;
     private readonly DataGrid available;
     private readonly ListBox selected;

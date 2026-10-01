@@ -179,3 +179,10 @@ SimulatedSavedQueryStore owns an atomic current-operator dictionary protected by
 
 SimulatedCatalogStore is the B09 synthetic catalog/lookup/settings/grant adapter. It has explicit facts, injectable time/precommit failures and copy/publish grants; no SQL fallback or SQL collation emulation.
 
+CatalogDemo explicitly supplies 125 archive documents, all lookup kinds and a
+cyclic direct-link graph. Pins use exact original-string CAS; unavailable IDs are
+retained. ExistingRights of any type suppress duplicate type-8 grants. Facts/links
+are defensively copied. DocumentPeople reads use the borrowed stand Work source
+for membership checks, or captured catalog/direct-link scopes. Composition owns
+the store and disposes it after the catalog queue and detached controllers drain.
+

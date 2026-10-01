@@ -9,20 +9,21 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive, selectable message cards beneath the document tabs. ArchiveViewModel owns the controller and its async queue.</summary>
+/// <summary>Passive two-column InfoGrid replacement in one of MainWindow's three legacy message placements.</summary>
 /// <remarks>Each card preserves sender/time, recipients and complete text. Virtualization plus server paging bounds visual creation.
 /// The main window awaits actions and owns subscription cleanup; no data access, writes or timers live here.</remarks>
 internal sealed class MessagePane : DockPanel, IDisposable
 {
     private readonly MessageController controller;
     private readonly Button previous, next;
+    private readonly StackPanel toolbar;
+    private readonly TextBlock status;
     /// <summary>Builds page controls and virtualized cards; run is the owning window's awaited exception boundary.</summary>
     internal MessagePane(MessageController controller, Func<Func<Task>, Task> run)
     {
-        this.controller = controller; DataContext = controller; Margin = new Thickness(6); Height = 240;
+        this.controller = controller; DataContext = controller; Margin = new Thickness(0);
         AutomationProperties.SetAutomationId(this, "Messages.Pane");
-        var toolbar = new StackPanel { Orientation = Orientation.Horizontal };
-        toolbar.Children.Add(new TextBlock { Text = "Сообщения", FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 6, 12, 4) });
+        toolbar = new StackPanel { Orientation = Orientation.Horizontal };
         Button Button(string text, string id, int direction)
         {
             var button = new Button { Content = text, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(3) };
@@ -31,7 +32,7 @@ internal sealed class MessagePane : DockPanel, IDisposable
         }
         previous = Button("Назад", "Messages.Previous", -1); next = Button("Далее", "Messages.Next", 1);
         toolbar.Children.Add(previous); toolbar.Children.Add(next); SetDock(toolbar, Dock.Top); Children.Add(toolbar);
-        var status = new TextBlock { Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap };
+        status = new TextBlock { Margin = new Thickness(2), TextWrapping = TextWrapping.Wrap };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(controller.Status)));
         AutomationProperties.SetAutomationId(status, "Messages.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
         var list = new ListBox { BorderBrush = Brushes.LightGray, HorizontalContentAlignment = HorizontalAlignment.Stretch };
@@ -43,19 +44,24 @@ internal sealed class MessagePane : DockPanel, IDisposable
         style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentMessage.Id)) { StringFormat = "Message.{0}" }));
         var unread = new DataTrigger { Binding = new Binding(nameof(DocumentMessage.IsRead)), Value = false };
         unread.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold)); style.Triggers.Add(unread); list.ItemContainerStyle = style;
-        // C# templates keep logical card sections together; read-only TextBox permits selection/copy of the complete message.
+        // InfoStyle uses 80 px employees and a stretching date/message column.
+        // Keep sender/date above recipients/body in those same two columns, without a new card toolbar.
         var card = new FrameworkElementFactory(typeof(StackPanel));
-        var header = new FrameworkElementFactory(typeof(TextBlock));
-        var binding = new MultiBinding { StringFormat = "{0} · {1:dd.MM.yyyy HH:mm}" };
-        binding.Bindings.Add(new Binding(nameof(DocumentMessage.Sender))); binding.Bindings.Add(new Binding(nameof(DocumentMessage.SentAt)));
-        header.SetBinding(TextBlock.TextProperty, binding); card.AppendChild(header);
-        var recipients = new FrameworkElementFactory(typeof(TextBlock));
-        recipients.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentMessage.Recipients)) { StringFormat = "Кому: {0}" });
-        recipients.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap); card.AppendChild(recipients);
-        var body = new FrameworkElementFactory(typeof(TextBox)); body.SetValue(TextBox.IsReadOnlyProperty, true);
-        body.SetValue(TextBox.TextWrappingProperty, TextWrapping.Wrap); body.SetValue(Control.BorderThicknessProperty, new Thickness(0));
-        body.SetValue(Control.BackgroundProperty, Brushes.Transparent); body.SetValue(MarginProperty, new Thickness(0, 3, 0, 8));
-        body.SetBinding(TextBox.TextProperty, new Binding(nameof(DocumentMessage.Body)) { Mode = BindingMode.OneWay }); card.AppendChild(body);
+        void Pair(string leftProperty,string rightProperty,bool header)
+        {
+            var row=new FrameworkElementFactory(typeof(DockPanel));
+            var left=new FrameworkElementFactory(typeof(TextBox));left.SetValue(WidthProperty,80d);left.SetValue(DockPanel.DockProperty,Dock.Left);
+            var right=new FrameworkElementFactory(typeof(TextBox));
+            foreach(var cell in new[]{left,right})
+            {cell.SetValue(TextBox.IsReadOnlyProperty,true);cell.SetValue(TextBox.TextWrappingProperty,TextWrapping.Wrap);
+             cell.SetValue(Control.BorderThicknessProperty,new Thickness(0));cell.SetValue(Control.BackgroundProperty,Brushes.Transparent);
+             cell.SetValue(Control.PaddingProperty,new Thickness(0));if(header)cell.SetValue(Control.FontWeightProperty,FontWeights.SemiBold);}
+            left.SetBinding(TextBox.TextProperty,new Binding(leftProperty){Mode=BindingMode.OneWay});
+            right.SetBinding(TextBox.TextProperty,new Binding(rightProperty){Mode=BindingMode.OneWay,StringFormat=header?"{0:dd.MM.yyyy HH:mm}":null});
+            row.AppendChild(left);row.AppendChild(right);card.AppendChild(row);
+        }
+        Pair(nameof(DocumentMessage.Sender),nameof(DocumentMessage.SentAt),true);
+        Pair(nameof(DocumentMessage.Recipients),nameof(DocumentMessage.Body),false);
         list.ItemTemplate = new DataTemplate { VisualTree = card }; Children.Add(list);
         controller.PropertyChanged += Changed; Update();
     }
@@ -65,6 +71,8 @@ internal sealed class MessagePane : DockPanel, IDisposable
         Visibility = controller.IsVisible ? Visibility.Visible : Visibility.Collapsed;
         previous.IsEnabled = !controller.IsBusy && controller.Offset >= 100;
         next.IsEnabled = !controller.IsBusy && controller.HasMore;
+        toolbar.Visibility=controller.Offset>0||controller.HasMore?Visibility.Visible:Visibility.Collapsed;
+        status.Visibility=controller.Items.Count==0?Visibility.Visible:Visibility.Collapsed;
     }
     /// <summary>Detaches view subscription after the owner has drained the controller.</summary>
     public void Dispose() => controller.PropertyChanged -= Changed;

@@ -13,9 +13,31 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlStandImageCatalog(IDatabaseExecutor database, string machineName) : IDocumentImageCatalog
 {
     /// <inheritdoc />
-    public async Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken)
+    public Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken)
+        => FindMainImageInContextAsync(new WorkDocumentContext(folder), documentId, pageIndex, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<DocumentImage?> FindMainImageInContextAsync(DocumentReadContext context, int documentId, int pageIndex, CancellationToken cancellationToken)
     {
-        const string sql = """
+        var parameters = new Dictionary<string,object?> { ["DocumentId"]=documentId, ["PageNumber"]=checked(pageIndex+1), ["MachineName"]=machineName };
+        string guard, filter;
+        switch(context)
+        {
+            case WorkDocumentContext work:
+                parameters["EmployeeId"]=work.Folder.EmployeeId;parameters["FolderId"]=work.Folder.FolderId;
+                guard="";filter="""
+                    EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=d.КодДокумента AND w.КодСотрудника=@EmployeeId
+                    AND ((@FolderId IS NULL AND w.КодПапкиДокументов IS NULL) OR w.КодПапкиДокументов=@FolderId))
+                    """;break;
+            case CatalogDocumentContext catalog:
+                if(!catalog.Preferences.Accepts(catalog.Path))throw new ArgumentException("Invalid catalog context.");
+                foreach(var entry in CatalogSql.Parameters(catalog.Path,catalog.Preferences))parameters[entry.Key]=entry.Value;
+                guard=CatalogSql.ReadGuard+CatalogSql.Dates;filter=CatalogSql.DocumentFilter;break;
+            case DocumentNodeContext node:
+                DocumentNodeSql.Parameters(node,parameters);guard="";filter=DocumentNodeSql.Filter;break;
+            default:throw new ArgumentException("Unknown document context.",nameof(context));
+        }
+        string sql = guard+$"""
             SELECT TOP (17) i.КодИзображенияДокумента AS ImageId, i.КодДокумента AS DocumentId,
                 RTRIM(i.ТипИзображения) AS Format, i.Страниц AS DeclaredPages,
                 a.ЛокальныйПуть AS ArchiveRoot, ISNULL(r.УголПоворота,0) AS Rotation
@@ -24,15 +46,13 @@ public sealed class SqlStandImageCatalog(IDatabaseExecutor database, string mach
             INNER JOIN dbo.АрхивыИзображений_ИзображенияДокументов c ON c.КодИзображенияДокумента=i.КодИзображенияДокумента
             INNER JOIN dbo.АрхивыИзображений a ON a.КодАрхиваИзображений=c.КодАрхиваИзображений AND a.Сервер=@MachineName
             LEFT JOIN dbo.vwИзображенияДокументовСтраницы r ON r.КодИзображенияДокумента=i.КодИзображенияДокумента AND r.НомерСтраницы=@PageNumber
-            WHERE d.КодДокумента=@DocumentId AND EXISTS(
-                SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=d.КодДокумента AND w.КодСотрудника=@EmployeeId
-                AND ((@FolderId IS NULL AND w.КодПапкиДокументов IS NULL) OR w.КодПапкиДокументов=@FolderId))
+            WHERE d.КодДокумента=@DocumentId AND ({filter})
             ORDER BY a.КодАрхиваИзображений;
             """;
         try
         {
             var rows = await database.QueryAsync<ImageRow>("Preview.MainImage", sql,
-                new { folder.EmployeeId, folder.FolderId, DocumentId = documentId, PageNumber = checked(pageIndex + 1), MachineName = machineName }, cancellationToken).ConfigureAwait(false);
+                parameters, cancellationToken).ConfigureAwait(false);
             if (rows.Count == 0) return null;
             if (rows.Count > 16 || rows.Any(r => r.ImageId != rows[0].ImageId || r.Rotation != rows[0].Rotation) || rows[0].Rotation is not (0 or 90 or 180 or 270))
                 throw new InvalidDataException("Invalid image locations or rotation.");
