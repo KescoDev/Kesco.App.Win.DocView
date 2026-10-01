@@ -157,3 +157,6 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 не слита в эталон. Все 12 подмодулей соответствуют gitlinks основной ветки.
 
 Согласованные расхождения бизнес-логики: [единый реестр](legacy-divergences.md).
+
+B08 current evidence: [search validation](features/search-validation.md), [90 criterion matrix](features/search-criterion-matrix.md).
+

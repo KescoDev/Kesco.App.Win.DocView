@@ -197,3 +197,6 @@ SQL notification mode on the guarded local stand without a native sender. It che
 normal archive navigation/shutdown, the unavailable-sender diagnostic and zero
 registration rows. The IPv4 settings belong only to the child test process; no
 machine/user environment or firewall settings are changed.
+
+Test-DocViewSearchEditor.ps1 runs the complete B08 simulator editor/saved-query lifecycle with UI Automation, fixed restrictions, explicit overwrite/delete, found removal and owned work child shutdown. Screenshots remain in TEMP; see docs/features/search-validation.md.
+

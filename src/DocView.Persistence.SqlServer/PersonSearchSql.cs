@@ -47,7 +47,7 @@ internal static class PersonSearchSql
                 if (filters.ThemeDescendants) ids = $"SELECT child.КодТемыЛица FROM Справочники.dbo.vwТемыЛиц child JOIN Справочники.dbo.vwТемыЛиц parent ON child.L>=parent.L AND child.R<=parent.R WHERE parent.КодТемыЛица IN({ids})";
                 theme = $" AND type.КодТемыЛица IN({ids})";
             }
-            terms.Add($"{(filters.Themes.Count == 0 ? "NOT " : "")}EXISTS(SELECT 1 FROM Справочники.dbo.Лица_ТипыЛиц assignment JOIN Справочники.dbo.ТипыЛиц type ON type.КодТипаЛица=assignment.КодТипаЛица WHERE assignment.КодЛица=person.КодЛица AND type.Сотрудник=0{theme})");
+            terms.Add($"{(filters.Themes.Count == 0 ? "NOT " : "")}EXISTS(SELECT 1 FROM Справочники.dbo.Лица_ТипыЛиц assignment JOIN Справочники.dbo.ТипыЛиц type ON type.КодТипаЛица=assignment.КодТипаЛица WHERE assignment.КодЛица=person.КодЛица AND assignment.Сотрудник=0{theme})");
         }
         if (filters.ProjectFilter == PersonProjectFilter.Assigned) terms.Add("person.КодБизнесПроекта IS NOT NULL");
         if (filters.ProjectFilter == PersonProjectFilter.Unassigned) terms.Add("person.КодБизнесПроекта IS NULL");

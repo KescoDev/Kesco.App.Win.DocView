@@ -722,3 +722,18 @@ read-only на стенде; тест с непредставимым симво
 атрибут не понимает и продолжит свой поиск по краям: совместное исполнение новых
 режимов в legacy не заявляется. Схема БД не меняется, LIKE остаётся параметризованным
 и экранированным. Статус: решение записано перед реализацией; проверки — фаза B08.
+
+### Проверка DIV-024–030 на стенде (01.10.2026)
+
+Текущая проверка заменяет предыдущие отметки об отложенных тестах в этих DIV:
+общий набор 902 tests прошёл без пропусков, оба simulator GUI завершены.
+DIV-024: независимый same-message тест и SQL positive/negative fixture;
+DIV-025: типы/исчезнувший тип и цикл графа в simulator + SQL;
+DIV-026: simulator truth table и допустимые SQL signature rows;
+DIV-027: NULL image history в simulator, valid DSP SQL без обхода triggers;
+DIV-028: save/rename/delete/CAS/overwrite в simulator + SQL, GUI explicit conflict,
+unknown commit и failed read quarantine в service/controller tests;
+DIV-029: SQL encoding refusal и сохранение исходного XML;
+DIV-030: old/explicit modes в unit, new contains в editor GUI.
+Это не production corpus/SQL2008R2 verification. Ограничения и точные сценарии:
+[search-validation.md](features/search-validation.md).
