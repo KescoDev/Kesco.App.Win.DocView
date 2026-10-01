@@ -10,25 +10,28 @@ public sealed partial class CatalogController
     /// <remarks>Called by F5 and notification reconciliation. A changed settings snapshot discards old paths;
     /// unchanged settings retain the viewport and selected authorized card. No settings are initialized,
     /// no mutation is replayed, and cancellation prevents publication of late reads. The caller owns the Task.</remarks>
-    public Task RefreshCurrentAsync()
+    public Task RefreshCurrentAsync(CancellationToken cancellationToken=default)
     {
         var captured=ReadContext;int offset=Offset;int? document=Details?.DocumentId;
         var ancestors=LoadedRoute(Path);
-        return Submit(false,async token=>
+        return Submit(false,async ownedToken=>
         {
+            using var linked=CancellationTokenSource.CreateLinkedTokenSource(ownedToken,cancellationToken);var token=linked.Token;
+            token.ThrowIfCancellationRequested();
             var session=await browser.SessionAsync(token);token.ThrowIfCancellationRequested();
             bool same=session?.Preferences==Preferences&&session?.EmployeeId==EmployeeId;
-            EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;confirmation=null;
-            Documents=[];Details=null;LinkedDocuments=[];HasMore=false;Offset=0;nodeContext=null;
+            EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;organizationCaption=session?.CurrentOrganizationCaption;confirmation=null;
+            Documents=[];Details=null;LinkedDocuments=[];HasMore=false;Offset=0;nodeContext=null;ClearPinnedSelection();
             await ReloadPinsAsync(token);
-            Roots=session is null?[]:[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,Preferences is {} p&&p.Order.Length>0))];
+            Roots=session is null?[]:[new(new(CatalogPath.Root,RootCaption,CatalogNodeKind.Type,Preferences is {} p&&p.Order.Length>0))];
             if(!same)back.Clear();
             if(session is null){Status="Текущий сотрудник не определён.";RequiresReconciliation=false;return;}
             if(Preferences is not {} prefs)
             {Status="Выберите доступную организацию и сохраните настройки каталога.";Path=selectionTarget=CatalogPath.Root;RequiresReconciliation=false;return;}
             bool restored=false;
-            if(captured is DocumentNodeContext pinned&&PinnedNodes.Any(x=>x.DocumentId==pinned.RootDocumentId))
+            if(captured is DocumentNodeContext pinned&&PinnedNodes.FirstOrDefault(x=>x.DocumentId==pinned.RootDocumentId) is {} pinnedRoot)
             {
+                if(pinnedRoot.IsExpanded||pinned.Direction!=CatalogLinkDirection.Both)await ReadPinnedGroupsAsync(pinnedRoot,token);
                 pinnedSelectionTarget=pinned;await LoadNodePageAsync(pinned,offset,token);
                 if(offset>0&&Documents.Count==0)await LoadNodePageAsync(pinned,0,token);
                 restored=true;

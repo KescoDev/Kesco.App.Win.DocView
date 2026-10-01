@@ -236,3 +236,9 @@ only a captured document's counterparties, rechecking Work/Catalog/DocumentNode
 access. Images and messages use the same typed read contexts; no fabricated
 WorkFolderKey or schema modification is introduced. SQL2008R2 runtime remains unverified.
 
+SqlCatalogStore.LinkTree preserves field/type/direct-leaf grouping with server
+paging and a small authorized presence query. DocumentReadSql shares fixed
+source-scope predicates; no user value becomes an identifier. Leaf naming fields
+remain unformatted for Presentation.Core. DIV-036 suppresses empty hidden-target
+groups; DIV-037 diagnoses malformed pin CSV and refuses silent repair writes.
+

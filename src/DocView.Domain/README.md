@@ -138,6 +138,11 @@ CatalogModels contains B09 typed path/grouping/preferences, paged navigation, lo
 CatalogRoute models actual grouped/type ancestor paths with a bounded, unique
 ancestry. DocumentReadContext distinguishes Work membership, captured catalog
 filters and direct DocumentNode relations without infrastructure or UI dependencies.
-PinnedDocumentSettings retains exact legacy CSV for compare-and-swap and enforces
-the existing 1000-character ASCII/positive-identity storage contract.
+PinnedDocumentSettings retains exact legacy CSV for compare-and-swap, accepts
+legacy integer formatting on read and diagnoses malformed tokens without hiding
+valid identities (DIV-037). Malformed originals cannot be edited implicitly;
+changed values use the existing bounded positive-identity ASCII format.
+DocumentLinkTree describes one finite direct-relation level, field/type groups
+and stable link identities. DocumentCaptionData carries raw metadata; formatting
+belongs to Presentation.Core rather than Domain or provider SQL.
 

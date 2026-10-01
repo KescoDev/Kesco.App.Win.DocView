@@ -7,7 +7,10 @@ messages. CatalogController owns one bounded read/write queue, cached route
 restoration, current-context refresh, exact preferences/pin CAS and captured share.
 DocumentPeopleController owns one detached cancellable document-person submenu.
 Views own Tasks and drain controllers before shared providers are disposed.
-New B09 tests follow completion of its logic; see docs/features/catalog.md.
+DocumentLinkPopupController owns one bounded popup read queue for source field/type
+groups, stable direct leaves and presence capability. DocumentCaptionFormatter
+keeps DocDisplay formatting outside providers. B09 logic is implemented; its new
+tests and source-layout GUI acceptance are the current phase (docs/features/catalog.md).
 
 FoundSearchController владеет вводом ID, очередью поиска/страниц и состоянием
 неопределённой записи: новые поиски разрешаются только после явной успешной

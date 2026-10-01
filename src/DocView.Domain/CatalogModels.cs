@@ -145,7 +145,11 @@ public sealed record CatalogDocument(int DocumentId,int TypeId,string TypeName,s
 /// <summary>A document page never contains the whole archive merely to render the first viewport.</summary>
 public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items,bool HasMore);
 /// <summary>Registered operator and existing preferences; missing preferences require an explicit initialization workflow.</summary>
-public sealed record CatalogSession(int EmployeeId,CatalogPreferences? Preferences);
+public sealed record CatalogSession(int EmployeeId,CatalogPreferences? Preferences)
+{
+    /// <summary>Authorized name of the existing current organization; absence never selects a replacement organization.</summary>
+    public string? CurrentOrganizationCaption {get;init;}
+}
 /// <summary>Resolved valid context or explicit reason for failure; absence never broadens authorization.</summary>
 public sealed record CatalogResolution(CatalogPath? Path,string? Reason,IReadOnlyList<CatalogPath>? Route=null);
 

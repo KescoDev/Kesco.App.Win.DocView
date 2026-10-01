@@ -187,3 +187,10 @@ adapter: original registration/usage triggers, permission refusal before writes,
 renew/recreate, uncertain commits, cleanup before port release and real loopback.
 SQL condition dictionary fixtures are seeded only inside rollback transactions;
 no native sender, schema change or durable registration is introduced on the stand.
+
+B09 coverage lives in CatalogDomain/Workflow/LinkTree/Controller/Lookup/SqlStandTests.
+It verifies typed scopes, bounded lazy navigation, immutable original drafts,
+atomic grants/settings/pins, stale reads, write quarantine and observed shutdown.
+SQL fixtures preserve original triggers and roll back all rows. See
+[catalog validation](../../docs/features/catalog-validation.md); functional tests
+do not establish SQL2008R2 runtime or mandatory legacy screenshot parity.

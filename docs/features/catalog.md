@@ -5,7 +5,8 @@ Legacy: CatalogNode family, PropertiesCurrentPersonDialog (файл
 PropertesCurrentPersonDialog.cs), SettingsGroupOrderDialog,
 DocTreeSPDALC и sp_TreeSubNodes/sp_DocsList/sp_DocFullPath/sp_ПередатьАрхивнуюПапку.
 
-Текущая фаза — **логика**, не tests/GUI acceptance. Реализованы Domain codec,
+Текущая фаза — **проверки и GUI-доработка** после реализации бизнес-контрактов
+B09.01 a–h; этап не закрыт. Реализованы Domain codec,
 нейтральные read/settings/share/lookup ports, Application deadlines/logging,
 SQL2008R2-compatible provider и simulator; подключена MVC/View composition.
 Добавлены portable LookupController и отдельный picker View с detached draft,
@@ -13,8 +14,9 @@ original-value preservation, single/multiple choices и per-type S/C flags.
 Factory подключён в Program/MainWindow и передаётся редактору B08.
 Это ещё не означает визуальную приёмку всех pickers или закрытие B09.01/g. Сценарии
 должны соблюдать mandatory [legacy композицию](../legacy-ui-composition.md).
-Компиляция проходит, runtime SQL/новые tests/GUI ещё не подтверждены.
-DIV-031–035 записаны до изменений. Production parity не заявляется.
+Компиляция проходит; новые unit/service/controller и SQL-проверки выполнены.
+Подробные результаты и открытые проверки — [catalog-validation.md](catalog-validation.md).
+DIV-031–037 записаны до изменений. Production parity не заявляется.
 
 ArchiveWorkspaceController объединяет Work, закреплённые DocumentNode и Archive
 в одном дереве/DocGrid. WorkItemId остаётся отдельной nullable capability;
@@ -24,8 +26,10 @@ ArchiveWorkspaceController объединяет Work, закреплённые D
 path/preferences либо доступный root/target с непосредственной связью.
 
 Read-only загрузка закреплений читает существующее КодыДокументовСвязующих:
-исходная ASCII-строка до 1000 символов сохраняется для CAS, недоступные IDs
-не удаляются. Root показывает union непосредственных оснований/вытекающих,
+исходная строка до 1000 символов сохраняется для CAS, недоступные IDs
+не удаляются. Legacy whitespace/+ поддерживаются; повреждённые tokens дают
+warning и блокируют запись списка, но не чтение корректных узлов (DIV-037).
+Изменённый CSV — только canonical positive ASCII. Root показывает union непосредственных оснований/вытекающих,
 два дочерних direction-узла читаются лениво и не рекурсируют по циклам.
 Сохранение меняет только это поле с транзакционной проверкой новых IDs.
 
@@ -41,14 +45,29 @@ WPF MainWindow теперь использует источник 309/8/right, t
 все три placements сообщений и исходный порядок меню. Выбор архива и editors
 grouping/document date построены по Designer/resx соответствующих legacy форм.
 Owner close ждёт фактического закрытия lookup/organization/share после их задач.
-Открыты: source MenuList popup для добавления DocumentNode, полная проверка
-lookup layouts, InfoGrid группировка одинаковых sender/date, DocControl sections
+MenuList popup подключён под исходной Links toolbar button: 296×200, два
+direction roots, lazy field/type groups, direct relation leaves и нижняя
+«Показать в каталоге». Кнопка доступна только после маленького authorized
+presence read. Pin/CAS выполняется после actual close, затем выбирается root.
+Type grouping threshold/sort передаются immutable snapshot; пользовательское
+хранение этих display settings — B02.02. Leaf opening — именованный B10 port,
+не замена на work dialog. Field groups требуют доступных targets (DIV-036).
+DocDisplay standard/full formatting перенесён в Presentation.Core; SQL не
+форматирует названия leaf. Root caption включает текущую organization caption.
+Notification reconciliation сохраняет message page и неизменённый image view;
+при изменении изображения refresh сохраняет page/zoom/rotation под typed context.
+Ошибочный lookup token теперь виден в detached draft и не исчезает при другой
+правке; Apply требует явного удаления/замены. Caption с `;` не заменяется пробелом.
+
+Открыты: завершение и расширение stage GUI, полная проверка
+lookup layouts, InfoGrid colors относительно времени изображения, DocControl sections
 B10, B08 Search/Found composition и runtime screenshot baseline. Полная
 визуальная приёмка MainWindow не заявляется.
 
-Существующий набор после изоляции DecoderProcessCollection: 902 PASS, 0 SKIP,
-55 s. Это regression evidence ранее реализованных областей, не новая B09
-проверка. Новые unit/service/SQL tests и simulator GUI следуют после всей логики.
+До B09 набор после изоляции DecoderProcessCollection: 902 PASS, 0 SKIP, 55 s.
+Новая проверочная фаза добавила 82 B09 test и два regression tests координации
+уведомлений. Общий набор и GUI проверяются после исправлений; mandatory visual
+acceptance учитывается отдельно от функционального результата.
 
 CatalogPath — `|`, `|\L:id`, `|\T:id`, LT/TL сочетания. Подуровень типа
 заменяет T-компонент. Unknown/duplicate/overlong segments отклоняются;

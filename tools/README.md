@@ -218,3 +218,11 @@ This harness check and functional GUI success do not establish legacy visual
 parity; [legacy-ui-composition.md](../docs/legacy-ui-composition.md) defines the
 mandatory current layout acceptance.
 
+`Test-DocViewCatalog.ps1` checks B09 through the source shared tree/DocGrid,
+Links popup and grouping/date dialogs with independent 240/35-second overall/step
+deadlines. Geometry and PNG checkpoints accompany functional checks and owned
+shutdown; matching the legacy runtime baseline remains a separate acceptance.
+`Write-DocViewUiScenarioState.ps1` publishes shared JSON without excluding the
+supervisor reader. `Test-DocViewUiScenarioState.ps1` verifies 200 writes while
+that reader holds the file open. All outputs remain outside Git.
+

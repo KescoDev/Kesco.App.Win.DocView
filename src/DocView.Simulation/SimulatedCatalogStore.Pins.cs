@@ -7,7 +7,7 @@ namespace DocView.Simulation;
 public sealed partial class SimulatedCatalogStore : IPinnedDocumentStore
 {
     private PinnedDocumentSettings? pins;
-    private HashSet<int> RelatedIds(int id,CatalogLinkDirection direction)=>Links.SelectMany(link=>
+    private HashSet<int> RelatedIds(int id,CatalogLinkDirection direction)=>EffectiveLinks.SelectMany(link=>
         (direction is CatalogLinkDirection.Bases or CatalogLinkDirection.Both &&link.Result==id?new[]{link.Basis}:[])
         .Concat(direction is CatalogLinkDirection.Results or CatalogLinkDirection.Both &&link.Basis==id?new[]{link.Result}:[])).ToHashSet();
     /// <inheritdoc />
@@ -26,6 +26,7 @@ public sealed partial class SimulatedCatalogStore : IPinnedDocumentStore
     /// <inheritdoc />
     public async Task<CatalogWriteReceipt> SavePinnedAsync(PinnedDocumentSettings value,PinnedDocumentSettings expected,CancellationToken token)
     {
+        PinnedDocumentSettings.ValidateEdit(value,expected);
         await gate.WaitAsync(token);try
         {
             if(pins?.Original!=expected.Original)return new(CatalogWriteOutcome.ContextChanged);

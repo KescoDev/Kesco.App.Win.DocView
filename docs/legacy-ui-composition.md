@@ -109,8 +109,10 @@ B09 каталог должен использовать соответству�
 Runtime baseline и попиксельное сравнение на данном шаге **не выполнены**.
 
 Ранее `query session` показал RDP-сеанс Nick в состоянии `Disc`; затем сеанс
-стал Active. GUI в новой B09 composition пока не запускался, поэтому доступность
-native input и корректность screenshots ещё нужно подтвердить. При Disc PrintWindow может
+стал Active, позднее снова Disc. B09 supervised source-layout сценарий теперь
+пройден: shared tree/DocGrid, source Links popup, grouping/date и owner/child exit.
+Непустые PNG checkpoints просмотрены; см. [catalog validation](features/catalog-validation.md).
+Это ещё не matched legacy baseline и не проверка native mouse/keyboard. При Disc PrintWindow может
 возвращать чёрное содержимое при доступном UIA tree. Это не валидный screenshot
 checkpoint и не доказательство соответствия legacy. Визуальные сравнения и
 mouse/keyboard сценарии повторить в подключённом незаблокированном сеансе;
@@ -120,5 +122,8 @@ mouse/keyboard сценарии повторить в подключённом �
 SettingsGroupOrderDialog 234×175, SettingsDateFiltersDialog 314×187; координаты
 контролов перенесены в C# WPF. Общий LookupWindow пока требует form-specific
 сопоставления. Source InfoStyle: employees 80 px + stretched date/message,
-sender/date header и recipients/body rows; consecutive sender/date группируются
-под одним header. MessagePane имеет эти две колонки, но grouping ещё не перенесён.
+подчёркнутый sender/date header и recipients/body rows. В audited
+InfoGrid.loader_DoWork oldSender/oldSent не обновляются: фактически каждый message
+получает отдельный header, между ними пустая строка. Не считать задуманное grouping
+подтверждённым поведением. MessagePane сохраняет отдельные headers и разделитель;
+image-time-dependent colors и runtime сравнение остаются открыты.

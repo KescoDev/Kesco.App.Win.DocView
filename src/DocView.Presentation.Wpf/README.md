@@ -141,3 +141,10 @@ source rows. Closing awaits owned catalog dialogs and their reads/writes before
 disposing shared stores. See docs/features/catalog.md for remaining B09 acceptance.
 DocViewStandOutputPath optionally isolates WPF output for a build while a manually
 opened stand instance retains its executable; it is not used by ordinary builds.
+
+DocumentLinksWindow reproduces MenuList's borderless anchored tree and bottom
+Show in catalog button, with virtualized lazy field/type groups. It drains its
+detached queue on Escape/deactivation/owner close before the workspace pin CAS.
+Opening a linked leaf in a separate content window remains the explicit B10
+capability; it is not redirected to a work-placement window. Current GUI tests
+and runtime visual comparison remain required before acceptance.

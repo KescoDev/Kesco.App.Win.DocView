@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using DocView.Domain;
+using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
@@ -26,6 +27,7 @@ public sealed record ArchiveDocumentRow(int DocumentId,string Title,string TypeN
 public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDisposable
 {
     private readonly ArchiveViewModel work;
+    private readonly LatestOperation linkCapability=new();
     private long selectionRevision;
     private IReadOnlyList<WorkDocument>? workPage;
     private IReadOnlyList<CatalogDocument>? catalogPage;
@@ -47,6 +49,8 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     public bool IsCatalog {get;private set;}
     /// <summary>True only while publishing a confirmed projection; View binding updates must not become new navigation commands.</summary>
     public bool IsApplyingState {get;private set;}
+    /// <summary>Source Links toolbar is available only after a rechecked direct-link presence read for the current single card.</summary>
+    public bool HasDocumentLinks {get;private set;}
     /// <summary>Current authorized metadata for the common document surface.</summary>
     public DocumentDetails? Details=>IsCatalog?Catalog.Details:work.Details;
     /// <summary>Actual source context for an authorized shared-grid card, with no fabricated work membership.</summary>
@@ -100,13 +104,14 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     {
         if(closed||rows.Any(row=>!Documents.Contains(row)))return;
         long revision=++selectionRevision;
-        if(!IsCatalog){await work.SelectDocumentsAsync(rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray());return;}
+        linkCapability.Cancel();HasDocumentLinks=false;Publish();
+        if(!IsCatalog){await work.SelectDocumentsAsync(rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray());await LoadLinkCapabilityAsync(revision);return;}
         ClearSurface();
         if(rows.Count!=1){Catalog.ClearDocumentSelection();return;}
         await Catalog.SelectDocumentAsync(rows[0].DocumentId);
         if(closed||revision!=selectionRevision||!IsCatalog||Catalog.Details is not {} details||Catalog.ReadContext is not {} context)return;
         await Task.WhenAll(work.Messages?.SelectContextAsync(context,details.DocumentId)??Task.CompletedTask,
-            work.Preview?.SelectContextAsync(context,details)??Task.CompletedTask);
+            work.Preview?.SelectContextAsync(context,details)??Task.CompletedTask,LoadLinkCapabilityAsync(revision));
     }
     /// <summary>Refreshes only the active context; catalog initialization remains explicit through settings.</summary>
     public async Task RefreshAsync()
@@ -119,6 +124,36 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Returns through the catalog history in the shared workspace, canceling any former Work read context.</summary>
     public async Task BackAsync()
     {if(closed||!Catalog.CanGoBack)return;Switch(true);work.DeactivateReadContext();await Catalog.BackAsync();}
+    /// <summary>Completes MenuList's Show in catalog: confirm the existing-field pin write, then select its authorized root.</summary>
+    public async Task PinAndSelectAsync(int documentId)
+    {
+        if(closed||Catalog.IsBusy||Catalog.RequiresReconciliation)return;
+        await Catalog.PinAsync(documentId,true);
+        if(!closed&&!Catalog.RequiresReconciliation&&Catalog.PinnedNodes.FirstOrDefault(x=>x.DocumentId==documentId) is {} node)await SelectAsync(node);
+    }
+    /// <summary>Displays the controller's confirmed settings/write outcome without issuing a navigation read that would overwrite its error.</summary>
+    public void ShowCatalogState(){if(closed||Catalog.IsWriting)return;Switch(true);work.DeactivateReadContext();}
+    /// <summary>Reconciles notifications through the current owner; unchanged catalog media keep their page/zoom and message viewport.</summary>
+    /// <remarks>Main's notification consumer owns this Task and phase cancellation. The catalog's queue serializes
+    /// authoritative reads; changed/revoked metadata clears media, while unchanged metadata refreshes only messages.
+    /// No UDP hint is treated as a document snapshot or permission.</remarks>
+    public async Task ReconcileExternalAsync(NotificationBatch batch,CancellationToken token)
+    {
+        if(closed||IsBusy||IsCardBusy||token.IsCancellationRequested)return;
+        long revision=selectionRevision;
+        if(!IsCatalog){await work.ReconcileExternalAsync(batch,token);await LoadLinkCapabilityAsync(revision,token);return;}
+        var previous=Details;var context=ReadContext;
+        await Catalog.RefreshCurrentAsync(token);
+        if(closed||revision!=selectionRevision||token.IsCancellationRequested||!IsCatalog)return;
+        if(previous?.DocumentId!=Details?.DocumentId||context!=ReadContext){ClearSurface();await LoadSurfaceAsync(revision,token);}
+        else if(Details is {} current&&ReadContext is {} currentContext)
+        {
+            bool refreshImage=previous?.MainImageId!=current.MainImageId||previous?.ModifiedAt!=current.ModifiedAt||previous?.SavedAt!=current.SavedAt||
+                batch.Notifications.Any(x=>x.Kind==DatabaseNotificationKind.Document&&x.DocumentId==current.DocumentId);
+            await Task.WhenAll(work.Messages?.RefreshCurrentAsync(token)??Task.CompletedTask,LoadLinkCapabilityAsync(revision,token),
+                refreshImage?work.Preview?.RefreshContextAsync(currentContext,current,token)??Task.CompletedTask:Task.CompletedTask);
+        }
+    }
     /// <summary>Pages the common DocGrid without carrying the previous card or assuming work membership.</summary>
     public async Task PageAsync(int direction)
     {if(closed)return;selectionRevision++;ClearSurface();if(IsCatalog)await Catalog.PageAsync(direction);else await work.ChangePageAsync(direction);}
@@ -136,16 +171,24 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         await LoadSurfaceAsync(revision);
     }
     /// <summary>Starts media only for the current confirmed typed metadata context; each provider rechecks access.</summary>
-    private async Task LoadSurfaceAsync(long revision)
+    private async Task LoadSurfaceAsync(long revision,CancellationToken cancellationToken=default)
     {
-        if(!closed&&revision==selectionRevision&&IsCatalog&&Catalog.Details is {} details&&Catalog.ReadContext is {} context)
+        if(!closed&&!cancellationToken.IsCancellationRequested&&revision==selectionRevision&&IsCatalog&&Catalog.Details is {} details&&Catalog.ReadContext is {} context)
         {
-            await Task.WhenAll(work.Messages?.SelectContextAsync(context,details.DocumentId)??Task.CompletedTask,
-                work.Preview?.SelectContextAsync(context,details)??Task.CompletedTask);
+            await Task.WhenAll(work.Messages?.SelectContextAsync(context,details.DocumentId,cancellationToken)??Task.CompletedTask,
+                work.Preview?.SelectContextAsync(context,details,cancellationToken)??Task.CompletedTask,LoadLinkCapabilityAsync(revision,cancellationToken));
         }
     }
     private void Switch(bool catalog){selectionRevision++;ClearSurface();IsCatalog=catalog;workPage=null;catalogPage=null;Publish();}
-    private void ClearSurface(){work.ReadMarks?.CancelAutomatic();work.Preview?.Clear();work.Messages?.Clear();}
+    private void ClearSurface(){linkCapability.Cancel();HasDocumentLinks=false;work.ReadMarks?.CancelAutomatic();work.Preview?.Clear();work.Messages?.Clear();}
+    /// <summary>A small presence read runs independently of media; cancellation and revision checks reject recycled-card results.</summary>
+    private Task LoadLinkCapabilityAsync(long revision,CancellationToken cancellationToken=default)
+    {
+        if(closed||revision!=selectionRevision||Details is not {} details||ReadContext is not {} context)return Task.CompletedTask;
+        return linkCapability.RunAsync(token=>Catalog.HasDirectLinksAsync(context,details.DocumentId,token),
+            value=>{if(revision==selectionRevision){HasDocumentLinks=value;Publish();}},
+            _=>{HasDocumentLinks=false;Publish();},_=>{},cancellationToken);
+    }
     private void Changed(object? sender,PropertyChangedEventArgs args)=>Publish();
     /// <summary>Publishes neutral state; page reference checks avoid resetting selection on unrelated busy/progress notifications.</summary>
     private void Publish()
@@ -163,5 +206,5 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         finally{IsApplyingState=false;}
     }
     /// <summary>Drains the catalog queue before its stand store is disposed; work/media lifetime remains with ArchiveViewModel.</summary>
-    public async ValueTask DisposeAsync(){if(closed)return;closed=true;selectionRevision++;work.PropertyChanged-=Changed;Catalog.PropertyChanged-=Changed;await Catalog.DisposeAsync();}
+    public async ValueTask DisposeAsync(){if(closed)return;closed=true;selectionRevision++;work.PropertyChanged-=Changed;Catalog.PropertyChanged-=Changed;await linkCapability.DisposeAsync();await Catalog.DisposeAsync();}
 }

@@ -112,12 +112,13 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
         if(Format==LookupValueFormat.Names)
         {if(Selected.Any(x=>x.Caption.Contains(';')))throw new ArgumentException("Имя формы содержит разделитель и не представимо исходным форматом.");return string.Join(';',Selected.Select(x=>x.Caption));}
         if(Selected.Any(x=>x.Id is null))throw new ArgumentException("Выбранное значение не имеет кода.");
-        return Format==LookupValueFormat.Pairs?string.Join(';',Selected.SelectMany(x=>new[]{x.Id!.Value.ToString(CultureInfo.InvariantCulture),x.Caption.Replace(';',' ')}))
+        if(Format==LookupValueFormat.Pairs&&Selected.Any(x=>x.Caption.Contains(';')))throw new ArgumentException("Название содержит разделитель и не представимо исходным форматом. Исходное значение сохранено.");
+        return Format==LookupValueFormat.Pairs?string.Join(';',Selected.SelectMany(x=>new[]{x.Id!.Value.ToString(CultureInfo.InvariantCulture),x.Caption}))
             :string.Join(',',Selected.Select(x=>x.Id!.Value.ToString(CultureInfo.InvariantCulture)+(Format==LookupValueFormat.Types?(x.Similar?"S":"")+(x.Descendants?"C":""):"")));
     }
     private void Attach(LookupSelection item){item.PropertyChanged+=Edited;Selected.Add(item);}
     private void Edited(object? sender,PropertyChangedEventArgs e){if(e.PropertyName is not(nameof(LookupSelection.Descendants) or nameof(LookupSelection.Similar)))return;dirty=true;Changed();}
-    /// <summary>Preserves stale IDs and per-type flags. Invalid whole tokens remain in original text unless the user edits the draft.</summary>
+    /// <summary>Preserves stale IDs, flags and malformed tokens as visible removable draft entries; untouched input returns the exact original.</summary>
     private IEnumerable<LookupSelection> Parse(string value)
     {
         if(value.Length==0)yield break;
@@ -126,7 +127,8 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
         for(int i=0;i<parts.Length;i+=step)
         {
             string text=parts[i];string number=Format==LookupValueFormat.Types?text.TrimEnd('S','C'):text;
-            if(!int.TryParse(number,NumberStyles.Integer,CultureInfo.InvariantCulture,out int id))continue;
+            if(!int.TryParse(number,NumberStyles.Integer,CultureInfo.InvariantCulture,out int id)||id<0||id==0&&Kind!=LookupKind.CurrentOrganization||Format==LookupValueFormat.Pairs&&i+1>=parts.Length)
+            {yield return new(null,text+" (недопустимое исходное значение)");continue;}
             string caption=Format==LookupValueFormat.Pairs&&i+1<parts.Length?parts[i+1]:$"Код {id} (ещё не загружен)";
             yield return new(id,caption,Format==LookupValueFormat.Types&&text.Contains('C'),Format==LookupValueFormat.Types&&text.Contains('S'));
         }

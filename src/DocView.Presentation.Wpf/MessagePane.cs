@@ -10,7 +10,8 @@ using DocView.Presentation.Core;
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Passive two-column InfoGrid replacement in one of MainWindow's three legacy message placements.</summary>
-/// <remarks>Each card preserves sender/time, recipients and complete text. Virtualization plus server paging bounds visual creation.
+/// <remarks>Each message preserves its own underlined sender/time header and recipients/body row, including
+/// the legacy separate headers caused by unchanged oldSender/oldSent in InfoGrid. Virtualization and paging bound creation.
 /// The main window awaits actions and owns subscription cleanup; no data access, writes or timers live here.</remarks>
 internal sealed class MessagePane : DockPanel, IDisposable
 {
@@ -35,12 +36,16 @@ internal sealed class MessagePane : DockPanel, IDisposable
         status = new TextBlock { Margin = new Thickness(2), TextWrapping = TextWrapping.Wrap };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(controller.Status)));
         AutomationProperties.SetAutomationId(status, "Messages.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
-        var list = new ListBox { BorderBrush = Brushes.LightGray, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var list = new ListBox { BorderBrush = Brushes.LightGray, HorizontalContentAlignment = HorizontalAlignment.Stretch,AlternationCount=int.MaxValue };
         AutomationProperties.SetAutomationId(list, "Messages.List");
         list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(controller.Items)));
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(list, true); ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         var style = new Style(typeof(ListBoxItem));
+        style.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(0)));
+        style.Setters.Add(new Setter(MarginProperty,new Thickness(0,18,0,0)));
+        var first=new Trigger{Property=ItemsControl.AlternationIndexProperty,Value=0};
+        first.Setters.Add(new Setter(MarginProperty,new Thickness(0)));style.Triggers.Add(first);
         style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentMessage.Id)) { StringFormat = "Message.{0}" }));
         var unread = new DataTrigger { Binding = new Binding(nameof(DocumentMessage.IsRead)), Value = false };
         unread.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold)); style.Triggers.Add(unread); list.ItemContainerStyle = style;
@@ -55,7 +60,7 @@ internal sealed class MessagePane : DockPanel, IDisposable
             foreach(var cell in new[]{left,right})
             {cell.SetValue(TextBox.IsReadOnlyProperty,true);cell.SetValue(TextBox.TextWrappingProperty,TextWrapping.Wrap);
              cell.SetValue(Control.BorderThicknessProperty,new Thickness(0));cell.SetValue(Control.BackgroundProperty,Brushes.Transparent);
-             cell.SetValue(Control.PaddingProperty,new Thickness(0));if(header)cell.SetValue(Control.FontWeightProperty,FontWeights.SemiBold);}
+             cell.SetValue(Control.PaddingProperty,new Thickness(0));if(header)cell.SetValue(TextBox.TextDecorationsProperty,TextDecorations.Underline);}
             left.SetBinding(TextBox.TextProperty,new Binding(leftProperty){Mode=BindingMode.OneWay});
             right.SetBinding(TextBox.TextProperty,new Binding(rightProperty){Mode=BindingMode.OneWay,StringFormat=header?"{0:dd.MM.yyyy HH:mm}":null});
             row.AppendChild(left);row.AppendChild(right);card.AppendChild(row);

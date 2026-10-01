@@ -38,10 +38,11 @@ public sealed partial class SqlCatalogStore : IPinnedDocumentStore
     /// <inheritdoc />
     public Task<CatalogWriteReceipt> SavePinnedAsync(PinnedDocumentSettings value,PinnedDocumentSettings expected,CancellationToken token)=>Translate(async()=>
     {
+        PinnedDocumentSettings.ValidateEdit(value,expected);
         int[] additions=value.DocumentIds.Except(expected.DocumentIds).ToArray();
         var rows=await database.WriteAsync<CatalogWriteReceipt>("Catalog.SavePins",WritePrelude+"""
             IF @SettingsCount<>1 OR NOT EXISTS(SELECT 1 FROM dbo.Настройки WHERE SID=SUSER_SID()
-              AND КодыДокументовСвязующих=@Original AND DATALENGTH(КодыДокументовСвязующих)=DATALENGTH(@Original))
+              AND КодыДокументовСвязующих=@Original AND DATALENGTH(КодыДокументовСвязующих)=DATALENGTH(CONVERT(varchar(1000),@Original)))
               BEGIN SELECT 1 AS Outcome,0 AS ChangedCount; RETURN; END;
             IF (SELECT COUNT(*) FROM dbo.vwДокументы WHERE КодДокумента IN @Additions)<>@AdditionCount
               BEGIN SELECT 5 AS Outcome,0 AS ChangedCount; RETURN; END;

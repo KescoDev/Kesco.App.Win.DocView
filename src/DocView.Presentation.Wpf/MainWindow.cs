@@ -89,7 +89,7 @@ internal sealed partial class MainWindow : Window
         notifications = new NotificationController(async (batch, token) =>
         {
             subscriptions?.RequestReconciliation();
-            await (await Dispatcher.InvokeAsync(() => workspace.IsCatalog ? workspace.RefreshAsync() : model.ReconcileExternalAsync(batch, token)));
+            await (await Dispatcher.InvokeAsync(() => workspace.ReconcileExternalAsync(batch,token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
         subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
@@ -157,7 +157,7 @@ internal sealed partial class MainWindow : Window
             if(tree.SelectedItem is CatalogDocumentNode pinned)
             {
                 tree.ContextMenu.Items.Clear();
-                if(pinned.IsRoot){var remove=new MenuItem{Header="Удалить из дерева",IsEnabled=!workspace.Catalog.IsBusy&&!workspace.Catalog.RequiresReconciliation};
+                if(pinned.IsRoot){var remove=new MenuItem{Header="Удалить из дерева",IsEnabled=workspace.Catalog.CanChangePins};
                     AutomationProperties.SetAutomationId(remove,"Pinned.Remove");remove.Click+=async(_,_)=>await RunAsync(()=>workspace.Catalog.PinAsync(pinned.DocumentId,false));tree.ContextMenu.Items.Add(remove);}
                 e.Handled=tree.ContextMenu.Items.Count==0;return;
             }
@@ -315,9 +315,9 @@ internal sealed partial class MainWindow : Window
     }
     private void UpdateState()
     {
-        notifications.SetEnabled(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
-            && !workspace.IsBusy && !workspace.IsCardBusy && folderController.ActiveEditor is null
-            && catalogDialog is null && workWindow is null && history?.IsBusy != true && model.ReadMarks?.IsBusy != true);
+        notifications.SetAvailability(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
+            && folderController.ActiveEditor is null && catalogDialog is null && workWindow is null
+            && history?.IsBusy != true && model.ReadMarks?.IsBusy != true,workspace.IsBusy||workspace.IsCardBusy);
         model.ReadMarks?.SetSuspended(closing || workspace.IsCatalog || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy==true);
         refresh.IsEnabled = !closing && !workspace.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true;
         if(markRead is not null)
@@ -346,9 +346,11 @@ internal sealed partial class MainWindow : Window
         next.IsEnabled = !closing && !workspace.IsBusy && workspace.HasMore;
         if(groupingButton is not null)groupingButton.IsEnabled=!closing&&!workspace.Catalog.IsBusy&&catalogDialog is null&&workWindow is null;
         if(filterButton is not null)filterButton.IsEnabled=groupingButton?.IsEnabled==true;
+        if(linksButton is not null)linksButton.IsEnabled=!closing&&!workspace.IsBusy&&catalogDialog is null&&workWindow is null&&workspace.HasDocumentLinks;
         if(activeStatus is not null)activeStatus.Text=model.ReadMarks?.IsBusy==true?model.ReadMarks.Status:
             history?.IsBusy==true||history?.IsUncertain==true?history.Status:workspace.Status;
         if(readStatus is not null)readStatus.ToolTip=readStatus.Text;
+        if(activeStatus is not null&&workspace.Catalog.PinnedSettingsWarning.Length>0)activeStatus.Text+=" · "+workspace.Catalog.PinnedSettingsWarning;
         historyStatus.ToolTip=historyStatus.Text;
         if (workspace.IsCardBusy) card.Text = "Загрузка реквизитов…";
         else if (workspace.Details is { } d)card.Text=$"{d.Title} · {d.Number} · {d.DocumentDate:dd.MM.yyyy} · #{d.DocumentId}";
@@ -606,7 +608,7 @@ internal sealed partial class MainWindow : Window
     private Task OpenDocumentWorkAsync(int? documentId)
     {
         if (!CanOpenDocumentWork) return Task.CompletedTask;
-        var operation = documentWorkFactory!(model.SelectedFolder?.CanManageWork == true ? model.SelectedFolder.Key.EmployeeId : OwnEmployeeId!.Value); workController = operation;
+        var operation = documentWorkFactory!(!workspace.IsCatalog&&model.SelectedFolder?.CanManageWork == true ? model.SelectedFolder.Key.EmployeeId : OwnEmployeeId!.Value); workController = operation;
         workWindow = new DocumentWorkWindow(operation, documentId) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
@@ -673,6 +675,7 @@ internal sealed partial class MainWindow : Window
             if(catalogDialog is CurrentOrganizationWindow organization)await organization.CloseOwnedAsync();
             else if(catalogDialog is LookupWindow picker)await picker.CloseOwnedAsync();
             else if(catalogDialog is CatalogShareWindow sharing)await sharing.CloseOwnedAsync();
+            else if(catalogDialog is DocumentLinksWindow links)await links.CloseOwnedAsync();
             else catalogDialog?.Close();
             logger.LogDebug("Main window notification shutdown completed");
             if(workWindow is MessageSendWindow composer)await composer.CloseOwnedAsync();

@@ -15,10 +15,11 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         var rows=await database.QueryAsync<SessionRow>("Catalog.Session","""
             SELECT TOP(2) employee.КодСотрудника AS EmployeeId,settings.КодЛица AS Organization,
               settings.ПорядокГруппировки AS Grouping,settings.ДокументыПодуровней AS Sublevels,
-              settings.ФильтрДатыДокумента AS DocumentFilter,settings.ФильтрДатыАрхивирования AS ArchiveFilter
-            FROM Инвентаризация.dbo.Сотрудники employee LEFT JOIN dbo.Настройки settings ON settings.SID=employee.SID WHERE employee.SID=SUSER_SID();
+              CONVERT(int,settings.ФильтрДатыДокумента) AS DocumentFilter,CONVERT(int,settings.ФильтрДатыАрхивирования) AS ArchiveFilter,person.Кличка AS OrganizationCaption
+            FROM Инвентаризация.dbo.Сотрудники employee LEFT JOIN dbo.Настройки settings ON settings.SID=employee.SID
+              LEFT JOIN Справочники.dbo.vwЛица person ON person.КодЛица=settings.КодЛица WHERE employee.SID=SUSER_SID();
             """,null,token).ConfigureAwait(false);
-        var row=rows.SingleOrDefault();return row is null?null:new CatalogSession(row.EmployeeId,row.Grouping is null?null:new(row.Organization,CatalogPreferences.ParseGrouping(row.Grouping),row.Sublevels??false,row.DocumentFilter??0,row.ArchiveFilter??0));
+        var row=rows.SingleOrDefault();return row is null?null:new CatalogSession(row.EmployeeId,row.Grouping is null?null:new(row.Organization,CatalogPreferences.ParseGrouping(row.Grouping),row.Sublevels??false,row.DocumentFilter??0,row.ArchiveFilter??0)){CurrentOrganizationCaption=row.OrganizationCaption};
     });
     /// <inheritdoc />
     public Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences preferences,CancellationToken token)=>Translate(async()=>
@@ -108,7 +109,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     /// <summary>Translates centralized failures without exposing provider SQL or connection details.</summary>
     private static async Task<T> Translate<T>(Func<Task<T>> action)
     {try{return await action().ConfigureAwait(false);}catch(DatabaseFailureException error){throw new CatalogAccessException(error.OperationId,error.CommitOutcomeUnknown);} }
-    private sealed record SessionRow(int EmployeeId,int? Organization,string? Grouping,bool? Sublevels,int? DocumentFilter,int? ArchiveFilter);
+    private sealed record SessionRow(int EmployeeId,int? Organization,string? Grouping,bool? Sublevels,int? DocumentFilter,int? ArchiveFilter,string? OrganizationCaption);
     private sealed record NodeRow(string Path,string Caption,int Kind,bool HasChildren);
     private sealed record ResolveRow(int TypeId,int PersonId);
 }

@@ -40,17 +40,20 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
         => SelectContextAsync(new WorkDocumentContext(key), details);
 
     /// <summary>Loads the shared catalog/work surface using an explicit provider-revalidated context.</summary>
-    public Task SelectContextAsync(DocumentReadContext context, DocumentDetails details)
+    public Task SelectContextAsync(DocumentReadContext context, DocumentDetails details,CancellationToken cancellationToken=default)
     {
         Clear(); folder = context; documentId = details.DocumentId;
         if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }
-        return LoadAsync(0, 0, 1600);
+        return LoadAsync(0, 0, 1600,cancellationToken);
     }
 
     /// <summary>Reloads an externally changed image at the last requested viewport; the notification phase can cancel its owned preview slot.</summary>
     public Task RefreshCurrentAsync(WorkFolderKey key, DocumentDetails details, CancellationToken cancellationToken = default)
+        =>RefreshContextAsync(new WorkDocumentContext(key),details,cancellationToken);
+    /// <summary>Reloads changed content under the same typed scope while retaining page/zoom/rotation; notifications own the phase token.</summary>
+    public Task RefreshContextAsync(DocumentReadContext context,DocumentDetails details,CancellationToken cancellationToken=default)
     {
-        if (folder != new WorkDocumentContext(key) || documentId != details.DocumentId) return Task.CompletedTask;
+        if (folder != context || documentId != details.DocumentId) return Task.CompletedTask;
         if (details.MainImageId is null) { Clear(); return Task.CompletedTask; }
         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
     }

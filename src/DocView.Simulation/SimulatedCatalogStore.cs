@@ -24,19 +24,20 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader,ILookupReader
     private HashSet<(int DocumentId,int RecipientId)> rights=[];
     private IReadOnlyList<(int DocumentId,int RecipientId,byte Type)> existingRights=[];
     private IReadOnlyList<(int Basis,int Result)> links=[];
+    private IReadOnlyList<SimulatedDocumentLink> pairLinkFacts=[];
     private CatalogPreferences? preferences;
     /// <summary>Optional deterministic cancellation/failure barrier before any simulated mutation becomes visible.</summary>
     public Func<CancellationToken,Task>? BeforeCommit { get; set; }
     /// <summary>Creates an explicitly authorized synthetic catalog; omitted lookup collections are deliberately empty fixtures.</summary>
     public SimulatedCatalogStore(IReadOnlyList<SimulatedCatalogDocument> documents,IReadOnlyList<SimulatedCatalogType> types,
         IReadOnlyDictionary<LookupKind,IReadOnlyList<LookupEntry>> lookups,CatalogPreferences? preferences=null,
-        IReadOnlySet<int>? physicalPeople=null,TimeProvider? time=null)
+        IReadOnlySet<int>? physicalPeople=null,TimeProvider? time=null,string pinnedDocuments="")
     {this.documents=documents.Select(x=>x with{People=Array.AsReadOnly(x.People.ToArray()),ArchivedAt=Array.AsReadOnly(x.ArchivedAt.ToArray())}).ToArray();
      this.types=types.ToArray();this.lookups=lookups.ToDictionary(x=>x.Key,x=>(IReadOnlyList<LookupEntry>)Array.AsReadOnly(x.Value.ToArray()));
-     this.preferences=preferences;pins=preferences is null?null:new("");this.physicalPeople=physicalPeople?.ToHashSet()??new HashSet<int>();this.time=time??TimeProvider.System;}
+     this.preferences=preferences;pins=preferences is null?null:new(pinnedDocuments);this.physicalPeople=physicalPeople?.ToHashSet()??new HashSet<int>();this.time=time??TimeProvider.System;}
     /// <inheritdoc />
     public async Task<CatalogSession?> ReadSessionAsync(CancellationToken token)
-    {await gate.WaitAsync(token);try{return new(1,preferences);}finally{gate.Release();}}
+    {await gate.WaitAsync(token);try{return new(1,preferences){CurrentOrganizationCaption=Entries(LookupKind.Person).FirstOrDefault(x=>x.Id==preferences?.CurrentOrganizationId)?.Caption};}finally{gate.Release();}}
     /// <inheritdoc />
     public async Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences context,CancellationToken token)
     {
@@ -123,7 +124,8 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader,ILookupReader
         }finally{gate.Release();}
     }
     /// <summary>Explicit synthetic graph; only a requested direct level is read, never eager recursion.</summary>
-    public IReadOnlyList<(int Basis,int Result)> Links {get=>links;init=>links=Array.AsReadOnly(value.ToArray());}
+    public IReadOnlyList<(int Basis,int Result)> Links
+    {get=>links;init{links=Array.AsReadOnly(value.ToArray());pairLinkFacts=Array.AsReadOnly(links.Select((x,i)=>new SimulatedDocumentLink(i+1,x.Basis,x.Result,null,i)).ToArray());}}
     /// <summary>Explicit preexisting stand rights of any type; archive sharing must not add type 8 when another right exists.</summary>
     public IReadOnlyList<(int DocumentId,int RecipientId,byte Type)> ExistingRights {get=>existingRights;init=>existingRights=Array.AsReadOnly(value.ToArray());}
     /// <inheritdoc />

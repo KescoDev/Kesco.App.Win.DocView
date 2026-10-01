@@ -58,6 +58,38 @@ public sealed class NotificationControllerTests
     }
 
     [Fact]
+    public async Task Own_refresh_busy_reports_do_not_cancel_and_reenqueue_the_same_reconciliation()
+    {
+        var completed=Signal();var release=Signal();var clock=new ManualClock();int calls=0;
+        NotificationController? owner=null;
+        await using var controller=new NotificationController(async(_,token)=>
+        {
+            Interlocked.Increment(ref calls);
+            owner!.SetAvailability(true,true);
+            Assert.False(token.IsCancellationRequested);
+            owner.SetAvailability(true,false);
+            await release.Task;
+            completed.TrySetResult();
+        },NullLogger<NotificationQueue>.Instance,clock);
+        owner=controller;controller.SetAvailability(true,false);
+        release.SetResult();await completed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        controller.SetAvailability(true,false);Assert.Equal(1,Volatile.Read(ref calls));
+    }
+
+    [Fact]
+    public async Task Busy_navigation_reconciles_only_when_an_actual_event_was_deferred()
+    {
+        var completed=Channel.CreateUnbounded<NotificationBatch>();var clock=new ManualClock();
+        await using var controller=new NotificationController((batch,_)=>{completed.Writer.TryWrite(batch);return Task.CompletedTask;},NullLogger<NotificationQueue>.Instance,clock);
+        controller.SetAvailability(true,false);await Next(completed);
+        controller.SetAvailability(true,true);controller.SetAvailability(true,false);
+        Assert.False(completed.Reader.TryRead(out _));
+        controller.SetAvailability(true,true);controller.Publish(new(DatabaseNotificationKind.WorkRefresh));
+        Assert.False(completed.Reader.TryRead(out _));
+        controller.SetAvailability(true,false);Assert.True((await Next(completed)).RequiresReconciliation);
+    }
+
+    [Fact]
     public async Task ExternalRenamePreservesSelectedDocumentPageExpansionAndReadState()
     {
         var reader = new SimulatedArchiveReader(); await using var model = Model(reader);

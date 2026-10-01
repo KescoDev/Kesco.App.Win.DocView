@@ -73,7 +73,7 @@ Bxx, «сценарий» — существующую строку Bxx.yy. По
 | B05 | Авторизованные read views и замещения; owner-only создание | Общие папки, правила, вся матрица write/export/sign rights |
 | B06/B07 | Внутренние сообщения/рассылки/прочтение, очередь и подписки 11/14 | Все production adapters, fax/replication/multiwindow и настройки |
 | B08 | Поиск, редактор и сохранённые запросы: 902 tests + оба simulator GUI прошли; search-validation.md | Production corpus/hierarchy views, SQL2008R2, final UI parity |
-| B09 | Codec, paged read/settings/share/lookup provider, simulator и MVC очередь реализованы; View/lookup composition в работе | Полная логика этапа, tests/GUI и legacy visual acceptance ещё не завершены |
+| B09 | Бизнес-контракты a–h, shared MVC workspace, typed media scopes, pins/CAS, person navigation и source MenuList реализованы; начата фаза tests/GUI-доработки | Новые tests/SQL/supervised GUI и mandatory legacy visual acceptance не завершены; отдельное content window — B10 |
 | B10 | Read-only main-image preview, worker, стрессовый TIFF | Полный content catalog, копии/репликация, thumbnails, несколько окон |
 | B11–B18 | Найдены entry points, часть правил используется поиском/preview | Полные workflow записи, редактирования, вывода, почты, печати, сканов, факсов |
 | B19/B20 | Часть UI и инструменты автоматизации | Полная совместимость UI и приёмка продукта |
@@ -511,6 +511,14 @@ remove-found без удаления архива, открытие child/зак
    «Показать в каталоге» → выбрать root; не вводить вместо него новую команду
    главного меню. Изучить field/type grouping MenuList до реализации popup;
    linked leaf opens separate document window по B10, удаление связи по B11.
+   Read MenuList: direction roots «Основания»/«Вытекающие», field groups из
+   ПоляДокументов и unfield links; при числе unfield >= OldLinkCount (default 15)
+   группировать по типу. Field/type children lazy, bounded pages и стабильные
+   keys по link ID. LinkSort 0 = порядок связи, 1/2 = дата asc/desc только внутри
+   type group, field group сохраняет исходный link order. Popup client 296×200,
+   список сверху, «Показать в каталоге» снизу, возле source toolbar button;
+   закрытие/dismissal дренирует только его read controller. Параметры отображения
+   передаются нейтральным snapshot; хранение пользовательских layout prefs — B02.02.
 7. g: lookup для редактора B08 и будущих свойств: типы с descendants/similar,
    лица/организации, сотрудники, хранилища, печатные формы, штампы и другие
    реально используемые справочники. Single/multiple/empty/removed ID,

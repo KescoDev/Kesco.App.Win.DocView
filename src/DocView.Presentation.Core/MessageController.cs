@@ -40,11 +40,11 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
         => SelectContextAsync(new WorkDocumentContext(key), id);
 
     /// <summary>Captures a work/catalog context; every queued page revalidates it without marking messages read.</summary>
-    public Task SelectContextAsync(DocumentReadContext context, int id)
+    public Task SelectContextAsync(DocumentReadContext context, int id,CancellationToken cancellationToken=default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
-        folder = context; documentId = id; return LoadAsync(0);
+        folder = context; documentId = id; return LoadAsync(0,cancellationToken);
     }
 
     /// <summary>Refreshes the visible message page without moving paging; the notification owner's phase token cancels and invalidates late reads.</summary>

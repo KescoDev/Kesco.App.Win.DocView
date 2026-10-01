@@ -48,7 +48,7 @@ public sealed class CatalogNavigationNode(CatalogNode item) : INotifyPropertyCha
 public sealed partial class CatalogController(CatalogBrowser browser) : INotifyPropertyChanged,IAsyncDisposable
 {
     private sealed record Operation(long Version,bool Write,Func<CancellationToken,Task> Action,TaskCompletionSource Completion);
-    private readonly Channel<Operation> queue=Channel.CreateBounded<Operation>(new BoundedChannelOptions(1){SingleReader=true,FullMode=BoundedChannelFullMode.Wait});
+    private readonly Channel<Operation> queue=Channel.CreateBounded<Operation>(new BoundedChannelOptions(1){SingleReader=false,SingleWriter=true,FullMode=BoundedChannelFullMode.Wait});
     private readonly CancellationTokenSource lifetime=new();
     private CancellationTokenSource? current;
     private Task? consumer,disposal;
@@ -57,6 +57,8 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
     private CatalogShareRequest? confirmation;
     private CatalogPath selectionTarget=CatalogPath.Root;
     private readonly Stack<DocumentReadContext> back=[];
+    private string? organizationCaption;
+    private string RootCaption=>"Архив"+(Preferences?.CurrentOrganizationId is >0&&!string.IsNullOrEmpty(organizationCaption)?" "+organizationCaption:"");
     /// <summary>Existing server preferences, not implicitly replaced by a default.</summary>
     public CatalogPreferences? Preferences { get; private set; }
     /// <summary>Executing operator, distinct from current organization/path person.</summary>
@@ -92,16 +94,21 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
     /// <summary>Creates a detached person submenu; its View owns cancellation, Tasks and disposal independently of navigation.</summary>
     public DocumentPeopleController CreatePeopleController(DocumentReadContext context,int documentId)
     {ObjectDisposedException.ThrowIf(closed,this);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);return new(browser,context,documentId);}
+    /// <summary>Creates one detached source link popup; its View owns queued reads and drains it on dismissal.</summary>
+    public DocumentLinkPopupController CreateLinkPopup(DocumentReadContext context,int documentId,DocumentLinkViewPreferences? preferences=null)
+    {ObjectDisposedException.ThrowIf(closed,this);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);return new(browser,context,documentId,preferences);}
+    /// <summary>Read-only toolbar capability; the shared workspace owns its separate cancellation slot and awaits the returned Task.</summary>
+    public Task<bool> HasDirectLinksAsync(DocumentReadContext context,int documentId,CancellationToken token)=>browser.HasDirectLinksAsync(context,documentId,token);
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Reads authoritative settings and resets lazy navigation after errors or context changes.</summary>
     public Task RefreshAsync()=>Submit(false,async token=>
     {
         var session=await browser.SessionAsync(token);token.ThrowIfCancellationRequested();
-        EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;confirmation=null;back.Clear();Path=selectionTarget=CatalogPath.Root;
+        EmployeeId=session?.EmployeeId;Preferences=session?.Preferences;organizationCaption=session?.CurrentOrganizationCaption;confirmation=null;back.Clear();Path=selectionTarget=CatalogPath.Root;
         Documents=[];LinkedDocuments=[];Details=null;Offset=0;HasMore=false;RequiresReconciliation=false;
-        nodeContext=null;await ReloadPinsAsync(token);
-        Roots=session is null?[]:[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,session.Preferences is not null&&session.Preferences.Order.Length>0))];
+        nodeContext=null;ClearPinnedSelection();await ReloadPinsAsync(token);
+        Roots=session is null?[]:[new(new(CatalogPath.Root,RootCaption,CatalogNodeKind.Type,session.Preferences is not null&&session.Preferences.Order.Length>0)){IsSelected=true}];
         Status=session is null?"Текущий сотрудник не определён.":Preferences is null?"Выберите доступную организацию и сохраните настройки каталога.":"Выберите ветку архива.";
         if(Preferences is {} prefs){var page=await browser.DocumentsAsync(Path,prefs,new(),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;}
     });
@@ -206,9 +213,12 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
         if(RequiresReconciliation)return;RequiresReconciliation=true;
         var receipt=await browser.SavePreferencesAsync(value,expected,token);
         if(receipt.Outcome!=CatalogWriteOutcome.Completed){RequiresReconciliation=false;Status=Describe(receipt.Outcome);return;}
-        Preferences=value;Path=selectionTarget=CatalogPath.Root;back.Clear();Documents=[];Details=null;LinkedDocuments=[];nodeContext=null;
+        Preferences=value;Path=selectionTarget=CatalogPath.Root;back.Clear();Documents=[];Details=null;LinkedDocuments=[];nodeContext=null;ClearPinnedSelection();
+        var session=await browser.SessionAsync(token);token.ThrowIfCancellationRequested();
+        if(session is null||session.EmployeeId!=EmployeeId||session.Preferences!=value)throw new InvalidOperationException("Catalog settings changed after the confirmed write.");
+        organizationCaption=session.CurrentOrganizationCaption;
         await ReloadPinsAsync(token);
-        Roots=[new(new(CatalogPath.Root,"Архив",CatalogNodeKind.Type,value.Order.Length>0))];
+        Roots=[new(new(CatalogPath.Root,RootCaption,CatalogNodeKind.Type,value.Order.Length>0)){IsSelected=true}];
         var page=await browser.DocumentsAsync(Path,value,new(),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;Offset=0;
         RequiresReconciliation=false;Status="Настройки каталога сохранены.";
     });

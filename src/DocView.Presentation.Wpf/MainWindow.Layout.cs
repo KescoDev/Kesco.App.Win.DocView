@@ -17,6 +17,7 @@ internal sealed partial class MainWindow
     private int messagePlacement;
     private bool? lastMessageVisibility;
     private Button? groupingButton,filterButton;
+    private Button? linksButton;
     private Window? catalogDialog;
     private Func<Task>? simulateNotificationAction;
     private MenuItem createItem=null!,renameItem=null!,deleteItem=null!,moveItem=null!;
@@ -38,8 +39,9 @@ internal sealed partial class MainWindow
         Add(groupingButton,"≡","Группировка документов (F4)");Add(filterButton,"▽","Фильтр (Ctrl+F)");tools.Items.Add(new Separator());
         if(model.Messages is {} messages)Add(ActionButton("Сообщения","Archive.ToggleMessages",()=>messages.SetVisibleAsync(!messages.IsVisible)),"✉","Отображать сообщения");
         if(sendMessage is not null)Add(sendMessage,"➤","Отправить сообщение (F7)");tools.Items.Add(new Separator());
+        linksButton=ActionButton("Связи документа","Archive.Links",OpenLinksAsync);Add(linksButton,"↔","Связи документа");tools.Items.Add(new Separator());
         Add(ActionButton("В архив документов","Catalog.Goto",()=>workspace.GoToCatalogAsync(workspace.Details?.DocumentId)),"▤","Перейти в архив документов");
-        Add(ActionButton("В рабочую папку","Archive.GotoWork",()=>workspace.SelectAsync(model.SelectedFolder??model.Folders.First())),"▣","Перейти к документам в работе");
+        Add(ActionButton("В рабочую папку","Archive.GotoWork",()=>(model.SelectedFolder??model.Folders.FirstOrDefault()) is {} folder?workspace.SelectAsync(folder):Task.CompletedTask),"▣","Перейти к документам в работе");
         tools.Items.Add(new Separator());Add(undoWork,"↶","Отменить последнее действие");Add(redoWork,"↷","Повторить действие");
         DockPanel.SetDock(tools,Dock.Top);root.Children.Add(tools);
         var bottom=new DockPanel {Height=22,LastChildFill=true};
@@ -152,15 +154,27 @@ internal sealed partial class MainWindow
     private Task OpenCatalogGroupingAsync()=>OpenCatalogPreferencesAsync(CatalogPreferencesPage.Grouping);
     /// <summary>Opens the source-shaped document-date radio editor; untouched archive date is preserved.</summary>
     private Task OpenCatalogFilterAsync()=>OpenCatalogPreferencesAsync(CatalogPreferencesPage.DocumentDate);
+    /// <summary>Opens the source MenuList workflow; add is applied only after the popup has drained and actually closed.</summary>
+    private async Task OpenLinksAsync()
+    {
+        if(closing||catalogDialog is not null||workWindow is not null||!workspace.HasDocumentLinks||workspace.Details is not {} details||workspace.ReadContext is not {} context||linksButton is null)return;
+        var dialog=new DocumentLinksWindow(workspace.Catalog.CreateLinkPopup(context,details.DocumentId),linksButton){Owner=this};catalogDialog=dialog;UpdateState();
+        bool pin=await dialog.PickAsync();catalogDialog=null;
+        if(!closing&&pin)await workspace.PinAndSelectAsync(details.DocumentId);UpdateState();
+    }
     private async Task OpenCatalogPreferencesAsync(CatalogPreferencesPage page)
     {
         if(closing||catalogDialog is not null||workWindow is not null)return;
         if(workspace.Catalog.Preferences is null)await workspace.Catalog.RefreshAsync();
         if(closing)return;
         if(workspace.Catalog.Preferences is not {} prefs){await OpenCurrentOrganizationAsync();return;}
-        var dialog=new CatalogPreferencesWindow(prefs,page){Owner=this};catalogDialog=dialog;
-        var selected=await dialog.EditAsync();catalogDialog=null;
-        if(!closing&&selected is not null){model.DeactivateReadContext();await workspace.Catalog.SavePreferencesAsync(selected,prefs);await workspace.GoToCatalogAsync();}
+        var dialog=new CatalogPreferencesWindow(prefs,page){Owner=this};catalogDialog=dialog;UpdateState();
+        try
+        {
+            var selected=await dialog.EditAsync();catalogDialog=null;
+            if(!closing&&selected is not null){model.DeactivateReadContext();await workspace.Catalog.SavePreferencesAsync(selected,prefs);workspace.ShowCatalogState();}
+        }
+        finally{catalogDialog=null;UpdateState();}
     }
 
     /// <summary>Uses the legacy root-context archive selector; no settings row is created by catalog reads.</summary>
@@ -171,12 +185,16 @@ internal sealed partial class MainWindow
         if(closing||workspace.Catalog.EmployeeId is null)return;
         var snapshot=workspace.Catalog.Preferences;
         var controller=lookupFactory(LookupKind.CurrentOrganization,snapshot?.CurrentOrganizationId?.ToString()??(snapshot is null?"":"0"),LookupValueFormat.Ids,false);
-        var dialog=new CurrentOrganizationWindow(controller){Owner=this};catalogDialog=dialog;
-        int? choice=await dialog.PickAsync();catalogDialog=null;
-        if(closing||choice is null)return;
-        var prefs=snapshot??new CatalogPreferences(choice==0?null:choice);
-        var changed=new CatalogPreferences(choice==0?null:choice,prefs.Grouping,prefs.IncludeSublevels,prefs.DocumentDateFilter,prefs.ArchiveDateFilter);
-        model.DeactivateReadContext();await workspace.Catalog.SavePreferencesAsync(changed,snapshot);await workspace.GoToCatalogAsync();
+        var dialog=new CurrentOrganizationWindow(controller){Owner=this};catalogDialog=dialog;UpdateState();
+        try
+        {
+            int? choice=await dialog.PickAsync();catalogDialog=null;
+            if(closing||choice is null)return;
+            var prefs=snapshot??new CatalogPreferences(choice==0?null:choice);
+            var changed=new CatalogPreferences(choice==0?null:choice,prefs.Grouping,prefs.IncludeSublevels,prefs.DocumentDateFilter,prefs.ArchiveDateFilter);
+            model.DeactivateReadContext();await workspace.Catalog.SavePreferencesAsync(changed,snapshot);workspace.ShowCatalogState();
+        }
+        finally{catalogDialog=null;UpdateState();}
     }
 
     /// <summary>Uses the archive root's original Select archive command and typed folders' Share command.</summary>
@@ -197,12 +215,16 @@ internal sealed partial class MainWindow
     {
         if(closing||catalogDialog is not null||workspace.Catalog.IsBusy||workspace.Catalog.Preferences is not {} prefs)return;
         var captured=node.Item.Path;
-        var picker=new LookupWindow(lookupFactory(LookupKind.Employee,"",LookupValueFormat.Ids,false)){Owner=this};catalogDialog=picker;
-        var picked=await picker.PickAsync();catalogDialog=null;
-        if(closing||!int.TryParse(picked,out int recipient)||recipient<=0)return;
-        workspace.Catalog.RequestCapturedShare(new(captured,prefs,recipient));
-        if(!workspace.Catalog.CanConfirmShare)return;
-        var confirm=new CatalogShareWindow(workspace.Catalog,node.Caption,recipient){Owner=this};catalogDialog=confirm;
-        await confirm.CompleteAsync();catalogDialog=null;
+        var picker=new LookupWindow(lookupFactory(LookupKind.Employee,"",LookupValueFormat.Ids,false)){Owner=this};catalogDialog=picker;UpdateState();
+        try
+        {
+            var picked=await picker.PickAsync();catalogDialog=null;
+            if(closing||!int.TryParse(picked,out int recipient)||recipient<=0)return;
+            workspace.Catalog.RequestCapturedShare(new(captured,prefs,recipient));
+            if(!workspace.Catalog.CanConfirmShare)return;
+            var confirm=new CatalogShareWindow(workspace.Catalog,node.Caption,recipient){Owner=this};catalogDialog=confirm;UpdateState();
+            await confirm.CompleteAsync();
+        }
+        finally{catalogDialog=null;UpdateState();}
     }
 }

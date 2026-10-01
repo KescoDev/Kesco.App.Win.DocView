@@ -798,3 +798,39 @@ defaults LT/подуровни=0/даты=0 и CAS отсутствующей с
 проверять видимость добавляемого документа в транзакции. Чтение не удаляет
 недоступные IDs и не создаёт Настройки. Не вводить DDL и автоматическое повторение.
 Статус: записано до реализации write adapter; tests/GUI — B09.
+
+## DIV-036 — группы связей показывают только доступные связанные документы (B09.01)
+
+Источник: DocLinksDALC.GetHeaderBlock/GetMainLinksData/GetChildLinksData строят
+field-группы по vwСвязиДокументов до соединения с авторизованным vwДокументы;
+группа может остаться видна при отсутствии доступных пользователю leaf rows.
+Выбор Codex по делегированию: MenuList группирует только связи с доступными
+root/target documents, проверяя исходный Work/Catalog/DocumentNode context.
+Это не расширяет права и не раскрывает наличие недоступного связанного документа
+через имя поля. Чтение не удаляет связи. Field/type/document страницы ограничены,
+стабильный link ID дополняет прежний порядок (как bounded navigation DIV-031).
+Статус: решение записано перед read adapter; проверка — тестовая фаза B09.
+
+## DIV-037 — повреждённый список закреплений не блокирует чтение и не исправляется молча (B09.01)
+
+Источник: SettingsDALC.UserSettings разбивает КодыДокументовСвязующих по запятой,
+int.Parse допускает whitespace/знак; malformed token ловится пустым catch,
+а последующее сохранение списка может молча удалить такой token. Выбор Codex
+по делегированию: сохранить точный исходный snapshot; читать положительные IDs
+с legacy Integer-семантикой, показать доступные корректные узлы и предупреждение
+о malformed/nonpositive tokens. Пока исходник повреждён, изменения закреплений
+не записываются, остальные каталожные reads/settings workflow не блокируются.
+Не автоматически исправлять БД и не выдавать пустой набор за неповреждённую
+настройку. Canonical new CSV остаётся positive ASCII и varchar(1000)-bounded;
+no-op add/remove сохраняет исходную строку. Статус: записано до parser/controller
+исправления; regression tests/GUI — после полной логики B09.
+
+Проверка DIV-031–037 в текущей фазе B09: новые Domain/Application/controller tests
+и rollback SQL tests проверяют bounded navigation, даты, отсутствие implicit
+initialization, atomic grants/CAS и исходный CSV. Состав root/direct branches
+сопоставлен с sp_TreeSubNodes/sp_DocsList на populated fixture для пяти grouping
+orders и обоих Sublevels. DIV-036 field/type authorization и DIV-037 corrupted
+CSV покрыты simulator tests; direct SQL link reads выполнены. Supervised GUI
+подтвердил source Links → pin, grouped route, date apply/cancel и actual shutdown.
+Production corpus, глубокие hierarchies и matched legacy visual parity пока не
+подтверждены. Подробные ограничения — docs/features/catalog-validation.md.

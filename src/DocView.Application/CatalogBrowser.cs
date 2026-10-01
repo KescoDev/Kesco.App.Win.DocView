@@ -70,9 +70,11 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
      if(!Enum.IsDefined(context.Direction))throw new ArgumentException("Unknown relation direction.");
      var details=await Pins.ReadNodeDetailsAsync(context,id,ct);if(details is not null&&details.DocumentId!=id)throw new InvalidDataException("Wrong linked document.");return details;},token);
     /// <summary>Updates only the original pinned setting and requires reconciliation after uncertain outcomes.</summary>
-    public Task<CatalogWriteReceipt> SavePinnedAsync(PinnedDocumentSettings value,PinnedDocumentSettings expected,CancellationToken token)=>Run("Catalog.SavePins",ct=>Pins.SavePinnedAsync(value,expected,ct),token);
+    public Task<CatalogWriteReceipt> SavePinnedAsync(PinnedDocumentSettings value,PinnedDocumentSettings expected,CancellationToken token)=>Run("Catalog.SavePins",ct=>
+    {PinnedDocumentSettings.ValidateEdit(value,expected);return Pins.SavePinnedAsync(value,expected,ct);},token);
     /// <summary>Loads existing settings; initialization remains an explicit user workflow.</summary>
-    public Task<CatalogSession?> SessionAsync(CancellationToken token) => Run("Catalog.Session",reader.ReadSessionAsync,token);
+    public Task<CatalogSession?> SessionAsync(CancellationToken token) => Run("Catalog.Session",async ct=>
+    {var session=await reader.ReadSessionAsync(ct).ConfigureAwait(false);if(session?.EmployeeId is <=0)throw new InvalidDataException("Invalid catalog principal.");return session;},token);
     /// <summary>Loads only the requested direct children; validates stable identities before publishing them.</summary>
     public Task<CatalogNodePage> ChildrenAsync(CatalogPath path,CatalogPreferences preferences,PageRequest page,CancellationToken token) => Run("Catalog.Children",async ct=>
     {
@@ -120,6 +122,25 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
             throw new InvalidDataException("Invalid document people page.");
         return result;
     },token);
+    /// <summary>Loads one source-link popup viewport with deadlines and validation, without navigating or writing settings.</summary>
+    public Task<DocumentLinkTreePage> LinkTreeAsync(DocumentReadContext context,int id,CatalogLinkDirection direction,
+        DocumentLinkNodeKey? parent,DocumentLinkViewPreferences preferences,PageRequest page,CancellationToken token)=>Run("Catalog.LinkTree",async ct=>
+    {
+        ArgumentNullException.ThrowIfNull(context);ArgumentNullException.ThrowIfNull(preferences);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        if(direction is not(CatalogLinkDirection.Bases or CatalogLinkDirection.Results)||parent is {Id:<=0}||parent is {Kind:DocumentLinkNodeKind.Document}
+            ||parent is {} key&&!Enum.IsDefined(key.Kind))throw new ArgumentException("Invalid link tree context.");
+        var port=reader as IDocumentLinkTreeReader??throw new NotSupportedException("Link tree is unavailable.");
+        var result=await port.ReadLinkTreeAsync(context,id,direction,parent,preferences,page,ct).ConfigureAwait(false);
+        if(result.Items.Count>page.Size||result.Items.Select(x=>x.Key).Distinct().Count()!=result.Items.Count||
+            result.Items.Any(x=>x.Key.Id<=0||!Enum.IsDefined(x.Key.Kind)||
+                (x.Key.Kind==DocumentLinkNodeKind.Document?x.DocumentId is not >0||x.HasChildren||x.Document?.DocumentId!=x.DocumentId:x.DocumentId is not null||x.Document is not null||!x.HasChildren))
+            ||parent is not null&&result.Items.Any(x=>x.Key.Kind!=DocumentLinkNodeKind.Document))throw new InvalidDataException("Invalid link tree page.");
+        return result;
+    },token);
+    /// <summary>Determines the source Links toolbar capability with an authorized presence read, not an eager tree load.</summary>
+    public Task<bool> HasDirectLinksAsync(DocumentReadContext context,int id,CancellationToken token)=>Run("Catalog.HasLinks",ct=>
+    {ArgumentNullException.ThrowIfNull(context);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+     return (reader as IDocumentLinkTreeReader??throw new NotSupportedException("Links are unavailable.")).HasDirectLinksAsync(context,id,ct);},token);
     /// <summary>Loads one direct relation page; a view must explicitly request subsequent levels.</summary>
     public Task<CatalogDocumentPage> LinkedAsync(int id,CatalogLinkDirection direction,PageRequest page,CancellationToken token)=>Run("Catalog.Linked",async ct=>
     {

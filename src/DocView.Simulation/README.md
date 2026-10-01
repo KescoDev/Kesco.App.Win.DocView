@@ -186,3 +186,8 @@ are defensively copied. DocumentPeople reads use the borrowed stand Work source
 for membership checks, or captured catalog/direct-link scopes. Composition owns
 the store and disposes it after the catalog queue and detached controllers drain.
 
+LinkFacts/Fields supply explicit synthetic MenuList grouping/order, independently
+of pair-only graph fixtures; their snapshots are copied. Presence and leaf reads
+recheck the borrowed Work source or catalog/direct-link scope. This does not
+establish SQL authorization, collation or production popup parity.
+
