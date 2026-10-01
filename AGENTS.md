@@ -44,16 +44,24 @@ older branch/publication instructions below:
   behavior difference, including references to the next substantive decision below.
   It does not itself authorize database schema changes, restricted licenses,
   privileged machine-wide changes or actions outside the migration scope.
-- The user changed the migration order: first transfer all business logic in
-  `docs/migration-plan.md`, proceeding through its implementation stages; only
-  after the planned logic is fully transferred, cover it comprehensively with
-  tests. Do not alternate every small implementation slice with new test-writing
-  work or delay the next logic stage solely for missing new coverage. Existing
+- The latest user instruction defines the cycle for each stage in
+  `docs/migration-plan.md`: first transfer the entire stage's business logic,
+  then write its required tests, debug failures and complete validation, and
+  immediately proceed to the next stage without routine confirmation. This
+  supersedes the earlier interpretation of postponing tests until all stages
+  are implemented. Do not alternate every small implementation slice with
+  new test-writing work before that stage's logic is complete. Existing
   tests remain in place; keep the application buildable and retain the mandatory
   lightweight table-column build check. This sequencing overrides older test-first
   and adjacent-test-commit rules below. Deferred coverage remains required in the
-  subsequent testing phase; implementation completion does not establish verification
+  stage's testing phase; implementation completion does not establish verification
   or production readiness. Track implemented logic and pending coverage separately.
+- GUI scenarios in the simulator belong to that same stage's testing phase:
+  after completing its logic, add/update automated tests and simulator GUI
+  scenarios, run both, debug failures, and record actions, expected results and
+  screenshot checkpoints. Do not interrupt each implementation slice with GUI
+  scenario runs. Simulator success does not establish production integration parity;
+  keep screenshots and transient automation artifacts out of Git as required below.
 - B08 XML policy (DIV-008): first repair known legacy formats, then warn about
   invalid/unsupported conditions. Skip any unrepaired condition only after an
   explicit user confirmation for the reviewed query/mode; editing invalidates it.
