@@ -157,6 +157,10 @@ DistributionSearchSqlStandTests uses table-variable log fixtures with real autho
 views/found triggers, plus rollback DML against the real fax log/mapping. No sending,
 schema changes or disabled triggers. The GUI demo distinguishes email/successful
 fax/failed fax and verifies the negative complement through old XML names.
+DIV-011 shares literal destination cases between simulator and SQL: prefix/substring,
+metacharacters, quotes, Unicode/whitespace and long escaped patterns. SQL additionally
+checks the negative complement; XML/domain tests preserve original values and stored
+modes while new conditions default to substring. GUI checks full email and literal %.
 
 ## Notification foundations (B07.01)
 

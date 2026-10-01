@@ -6,7 +6,7 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>SQL2008R2 predicate compiler for image distribution, shared by positive/negative searches (DIV-010).</summary>
 /// <remarks>Called only by SqlFoundSearchStore. Produces owned SQL and parameter values, never executes queries.
 /// Metadata stays in SQL. Every-employee uses relational division rather than one SQL fragment per employee.
-/// Existing word-normalization functions run once per criterion inside the found-set transaction.</remarks>
+/// DIV-011 preserves destination text; LIKE metacharacters are escaped only in the parameter copy.</remarks>
 internal static class DistributionSearchSql
 {
     /// <summary>Appends bounded parameters/declarations to the owning found-search batch and returns its correlated predicate.</summary>
@@ -19,13 +19,15 @@ internal static class DistributionSearchSql
         }
         if (criterion.From is { } from) parameters[key + "From"] = from;
         if (criterion.Until is { } until) parameters[key + "Until"] = until;
+        bool literalPosition = false;
         if (criterion.Destination.Length > 0)
         {
-            parameters[key + "Where"] = criterion.Destination;
-            declarations.Add($"DECLARE @{key}Pattern nvarchar(max)=LTRIM(RTRIM(Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceKeySymbols(@{key}Where))));");
-            declarations.Add(criterion.ContainsText
-                ? $"SET @{key}Pattern=N'%'+@{key}Pattern+N'%';"
-                : $"SET @{key}Pattern=@{key}Pattern+N'%';");
+            string escaped = criterion.Destination.Replace("~", "~~").Replace("%", "~%").Replace("_", "~_").Replace("[", "~[");
+            string pattern = (criterion.ContainsText ? "%" : "") + escaped + "%";
+            // SQL LIKE permits only 8000 pattern bytes. Preserve a long literal using CHARINDEX
+            // instead of truncating it or rejecting a valid <=4000-character Domain value.
+            literalPosition = pattern.Length > 4000;
+            parameters[key + "Where"] = literalPosition ? criterion.Destination : pattern;
         }
         var channels = new List<string>();
         void Channel(ImageDistributionChannel flag, string source, string employee, string date, string destination, string extra = "")
@@ -35,7 +37,9 @@ internal static class DistributionSearchSql
             if (criterion.From.HasValue) filter += $" AND e.{date}>=@{key}From";
             if (criterion.Until.HasValue) filter += $" AND e.{date}<@{key}Until";
             if (criterion.Destination.Length > 0)
-                filter += $" AND e.{destination} LIKE @{key}Pattern";
+                filter += literalPosition
+                    ? $" AND CHARINDEX(@{key}Where,e.{destination}){(criterion.ContainsText ? ">0" : "=1")}"
+                    : $" AND e.{destination} LIKE @{key}Where ESCAPE N'~'";
             if (criterion.Employees.Count == 0) channels.Add($"EXISTS(SELECT 1 FROM {source} e WHERE {filter})");
             else if (criterion.EveryEmployee)
                 channels.Add($"NOT EXISTS(SELECT 1 FROM @{key}People.nodes('/ids/id') p(n) WHERE NOT EXISTS(SELECT 1 FROM {source} e WHERE {filter} AND e.{employee}=p.n.value('.','int')))");

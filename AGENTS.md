@@ -47,6 +47,16 @@ older branch/publication instructions below:
   same filters under NOT EXISTS. Keep schema and logs unchanged; validate each
   transport/employee/date/destination group together so broken subfilters cannot
   silently disappear. Record this approved correction in the single divergence register.
+- B08 literal-search policy (DIV-011): preserve the original input string in XML,
+  models and review. Do not replace punctuation/whitespace with words. Escape SQL
+  LIKE metacharacters only in a separate provider parameter; SQL values must remain
+  parameterized. Preserve the selected prefix/contains mode and symmetric negation.
+  Default new conditions to contains; existing XML keeps its explicit/legacy mode
+  (missing mode remains prefix). Do not rewrite stored queries to change the mode.
+  Apply this rule to literal text search as further criteria are migrated.
+- For B08 document title/number only, the user confirmed preserving legacy
+  Cyrillic/Latin lookalike equivalence. Normalize the search copy, then escape it;
+  retain the original input. This exception does not apply to destinations.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

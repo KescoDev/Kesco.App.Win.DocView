@@ -12,8 +12,9 @@ SimulatedFoundSearchStore — отдельный найденный набор �
 права production; реальные замещения проверяются SQL integration-тестом.
 SimulatedDistributionEvent — отдельный snapshot видимых событий распределения.
 Matcher сохраняет группировку по изображению/транспорту и фильтры DIV-010;
-реальной отправки нет. Назначение имитирует известную нормализацию/LIKE для тестовых
-ASCII/кириллических данных, но не все правила SQL collation. Экземпляром владеет store.
+реальной отправки нет. Назначение использует буквальные StartsWith/Contains по DIV-011,
+OrdinalIgnoreCase для тестовых данных, без эмуляции всех правил SQL collation.
+Экземпляром владеет store.
 
 Явный тестовый адаптер IArchiveReader, зависит только от Application и моделей.
 Program выбирает SimulatedArchiveReader только по `--demo`. Один сотрудник,

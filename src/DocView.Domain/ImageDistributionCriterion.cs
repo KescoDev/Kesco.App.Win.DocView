@@ -34,14 +34,14 @@ public sealed class ImageDistributionCriterion : DocumentCriterion
     public DateTime? From { get; }
     /// <summary>Exclusive event-date upper bound; absent means unbounded.</summary>
     public DateTime? Until { get; }
-    /// <summary>Legacy destination text; empty means no destination restriction.</summary>
+    /// <summary>Unmodified literal destination text (DIV-011); empty means no destination restriction.</summary>
     public string Destination { get; }
-    /// <summary>True means in-text matching, false means the legacy destination-prefix mode.</summary>
+    /// <summary>True (new-condition default) means literal substring; false means prefix. XML loading supplies its stored mode explicitly.</summary>
     public bool ContainsText { get; }
 
     /// <summary>Captures a bounded immutable distribution predicate; no current-employee substitution is implied.</summary>
     public ImageDistributionCriterion(ImageDistributionChannel channels, bool negated, IReadOnlyList<int>? employees = null,
-        bool everyEmployee = false, DateTime? from = null, DateTime? until = null, string destination = "", bool containsText = false)
+        bool everyEmployee = false, DateTime? from = null, DateTime? until = null, string destination = "", bool containsText = true)
     {
         if (channels == 0 || (channels & ~ImageDistributionChannel.All) != 0) throw new ArgumentOutOfRangeException(nameof(channels));
         ArgumentNullException.ThrowIfNull(destination);

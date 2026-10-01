@@ -97,13 +97,57 @@ public sealed class DistributionSearchTests
     [InlineData("alpha", true, "printer alpha", true)]
     [InlineData("alpha beta", true, "alpha other beta", false)]
     [InlineData("alpha beta", true, "alpha beta", true)]
-    [InlineData("box@example.test", false, "box@example.test", false)]
-    [InlineData("box@example.test", false, "box example test", true)]
-    public async Task DestinationUsesSpreadOutWhereOverrideRatherThanGenericWordPrefix(string value,bool contains,string destination,bool match)
+    [InlineData("box@example.test", false, "box@example.test", true)]
+    [InlineData("box@example.test", false, "box example test", false)]
+    [MemberData(nameof(LiteralDestinationCases))]
+    public async Task DIV011DestinationPreservesLiteralText(string value,bool contains,string destination,bool match)
     {
         var store=new SimulatedFoundSearchStore([new(1,"test","type","",null)],distributionEvents:[new(1,1,ImageDistributionChannel.Print,1,Day,destination)]);
         var receipt=await store.SearchCriteriaAsync(new([new ImageDistributionCriterion(ImageDistributionChannel.Print,false,destination:value,containsText:contains)],FoundSearchMode.Replace),default);
         Assert.Equal(match?1:0,receipt!.Count);
+    }
+
+    /// <summary>Shared simulator/SQL cases exercise literals, not a copy of the provider escaping algorithm.</summary>
+    public static IEnumerable<object[]> LiteralDestinationCases()
+    {
+        foreach (string literal in new[] { "%", "_", "[ab]", "[^a-z]", "]", "~", "~%_[]", "O'Brien",
+            "' OR 1=1 --", @"C:\archive\file.pdf", "box@example.test", "  a  b  ", "a\tb", "a\r\nb", "a\u00a0b", "файл_№1.pdf" })
+        {
+            yield return [literal, false, literal + "tail", true];
+            yield return [literal, false, "prefix" + literal, false];
+            yield return [literal, true, "prefix" + literal + "tail", true];
+            yield return [literal, true, "unrelated", false];
+        }
+        foreach (string literal in new[] { new string('%', 1999), new string('%', 2000), new string('_', 4000), new string('x', 4000) })
+        {
+            yield return [literal, false, literal, true];
+            yield return [literal, false, "prefix" + literal, false];
+            yield return [literal, true, "prefix" + literal, true];
+            yield return [literal, true, literal[..^1], false];
+        }
+    }
+
+    [Fact]
+    public void DIV011XmlAndDomainKeepOriginalDestinationWithoutSqlEscapes()
+    {
+        const string value = "  O'Brien_%[x]~@example.test\t ";
+        string xml = new System.Xml.Linq.XElement("Options",
+            new System.Xml.Linq.XElement("Option", new System.Xml.Linq.XAttribute("name", "Image.SpreadOutHow"), new System.Xml.Linq.XAttribute("value", "1")),
+            new System.Xml.Linq.XElement("Option", new System.Xml.Linq.XAttribute("name", "Image.SpreadOutWhere"), new System.Xml.Linq.XAttribute("value", value))).ToString();
+        var result = Analyzer().Analyze(xml, Day);
+        Assert.Equal(xml, result.Normalization.OriginalXml);
+        Assert.Equal(value, Assert.IsType<ImageDistributionCriterion>(Assert.Single(result.Criteria)).Destination);
+    }
+
+    [Fact]
+    public void NewConditionsDefaultToSubstringWhileLoadedXmlKeepsItsMode()
+    {
+        Assert.True(new ImageDistributionCriterion(ImageDistributionChannel.Email, false, destination: "example").ContainsText);
+        foreach (string mode in new[] { "", "mode='wordstart'", "mode='intext'" })
+        {
+            var result = Analyzer().Analyze($"<Options><Option name='Image.SpreadOutHow' value='1'/><Option name='Image.SpreadOutWhere' value='example' {mode}/></Options>", Day);
+            Assert.Equal(mode == "mode='intext'", Assert.IsType<ImageDistributionCriterion>(Assert.Single(result.Criteria)).ContainsText);
+        }
     }
 
     [Fact]

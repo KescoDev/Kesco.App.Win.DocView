@@ -92,6 +92,17 @@ try{
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.'} 'Negative fax criterion differs'
     if($null -eq (Find-Control $dialog 'Found.Document.1001') -or $null -eq (Find-Control $dialog 'Found.Document.1003')){throw 'Negative fax is not the complement'}
     $checks.Add('DIV-010-repaired-fax-excludes-email-and-failure-negative-complement')
+    $literalXml='<Options><Option name="Image.SpreadOutHow" value="1"/><Option name="Image.SpreadOutWhere" value="demo@example.test" mode="intext"/></Options>'
+    Act 'set-text' 'Found.Xml' $literalXml; Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'Literal email search differs'
+    if($null -eq (Find-Control $dialog 'Found.Document.1001')){throw 'Literal email document missing'}
+    $valuePattern=(Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+    if($valuePattern.Current.Value -ne $literalXml){throw 'Search modified original XML'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'literal-email-search.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="Image.SpreadOutHow" value="1"/><Option name="Image.SpreadOutWhere" value="%" mode="intext"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Literal percent broadened search'
+    $checks.Add('DIV-011-literal-email-original-XML-and-percent-not-wildcard')
     Act 'select' 'Found.IdTab'
     Search ((1001..1125)-join ',') 'Replace' 125
     Act 'invoke' 'Found.Next'

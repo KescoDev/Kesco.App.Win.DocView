@@ -15,7 +15,7 @@ public sealed class DistributionSearchSqlStandTests
     {
         await using var db=await Fixture.CreateAsync();
         // Only log sources are replaced by table variables. Authorized image/document views,
-        // normalization functions, found-table triggers and rollback transaction remain real.
+        // found-table triggers and rollback transaction remain real.
         var store=new SqlFoundSearchStore(new LogFixture(db));
         async Task<int[]> Find(ImageDistributionCriterion criterion)
         {
@@ -36,9 +36,29 @@ public sealed class DistributionSearchSqlStandTests
         await Check([124],new(ImageDistributionChannel.Fax,false,[1],false,new(2026,10,1),new(2026,10,2),"+111"));
         Assert.Empty(await Find(new(ImageDistributionChannel.Fax,false,from:new(2026,10,2))));
         await Check([121],new(ImageDistributionChannel.Print,false,destination:"alpha",containsText:true));
-        Assert.Empty(await Find(new(ImageDistributionChannel.Print,false,destination:"alpha")));
+        Assert.Empty(await Find(new(ImageDistributionChannel.Print,false,destination:"alpha",containsText:false)));
         await Check([120],new(ImageDistributionChannel.Download,false,destination:"alpha",containsText:true));
-        Assert.Empty(await Find(new(ImageDistributionChannel.Email,false,destination:"alpha@example.test")));
+        await Check([125],new(ImageDistributionChannel.Email,false,destination:"alpha@example.test"));
+        await Check([120],new(ImageDistributionChannel.Download,false,destination:@"C:\alpha test\doc.pdf"));
+    }
+
+    [SqlStandFact]
+    public async Task DIV011LiteralDestinationMatchesWithoutNormalizationWildcardsOrTruncation()
+    {
+        await using var db = await Fixture.CreateAsync();
+        foreach (object[] example in DistributionSearchTests.LiteralDestinationCases())
+        {
+            string value = (string)example[0], destination = (string)example[2];
+            bool contains = (bool)example[1], expected = (bool)example[3];
+            var store = new SqlFoundSearchStore(new LogFixture(db, destination));
+            foreach (bool negative in new[] { false, true })
+            {
+                var criterion = new ImageDistributionCriterion(ImageDistributionChannel.Print, negative, destination: value, containsText: contains);
+                var receipt = await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([121]), criterion], FoundSearchMode.Replace), default);
+                Assert.Equal(expected != negative ? 1 : 0, receipt!.Count);
+                Assert.Equal(value, criterion.Destination);
+            }
+        }
     }
 
     [SqlStandFact]
@@ -69,7 +89,7 @@ public sealed class DistributionSearchSqlStandTests
         }
     }
 
-    private sealed class LogFixture(ITransactionalDatabaseExecutor inner):ITransactionalDatabaseExecutor
+    private sealed class LogFixture(ITransactionalDatabaseExecutor inner, string? destination = null):ITransactionalDatabaseExecutor
     {
         public Task<IReadOnlyList<T>> QueryAsync<T>(string name,string sql,object? parameters,CancellationToken token,CommandType type=CommandType.Text)=>inner.QueryAsync<T>(name,sql,parameters,token,type);
         public Task<IReadOnlyList<T>> WriteAsync<T>(string name,string sql,object? parameters,CancellationToken token,CommandType type=CommandType.Text)
@@ -80,11 +100,16 @@ public sealed class DistributionSearchSqlStandTests
                 DECLARE @Fax TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяОтправки datetime,АдресПолучателя varchar(300),Direction int,ТипОтправления int);
                 INSERT @Fax VALUES(2,1,'20261001','+111',2,1),(2,2,'20261001','+111',2,1),(3,1,'20261001','+222',2,1),(4,2,'20261001','+222',2,1),
                     (1,1,'20261001','alpha@example.test',2,2),(5,1,'20261001','+333',1,1),(7,1,'20261001','email@example.test',2,2);
-                DECLARE @Print TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяПечати datetime,Принтер varchar(255));
+                DECLARE @Print TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяПечати datetime,Принтер nvarchar(max));
                 INSERT @Print VALUES(5,1,'20261001','Printer alpha');
                 DECLARE @Disk TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяСохранения datetime,Путь nvarchar(500));
                 INSERT @Disk VALUES(6,1,'20261001',N'C:\alpha test\doc.pdf');
                 """;
+            if (destination is not null)
+            {
+                fixture += "\nUPDATE @Print SET Принтер=@FixtureDestination;\n";
+                parameters = new Dictionary<string, object?>((IDictionary<string, object?>)parameters!) { ["FixtureDestination"] = destination };
+            }
             string compiled=sql.Replace("dbo.logEmail e","@Email e").Replace("dbo.logPrint e","@Print e")
                 .Replace("dbo.logSaveDisk e","@Disk e").Replace("dbo.vwИзображенияДокументовlog e","@Fax e");
             return inner.WriteAsync<T>(name,fixture+Environment.NewLine+compiled,parameters,token,type);
