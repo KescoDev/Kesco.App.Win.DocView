@@ -263,6 +263,7 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
         {
             var accepted = completion!; current = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             try { await action(current.Token); }
+            catch (FoundSearchDependencyException error) { RequiresReconciliation = false; Status = error.Message; }
             catch (OperationCanceledException)
             {
                 Status = "Операция отменена. Обновите результаты перед повтором поиска.";

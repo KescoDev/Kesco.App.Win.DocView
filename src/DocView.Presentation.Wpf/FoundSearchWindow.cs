@@ -22,6 +22,7 @@ internal sealed partial class FoundSearchWindow : Window
     internal bool RequiresOwnerRefresh { get; private set; }
     private readonly TextBox codes;
     private readonly TabControl inputTabs;
+    private readonly StackPanel reviewHost;
     private readonly TabItem xmlTab;
     private readonly TabItem savedTab;
     private readonly TabItem criteriaTab;
@@ -67,6 +68,7 @@ internal sealed partial class FoundSearchWindow : Window
         intersect = Button("Искать в найденных", "Intersect", () => SearchAsync(FoundSearchMode.Intersect));
         add = Button("Добавить к найденным", "Add", () => SearchAsync(FoundSearchMode.Add));
         actions.Children.Add(replace); actions.Children.Add(intersect); actions.Children.Add(add);
+        reviewHost = new StackPanel { Visibility = Visibility.Collapsed }; criteria.Children.Add(reviewHost);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) }; AutomationProperties.SetAutomationId(status, "Found.Status"); footer.Children.Add(status);
         integrityError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick, Margin = new Thickness(0, 0, 0, 8) };
@@ -100,6 +102,11 @@ internal sealed partial class FoundSearchWindow : Window
         {
             if (!ReferenceEquals(e.Source, inputTabs)) return;
             controller.InvalidateXmlReview();
+            var selectedTab = inputTabs.SelectedItem;
+            // UI Automation finishes selection by focusing the tab. Defer loading until that
+            // operation returns; starting a busy load here would disable its focus target.
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+            if (closing || !ReferenceEquals(inputTabs.SelectedItem, selectedTab)) return;
             if (ReferenceEquals(inputTabs.SelectedItem, xmlTab)) EnsureXmlEditor();
             if (ReferenceEquals(inputTabs.SelectedItem, criteriaTab))
             {
@@ -129,14 +136,19 @@ internal sealed partial class FoundSearchWindow : Window
             draftXml = xmlInput.Text;
             if (!synchronizingXml) controller.InvalidateCriteriaEditor();
         };
+        xmlTab.Content = panel; UpdateState();
+    }
+    /// <summary>Builds shared review/confirmation only after analysis, so both visual and raw editors can confirm without changing tabs.</summary>
+    private void EnsureXmlReview()
+    {
+        if (xmlReview is not null) return;
         xmlReview = new TextBlock { TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(xmlReview, "Found.XmlReview");
-        panel.Children.Add(new ScrollViewer { Content = xmlReview, Height = 80, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        reviewHost.Children.Add(new ScrollViewer { Content = xmlReview, Height = 80, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var reviewActions = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         confirmXml = Button("Подтвердить пропуск условий", "ConfirmXml", controller.ConfirmXmlSearchAsync);
         cancelReview = Button("Отменить подтверждение", "CancelXml", () => { controller.InvalidateXmlReview(); return Task.CompletedTask; });
-        reviewActions.Children.Add(confirmXml); reviewActions.Children.Add(cancelReview); panel.Children.Add(reviewActions);
-        xmlTab.Content = panel; UpdateState();
+        reviewActions.Children.Add(confirmXml); reviewActions.Children.Add(cancelReview); reviewHost.Children.Add(reviewActions);
     }
     /// <summary>Forwards the selected input surface and action; all parsing, confirmation and persistence remain in the controller.</summary>
     private Task SearchAsync(FoundSearchMode mode) => !ReferenceEquals(inputTabs.SelectedItem, inputTabs.Items[0])
@@ -199,6 +211,8 @@ internal sealed partial class FoundSearchWindow : Window
         integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         codes.IsEnabled = !controller.IsBusy;
         inputTabs.IsEnabled = !controller.IsBusy;
+        if (controller.XmlReview.Length > 0 || controller.CanConfirmXml) EnsureXmlReview();
+        reviewHost.Visibility = controller.XmlReview.Length > 0 || controller.CanConfirmXml ? Visibility.Visible : Visibility.Collapsed;
         if (xmlReview is not null) xmlReview.Text = controller.XmlReview;
         if (confirmXml is not null)
         {

@@ -35,6 +35,13 @@ public sealed class FoundSearchException(Guid operationId, bool commitOutcomeUnk
     public bool CommitOutcomeUnknown { get; } = commitOutcomeUnknown;
 }
 
+/// <summary>Missing audited integration capability, detected before any found-set mutation; never treated as an empty result.</summary>
+public sealed class FoundSearchDependencyException : Exception
+{
+    /// <summary>Reports an unavailable legacy employee hierarchy without exposing provider SQL or connection data.</summary>
+    public FoundSearchDependencyException() : base("Поиск сообщений от руководителей/подчинённых недоступен: исходная иерархия сотрудников отсутствует или недоступна.") { }
+}
+
 /// <summary>Search/set-operation use case used by the found-list controller and non-UI contract tests.</summary>
 /// <remarks>Caller owns and serializes mutations. No UI context; cancellation and a 30-second dependency deadline
 /// propagate to the provider. Committed receipts are retained even if cancellation arrives after commit.

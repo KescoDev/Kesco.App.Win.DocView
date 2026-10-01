@@ -37,6 +37,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token) => Translate<FoundSearchReceipt?>(async () =>
     {
+        await EnsureHierarchyAsync(request, token).ConfigureAwait(false);
         var (declarations, predicate, parameters) = Compile(request);
         var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Search", $"""
             DECLARE @Employee int;
@@ -64,6 +65,21 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
             """, parameters, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     });
+
+    /// <summary>Checks only requested legacy hierarchy dependencies before writing; missing views cannot broaden the query.</summary>
+    /// <remarks>The imported stand lacks these two views. Do not invent a replacement hierarchy, alter schema,
+    /// or silently drop the filter. Ordinary searches make no capability query.</remarks>
+    private async Task EnsureHierarchyAsync(FoundCriteriaSearch request, CancellationToken token)
+    {
+        var messages = request.Criteria.OfType<MessageSearchCriterion>();
+        bool managers = messages.Any(x => x.ManagersExcluding.HasValue), subordinates = messages.Any(x => x.SubordinatesExcluding.HasValue);
+        if (!managers && !subordinates) return;
+        var rows = await database.QueryAsync<int>("Found.MessageHierarchyCapability", """
+            SELECT CASE WHEN (@Managers=0 OR OBJECT_ID(N'Инвентаризация.dbo.vwРуководители',N'V') IS NOT NULL)
+              AND (@Subordinates=0 OR OBJECT_ID(N'Инвентаризация.dbo.vwПодчинённые',N'V') IS NOT NULL) THEN 1 ELSE 0 END;
+            """, new { Managers = managers, Subordinates = subordinates }, token).ConfigureAwait(false);
+        if (rows.Single() != 1) throw new FoundSearchDependencyException();
+    }
 
     /// <summary>Compiles only the closed typed predicate set; parameter values never become SQL text or identifiers.</summary>
     /// <remarks>XML ID parameters avoid SQL2008R2's scalar-parameter limit. Date bounds retain legacy half-open days.

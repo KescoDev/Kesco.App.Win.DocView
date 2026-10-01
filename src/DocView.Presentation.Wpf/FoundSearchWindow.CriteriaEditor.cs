@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using DocView.Application;
 using DocView.Presentation.Core;
 
@@ -42,9 +43,15 @@ internal sealed partial class FoundSearchWindow
         VirtualizingPanel.SetVirtualizationMode(criterionRows, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(criterionRows, new VirtualizationCacheLength(0));
         AutomationProperties.SetAutomationId(criterionRows, "Found.CriteriaRows"); listSection.Children.Add(criterionRows);
+        var rowStyle = new Style(typeof(ListBoxItem));
+        rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding("Option.Index") { StringFormat = "Found.Criterion.{0}" }));
+        criterionRows.ItemContainerStyle = rowStyle;
         var detail = new DockPanel(); Grid.SetColumn(detail, 1); panel.Children.Add(detail);
         criterionType = new ComboBox { ItemsSource = SearchCriterionCatalog.All, DisplayMemberPath = nameof(SearchCriterionDescriptor.DisplayCaption), MaxDropDownHeight = 350 };
         AutomationProperties.SetAutomationId(criterionType, "Found.CriterionType"); DockPanel.SetDock(criterionType, Dock.Top); detail.Children.Add(criterionType);
+        var typeStyle = new Style(typeof(ComboBoxItem));
+        typeStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(SearchCriterionDescriptor.Name)) { StringFormat = "Found.CriterionType.{0}" }));
+        criterionType.ItemContainerStyle = typeStyle;
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); detail.Children.Add(footer);
         applyCriterion = Button("Применить условие", "ApplyCriterion", async () =>
         {
