@@ -154,6 +154,8 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                 ImageDistributionCriterion distribution => DescribeDistribution(distribution),
                 FreeSearchCriterion free => "свободная строка: " + free.Input.Original,
                 DocumentDescriptionCriterion description => $"описание содержит ({(description.RequireAll ? "И" : "ИЛИ")}): {description.Value}",
+                DocumentTypeCriterion types => "типы (ИЛИ): " + string.Join("; ", types.Selections.Take(20).Select(s =>
+                    s.TypeId + (s.Similar ? " + похожие" : "") + (s.Descendants ? " + подтипы" : ""))) + (types.Selections.Count > 20 ? $" … всего {types.Selections.Count}" : ""),
                 DocumentTextCriterion text => text.Value.Length == 0
                     ? (text.Field == DocumentTextField.Title ? "собственное название заполнено" : "номер отсутствует")
                     : $"{(text.Field == DocumentTextField.Title ? "название" : "номер")} ({text.Position switch { DocumentTextPosition.Contains => "содержит", DocumentTextPosition.Prefix => "начинается с", _ => "начинается или заканчивается" }}): {text.Value}",

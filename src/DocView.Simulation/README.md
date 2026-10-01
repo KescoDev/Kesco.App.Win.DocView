@@ -1,5 +1,11 @@
 # DocView.Simulation
 
+SimulatedTypeCatalog owns a validated parent hierarchy for S/C searches. Similar
+types are siblings, except unnamed groups select direct children; ordinary root
+types select themselves. Descendants traverse a cached adjacency list with a queue,
+expanding each node once. Missing type/document fixtures fail explicitly; missing
+selected IDs match nothing (DIV-019). Shared type examples also run on SQL's L/R tree.
+
 SimulatedFoundSearchStore optionally owns synthetic descriptions separate from
 result rows. Description searches use literal substring AND/OR; omitted fixture
 descriptions are empty. Shared DescriptionSearchTests examples also run on SQL.

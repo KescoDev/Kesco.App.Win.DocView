@@ -58,6 +58,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "Номер" => ParseNumber(option),
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
                         string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
+                    "ТипДокумента" => ParseTypes(option),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
                     _ => null
@@ -69,13 +70,34 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             { review.Add(new(i + 1, name, "Невалидное значение XML-условия.")); }
         }
         if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) +
-            criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) > 10000)
+            criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<DocumentTypeCriterion>().Sum(x => x.Selections.Count) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
         if (criteria.OfType<DocumentDescriptionCriterion>().Sum(x => x.Terms.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск описания содержит более 128 фрагментов. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Reads legacy numeric IDs with optional S then C flags without rewriting or dropping malformed entries.</summary>
+    /// <remarks>Legacy type criteria always union entries regardless of mode. DIV-018 preserves differing flags;
+    /// catalog expansion occurs at execution. Parsing never makes database calls or discards invalid selectors.</remarks>
+    private static DocumentTypeCriterion ParseTypes(XElement option)
+    {
+        string value = (string?)option.Attribute("value") ?? "";
+        var parts = value.Split(',');
+        if (parts.Length > 10000) throw new FormatException();
+        return new(parts.Select(part =>
+        {
+            var digits = part.AsSpan();
+            bool children = digits.EndsWith("C", StringComparison.OrdinalIgnoreCase);
+            if (children) digits = digits[..^1];
+            bool similar = digits.EndsWith("S", StringComparison.OrdinalIgnoreCase);
+            if (similar) digits = digits[..^1];
+            if (digits.Length is < 1 or > 9) throw new FormatException();
+            foreach (char c in digits) if (c is < '0' or > '9') throw new FormatException();
+            return new DocumentTypeSelection(int.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture), similar, children);
+        }).ToArray());
     }
 
     /// <summary>Empty completion author means unrestricted; DIV-015 applies AND to whole per-author conditions.</summary>

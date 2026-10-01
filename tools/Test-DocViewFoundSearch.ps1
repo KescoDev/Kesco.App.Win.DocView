@@ -132,6 +132,19 @@ try{
     if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $descriptionXml){throw 'Description search modified original XML'}
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'description-literal.png')
     $checks.Add('description-list-and-literal-apostrophe-and-wildcards')
+    foreach($typeSelection in @('1,1C','1C,1')){
+        $typeXml='<Options><Option name="КодДокумента" value="1005,1006"/><Option name="ТипДокумента" value="'+$typeSelection+'"/></Options>'
+        Act 'set-text' 'Found.Xml' $typeXml
+        Act 'invoke' 'Found.Replace'
+        Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.'} 'Type selection order discarded descendants'
+        if($null -eq (Find-Control $dialog 'Found.Document.1006')){throw 'Descendant type missing'}
+        if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $typeXml){throw 'Type search changed original XML'}
+    }
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'type-selection-union.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="ТипДокумента" value="999999C"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Missing type silently broadened search'
+    $checks.Add('DIV-018-type-union-and-DIV-019-missing-type-empty-result')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

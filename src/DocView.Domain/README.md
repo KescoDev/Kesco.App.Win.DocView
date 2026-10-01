@@ -1,5 +1,10 @@
 # DocView.Domain
 
+DocumentTypeCriterion captures immutable type/flag selections for DIV-018, removing
+only exact duplicates. DocumentTypeSearchTests guards order-independent preservation
+of broader selectors. Providers resolve S/C at execution; DIV-019 makes missing
+types contribute no matches. XML mode does not turn legacy type-list union into AND.
+
 DocumentDescriptionCriterion preserves the legacy comma-separated list and AND/OR
 substring contract. Original whitespace/punctuation survives; empty entries are
 invalid. DescriptionSearchTests covers bounds and XML review. Alphabet equivalence

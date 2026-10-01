@@ -20,6 +20,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, DocumentCompletionSnapshot> completionSnapshots;
     private readonly SimulatedFreeSearch freeSearch;
     private readonly IReadOnlyDictionary<int, string> descriptions;
+    private readonly SimulatedTypeCatalog? typeCatalog;
+    private readonly IReadOnlyDictionary<int, int> documentTypes;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -30,13 +32,15 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     /// emulate stored RL fields and are prepared once, not rebuilt for every query.
     /// Completion searches require supplied immutable snapshots for candidate documents; their facts also
     /// derive integrity diagnostics. Missing snapshots are fixture errors, never assumed completed documents.
-    /// Optional descriptions are copied; unspecified descriptions are empty, as in the base synthetic fixture.</remarks>
+    /// Optional descriptions are copied; unspecified descriptions are empty, as in the base synthetic fixture.
+    /// Type searches require an explicit hierarchy and document-to-type mapping; a missing fixture is an error.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
         IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null,
         IReadOnlyDictionary<int, DocumentCompletionSnapshot>? completionSnapshots = null,
         IEnumerable<(string Native, string English)>? additionalSearchTypes = null,
-        IReadOnlyDictionary<int, string>? descriptions = null)
+        IReadOnlyDictionary<int, string>? descriptions = null,
+        IEnumerable<SimulatedDocumentType>? typeCatalog = null, IReadOnlyDictionary<int,int>? documentTypes = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -50,6 +54,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
             DocumentSearchEquivalence.Normalize(x.Value.Number.Trim(' ')), englishTypeNames?.GetValueOrDefault(x.Key) ?? ""));
         freeSearch = new(this.documents, textCopies, additionalSearchTypes);
         this.descriptions = descriptions?.ToDictionary(x => x.Key, x => x.Value) ?? [];
+        this.typeCatalog = typeCatalog is null ? null : new(typeCatalog);
+        this.documentTypes = documentTypes?.ToDictionary(x => x.Key, x => x.Value) ?? [];
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -96,6 +102,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                         bool Contains(string term) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
                         return !(description.RequireAll ? description.Terms.All(Contains) : description.Terms.Any(Contains));
                     });
+                }
+                else if (criterion is DocumentTypeCriterion type)
+                {
+                    var typeIds = (typeCatalog ?? throw new InvalidOperationException("Missing synthetic type catalog.")).Resolve(type);
+                    matches.RemoveWhere(id => !typeIds.Contains(documentTypes[id]));
                 }
                 else if (criterion is ImageDistributionCriterion distribution)
                 {

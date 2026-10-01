@@ -1,5 +1,11 @@
 # DocView.Persistence.SqlServer
 
+DocumentTypeSearchSql expands S by the legacy parent/unnamed-group relationship,
+then C by inclusive L/R ranges. Distinct results stay server-side within the found
+transaction; a bounded XML parameter avoids scalar parameter limits. DIV-018/019
+unions flags and keeps missing types as empty matches. DocumentTypeSearchSqlStandTests
+uses original type-tree triggers inside rollback fixtures; no schema changes.
+
 DescriptionSearchSql compiles literal substring lists on authorized document
 descriptions, reusing SQL escaping without title/number normalization. A grouped
 AND/OR expression participates in the existing atomic found-set transaction.

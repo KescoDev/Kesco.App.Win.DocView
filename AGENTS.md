@@ -83,6 +83,12 @@ older branch/publication instructions below:
 - DIV-017 is approved: recognize free-search dates only as dd.MM.yyyy or yyyy-MM-dd
   with calendar validation. Do not permute digits or substitute the current date.
   Other date-like fragments remain literal number candidates. Preserve original input.
+- DIV-018 is approved: document-type searches union every explicit type/flag selection.
+  A plain type must not discard the same type with descendants merely because it
+  appears first. Preserve original XML and resolve catalog selections at execution.
+- DIV-019 is approved: a missing selected type contributes no matches, including
+  similar/descendant expansion. Other selections still union normally; an empty
+  union matches nothing. Never drop the type condition and broaden the search.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately
