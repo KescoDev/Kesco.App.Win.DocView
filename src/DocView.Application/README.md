@@ -120,3 +120,6 @@ SavedQueryService owns B08 saved-query validation, deadlines and safe timing log
 IFoundResultEditor is an optional port for legacy single-row remove-from-found, with confirmed receipts/deadlines through FoundSearchService. It never deletes documents or saved queries.
 
 ISearchCriteriaEditor is the pure bounded XML editing port: read original, patch one option, remove, clear while retaining fixed restrictions. No execution or omission permission is granted by editing.
+
+CatalogBrowser orchestrates B09 ICatalogReader/ILookupReader/ICatalogSettingsStore/ICatalogShareStore with deadlines and safe logs. Reads never initialize preferences; grants require a captured explicit request. See docs/features/catalog.md.
+

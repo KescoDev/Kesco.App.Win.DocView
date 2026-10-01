@@ -70,7 +70,9 @@ Bxx, «сценарий» — существующую строку Bxx.yy. По
 | B19/B20 | Часть UI и инструменты автоматизации | Полная совместимость UI и приёмка продукта |
 
 Первое действие после подготовки плана — продолжить **B08 testing/debugging**.
-На момент планирования:
+Оно выполнено: 902 теста и оба simulator GUI прошли; подробности в
+[search-validation.md](features/search-validation.md). Теперь выполняется B09.
+Историческое состояние на момент планирования:
 
 - есть незакоммиченные тесты расширенного поиска/сохранённых запросов,
   GUI-сценарий и исправления безопасной ошибки missing hierarchy и UI review;
@@ -432,6 +434,11 @@ remove-found без удаления архива, открытие child/зак
 1. a: описать typed CatalogPath/segments и codec legacy `|\L:id\T:id`,
    допустимые grouping orders, ограничения длины, root и L:0. Разделить
    CurrentOrganizationId, PersonFilterId и ExecutingEmployeeId.
+   Проверено по SQL: типовые подуровни заменяют последний T-сегмент, а не
+   добавляют второй T; допустимые orders LT/TL/L/T (пустой отключает группировку).
+   Settings trigger разрешает NULL organization только ролям 11/12/21;
+   доступные организации — vwЛицаХолдингаСотрудника, default — sp_Настройки.
+   Не выбирать произвольную организацию при отсутствии допустимой настройки.
 2. b: `ICatalogReader`: root/children page, document page, resolve path for
    authorized document. Выход — kind/key/caption/hasChildren/continuation,
    без DataTable/SQL/WPF. Unknown kind и невалидный path не превращать в root.
@@ -442,6 +449,8 @@ remove-found без удаления архива, открытие child/зак
 4. d: перенести хранение текущей организации и grouping/date preferences.
    Инициализацию отсутствующей настройки выполнить явным workflow с проверкой
    владельца; учесть, что старые procedures могут делать её внутри чтения.
+   Read APIs ничего не инициализируют; явное создание/изменение проверяет
+   доступную организацию и optimistic snapshot пяти catalog-настроек.
 5. e: CatalogController, одна очередь изменения контекста, lazy children,
    отмена прошлых загрузок, восстановление выделения/пути. При исчезновении
    узла показывать причину и ближайший допустимый контекст, не расширять права.

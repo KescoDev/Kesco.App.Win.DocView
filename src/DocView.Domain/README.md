@@ -132,3 +132,6 @@ PersonAttributeFilters. Advanced predicates refer to one person and carry explic
 theme/project selectors; their catalog expansion and permissions belong to providers.
 
 SavedSearchQuery defines bounded original query snapshots and provider-neutral lifecycle outcomes. Source/conflict snapshots prevent silent overwrites (DIV-028); names/XML remain unchanged.
+
+CatalogModels contains B09 typed path/grouping/preferences, paged navigation, lookup and grant contracts. Organization/person/operator identities remain distinct; see docs/features/catalog.md.
+
