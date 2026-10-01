@@ -92,6 +92,17 @@ older branch/publication instructions below:
   policy and release their resources. Keep scrolling/navigation responsive and
   show loading/error placeholders. Test viewport entry/exit, rapid scrolling,
   document switches, cancellation and memory bounds on large documents.
+- Apply lazy visual loading everywhere it is compatible with the workflow, not
+  only to images: document grids, trees, lists, tabs, detail panes and dialogs.
+  Create expensive visuals and load their supporting data when they become
+  visible or are explicitly requested. Virtualize and recycle item containers;
+  keep prefetch/cache bounded and do not disable virtualization through layout.
+  In particular, the document list in the left pane must virtualize rows and
+  columns and fetch data in bounded pages rather than load the entire archive.
+  Preserve selection, keyboard navigation and accessibility when recycling.
+  Cancel obsolete asynchronous loads and ignore stale completions. Eager loading
+  is acceptable only when a documented business or technical requirement needs
+  it; justify the exception and its resource bound in the feature documentation.
 - Every normal application build must run only a lightweight, read-only check
   that the table column composition (table identities, column names and order)
   matches the fixed baseline extracted from the original database exports.

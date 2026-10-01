@@ -280,6 +280,12 @@ internal sealed class MainWindow : Window
             SelectionUnit = DataGridSelectionUnit.FullRow, EnableRowVirtualization = true, EnableColumnVirtualization = true,
             HeadersVisibility = DataGridHeadersVisibility.Column, RowHeaderWidth = 0, GridLinesVisibility = DataGridGridLinesVisibility.Horizontal };
         AutomationProperties.SetAutomationId(grid, "Archive.Documents");
+        // Keep the bounded data page separate from its viewport: recycled containers
+        // are created on demand, with no offscreen row cache or outer ScrollViewer.
+        ScrollViewer.SetCanContentScroll(grid, true);
+        VirtualizingPanel.SetIsVirtualizing(grid, true);
+        VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
+        VirtualizingPanel.SetCacheLength(grid, new VirtualizationCacheLength(0));
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Documents)));
         grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Прочитан", Binding = new Binding(nameof(WorkDocument.IsRead)) { Mode = BindingMode.OneWay }, Width = 65 });
         void Column(string header, string property, int width, string? format = null) => grid.Columns.Add(new DataGridTextColumn
