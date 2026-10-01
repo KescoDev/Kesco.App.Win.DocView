@@ -116,6 +116,16 @@ internal sealed partial class FoundSearchWindow
                     var text = new TextBox { Text = value, MaxLength = 110000, Margin = new Thickness(0, 2, 0, 6) };
                     AutomationProperties.SetAutomationId(text, id); criterionFields.Children.Add(text);
                     fieldReaders[field.Attribute] = () => text.Text;
+                    if (lookupFactory is not null && SearchLookupCatalog.Find(descriptor.Name, field.Attribute) is { } lookup)
+                    {
+                        var pick = Button("Выбрать из справочника…", "Pick." + field.Attribute, async () =>
+                        {
+                            // The picker edits a detached draft; cancel leaves the original field and criterion intact.
+                            var chosen = await LookupWindow.PickAsync(this, lookupFactory(lookup.Kind, text.Text, lookup.Format, lookup.Multiple));
+                            if (!closing && chosen is not null) text.Text = chosen;
+                        });
+                        criterionFields.Children.Add(pick);
+                    }
                 }
             }
         }

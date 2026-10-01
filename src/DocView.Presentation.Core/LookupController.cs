@@ -1,0 +1,162 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Serialization form owned by an existing editor field; picking never changes it before explicit Apply.</summary>
+public enum LookupValueFormat
+{
+    /// <summary>Comma-separated integer identities.</summary>
+    Ids,
+    /// <summary>Type identities with individually retained S/C expansion flags.</summary>
+    Types,
+    /// <summary>Legacy semicolon ID/caption pairs.</summary>
+    Pairs,
+    /// <summary>Exact printed-form names separated by semicolons.</summary>
+    Names
+}
+/// <summary>One selected picker value; missing entries remain explicit instead of being replaced by the first result.</summary>
+public sealed class LookupSelection : INotifyPropertyChanged
+{
+    private bool descendants,similar;
+    private string caption;
+    /// <summary>Original identity, absent only for a name-only criterion whose catalog entry is unavailable.</summary>
+    public int? Id { get; }
+    /// <summary>Catalog name or preserved unknown identity/name; no names enter operational logging.</summary>
+    public string Caption { get=>caption;internal set{if(caption==value)return;caption=value;PropertyChanged?.Invoke(this,new(nameof(Caption)));} }
+    /// <summary>The currently loaded catalog page contains this selected value; absence is not proof of deletion.</summary>
+    public bool Observed { get; internal set; }
+    /// <summary>Include nested document types; retained per ID rather than applying one flag to all choices.</summary>
+    public bool Descendants { get=>descendants;set{descendants=value;PropertyChanged?.Invoke(this,new(nameof(Descendants)));} }
+    /// <summary>Include type synonyms, independent of descendants.</summary>
+    public bool Similar { get=>similar;set{similar=value;PropertyChanged?.Invoke(this,new(nameof(Similar)));} }
+    /// <summary>Captures original selector flags for a detached picker draft.</summary>
+    public LookupSelection(int? id,string caption,bool descendants=false,bool similar=false)
+    {Id=id;this.caption=caption;this.descendants=descendants;this.similar=similar;}
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+/// <summary>Reusable portable picker with bounded lazy search and a detached selection draft.</summary>
+/// <remarks>Used by B08 criteria and B09 preferences/share. No editor mutation occurs until BuildValue/Apply.
+/// Original text survives untouched drafts and cancellation. Each new read cancels/replaces its predecessor;
+/// errors cannot masquerade as empty catalogs. The owning dialog awaits tasks and disposes this load slot.</remarks>
+public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
+{
+    private readonly CatalogBrowser browser;
+    private readonly LatestOperation load=new();
+    private readonly string original;
+    private bool dirty;
+    private string search="";
+    /// <summary>Catalog read contract, separate from field encoding.</summary>
+    public LookupKind Kind { get; }
+    /// <summary>Existing criterion serialization contract.</summary>
+    public LookupValueFormat Format { get; }
+    /// <summary>Single-value pickers replace only after an explicit choice.</summary>
+    public bool Multiple { get; }
+    /// <summary>One bounded catalog page; no full directory is loaded for a popup.</summary>
+    public IReadOnlyList<LookupEntry> Items { get; private set; }=[];
+    /// <summary>Detached values including unavailable IDs/names from the original criterion.</summary>
+    public ObservableCollection<LookupSelection> Selected { get; }=[];
+    /// <summary>Current name-page offset.</summary>
+    public int Offset { get; private set; }
+    /// <summary>Look-ahead capability for catalog names.</summary>
+    public bool HasMore { get; private set; }
+    /// <summary>Current replacement load is active.</summary>
+    public bool IsBusy { get; private set; }
+    /// <summary>Safe error/selection information; ambiguous input remains original until explicitly edited.</summary>
+    public string Status { get; private set; }="Выберите значение. Недоступные исходные коды сохраняются.";
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Creates a detached picker seeded from a field; does not access the database.</summary>
+    public LookupController(CatalogBrowser browser,LookupKind kind,string value,LookupValueFormat format=LookupValueFormat.Ids,bool multiple=true)
+    {
+        this.browser=browser;Kind=kind;Format=format;Multiple=multiple;original=value;
+        foreach(var item in Parse(value))Attach(item);
+    }
+    /// <summary>Requests the first bounded literal search page; a newer request invalidates stale completion.</summary>
+    public Task SearchAsync(string text){search=text;return ReadAsync(0);}
+    /// <summary>Moves through names without changing the selected draft or original input.</summary>
+    public Task PageAsync(int direction)=>ReadAsync(direction<0?Math.Max(0,Offset-100):HasMore?checked(Offset+100):Offset);
+    private Task ReadAsync(int offset)=>load.RunAsync(token=>browser.LookupAsync(Kind,search,new(offset),token),page=>
+    {
+        Items=page.Items;Offset=offset;HasMore=page.HasMore;
+        foreach(var selected in Selected)
+        {
+            var item=Items.FirstOrDefault(x=>selected.Id is {} id?x.Id==id:x.Caption==selected.Caption);
+            if(item is not null){selected.Caption=item.Caption;selected.Observed=true;}
+        }
+        Status="Справочник загружен. Выбор ещё не применён.";Changed();
+    },_=>{Status="Справочник недоступен. Исходный выбор сохранён.";Changed();},busy=>{IsBusy=busy;Changed();});
+    /// <summary>Explicitly chooses a currently visible identity; a page reset never chooses its first row automatically.</summary>
+    public void Add(LookupEntry item)
+    {
+        if(!Items.Contains(item))throw new ArgumentException("Value is not in current lookup page.");
+        if(!Multiple){foreach(var old in Selected)old.PropertyChanged-=Edited;Selected.Clear();}
+        if(Selected.Any(x=>Format==LookupValueFormat.Names?x.Caption==item.Caption:x.Id==item.Id))return;
+        Attach(new(item.Id,item.Caption){Observed=true});dirty=true;Changed();
+    }
+    /// <summary>Explicitly removes one captured value, including a missing ID; no editor field is changed yet.</summary>
+    public void Remove(LookupSelection item){if(Selected.Remove(item)){item.PropertyChanged-=Edited;dirty=true;Changed();}}
+    /// <summary>Explicit empty selection; cancellation instead returns the caller's untouched original field.</summary>
+    public void Clear(){foreach(var item in Selected)item.PropertyChanged-=Edited;Selected.Clear();dirty=true;Changed();}
+    /// <summary>Serializes only after explicit Apply; unchanged drafts return the exact original input.</summary>
+    public string BuildValue()
+    {
+        if(!dirty)return original;
+        if(Selected.Count>10000)throw new ArgumentException("Too many selected values.");
+        if(Format==LookupValueFormat.Names)
+        {if(Selected.Any(x=>x.Caption.Contains(';')))throw new ArgumentException("Имя формы содержит разделитель и не представимо исходным форматом.");return string.Join(';',Selected.Select(x=>x.Caption));}
+        if(Selected.Any(x=>x.Id is null))throw new ArgumentException("Выбранное значение не имеет кода.");
+        return Format==LookupValueFormat.Pairs?string.Join(';',Selected.SelectMany(x=>new[]{x.Id!.Value.ToString(CultureInfo.InvariantCulture),x.Caption.Replace(';',' ')}))
+            :string.Join(',',Selected.Select(x=>x.Id!.Value.ToString(CultureInfo.InvariantCulture)+(Format==LookupValueFormat.Types?(x.Similar?"S":"")+(x.Descendants?"C":""):"")));
+    }
+    private void Attach(LookupSelection item){item.PropertyChanged+=Edited;Selected.Add(item);}
+    private void Edited(object? sender,PropertyChangedEventArgs e){if(e.PropertyName is not(nameof(LookupSelection.Descendants) or nameof(LookupSelection.Similar)))return;dirty=true;Changed();}
+    /// <summary>Preserves stale IDs and per-type flags. Invalid whole tokens remain in original text unless the user edits the draft.</summary>
+    private IEnumerable<LookupSelection> Parse(string value)
+    {
+        if(value.Length==0)yield break;
+        if(Format==LookupValueFormat.Names){foreach(string name in value.Split(';'))yield return new(null,name);yield break;}
+        string[] parts=value.Split(Format==LookupValueFormat.Pairs?';':',');int step=Format==LookupValueFormat.Pairs?2:1;
+        for(int i=0;i<parts.Length;i+=step)
+        {
+            string text=parts[i];string number=Format==LookupValueFormat.Types?text.TrimEnd('S','C'):text;
+            if(!int.TryParse(number,NumberStyles.Integer,CultureInfo.InvariantCulture,out int id))continue;
+            string caption=Format==LookupValueFormat.Pairs&&i+1<parts.Length?parts[i+1]:$"Код {id} (ещё не загружен)";
+            yield return new(id,caption,Format==LookupValueFormat.Types&&text.Contains('C'),Format==LookupValueFormat.Types&&text.Contains('S'));
+        }
+    }
+    private void Changed()=>PropertyChanged?.Invoke(this,new(null));
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()=>load.DisposeAsync();
+}
+
+/// <summary>Criterion-to-picker metadata; field parsing/execution stays in the existing Application/XML pipeline.</summary>
+public static class SearchLookupCatalog
+{
+    /// <summary>Closed mapping for ID/name fields; text/date fields intentionally have no catalog picker.</summary>
+    public static (LookupKind Kind,LookupValueFormat Format,bool Multiple)? Find(string name,string attribute)
+    {
+        if(name=="ЛицаКонтрагенты")return attribute switch
+        {"value"=>(LookupKind.Person,LookupValueFormat.Ids,true),"PersonArea"=>(LookupKind.Territory,LookupValueFormat.Ids,false),"PersonOPForma"=>(LookupKind.OrganizationForm,LookupValueFormat.Ids,false),
+         "PersonUsers"=>(LookupKind.Employee,LookupValueFormat.Pairs,true),"PersonThemes"=>(LookupKind.PersonTheme,LookupValueFormat.Pairs,true),"PersonBusinessProject"=>(LookupKind.BusinessProject,LookupValueFormat.Ids,false),_=>null};
+        if(attribute is not ("value" or "value2"))return null;
+        if(name is "ТипДокумента" or "ТипОснования" or "НетТипаОснования" or "ТипВытекающего" or "НетТипаВытекающего")return(LookupKind.DocumentType,LookupValueFormat.Types,true);
+        if(name is "ПечатнаяФорма" or "ОтсутствуетПечатнаяФорма")return(LookupKind.PrintedForm,LookupValueFormat.Names,true);
+        if(name is "Image.Хранилище" or "Image.НеВХранилище")return(LookupKind.Storage,LookupValueFormat.Ids,false);
+        if(name is "Image.Sing.ИмеетШтампы" or "Image.NoSing.НеИмеетШтампов")return(LookupKind.Stamp,LookupValueFormat.Ids,true);
+        if(name.StartsWith("1C.",StringComparison.Ordinal))return(LookupKind.Accounting,LookupValueFormat.Ids,false);
+        if(name=="Transaction.ТипФиноперации")return(LookupKind.FinancialType,LookupValueFormat.Ids,false);
+        if(name is "ВРаботе" or "Выполнен" or "Document.ChangedBy" || name.StartsWith("Message.",StringComparison.Ordinal)&&name is not("Message.FromTo.Date")&&!name.EndsWith(".Date")&&!name.EndsWith(".Text")
+            ||name is "Image.Сохранил" or "Image.ChangedBy" or "Image.ИзменилХранилище" or "Image.Sing.УстановленДСП"
+            ||name.StartsWith("EForm.ChangedBy",StringComparison.Ordinal)||name.StartsWith("EForm.LinkedToByCurator",StringComparison.Ordinal)
+            ||name.EndsWith(".Подписан",StringComparison.Ordinal)||name.EndsWith(".НеПодписан",StringComparison.Ordinal)||name.EndsWith(".ПодписанМной",StringComparison.Ordinal)||name.EndsWith(".НеПодписанМной",StringComparison.Ordinal)
+            ||name=="Image.Sing.Аннулировано"||name=="EForm.Sing.Выполнен"||name is "Image.SpreadOutWho" or "Image.NotSpreadOutWho")
+            return(LookupKind.Employee,LookupValueFormat.Ids,name!="ВРаботе"&&!name.EndsWith("Мной",StringComparison.Ordinal)&&!name.EndsWith("Me",StringComparison.Ordinal)&&!name.EndsWith(".Chief",StringComparison.Ordinal)&&!name.EndsWith(".Employee",StringComparison.Ordinal));
+        return null;
+    }
+}

@@ -662,6 +662,7 @@ internal sealed class MainWindow : Window
         e.Cancel = true;
         if (closing) return;
         closing = true; IsEnabled = false;
+        logger.LogDebug("Main window shutdown started");
         try
         {
             notifications.SetEnabled(false);
@@ -673,8 +674,11 @@ internal sealed class MainWindow : Window
                 if (notificationReceiver is not null) await notificationReceiver;
             }
             await notifications.DisposeAsync();
+            logger.LogDebug("Main window notification shutdown completed");
             if(workWindow is MessageSendWindow composer)await composer.CloseOwnedAsync();
+            else if(workWindow is FoundSearchWindow search)await search.CloseOwnedAsync();
             else if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            logger.LogDebug("Main window child workflow shutdown completed");
             if(model.ReadMarks is {} reads){await reads.DisposeAsync();reads.PropertyChanged-=ModelChanged;}
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
             else await folderController.DisposeAsync();

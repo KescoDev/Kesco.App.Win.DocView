@@ -14,8 +14,10 @@ namespace DocView.Presentation.Wpf;
 /// catalog pickers and complete document content belong to B09/B10 rather than WPF search event handlers.</remarks>
 internal sealed partial class FoundSearchWindow : Window
 {
+    private readonly TaskCompletionSource closedCompletion=new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly FoundSearchController controller;
     private readonly Func<DocumentWorkController>? documentWorkFactory;
+    private readonly Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory;
     private DocumentWorkWindow? documentWindow;
     private DocumentWorkController? documentOperation;
     /// <summary>Propagates confirmed/uncertain child work mutations to the owning archive's refresh on close.</summary>
@@ -42,10 +44,12 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly Button removeFound;
     private readonly Button openFound;
     private bool closing, allowClose;
-    internal FoundSearchWindow(FoundSearchController controller, Func<DocumentWorkController>? documentWorkFactory = null)
+    internal FoundSearchWindow(FoundSearchController controller, Func<DocumentWorkController>? documentWorkFactory = null,
+        Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null)
     {
         this.controller = controller;
         this.documentWorkFactory = documentWorkFactory;
+        this.lookupFactory = lookupFactory;
         Title = "Поиск — Найденные"; Width = 900; Height = 760; MinWidth = 700; MinHeight = 600;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
@@ -98,6 +102,7 @@ internal sealed partial class FoundSearchWindow : Window
             results.Columns.Add(new DataGridTextColumn { Header = header, Binding = new Binding(property), Width = property == nameof(FoundDocument.Title) ? new DataGridLength(1, DataGridLengthUnitType.Star) : DataGridLength.Auto });
         layout.Children.Add(results); Content = layout;
         controller.PropertyChanged += Changed;
+        Closed+=(_,_)=>closedCompletion.TrySetResult();
         inputTabs.SelectionChanged += async (_, e) =>
         {
             if (!ReferenceEquals(e.Source, inputTabs)) return;
@@ -210,7 +215,11 @@ internal sealed partial class FoundSearchWindow : Window
         integrityError.Text = controller.IntegrityError;
         integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         codes.IsEnabled = !controller.IsBusy;
-        inputTabs.IsEnabled = !controller.IsBusy;
+        // Selecting a tab includes UIA's later focus operation. Do not disable
+        // its header while that operation finishes; only mutable content/actions
+        // become busy. The controller owns read replacement and write exclusion.
+        inputTabs.IsEnabled = !closing && documentWindow is null;
+        if(xmlInput is not null)xmlInput.IsEnabled=!controller.IsBusy;
         if (controller.XmlReview.Length > 0 || controller.CanConfirmXml) EnsureXmlReview();
         reviewHost.Visibility = controller.XmlReview.Length > 0 || controller.CanConfirmXml ? Visibility.Visible : Visibility.Collapsed;
         if (xmlReview is not null) xmlReview.Text = controller.XmlReview;
@@ -252,6 +261,7 @@ internal sealed partial class FoundSearchWindow : Window
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
         closing = true; IsEnabled = false;
+        foreach(var picker in OwnedWindows.Cast<Window>().OfType<LookupWindow>().ToArray())await picker.CloseOwnedAsync();
         if (documentOperation is { } child)
         {
             await child.DisposeAsync(); RequiresOwnerRefresh |= child.RequiresOwnerRefresh; documentWindow?.Close();
@@ -260,6 +270,8 @@ internal sealed partial class FoundSearchWindow : Window
         // An already drained controller completes synchronously; defer Close until WPF leaves its current closing callback.
         await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
     }
+    /// <summary>Awaited by MainWindow before closing its owner; includes child/controller drain and the actual Closed event.</summary>
+    internal Task CloseOwnedAsync(){if(!closing)Close();return closedCompletion.Task;}
     /// <summary>Captures an authorized current-page identity and owns one established document-work child workflow.</summary>
     private Task OpenSelectedDocumentAsync()
     {
