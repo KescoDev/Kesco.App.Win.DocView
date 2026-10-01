@@ -5,11 +5,13 @@ Read-only consistency check for the migration plan, implementation ledger and le
 Checks exact MainForm command registrations and ContextMode names against the pinned legacy checkout,
 unique scenario IDs, known areas/statuses, acyclic dependencies and existing code/test/evidence paths.
 Does not execute tests, prove business parity, mutate code or mark any feature complete.
-Run when changing the plan or baseline; it is not part of the one-second database build gate.
+Run when changing the plan or baseline. This is document/source consistency only;
+it is not a build hook and never executes database schema or column checks.
 #>
 [CmdletBinding()]
-param([string]$LegacyDirectory=(Join-Path $PSScriptRoot '..\..\docView_old'))
+param([string]$LegacyDirectory)
 $ErrorActionPreference='Stop'
+if(-not $LegacyDirectory){$LegacyDirectory=Join-Path $PSScriptRoot '..\..\docView_old'}
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $legacy=[IO.Path]::GetFullPath($LegacyDirectory)
 $revision=& git -C $legacy rev-parse HEAD
@@ -17,6 +19,22 @@ if($LASTEXITCODE -ne 0 -or $revision -ne 'cda8bc4eb27e7c72189ed40781b1d10cbebf15
 $plan=[IO.File]::ReadAllText((Join-Path $repo 'docs/migration-plan.md'))
 $areas=@([regex]::Matches($plan,'(?m)^\| (B\d{2}) \|') | ForEach-Object {$_.Groups[1].Value})
 if($areas.Count -ne 21 -or @($areas | Select-Object -Unique).Count -ne $areas.Count){throw 'Expected 21 unique plan areas.'}
+$assignments=[IO.File]::ReadAllText((Join-Path $repo 'docs/migration-agent-plan.md'))
+$assignedAreas=@([regex]::Matches($assignments,'(?m)^## \d+\. (B\d{2})\b') | ForEach-Object {$_.Groups[1].Value})
+if($assignedAreas.Count -ne $areas.Count -or @($assignedAreas | Select-Object -Unique).Count -ne $areas.Count -or
+   @(Compare-Object $areas $assignedAreas).Count){throw 'Detailed assignments must cover every B00-B20 area exactly once.'}
+# Verify new planning links as files only; this neither queries SQL nor proves
+# that the source analysis has exhaustively traced every business branch.
+foreach($document in @('docs/migration-agent-plan.md','docs/legacy-business-analysis.md')){
+ $documentPath=Join-Path $repo $document
+ foreach($match in [regex]::Matches([IO.File]::ReadAllText($documentPath),'\[[^\]]+\]\(([^)]+)\)')){
+  $link=$match.Groups[1].Value.Split('#')[0]
+  if(-not $link -or $link -match '^https?://'){continue}
+  if(-not (Test-Path -LiteralPath (Join-Path (Split-Path $documentPath) $link) -PathType Leaf)){
+   throw "Missing planning document link in ${document}: $link"
+  }
+ }
+}
 $progress=@(Import-Csv (Join-Path $repo 'docs/migration-progress.csv') -Encoding UTF8)
 $byId=@{}
 foreach($entry in $progress){
@@ -37,7 +55,9 @@ foreach($entry in $progress){
  $byId[$entry.Id]=$entry
 }
 foreach($area in $areas){if(-not @($progress | Where-Object Area -eq $area).Count){throw "Area has no implementation scenarios: $area"}}
-if(@($progress | Where-Object Status -eq InProgress).Count -gt 1){throw 'Finish the active scenario before starting another implementation.'}
+# One active area may contain several coupled scenarios in the user-authorized
+# cycle: complete the area's logic first, then test/debug it together.
+if(@($progress | Where-Object Status -eq InProgress | Select-Object -ExpandProperty Area -Unique).Count -gt 1){throw 'Finish the active area before starting another implementation.'}
 $visited=@{}; $visiting=@{}
 function Visit([string]$Id){
  if($visited.ContainsKey($Id)){return}
@@ -77,6 +97,6 @@ foreach($entry in $contexts){
  if($entry.Context -notin $enumNames -or $entry.Source -ne $contextSource -or $entry.Baseline -ne 'cda8bc4'){throw "Context differs: $($entry.Context)"}
  foreach($area in $entry.Areas.Split(';')){if($area -notin $areas){throw "Unknown context area: $area"}}
 }
-[pscustomobject]@{Success=$true;Areas=$areas.Count;Scenarios=$progress.Count;MainFormCommands=$commands.Count;Contexts=$contexts.Count;
+[pscustomobject]@{Success=$true;Areas=$areas.Count;DetailedAssignments=$assignedAreas.Count;Scenarios=$progress.Count;MainFormCommands=$commands.Count;Contexts=$contexts.Count;
  StandVerified=@($progress | Where-Object Status -eq StandVerified).Count;ParityVerified=@($progress | Where-Object Status -eq ParityVerified).Count;
  Note='Consistency only: does not run tests or establish completeness/parity of the legacy business rules.'}

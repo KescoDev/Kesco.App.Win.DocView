@@ -5,6 +5,21 @@
 These user decisions govern this development checkout and take precedence over
 older branch/publication instructions below:
 
+- **Mandatory execution source for every agent:** perform migration stages only
+  according to the detailed assignments in
+  [Full migration assignments B00–B20](docs/migration-agent-plan.md), supported by
+  [Cross-feature legacy analysis](docs/legacy-business-analysis.md).
+  The high-level migration list or a command name alone is not an implementation
+  specification. Before implementation, identify the assigned Bxx/Bxx.yy scope,
+  legacy sources, dependencies, business rules, layer responsibilities and
+  acceptance criteria. If the assignment is incomplete or a sequence/scope change
+  is needed, first update the detailed assignment and affected dependencies;
+  then implement it. Record behavioral changes in the single DIV register before
+  applying them. Do not silently omit, replace or invent tasks outside the plan.
+  This rule applies to all agents and future sessions. It does not require a new
+  user confirmation for work already authorized, and does not suspend the agreed
+  cycle of complete stage logic, tests plus simulator GUI, debugging, local commit
+  and immediate continuation to the next ready stage.
 - Write the new application from scratch in `C:\docView_migration\docView`, on
   local branch `codex/docview-rewrite`. Source folder structure may differ from
   legacy; preserve business behavior and recognizable UI structure/workflows.
@@ -1809,7 +1824,11 @@ When asking, provide:
 ## Modernization workflow
 
 Use the [migration plan](docs/migration-plan.md) as the maintained cross-feature
-implementation plan. Its companion documents are:
+implementation index. Every agent must execute its stages **only according to**
+the [detailed migration assignments](docs/migration-agent-plan.md), with the
+[legacy business analysis](docs/legacy-business-analysis.md) as source evidence.
+Amend an incomplete assignment before implementing it; do not substitute an
+ad-hoc plan inferred only from the high-level index. Companion documents are:
 
 - [Implementation ledger](docs/migration-progress.csv): scenario status,
   dependencies, implementation, tests and evidence.
@@ -1832,12 +1851,14 @@ stage. Keep UI commands, contexts, hidden event/timer behavior and database side
 effects in the coverage inventory. Do not equate a locally tested subset with
 complete legacy parity or silently pick unrelated features without updating the plan.
 
-Execute the plan in two phases: first complete the transfer of all planned logic,
-stage by stage, with architecture and behavior documentation; then cover the
-transferred logic with automated tests, integration/simulator scenarios, GUI and
-performance validation as applicable. Retain existing coverage and build checks
-throughout. New coverage work must not interrupt the implementation phase merely
-because an individual criterion or small feature slice has been implemented.
+Execute each assigned stage in two phases: first complete that stage's planned
+logic with architecture and behavior documentation; then cover it with automated
+tests, integration/simulator scenarios, simulator GUI and performance validation
+as applicable, and debug failures before starting the next stage. Retain existing
+coverage and keep the solution buildable throughout. New coverage work must not
+interrupt the logic phase merely because one small feature slice is implemented.
+Database schema/column checks remain excluded from build operations as specified
+in the active workspace decisions. A local commit is a checkpoint, not a stop.
 
 For a substantial feature or subsystem:
 
@@ -1848,9 +1869,9 @@ For a substantial feature or subsystem:
 5. identify what can be automated or simulated;
 6. propose architectural alternatives if there is more than one serious option;
 7. obtain user decision where required;
-8. implement modern async code and complete the planned logic stages;
-9. after the planned logic migration is complete, create tests/fixtures/scenarios
-   for behavioral parity across the migrated features;
+8. implement modern async code and complete the selected stage's detailed logic assignments;
+9. after that stage's logic is complete, create tests/fixtures/simulator GUI scenarios
+   for behavioral parity across its migrated features;
 10. in that testing phase, validate on Windows;
 11. validate performance where relevant;
 12. compare with the legacy application;
