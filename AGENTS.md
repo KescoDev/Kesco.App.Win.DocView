@@ -53,6 +53,8 @@ older branch/publication instructions below:
   requirements for pixel similarity. Document necessary intentional differences
   in the single legacy-divergence register before applying them; never silently
   redesign an already established user workflow.
+  Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
+  for the source layout map, current gaps and the form-by-form validation procedure.
 - `C:\docView_migration\docView_old` is the unchanged legacy reference at
   `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Read its source and build it there.
   The new branch has no legacy source, binary dependencies or submodule gitlinks
@@ -487,7 +489,7 @@ SQL or infrastructure access from Views or Controllers. Keep database execution
 in its dedicated assembly. Document the Model/View/Controller responsibilities
 for each migrated workflow and test controller behavior without launching WPF.
 Review MVC boundaries as part of every substantial change; do not gradually move
-workflow logic back into windows, dialogs or UI event handlers.
+  workflow logic back into windows, dialogs or UI event handlers.
 
 ### Replaceable UI framework
 
