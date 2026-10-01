@@ -1,5 +1,9 @@
 # DocView.Simulation
 
+SimulatedImageMetadata rows own consistent per-image storage/size/pages/format facts.
+Do not supply both metadata and independent storage arrays. Same-image matching
+cannot combine measurements from two different files. Stored formats are TIF/PDF.
+
 Storage search owns per-image storage ID arrays and immutable catalog intervals.
 Empty arrays explicitly model no images; missing fixture entries are errors.
 Subtree intervals assume a valid nested-set catalog. Zero/unassigned locations are

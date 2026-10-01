@@ -25,6 +25,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, SimulatedPrintedForm[]> printedForms;
     private readonly IReadOnlyDictionary<int, int[]> imageStorages;
     private readonly SimulatedStorageCatalog? storageCatalog;
+    private readonly IReadOnlyDictionary<int, SimulatedImageMetadata[]> imageMetadata;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -39,7 +40,9 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     /// Type searches require an explicit hierarchy and document-to-type mapping; a missing fixture is an error.
     /// Printed-form facts are copied per document; unspecified entries have no printed forms in the synthetic catalog.
     /// Storage searches require explicit authorized per-image storage facts (zero means unassigned), including
-    /// empty arrays for documents without images. Descendant searches also require a supplied storage catalog.</remarks>
+    /// empty arrays for documents without images. Descendant searches also require a supplied storage catalog.
+    /// Metadata searches use imageMetadata instead of imageStorages, deriving placements from the same owned rows
+    /// so size/pages/format and storage cannot accidentally match different images.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
         IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null,
@@ -48,7 +51,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         IReadOnlyDictionary<int, string>? descriptions = null,
         IEnumerable<SimulatedDocumentType>? typeCatalog = null, IReadOnlyDictionary<int,int>? documentTypes = null,
         IReadOnlyDictionary<int, IReadOnlyList<SimulatedPrintedForm>>? printedForms = null,
-        IReadOnlyDictionary<int, IReadOnlyList<int>>? imageStorages = null, IEnumerable<SimulatedStorage>? storageCatalog = null)
+        IReadOnlyDictionary<int, IReadOnlyList<int>>? imageStorages = null, IEnumerable<SimulatedStorage>? storageCatalog = null,
+        IReadOnlyDictionary<int, IReadOnlyList<SimulatedImageMetadata>>? imageMetadata = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -65,7 +69,12 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.typeCatalog = typeCatalog is null ? null : new(typeCatalog);
         this.documentTypes = documentTypes?.ToDictionary(x => x.Key, x => x.Value) ?? [];
         this.printedForms = printedForms?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ?? [];
-        this.imageStorages = imageStorages?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ?? [];
+        if (imageStorages is not null && imageMetadata is not null) throw new ArgumentException("Supply one consistent image fixture.");
+        this.imageMetadata = imageMetadata?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ?? [];
+        if (this.imageMetadata.Values.SelectMany(x => x).Any(x => x.Format is not (StoredImageFormatSelection.Tiff or StoredImageFormatSelection.Pdf)))
+            throw new ArgumentException("Database image fixtures must use TIF/PDF.", nameof(imageMetadata));
+        this.imageStorages = imageStorages?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ??
+            this.imageMetadata.ToDictionary(x => x.Key, x => x.Value.Select(row => row.StorageId).ToArray());
         this.storageCatalog = storageCatalog is null ? null : new(storageCatalog);
     }
     /// <inheritdoc />
@@ -79,9 +88,21 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         try
         {
             var matches = documents.Keys.ToHashSet();
+            bool imageGroupApplied = false;
+            static bool IsImageGroup(DocumentCriterion item) => item is ImageRangeCriterion or ImageFormatCriterion or ImageStorageCriterion { Excluded: false };
             foreach (var criterion in request.Criteria)
             {
                 token.ThrowIfCancellationRequested();
+                if (IsImageGroup(criterion))
+                {
+                    if (imageGroupApplied) continue;
+                    var matcher = SimulatedImageMetadataSearch.Compile(request.Criteria.Where(IsImageGroup).ToArray(),storageCatalog);
+                    matches.RemoveWhere(id => imageMetadata.TryGetValue(id,out var images)
+                        ? !images.Any(row => matcher(row.StorageId,row))
+                        : !imageStorages[id].Any(storageId => matcher(storageId,null)));
+                    imageGroupApplied = true;
+                    continue;
+                }
                 if (criterion is DocumentIdsCriterion ids)
                 {
                     if (ids.RequireAll && ids.Ids.Count > 1) matches.Clear();
@@ -125,17 +146,10 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 }
                 else if (criterion is ImageStorageCriterion storage)
                 {
-                    HashSet<int>? storageIds = !storage.Excluded && storage.StorageId > 0
-                        ? storage.Descendants
-                            ? (storageCatalog ?? throw new InvalidOperationException("Missing synthetic storage catalog.")).Resolve(storage)
-                            : [storage.StorageId]
-                        : null;
                     matches.RemoveWhere(id =>
                     {
                         var locations = imageStorages[id];
-                        return storage.Excluded
-                            ? locations.Length == 0 || locations.Any(x => storage.StorageId == 0 ? x != 0 : x == storage.StorageId)
-                            : !locations.Any(x => storage.StorageId == 0 ? x > 0 : storageIds!.Contains(x));
+                        return locations.Length == 0 || locations.Any(x => storage.StorageId == 0 ? x != 0 : x == storage.StorageId);
                     });
                 }
                 else if (criterion is IncomingFaxCriterion)

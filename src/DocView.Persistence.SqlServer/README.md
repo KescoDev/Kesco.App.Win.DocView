@@ -1,5 +1,9 @@
 # DocView.Persistence.SqlServer
 
+ImageMetadataSearchSql groups ranges, formats and positive storage into one
+authorized-image EXISTS. Negative storage remains document-wide. Values are
+parameters; no files are decoded or metadata repaired by these searches.
+
 ImageStorageSearchSql resolves positive descendants through existing storage L/R
 coordinates in the found transaction; missing roots remain empty. Negative selection
 uses document-wide NOT EXISTS plus image existence, preserving legacy semantics.

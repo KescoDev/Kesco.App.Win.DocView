@@ -153,6 +153,10 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                     $"выполнен; сотрудники ({(completion.EveryEmployee ? "все" : "любой")}): {(completion.Employees.Count == 0 ? "без ограничения" : string.Join(',', completion.Employees))}",
                 ImageDistributionCriterion distribution => DescribeDistribution(distribution),
                 FreeSearchCriterion free => "свободная строка: " + free.Input.Original,
+                ImageRangeCriterion range => (range.Measurement == ImageMeasurement.SizeBytes ? "размер изображения, байт: " : "страниц в изображении: ") +
+                    $"{range.Minimum?.ToString() ?? "без нижней границы"} — {range.Maximum?.ToString() ?? "без верхней границы"} (включительно)",
+                ImageFormatCriterion format => "формат изображения: " + (format.Selection switch
+                    { StoredImageFormatSelection.Tiff => "TIFF", StoredImageFormatSelection.Pdf => "PDF", _ => "TIFF или PDF (оба допустимых формата БД)" }),
                 ImageStorageCriterion storage => (storage.Excluded ? "нет изображений в хранилище: " : "есть изображение в хранилище: ") +
                     (storage.StorageId == 0 ? "любом" : storage.StorageId.ToString()) + (storage.Descendants ? " (включая вложенные)" : ""),
                 IncomingFaxCriterion => "получено по факсу (статус передачи не ограничен)",

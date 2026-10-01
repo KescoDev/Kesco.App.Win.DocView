@@ -54,8 +54,11 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     {
         var declarations = new List<string>(); var predicates = new List<string>();
         var parameters = new Dictionary<string, object?> { ["Mode"] = (int)request.Mode };
+        var imageCriteria = request.Criteria.Where(ImageMetadataSearchSql.IsMember).ToArray();
+        if (imageCriteria.Length > 0) predicates.Add(ImageMetadataSearchSql.Compile(imageCriteria,parameters));
         for (int i = 0; i < request.Criteria.Count; i++)
         {
+            if (ImageMetadataSearchSql.IsMember(request.Criteria[i])) continue;
             string key = "C" + i;
             switch (request.Criteria[i])
             {

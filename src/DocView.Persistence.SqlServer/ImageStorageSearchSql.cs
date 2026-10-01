@@ -18,9 +18,16 @@ internal static class ImageStorageSearchSql
             string excluded = criterion.StorageId == 0 ? "image.КодХранилища<>0" : $"image.КодХранилища=@{key}";
             return $"(EXISTS(SELECT 1 {source}) AND NOT EXISTS(SELECT 1 {source} AND {excluded}))";
         }
-        string match = criterion.StorageId == 0 ? "image.КодХранилища>0" : criterion.Descendants
+        return $"EXISTS(SELECT 1 {source} AND {PositiveCondition(criterion, key, parameters)})";
+    }
+
+    /// <summary>Compiles positive placement for the shared same-image metadata predicate.</summary>
+    internal static string PositiveCondition(ImageStorageCriterion criterion, string key, IDictionary<string,object?> parameters)
+    {
+        if (criterion.Excluded) throw new ArgumentException("Exclusion applies to the whole document.", nameof(criterion));
+        parameters[key] = criterion.StorageId;
+        return criterion.StorageId == 0 ? "image.КодХранилища>0" : criterion.Descendants
             ? $"EXISTS(SELECT 1 FROM dbo.Хранилища root INNER JOIN dbo.Хранилища child ON root.L<=child.L AND child.R<=root.R WHERE root.КодХранилища=@{key} AND child.КодХранилища=image.КодХранилища)"
             : $"image.КодХранилища=@{key}";
-        return $"EXISTS(SELECT 1 {source} AND {match})";
     }
 }

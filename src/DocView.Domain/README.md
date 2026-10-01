@@ -1,5 +1,10 @@
 # DocView.Domain
 
+ImageRangeCriterion/ImageFormatCriterion capture recorded image measurements and
+stored-format selection. Their predicates share one image with positive storage
+conditions. Only TIF/PDF may be persisted; local other-format conversion belongs to
+the future write workflow, not this metadata search.
+
 ImageStorageCriterion distinguishes positive inclusive-subtree selection from
 document-wide exclusion, which still requires an image. Zero means any assigned
 storage; missing subtree roots match nothing under DIV-022. No file paths enter Domain.

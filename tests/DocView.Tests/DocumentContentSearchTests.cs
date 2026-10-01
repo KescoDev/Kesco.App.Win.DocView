@@ -26,7 +26,7 @@ public sealed class DocumentContentSearchTests
     [Fact]
     public void UnsupportedImageSubfiltersRemainExplicitlyReviewable()
     {
-        var result=new SearchXmlAnalyzer(new LegacySearchXmlAdapter()).Analyze("<Options><Option name=\"Image.Изображение\"/><Option name=\"Image.РазмерИзображения\" min=\"1024\"/></Options>",DateTime.Today);
+        var result=new SearchXmlAnalyzer(new LegacySearchXmlAdapter()).Analyze("<Options><Option name=\"Image.Изображение\"/><Option name=\"Image.ИзмененоХранилище\" min=\"1024\"/></Options>",DateTime.Today);
         Assert.IsType<DocumentContentCriterion>(Assert.Single(result.Criteria));
         Assert.NotNull(result.Review[1].Problem);
         Assert.Throws<ArgumentOutOfRangeException>(()=>new DocumentContentCriterion((DocumentContentKind)99,true));

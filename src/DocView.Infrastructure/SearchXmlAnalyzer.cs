@@ -65,6 +65,13 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
                     "Image.Хранилище" or "Image.НеВХранилище" => options.Count(x => (string?)x.Attribute("name") == name) == 1
                         ? ParseStorage(option, name == "Image.НеВХранилище") : throw new FormatException(),
+                    "Image.РазмерИзображения" or "Image.КоличествоСтраниц" => options.Count(x => (string?)x.Attribute("name") == name) == 1
+                        ? new ImageRangeCriterion(name == "Image.РазмерИзображения" ? ImageMeasurement.SizeBytes : ImageMeasurement.Pages,
+                            ParseImageBound(option,"min"),ParseImageBound(option,"max")) : throw new FormatException(),
+                    "Image.ТипФайлаИзображения" => options.Count(x => (string?)x.Attribute("name") == name) == 1
+                        ? new ImageFormatCriterion(((string?)option.Attribute("value") ?? "") switch
+                        { "1" => StoredImageFormatSelection.Tiff, "2" => StoredImageFormatSelection.Pdf,
+                            "" or "0" or "3" => StoredImageFormatSelection.Any, _ => throw new FormatException() }) : throw new FormatException(),
                     "Image.Получено" => new IncomingFaxCriterion(),
                     "ЭлФорма" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, true),
                     "ЭлФормаОтсутствует" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, false),
@@ -88,6 +95,13 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (criteria.OfType<PrintedFormCriterion>().Sum(x => x.Names.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск печатных форм содержит более 128 имён. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Reads an explicit integer bound; never strips punctuation, rounds decimals or guesses byte units.</summary>
+    private static int? ParseImageBound(XElement option, string attribute)
+    {
+        string value = (string?)option.Attribute(attribute) ?? "";
+        return value.Length == 0 ? null : int.Parse(value,NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture);
     }
 
     /// <summary>Empty/zero storage means any assigned location; malformed IDs require DIV-008 review instead of broadening.</summary>

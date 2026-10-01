@@ -13,15 +13,16 @@ $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo-content-missing');$info.U
 $process=[Diagnostics.Process]::Start($info)
 $checks=[Collections.Generic.List[string]]::new()
 function Wait-For([scriptblock]$Condition,[string]$Failure){$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20);throw $Failure}
-function Find-Control($Root,[string]$Id){$Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
+function Find-Control($Root,[string]$Id){if($null -eq $Root){return $null};$Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
 function Act([string]$Action,[string]$Id,[string]$Text='',[long]$Window=$script:handle){
     $script:lastAction="$Action $Id"
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Window -AutomationId $Id -Text $Text
 }
 function Open-Search{
     Act 'invoke' 'Archive.SearchFound' '' $mainHandle
-    Wait-For {$null -ne (Find-Control $root 'Found.Window')} 'Search window missing'
-    $script:dialog=Find-Control $root 'Found.Window';$script:handle=[long]$dialog.Current.NativeWindowHandle
+    # Retain the element observed by the wait; a second UIA lookup can still be transiently empty.
+    Wait-For {$script:dialog=Find-Control $root 'Found.Window';$null -ne $script:dialog} 'Search window missing'
+    $script:handle=[long]$dialog.Current.NativeWindowHandle
     Wait-For {(Find-Control $dialog 'Found.Refresh').Current.IsEnabled} 'Search read pending'
 }
 function Search([string]$Ids,[string]$Mode,[int]$Count){
@@ -189,6 +190,19 @@ try{
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1004')} 'Storage absence lost image existence requirement'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'storage-search.png')
     $checks.Add('DIV-022-storage-subtrees-empty-missing-root-and-document-wide-exclusion')
+    $metadataXml='<Options><Option name="КодДокумента" value="1001,1002,1003,1008"/><Option name="Image.РазмерИзображения" max="100"/><Option name="Image.КоличествоСтраниц" min="20"/></Options>'
+    Act 'set-text' 'Found.Xml' $metadataXml
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1003')} 'Metadata filters matched different images'
+    if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $metadataXml){throw 'Metadata search rewrote original XML'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'image-metadata-search.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1008"/><Option name="Image.ТипФайлаИзображения" value="2"/><Option name="Image.Хранилище" value="1"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Format and storage matched different images'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1008"/><Option name="Image.ТипФайлаИзображения" value="3"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 3.'} 'Both stored formats lost image existence requirement'
+    $checks.Add('image-metadata-inclusive-ranges-and-same-image-storage-format-correlation')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

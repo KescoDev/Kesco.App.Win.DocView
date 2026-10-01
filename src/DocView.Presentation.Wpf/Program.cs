@@ -58,8 +58,14 @@ internal static class Program
                 documentTypes: Enumerable.Range(1,125).ToDictionary(i => i+1000, i => i == 6 ? 2 : 1),
                 printedForms: new Dictionary<int,IReadOnlyList<SimulatedPrintedForm>>
                 { [1001]=[new(1,"A"),new(2,"B")], [1002]=[new(1,"A")], [1003]=[new(2,"B")] },
-                imageStorages: Enumerable.Range(1,125).ToDictionary(i=>i+1000, i=>(IReadOnlyList<int>)(i switch
-                { 1=>[1,1],2=>[2],3=>[3,3],4=>[0],8=>[],125 when integrityDemo=>[],_=>[1] })),
+                imageMetadata: Enumerable.Range(1,125).ToDictionary(i=>i+1000, i=>(IReadOnlyList<SimulatedImageMetadata>)(i switch
+                {
+                    1=>[new(1,100,1,DocView.Domain.StoredImageFormatSelection.Tiff),new(2,2000,20,DocView.Domain.StoredImageFormatSelection.Pdf)],
+                    2=>[new(2,2000,20,DocView.Domain.StoredImageFormatSelection.Pdf)],
+                    3=>[new(3,100,20,DocView.Domain.StoredImageFormatSelection.Tiff),new(3,100,20,DocView.Domain.StoredImageFormatSelection.Tiff)],
+                    4=>[new(0,0,0,DocView.Domain.StoredImageFormatSelection.Tiff)],8=>[],125 when integrityDemo=>[],
+                    _=>[new(1,100,1,DocView.Domain.StoredImageFormatSelection.Pdf)]
+                })),
                 storageCatalog:[new(1,1,6),new(2,2,5),new(3,3,4)]);
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
