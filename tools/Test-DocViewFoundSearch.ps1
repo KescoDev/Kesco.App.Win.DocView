@@ -133,6 +133,14 @@ try{
     Search '1001' 'Replace' 1
     Wait-For {$errorControl=Find-Control $dialog 'Found.IntegrityError'; $null -ne (Find-Control $dialog 'Found.Document.1001') -and ($null -eq $errorControl -or $errorControl.Current.Name -eq '')} 'Old integrity error retained after clean result'
     $checks.Add('DIV-013-error-with-legacy-row-retained-refresh-and-recovery')
+    Search '1124' 'Replace' 1
+    Wait-For {$null -ne (Find-Control $dialog 'Found.Document.1124') -and (Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*завершающая подпись есть*1124*'} 'Signature without form not diagnosed'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'signature-integrity-error.png')
+    Act 'invoke' 'Found.Close'
+    Wait-For {$null -eq (Find-Control $root 'Found.Window')} 'Search did not close'
+    Open-Search
+    Wait-For {(Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*завершающая подпись есть*1124*'} 'Reopen lost signature error'
+    $checks.Add('DIV-014-signature-without-form-error-retained-row-and-reopen')
     Act 'close' '' '' $mainHandle
     if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Search owner shutdown failed'}
     $checks.Add('owned-shutdown')

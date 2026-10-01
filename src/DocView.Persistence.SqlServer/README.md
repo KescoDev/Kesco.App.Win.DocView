@@ -149,3 +149,7 @@ Physical EXISTS checks are scoped to IDs from authorized found views, never arbi
 input IDs, and return neither form contents nor file paths. Main-image assignment is
 not a content-existence test. FoundContentIntegrityTests covers form-only, image-only,
 missing main pointer, inaccessible IDs and unchanged set algebra on rollback fixtures.
+DIV-014 separately diagnoses document-level type-1 signatures without a physical
+electronic form. Its count may overlap the missing-content count; it is not a new
+completion status. Tests preserve original triggers and cover ordinary/image signatures,
+authorization, form restoration and repeated page reads. No automatic data repair.

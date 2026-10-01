@@ -12,31 +12,66 @@ namespace DocView.Tests;
 [Collection("SQL stand")]
 public sealed class FoundContentIntegrityTests
 {
-    [Fact]
-    public async Task ErrorIncludesOffscreenDamageAndRemainsOnReopenWithoutHidingRows()
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task ErrorIncludesOffscreenDamageAndRemainsOnReopenWithoutHidingRows(bool missingContent, bool signatureWithoutForm)
     {
         var store = new SimulatedFoundSearchStore(Enumerable.Range(1, 125)
-            .Select(id => new FoundDocument(id, "test", "type", "", null) { ContentMissing = id == 125 }));
+            .Select(id => new FoundDocument(id, "test", "type", "", null)
+                { ContentMissing = id == 125 && missingContent, SignatureWithoutForm = id == 125 && signatureWithoutForm }));
         var service = new FoundSearchService(store, NullLogger<FoundSearchService>.Instance);
         await using (var controller = new FoundSearchController(service))
         {
             await controller.SearchAsync(string.Join(',', Enumerable.Range(1, 125)), FoundSearchMode.Replace);
             Assert.Equal(125, controller.Receipt!.Count);
-            Assert.Equal(1, controller.Receipt.MissingContentCount);
+            Assert.Equal(missingContent ? 1 : 0, controller.Receipt.MissingContentCount);
+            Assert.Equal(signatureWithoutForm ? 1 : 0, controller.Receipt.SignatureWithoutFormCount);
             Assert.Equal(100, controller.Items.Count);
             Assert.Contains("Ошибка целостности БД", controller.IntegrityError);
             Assert.True(controller.CanSearch);
             await controller.ChangePageAsync(1);
             Assert.Contains("125", controller.IntegrityError);
-            Assert.True(controller.Items.Single(x => x.DocumentId == 125).ContentMissing);
+            Assert.Equal(missingContent, controller.Items.Single(x => x.DocumentId == 125).ContentMissing);
+            Assert.Equal(signatureWithoutForm, controller.Items.Single(x => x.DocumentId == 125).SignatureWithoutForm);
+            if (signatureWithoutForm) Assert.Contains("завершающая подпись", controller.IntegrityError);
             await controller.SearchAsync("125", FoundSearchMode.Intersect);
-            Assert.Single(controller.Items); Assert.Equal(1, controller.Receipt!.MissingContentCount);
+            Assert.Single(controller.Items); Assert.Equal(missingContent ? 1 : 0, controller.Receipt!.MissingContentCount);
         }
         await using var reopened = new FoundSearchController(service);
         await reopened.RefreshAsync();
         Assert.Contains("125", reopened.IntegrityError); Assert.Single(reopened.Items);
         await reopened.SearchAsync("1", FoundSearchMode.Replace);
         Assert.Empty(reopened.IntegrityError); Assert.Equal(1, Assert.Single(reopened.Items).DocumentId);
+    }
+
+    [SqlStandFact]
+    public async Task CompletionSignatureRequiresPhysicalFormWithoutChangingFoundMembership()
+    {
+        await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);
+        await db.ExecuteAsync("""
+            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,0);
+            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи,КодИзображенияДокумента)
+                SELECT 124,1,2,КодИзображенияДокументаОсновного FROM dbo.Документы WHERE КодДокумента=124;
+            """);
+        Assert.Equal(0, (await store.SearchAsync(new([124,125], FoundSearchMode.Replace), default))!.SignatureWithoutFormCount);
+        await db.ExecuteAsync("""
+            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,1);
+            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(139,1,1);
+            """);
+        // The signature trigger grants its author document access. Revoke that fixture-only grant to test visibility.
+        await db.ExecuteAsync("DELETE dbo.ПраваДокументы WHERE КодДокумента=139 AND КодСотрудника=1;");
+        var receipt = await store.SearchAsync(new([124,125,139], FoundSearchMode.Replace), default);
+        Assert.Equal(2, receipt!.Count); Assert.Equal(0, receipt.MissingContentCount); Assert.Equal(1, receipt.SignatureWithoutFormCount);
+        var page = await store.ReadAsync(new(), default);
+        Assert.False(page.Items.Single(x => x.DocumentId == 124).SignatureWithoutForm);
+        Assert.True(page.Items.Single(x => x.DocumentId == 125).SignatureWithoutForm);
+        Assert.Equal(1, (await store.SearchAsync(new([124], FoundSearchMode.Add), default))!.SignatureWithoutFormCount);
+        Assert.Equal(0, (await store.SearchAsync(new([124], FoundSearchMode.Intersect), default))!.SignatureWithoutFormCount);
+        await db.ExecuteAsync("INSERT dbo.ДокументыДанные(КодДокумента) VALUES(125);");
+        Assert.Equal(0, (await store.SearchAsync(new([125], FoundSearchMode.Replace), default))!.SignatureWithoutFormCount);
+        Assert.False(Assert.Single((await store.ReadAsync(new(), default)).Items).SignatureWithoutForm);
     }
 
     [SqlStandFact]

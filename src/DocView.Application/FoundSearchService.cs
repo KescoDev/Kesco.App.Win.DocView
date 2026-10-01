@@ -59,10 +59,13 @@ public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSea
     private void ValidateReceipt(FoundSearchReceipt? result)
     {
         if (result is null) return;
-        if (result.Count < 0 || result.MissingContentCount < 0 || result.MissingContentCount > result.Count)
+        if (result.Count < 0 || result.MissingContentCount < 0 || result.MissingContentCount > result.Count ||
+            result.SignatureWithoutFormCount < 0 || result.SignatureWithoutFormCount > result.Count)
             throw new InvalidDataException("Invalid found count.");
         if (result.MissingContentCount > 0)
             logger.LogError("Document content integrity violation in found results: {MissingContentCount} of {Count}", result.MissingContentCount, result.Count);
+        if (result.SignatureWithoutFormCount > 0)
+            logger.LogError("Completion signature without electronic form in found results: {SignatureWithoutFormCount} of {Count}", result.SignatureWithoutFormCount, result.Count);
     }
 
     /// <summary>Reads a bounded page and rejects cancelled, oversized or duplicate provider results.</summary>

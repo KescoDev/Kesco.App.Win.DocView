@@ -33,7 +33,8 @@ public sealed class FoundIdSearch
 /// <summary>Confirmed result count for one committed found-set mutation; no document contents enter diagnostics.</summary>
 /// <param name="Count">Size of the resulting authorized found set.</param>
 /// <param name="MissingContentCount">Rows in that set lacking both kinds of content; reported without changing legacy membership.</param>
-public sealed record FoundSearchReceipt(int Count, int MissingContentCount = 0);
+/// <param name="SignatureWithoutFormCount">Rows with a completion signature but no electronic form; may overlap MissingContentCount.</param>
+public sealed record FoundSearchReceipt(int Count, int MissingContentCount = 0, int SignatureWithoutFormCount = 0);
 
 /// <summary>Authorized metadata row in the persisted found list; does not imply work membership or mark messages read.</summary>
 public sealed record FoundDocument(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate)
@@ -42,6 +43,9 @@ public sealed record FoundDocument(int DocumentId, string Title, string TypeName
     /// <remarks>Checked by persistence for an authorized document. False means no reported violation,
     /// not proof of accessible files or a completed business status. Simulators supply this explicitly.</remarks>
     public bool ContentMissing { get; init; }
+    /// <summary>DIV-014: an electronic-form completion signature exists although the physical form is absent.</summary>
+    /// <remarks>This diagnosis does not alter legacy search membership or repair signatures.</remarks>
+    public bool SignatureWithoutForm { get; init; }
 }
 
 /// <summary>Bounded found-result page in stable document-ID order, with one server-side look-ahead row.</summary>

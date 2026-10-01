@@ -106,6 +106,7 @@ with real loopback receivers to verify the same application-facing lifecycle.
 
 SimulatedFoundSearchStore accepts explicit ContentMissing diagnostics on synthetic
 catalog rows; it retains those rows and reports the resulting set's damaged count.
-The WPF --demo-content-missing option marks document 1125 for the DIV-013 GUI test.
+The WPF --demo-content-missing option marks document 1125 for the DIV-013 GUI test
+and 1124 with SignatureWithoutForm for DIV-014. Both diagnostics remain independent.
 This models diagnostic/display behavior only; SQL tests check real content existence
 and authorization. Normal demo catalogs make no assertions about production files.

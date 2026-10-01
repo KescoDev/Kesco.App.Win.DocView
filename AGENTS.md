@@ -69,6 +69,10 @@ older branch/publication instructions below:
   completion scenarios. The user selected an integrity error with legacy display:
   keep matching documents visible, report missing content, do not abort or silently
   exclude damaged rows. The diagnostic is separate from completion classification.
+- DIV-014 is approved: a document-level type-1 completion signature without an
+  electronic form is also a database integrity violation. Show a specific error,
+  retain legacy search results (including overlapping completion predicates), and
+  do not repair/delete signatures or change the schema automatically.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

@@ -40,7 +40,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                         SELECT 1 FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee AND f.КодДокумента=m.Id);
             SELECT (SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee) AS Count,
                 (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
-                    AND {MissingContent("f.КодДокумента")}) AS MissingContentCount;
+                    AND {MissingContent("f.КодДокумента")}) AS MissingContentCount,
+                (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
+                    AND {SignatureWithoutForm("f.КодДокумента")}) AS SignatureWithoutFormCount;
             """, parameters, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     });
@@ -97,11 +99,12 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     ROW_NUMBER() OVER(ORDER BY КодДокумента) AS RowNumber
                 FROM dbo.vwДокументыНайденныеСписок)
             SELECT DocumentId,Title,TypeName,Number,DocumentDate,
-                CAST(CASE WHEN {MissingContent("DocumentId")} THEN 1 ELSE 0 END AS bit) AS ContentMissing FROM Found
+                CAST(CASE WHEN {MissingContent("DocumentId")} THEN 1 ELSE 0 END AS bit) AS ContentMissing,
+                CAST(CASE WHEN {SignatureWithoutForm("DocumentId")} THEN 1 ELSE 0 END AS bit) AS SignatureWithoutForm FROM Found
                 WHERE RowNumber>@Offset AND RowNumber<=@End ORDER BY RowNumber;
             """, new { page.Offset, End = page.Offset + page.Size + 1 }, token).ConfigureAwait(false);
         return new FoundDocumentPage(rows.Take(page.Size).Select(r => new FoundDocument(r.DocumentId, r.Title, r.TypeName, r.Number, r.DocumentDate)
-            { ContentMissing = r.ContentMissing }).ToArray(), rows.Count > page.Size);
+            { ContentMissing = r.ContentMissing, SignatureWithoutForm = r.SignatureWithoutForm }).ToArray(), rows.Count > page.Size);
     });
 
     /// <summary>Checks physical content existence only for IDs already selected by an authorized document view.</summary>
@@ -112,8 +115,18 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
         AND NOT EXISTS(SELECT 1 FROM dbo.ИзображенияДокументов i WHERE i.КодДокумента={authorizedId})
         """;
 
+    /// <summary>DIV-014 physical existence check, scoped to authorized IDs just like MissingContent.</summary>
+    /// <remarks>Only a document-level type-1 completion signature refers to the electronic form here.
+    /// Image annulment, ordinary signatures and stamps do not satisfy this diagnostic.</remarks>
+    private static string SignatureWithoutForm(string authorizedId) => $"""
+        NOT EXISTS(SELECT 1 FROM dbo.ДокументыДанные e WHERE e.КодДокумента={authorizedId})
+        AND EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s WHERE s.КодДокумента={authorizedId}
+            AND s.ТипПодписи=1 AND s.КодИзображенияДокумента IS NULL)
+        """;
+
     /// <summary>Provider projection keeps Dapper construction separate from the portable result model.</summary>
-    private sealed record FoundRow(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate, bool ContentMissing);
+    private sealed record FoundRow(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate,
+        bool ContentMissing, bool SignatureWithoutForm);
 
     /// <summary>Preserves the executor's uncertain-commit flag while keeping provider exceptions out of presentation.</summary>
     private static async Task<T> Translate<T>(Func<Task<T>> action)

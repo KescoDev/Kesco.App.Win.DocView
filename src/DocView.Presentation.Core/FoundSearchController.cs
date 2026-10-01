@@ -72,7 +72,7 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
             RequiresReconciliation = true; Receipt = null;
             Receipt = await service.SearchAsync(request, token);
             await ReadPageAsync(0, token);
-            ShowIntegrityError(Receipt?.MissingContentCount ?? 0);
+            ShowIntegrityError(Receipt);
             Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
         });
     }
@@ -132,7 +132,7 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
         RequiresReconciliation = true; Receipt = null;
         Receipt = await service.SearchCriteriaAsync(request, token);
         await ReadPageAsync(0, token);
-        ShowIntegrityError(Receipt?.MissingContentCount ?? 0);
+        ShowIntegrityError(Receipt);
         Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
     }
 
@@ -189,19 +189,24 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
     {
         var page = await service.ReadAsync(new(offset), token);
         Items = page.Items; Offset = offset; HasMore = page.HasMore; RequiresReconciliation = false;
-        ShowIntegrityError(0);
+        ShowIntegrityError(null);
         Status = Items.Count == 0 ? "Найденных документов нет." : $"Найденные: {Offset + 1}–{Offset + Items.Count}.";
     }
     /// <summary>Shows bounded identifiers from the current page, or a whole-set count from the confirmed search receipt.</summary>
     /// <remarks>Refresh/page reads replace stale diagnostics. No modal synchronization or omission of legacy rows.</remarks>
-    private void ShowIntegrityError(int total)
+    private void ShowIntegrityError(FoundSearchReceipt? receipt)
     {
-        var ids = Items.Where(x => x.ContentMissing).Select(x => x.DocumentId).ToArray();
-        IntegrityError = total == 0 && ids.Length == 0 ? "" :
-            "Ошибка целостности БД: у документов отсутствуют электронная форма и изображение. " +
-            (total > 0 ? $"В результате поиска: {total}. " : "") +
-            (ids.Length > 0 ? $"Коды на этой странице: {string.Join(", ", ids.Take(20))}{(ids.Length > 20 ? " …" : "")}. " : "") +
-            "Документы сохранены в списке.";
+        var errors = new List<string>();
+        Add("отсутствуют электронная форма и изображение", receipt?.MissingContentCount ?? 0, Items.Where(x => x.ContentMissing));
+        Add("завершающая подпись есть, электронная форма отсутствует", receipt?.SignatureWithoutFormCount ?? 0, Items.Where(x => x.SignatureWithoutForm));
+        IntegrityError = errors.Count == 0 ? "" : "Ошибка целостности БД: " + string.Join(" ", errors) + " Документы сохранены в списке.";
+        void Add(string reason, int total, IEnumerable<FoundDocument> rows)
+        {
+            var ids = rows.Select(x => x.DocumentId).ToArray();
+            if (total == 0 && ids.Length == 0) return;
+            errors.Add(reason + ". " + (total > 0 ? $"В результате поиска: {total}. " : "") +
+                (ids.Length > 0 ? $"Коды на этой странице: {string.Join(", ", ids.Take(20))}{(ids.Length > 20 ? " …" : "")}." : ""));
+        }
     }
     /// <summary>Captures one observed command; repeated invocations share its completion instead of another write.</summary>
     private Task Submit(Func<CancellationToken, Task> action)
