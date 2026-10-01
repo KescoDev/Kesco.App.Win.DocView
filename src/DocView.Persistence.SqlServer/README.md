@@ -1,5 +1,10 @@
 # DocView.Persistence.SqlServer
 
+Content-presence searches use EXISTS/NOT EXISTS over authorized content views in the
+same found-set transaction. They inspect neither files nor the main-image pointer.
+DocumentContentSearchSqlStandTests covers form-only, image-only, both and damaged
+documents, non-main images and unauthorized records with rollback-only DML.
+
 PrintedFormSearchSql uses authorized image rows and vwПечатныеФормы's operator-language
 names. Each name is an exact parameter; negative AND/OR quantifies individual absences
 (DIV-020). Empty input retains the positive printed-form-ID rule. Shared simulator/SQL

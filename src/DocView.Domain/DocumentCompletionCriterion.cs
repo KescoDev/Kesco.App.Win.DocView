@@ -31,6 +31,8 @@ public sealed class DocumentCompletionSnapshot
     private readonly HashSet<int>[] imageAnnulmentAuthors;
     /// <summary>Whether a physical electronic form exists in this snapshot.</summary>
     public bool HasElectronicForm { get; }
+    /// <summary>Any associated image in this snapshot; also used by synthetic content-existence searches.</summary>
+    public bool HasImages => imageAnnulmentAuthors.Length != 0;
     /// <summary>DIV-013 missing content, independent of the main-image pointer.</summary>
     public bool ContentMissing => !HasElectronicForm && imageAnnulmentAuthors.Length == 0;
     /// <summary>DIV-014 completion signature without the electronic form it signs.</summary>

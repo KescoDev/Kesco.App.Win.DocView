@@ -116,6 +116,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 {
                     matches.RemoveWhere(id => !SimulatedPrintedFormSearch.Matches(printedForms.GetValueOrDefault(id) ?? [], form));
                 }
+                else if (criterion is DocumentContentCriterion content)
+                {
+                    matches.RemoveWhere(id => (content.Kind == DocumentContentKind.ElectronicForm
+                        ? completionSnapshots[id].HasElectronicForm : completionSnapshots[id].HasImages) != content.Exists);
+                }
                 else if (criterion is ImageDistributionCriterion distribution)
                 {
                     var matcher = new SimulatedDistributionMatcher(distribution);

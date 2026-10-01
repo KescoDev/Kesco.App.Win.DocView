@@ -1,5 +1,9 @@
 # DocView.Domain
 
+DocumentContentCriterion expresses electronic-form/image record existence independently
+of local files, main-image pointers and completion status. DocumentContentSearchTests
+covers both polarities, legacy XML aliases and retained integrity diagnostics.
+
 PrintedFormCriterion captures exact semicolon-separated catalog names and presence/
 absence quantification. DIV-020 applies AND/OR to each name's absence; an empty list
 means any printed form. Original text survives. PrintedFormSearchTests covers truth

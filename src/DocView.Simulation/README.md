@@ -1,5 +1,9 @@
 # DocView.Simulation
 
+Content-presence searches reuse owned completion snapshots for form/image existence.
+Missing snapshot data is a fixture error, not inferred absence. Broken content is
+still returned with the approved independent integrity diagnostic.
+
 SimulatedPrintedForm facts carry an authorized image's form ID and name resolved in
 the synthetic operator language. The found store copies lists; absent fixture entries
 have no printed forms. Matching models exact names with SQL trailing-space equality,

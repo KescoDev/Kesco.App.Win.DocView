@@ -94,6 +94,10 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case PrintedFormCriterion form:
                     predicates.Add(PrintedFormSearchSql.Compile(form, key, parameters));
                     break;
+                case DocumentContentCriterion content:
+                    string view = content.Kind == DocumentContentKind.ElectronicForm ? "vwДокументыДанные" : "vwИзображенияДокументов";
+                    predicates.Add($"{(content.Exists ? "" : "NOT ")}EXISTS(SELECT 1 FROM dbo.{view} content WHERE content.КодДокумента=d.КодДокумента)");
+                    break;
                 case ImageDistributionCriterion distribution:
                     predicates.Add(DistributionSearchSql.Compile(distribution, key, declarations, parameters));
                     break;

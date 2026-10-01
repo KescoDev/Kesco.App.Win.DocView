@@ -159,6 +159,15 @@ try{
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1001')} 'Printed form presence AND differs'
     $checks.Add('DIV-020-printed-form-presence-and-individual-absence-quantifiers')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1003,1008,1125"/><Option name="ЭлФормаОтсутствует"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.' -and (Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*Ошибка целостности БД*'} 'Absent form filter lost damaged-row diagnostic'
+    if($null -eq (Find-Control $dialog 'Found.Document.1125')){throw 'Content search hid damaged document'}
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1003,1008,1125"/><Option name="Image.ИзображениеОтсутствует"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.' -and $null -ne (Find-Control $dialog 'Found.Document.1008')} 'Absent image alias differs'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'content-presence-search.png')
+    $checks.Add('content-existence-with-DIV-013-diagnostic-and-legacy-image-alias')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

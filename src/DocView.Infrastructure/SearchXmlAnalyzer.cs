@@ -63,6 +63,10 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                         (string?)option.Attribute("value") ?? "", string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
+                    "ЭлФорма" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, true),
+                    "ЭлФормаОтсутствует" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, false),
+                    "Image.Изображение" => new DocumentContentCriterion(DocumentContentKind.Image, true),
+                    "ИзображениеОтсутствует" or "Image.ИзображениеОтсутствует" => new DocumentContentCriterion(DocumentContentKind.Image, false),
                     _ => null
                 };
                 if (criterion is null) review.Add(new(i + 1, name, "Условие пока не поддерживается новой реализацией."));

@@ -43,10 +43,11 @@ internal static class Program
                     new(1003, 3, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111", Successful: false)
                 ], completionSnapshots: Enumerable.Range(1, 125).ToDictionary(i => i + 1000, i => i switch
                 {
-                    1 => new DocView.Domain.DocumentCompletionSnapshot(true, [1], []),
-                    2 => new DocView.Domain.DocumentCompletionSnapshot(true, [2], []),
+                    1 => new DocView.Domain.DocumentCompletionSnapshot(true, [1], [[],[]]),
+                    2 => new DocView.Domain.DocumentCompletionSnapshot(true, [2], [[]]),
                     3 => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[1], [2]]),
                     4 => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[1]]),
+                    8 => new DocView.Domain.DocumentCompletionSnapshot(true, [], []),
                     124 when integrityDemo => new DocView.Domain.DocumentCompletionSnapshot(false, [1], [[]]),
                     125 when integrityDemo => new DocView.Domain.DocumentCompletionSnapshot(false, [], []),
                     _ => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[]])
