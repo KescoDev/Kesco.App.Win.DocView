@@ -29,6 +29,7 @@ internal sealed class FoundSearchWindow : Window
     private readonly TextBlock status;
     private readonly TextBlock integrityError;
     private readonly Button replace, intersect, add, refresh, previous, next, cancel;
+    private readonly Button removeFound;
     private bool closing, allowClose;
     internal FoundSearchWindow(FoundSearchController controller)
     {
@@ -63,6 +64,8 @@ internal sealed class FoundSearchWindow : Window
         next = Button("Далее", "Next", () => controller.ChangePageAsync(1));
         cancel = Button("Отмена операции", "Cancel", () => { controller.Cancel(); return Task.CompletedTask; });
         foreach (var button in new[] { refresh, previous, next, cancel }) navigation.Children.Add(button);
+        removeFound = Button("Удалить из найденных", "RemoveFound", RemoveSelectedAsync);
+        navigation.Children.Add(removeFound);
         navigation.Children.Add(Button("Закрыть", "Close", () => { Close(); return Task.CompletedTask; }));
         results = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, SelectionMode = DataGridSelectionMode.Single };
         ScrollViewer.SetCanContentScroll(results, true);
@@ -72,6 +75,7 @@ internal sealed class FoundSearchWindow : Window
         var rowStyle = new Style(typeof(DataGridRow));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(FoundDocument.DocumentId)) { StringFormat = "Found.Document.{0}" }));
         results.RowStyle = rowStyle;
+        results.SelectionChanged += (_, _) => UpdateState();
         foreach (var (header, property) in new[] { ("Код", nameof(FoundDocument.DocumentId)), ("Название", nameof(FoundDocument.Title)), ("Тип", nameof(FoundDocument.TypeName)), ("Номер", nameof(FoundDocument.Number)), ("Дата", nameof(FoundDocument.DocumentDate)) })
             results.Columns.Add(new DataGridTextColumn { Header = header, Binding = new Binding(property), Width = property == nameof(FoundDocument.Title) ? new DataGridLength(1, DataGridLengthUnitType.Star) : DataGridLength.Auto });
         layout.Children.Add(results); Content = layout;
@@ -112,6 +116,9 @@ internal sealed class FoundSearchWindow : Window
     /// <summary>Forwards the selected input surface and action; all parsing, confirmation and persistence remain in the controller.</summary>
     private Task SearchAsync(FoundSearchMode mode) => !ReferenceEquals(inputTabs.SelectedItem, inputTabs.Items[0])
         ? controller.SearchXmlAsync(xmlInput!.Text, mode) : controller.SearchAsync(codes.Text, mode);
+    /// <summary>Captures the selected row identity; controller revalidates its current-page membership before the write.</summary>
+    private Task RemoveSelectedAsync() => results.SelectedItem is FoundDocument row
+        ? controller.RemoveFromFoundAsync(row.DocumentId) : Task.CompletedTask;
     /// <summary>Creates name-only saved-query controls on demand; lifecycle commands stay in portable MVC/Application.</summary>
     private void EnsureSavedEditor()
     {
@@ -189,6 +196,7 @@ internal sealed class FoundSearchWindow : Window
         previous.IsEnabled = !controller.IsBusy && controller.Offset > 0;
         next.IsEnabled = !controller.IsBusy && controller.HasMore;
         cancel.IsEnabled = controller.IsBusy;
+        removeFound.IsEnabled = controller.SupportsRemoval && controller.CanSearch && results.SelectedItem is FoundDocument;
     }
     /// <summary>Cancels and drains the controller before releasing event subscriptions and allowing final close.</summary>
     protected override async void OnClosing(CancelEventArgs e)

@@ -7,8 +7,20 @@ namespace DocView.Simulation;
 /// <remarks>Owns its in-memory document catalog and result set. One semaphore protects read/write snapshots;
 /// a replacement is built separately and published only after the cancellation check. No schema or production
 /// authorization is simulated. Tests may inject a pre-commit failure; callers own and await all tasks.</remarks>
-public sealed class SimulatedFoundSearchStore : IFoundSearchStore
+public sealed class SimulatedFoundSearchStore : IFoundSearchStore, IFoundResultEditor
 {
+    /// <inheritdoc />
+    public async Task<FoundSearchReceipt?> RemoveAsync(int documentId, CancellationToken token)
+    {
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            var next = new HashSet<int>(found); next.Remove(documentId);
+            await beforeCommit(token).ConfigureAwait(false); token.ThrowIfCancellationRequested(); found = next;
+            return new(found.Count, found.Count(id => documents[id].ContentMissing), found.Count(id => documents[id].SignatureWithoutForm));
+        }
+        finally { gate.Release(); }
+    }
     // Protects atomic publication of the found set and consistent page snapshots.
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly IReadOnlyDictionary<int, FoundDocument> documents;

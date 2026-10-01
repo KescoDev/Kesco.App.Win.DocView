@@ -17,6 +17,14 @@ public interface IFoundSearchStore
     Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token);
 }
 
+/// <summary>Optional current-operator found-membership editing port, independent of document deletion and search criteria.</summary>
+public interface IFoundResultEditor
+{
+    /// <summary>Atomically removes one captured document ID from the operator's found set; no-op when absent.</summary>
+    /// <remarks>Rechecks identity/access inside the transaction. Never deletes the document, work membership or a saved query.</remarks>
+    Task<FoundSearchReceipt?> RemoveAsync(int documentId, CancellationToken token);
+}
+
 /// <summary>Safe persistence failure for search; the UI must reconcile before offering another mutation.</summary>
 public sealed class FoundSearchException(Guid operationId, bool commitOutcomeUnknown)
     : Exception("Не удалось обновить найденные документы. Обновите результаты.")
@@ -33,6 +41,19 @@ public sealed class FoundSearchException(Guid operationId, bool commitOutcomeUnk
 /// Only safe operation IDs/counts/types and duration are logged; no criteria or document titles.</remarks>
 public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSearchService> logger, TimeSpan? timeout = null)
 {
+    /// <summary>Whether the selected provider implements the legacy single-row remove-from-found action.</summary>
+    public bool SupportsRemoval => store is IFoundResultEditor;
+    /// <summary>Removes one positive captured identity using the same observed deadline and confirmed-receipt contract as search.</summary>
+    public Task<FoundSearchReceipt?> RemoveAsync(int documentId, CancellationToken token)
+    {
+        if (documentId <= 0) throw new ArgumentOutOfRangeException(nameof(documentId));
+        if (store is not IFoundResultEditor editor) throw new NotSupportedException("Found removal is unavailable.");
+        return RunAsync("Found.Remove", async ct =>
+        {
+            var receipt = await editor.RemoveAsync(documentId, ct).ConfigureAwait(false);
+            ValidateReceipt(receipt); return receipt;
+        }, token);
+    }
     /// <summary>Applies the captured typed criterion and validates the confirmed receipt without retrying.</summary>
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token)
     {

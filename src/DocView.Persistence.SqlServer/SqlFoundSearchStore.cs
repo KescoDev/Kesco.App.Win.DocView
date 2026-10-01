@@ -10,8 +10,26 @@ namespace DocView.Persistence.SqlServer;
 /// even when the found set is empty. Legacy clients do not share that protocol: cross-client concurrency still needs
 /// production validation. Existing views/INSTEAD OF INSERT retain SID authorization and deduplication; no DDL.
 /// Candidate IDs are XML parameters, not interpolated SQL. Stored results stay in SQL; only one count/page is materialized.</remarks>
-public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database) : IFoundSearchStore
+public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database) : IFoundSearchStore, IFoundResultEditor
 {
+    /// <inheritdoc />
+    public Task<FoundSearchReceipt?> RemoveAsync(int documentId, CancellationToken token) => Translate<FoundSearchReceipt?>(async () =>
+    {
+        var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Remove", $"""
+            DECLARE @Employee int;
+            SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники WITH(UPDLOCK,HOLDLOCK)
+              WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
+            IF @Employee IS NULL RETURN;
+            DELETE f FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee AND f.КодДокумента=@DocumentId
+              AND EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=f.КодДокумента);
+            SELECT (SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee) AS Count,
+              (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
+                AND {MissingContent("f.КодДокумента")}) AS MissingContentCount,
+              (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
+                AND {SignatureWithoutForm("f.КодДокумента")}) AS SignatureWithoutFormCount;
+            """, new { DocumentId = documentId }, token).ConfigureAwait(false);
+        return rows.SingleOrDefault();
+    });
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
         SearchCriteriaAsync(new([new DocumentIdsCriterion(request.DocumentIds)], request.Mode), token);

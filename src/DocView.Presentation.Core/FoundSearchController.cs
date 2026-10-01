@@ -24,6 +24,21 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
     private int xmlRevision;
     /// <summary>Whether composition supplies the implemented XML criterion analyzer.</summary>
     public bool SupportsXml => xmlAnalyzer is not null;
+    /// <summary>Whether composition supplies found-membership removal.</summary>
+    public bool SupportsRemoval => service.SupportsRemoval;
+    /// <summary>Removes only a captured row present on the current page, preserving legacy single-selection semantics.</summary>
+    public Task RemoveFromFoundAsync(int documentId)
+    {
+        if (!CanSearch || !SupportsRemoval || !Items.Any(x => x.DocumentId == documentId)) return Task.CompletedTask;
+        InvalidateXmlReview();
+        return Submit(async token =>
+        {
+            RequiresReconciliation = true; Receipt = null;
+            Receipt = await service.RemoveAsync(documentId, token);
+            await ReadPageAsync(0, token); ShowIntegrityError(Receipt);
+            Status = Receipt is null ? "Текущий сотрудник не определён. Список не изменён." : "Документ удалён из найденных. Сам документ сохранён.";
+        });
+    }
     /// <summary>Review of repairs, retained conditions and proposed omissions. Never log this user-visible text.</summary>
     public string XmlReview { get; private set; } = "";
     /// <summary>Whether a captured XML query is awaiting explicit DIV-008 skip/unrestricted confirmation.</summary>
