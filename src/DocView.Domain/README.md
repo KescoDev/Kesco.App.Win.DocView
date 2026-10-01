@@ -1,5 +1,10 @@
 # DocView.Domain
 
+DocumentDescriptionCriterion preserves the legacy comma-separated list and AND/OR
+substring contract. Original whitespace/punctuation survives; empty entries are
+invalid. DescriptionSearchTests covers bounds and XML review. Alphabet equivalence
+is deliberately restricted to title/number and does not apply to descriptions.
+
 FreeSearchCriterion owns original input and bounded lexical spans (DIV-016).
 FreeSearchDate recognizes the two explicit calendar formats from DIV-017; catalog
 interpretation belongs to providers. FreeSearchInputTests/FreeSearchExecutionTests

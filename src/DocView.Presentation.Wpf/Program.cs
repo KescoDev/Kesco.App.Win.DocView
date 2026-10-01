@@ -50,7 +50,7 @@ internal static class Program
                     124 when integrityDemo => new DocView.Domain.DocumentCompletionSnapshot(false, [1], [[]]),
                     125 when integrityDemo => new DocView.Domain.DocumentCompletionSnapshot(false, [], []),
                     _ => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[]])
-                }));
+                }), descriptions: new Dictionary<int,string> { [1005] = "Alpha O'Brien_%[x]~", [1006] = "Alpha Beta" });
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

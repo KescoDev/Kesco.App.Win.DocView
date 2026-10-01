@@ -124,6 +124,14 @@ try{
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1005')} 'ISO date was guessed or permuted'
     $checks.Add('DIV-016-literal-free-search-and-DIV-017-explicit-date')
+    $descriptionXml='<Options><Option name="Описание" value="Alpha,O&apos;Brien_%[x]~" mode="and"/></Options>'
+    Act 'set-text' 'Found.Xml' $descriptionXml
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and (Find-Control $dialog 'Found.XmlReview').Current.Name -like '*описание содержит (И)*'} 'Description search did not finish'
+    if($null -eq (Find-Control $dialog 'Found.Document.1005')){throw 'Literal description AND did not select the expected document'}
+    if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $descriptionXml){throw 'Description search modified original XML'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'description-literal.png')
+    $checks.Add('description-list-and-literal-apostrophe-and-wildcards')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

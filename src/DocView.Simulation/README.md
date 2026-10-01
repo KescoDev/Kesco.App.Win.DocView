@@ -1,5 +1,9 @@
 # DocView.Simulation
 
+SimulatedFoundSearchStore optionally owns synthetic descriptions separate from
+result rows. Description searches use literal substring AND/OR; omitted fixture
+descriptions are empty. Shared DescriptionSearchTests examples also run on SQL.
+
 SimulatedFreeSearch interprets the whole synthetic authorized catalog before other
 AND conditions, preserving type/title recognition, number OR and last-date rules.
 Optional additionalSearchTypes model types without visible documents. It owns type

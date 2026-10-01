@@ -56,6 +56,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     // The audited title override produces contains for both legacy modes, unlike generic TextOption.
                     "Название" => new DocumentTextCriterion(DocumentTextField.Title, (string?)option.Attribute("value") ?? ""),
                     "Номер" => ParseNumber(option),
+                    "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
+                        string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
                     _ => null
@@ -71,6 +73,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
+        if (criteria.OfType<DocumentDescriptionCriterion>().Sum(x => x.Terms.Count) > 128)
+            return new(normalized, false, [], review.AsReadOnly(), "Поиск описания содержит более 128 фрагментов. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
     }
 

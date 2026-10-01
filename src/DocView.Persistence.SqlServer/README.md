@@ -1,5 +1,10 @@
 # DocView.Persistence.SqlServer
 
+DescriptionSearchSql compiles literal substring lists on authorized document
+descriptions, reusing SQL escaping without title/number normalization. A grouped
+AND/OR expression participates in the existing atomic found-set transaction.
+DescriptionSearchSqlStandTests exercises rollback fixtures, set modes and rights.
+
 FreeSearchSql interprets ordered free-search tokens against authorized titles and
 the existing type catalog before date/number matching. Candidate sets remain in
 SQL2008R2 table variables inside the found-set transaction; DataAccess remains the

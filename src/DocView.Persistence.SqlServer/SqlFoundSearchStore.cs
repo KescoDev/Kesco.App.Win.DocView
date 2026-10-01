@@ -85,6 +85,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case FreeSearchCriterion free:
                     predicates.Add(FreeSearchSql.Compile(free, key, declarations, parameters));
                     break;
+                case DocumentDescriptionCriterion description:
+                    predicates.Add(DescriptionSearchSql.Compile(description, key, declarations, parameters));
+                    break;
                 case ImageDistributionCriterion distribution:
                     predicates.Add(DistributionSearchSql.Compile(distribution, key, declarations, parameters));
                     break;
