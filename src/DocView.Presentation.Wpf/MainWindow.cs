@@ -550,8 +550,15 @@ internal sealed class MainWindow : Window
     private Task OpenSearchAsync()
     {
         if (!CanOpenSearch) return Task.CompletedTask;
-        var operation = searchFactory!(); workController = operation; workWindow = new FoundSearchWindow(operation) { Owner = this };
-        workWindow.Closed += async (_, _) => { await operation.DisposeAsync(); workWindow = null; workController = null; UpdateState(); };
+        var operation = searchFactory!(); int? employeeId = OwnEmployeeId; operation.SetEditorOperator(employeeId); workController = operation;
+        var search = new FoundSearchWindow(operation, documentWorkFactory is not null && employeeId.HasValue
+            ? () => documentWorkFactory(employeeId.Value) : null) { Owner = this }; workWindow = search;
+        workWindow.Closed += async (_, _) =>
+        {
+            await operation.DisposeAsync(); workWindow = null; workController = null;
+            if (!closing && search.RequiresOwnerRefresh) await RunAsync(model.RefreshAsync);
+            UpdateState();
+        };
         workWindow.Show(); UpdateState(); return Task.CompletedTask;
     }
     private bool CanOpenSend=>CanOpenMailingLists && sendFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length is >0 and <=100;

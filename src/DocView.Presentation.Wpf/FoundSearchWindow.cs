@@ -10,14 +10,23 @@ namespace DocView.Presentation.Wpf;
 
 /// <summary>ID and XML search with explicit criterion review and the three operations on persisted found documents.</summary>
 /// <remarks>MainWindow owns this modeless View. The controller owns all validation, writes, paging and cancellation.
-/// Closing drains the controller. This slice does not yet replace the full legacy XML criterion editor.</remarks>
-internal sealed class FoundSearchWindow : Window
+/// Closing drains the controller and owned work child. Optional criterion/saved visuals are constructed lazily;
+/// catalog pickers and complete document content belong to B09/B10 rather than WPF search event handlers.</remarks>
+internal sealed partial class FoundSearchWindow : Window
 {
     private readonly FoundSearchController controller;
+    private readonly Func<DocumentWorkController>? documentWorkFactory;
+    private DocumentWorkWindow? documentWindow;
+    private DocumentWorkController? documentOperation;
+    /// <summary>Propagates confirmed/uncertain child work mutations to the owning archive's refresh on close.</summary>
+    internal bool RequiresOwnerRefresh { get; private set; }
     private readonly TextBox codes;
     private readonly TabControl inputTabs;
     private readonly TabItem xmlTab;
     private readonly TabItem savedTab;
+    private readonly TabItem criteriaTab;
+    private string draftXml = "<Options />";
+    private bool synchronizingXml;
     private ListBox? savedList;
     private TextBox? savedName;
     private TextBlock? savedStatus;
@@ -30,10 +39,12 @@ internal sealed class FoundSearchWindow : Window
     private readonly TextBlock integrityError;
     private readonly Button replace, intersect, add, refresh, previous, next, cancel;
     private readonly Button removeFound;
+    private readonly Button openFound;
     private bool closing, allowClose;
-    internal FoundSearchWindow(FoundSearchController controller)
+    internal FoundSearchWindow(FoundSearchController controller, Func<DocumentWorkController>? documentWorkFactory = null)
     {
         this.controller = controller;
+        this.documentWorkFactory = documentWorkFactory;
         Title = "Поиск — Найденные"; Width = 900; Height = 760; MinWidth = 700; MinHeight = 600;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
@@ -45,6 +56,8 @@ internal sealed class FoundSearchWindow : Window
         codes = new TextBox { MaxLength = 110000, Padding = new Thickness(4) }; AutomationProperties.SetAutomationId(codes, "Found.Codes"); idPanel.Children.Add(codes);
         var idTab = new TabItem { Header = "По кодам", Content = idPanel };
         AutomationProperties.SetAutomationId(idTab, "Found.IdTab"); inputTabs.Items.Add(idTab);
+        criteriaTab = new TabItem { Header = "Условия", IsEnabled = controller.SupportsCriteriaEditor };
+        AutomationProperties.SetAutomationId(criteriaTab, "Found.CriteriaTab"); inputTabs.Items.Add(criteriaTab);
         xmlTab = new TabItem { Header = "XML-критерии", IsEnabled = controller.SupportsXml };
         AutomationProperties.SetAutomationId(xmlTab, "Found.XmlTab"); inputTabs.Items.Add(xmlTab);
         savedTab = new TabItem { Header = "Сохранённые запросы", IsEnabled = controller.SupportsSavedQueries };
@@ -66,6 +79,8 @@ internal sealed class FoundSearchWindow : Window
         foreach (var button in new[] { refresh, previous, next, cancel }) navigation.Children.Add(button);
         removeFound = Button("Удалить из найденных", "RemoveFound", RemoveSelectedAsync);
         navigation.Children.Add(removeFound);
+        openFound = Button("Расположения / добавить в работу…", "OpenDocument", OpenSelectedDocumentAsync);
+        navigation.Children.Add(openFound);
         navigation.Children.Add(Button("Закрыть", "Close", () => { Close(); return Task.CompletedTask; }));
         results = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, SelectionMode = DataGridSelectionMode.Single };
         ScrollViewer.SetCanContentScroll(results, true);
@@ -76,6 +91,7 @@ internal sealed class FoundSearchWindow : Window
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(FoundDocument.DocumentId)) { StringFormat = "Found.Document.{0}" }));
         results.RowStyle = rowStyle;
         results.SelectionChanged += (_, _) => UpdateState();
+        results.MouseDoubleClick += async (_, _) => await OpenSelectedDocumentAsync();
         foreach (var (header, property) in new[] { ("Код", nameof(FoundDocument.DocumentId)), ("Название", nameof(FoundDocument.Title)), ("Тип", nameof(FoundDocument.TypeName)), ("Номер", nameof(FoundDocument.Number)), ("Дата", nameof(FoundDocument.DocumentDate)) })
             results.Columns.Add(new DataGridTextColumn { Header = header, Binding = new Binding(property), Width = property == nameof(FoundDocument.Title) ? new DataGridLength(1, DataGridLengthUnitType.Star) : DataGridLength.Auto });
         layout.Children.Add(results); Content = layout;
@@ -85,6 +101,11 @@ internal sealed class FoundSearchWindow : Window
             if (!ReferenceEquals(e.Source, inputTabs)) return;
             controller.InvalidateXmlReview();
             if (ReferenceEquals(inputTabs.SelectedItem, xmlTab)) EnsureXmlEditor();
+            if (ReferenceEquals(inputTabs.SelectedItem, criteriaTab))
+            {
+                EnsureCriteriaEditor();
+                if (controller.CriteriaDocument is null) await controller.LoadCriteriaAsync(draftXml);
+            }
             if (ReferenceEquals(inputTabs.SelectedItem, savedTab))
             {
                 bool first = savedList is null; EnsureSavedEditor();
@@ -101,9 +122,13 @@ internal sealed class FoundSearchWindow : Window
         var panel = new StackPanel { Margin = new Thickness(4) };
         panel.Children.Add(new TextBlock { Text = "Условия поиска: документы, контрагенты, формы, изображения, подписи, сообщения, финансовые операции и связи. Невалидные или неизвестные условия требуют явного подтверждения пропуска.", TextWrapping = TextWrapping.Wrap });
         xmlInput = new TextBox { AcceptsReturn = true, Height = 100, MaxLength = 262144, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Text = "<Options><Option name=\"КодДокумента\" value=\"\" /></Options>" };
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Text = draftXml };
         AutomationProperties.SetAutomationId(xmlInput, "Found.Xml"); panel.Children.Add(xmlInput);
-        xmlInput.TextChanged += (_, _) => { controller.InvalidateXmlReview(); controller.InvalidateSavedConfirmation(); };
+        xmlInput.TextChanged += (_, _) =>
+        {
+            draftXml = xmlInput.Text;
+            if (!synchronizingXml) controller.InvalidateCriteriaEditor();
+        };
         xmlReview = new TextBlock { TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(xmlReview, "Found.XmlReview");
         panel.Children.Add(new ScrollViewer { Content = xmlReview, Height = 80, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
@@ -115,7 +140,7 @@ internal sealed class FoundSearchWindow : Window
     }
     /// <summary>Forwards the selected input surface and action; all parsing, confirmation and persistence remain in the controller.</summary>
     private Task SearchAsync(FoundSearchMode mode) => !ReferenceEquals(inputTabs.SelectedItem, inputTabs.Items[0])
-        ? controller.SearchXmlAsync(xmlInput!.Text, mode) : controller.SearchAsync(codes.Text, mode);
+        ? controller.SearchXmlAsync(draftXml, mode) : controller.SearchAsync(codes.Text, mode);
     /// <summary>Captures the selected row identity; controller revalidates its current-page membership before the write.</summary>
     private Task RemoveSelectedAsync() => results.SelectedItem is FoundDocument row
         ? controller.RemoveFromFoundAsync(row.DocumentId) : Task.CompletedTask;
@@ -123,9 +148,8 @@ internal sealed class FoundSearchWindow : Window
     private void EnsureSavedEditor()
     {
         if (savedList is not null) return;
-        EnsureXmlEditor();
         var panel = new StackPanel { Margin = new Thickness(4) };
-        panel.Children.Add(new TextBlock { Text = "Откройте запрос для загрузки условий. Сохранение использует условия вкладки XML.", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "Откройте запрос для загрузки условий. Сохранение использует текущие условия поиска.", TextWrapping = TextWrapping.Wrap });
         savedList = new ListBox { Height = 90, DisplayMemberPath = nameof(SavedQuerySummary.Name) };
         ScrollViewer.SetCanContentScroll(savedList, true); VirtualizingPanel.SetIsVirtualizing(savedList, true);
         VirtualizingPanel.SetVirtualizationMode(savedList, VirtualizationMode.Recycling);
@@ -140,16 +164,17 @@ internal sealed class FoundSearchWindow : Window
             if (savedList.SelectedItem is not SavedQuerySummary selected) return;
             await controller.OpenSavedAsync(selected.Id);
             if (controller.OpenedQuery is not { } opened) return;
-            savedName.Text = opened.Name; xmlInput!.Text = opened.Xml; inputTabs.SelectedItem = xmlTab;
+            savedName.Text = opened.Name; SetDraftXml(opened.Xml); controller.InvalidateCriteriaEditor();
+            inputTabs.SelectedItem = controller.SupportsCriteriaEditor ? criteriaTab : xmlTab;
         }));
         actions.Children.Add(Button("Обновить список", "RefreshSaved", () => controller.RefreshSavedAsync()));
         savedPrevious = Button("Назад", "SavedPrevious", () => controller.RefreshSavedAsync(Math.Max(0, controller.SavedOffset - 100)));
         savedNext = Button("Далее", "SavedNext", () => controller.RefreshSavedAsync(checked(controller.SavedOffset + 100)));
         actions.Children.Add(savedPrevious); actions.Children.Add(savedNext);
         var mutations = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) }; panel.Children.Add(mutations);
-        saveQuery = Button("Сохранить", "SaveQuery", () => controller.SaveQueryAsync(savedName.Text, xmlInput!.Text));
-        saveAsQuery = Button("Сохранить как", "SaveAsQuery", () => controller.SaveQueryAsync(savedName.Text, xmlInput!.Text, saveAs: true));
-        renameQuery = Button("Переименовать", "RenameQuery", () => controller.SaveQueryAsync(savedName.Text, xmlInput!.Text, renameOnly: true));
+        saveQuery = Button("Сохранить", "SaveQuery", () => controller.SaveQueryAsync(savedName.Text, draftXml));
+        saveAsQuery = Button("Сохранить как", "SaveAsQuery", () => controller.SaveQueryAsync(savedName.Text, draftXml, saveAs: true));
+        renameQuery = Button("Переименовать", "RenameQuery", () => controller.SaveQueryAsync(savedName.Text, draftXml, renameOnly: true));
         deleteQuery = Button("Удалить запрос", "DeleteQuery", () => { controller.RequestDeleteSaved(); return Task.CompletedTask; });
         confirmSaved = Button("Подтвердить действие", "ConfirmSaved", controller.ConfirmSavedChangeAsync);
         foreach (var button in new[] { saveQuery, saveAsQuery, renameQuery, deleteQuery, confirmSaved }) mutations.Children.Add(button);
@@ -169,6 +194,7 @@ internal sealed class FoundSearchWindow : Window
     private void UpdateState()
     {
         results.ItemsSource = controller.Items; status.Text = controller.Status;
+        UpdateCriteriaState();
         integrityError.Text = controller.IntegrityError;
         integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         codes.IsEnabled = !controller.IsBusy;
@@ -177,7 +203,7 @@ internal sealed class FoundSearchWindow : Window
         if (confirmXml is not null)
         {
             confirmXml.IsEnabled = controller.CanConfirmXml;
-            confirmXml.Content = controller.IsUnrestrictedXmlConfirmation ? "Подтвердить поиск без ограничений" : "Подтвердить пропуск условий";
+            confirmXml.Content = controller.IsUnrestrictedXmlConfirmation ? "Подтвердить поиск без ограничений" : controller.IsBroadXmlConfirmation ? "Подтвердить широкий поиск" : "Подтвердить пропуск условий";
         }
         if (cancelReview is not null) cancelReview.IsEnabled = controller.CanConfirmXml;
         if (savedList is not null)
@@ -191,20 +217,48 @@ internal sealed class FoundSearchWindow : Window
             savedPrevious!.IsEnabled = !controller.IsBusy && controller.SavedOffset > 0;
             savedNext!.IsEnabled = !controller.IsBusy && controller.SavedHasMore;
         }
-        replace.IsEnabled = intersect.IsEnabled = add.IsEnabled = controller.CanSearch;
+        replace.IsEnabled = intersect.IsEnabled = add.IsEnabled = controller.CanSearch && documentWindow is null;
         refresh.IsEnabled = !controller.IsBusy;
         previous.IsEnabled = !controller.IsBusy && controller.Offset > 0;
         next.IsEnabled = !controller.IsBusy && controller.HasMore;
         cancel.IsEnabled = controller.IsBusy;
-        removeFound.IsEnabled = controller.SupportsRemoval && controller.CanSearch && results.SelectedItem is FoundDocument;
+        removeFound.IsEnabled = controller.SupportsRemoval && controller.CanSearch && documentWindow is null && results.SelectedItem is FoundDocument;
+        openFound.IsEnabled = controller.CanSearch && documentWindow is null && documentWorkFactory is not null && results.SelectedItem is FoundDocument;
+    }
+    /// <summary>Synchronizes the raw XML surface only when constructed, without invalidating a published editor snapshot.</summary>
+    private void SetDraftXml(string xml)
+    {
+        draftXml = xml; if (xmlInput is null || xmlInput.Text == xml) return;
+        synchronizingXml = true;
+        try { xmlInput.Text = xml; }
+        finally { synchronizingXml = false; }
     }
     /// <summary>Cancels and drains the controller before releasing event subscriptions and allowing final close.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
         closing = true; IsEnabled = false;
+        if (documentOperation is { } child)
+        {
+            await child.DisposeAsync(); RequiresOwnerRefresh |= child.RequiresOwnerRefresh; documentWindow?.Close();
+        }
         await controller.DisposeAsync(); controller.PropertyChanged -= Changed;
         // An already drained controller completes synchronously; defer Close until WPF leaves its current closing callback.
         await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+    }
+    /// <summary>Captures an authorized current-page identity and owns one established document-work child workflow.</summary>
+    private Task OpenSelectedDocumentAsync()
+    {
+        if (closing || !controller.CanSearch || documentWindow is not null || documentWorkFactory is null ||
+            results.SelectedItem is not FoundDocument row || !controller.Items.Any(x => x.DocumentId == row.DocumentId)) return Task.CompletedTask;
+        int documentId = row.DocumentId;
+        var operation = documentWorkFactory(); documentOperation = operation;
+        var child = new DocumentWorkWindow(operation, documentId) { Owner = this }; documentWindow = child;
+        child.Closed += async (_, _) =>
+        {
+            await operation.DisposeAsync(); RequiresOwnerRefresh |= operation.RequiresOwnerRefresh;
+            documentWindow = null; documentOperation = null; if (!closing) UpdateState();
+        };
+        child.Show(); UpdateState(); return Task.CompletedTask;
     }
 }

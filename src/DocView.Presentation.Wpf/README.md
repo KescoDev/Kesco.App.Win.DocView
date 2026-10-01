@@ -126,3 +126,5 @@ MainWindow forwards the authorized current card's ID; lifecycle logic stays in
 Application and remains reusable by an Avalonia UI adapter.
 
 FoundSearchWindow lazily constructs the saved-query tab. It reads name-only pages, opens selected XML without executing a search, and forwards save/save-as/rename/delete plus explicit confirmation to portable MVC state.
+
+FoundSearchWindow.CriteriaEditor creates selected option fields lazily. A captured found row may open one owned DocumentWorkWindow; closing drains both and propagates owner reconciliation. B09 catalog pickers and B10 full content remain separate.

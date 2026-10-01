@@ -152,6 +152,7 @@ internal static class Program
             ()=>new MailingListController(mailingService),
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
-            () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries)));
+            () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
+                criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()))));
     }
 }

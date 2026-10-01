@@ -118,3 +118,5 @@ cancellation and the real loopback path with an explicit simulated store.
 SavedQueryService owns B08 saved-query validation, deadlines and safe timing logs through ISavedQueryStore. Original XML is retained; malformed envelopes cannot be saved. Explicit overwrite/delete confirmation belongs to the MVC controller.
 
 IFoundResultEditor is an optional port for legacy single-row remove-from-found, with confirmed receipts/deadlines through FoundSearchService. It never deletes documents or saved queries.
+
+ISearchCriteriaEditor is the pure bounded XML editing port: read original, patch one option, remove, clear while retaining fixed restrictions. No execution or omission permission is granted by editing.

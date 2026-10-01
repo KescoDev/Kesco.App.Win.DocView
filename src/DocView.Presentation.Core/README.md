@@ -140,3 +140,5 @@ selection and unchanged preview. Navigation/cancellation reject obsolete snapsho
 NotificationControllerTests covers activation, concurrency, cancellation and lost access.
 
 FoundSearchController.SavedQueries shares the owned bounded search command queue for lazy names/open/save/rename/delete. Explicit overwrite/delete snapshots are invalidated by editor changes. Uncertain mutations require reconciliation; stale editor data is never silently rebased on a changed query.
+
+SearchCriterionCatalog describes audited editor fields without UI types. FoundSearchController.CriteriaEditor uses the same bounded queue as search and saved-query work, rejects obsolete positional snapshots and invalidates confirmations after edits.

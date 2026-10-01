@@ -1,0 +1,141 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using DocView.Application;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Lazy programmatic criterion fields; validation, original XML and fixed rules belong to the portable controller.</summary>
+internal sealed partial class FoundSearchWindow
+{
+    private ListBox? criterionRows;
+    private ComboBox? criterionType;
+    private StackPanel? criterionFields;
+    private TextBlock? criterionStatus;
+    private Button? applyCriterion, removeCriterion;
+    private SearchEditorDocument? renderedDocument;
+    private SearchEditorOption? editingOption;
+    private bool selectingCriterion;
+    private readonly Dictionary<string, Func<string>> fieldReaders = [];
+    /// <summary>Builds only the bounded option list and type selector; selected fields are constructed on demand.</summary>
+    private void EnsureCriteriaEditor()
+    {
+        if (criterionRows is not null) return;
+        var panel = new Grid { Margin = new Thickness(4), Height = 270 };
+        panel.ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star) });
+        panel.ColumnDefinitions.Add(new() { Width = new GridLength(3, GridUnitType.Star) });
+        var listSection = new DockPanel { Margin = new Thickness(0, 0, 8, 0) }; panel.Children.Add(listSection);
+        var actions = new WrapPanel(); DockPanel.SetDock(actions, Dock.Bottom); listSection.Children.Add(actions);
+        actions.Children.Add(Button("Новое условие", "NewCriterion", () =>
+        {
+            selectingCriterion = true; criterionRows!.SelectedItem = null; selectingCriterion = false; editingOption = null;
+            criterionType!.SelectedItem ??= SearchCriterionCatalog.All[0]; BuildCriterionFields(); return Task.CompletedTask;
+        }));
+        removeCriterion = Button("Удалить условие", "RemoveCriterion", () => editingOption is { } option
+            ? controller.RemoveCriterionAsync(option.Index) : Task.CompletedTask); actions.Children.Add(removeCriterion);
+        actions.Children.Add(Button("Очистить", "ClearCriteria", controller.ClearCriteriaAsync));
+        actions.Children.Add(Button("Загрузить условия", "LoadCriteria", () => controller.LoadCriteriaAsync(draftXml)));
+        criterionRows = new ListBox { DisplayMemberPath = nameof(CriterionRow.Caption) };
+        ScrollViewer.SetCanContentScroll(criterionRows, true); VirtualizingPanel.SetIsVirtualizing(criterionRows, true);
+        VirtualizingPanel.SetVirtualizationMode(criterionRows, VirtualizationMode.Recycling);
+        VirtualizingPanel.SetCacheLength(criterionRows, new VirtualizationCacheLength(0));
+        AutomationProperties.SetAutomationId(criterionRows, "Found.CriteriaRows"); listSection.Children.Add(criterionRows);
+        var detail = new DockPanel(); Grid.SetColumn(detail, 1); panel.Children.Add(detail);
+        criterionType = new ComboBox { ItemsSource = SearchCriterionCatalog.All, DisplayMemberPath = nameof(SearchCriterionDescriptor.DisplayCaption), MaxDropDownHeight = 350 };
+        AutomationProperties.SetAutomationId(criterionType, "Found.CriterionType"); DockPanel.SetDock(criterionType, Dock.Top); detail.Children.Add(criterionType);
+        var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); detail.Children.Add(footer);
+        applyCriterion = Button("Применить условие", "ApplyCriterion", async () =>
+        {
+            if (criterionType.SelectedItem is not SearchCriterionDescriptor descriptor) return;
+            var attributes = fieldReaders.ToDictionary(x => x.Key, x => x.Value());
+            await controller.ApplyCriterionAsync(editingOption?.Index, descriptor.Name, attributes);
+        }); footer.Children.Add(applyCriterion);
+        criterionStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
+        AutomationProperties.SetAutomationId(criterionStatus, "Found.CriteriaStatus"); footer.Children.Add(criterionStatus);
+        criterionFields = new StackPanel { Margin = new Thickness(0, 6, 0, 6) };
+        detail.Children.Add(new ScrollViewer { Content = criterionFields, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        criterionRows.SelectionChanged += (_, _) =>
+        {
+            if (selectingCriterion) return;
+            editingOption = (criterionRows.SelectedItem as CriterionRow)?.Option;
+            selectingCriterion = true;
+            criterionType.SelectedItem = editingOption is null ? null : SearchCriterionCatalog.Find(editingOption.Name);
+            selectingCriterion = false; BuildCriterionFields();
+        };
+        criterionType.SelectionChanged += (_, _) =>
+        {
+            if (selectingCriterion) return;
+            selectingCriterion = true; criterionRows.SelectedItem = null; selectingCriterion = false;
+            editingOption = null; BuildCriterionFields();
+        };
+        criteriaTab.Content = panel; UpdateCriteriaState();
+    }
+    /// <summary>Constructs selected fields, retaining unknown legacy choice/flag values until the user explicitly changes them.</summary>
+    private void BuildCriterionFields()
+    {
+        criterionFields!.Children.Clear(); fieldReaders.Clear();
+        if (criterionType!.SelectedItem is not SearchCriterionDescriptor descriptor)
+        {
+            criterionFields.Children.Add(new TextBlock { Text = editingOption is null ? "Выберите тип нового условия." : "Условие неизвестно редактору. Оно сохранено; удалить его можно явно.", TextWrapping = TextWrapping.Wrap });
+            UpdateCriteriaState(); return;
+        }
+        foreach (var field in descriptor.Fields)
+        {
+            string value = editingOption is null ? field.CurrentOperator ? controller.EditorOperatorId?.ToString(CultureInfo.InvariantCulture) ?? "" : field.Default
+                : editingOption.Attributes.GetValueOrDefault(field.Attribute) ?? field.LegacyDefault ?? field.Default;
+            string id = "Found.CriterionField." + field.Attribute;
+            if (field.Flag)
+            {
+                bool originallyChecked = value.Length != 0;
+                var check = new CheckBox { Content = field.Caption, IsChecked = originallyChecked, Margin = new Thickness(0, 3, 0, 3) };
+                AutomationProperties.SetAutomationId(check, id); criterionFields.Children.Add(check);
+                fieldReaders[field.Attribute] = () => check.IsChecked == true ? originallyChecked ? value : "true" : "";
+            }
+            else
+            {
+                criterionFields.Children.Add(new TextBlock { Text = field.Caption, TextWrapping = TextWrapping.Wrap });
+                if (field.Choices is { } choices)
+                {
+                    var actualChoices = choices.ToList();
+                    if (actualChoices.All(x => x.Value != value)) actualChoices.Add(new(value, "Сохранённое значение: " + value[..Math.Min(80, value.Length)]));
+                    var combo = new ComboBox { ItemsSource = actualChoices, DisplayMemberPath = nameof(SearchEditorChoice.Caption), SelectedItem = actualChoices.First(x => x.Value == value), Margin = new Thickness(0, 2, 0, 6) };
+                    AutomationProperties.SetAutomationId(combo, id); criterionFields.Children.Add(combo);
+                    fieldReaders[field.Attribute] = () => (combo.SelectedItem as SearchEditorChoice)?.Value ?? value;
+                }
+                else
+                {
+                    var text = new TextBox { Text = value, MaxLength = 110000, Margin = new Thickness(0, 2, 0, 6) };
+                    AutomationProperties.SetAutomationId(text, id); criterionFields.Children.Add(text);
+                    fieldReaders[field.Attribute] = () => text.Text;
+                }
+            }
+        }
+        criterionFields.IsEnabled = editingOption?.Fixed != true; UpdateCriteriaState();
+    }
+    /// <summary>Publishes a new immutable option list once; status/busy notifications never rebuild hidden fields or erase selection.</summary>
+    private void UpdateCriteriaState()
+    {
+        if (criterionRows is null) return;
+        if (!ReferenceEquals(renderedDocument, controller.CriteriaDocument))
+        {
+            renderedDocument = controller.CriteriaDocument;
+            selectingCriterion = true;
+            criterionRows.ItemsSource = renderedDocument?.Options.Select(x => new CriterionRow(x,
+                (x.Fixed ? "🔒 " : "") + (SearchCriterionCatalog.Find(x.Name)?.DisplayCaption ?? x.Name))).ToArray();
+            criterionType!.SelectedItem = null;
+            fieldReaders.Clear(); criterionFields!.Children.Clear();
+            criterionFields.Children.Add(new TextBlock { Text = "Выберите условие из списка или тип нового условия.", TextWrapping = TextWrapping.Wrap });
+            selectingCriterion = false; editingOption = null;
+            if (renderedDocument is not null) SetDraftXml(renderedDocument.Xml);
+        }
+        criterionStatus!.Text = controller.CriteriaStatus;
+        criterionRows.IsEnabled = criterionType!.IsEnabled = !controller.IsBusy;
+        criterionFields!.IsEnabled = !controller.IsBusy && editingOption?.Fixed != true;
+        applyCriterion!.IsEnabled = !controller.IsBusy && renderedDocument is not null && editingOption?.Fixed != true && criterionType.SelectedItem is SearchCriterionDescriptor;
+        removeCriterion!.IsEnabled = !controller.IsBusy && editingOption is { Fixed: false };
+    }
+    /// <summary>View-only caption for one controller-owned option; no XML values enter operational logs.</summary>
+    private sealed record CriterionRow(SearchEditorOption Option, string Caption);
+}

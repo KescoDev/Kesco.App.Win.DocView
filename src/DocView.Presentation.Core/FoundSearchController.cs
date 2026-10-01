@@ -10,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// <remarks>One capacity-one queue/consumer, started on the owning presentation context; caller awaits every
 /// command. Duplicate actions share the accepted task. Mutation errors require explicit read reconciliation before
 /// another search. Close cancels/drains I/O. A confirmed receipt is retained across late cancellation; no auto retry.</remarks>
-public sealed partial class FoundSearchController(FoundSearchService service, ISearchXmlAnalyzer? xmlAnalyzer = null, TimeProvider? timeProvider = null, SavedQueryService? savedQueries = null) : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class FoundSearchController(FoundSearchService service, ISearchXmlAnalyzer? xmlAnalyzer = null, TimeProvider? timeProvider = null, SavedQueryService? savedQueries = null, ISearchCriteriaEditor? criteriaEditor = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<Func<CancellationToken, Task>> queue = Channel.CreateBounded<Func<CancellationToken, Task>>(1);
     private readonly CancellationTokenSource lifetime = new();
@@ -45,6 +45,9 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
     public bool CanConfirmXml => pendingXml is not null && CanSearch;
     /// <summary>Lets the View label the confirmation as unrestricted only when no effective predicates remain.</summary>
     public bool IsUnrestrictedXmlConfirmation => pendingXml is { Criteria.Count: 0 };
+    /// <summary>Preserves SearchOptionsDialog's warning when the query contains only negative distribution conditions.</summary>
+    public bool IsBroadXmlConfirmation => pendingXml is { Criteria.Count: > 0 } review &&
+        review.Criteria.All(x => x is ImageDistributionCriterion { Negated: true });
     /// <summary>Only the current page, never the full found set.</summary>
     public IReadOnlyList<FoundDocument> Items { get; private set; } = [];
     /// <summary>Zero-based current page offset.</summary>
@@ -112,12 +115,14 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
             XmlReview = DescribeReview(analysis);
             if (!analysis.CanExecute) { Status = analysis.EnvelopeProblem!; return; }
             bool hasProblems = analysis.Review.Any(x => x.Problem is not null);
-            if (hasProblems || analysis.Criteria.Count == 0)
+            bool onlyNegativeDistribution = analysis.Criteria.Count > 0 && analysis.Criteria.All(x => x is ImageDistributionCriterion { Negated: true });
+            if (hasProblems || analysis.Criteria.Count == 0 || onlyNegativeDistribution)
             {
                 pendingXml = analysis; pendingMode = mode;
                 Status = analysis.Criteria.Count == 0
                     ? "Рабочих условий нет. Подтверждение запустит поиск БЕЗ ОГРАНИЧЕНИЙ среди доступных документов."
-                    : "Есть нерабочие условия. Пропуск возможен только после явного подтверждения показанного списка.";
+                    : hasProblems ? "Есть нерабочие условия. Пропуск возможен только после явного подтверждения показанного списка."
+                    : "Поиск содержит только условия отсутствия обработки. Он может вернуть очень много документов. Подтвердите выполнение.";
                 return;
             }
             await ExecuteCriteriaAsync(new(analysis.Criteria, mode), token);

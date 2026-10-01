@@ -31,6 +31,10 @@ older branch/publication instructions below:
   actual message; SendAndDel must not remove work in that case. Both approved
   business divergences are recorded in the single register `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses. On 2026-10-01 the
+  user explicitly reiterated: a local commit is a checkpoint, not a stop;
+  immediately continue the next scenario and the stage's testing/debugging cycle.
+  Do not end autonomous work merely because an implementation commit succeeded.
+  On 2026-10-01 the
   user delegated decisions for **every DIV**, regardless of feature or stage:
   when a legacy divergence is identified, Codex may choose and implement its
   recommended option without waiting for separate user confirmation.

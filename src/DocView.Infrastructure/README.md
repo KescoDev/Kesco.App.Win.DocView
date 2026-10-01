@@ -45,3 +45,5 @@ UdpNotificationReceiverFactory exclusively reserves a configured IPv4 endpoint i
 10300–11299; it does not guess interfaces, install native components or change the
 firewall. NotificationSubscriptionSession owns the returned socket through SQL
 cleanup. Bounded occupied/reserved-port search runs on the lifecycle worker.
+
+SearchCriteriaXmlEditor owns bounded temporary XML trees behind ISearchCriteriaEditor. It preserves original source on read and unknown metadata on edits; fixed conditions cannot be changed. Compatibility normalization remains separate.
