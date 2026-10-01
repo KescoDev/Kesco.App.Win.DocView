@@ -163,3 +163,9 @@ the B08 predicate contract, not production permissions or accounting infrastruct
 The demo supplies concrete message/form/financial/link examples; image audit facts are
 optional fixture values on SimulatedImageMetadata, with default zero/null meaning
 unrecorded synthetic metadata. New tests and simulator GUI runs await the B08 testing phase.
+
+SimulatedSignatureSearchFacts owns recorded signature metadata, authorized image IDs,
+form visibility and the independent main pointer. Null references and damaged records
+are accepted for regression scenarios. The demo includes form completions, distinct
+image annulment authors, a stamp and a mixed restricted/unrestricted image document.
+These fixtures are implementation inputs; their new GUI scenarios have not yet run.

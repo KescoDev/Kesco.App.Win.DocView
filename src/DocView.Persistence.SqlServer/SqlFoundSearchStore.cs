@@ -78,6 +78,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case MessageSearchCriterion message:
                     predicates.Add(MessageSearchSql.Compile(message, key, parameters));
                     break;
+                case SignatureSearchCriterion signature:
+                    predicates.Add(SignatureSearchSql.Compile(signature, key, parameters));
+                    break;
                 case DocumentRelationCriterion or LinkedDocumentTypeCriterion:
                     predicates.Add(DocumentLinkSearchSql.Compile(request.Criteria[i], key, declarations, parameters));
                     break;

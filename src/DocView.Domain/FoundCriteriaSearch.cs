@@ -73,7 +73,8 @@ public sealed class FoundCriteriaSearch
             criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<DocumentTypeCriterion>().Sum(x => x.Selections.Count) + criteria.OfType<ImageActorCriterion>().Sum(x=>x.Employees.Count) +
             criteria.OfType<MessageSearchCriterion>().Sum(x => x.Senders.Count + x.Recipients.Count) +
             criteria.OfType<RecordedEditorCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<ContractCuratorCriterion>().Sum(x => x.Employees.Count) +
-            criteria.OfType<LinkedDocumentTypeCriterion>().Sum(x => x.Types?.Selections.Count ?? 0) > 10000)
+            criteria.OfType<LinkedDocumentTypeCriterion>().Sum(x => x.Types?.Selections.Count ?? 0) +
+            criteria.OfType<SignatureSearchCriterion>().Sum(x => x.Ids.Count) > 10000)
             throw new ArgumentException("Search criterion capacity exceeded.", nameof(criteria));
         if (criteria.Count == 0 && !allowUnrestricted) throw new ArgumentException("Unrestricted search requires acknowledgement.", nameof(criteria));
         if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)

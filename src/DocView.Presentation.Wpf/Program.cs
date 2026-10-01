@@ -78,7 +78,18 @@ internal static class Program
                     contractCurators:i==3 ? [1,2] : [], accountingDocument:i==6,
                     postingAccountingIds:i==1 ? [1] : [],
                     operations:i==2 ? [new(1,new(2026,10,1),true,false),new(2,new(2026,9,30),false,true)] : [])),
-                links:[new(1001,1002),new(1002,1003),new(1001,1006)]);
+                links:[new(1001,1002),new(1002,1003),new(1001,1006)],
+                signatureFacts: Enumerable.Range(1,125).ToDictionary(i=>i+1000,i=>new SimulatedSignatureSearchFacts(
+                    i switch
+                    {
+                        1=>[new(1,null,1,null,new(2026,10,1)),new(100,11,1,null,new(2026,10,1),1),new(101,11,1,null,new(2026,10,1))],
+                        2=>[new(1,null,2,null,new(2026,10,1))],
+                        3=>[new(2,31,1,null,new(2026,10,1)),new(2,32,2,null,new(2026,10,1))],
+                        4=>[new(2,41,1,null,new(2026,10,1))],
+                        124 when integrityDemo=>[new(1,null,1,null,new(2026,10,1))],
+                        _=>[]
+                    }, i==8 || integrityDemo && i==125 ? [] : i is 1 or 3 ? [i*10+1,i*10+2] : [i*10+1],
+                    hasForm:i is 1 or 2 or 8,hasMainImage:i!=8 && (!integrityDemo || i!=125))));
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

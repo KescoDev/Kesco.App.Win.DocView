@@ -29,6 +29,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, SimulatedSearchMessage[]> messages;
     private readonly IReadOnlyDictionary<int, SimulatedFormFinancialFacts> formFinancialFacts;
     private readonly SimulatedDocumentLinkSearch links;
+    private readonly IReadOnlyDictionary<int, SimulatedSignatureSearchFacts> signatureFacts;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -61,7 +62,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         IReadOnlyDictionary<int, IReadOnlyList<SimulatedImageMetadata>>? imageMetadata = null,
         IEnumerable<SimulatedSearchMessage>? messages = null,
         IReadOnlyDictionary<int, SimulatedFormFinancialFacts>? formFinancialFacts = null,
-        IEnumerable<SimulatedSearchDocumentLink>? links = null)
+        IEnumerable<SimulatedSearchDocumentLink>? links = null,
+        IReadOnlyDictionary<int, SimulatedSignatureSearchFacts>? signatureFacts = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -88,6 +90,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.messages = (messages ?? []).GroupBy(x => x.DocumentId).ToDictionary(x => x.Key, x => x.ToArray());
         this.formFinancialFacts = formFinancialFacts?.ToDictionary(x => x.Key, x => x.Value) ?? [];
         this.links = new(links ?? []);
+        this.signatureFacts = signatureFacts?.ToDictionary(x => x.Key, x => x.Value) ?? [];
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -123,6 +126,10 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 else if (criterion is MessageSearchCriterion message)
                 {
                     matches.RemoveWhere(id => !(messages.GetValueOrDefault(id) ?? []).Any(row => row.Matches(message)));
+                }
+                else if (criterion is SignatureSearchCriterion signature)
+                {
+                    matches.RemoveWhere(id => !signatureFacts[id].Matches(signature));
                 }
                 else if (criterion is DocumentRelationCriterion relation)
                 {

@@ -212,3 +212,10 @@ and independent transaction predicates. DocumentLinkSearchSql uses existing link
 views/transitive functions and reuses the type union for DIV-025. All compile into
 SqlFoundSearchStore's single existing write transaction; DataAccess still owns SQL
 execution/errors. New predicate runtime/production parity tests remain pending B08.
+
+SignatureSearchSql keeps general signature, completion, annulment, stamp and restriction
+predicates separate. Author/stamp sets use one XML parameter with relational division,
+including nullable represented authors. DIV-026 fixes negative-annulment grouping;
+DIV-027 avoids NOT IN NULL poisoning for individual unrestricted images. Raw signature
+metadata is queried only under an authorized candidate document, with form/image views
+where legacy requires them. It writes no signatures and owns no connections.

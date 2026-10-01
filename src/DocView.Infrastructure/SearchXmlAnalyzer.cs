@@ -37,6 +37,17 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     review.Add(new(i + 1, name, null) { FreeInput = free.Input });
                     continue;
                 }
+                string? signatureFamily = SignatureFamily(name);
+                if (signatureFamily is not null)
+                {
+                    var members = options.Select((node, index) => (node, index))
+                        .Where(x => SignatureFamily((string?)x.node.Attribute("name") ?? "") == signatureFamily).ToArray();
+                    foreach (var member in members) handled.Add(member.index);
+                    name = signatureFamily;
+                    criteria.Add(ParseSignatureGroup(signatureFamily, members.Select(x => x.node).ToArray(), today.Date));
+                    review.Add(new(i + 1, name, null));
+                    continue;
+                }
                 string? messageFamily = MessageFamily(name);
                 if (messageFamily is not null)
                 {
@@ -90,6 +101,11 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "Transaction.Подтверждение" => new FinancialOperationCriterion(FinancialDocumentRole.Confirmation),
                     "Transaction.ТипФиноперации" => new FinancialOperationCriterion(typeId: ParseOptionalNumericValue(option)),
                     "Transaction.ДатаФиноперации" => new FinancialOperationCriterion(date: ParseRequiredDate(option, today.Date)),
+                    "Image.Sing.Подписан" or "Image.Sing.ПодписанМной" or "Image.NoSing.НеПодписан" or "Image.NoSing.НеПодписанМной" or
+                    "Image.Sing.ДатаПодписания" or "Image.Sing.ИмеетШтампы" or "Image.NoSing.НеИмеетШтампов" or
+                    "Image.Sing.УстановленДСП" or "Image.NoSign.НеДСП" or "Image.NoSing.НеАннулирован" or
+                    "EForm.Sing.Подписан" or "EForm.Sing.ПодписанМной" or "EForm.NoSing.НеПодписан" or "EForm.NoSing.НеПодписанМной" or
+                    "EForm.Sing.ДатаПодписания" or "EForm.NoSing.НеВыполнен" => ParseSignature(option, name, today.Date),
                     "ПечатнаяФорма" or "ОтсутствуетПечатнаяФорма" => new PrintedFormCriterion(name == "ПечатнаяФорма",
                         (string?)option.Attribute("value") ?? "", string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
@@ -130,7 +146,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<DocumentTypeCriterion>().Sum(x => x.Selections.Count) + criteria.OfType<ImageActorCriterion>().Sum(x=>x.Employees.Count) +
             criteria.OfType<MessageSearchCriterion>().Sum(x => x.Senders.Count + x.Recipients.Count) +
             criteria.OfType<RecordedEditorCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<ContractCuratorCriterion>().Sum(x => x.Employees.Count) +
-            criteria.OfType<LinkedDocumentTypeCriterion>().Sum(x => x.Types?.Selections.Count ?? 0) > 10000)
+            criteria.OfType<LinkedDocumentTypeCriterion>().Sum(x => x.Types?.Selections.Count ?? 0) +
+            criteria.OfType<SignatureSearchCriterion>().Sum(x => x.Ids.Count) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
@@ -139,6 +156,62 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (criteria.OfType<PrintedFormCriterion>().Sum(x => x.Names.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск печатных форм содержит более 128 имён. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Preserves SearchOption.IsSeparate's exact "True" spelling; missing defaults to true.</summary>
+    private static bool IsSeparate(XElement option) => option.Attribute("Separate") is null || (string?)option.Attribute("Separate") == "True";
+
+    /// <summary>Only completion/annulment actor-date pairs share one signature record in the legacy generated containers.</summary>
+    private static string? SignatureFamily(string name) => name switch
+    {
+        "Image.Sign" or "Image.Sing.Аннулировано" or "Image.Sing.ДатаАннулирования" => "Image.Sign",
+        "EForm.Sing" or "EForm.Sing.Выполнен" or "EForm.Sing.ДатаВыполнения" => "EForm.Sing",
+        _ => null
+    };
+
+    /// <summary>Parses one same-signature group atomically; invalid authors/dates never vanish behind its generated container.</summary>
+    private static SignatureSearchCriterion ParseSignatureGroup(string family, XElement[] options, DateTime today)
+    {
+        if (options.GroupBy(x => (string?)x.Attribute("name")).Any(group => group.Count() > 1)) throw new FormatException();
+        bool image = family == "Image.Sign";
+        string actorName = image ? "Image.Sing.Аннулировано" : "EForm.Sing.Выполнен";
+        string dateName = image ? "Image.Sing.ДатаАннулирования" : "EForm.Sing.ДатаВыполнения";
+        var actor = options.SingleOrDefault(x => (string?)x.Attribute("name") == actorName);
+        var date = options.SingleOrDefault(x => (string?)x.Attribute("name") == dateName);
+        if (actor is null && date is null) throw new FormatException();
+        var ids = actor is null || string.IsNullOrEmpty((string?)actor.Attribute("value")) ? null : ParseIds(actor);
+        return new(image ? SignatureSearchKind.Annulment : SignatureSearchKind.Completion,
+            image ? SignatureSearchScope.Image : SignatureSearchScope.Document, ids: ids?.Ids, requireAll: ids?.RequireAll ?? false,
+            date: date is null ? null : ParseRequiredDate(date, today),
+            includeFormCompletion: image && (actor is not null && !IsSeparate(actor) || date is not null && !IsSeparate(date)),
+            oneSignature: true);
+    }
+
+    /// <summary>Maps audited independent signature options, including asymmetric legacy negative form scopes.</summary>
+    private static SignatureSearchCriterion ParseSignature(XElement option, string name, DateTime today)
+    {
+        bool image = name.StartsWith("Image.", StringComparison.Ordinal);
+        bool negative = name.Contains(".Не", StringComparison.Ordinal);
+        bool separate = IsSeparate(option);
+        if (name == "Image.NoSign.НеДСП") return new(SignatureSearchKind.UnrestrictedImage);
+        if (name == "Image.NoSing.НеАннулирован") return new(SignatureSearchKind.NotAnnulled,
+            requireMainImage: true, includeFormCompletion: !separate);
+        if (name == "EForm.NoSing.НеВыполнен") return new(SignatureSearchKind.Completion, exists: false);
+        bool dateOnly = name.EndsWith(".ДатаПодписания", StringComparison.Ordinal);
+        bool stamp = name.EndsWith(".ИмеетШтампы", StringComparison.Ordinal) || name.EndsWith(".НеИмеетШтампов", StringComparison.Ordinal);
+        bool restriction = name == "Image.Sing.УстановленДСП";
+        bool my = name.EndsWith("Мной", StringComparison.Ordinal);
+        var ids = dateOnly ? null : my ? new DocumentIdsCriterion([ParseSingleEmployee(option)])
+            : string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseIds(option);
+        var scope = stamp || restriction ? SignatureSearchScope.Any : image
+            ? separate ? SignatureSearchScope.Image : SignatureSearchScope.Any
+            // Negative form lists ignore Separate: nonempty selects document signatures, empty selects all.
+            : negative ? ids is null ? SignatureSearchScope.Any : SignatureSearchScope.Document
+            : separate ? SignatureSearchScope.Document : SignatureSearchScope.Any;
+        return new(stamp ? SignatureSearchKind.Stamp : restriction ? SignatureSearchKind.Restriction
+                : image ? SignatureSearchKind.ExceptRestriction : SignatureSearchKind.Any,
+            scope, exists: !negative, ids: ids?.Ids, requireAll: ids?.RequireAll ?? false,
+            date: dateOnly ? ParseRequiredDate(option, today) : null, requireMainImage: image && negative);
     }
 
     /// <summary>Preserves KBoolean defaults for missing or unrecognized legacy relation flags.</summary>
@@ -182,6 +255,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
     /// <summary>Validates every subfilter before producing one same-message criterion; a bad filter cannot disappear.</summary>
     private static MessageSearchCriterion ParseMessage(string family, XElement[] options, DateTime today)
     {
+        if (options.All(x => (string?)x.Attribute("name") == family)) throw new FormatException();
         if (options.GroupBy(x => (string?)x.Attribute("name")).Any(group => group.Count() > 1)) throw new FormatException();
         XElement? Part(string suffix) => options.SingleOrDefault(x => (string?)x.Attribute("name") == family + suffix);
         IReadOnlyList<int>? People(XElement? node, string attribute = "value")

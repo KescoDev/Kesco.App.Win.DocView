@@ -120,3 +120,9 @@ relations/linked-type predicates (DIV-025). These capture immutable bounded inpu
 they do not grant permissions, execute SQL or access WPF. Financial options stay
 independent existential predicates; a type and a date may match different operations.
 New coverage is pending the B08 stage's testing phase, not claimed by compilation.
+
+SignatureSearchCriterion separates signature kind/scope, actual versus represented
+authors, stamp IDs, list quantification and the main-image prerequisite. Completion/
+annulment groups match one signature row; ordinary employee AND may match different
+rows. This search contract preserves legacy negative rules rather than redefining
+document status. Signature bodies and native resources never enter this model.
