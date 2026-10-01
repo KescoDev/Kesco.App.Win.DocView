@@ -51,8 +51,8 @@ older branch/publication instructions below:
   supersedes the earlier interpretation of postponing tests until all stages
   are implemented. Do not alternate every small implementation slice with
   new test-writing work before that stage's logic is complete. Existing
-  tests remain in place; keep the application buildable and retain the mandatory
-  lightweight table-column build check. This sequencing overrides older test-first
+  tests remain in place; keep the application buildable. The user subsequently
+  removed the lightweight column check from build operations. This sequencing overrides older test-first
   and adjacent-test-commit rules below. Deferred coverage remains required in the
   stage's testing phase; implementation completion does not establish verification
   or production readiness. Track implemented logic and pending coverage separately.
@@ -206,17 +206,15 @@ older branch/publication instructions below:
   Cancel obsolete asynchronous loads and ignore stale completions. Eager loading
   is acceptable only when a documented business or technical requirement needs
   it; justify the exception and its resource bound in the feature documentation.
-- Every normal application build must run only a lightweight, read-only check
-  that the table column composition (table identities, column names and order)
-  matches the fixed baseline extracted from the original database exports.
-  Target roughly one second. Do not compare full catalog fingerprints, types,
-  constraints, indexes, procedures or triggers during normal builds.
-  The user subsequently required full schema verification to be completely disabled:
-  no `--full`, SMO comparison or catalog fingerprint checks, including separate runs.
-  Only the table-column gate remains. Fail the build on column drift, unavailable databases,
-  missing baseline or an incomplete comparison. Never repair the schema or
-  regenerate the expected baseline from the current database during a build.
-  This lighter gate does not authorize any schema changes.
+- On 2026-10-01 the user also removed the lightweight table-column check from
+  all build operations for now. Do not invoke it from MSBuild targets, restore,
+  normal/incremental/rebuild/publish operations or another automatic build hook.
+  Keep the standalone column-only tool and fixed original baseline available
+  for an explicit manual check; do not automatically re-enable the gate.
+  Full schema verification remains completely disabled: no `--full`, SMO
+  comparison or full catalog fingerprint checks, including separate runs.
+  This change does not authorize schema changes or regeneration of the expected
+  baseline from the current database. Continue the stage migration cycle.
 - The user authorizes downloading publicly available icons and PDF/TIFF samples
   when needed for the test stand. Verify suitable usage/redistribution rights;
   public availability alone is not a license. Keep a provenance/checksum manifest
