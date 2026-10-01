@@ -9,7 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DocView.Domain;
 using DocView.Application;
-using DocView.Infrastructure;
+
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging;
 
@@ -23,7 +23,8 @@ namespace DocView.Presentation.Wpf;
 internal sealed class MainWindow : Window
 {
     private readonly ArchiveViewModel model;
-    private readonly JsonFileLoggerProvider logs;
+    private readonly ArchiveInteractionController interactions;
+    private readonly IAsyncDisposable logs;
     private readonly ILogger logger;
     private readonly Button refresh, cancel, previous, next;
     private readonly TextBlock card;
@@ -62,11 +63,12 @@ internal sealed class MainWindow : Window
     private bool archiveLoaded;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null,
+    internal MainWindow(ArchiveViewModel model, bool demo, IAsyncDisposable logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null,
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
+        interactions = new(model);
         this.previewResources = previewResources;
         this.documentWorkFactory = documentWorkFactory;
         this.workBatchFactory = workBatchFactory;
@@ -532,19 +534,16 @@ internal sealed class MainWindow : Window
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
     private bool CanOpenMailingLists=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && mailingFactory is not null;
     private bool CanOpenSend=>CanOpenMailingLists && sendFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length is >0 and <=100;
-    /// <summary>Captures source/selection, performs the legacy pre-compose read action and owns the asynchronous composer lifetime.</summary>
+    /// <summary>Forwards captured selection to the shared controller and owns the asynchronous composer window lifetime.</summary>
     private async Task OpenSendAsync()
     {
-        if(!CanOpenSend)return;var source=model.SelectedFolder!.Key;var selected=CapturedDocuments();var ids=selected.Select(x=>x.DocumentId).ToArray();
-        int index=ids.Length==1?model.Documents.ToList().FindIndex(d=>d.DocumentId==ids[0]):-1;
-        int? nextDocument=index>=0 && index+1<model.Documents.Count?model.Documents[index+1].DocumentId:null;
-        if(selected.Any(x=>!x.IsRead) && model.ReadMarks is {} marks)await marks.MarkAsync(selected,true);
+        if(!CanOpenSend)return;
+        var context=await interactions.PrepareSendAsync(CapturedDocuments());
         if(closing || workWindow is not null)return;
-        var operation=sendFactory!(source,ids);workController=operation;workWindow=new MessageSendWindow(operation,mailingFactory!){Owner=this};
+        var operation=sendFactory!(context.Source,context.Documents.ToArray());workController=operation;workWindow=new MessageSendWindow(operation,mailingFactory!){Owner=this};
         workWindow.Closed+=async(_,_)=>
         {await operation.DisposeAsync();workWindow=null;workController=null;
-            if(!closing && operation.RequiresOwnerRefresh)await RunAsync(()=>model.ReconcileSendAsync(source,ids.Length==1?ids[0]:null,nextDocument,
-                operation.Result is {Status:MessageSendStatus.Completed,WorkRemoval:null} && operation.GoToNext));UpdateState();};
+            if(!closing)await RunAsync(()=>interactions.CompleteSendAsync(context,operation));UpdateState();};
         workWindow.Show();UpdateState();
     }
     /// <summary>Owns the independent list manager and its queued controller for this window lifetime.</summary>
@@ -608,9 +607,7 @@ internal sealed class MainWindow : Window
     private async Task ReplayHistoryAsync(bool forward,int count=1)
     {
         if(!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo))return;
-        bool messagesOnly=(forward ? history.Redo : history.Undo).Take(count).All(e=>e is MessageHistoryEntry);
-        await history.ReplayAsync(forward,count);
-        if(!closing){if(messagesOnly)await model.ReconcileReadAsync();else await model.RefreshAsync();}UpdateState();
+        await interactions.ReplayHistoryAsync(history,forward,count,()=>!closing);UpdateState();
     }
     /// <summary>Provides legacy multi-undo/redo selection through an accessible context menu; each item includes all newer entries.</summary>
     private void AttachHistoryMenu(Button button,bool forward)

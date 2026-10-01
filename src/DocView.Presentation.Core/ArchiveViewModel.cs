@@ -54,9 +54,9 @@ public sealed class FolderNode : INotifyPropertyChanged
     public bool IsRoot => Key.FolderId is null;
 }
 
-/// <summary>Testable state for the archive tree, paged work list and metadata card.</summary>
+/// <summary>MVC read controller and observable state for the archive tree, paged work list and metadata card.</summary>
 /// <remarks>
-/// The WPF window owns this model and calls/awaits its methods on the UI context. It owns two bounded
+/// The View owns this framework-neutral controller and calls/awaits its methods on the presentation context. It owns bounded
 /// request slots; shutdown also drains the optional message queue and disposes the image preview.
 /// After metadata authorization, messages and the main-image preview load independently without marking documents read.
 /// Every load has visible busy/error/cancel state. Changing a folder clears old documents and the card immediately.

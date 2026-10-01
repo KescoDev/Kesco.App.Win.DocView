@@ -6,7 +6,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>State of the read-only main-image preview: current page, view rotation, resolution and cancellable loading.</summary>
+/// <summary>MVC preview controller and observable state: current page, view rotation, resolution and cancellable loading.</summary>
 /// <remarks>Window-owned, called on the presentation context. Each action owns its returned Task; stale completions are rejected.</remarks>
 public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyChanged, IAsyncDisposable
 {

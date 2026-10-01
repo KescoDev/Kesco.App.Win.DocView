@@ -1,5 +1,10 @@
 # DocView.Tests
 
+ArchitectureTests guard compiled framework-neutral layer dependencies.
+ArchiveInteractionTests cover pre-compose reading/captured navigation and post-send
+advance decisions outside WPF. SchemaGuardTests now also cover the lightweight
+table-column composition gate; full DDL comparison tests remain separate.
+
 FolderRenameTests covers normalization, captured targets, duplicate submissions,
 timeouts/cancellation and preserving preview state. FolderSqlStandTests uses only
 the guarded synthetic empty folder, restores its name, and verifies authorization

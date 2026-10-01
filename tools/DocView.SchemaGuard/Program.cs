@@ -42,6 +42,7 @@ internal static class Program
             }
             if (args.Length != 0) throw new ArgumentException("Unsupported schema guard command.");
             var watch = Stopwatch.StartNew();
+            Console.WriteLine("INFO: Checking table-column names/order only; full DDL comparison is not running.");
             var expected = JsonSerializer.Deserialize<TableColumnSet[]>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Baseline", "original-table-columns.json")))
                 ?? throw new InvalidDataException("Original column baseline is missing.");
             var actual = TableColumns.Read();

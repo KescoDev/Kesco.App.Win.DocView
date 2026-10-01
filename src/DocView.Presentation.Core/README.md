@@ -1,5 +1,14 @@
 # DocView.Presentation.Core
 
+Сборка MVC-контроллеров и наблюдаемого состояния на обычном net10.0.
+Ни WPF, ни Avalonia не входят в контракты; UI предоставляет свой context/dispatch.
+ArchiveViewModel и PreviewViewModel сохраняют исторические имена, но выполняют
+роль контроллеров чтения, используя нейтральные Domain-модели.
+ArchiveInteractionController владеет подготовкой отправки (прочтение выбранных
+документов и захват следующего ID), решением о переходе после отправки и выбором
+сверки после истории. View владеет окнами и передаёт действия/выбор.
+ArchiveInteractionTests и ArchitectureTests проверяют эти границы без WPF.
+
 Presentation state без зависимости от WPF. ArchiveViewModel управляет деревом,
 списком, карточкой, страницами и состояниями busy/error; MainWindow вызывает её
 методы и наблюдает INotifyPropertyChanged. Зависит от Application и его моделей.
