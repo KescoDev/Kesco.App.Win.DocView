@@ -76,6 +76,13 @@ older branch/publication instructions below:
 - DIV-015 is approved: completion searches with multiple employees and mode=and
   require each employee's entire predicate. Correct the legacy missing-parentheses
   bug; keep OR as any employee, author identity semantics and other completion rules.
+- DIV-016 is approved: free-search service words match whole tokens only and No.
+  is a literal number marker, not a wildcard expression. Keep identifier fragments
+  such as MOTOR-123 and NoA-123 intact and preserve the original input. Lexical
+  recognition does not authorize guessing dates or changing catalog interpretation.
+- DIV-017 is approved: recognize free-search dates only as dd.MM.yyyy or yyyy-MM-dd
+  with calendar validation. Do not permute digits or substitute the current date.
+  Other date-like fragments remain literal number candidates. Preserve original input.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

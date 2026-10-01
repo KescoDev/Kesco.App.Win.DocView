@@ -30,6 +30,13 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             var option = options[i]; string name = (string?)option.Attribute("name") ?? "(без имени)";
             try
             {
+                if (name == "СтрокаПоиска")
+                {
+                    var free = new FreeSearchCriterion((string?)option.Attribute("value") ?? "");
+                    criteria.Add(free);
+                    review.Add(new(i + 1, name, null) { FreeInput = free.Input });
+                    continue;
+                }
                 string? family = DistributionFamily(name);
                 if (family is not null)
                 {
@@ -62,6 +69,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) +
             criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
+        if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
+            return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
     }
 

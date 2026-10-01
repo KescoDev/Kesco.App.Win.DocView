@@ -73,6 +73,8 @@ public sealed class FoundCriteriaSearch
             criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) > 10000)
             throw new ArgumentException("Search criterion capacity exceeded.", nameof(criteria));
         if (criteria.Count == 0 && !allowUnrestricted) throw new ArgumentException("Unrestricted search requires acknowledgement.", nameof(criteria));
+        if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
+            throw new ArgumentException("Free search token capacity exceeded.", nameof(criteria));
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
         Criteria = Array.AsReadOnly(criteria.ToArray()); Mode = mode;
     }

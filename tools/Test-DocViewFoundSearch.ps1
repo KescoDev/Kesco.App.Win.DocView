@@ -113,6 +113,17 @@ try{
     if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Latin T did not match cyrillic number'}
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'title-number-search.png')
     $checks.Add('title-number-conjunction-suffix-and-character-equivalence')
+    $freeXml='<Options><Option name="КодДокумента" value="1005,1006"/><Option name="СтрокаПоиска" value="MOTOR-123 NoA-123"/></Options>'
+    Act 'set-text' 'Found.Xml' $freeXml
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.' -and (Find-Control $dialog 'Found.XmlReview').Current.Name -like '*MOTOR-123 | NoA-123*'} 'Free-search lost literal identifiers'
+    if($null -eq (Find-Control $dialog 'Found.Document.1005') -or $null -eq (Find-Control $dialog 'Found.Document.1006')){throw 'Free-search identifiers did not match'}
+    if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $freeXml){throw 'Free-search modified original input'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'free-search-token-review.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="СтрокаПоиска" value="2026-09-25"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1005')} 'ISO date was guessed or permuted'
+    $checks.Add('DIV-016-literal-free-search-and-DIV-017-explicit-date')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

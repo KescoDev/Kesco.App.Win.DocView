@@ -18,6 +18,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, SimulatedDistributionEvent[]> distributionEvents;
     private readonly IReadOnlyDictionary<int, (string Title, string Number, string EnglishType)> textCopies;
     private readonly IReadOnlyDictionary<int, DocumentCompletionSnapshot> completionSnapshots;
+    private readonly SimulatedFreeSearch freeSearch;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -31,7 +32,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
         IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null,
-        IReadOnlyDictionary<int, DocumentCompletionSnapshot>? completionSnapshots = null)
+        IReadOnlyDictionary<int, DocumentCompletionSnapshot>? completionSnapshots = null,
+        IEnumerable<(string Native, string English)>? additionalSearchTypes = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -43,6 +45,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.distributionEvents = (distributionEvents ?? []).GroupBy(x => x.DocumentId).ToDictionary(x => x.Key, x => x.ToArray());
         textCopies = this.documents.ToDictionary(x => x.Key, x => (DocumentSearchEquivalence.Normalize(x.Value.Title.Trim(' ')),
             DocumentSearchEquivalence.Normalize(x.Value.Number.Trim(' ')), englishTypeNames?.GetValueOrDefault(x.Key) ?? ""));
+        freeSearch = new(this.documents, textCopies, additionalSearchTypes);
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -76,6 +79,10 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 else if (criterion is DocumentCompletionCriterion completion)
                 {
                     matches.RemoveWhere(id => !completionSnapshots[id].Matches(completion));
+                }
+                else if (criterion is FreeSearchCriterion free)
+                {
+                    matches.IntersectWith(freeSearch.Match(free));
                 }
                 else if (criterion is ImageDistributionCriterion distribution)
                 {

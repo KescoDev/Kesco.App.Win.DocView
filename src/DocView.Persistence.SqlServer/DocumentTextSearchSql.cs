@@ -25,7 +25,7 @@ internal static class DocumentTextSearchSql
     }
 
     /// <summary>Escapes the normalized parameter copy once, retaining long literals through position comparison.</summary>
-    private static string Match(string field, string input, string key, DocumentTextPosition position, string original,
+    internal static string Match(string field, string input, string key, DocumentTextPosition position, string original,
         List<string> declarations, string? reversedField = null)
     {
         int escapedLength = original.Length + original.Count(c => c is '~' or '%' or '_' or '[');

@@ -1,5 +1,11 @@
 # DocView.Simulation
 
+SimulatedFreeSearch interprets the whole synthetic authorized catalog before other
+AND conditions, preserving type/title recognition, number OR and last-date rules.
+Optional additionalSearchTypes model types without visible documents. It owns type
+pairs and borrows immutable store search copies; OrdinalIgnoreCase approximates SQL
+collation. FreeSearchExecutionTests shares expected results with SQL stand tests.
+
 SimulatedFoundSearchStore — отдельный найденный набор одного синтетического
 оператора. Replace/intersect/add публикуются атомарно, чтение ограничено страницей.
 Перед commit можно внедрить контролируемую ошибку/отмену для contract tests.

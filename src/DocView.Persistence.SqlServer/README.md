@@ -1,5 +1,12 @@
 # DocView.Persistence.SqlServer
 
+FreeSearchSql interprets ordered free-search tokens against authorized titles and
+the existing type catalog before date/number matching. Candidate sets remain in
+SQL2008R2 table variables inside the found-set transaction; DataAccess remains the
+only execution boundary. It reuses literal escaping/normalization without altering
+original strings. FreeSearchSqlStandTests compares shared simulator examples on
+rollback-only metadata, including numeric ID grouping and inaccessible documents.
+
 SqlFoundSearchStore реализует ID-поиск B08: XML-параметр списка кодов, проверка
 vwДокументы, существующие views/trigger найденных. Каждая операция выполняется
 одним WriteAsync DataAccess; блокировка строки текущего сотрудника сериализует

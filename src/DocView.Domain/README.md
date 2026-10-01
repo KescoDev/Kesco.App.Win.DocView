@@ -1,5 +1,10 @@
 # DocView.Domain
 
+FreeSearchCriterion owns original input and bounded lexical spans (DIV-016).
+FreeSearchDate recognizes the two explicit calendar formats from DIV-017; catalog
+interpretation belongs to providers. FreeSearchInputTests/FreeSearchExecutionTests
+cover literal tokens, complexity limits and culture-independent date validation.
+
 FoundSearchMode defines replace/intersect/add semantics. FoundIdSearch captures
 validated explicit IDs; FoundSearchReceipt and FoundDocumentPage describe committed
 counts and bounded results. These contracts contain no XML, SQL, UI or employee-login

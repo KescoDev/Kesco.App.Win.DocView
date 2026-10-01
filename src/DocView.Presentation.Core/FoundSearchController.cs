@@ -152,12 +152,15 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                 DocumentCompletionCriterion completion => !completion.Completed ? "невыполнен (правило legacy)" :
                     $"выполнен; сотрудники ({(completion.EveryEmployee ? "все" : "любой")}): {(completion.Employees.Count == 0 ? "без ограничения" : string.Join(',', completion.Employees))}",
                 ImageDistributionCriterion distribution => DescribeDistribution(distribution),
+                FreeSearchCriterion free => "свободная строка: " + free.Input.Original,
                 DocumentTextCriterion text => text.Value.Length == 0
                     ? (text.Field == DocumentTextField.Title ? "собственное название заполнено" : "номер отсутствует")
                     : $"{(text.Field == DocumentTextField.Title ? "название" : "номер")} ({text.Position switch { DocumentTextPosition.Contains => "содержит", DocumentTextPosition.Prefix => "начинается с", _ => "начинается или заканчивается" }}): {text.Value}",
                 _ => "готово"
             } : "проверка не завершена");
             lines.Add($"{item.Position}. {item.Name}: {(item.Problem is null ? "ОСТАЁТСЯ — " : "БУДЕТ ПРОПУЩЕНО — ")}{detail}");
+            if (item.FreeInput is { } input)
+                lines.Add("Распознанные слова: " + string.Join(" | ", input.Tokens.Where(t => t.Kind == FreeSearchTokenKind.Term).Select(t => t.Text)));
         }
         return string.Join(Environment.NewLine, lines);
     }
