@@ -203,3 +203,12 @@ AND to the full per-author rule using a bounded XML parameter/table variable; it
 not change signature authors to represented employees. Incomplete is not the complement
 on damaged data. DocumentCompletionSqlStandTests covers real triggers, grouping,
 large employee lists, authorized results and DIV-013/014 diagnostics without schema changes.
+
+MessageSearchSql correlates all message-group conditions on one authorized view
+row and fixes the duplicate recipient check (DIV-024). Image metadata includes
+recorded actors/dates on the same image as storage/ranges/format. FormAndFinancialSearchSql
+preserves Money1, declared payment Date2, contract-family curator, posting type-zero
+and independent transaction predicates. DocumentLinkSearchSql uses existing link
+views/transitive functions and reuses the type union for DIV-025. All compile into
+SqlFoundSearchStore's single existing write transaction; DataAccess still owns SQL
+execution/errors. New predicate runtime/production parity tests remain pending B08.

@@ -37,6 +37,17 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     review.Add(new(i + 1, name, null) { FreeInput = free.Input });
                     continue;
                 }
+                string? messageFamily = MessageFamily(name);
+                if (messageFamily is not null)
+                {
+                    var members = options.Select((node, index) => (node, index))
+                        .Where(x => MessageFamily((string?)x.node.Attribute("name") ?? "") == messageFamily).ToArray();
+                    foreach (var member in members) handled.Add(member.index);
+                    name = messageFamily;
+                    criteria.Add(ParseMessage(messageFamily, members.Select(x => x.node).ToArray(), today.Date));
+                    review.Add(new(i + 1, name, null));
+                    continue;
+                }
                 string? family = DistributionFamily(name);
                 if (family is not null)
                 {
@@ -59,12 +70,42 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
                         string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "ТипДокумента" => ParseTypes(option),
+                    "СвязанСДокументом" => new DocumentRelationCriterion(int.Parse((string?)option.Attribute("ID") ?? "", NumberStyles.None, CultureInfo.InvariantCulture),
+                        ParseLegacyBoolean(option, "Osnovaniya", true), ParseLegacyBoolean(option, "OsnovaniyaAll", false),
+                        ParseLegacyBoolean(option, "Vytekayuschie", true), ParseLegacyBoolean(option, "VytekayuschieAll", false)),
+                    "ТипОснования" or "ТипВытекающего" or "НетТипаОснования" or "НетТипаВытекающего" => new LinkedDocumentTypeCriterion(
+                        name is "ТипОснования" or "НетТипаОснования", name is "ТипОснования" or "ТипВытекающего",
+                        string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseTypes(option)),
+                    "Document.ChangedBy" or "EForm.ChangedBy" or "EForm.ChangedByMe" => new RecordedEditorCriterion(name != "Document.ChangedBy",
+                        name == "EForm.ChangedByMe" ? [ParseSingleEmployee(option)] : ParseIds(option).Ids, name == "EForm.ChangedByMe"),
+                    "СуммаДокумента" => new FormAmountCriterion(ParseAmountBound(option, "min"), ParseAmountBound(option, "max")),
+                    "EForm.ДатаОплаты" => new PaymentDateCriterion(ParseRequiredDate(option, today.Date)),
+                    "EForm.LinkedToByCurator" or "EForm.LinkedToByCuratorMe" => new ContractCuratorCriterion(
+                        name == "EForm.LinkedToByCuratorMe" ? [ParseSingleEmployee(option)] :
+                            string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseIds(option).Ids),
+                    "Бухгалтерский" => new AccountingDocumentCriterion(),
+                    "1C.Проведен" or "1C.НеПроведен" => new AccountingPostingCriterion(name == "1C.Проведен", ParseOptionalNumericValue(option)),
+                    "Transaction.Has" or "Transaction.Hasnot" => new FinancialOperationCriterion(exists: name == "Transaction.Has"),
+                    "Transaction.Основание" => new FinancialOperationCriterion(FinancialDocumentRole.Basis),
+                    "Transaction.Подтверждение" => new FinancialOperationCriterion(FinancialDocumentRole.Confirmation),
+                    "Transaction.ТипФиноперации" => new FinancialOperationCriterion(typeId: ParseOptionalNumericValue(option)),
+                    "Transaction.ДатаФиноперации" => new FinancialOperationCriterion(date: ParseRequiredDate(option, today.Date)),
                     "ПечатнаяФорма" or "ОтсутствуетПечатнаяФорма" => new PrintedFormCriterion(name == "ПечатнаяФорма",
                         (string?)option.Attribute("value") ?? "", string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
                     "Image.Хранилище" or "Image.НеВХранилище" => options.Count(x => (string?)x.Attribute("name") == name) == 1
                         ? ParseStorage(option, name == "Image.НеВХранилище") : throw new FormatException(),
+                    "Image.Сохранил" or "Image.ChangedBy" or "Image.ИзменилХранилище" =>
+                        name == "Image.ИзменилХранилище" && string.IsNullOrEmpty((string?)option.Attribute("value"))
+                            ? new ImageFormatCriterion(StoredImageFormatSelection.Any)
+                            : new ImageActorCriterion(name switch { "Image.Сохранил" => ImageActorRole.Creator,
+                                "Image.ChangedBy" => ImageActorRole.Editor, _ => ImageActorRole.StorageEditor },ParseIds(option).Ids),
+                    "Image.ДатаАрхивирования" or "Image.ДатаИзменения" or "Image.ИзмененоХранилище" =>
+                        name == "Image.ИзмененоХранилище" && string.IsNullOrEmpty((string?)option.Attribute("min")) && string.IsNullOrEmpty((string?)option.Attribute("max"))
+                            ? new ImageFormatCriterion(StoredImageFormatSelection.Any)
+                            : new ImageDateCriterion(name switch { "Image.ДатаАрхивирования" => ImageDateRole.Archived,
+                                "Image.ДатаИзменения" => ImageDateRole.Modified, _ => ImageDateRole.StorageModified },ParseRequiredDate(option,today.Date)),
                     "Image.РазмерИзображения" or "Image.КоличествоСтраниц" => options.Count(x => (string?)x.Attribute("name") == name) == 1
                         ? new ImageRangeCriterion(name == "Image.РазмерИзображения" ? ImageMeasurement.SizeBytes : ImageMeasurement.Pages,
                             ParseImageBound(option,"min"),ParseImageBound(option,"max")) : throw new FormatException(),
@@ -86,7 +127,10 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             { review.Add(new(i + 1, name, "Невалидное значение XML-условия.")); }
         }
         if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) +
-            criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<DocumentTypeCriterion>().Sum(x => x.Selections.Count) > 10000)
+            criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<DocumentTypeCriterion>().Sum(x => x.Selections.Count) + criteria.OfType<ImageActorCriterion>().Sum(x=>x.Employees.Count) +
+            criteria.OfType<MessageSearchCriterion>().Sum(x => x.Senders.Count + x.Recipients.Count) +
+            criteria.OfType<RecordedEditorCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<ContractCuratorCriterion>().Sum(x => x.Employees.Count) +
+            criteria.OfType<LinkedDocumentTypeCriterion>().Sum(x => x.Types?.Selections.Count ?? 0) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
@@ -95,6 +139,81 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (criteria.OfType<PrintedFormCriterion>().Sum(x => x.Names.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск печатных форм содержит более 128 имён. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Preserves KBoolean defaults for missing or unrecognized legacy relation flags.</summary>
+    private static bool ParseLegacyBoolean(XElement option, string attribute, bool defaultValue) =>
+        ((string?)option.Attribute(attribute) ?? "").ToLowerInvariant() switch { "true" => true, "false" => false, _ => defaultValue };
+
+    /// <summary>MyOption stores one explicit identity; multiple values or missing values require XML review.</summary>
+    private static int ParseSingleEmployee(XElement option)
+    {
+        var ids = ParseIds(option).Ids;
+        if (ids.Count != 1) throw new FormatException();
+        return ids[0];
+    }
+
+    /// <summary>Reads explicit invariant decimal amounts, without guessing separators or rewriting the source XML.</summary>
+    private static decimal? ParseAmountBound(XElement option, string attribute)
+    {
+        string value = (string?)option.Attribute(attribute) ?? "";
+        return value.Length == 0 ? null : decimal.Parse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Empty value means no optional catalog filter; explicit zero stays distinct from missing.</summary>
+    private static int? ParseOptionalNumericValue(XElement option)
+    {
+        string value = (string?)option.Attribute("value") ?? "";
+        if (value.Length == 0) return null;
+        if (value.Length > 9 || value.Any(c => c is < '0' or > '9')) throw new FormatException();
+        return int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Recognizes only audited message members, leaving unknown similarly named conditions reviewable.</summary>
+    private static string? MessageFamily(string name) => name switch
+    {
+        "Message.Incoming" or "Message.Incoming.By" or "Message.Incoming.Date" or "Message.Incoming.Text" or
+            "Message.Incoming.Read" or "Message.Incoming.Unread" or "Message.Incoming.Chief" or "Message.Incoming.Employee" => "Message.Incoming",
+        "Message.Outgoing" or "Message.Outgoing.By" or "Message.Outgoing.Date" or "Message.Outgoing.Text" => "Message.Outgoing",
+        "Message.FromTo" or "Message.FromTo.Employees" or "Message.FromTo.Date" => "Message.FromTo",
+        _ => null
+    };
+
+    /// <summary>Validates every subfilter before producing one same-message criterion; a bad filter cannot disappear.</summary>
+    private static MessageSearchCriterion ParseMessage(string family, XElement[] options, DateTime today)
+    {
+        if (options.GroupBy(x => (string?)x.Attribute("name")).Any(group => group.Count() > 1)) throw new FormatException();
+        XElement? Part(string suffix) => options.SingleOrDefault(x => (string?)x.Attribute("name") == family + suffix);
+        IReadOnlyList<int>? People(XElement? node, string attribute = "value")
+        {
+            string value = (string?)node?.Attribute(attribute) ?? "";
+            return value.Length == 0 ? null : ParseIds(new XElement("Option", new XAttribute("value", value))).Ids;
+        }
+        var when = Part(".Date");
+        var bounds = when is null ? null : family == "Message.FromTo" ? ParseDate(when, today) : ParseRequiredDate(when, today);
+        // Unlike incoming/outgoing, legacy FromTo deliberately ignores an unspecified date range.
+        if (family == "Message.FromTo" && bounds?.Missing == true) bounds = null;
+        var textOption = Part(".Text");
+        string text = (string?)textOption?.Attribute("value") ?? "";
+        if (textOption is not null && text.Length == 0) throw new FormatException();
+        int? Exclusion(string suffix)
+        {
+            var node = Part(suffix);
+            return node is null ? null : int.Parse((string?)node.Attribute("value") ?? "", NumberStyles.None, CultureInfo.InvariantCulture);
+        }
+        var both = Part(".Employees");
+        return new(family switch { "Message.Incoming" => MessageSearchScope.Incoming, "Message.Outgoing" => MessageSearchScope.Outgoing, _ => MessageSearchScope.FromTo },
+            family == "Message.FromTo" ? People(both) : family == "Message.Incoming" ? People(Part(".By")) : null,
+            family == "Message.FromTo" ? People(both, "value2") : family == "Message.Outgoing" ? People(Part(".By")) : null,
+            bounds, text, string.Equals((string?)textOption?.Attribute("mode"), "intext", StringComparison.OrdinalIgnoreCase),
+            Part(".Read") is not null, Part(".Unread") is not null, Exclusion(".Chief"), Exclusion(".Employee"));
+    }
+
+    /// <summary>Required image date options cannot silently become unrestricted when both bounds are absent.</summary>
+    private static DocumentDateCriterion ParseRequiredDate(XElement option,DateTime today)
+    {
+        if (string.IsNullOrEmpty((string?)option.Attribute("min")) && string.IsNullOrEmpty((string?)option.Attribute("max"))) throw new FormatException();
+        return ParseDate(option,today);
     }
 
     /// <summary>Reads an explicit integer bound; never strips punctuation, rounds decimals or guesses byte units.</summary>

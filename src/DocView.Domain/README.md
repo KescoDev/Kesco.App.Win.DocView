@@ -112,3 +112,11 @@ and rule tests. Employee AND quantifies the whole condition (DIV-015). Incomplet
 remains an independent legacy predicate; corrupt data can satisfy both searches,
 with DIV-013/014 diagnostics. These models do not define or persist a new document
 status and do not load production images or signature contents into Presentation.
+
+B08's additional search contracts are MessageSearchCriterion (same-message
+participants/date/text/read state, DIV-024), ImageActorCriterion/ImageDateCriterion
+(same-image audit metadata), form/accounting/financial predicates and document
+relations/linked-type predicates (DIV-025). These capture immutable bounded input;
+they do not grant permissions, execute SQL or access WPF. Financial options stay
+independent existential predicates; a type and a date may match different operations.
+New coverage is pending the B08 stage's testing phase, not claimed by compilation.

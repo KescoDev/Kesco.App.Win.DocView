@@ -10,7 +10,10 @@ namespace DocView.Persistence.SqlServer;
 internal static class DocumentTypeSearchSql
 {
     /// <summary>Registers a bounded XML selection parameter and materializes distinct matching type IDs once.</summary>
-    internal static string Compile(DocumentTypeCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
+    /// <remarks>documentTypeColumn is a fixed provider-owned alias/column supplied by the document or linked-document
+    /// compiler, never UI/XML input. It allows DIV-025 to reuse the same catalog union without querying it twice.</remarks>
+    internal static string Compile(DocumentTypeCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters,
+        string documentTypeColumn = "d.КодТипаДокумента")
     {
         parameters[key + "Types"] = new XElement("types", criterion.Selections.Select(s => new XElement("type",
             new XAttribute("id", s.TypeId), new XAttribute("s", s.Similar ? 1 : 0), new XAttribute("c", s.Descendants ? 1 : 0)))).ToString(SaveOptions.DisableFormatting);
@@ -29,6 +32,6 @@ internal static class DocumentTypeSearchSql
                 (choice.Children=0 AND result.КодТипаДокумента=root.КодТипаДокумента)
                 OR (choice.Children=1 AND root.L<=result.L AND result.R<=root.R);
             """);
-        return $"EXISTS(SELECT 1 FROM @{key}TypeIds selected WHERE selected.Id=d.КодТипаДокумента)";
+        return $"EXISTS(SELECT 1 FROM @{key}TypeIds selected WHERE selected.Id={documentTypeColumn})";
     }
 }

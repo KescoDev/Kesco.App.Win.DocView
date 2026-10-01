@@ -26,6 +26,9 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, int[]> imageStorages;
     private readonly SimulatedStorageCatalog? storageCatalog;
     private readonly IReadOnlyDictionary<int, SimulatedImageMetadata[]> imageMetadata;
+    private readonly IReadOnlyDictionary<int, SimulatedSearchMessage[]> messages;
+    private readonly IReadOnlyDictionary<int, SimulatedFormFinancialFacts> formFinancialFacts;
+    private readonly SimulatedDocumentLinkSearch links;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -42,7 +45,10 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     /// Storage searches require explicit authorized per-image storage facts (zero means unassigned), including
     /// empty arrays for documents without images. Descendant searches also require a supplied storage catalog.
     /// Metadata searches use imageMetadata instead of imageStorages, deriving placements from the same owned rows
-    /// so size/pages/format and storage cannot accidentally match different images.</remarks>
+    /// so size/pages/format/audit and storage cannot accidentally match different images.
+    /// Messages supply per-view visibility and hierarchy flags on each immutable row. Missing entries mean no messages.
+    /// Form/financial predicates require explicit facts for every candidate document; missing fixtures are errors,
+    /// never assumed absence. Links are copied into adjacency lists; type facts also cover visible linked documents.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
         IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null,
@@ -52,7 +58,10 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         IEnumerable<SimulatedDocumentType>? typeCatalog = null, IReadOnlyDictionary<int,int>? documentTypes = null,
         IReadOnlyDictionary<int, IReadOnlyList<SimulatedPrintedForm>>? printedForms = null,
         IReadOnlyDictionary<int, IReadOnlyList<int>>? imageStorages = null, IEnumerable<SimulatedStorage>? storageCatalog = null,
-        IReadOnlyDictionary<int, IReadOnlyList<SimulatedImageMetadata>>? imageMetadata = null)
+        IReadOnlyDictionary<int, IReadOnlyList<SimulatedImageMetadata>>? imageMetadata = null,
+        IEnumerable<SimulatedSearchMessage>? messages = null,
+        IReadOnlyDictionary<int, SimulatedFormFinancialFacts>? formFinancialFacts = null,
+        IEnumerable<SimulatedSearchDocumentLink>? links = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -76,6 +85,9 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.imageStorages = imageStorages?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ??
             this.imageMetadata.ToDictionary(x => x.Key, x => x.Value.Select(row => row.StorageId).ToArray());
         this.storageCatalog = storageCatalog is null ? null : new(storageCatalog);
+        this.messages = (messages ?? []).GroupBy(x => x.DocumentId).ToDictionary(x => x.Key, x => x.ToArray());
+        this.formFinancialFacts = formFinancialFacts?.ToDictionary(x => x.Key, x => x.Value) ?? [];
+        this.links = new(links ?? []);
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -89,7 +101,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         {
             var matches = documents.Keys.ToHashSet();
             bool imageGroupApplied = false;
-            static bool IsImageGroup(DocumentCriterion item) => item is ImageRangeCriterion or ImageFormatCriterion or ImageStorageCriterion { Excluded: false };
+            static bool IsImageGroup(DocumentCriterion item) => item is ImageRangeCriterion or ImageFormatCriterion or ImageActorCriterion or ImageDateCriterion or ImageStorageCriterion { Excluded: false };
             foreach (var criterion in request.Criteria)
             {
                 token.ThrowIfCancellationRequested();
@@ -107,6 +119,24 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 {
                     if (ids.RequireAll && ids.Ids.Count > 1) matches.Clear();
                     else matches.IntersectWith(ids.Ids);
+                }
+                else if (criterion is MessageSearchCriterion message)
+                {
+                    matches.RemoveWhere(id => !(messages.GetValueOrDefault(id) ?? []).Any(row => row.Matches(message)));
+                }
+                else if (criterion is DocumentRelationCriterion relation)
+                {
+                    matches.IntersectWith(links.Resolve(relation));
+                }
+                else if (criterion is LinkedDocumentTypeCriterion linkedType)
+                {
+                    var types = linkedType.Types is null ? null : (typeCatalog ?? throw new InvalidOperationException("Missing synthetic type catalog.")).Resolve(linkedType.Types);
+                    matches.RemoveWhere(id => links.Neighbors(id, linkedType.Basis).Any(linked =>
+                        types is null || types.Contains(documentTypes[linked])) != linkedType.Exists);
+                }
+                else if (criterion is RecordedEditorCriterion or FormAmountCriterion or PaymentDateCriterion or ContractCuratorCriterion or AccountingDocumentCriterion or AccountingPostingCriterion or FinancialOperationCriterion)
+                {
+                    matches.RemoveWhere(id => !formFinancialFacts[id].Matches(criterion));
                 }
                 else if (criterion is DocumentWorkCriterion work)
                 {

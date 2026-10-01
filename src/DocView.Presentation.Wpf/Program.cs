@@ -66,7 +66,19 @@ internal static class Program
                     4=>[new(0,0,0,DocView.Domain.StoredImageFormatSelection.Tiff)],8=>[],125 when integrityDemo=>[],
                     _=>[new(1,100,1,DocView.Domain.StoredImageFormatSelection.Pdf)]
                 })),
-                storageCatalog:[new(1,1,6),new(2,2,5),new(3,3,4)]);
+                storageCatalog:[new(1,1,6),new(2,2,5),new(3,3,4)],
+                messages:
+                [
+                    new(1001,1,2,new(2026,10,1),null,"Alpha O'Brien_%[x]~",OutgoingVisible:true),
+                    new(1002,2,1,new(2026,10,1),new(2026,10,1),"Alpha Beta",IncomingVisible:true,SenderIsManager:true),
+                    new(1003,3,1,new(2026,10,1),null,"Beta",IncomingVisible:true,SenderIsSubordinate:true)
+                ],
+                formFinancialFacts: Enumerable.Range(1,125).ToDictionary(i=>i+1000,i=>new SimulatedFormFinancialFacts(
+                    i%2+1, forms:i is 1 or 2 or 8 ? [new(i%2+1,true,i*100m,true,new(2026,10,1))] : [],
+                    contractCurators:i==3 ? [1,2] : [], accountingDocument:i==6,
+                    postingAccountingIds:i==1 ? [1] : [],
+                    operations:i==2 ? [new(1,new(2026,10,1),true,false),new(2,new(2026,9,30),false,true)] : [])),
+                links:[new(1001,1002),new(1002,1003),new(1001,1006)]);
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

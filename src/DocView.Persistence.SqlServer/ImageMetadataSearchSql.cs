@@ -8,7 +8,7 @@ namespace DocView.Persistence.SqlServer;
 internal static class ImageMetadataSearchSql
 {
     /// <summary>Identifies predicates belonging to the same-image group; exclusion/distribution remain document predicates.</summary>
-    internal static bool IsMember(DocumentCriterion criterion) => criterion is ImageRangeCriterion or ImageFormatCriterion or ImageStorageCriterion { Excluded: false };
+    internal static bool IsMember(DocumentCriterion criterion) => criterion is ImageRangeCriterion or ImageFormatCriterion or ImageActorCriterion or ImageDateCriterion or ImageStorageCriterion { Excluded: false };
 
     /// <summary>Compiles a nonempty closed group; each bound and format is a separate parameter.</summary>
     internal static string Compile(IReadOnlyList<DocumentCriterion> criteria, IDictionary<string,object?> parameters)
@@ -19,6 +19,17 @@ internal static class ImageMetadataSearchSql
             string key = "Image" + i;
             switch (criteria[i])
             {
+                case ImageActorCriterion actor:
+                    string actorColumn=actor.Role switch { ImageActorRole.Creator=>"Сохранил",ImageActorRole.Editor=>"Изменил",_=>"ИзменилХранилище" };
+                    parameters[key]=new System.Xml.Linq.XElement("ids",actor.Employees.Select(id=>new System.Xml.Linq.XElement("id",id))).ToString();
+                    conditions.Add($"image.{actorColumn} IN (SELECT n.x.value('.','int') FROM (SELECT CONVERT(xml,@{key}) AS ids) a CROSS APPLY a.ids.nodes('/ids/id') n(x))");
+                    break;
+                case ImageDateCriterion date:
+                    string dateColumn=date.Role switch { ImageDateRole.Archived=>"Сохранено",ImageDateRole.Modified=>"Изменено",_=>"ИзмененоХранилище" };
+                    if(date.Bounds.Missing) conditions.Add($"image.{dateColumn} IS NULL");
+                    if(date.Bounds.From is {} from){parameters[key+"From"]=from;conditions.Add($"image.{dateColumn}>=@{key}From");}
+                    if(date.Bounds.Until is {} until){parameters[key+"Until"]=until;conditions.Add($"image.{dateColumn}<@{key}Until");}
+                    break;
                 case ImageStorageCriterion storage:
                     conditions.Add(ImageStorageSearchSql.PositiveCondition(storage,key,parameters)); break;
                 case ImageRangeCriterion range:

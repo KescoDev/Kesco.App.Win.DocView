@@ -155,3 +155,11 @@ facts for completed/incomplete searches and derive both integrity diagnostics. M
 snapshots are a fixture error, not an assumed completion status. Demo documents 1001/1002
 have forms completed by different authors; 1003 has images annulled by different authors,
 1004 by one author. Domain truth cases and SQL stand tests validate the same search rules.
+
+Search fixtures now include SimulatedSearchMessage with explicit per-view visibility,
+SimulatedFormFinancialFacts with owned form/curator/posting/operation arrays, and
+SimulatedSearchDocumentLink adjacency lists for direct/transitive search. These emulate
+the B08 predicate contract, not production permissions or accounting infrastructure.
+The demo supplies concrete message/form/financial/link examples; image audit facts are
+optional fixture values on SimulatedImageMetadata, with default zero/null meaning
+unrecorded synthetic metadata. New tests and simulator GUI runs await the B08 testing phase.
