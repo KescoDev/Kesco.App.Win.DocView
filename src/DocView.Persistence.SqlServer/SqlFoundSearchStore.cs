@@ -20,7 +20,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     public Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token) => Translate<FoundSearchReceipt?>(async () =>
     {
         var (declarations, predicate, parameters) = Compile(request);
-        var rows = await database.WriteAsync<int>("Found.Search", $"""
+        var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Search", $"""
             DECLARE @Employee int;
             SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники WITH(UPDLOCK,HOLDLOCK)
                 WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
@@ -38,9 +38,11 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 INSERT dbo.vwДокументыНайденные(КодДокумента)
                     SELECT m.Id FROM @Matches m WHERE NOT EXISTS(
                         SELECT 1 FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee AND f.КодДокумента=m.Id);
-            SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee;
+            SELECT (SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee) AS Count,
+                (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
+                    AND {MissingContent("f.КодДокумента")}) AS MissingContentCount;
             """, parameters, token).ConfigureAwait(false);
-        return rows.Count == 0 ? null : new(rows.Single());
+        return rows.SingleOrDefault();
     });
 
     /// <summary>Compiles only the closed typed predicate set; parameter values never become SQL text or identifiers.</summary>
@@ -87,18 +89,31 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <inheritdoc />
     public Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token) => Translate(async () =>
     {
-        var rows = await database.QueryAsync<FoundDocument>("Found.Read", """
+        var rows = await database.QueryAsync<FoundRow>("Found.Read", $"""
             ;WITH Found AS (
                 SELECT КодДокумента AS DocumentId,
                     CASE WHEN ISNULL(НазваниеДокумента,'')='' THEN ТипДокумента ELSE НазваниеДокумента END AS Title,
                     ТипДокумента AS TypeName,НомерДокумента AS Number,ДатаДокумента AS DocumentDate,
                     ROW_NUMBER() OVER(ORDER BY КодДокумента) AS RowNumber
                 FROM dbo.vwДокументыНайденныеСписок)
-            SELECT DocumentId,Title,TypeName,Number,DocumentDate FROM Found
+            SELECT DocumentId,Title,TypeName,Number,DocumentDate,
+                CAST(CASE WHEN {MissingContent("DocumentId")} THEN 1 ELSE 0 END AS bit) AS ContentMissing FROM Found
                 WHERE RowNumber>@Offset AND RowNumber<=@End ORDER BY RowNumber;
             """, new { page.Offset, End = page.Offset + page.Size + 1 }, token).ConfigureAwait(false);
-        return new FoundDocumentPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
+        return new FoundDocumentPage(rows.Take(page.Size).Select(r => new FoundDocument(r.DocumentId, r.Title, r.TypeName, r.Number, r.DocumentDate)
+            { ContentMissing = r.ContentMissing }).ToArray(), rows.Count > page.Size);
     });
+
+    /// <summary>Checks physical content existence only for IDs already selected by an authorized document view.</summary>
+    /// <remarks>Base-table EXISTS avoids confusing content-view filtering with corruption; no contents are returned.
+    /// Never call for unverified input IDs. A missing main-image pointer or file is a different failure.</remarks>
+    private static string MissingContent(string authorizedId) => $"""
+        NOT EXISTS(SELECT 1 FROM dbo.ДокументыДанные e WHERE e.КодДокумента={authorizedId})
+        AND NOT EXISTS(SELECT 1 FROM dbo.ИзображенияДокументов i WHERE i.КодДокумента={authorizedId})
+        """;
+
+    /// <summary>Provider projection keeps Dapper construction separate from the portable result model.</summary>
+    private sealed record FoundRow(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate, bool ContentMissing);
 
     /// <summary>Preserves the executor's uncertain-commit flag while keeping provider exceptions out of presentation.</summary>
     private static async Task<T> Translate<T>(Func<Task<T>> action)

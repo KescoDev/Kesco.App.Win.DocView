@@ -141,3 +141,11 @@ INSERT retains the existing document-usage trigger; routine UPDATE does not reco
 Remove targets the exact endpoint/condition/parameter while the session still owns
 its exclusive socket. No schema/server changes. NotificationSubscriptionSqlStandTests
 verifies original triggers, authorization, scoped cleanup and actual rollback.
+
+SqlFoundSearchStore diagnoses DIV-013 missing document content after legacy found-set
+operations and during bounded page reads. DataAccess owns the write transaction;
+the receipt includes the damaged-row count without rejecting or filtering the set.
+Physical EXISTS checks are scoped to IDs from authorized found views, never arbitrary
+input IDs, and return neither form contents nor file paths. Main-image assignment is
+not a content-existence test. FoundContentIntegrityTests covers form-only, image-only,
+missing main pointer, inaccessible IDs and unchanged set algebra on rollback fixtures.

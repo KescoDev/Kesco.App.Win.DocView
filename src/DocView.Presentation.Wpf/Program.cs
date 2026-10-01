@@ -17,8 +17,9 @@ internal static class Program
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
         bool notificationDemo = args.Contains("--demo-notifications", StringComparer.OrdinalIgnoreCase);
+        bool integrityDemo = args.Contains("--demo-content-missing", StringComparer.OrdinalIgnoreCase);
         bool sqlNotifications = args.Contains("--sql-notifications", StringComparer.OrdinalIgnoreCase);
-        bool demo = substitutions || autoReadDemo || notificationDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        bool demo = substitutions || autoReadDemo || notificationDemo || integrityDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
         if (sqlNotifications && demo) throw new ArgumentException("SQL notifications cannot be combined with demo mode.");
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
@@ -32,7 +33,8 @@ internal static class Program
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         IFoundSearchStore foundStore = database is not null ? new SqlFoundSearchStore(database) :
             new SimulatedFoundSearchStore(Enumerable.Range(1, 125).Select(i => new DocView.Domain.FoundDocument(1000 + i,
-                $"Тестовый договор {i:000}", "Договор", $"Т-{i:000}", new DateTime(2026, 9, 30).AddDays(-i))),
+                $"Тестовый договор {i:000}", "Договор", $"Т-{i:000}", new DateTime(2026, 9, 30).AddDays(-i))
+                { ContentMissing = integrityDemo && i == 125 }),
                 visibleWork: Enumerable.Range(1, 125).Select(i => (1000 + i, 1)),
                 distributionEvents:
                 [

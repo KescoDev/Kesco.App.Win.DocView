@@ -60,6 +60,15 @@ older branch/publication instructions below:
 - DIV-012 also approves aligning title/number search-copy substitutions with the
   existing database function, including its European diacritic substitutions.
   Escape after normalization; change neither stored source text nor DB functions/schema.
+- DIV-013 establishes a document-content invariant: a document must have at least
+  an electronic form or an image. Absence of both is a database integrity violation,
+  not a completed/incomplete status. Do not infer physical absence solely from a
+  filtered UI result; preserve authorization when checking content existence.
+  This does not authorize schema/trigger changes or automatic production-data repair.
+  The metadata-only synthetic stand must be corrected before it represents valid
+  completion scenarios. The user selected an integrity error with legacy display:
+  keep matching documents visible, report missing content, do not abort or silently
+  exclude damaged rows. The diagnostic is separate from completion classification.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

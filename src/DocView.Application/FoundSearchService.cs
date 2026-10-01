@@ -40,7 +40,7 @@ public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSea
         return RunAsync("Found.Search", async ct =>
         {
             var result = await store.SearchAsync(request, ct).ConfigureAwait(false);
-            if (result is { Count: < 0 }) throw new InvalidDataException("Invalid found count.");
+            ValidateReceipt(result);
             return result;
         }, token);
     }
@@ -51,10 +51,20 @@ public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSea
         return RunAsync("Found.SearchCriteria", async ct =>
         {
             var result = await store.SearchCriteriaAsync(request, ct).ConfigureAwait(false);
-            if (result is { Count: < 0 }) throw new InvalidDataException("Invalid found count.");
+            ValidateReceipt(result);
             return result;
         }, token);
     }
+    /// <summary>Validates committed counts and records DIV-013 without throwing away the confirmed legacy result.</summary>
+    private void ValidateReceipt(FoundSearchReceipt? result)
+    {
+        if (result is null) return;
+        if (result.Count < 0 || result.MissingContentCount < 0 || result.MissingContentCount > result.Count)
+            throw new InvalidDataException("Invalid found count.");
+        if (result.MissingContentCount > 0)
+            logger.LogError("Document content integrity violation in found results: {MissingContentCount} of {Count}", result.MissingContentCount, result.Count);
+    }
+
     /// <summary>Reads a bounded page and rejects cancelled, oversized or duplicate provider results.</summary>
     public Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token) => RunAsync("Found.Read", async ct =>
     {

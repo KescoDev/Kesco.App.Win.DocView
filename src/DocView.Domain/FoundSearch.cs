@@ -31,10 +31,18 @@ public sealed class FoundIdSearch
 }
 
 /// <summary>Confirmed result count for one committed found-set mutation; no document contents enter diagnostics.</summary>
-public sealed record FoundSearchReceipt(int Count);
+/// <param name="Count">Size of the resulting authorized found set.</param>
+/// <param name="MissingContentCount">Rows in that set lacking both kinds of content; reported without changing legacy membership.</param>
+public sealed record FoundSearchReceipt(int Count, int MissingContentCount = 0);
 
 /// <summary>Authorized metadata row in the persisted found list; does not imply work membership or mark messages read.</summary>
-public sealed record FoundDocument(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate);
+public sealed record FoundDocument(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate)
+{
+    /// <summary>Positive diagnosis of missing both electronic form and image; does not remove this legacy result row.</summary>
+    /// <remarks>Checked by persistence for an authorized document. False means no reported violation,
+    /// not proof of accessible files or a completed business status. Simulators supply this explicitly.</remarks>
+    public bool ContentMissing { get; init; }
+}
 
 /// <summary>Bounded found-result page in stable document-ID order, with one server-side look-ahead row.</summary>
 public sealed record FoundDocumentPage(IReadOnlyList<FoundDocument> Items, bool HasMore);

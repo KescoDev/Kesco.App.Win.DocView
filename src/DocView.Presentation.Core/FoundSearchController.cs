@@ -44,6 +44,8 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
     public FoundSearchReceipt? Receipt { get; private set; }
     /// <summary>Safe visible result/cancellation/error state.</summary>
     public string Status { get; private set; } = "Введите коды документов через запятую.";
+    /// <summary>DIV-013 error independent of operation status; damaged rows remain visible and pagination stays available.</summary>
+    public string IntegrityError { get; private set; } = "";
     /// <summary>Controller-side availability; disabling a UI control alone is insufficient.</summary>
     public bool CanSearch => !disposed && !IsBusy && !RequiresReconciliation;
     /// <inheritdoc />
@@ -70,6 +72,7 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
             RequiresReconciliation = true; Receipt = null;
             Receipt = await service.SearchAsync(request, token);
             await ReadPageAsync(0, token);
+            ShowIntegrityError(Receipt?.MissingContentCount ?? 0);
             Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
         });
     }
@@ -129,6 +132,7 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
         RequiresReconciliation = true; Receipt = null;
         Receipt = await service.SearchCriteriaAsync(request, token);
         await ReadPageAsync(0, token);
+        ShowIntegrityError(Receipt?.MissingContentCount ?? 0);
         Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
     }
 
@@ -185,7 +189,19 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
     {
         var page = await service.ReadAsync(new(offset), token);
         Items = page.Items; Offset = offset; HasMore = page.HasMore; RequiresReconciliation = false;
+        ShowIntegrityError(0);
         Status = Items.Count == 0 ? "Найденных документов нет." : $"Найденные: {Offset + 1}–{Offset + Items.Count}.";
+    }
+    /// <summary>Shows bounded identifiers from the current page, or a whole-set count from the confirmed search receipt.</summary>
+    /// <remarks>Refresh/page reads replace stale diagnostics. No modal synchronization or omission of legacy rows.</remarks>
+    private void ShowIntegrityError(int total)
+    {
+        var ids = Items.Where(x => x.ContentMissing).Select(x => x.DocumentId).ToArray();
+        IntegrityError = total == 0 && ids.Length == 0 ? "" :
+            "Ошибка целостности БД: у документов отсутствуют электронная форма и изображение. " +
+            (total > 0 ? $"В результате поиска: {total}. " : "") +
+            (ids.Length > 0 ? $"Коды на этой странице: {string.Join(", ", ids.Take(20))}{(ids.Length > 20 ? " …" : "")}. " : "") +
+            "Документы сохранены в списке.";
     }
     /// <summary>Captures one observed command; repeated invocations share its completion instead of another write.</summary>
     private Task Submit(Func<CancellationToken, Task> action)

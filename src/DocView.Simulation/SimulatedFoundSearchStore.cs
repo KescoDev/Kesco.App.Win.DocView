@@ -83,7 +83,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
             }
             await beforeCommit(token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested(); found = next;
-            return new(found.Count);
+            return new(found.Count, found.Count(id => documents[id].ContentMissing));
         }
         finally { gate.Release(); }
     }

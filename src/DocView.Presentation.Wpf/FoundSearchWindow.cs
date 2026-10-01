@@ -22,6 +22,7 @@ internal sealed class FoundSearchWindow : Window
     private Button? confirmXml, cancelReview;
     private readonly DataGrid results;
     private readonly TextBlock status;
+    private readonly TextBlock integrityError;
     private readonly Button replace, intersect, add, refresh, previous, next, cancel;
     private bool closing, allowClose;
     internal FoundSearchWindow(FoundSearchController controller)
@@ -47,6 +48,8 @@ internal sealed class FoundSearchWindow : Window
         actions.Children.Add(replace); actions.Children.Add(intersect); actions.Children.Add(add);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) }; AutomationProperties.SetAutomationId(status, "Found.Status"); footer.Children.Add(status);
+        integrityError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick, Margin = new Thickness(0, 0, 0, 8) };
+        AutomationProperties.SetAutomationId(integrityError, "Found.IntegrityError"); footer.Children.Add(integrityError);
         var navigation = new WrapPanel(); footer.Children.Add(navigation);
         refresh = Button("Обновить", "Refresh", controller.RefreshAsync);
         previous = Button("Назад", "Previous", () => controller.ChangePageAsync(-1));
@@ -108,6 +111,8 @@ internal sealed class FoundSearchWindow : Window
     private void UpdateState()
     {
         results.ItemsSource = controller.Items; status.Text = controller.Status;
+        integrityError.Text = controller.IntegrityError;
+        integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         codes.IsEnabled = !controller.IsBusy;
         inputTabs.IsEnabled = !controller.IsBusy;
         if (xmlReview is not null) xmlReview.Text = controller.XmlReview;

@@ -9,7 +9,7 @@ param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-found-ui-'+[guid
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
-$info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$info.UseShellExecute=$false
+$info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo-content-missing');$info.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($info)
 $checks=[Collections.Generic.List[string]]::new()
 function Wait-For([scriptblock]$Condition,[string]$Failure){$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20);throw $Failure}
@@ -115,6 +115,7 @@ try{
     $checks.Add('title-number-conjunction-suffix-and-character-equivalence')
     Act 'select' 'Found.IdTab'
     Search ((1001..1125)-join ',') 'Replace' 125
+    Wait-For {(Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*Ошибка целостности БД*'} 'Offscreen integrity error missing'
     Act 'invoke' 'Found.Next'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные: 101–125.'} 'Last page not loaded'
     if((Find-Control $dialog 'Found.Next').Current.IsEnabled){throw 'Paging beyond final page enabled'}
@@ -124,6 +125,14 @@ try{
     Open-Search
     Wait-For {$null -ne (Find-Control $dialog 'Found.Document.1001')} 'Persisted set lost on reopen'
     $checks.Add('bounded-paging-and-persisted-reopen')
+    Search '1125' 'Replace' 1
+    Wait-For {$null -ne (Find-Control $dialog 'Found.Document.1125') -and (Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*1125*'} 'Damaged document hidden or error missing'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'content-integrity-error.png')
+    Act 'invoke' 'Found.Refresh'
+    Wait-For {(Find-Control $dialog 'Found.Refresh').Current.IsEnabled -and (Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*1125*'} 'Refresh lost integrity error'
+    Search '1001' 'Replace' 1
+    Wait-For {$errorControl=Find-Control $dialog 'Found.IntegrityError'; $null -ne (Find-Control $dialog 'Found.Document.1001') -and ($null -eq $errorControl -or $errorControl.Current.Name -eq '')} 'Old integrity error retained after clean result'
+    $checks.Add('DIV-013-error-with-legacy-row-retained-refresh-and-recovery')
     Act 'close' '' '' $mainHandle
     if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Search owner shutdown failed'}
     $checks.Add('owned-shutdown')
