@@ -16,15 +16,18 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, HashSet<int>> visibleWork;
     private readonly int currentEmployeeId;
     private readonly IReadOnlyDictionary<int, SimulatedDistributionEvent[]> distributionEvents;
+    private readonly IReadOnlyDictionary<int, (string Title, string Number, string EnglishType)> textCopies;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
     /// <remarks>visibleWork emulates already-filtered view rows, not production permission rules.
     /// Memberships and distribution events are copied and owned by this store; the caller supplies authorized rows.
-    /// currentEmployeeId resolves the dynamic work criterion independently of explicit employees.</remarks>
+    /// currentEmployeeId resolves the dynamic work criterion independently of explicit employees.
+    /// Documents supply raw title/number; optional English type names are keyed by document ID. Search copies
+    /// emulate stored RL fields and are prepared once, not rebuilt for every query.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
-        IEnumerable<SimulatedDistributionEvent>? distributionEvents = null)
+        IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.documents = documents.ToDictionary(x => x.DocumentId);
@@ -32,6 +35,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.currentEmployeeId = currentEmployeeId;
         this.visibleWork = (visibleWork ?? []).GroupBy(x => x.EmployeeId).ToDictionary(x => x.Key, x => x.Select(row => row.DocumentId).ToHashSet());
         this.distributionEvents = (distributionEvents ?? []).GroupBy(x => x.DocumentId).ToDictionary(x => x.Key, x => x.ToArray());
+        textCopies = this.documents.ToDictionary(x => x.Key, x => (DocumentSearchEquivalence.Normalize(x.Value.Title.Trim(' ')),
+            DocumentSearchEquivalence.Normalize(x.Value.Number.Trim(' ')), englishTypeNames?.GetValueOrDefault(x.Key) ?? ""));
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -57,6 +62,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                     if (visibleWork.TryGetValue(work.EmployeeId ?? currentEmployeeId, out var workIds)) matches.IntersectWith(workIds);
                     else matches.Clear();
                 }
+                else if (criterion is DocumentTextCriterion text)
+                {
+                    string searchCopy = DocumentSearchEquivalence.Normalize(text.Value);
+                    matches.RemoveWhere(id => !MatchesText(documents[id], textCopies[id], text, searchCopy));
+                }
                 else if (criterion is ImageDistributionCriterion distribution)
                 {
                     var matcher = new SimulatedDistributionMatcher(distribution);
@@ -77,6 +87,23 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         }
         finally { gate.Release(); }
     }
+    /// <summary>Uses prepared search copies for explicit metadata and unconverted names for legacy empty-title fallback.</summary>
+    private static bool MatchesText(FoundDocument document, (string Title, string Number, string EnglishType) copies,
+        DocumentTextCriterion criterion, string searchCopy)
+    {
+        if (criterion.Value.Length == 0)
+            return criterion.Field == DocumentTextField.Title ? copies.Title.Length > 0 : document.Number.TrimEnd(' ').Length == 0;
+        bool Match(string text, string value) => criterion.Position switch
+        {
+            DocumentTextPosition.Contains => text.Contains(value, StringComparison.OrdinalIgnoreCase),
+            DocumentTextPosition.Prefix => text.StartsWith(value, StringComparison.OrdinalIgnoreCase),
+            _ => text.StartsWith(value, StringComparison.OrdinalIgnoreCase) || text.EndsWith(value, StringComparison.OrdinalIgnoreCase)
+        };
+        if (criterion.Field == DocumentTextField.Number) return Match(copies.Number, searchCopy);
+        return Match(copies.Title, searchCopy) || copies.Title.Length == 0 &&
+            (Match(document.TypeName, criterion.Value) || Match(copies.EnglishType, criterion.Value));
+    }
+
     /// <summary>Emulates supported predicates only; production permissions/collation are not simulated.</summary>
     private static bool Matches(FoundDocument document, DocumentCriterion criterion) => criterion switch
     {
@@ -92,7 +119,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            var rows = found.Order().Skip(page.Offset).Take(page.Size + 1).Select(id => documents[id]).ToArray();
+            var rows = found.Order().Skip(page.Offset).Take(page.Size + 1).Select(id => documents[id])
+                .Select(document => document.Title.TrimEnd(' ').Length == 0 ? document with { Title = document.TypeName } : document).ToArray();
             return new(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
         }
         finally { gate.Release(); }

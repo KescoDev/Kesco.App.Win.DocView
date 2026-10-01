@@ -13,6 +13,10 @@ executing operator through the provider, per DIV-009; it does not grant permissi
 ImageDistributionCriterion captures channels, employees, date bounds and destination
 as one immutable predicate. All employees must match within one image/channel;
 negation complements the entire predicate. DistributionSearchTests covers DIV-010.
+DocumentTextCriterion captures title/number literals and position/missing-number rules.
+DocumentSearchEquivalence implements the approved search-copy alphabet substitutions
+for neutral adapters; SQL uses its existing function. DocumentTextSearchTests and
+its SQL contract tests verify equivalence without changing original input.
 
 Business concepts for the first read workflow: employee/folder identities,
 navigation hierarchy, list rows, metadata cards and bounded page requests.

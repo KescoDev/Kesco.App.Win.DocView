@@ -103,6 +103,16 @@ try{
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Literal percent broadened search'
     $checks.Add('DIV-011-literal-email-original-XML-and-percent-not-wildcard')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="Название" value="договор 002"/><Option name="Номер" value="002"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'Title/number intersection differs'
+    if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Title/number returned wrong document'}
+    Act 'set-text' 'Found.Xml' '<Options><Option name="Номер" value="T-002"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'Latin/cyrillic number equivalence differs'
+    if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Latin T did not match cyrillic number'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'title-number-search.png')
+    $checks.Add('title-number-conjunction-suffix-and-character-equivalence')
     Act 'select' 'Found.IdTab'
     Search ((1001..1125)-join ',') 'Replace' 125
     Act 'invoke' 'Found.Next'

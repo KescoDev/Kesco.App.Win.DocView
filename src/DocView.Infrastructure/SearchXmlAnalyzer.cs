@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>B08 parser for document IDs, dates, work and image distribution, with review diagnostics for remaining criteria.</summary>
+/// <summary>B08 parser for document IDs, text, dates, work and image distribution, with review diagnostics for remaining criteria.</summary>
 /// <remarks>Uses audited ListOption/DateOption semantics. Unknown/invalid conditions are retained in the review;
 /// the Application-facing result cannot authorize dropping them. XML repair occurs first. No I/O or SQL execution.
 /// All allocations are bounded by the adapter input limit and 128 executable criteria; callers may run this pure
@@ -46,6 +46,9 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "КодДокумента" => ParseIds(option),
                     "Дата" => ParseDate(option, today.Date),
                     "ВРаботе" => ParseWork(option),
+                    // The audited title override produces contains for both legacy modes, unlike generic TextOption.
+                    "Название" => new DocumentTextCriterion(DocumentTextField.Title, (string?)option.Attribute("value") ?? ""),
+                    "Номер" => ParseNumber(option),
                     _ => null
                 };
                 if (criterion is null) review.Add(new(i + 1, name, "Условие пока не поддерживается новой реализацией."));
@@ -85,6 +88,14 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
     {
         string value = (string?)option.Attribute("value") ?? "";
         return new(value.Length == 0 ? null : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Legacy number ignores intext: nonempty input matches either edge; mode=no authorizes only an empty-number request.</summary>
+    private static DocumentTextCriterion ParseNumber(XElement option)
+    {
+        string value = (string?)option.Attribute("value") ?? "";
+        bool missing = value.Length == 0 && string.Equals((string?)option.Attribute("mode"), "no", StringComparison.OrdinalIgnoreCase);
+        return new(DocumentTextField.Number, value, DocumentTextPosition.PrefixOrSuffix, missing);
     }
 
     /// <summary>Only the five exact names form a distribution group; unknown similarly named options remain reviewable.</summary>

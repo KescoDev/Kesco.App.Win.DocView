@@ -146,6 +146,9 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                 DocumentDateCriterion date => $"дата: с {date.From?.ToString("dd.MM.yyyy") ?? "начала"} по {date.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}",
                 DocumentWorkCriterion work => work.EmployeeId is { } employeeId ? $"в работе у сотрудника {employeeId}" : "в работе у текущего оператора",
                 ImageDistributionCriterion distribution => DescribeDistribution(distribution),
+                DocumentTextCriterion text => text.Value.Length == 0
+                    ? (text.Field == DocumentTextField.Title ? "собственное название заполнено" : "номер отсутствует")
+                    : $"{(text.Field == DocumentTextField.Title ? "название" : "номер")} ({text.Position switch { DocumentTextPosition.Contains => "содержит", DocumentTextPosition.Prefix => "начинается с", _ => "начинается или заканчивается" }}): {text.Value}",
                 _ => "готово"
             } : "проверка не завершена");
             lines.Add($"{item.Position}. {item.Name}: {(item.Problem is null ? "ОСТАЁТСЯ — " : "БУДЕТ ПРОПУЩЕНО — ")}{detail}");

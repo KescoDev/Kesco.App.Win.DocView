@@ -161,6 +161,11 @@ DIV-011 shares literal destination cases between simulator and SQL: prefix/subst
 metacharacters, quotes, Unicode/whitespace and long escaped patterns. SQL additionally
 checks the negative complement; XML/domain tests preserve original values and stored
 modes while new conditions default to substring. GUI checks full email and literal %.
+DocumentTextSearchTests/SqlStandTests share title/number examples covering empty
+values, native/English type fallback, exact fragments, alphabet equivalence, suffix
+escaping and conjunction boundaries. SQL updates real synthetic metadata with
+original triggers inside rollback, and checks every approved character substitution
+against the database function in both cases. This is not production/SQL2008R2 parity.
 
 ## Notification foundations (B07.01)
 

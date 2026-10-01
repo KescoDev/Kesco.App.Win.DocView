@@ -57,6 +57,9 @@ older branch/publication instructions below:
 - For B08 document title/number only, the user confirmed preserving legacy
   Cyrillic/Latin lookalike equivalence. Normalize the search copy, then escape it;
   retain the original input. This exception does not apply to destinations.
+- DIV-012 also approves aligning title/number search-copy substitutions with the
+  existing database function, including its European diacritic substitutions.
+  Escape after normalization; change neither stored source text nor DB functions/schema.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

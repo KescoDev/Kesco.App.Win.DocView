@@ -22,6 +22,11 @@ DIV-010 ограничивает факс успешными исходящим�
 без нормализации пунктуации или пробелов. При превышении лимита LIKE используется
 буквальный CHARINDEX; исходник не обрезается. DistributionSearchSqlStandTests проверяет SQL
 на синтетических журналах и отдельно реальный факсовый view с rollback.
+DocumentTextSearchSql использует существующие RL-поля и fn_ReplaceRusLat для одной
+копии входа (DIV-012), затем экранирует LIKE. Пустое собственное название допускает
+legacy fallback к двум названиям типа. Поиск конца номера читает RLReverse.
+OR-группы заключены в скобки внутри общего AND, не обходят видимость/другие условия.
+DocumentTextSearchSqlStandTests проверяет настоящие триггеры, функцию и rollback.
 
 SQL Server реализация IArchiveReader для дерева, рабочих документов и карточки.
 Зависит от Application и DataAccess; WPF подключает её только в composition root.

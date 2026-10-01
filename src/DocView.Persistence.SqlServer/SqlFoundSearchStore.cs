@@ -72,6 +72,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     if (work.EmployeeId is { } employeeId) parameters[key] = employeeId;
                     predicates.Add($"EXISTS (SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=d.КодДокумента AND w.КодСотрудника={(work.EmployeeId.HasValue ? "@" + key : "@Employee")})");
                     break;
+                case DocumentTextCriterion text:
+                    predicates.Add(DocumentTextSearchSql.Compile(text, key, declarations, parameters));
+                    break;
                 case ImageDistributionCriterion distribution:
                     predicates.Add(DistributionSearchSql.Compile(distribution, key, declarations, parameters));
                     break;

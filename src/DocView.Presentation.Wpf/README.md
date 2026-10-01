@@ -4,7 +4,7 @@ FoundSearchWindow is the first B08 ID-search slice: a passive modeless editor,
 three found-set actions and virtualized results. FoundSearchController owns its
 workflow and bounded queue; the window only forwards input, renders state and
 drains the controller on close. Its XML tab creates editor/review controls lazily;
-IDs/dates/work/image distribution execute through neutral analysis and explicit skip
+IDs/title/number/dates/work/image distribution execute through neutral analysis and explicit skip
 confirmation for unsupported or invalid conditions. Results recycle virtualized
 rows/columns with zero offscreen row cache. The demo includes distinct email,
 successful fax and failed fax fixtures; the GUI script verifies DIV-010.
