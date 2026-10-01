@@ -1,5 +1,12 @@
 # DocView.Persistence.SqlServer
 
+SqlFoundSearchStore реализует ID-поиск B08: XML-параметр списка кодов, проверка
+vwДокументы, существующие views/trigger найденных. Каждая операция выполняется
+одним WriteAsync DataAccess; блокировка строки текущего сотрудника сериализует
+новые клиенты даже при пустом наборе. Страницы не запускают поиск повторно.
+SQL Server 2008 R2 runtime и конкуренция со старыми клиентами пока не проверены.
+FoundSearchSqlStandTests проверяют три режима, SID/видимость и реальный rollback.
+
 SQL Server реализация IArchiveReader для дерева, рабочих документов и карточки.
 Зависит от Application и DataAccess; WPF подключает её только в composition root.
 SqlArchiveReader содержит mapping/перевод ошибок, ArchiveSql — параметризованные

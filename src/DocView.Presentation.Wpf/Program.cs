@@ -30,6 +30,10 @@ internal static class Program
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
+        IFoundSearchStore foundStore = database is not null ? new SqlFoundSearchStore(database) :
+            new SimulatedFoundSearchStore(Enumerable.Range(1, 125).Select(i => new DocView.Domain.FoundDocument(1000 + i,
+                $"Тестовый договор {i:000}", "Договор", $"Т-{i:000}", new DateTime(2026, 9, 30).AddDays(-i))));
+        var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
@@ -83,6 +87,6 @@ internal static class Program
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService),
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
-            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory));
+            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory, () => new FoundSearchController(foundService)));
     }
 }

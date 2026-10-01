@@ -1,5 +1,10 @@
 # DocView.Tests
 
+FoundSearchTests/FoundSearchSqlStandTests/FoundSearchControllerTests cover DIV-007
+atomic found-set replacement, intersection/addition, authorization, rollback,
+deadline/cancellation, paging and uncertain-write recovery. SQL tests preserve the
+synthetic stand; no DDL. Test-DocViewFoundSearch.ps1 checks the demo View and shutdown.
+
 ArchitectureTests guard compiled framework-neutral layer dependencies.
 ArchiveInteractionTests cover pre-compose reading/captured navigation and post-send
 advance decisions outside WPF. SchemaGuardTests now also cover the lightweight

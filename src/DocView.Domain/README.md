@@ -1,5 +1,10 @@
 # DocView.Domain
 
+FoundSearchMode defines replace/intersect/add semantics. FoundIdSearch captures
+validated explicit IDs; FoundSearchReceipt and FoundDocumentPage describe committed
+counts and bounded results. These contracts contain no XML, SQL, UI or employee-login
+configuration; the provider determines current-principal authorization.
+
 Business concepts for the first read workflow: employee/folder identities,
 navigation hierarchy, list rows, metadata cards and bounded page requests.
 WorkspaceRules validates ownership, parents and cycles without reordering or

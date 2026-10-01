@@ -1,5 +1,10 @@
 # DocView.Simulation
 
+SimulatedFoundSearchStore — отдельный найденный набор одного синтетического
+оператора. Replace/intersect/add публикуются атомарно, чтение ограничено страницей.
+Перед commit можно внедрить контролируемую ошибку/отмену для contract tests.
+Он не имитирует production-права; экземпляр принадлежит composition root.
+
 Явный тестовый адаптер IArchiveReader, зависит только от Application и моделей.
 Program выбирает SimulatedArchiveReader только по `--demo`. Один сотрудник,
 две папки и 125 синтетических записей позволяют проверять страницы и пустую

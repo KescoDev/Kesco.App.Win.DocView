@@ -1,5 +1,11 @@
 # DocView.Application
 
+FoundSearchService/IFoundSearchStore implement the first B08 ID-search slice:
+replace/intersect/add to the current operator's persisted found set (DIV-007),
+bounded reads, cancellation/deadline and sanitized unknown-commit failures.
+Called by FoundSearchController; no XML-to-SQL compiler or UI dependencies.
+FoundSearchTests and FoundSearchSqlStandTests cover its contracts.
+
 Database-neutral archive reading. ArchiveBrowser orchestrates workspace/list/card
 loads through IArchiveReader, validates results, propagates cancellation and a
 30-second deadline, and logs safe correlation/outcome/duration information.

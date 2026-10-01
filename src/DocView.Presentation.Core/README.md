@@ -1,5 +1,10 @@
 # DocView.Presentation.Core
 
+FoundSearchController владеет вводом ID, очередью поиска/страниц и состоянием
+неопределённой записи: новые поиски разрешаются только после явной успешной
+сверки. Закрытие отменяет и дренирует очередь; подтверждённый receipt сохраняется.
+Проверяется FoundSearchControllerTests без UI-framework.
+
 Сборка MVC-контроллеров и наблюдаемого состояния на обычном net10.0.
 Ни WPF, ни Avalonia не входят в контракты; UI предоставляет свой context/dispatch.
 ArchiveViewModel и PreviewViewModel сохраняют исторические имена, но выполняют

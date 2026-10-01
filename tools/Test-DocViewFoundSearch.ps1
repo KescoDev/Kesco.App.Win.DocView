@@ -1,0 +1,61 @@
+﻿<#
+.SYNOPSIS
+Checks ID search, three found-set operations, paging and reopen through scoped UI Automation.
+.DESCRIPTION
+Uses --demo only. No production documents, SQL writes or external messages. Artifacts stay outside Git.
+#>
+[CmdletBinding()]
+param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-found-ui-'+[guid]::NewGuid().ToString('N'))))
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$info.UseShellExecute=$false
+$process=[Diagnostics.Process]::Start($info)
+$checks=[Collections.Generic.List[string]]::new()
+function Wait-For([scriptblock]$Condition,[string]$Failure){$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20);throw $Failure}
+function Find-Control($Root,[string]$Id){$Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
+function Act([string]$Action,[string]$Id,[string]$Text='',[long]$Window=$script:handle){
+    $script:lastAction="$Action $Id"
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Window -AutomationId $Id -Text $Text
+}
+function Open-Search{
+    Act 'invoke' 'Archive.SearchFound' '' $mainHandle
+    Wait-For {$null -ne (Find-Control $root 'Found.Window')} 'Search window missing'
+    $script:dialog=Find-Control $root 'Found.Window';$script:handle=[long]$dialog.Current.NativeWindowHandle
+    Wait-For {(Find-Control $dialog 'Found.Refresh').Current.IsEnabled} 'Search read pending'
+}
+function Search([string]$Ids,[string]$Mode,[int]$Count){
+    Act 'set-text' 'Found.Codes' $Ids;Act 'invoke' ('Found.'+$Mode)
+    Wait-For {(Find-Control $dialog 'Found.Replace').Current.IsEnabled -and (Find-Control $dialog 'Found.Status').Current.Name -eq "Найденные обновлены: $Count."} 'Search result differs'
+}
+try{
+    Wait-For {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'Main missing'
+    $mainHandle=[long]$process.MainWindowHandle;$root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$mainHandle)
+    Wait-For {(Find-Control $root 'Archive.SearchFound').Current.IsEnabled} 'Archive not ready'
+    Open-Search
+    Search '1001,1002,1002,999999' 'Replace' 2
+    Search '1002,1003' 'Add' 3
+    Search '1002,1004' 'Intersect' 1
+    Wait-For {$null -ne (Find-Control $dialog 'Found.Document.1002')} 'Intersection row missing'
+    if($null -ne (Find-Control $dialog 'Found.Document.1001')){throw 'Old intersection row retained'}
+    $checks.Add('replace-add-intersect-deduplication-and-unavailable-id')
+    Act 'set-text' 'Found.Codes' 'bad';Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -like 'Укажите положительные*'} 'Invalid input not rejected'
+    if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Invalid input removed found rows'}
+    $checks.Add('invalid-input-preserves-results')
+    Search ((1001..1125)-join ',') 'Replace' 125
+    Act 'invoke' 'Found.Next'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные: 101–125.'} 'Last page not loaded'
+    if((Find-Control $dialog 'Found.Next').Current.IsEnabled){throw 'Paging beyond final page enabled'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'found-last-page.png')
+    Act 'invoke' 'Found.Close'
+    Wait-For {$null -eq (Find-Control $root 'Found.Window') -and (Find-Control $root 'Archive.SearchFound').Current.IsEnabled} 'Search did not close'
+    Open-Search
+    Wait-For {$null -ne (Find-Control $dialog 'Found.Document.1001')} 'Persisted set lost on reopen'
+    $checks.Add('bounded-paging-and-persisted-reopen')
+    Act 'close' '' '' $mainHandle
+    if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Search owner shutdown failed'}
+    $checks.Add('owned-shutdown')
+    [pscustomobject]@{Scenario='Found ID search';Success=$true;Checks=$checks;UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
+}catch{Write-Output "Failed after: $script:lastAction";throw}
+finally{if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
