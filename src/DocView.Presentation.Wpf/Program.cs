@@ -52,7 +52,9 @@ internal static class Program
                     _ => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[]])
                 }), descriptions: new Dictionary<int,string> { [1005] = "Alpha O'Brien_%[x]~", [1006] = "Alpha Beta" },
                 typeCatalog: [new(1,null),new(2,1)],
-                documentTypes: Enumerable.Range(1,125).ToDictionary(i => i+1000, i => i == 6 ? 2 : 1));
+                documentTypes: Enumerable.Range(1,125).ToDictionary(i => i+1000, i => i == 6 ? 2 : 1),
+                printedForms: new Dictionary<int,IReadOnlyList<SimulatedPrintedForm>>
+                { [1001]=[new(1,"A"),new(2,"B")], [1002]=[new(1,"A")], [1003]=[new(2,"B")] });
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

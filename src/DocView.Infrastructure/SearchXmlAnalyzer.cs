@@ -59,6 +59,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
                         string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "ТипДокумента" => ParseTypes(option),
+                    "ПечатнаяФорма" or "ОтсутствуетПечатнаяФорма" => new PrintedFormCriterion(name == "ПечатнаяФорма",
+                        (string?)option.Attribute("value") ?? "", string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
                     _ => null
@@ -76,6 +78,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
         if (criteria.OfType<DocumentDescriptionCriterion>().Sum(x => x.Terms.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск описания содержит более 128 фрагментов. Исходный XML сохранён.");
+        if (criteria.OfType<PrintedFormCriterion>().Sum(x => x.Names.Count) > 128)
+            return new(normalized, false, [], review.AsReadOnly(), "Поиск печатных форм содержит более 128 имён. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
     }
 

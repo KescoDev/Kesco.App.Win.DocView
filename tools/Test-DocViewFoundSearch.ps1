@@ -145,6 +145,20 @@ try{
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Missing type silently broadened search'
     $checks.Add('DIV-018-type-union-and-DIV-019-missing-type-empty-result')
+    $formXml='<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="ОтсутствуетПечатнаяФорма" value="A;B" mode="and"/></Options>'
+    Act 'set-text' 'Found.Xml' $formXml
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1004')} 'Missing printed form AND matched existing forms'
+    if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $formXml){throw 'Printed-form search changed original XML'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'printed-form-absence.png')
+    Act 'set-text' 'Found.Xml' ($formXml.Replace('mode="and"','mode="or"'))
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 3.'} 'Missing printed form OR did not match individual absences'
+    if($null -ne (Find-Control $dialog 'Found.Document.1001')){throw 'Both present forms incorrectly satisfy absence'}
+    Act 'set-text' 'Found.Xml' ($formXml.Replace('ОтсутствуетПечатнаяФорма','ПечатнаяФорма'))
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1001')} 'Printed form presence AND differs'
+    $checks.Add('DIV-020-printed-form-presence-and-individual-absence-quantifiers')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

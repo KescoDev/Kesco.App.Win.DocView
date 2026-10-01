@@ -91,6 +91,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case DocumentTypeCriterion type:
                     predicates.Add(DocumentTypeSearchSql.Compile(type, key, declarations, parameters));
                     break;
+                case PrintedFormCriterion form:
+                    predicates.Add(PrintedFormSearchSql.Compile(form, key, parameters));
+                    break;
                 case ImageDistributionCriterion distribution:
                     predicates.Add(DistributionSearchSql.Compile(distribution, key, declarations, parameters));
                     break;

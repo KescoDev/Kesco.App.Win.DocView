@@ -1,5 +1,10 @@
 # DocView.Domain
 
+PrintedFormCriterion captures exact semicolon-separated catalog names and presence/
+absence quantification. DIV-020 applies AND/OR to each name's absence; an empty list
+means any printed form. Original text survives. PrintedFormSearchTests covers truth
+tables, empty-name distinctions, input bounds and XML review without UI or SQL.
+
 DocumentTypeCriterion captures immutable type/flag selections for DIV-018, removing
 only exact duplicates. DocumentTypeSearchTests guards order-independent preservation
 of broader selectors. Providers resolve S/C at execution; DIV-019 makes missing

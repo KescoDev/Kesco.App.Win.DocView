@@ -1,5 +1,10 @@
 # DocView.Persistence.SqlServer
 
+PrintedFormSearchSql uses authorized image rows and vwПечатныеФормы's operator-language
+names. Each name is an exact parameter; negative AND/OR quantifies individual absences
+(DIV-020). Empty input retains the positive printed-form-ID rule. Shared simulator/SQL
+tests cover names, grouping, authorization and all found-set modes on rollback fixtures.
+
 DocumentTypeSearchSql expands S by the legacy parent/unnamed-group relationship,
 then C by inclusive L/R ranges. Distinct results stay server-side within the found
 transaction; a bounded XML parameter avoids scalar parameter limits. DIV-018/019

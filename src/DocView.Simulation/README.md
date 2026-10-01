@@ -1,5 +1,10 @@
 # DocView.Simulation
 
+SimulatedPrintedForm facts carry an authorized image's form ID and name resolved in
+the synthetic operator language. The found store copies lists; absent fixture entries
+have no printed forms. Matching models exact names with SQL trailing-space equality,
+positive-ID existence without catalog names, and approved DIV-020 negative quantifiers.
+
 SimulatedTypeCatalog owns a validated parent hierarchy for S/C searches. Similar
 types are siblings, except unnamed groups select direct children; ordinary root
 types select themselves. Descendants traverse a cached adjacency list with a queue,
