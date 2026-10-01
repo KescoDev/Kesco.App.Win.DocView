@@ -8,13 +8,14 @@ synthetic stand; no DDL. Test-DocViewFoundSearch.ps1 checks the demo View and sh
 ArchitectureTests guard compiled framework-neutral layer dependencies.
 ArchiveInteractionTests cover pre-compose reading/captured navigation and post-send
 advance decisions outside WPF. SchemaGuardTests now also cover the lightweight
-table-column composition gate; full DDL comparison tests remain separate.
+table-column composition gate. Full DDL/fingerprint comparison and its tests were
+removed when the user completely disabled that feature.
 
 FolderRenameTests covers normalization, captured targets, duplicate submissions,
 timeouts/cancellation and preserving preview state. FolderSqlStandTests uses only
 the guarded synthetic empty folder, restores its name, and verifies authorization
 and transaction rollback without changing schema. SchemaGuardTests exercises
-schema differences with in-memory DDL/metadata; no test ALTER/CREATE is sent to SQL.
+column composition with in-memory metadata and offline table definitions; no test ALTER/CREATE is sent to SQL.
 
 xUnit-тесты .NET 10 без запуска WPF. ArchiveTests проверяет идентичность/дерево,
 страницы симулятора, выбор/очистку карточки, отмену, deadline, закрытие и

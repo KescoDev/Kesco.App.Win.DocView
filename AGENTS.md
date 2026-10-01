@@ -159,8 +159,9 @@ older branch/publication instructions below:
   matches the fixed baseline extracted from the original database exports.
   Target roughly one second. Do not compare full catalog fingerprints, types,
   constraints, indexes, procedures or triggers during normal builds.
-  The full DDL comparison is an explicit separate `--full` command, never a
-  per-build requirement. Fail the build on column drift, unavailable databases,
+  The user subsequently required full schema verification to be completely disabled:
+  no `--full`, SMO comparison or catalog fingerprint checks, including separate runs.
+  Only the table-column gate remains. Fail the build on column drift, unavailable databases,
   missing baseline or an incomplete comparison. Never repair the schema or
   regenerate the expected baseline from the current database during a build.
   This lighter gate does not authorize any schema changes.

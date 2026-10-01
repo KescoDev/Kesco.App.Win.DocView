@@ -5,7 +5,7 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)tools/DocView.SchemaGuard/DocView.SchemaGuard.csproj"
                       ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
-  <Target Name="VerifyOriginalDatabaseSchema" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences"
+  <Target Name="VerifyOriginalTableColumns" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences"
           Condition="'$(MSBuildProjectName)' == 'DocView.DataAccess' and '$(DesignTimeBuild)' != 'true'">
     <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)tools/DocView.SchemaGuard/bin/$(Configuration)/net10.0/DocView.SchemaGuard.dll&quot;"
           Timeout="15000" />

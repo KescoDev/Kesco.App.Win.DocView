@@ -8,7 +8,7 @@ public sealed record TableColumnSet(string Database, string Schema, string Table
 /// <summary>Lightweight build gate for table/column composition only, as requested by the user.</summary>
 /// <remarks>Stand-only tool. Owns one Windows-authenticated localhost connection and reader, with 2/3 second
 /// connect/command limits and no retries. Executes one metadata query for all three databases; reads no table data.
-/// Full definitions remain an explicit --full check. Never creates or accepts a baseline from live metadata.</remarks>
+/// Full definition verification is disabled. Never creates or accepts a baseline from live metadata.</remarks>
 public static class TableColumns
 {
     /// <summary>Reads user-table columns in stable logical order, independent of object IDs and physical column-ID gaps.</summary>
