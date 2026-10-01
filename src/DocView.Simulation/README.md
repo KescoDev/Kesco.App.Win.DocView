@@ -174,3 +174,5 @@ SimulatedPersonSearch copies authorized person links and metadata plus optional
 theme/project nested sets. Attribute selectors resolve once per criterion; simple
 identity searches require no person attributes. Demo persons cover organization,
 individual, bank, verified/unverified, themes, responsibility and project conditions.
+
+SimulatedSavedQueryStore owns an atomic current-operator dictionary protected by one asynchronous semaphore. Fixtures may inject an encoding policy; production collation is not claimed. Composition disposes the adapter after controllers drain. New scenarios remain pending the B08 testing phase.

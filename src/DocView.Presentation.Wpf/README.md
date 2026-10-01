@@ -124,3 +124,5 @@ sender capability is logged and creates no SQL subscription; control reads conti
 Do not combine this switch with demo mode. `--demo-notifications` remains isolated.
 MainWindow forwards the authorized current card's ID; lifecycle logic stays in
 Application and remains reusable by an Avalonia UI adapter.
+
+FoundSearchWindow lazily constructs the saved-query tab. It reads name-only pages, opens selected XML without executing a search, and forwards save/save-as/rename/delete plus explicit confirmation to portable MVC state.

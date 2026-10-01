@@ -138,3 +138,5 @@ injected TimeProvider makes scheduling tests immediate. ArchiveViewModel reconci
 existing authorized reads by identity, preserving expansion, work/message paging,
 selection and unchanged preview. Navigation/cancellation reject obsolete snapshots.
 NotificationControllerTests covers activation, concurrency, cancellation and lost access.
+
+FoundSearchController.SavedQueries shares the owned bounded search command queue for lazy names/open/save/rename/delete. Explicit overwrite/delete snapshots are invalidated by editor changes. Uncertain mutations require reconciliation; stale editor data is never silently rebased on a changed query.

@@ -114,3 +114,5 @@ INotificationSubscriptionStore and INotificationReceiverFactory keep SQL/socket 
 out of the workflow and future UI frameworks. Cleanup precedes socket release even
 after an uncertain opening. NotificationSubscriptionTests covers loss, usage, failure,
 cancellation and the real loopback path with an explicit simulated store.
+
+SavedQueryService owns B08 saved-query validation, deadlines and safe timing logs through ISavedQueryStore. Original XML is retained; malformed envelopes cannot be saved. Explicit overwrite/delete confirmation belongs to the MVC controller.

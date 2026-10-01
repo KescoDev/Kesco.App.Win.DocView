@@ -95,6 +95,9 @@ internal static class Program
                 personThemes:[new(1,1,6),new(2,2,3),new(3,4,5)],
                 businessProjects:[new(1,1,6),new(2,2,3),new(3,4,5)]);
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
+        using var simulatedQueries = database is null ? new SimulatedSavedQueryStore() : null;
+        ISavedQueryStore queryStore = database is null ? simulatedQueries! : new SqlSavedQueryStore(database);
+        var savedQueries = new SavedQueryService(queryStore, new LegacySearchXmlAdapter(), logging.CreateLogger<SavedQueryService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
@@ -149,6 +152,6 @@ internal static class Program
             ()=>new MailingListController(mailingService),
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
-            () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()))));
+            () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries)));
     }
 }

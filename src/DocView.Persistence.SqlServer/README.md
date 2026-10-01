@@ -224,3 +224,5 @@ PersonSearchSql retains simple link-list AND/OR and advanced same-person matchin
 through authorized person/card/link views. Theme/project descendants use existing
 nested-set catalogs. IDs use bounded XML parameters, original XML/display names
 never become SQL. Cross-database identifiers remain exclusively in this provider.
+
+SqlSavedQueryStore reads current-operator names/XML through existing vwЗапросы and atomically saves/renames/deletes via DataAccess. Exact optimistic snapshots protect source/conflict rows (DIV-028); original Cyrillic_General_CI_AS varchar/text representability is checked before writes (DIV-029). No DDL. SQL2008R2 runtime and new SQL tests remain pending B08 validation.

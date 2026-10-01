@@ -10,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// <remarks>One capacity-one queue/consumer, started on the owning presentation context; caller awaits every
 /// command. Duplicate actions share the accepted task. Mutation errors require explicit read reconciliation before
 /// another search. Close cancels/drains I/O. A confirmed receipt is retained across late cancellation; no auto retry.</remarks>
-public sealed class FoundSearchController(FoundSearchService service, ISearchXmlAnalyzer? xmlAnalyzer = null, TimeProvider? timeProvider = null) : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class FoundSearchController(FoundSearchService service, ISearchXmlAnalyzer? xmlAnalyzer = null, TimeProvider? timeProvider = null, SavedQueryService? savedQueries = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<Func<CancellationToken, Task>> queue = Channel.CreateBounded<Func<CancellationToken, Task>>(1);
     private readonly CancellationTokenSource lifetime = new();
@@ -243,8 +243,16 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
         {
             var accepted = completion!; current = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             try { await action(current.Token); }
-            catch (OperationCanceledException) { Status = "Операция отменена. Обновите результаты перед повтором поиска."; }
-            catch (Exception) { Status = "Не удалось выполнить операцию. Обновите результаты; повтор автоматически не выполняется."; }
+            catch (OperationCanceledException)
+            {
+                Status = "Операция отменена. Обновите результаты перед повтором поиска.";
+                if (SavedRequiresReconciliation) SavedStatus = "Операция отменена. Обновите список запросов перед повтором.";
+            }
+            catch (Exception)
+            {
+                Status = "Не удалось выполнить операцию. Обновите результаты; повтор автоматически не выполняется.";
+                if (SavedRequiresReconciliation) SavedStatus = "Операция с запросом не завершена. Обновите список перед повтором; запись могла сохраниться.";
+            }
             finally { current.Dispose(); current = null; IsBusy = false; Changed(); accepted.TrySetResult(); }
         }
     }
