@@ -43,6 +43,8 @@ internal static class NativeMethods
     [DllImport("gdi32.dll")] internal static extern bool DeleteObject(IntPtr item);
     [DllImport("gdi32.dll")] internal static extern bool DeleteDC(IntPtr dc);
     [DllImport("user32.dll", SetLastError = true)] internal static extern uint SendInput(uint count, Input[] inputs, int size);
+    /// <summary>Posts a scoped standard close request without blocking on the target Dispatcher.</summary>
+    [DllImport("user32.dll", SetLastError = true)] internal static extern bool PostMessage(IntPtr window,uint message,IntPtr word,IntPtr parameter);
 
     /// <summary>Requires all injected events to be accepted, making UIPI or focus failures observable.</summary>
     internal static void Send(params Input[] inputs)

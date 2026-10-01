@@ -45,9 +45,12 @@ No full-desktop fallback is automatic.
 
 Build, run and smoke-test commands are in [tools/README.md](../README.md).
 
-`select`, `invoke` and `close` use semantic UIA patterns on the verified HWND;
+`select` and `invoke` use semantic UIA patterns on the verified HWND;
 they do not inject global input and do not require foreground-stealing permission.
-`close` exercises the application's normal WindowPattern close path. Keyboard,
+`close` posts standard WM_CLOSE to that validated HWND because WindowPattern.Close
+could acknowledge an owner request without raising Closing while an owned dialog
+remained open. Application close guards and asynchronous cleanup remain effective;
+the scenario must assert actual shutdown with a deadline. Keyboard,
 mouse actions retain the foreground guard. `set-text` uses scoped UIA ValuePattern,
 rejects password controls and needs no global input or focus. Activation is observed for
 up to one second because Windows queues it across processes. A failed native

@@ -129,6 +129,8 @@ older branch/publication instructions below:
   An open responsive window, partial progress or an unfinished scenario is not a
   pass. Include a reproducible stuck/unexpected-state failure scenario when changing
   the GUI runner or fixing a confirmed hang; verify bounded failure and cleanup.
+  Before running an older unsupervised GUI script, adapt it to these contracts;
+  an earlier successful run does not exempt it from finite-deadline supervision.
 - B08 XML policy (DIV-008): first repair known legacy formats, then warn about
   invalid/unsupported conditions. Skip any unrepaired condition only after an
   explicit user confirmation for the reviewed query/mode; editing invalidates it.
@@ -324,8 +326,9 @@ Inspect first; prefer a unique AutomationId or Name and UIA patterns. Pass
 `-WindowHandle` for a specific dialog. Mouse coordinates are physical pixels
 relative to the outer window; log coordinate fallback explicitly. Targets are
 restricted to executables in the two DocView checkouts. Native keyboard/mouse
-input requires foreground ownership. Semantic UIA select/invoke/close/set-text target
-only the verified window and need no global input. Screenshots capture only the selected window. Never target other
+input requires foreground ownership. Semantic UIA select/invoke/set-text and scoped
+WM_CLOSE target only the verified window and need no global input. Close dispatch
+must be followed by a bounded assertion of actual shutdown. Screenshots capture only the selected window. Never target other
 applications or run overlapping input scenarios.
 
 Default operation timeout is 20 seconds (`-TimeoutSeconds`, maximum 60). The

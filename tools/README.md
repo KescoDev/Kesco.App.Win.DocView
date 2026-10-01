@@ -200,3 +200,21 @@ machine/user environment or firewall settings are changed.
 
 Test-DocViewSearchEditor.ps1 runs the complete B08 simulator editor/saved-query lifecycle with UI Automation, fixed restrictions, explicit overwrite/delete, found removal and owned work child shutdown. Screenshots remain in TEMP; see docs/features/search-validation.md.
 
+`Test-DocViewSearchEditor.ps1` now runs under `Invoke-DocViewUiScenario.ps1` with
+a 240-second overall deadline, finite per-action/state waits, last-action/state
+reports and separately bounded failure diagnostics. The supervisor owns its worker
+tree; it verifies the application executable and process creation time before
+cleaning up any surviving application. `Test-DocViewUiScenarioTimeout.ps1`
+deliberately stops progress at an open dropdown and verifies timeout failure and
+process cleanup. Reports and screenshots remain in the supplied TEMP directory.
+`-DeadlineKind Step` validates a stuck action independently of the overall
+deadline. A new artifact directory is required. The UI driver's `close` posts
+standard WM_CLOSE to the already validated process/window instead of trusting
+WindowPattern.Close acknowledgement; the scenario must still assert actual
+window/process termination. Screenshots and native input require an interactive,
+connected and unlocked desktop. An accessible UIA tree can coexist with a black
+PrintWindow result in a disconnected RDP session; this is not visual acceptance.
+This harness check and functional GUI success do not establish legacy visual
+parity; [legacy-ui-composition.md](../docs/legacy-ui-composition.md) defines the
+mandatory current layout acceptance.
+

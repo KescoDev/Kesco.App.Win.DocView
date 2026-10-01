@@ -7,6 +7,11 @@ DocTreeSPDALC и sp_TreeSubNodes/sp_DocsList/sp_DocFullPath/sp_Передать�
 Текущая фаза — **логика**, не tests/GUI acceptance. Реализованы Domain codec,
 нейтральные read/settings/share/lookup ports, Application deadlines/logging,
 SQL2008R2-compatible provider и simulator; начинается MVC/View composition.
+Добавлены portable LookupController и отдельный picker View с detached draft,
+original-value preservation, single/multiple choices и per-type S/C flags.
+Пока factory не подключён в composition root: наличие классов не означает
+доступность всех pickers или закрытие B09.01/g. View integration и сценарии
+должны соблюдать mandatory [legacy композицию](../legacy-ui-composition.md).
 Компиляция проходит, runtime SQL/новые tests/GUI ещё не подтверждены.
 DIV-031/032/033 записаны до изменений. Production parity не заявляется.
 

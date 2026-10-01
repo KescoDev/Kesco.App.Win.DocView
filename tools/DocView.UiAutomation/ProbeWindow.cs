@@ -89,6 +89,8 @@ internal sealed class ProbeWindow : Window
             ExpectFailure(() => Run(request with { Action = "inspect", WindowHandle = 1 })); checks.Add("reject-wrong-window");
             Run(request with { Action = "screenshot", OutputPath = screenshot }); checks.Add("window-screenshot");
             if (new FileInfo(screenshot).Length < 1000) throw new InvalidOperationException("Screenshot is unexpectedly small.");
+            Run(request with { Action="close" });
+            WaitUntil(()=>probe.HasExited,"Scoped close request did not complete.");checks.Add("scoped-close-completes");
             return new { Scenario = "Synthetic WPF automation smoke", Success = true, Checks = checks, Screenshot = screenshot, UnexpectedDialogs = Array.Empty<string>() };
         }
         finally

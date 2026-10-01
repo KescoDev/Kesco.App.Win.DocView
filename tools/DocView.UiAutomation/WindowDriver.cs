@@ -92,8 +92,13 @@ internal static class WindowDriver
         switch (request.Action)
         {
             case "close":
-                if (!root.TryGetCurrentPattern(WindowPattern.Pattern, out object windowPattern)) throw new InvalidOperationException("Window has no WindowPattern.");
-                ((WindowPattern)windowPattern).Close();
+                // WindowPattern.Close acknowledged the background owner request
+                // without raising Closing while an owned WPF dialog stayed open.
+                // A standard WM_CLOSE addresses the already validated HWND; it
+                // still lets application guards/asynchronous cleanup handle close.
+                // Dispatch acknowledgement is not proof that the window closed.
+                if (!NativeMethods.PostMessage(handle,0x0010,IntPtr.Zero,IntPtr.Zero))
+                    throw new InvalidOperationException("Windows rejected the scoped close request.");
                 break;
             case "focus": break;
             case "invoke":

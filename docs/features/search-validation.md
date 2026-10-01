@@ -71,5 +71,37 @@ Production hierarchy/CLR/UDP sender не проверены. SQL stamp rights и
 NULL DSP rows не создавались обходом triggers: расширенная truth table проверена
 в симуляторе, SQL valid marks — отдельно. Финансовые/кураторские полные наборы
 проверены симулятором и SQL smoke; production corpus не получен.
-Полноценные pickers — B09, содержимое найденного — B10, окончательная layout/language
-parity — B19. Продолжается B09 по `migration-agent-plan.md`.
+Полноценные pickers — B09, содержимое найденного — B10. Legacy composition —
+mandatory текущая приёмка; B19 обеспечивает общую settings/language/UI регрессию,
+не откладывает правильную компоновку этих форм.
+
+## Повторный функциональный прогон и контроль зависания
+
+После сообщения пользователя об остановке на dropdown редакторный сценарий
+повторён до фактического завершения приложения: **7 checks PASS**, неожиданных
+диалогов нет. Артефакты:
+`%TEMP%/docview-search-editor-ui-7c5eaa19566948179d676b0657e5ad2b`.
+`result.json`, `shutdown.json`, `state.json`, `steps.json` сохраняются вне Git.
+
+Сценарий теперь контролируется отдельным worker supervisor: общий deadline
+240 s, deadline шага 65 s, инструментальные действия до 20 s, diagnostics до
+3 s каждый. Выбор dropdown подтверждает selected state и закрытие popup.
+Заголовки вкладок не отключаются во время завершающей UIA focus операции;
+изменяющие команды/поля остаются guarded. MainWindow ожидает фактическое Closed
+дочернего search window. Scoped WM_CLOSE заменил безрезультатное подтверждение
+WindowPattern.Close; подтверждение dispatch не считается завершением окна.
+
+Негативные прогоны supervisor для намеренно открытого dropdown подтверждали
+overall/step timeout и отсутствие оставшихся owned процессов. Полный tool self-test
+с keyboard/mouse не прошёл из-за недоступного foreground: `query session`
+показал RDP-сеанс `Disc`. Снимки с чёрным содержимым **не приняты** как visual
+checkpoints; functional PASS не означает visual parity. Эти проверки повторить
+в подключённом незаблокированном сеансе вместе с исправлением legacy композиции.
+
+Повторная SQL-enabled regression всей существующей suite после исправлений:
+**902 PASS, 0 FAIL, 0 SKIP**, 50 s. В предшествующем параллельном прогоне
+`ProcessRendererTests.CancellationKillsAnActiveChildAndNextCallRestartsIt`
+не дождался startup marker за 8 s; отдельный повтор прошёл за 285 ms, затем
+полная suite прошла. Его timeout не увеличивался и production decoder не менялся;
+задержка startup под нагрузкой остаётся наблюдением стенда, не доказанным дефектом.
+Новая B09 lookup логика ещё ожидает тестовой фазы целого этапа.

@@ -17,7 +17,9 @@ namespace DocView.Presentation.Wpf;
 
 /// <summary>Archive browser with navigation/work list on the left and read-only image/metadata tabs on the right.</summary>
 /// <remarks>
-/// Retains the composition from legacy MainFormDialog.Designer/resx. Owns the model until async close;
+/// Keeps tree/list beside the document surface, but full mandatory legacy composition
+/// (menus/toolbars, InfoGrid placements and DocControl sections) remains pending;
+/// docs/legacy-ui-composition.md records the source map and acceptance gaps. Owns the model until async close;
 /// event-handler Tasks are awaited. Preview changes no files, stored rotations or read marks.
 /// </remarks>
 internal sealed class MainWindow : Window
