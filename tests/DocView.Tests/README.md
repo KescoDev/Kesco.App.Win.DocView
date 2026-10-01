@@ -140,3 +140,9 @@ socket. This does not prove production native UDP, SQL registration or WPF parit
 NotificationControllerTests verifies DIV-005 with an injected clock, cancellation,
 single refresh ownership, preserved navigation/message paging, lost access and late
 responses. No database access contract changes are needed for this client stage.
+
+NotificationSubscriptionTests/SqlStandTests cover the approved subsequent DIV-006
+adapter: original registration/usage triggers, permission refusal before writes,
+renew/recreate, uncertain commits, cleanup before port release and real loopback.
+SQL condition dictionary fixtures are seeded only inside rollback transactions;
+no native sender, schema change or durable registration is introduced on the stand.

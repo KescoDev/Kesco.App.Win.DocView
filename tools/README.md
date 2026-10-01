@@ -187,3 +187,9 @@ rename emits a real loopback UDP packet, WPF preserves document/message paging a
 read state, and closing drains owned work. Foreground failure is reported separately;
 semantic UIA may still run, but does not establish native activation. Artifacts stay
 in TEMP. TimeProvider unit tests verify the approved 60-second scheduling without waiting.
+
+`Test-DocViewArchive.ps1 -SqlNotifications -Configuration Release` runs the explicit
+SQL notification mode on the guarded local stand without a native sender. It checks
+normal archive navigation/shutdown, the unavailable-sender diagnostic and zero
+registration rows. The IPv4 settings belong only to the child test process; no
+machine/user environment or firewall settings are changed.

@@ -77,3 +77,8 @@ Ordering, duplicates, omitted packets, malformed bytes and one-shot delays are s
 data; the caller awaits replay and owns the immutable input bytes. The simulator owns
 its socket, makes no SQL registrations and does not promise UDP delivery. B07 tests
 exercise the real receiver; production UDP/native SQL calls remain unverified.
+
+SimulatedNotificationSubscriptionStore models registration, trust=3, three missed
+emissions expiring a row and document-usage increments on insertion only. It never
+touches SQL or pretends the native sender is installed. Session tests combine it
+with real loopback receivers to verify the same application-facing lifecycle.

@@ -17,7 +17,9 @@ internal static class Program
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
         bool notificationDemo = args.Contains("--demo-notifications", StringComparer.OrdinalIgnoreCase);
+        bool sqlNotifications = args.Contains("--sql-notifications", StringComparer.OrdinalIgnoreCase);
         bool demo = substitutions || autoReadDemo || notificationDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        if (sqlNotifications && demo) throw new ArgumentException("SQL notifications cannot be combined with demo mode.");
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
         var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
@@ -60,11 +62,27 @@ internal static class Program
             await UdpNotificationSimulator.ReplayAsync(notificationSource.LocalEndpoint,
                 [new(System.Text.Encoding.ASCII.GetBytes("11|1|11|0|f"))], default);
         };
+        Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null;
+        if (sqlNotifications)
+        {
+            System.Net.IPAddress Address(string name)
+            {
+                string? value = Environment.GetEnvironmentVariable(name) ?? Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User);
+                if (!System.Net.IPAddress.TryParse(value, out var address)) throw new ArgumentException($"Configure numeric IPv4 {name} before enabling SQL notifications.");
+                _ = new NotificationEndpoint(address.ToString(), 10300);
+                return address;
+            }
+            var receivers = new UdpNotificationReceiverFactory(Address("DOCVIEW_NOTIFICATION_LOCAL_IPV4"),
+                Address("DOCVIEW_NOTIFICATION_SERVER_IPV4"), logging.CreateLogger<UdpNotificationSource>());
+            var subscriptions = new SqlNotificationSubscriptionStore(database!);
+            subscriptionFactory = publish => new NotificationSubscriptionSession(subscriptions, receivers, publish,
+                logging.CreateLogger<NotificationSubscriptionSession>(), logging.CreateLogger<NotificationQueue>());
+        }
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService),
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
-            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification));
+            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory));
     }
 }

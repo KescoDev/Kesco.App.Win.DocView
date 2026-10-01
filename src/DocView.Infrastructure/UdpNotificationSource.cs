@@ -12,7 +12,7 @@ namespace DocView.Infrastructure;
 /// One datagram buffer is live at a time; accepted hints must be published synchronously into the bounded queue.
 /// The callback must not perform database/UI work. Transport faults propagate to the owner; no hidden retry occurs.
 /// </remarks>
-public sealed class UdpNotificationSource : IAsyncDisposable
+public sealed class UdpNotificationSource : INotificationReceiver
 {
     private readonly UdpClient client;
     private readonly IPAddress sender;
@@ -39,6 +39,8 @@ public sealed class UdpNotificationSource : IAsyncDisposable
 
     /// <summary>Bound endpoint to use for explicit registration or loopback simulator delivery.</summary>
     public IPEndPoint LocalEndpoint { get; }
+    /// <inheritdoc />
+    public NotificationEndpoint Endpoint => new(LocalEndpoint.Address.ToString(), LocalEndpoint.Port);
     /// <summary>Successfully parsed packets, including duplicates; contains no business data.</summary>
     public long Accepted => Interlocked.Read(ref accepted);
     /// <summary>Malformed, unsupported or wrong-sender packets ignored by the transport.</summary>

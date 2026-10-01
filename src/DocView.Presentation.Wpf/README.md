@@ -103,5 +103,14 @@ MainWindow owns NotificationController, pauses it on deactivation/editing/loadin
 and disposes it before readers and logging. Existing SQL reads support the control
 check without any persistence changes. --demo-notifications explicitly adds a
 loopback source and synthetic external-rename button; production SQL subscriptions
-are not yet connected. Test-DocViewNotifications.ps1 exercises the UI path; timer
+use the separate explicit switch described below. Test-DocViewNotifications.ps1 exercises the UI path; timer
 activation requires an unlocked foreground-capable desktop.
+
+`--sql-notifications` explicitly enables the real subscription session. Set
+`DOCVIEW_NOTIFICATION_LOCAL_IPV4` to a reachable local IPv4 address and
+`DOCVIEW_NOTIFICATION_SERVER_IPV4` to the SQL sender's IPv4 address (process or user
+environment). The client does not change firewall/network settings. Missing native
+sender capability is logged and creates no SQL subscription; control reads continue.
+Do not combine this switch with demo mode. `--demo-notifications` remains isolated.
+MainWindow forwards the authorized current card's ID; lifecycle logic stays in
+Application and remains reusable by an Avalonia UI adapter.

@@ -100,3 +100,16 @@ outgoing procedure outside that transaction. SqlStandMessageDispatcher is enable
 only by --stand-message-delivery and guards the synthetic dataset/no UDP/unrelated
 queue; it substitutes the missing master launcher with existing delivery SQL and
 changes no schema. Tests cover real triggers/delivery and rollback/partial outcomes.
+
+## Notification registration (B07.01)
+
+SqlNotificationSubscriptionStore is the DIV-006 client adapter for existing
+РегистрацияРассылки. Context discovery fails closed without a unique SID operator
+or visible master.dbo.xp_SendIpMessage capability. The session checks capability
+before registration. Ensure revalidates employee/document access and owns the
+endpoint range lock inside a DataAccess transaction. New sessions replace stale
+rows; renewal sets trust=3 and recreates only missing/mismatched rows. Condition 14
+INSERT retains the existing document-usage trigger; routine UPDATE does not recount.
+Remove targets the exact endpoint/condition/parameter while the session still owns
+its exclusive socket. No schema/server changes. NotificationSubscriptionSqlStandTests
+verifies original triggers, authorization, scoped cleanup and actual rollback.

@@ -21,5 +21,11 @@ LegacyNotificationParser maps bounded ASCII SQL packets (11/12/14) to Applicatio
 invalidation hints. UdpNotificationSource owns a single cancellable IPv4 socket,
 filters the configured sender IP and awaits receive without polling. The caller owns
 its run task and disposes the source. It neither registers SQL subscriptions nor
-changes firewall rules; not yet connected to WPF. NotificationTests covers parser
+changes firewall rules. WPF composes it through the neutral receiver port. NotificationTests covers parser
 rejection, real loopback delivery and cancellation/socket release.
+
+UdpNotificationSource also implements the neutral INotificationReceiver contract.
+UdpNotificationReceiverFactory exclusively reserves a configured IPv4 endpoint in
+10300–11299; it does not guess interfaces, install native components or change the
+firewall. NotificationSubscriptionSession owns the returned socket through SQL
+cleanup. Bounded occupied/reserved-port search runs on the lifecycle worker.

@@ -6,13 +6,20 @@ Owns only the launched DocView process. Uses semantic UIA selection/invocation a
 window-scoped screenshots. No production data or database writes. Artifacts remain outside Git.
 #>
 [CmdletBinding()]
-param([switch]$SqlStand, [string]$ArtifactDirectory = (Join-Path ([IO.Path]::GetTempPath()) ('docview-archive-ui-' + [guid]::NewGuid().ToString('N'))))
+param([switch]$SqlStand, [switch]$SqlNotifications, [ValidateSet('Debug','Release')][string]$Configuration='Debug', [string]$ArtifactDirectory = (Join-Path ([IO.Path]::GetTempPath()) ('docview-archive-ui-' + [guid]::NewGuid().ToString('N'))))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\src\DocView.Presentation.Wpf\bin\$Configuration\net10.0-windows\DocView.Presentation.Wpf.exe"))
 $start = [Diagnostics.ProcessStartInfo]::new($executable)
 $start.UseShellExecute = $false
-if (-not $SqlStand) { $start.Arguments = '--demo' }
+if ($SqlNotifications) {
+    $SqlStand=$true; $start.Arguments='--sql-notifications'
+    $start.EnvironmentVariables['DOCVIEW_NOTIFICATION_LOCAL_IPV4']='127.0.0.1'
+    $start.EnvironmentVariables['DOCVIEW_NOTIFICATION_SERVER_IPV4']='127.0.0.1'
+    $logDirectory=Join-Path $env:LOCALAPPDATA 'DocView\Logs'
+    $oldLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl' -ErrorAction SilentlyContinue | ForEach-Object FullName)
+}
+elseif (-not $SqlStand) { $start.Arguments = '--demo' }
 $employeeId=1; $workItemId=1; $documentId=1001; $emptyFolderId=11; $contractsFolderId=10; $contractsStatus='Документы 1–100'
 if ($SqlStand) {
     # Test-only fixture discovery; production window still reads through Application/DataAccess.
@@ -32,6 +39,10 @@ ORDER BY w.Сообщение DESC,w.КодДокументаВРаботе DESC
         $employeeId=$reader.GetInt32(0); $workItemId=$reader.GetInt32(1); $documentId=$reader.GetInt32(2)
         $emptyFolderId=$reader.GetInt32(3); $contractsFolderId=$reader.GetInt32(4); $contractsStatus='Документы 1–10'
         $reader.Close()
+        if($SqlNotifications){
+            $command.CommandText="SELECT CASE WHEN OBJECT_ID(N'master.dbo.xp_SendIpMessage') IS NULL AND NOT EXISTS(SELECT 1 FROM dbo.РегистрацияРассылки) THEN 1 ELSE 0 END"
+            if([int]$command.ExecuteScalar() -ne 1){throw 'Notification GUI guard requires absent native sender and no registration rows.'}
+        }
     } finally { $connection.Dispose() }
 }
 $process = [Diagnostics.Process]::Start($start)
@@ -78,6 +89,16 @@ try {
     if (-not $process.WaitForExit(10000)) { throw 'Application did not complete its asynchronous shutdown.' }
     if ($process.ExitCode -ne 0) { throw ('Unexpected exit code: ' + $process.ExitCode) }
     $checks.Add('normal-shutdown')
+    if($SqlNotifications){
+        $connection=New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5'
+        try{
+            $connection.Open();$command=$connection.CreateCommand();$command.CommandText='SELECT COUNT(*) FROM dbo.РегистрацияРассылки'
+            if([int]$command.ExecuteScalar() -ne 0){throw 'Unavailable sender produced registration rows.'}
+        }finally{$connection.Dispose()}
+        $newLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl' | Where-Object {$_.FullName -notin $oldLogs})
+        if($newLogs.Count -ne 1 -or [IO.File]::ReadAllText($newLogs[0].FullName) -notlike '*Server notification sender unavailable*'){throw 'Owned session did not report sender unavailability.'}
+        $checks.Add('native-sender-unavailable-no-registration-and-observed-session')
+    }
     [pscustomobject]@{ Scenario = if($SqlStand){'SQL stand archive'}else{'Synthetic archive workflow'}; Success=$true; Checks=$checks.ToArray(); Artifacts=$ArtifactDirectory; UnexpectedDialogs=@() }
 }
 finally {

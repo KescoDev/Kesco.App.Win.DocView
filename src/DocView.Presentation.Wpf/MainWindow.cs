@@ -56,13 +56,15 @@ internal sealed class MainWindow : Window
     private readonly Func<WorkFolderKey,int[],MessageSendController>? sendFactory;
     private readonly Button? sendMessage;
     private readonly NotificationController notifications;
-    private readonly UdpNotificationSource? notificationSource;
+    private readonly INotificationReceiver? notificationSource;
+    private readonly NotificationSubscriptionSession? subscriptions;
     private Task? notificationReceiver;
     private bool archiveLoaded;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
     internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null,
-        ILogger<NotificationQueue>? notificationLogger = null, UdpNotificationSource? notificationSource = null, Func<Task>? simulateNotification = null)
+        ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
+        Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
@@ -74,8 +76,10 @@ internal sealed class MainWindow : Window
         this.notificationSource = notificationSource;
         notifications = new NotificationController(async (batch, token) =>
         {
+            subscriptions?.RequestReconciliation();
             await (await Dispatcher.InvokeAsync(() => model.ReconcileExternalAsync(batch, token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
+        subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -243,6 +247,7 @@ internal sealed class MainWindow : Window
             if(model.ReadMarks is {} reads)await reads.InitializeAsync();await model.RefreshAsync();
             if (closing) return;
             archiveLoaded = true;
+            subscriptions?.RequestReconciliation();
             if (notificationSource is not null) notificationReceiver = ReceiveNotificationsAsync();
             UpdateState();
         });
@@ -298,6 +303,8 @@ internal sealed class MainWindow : Window
     }
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (ReferenceEquals(sender, model) && e.PropertyName == nameof(model.Details))
+            subscriptions?.SelectDocument(model.Details?.DocumentId);
         if(ReferenceEquals(sender,model) && e.PropertyName==nameof(model.Documents) && model.IsReconcilingSelection)
         {
             documents.SelectedItems.Clear();var ids=model.SelectedWorkItemIds.ToHashSet();
@@ -633,6 +640,7 @@ internal sealed class MainWindow : Window
         try
         {
             notifications.SetEnabled(false);
+            if (subscriptions is not null) await subscriptions.DisposeAsync();
             if (notificationSource is not null)
             {
                 // Receive fault is observed by the owned task; disposal still releases the socket.

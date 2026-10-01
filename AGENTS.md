@@ -32,11 +32,18 @@ older branch/publication instructions below:
   business divergences are recorded in the single register `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses until the next
   unresolved business decision, as the user reiterated on 2026-10-01.
+- The user subsequently renewed this authorization beyond the earlier ten-hour
+  window: complete B07, audit all implemented work from the first plan stage through
+  the current one against this current AGENTS.md, fix findings, then immediately
+  continue the next planned stage. Include replaceable UI/MVC boundaries in the
+  audit. Record evidence and unresolved limitations; pause only at a new substantive
+  decision, not to request routine permission to continue after the audit.
 - B07.01 recovery policy is conditionally approved in DIV-005 of
   `docs/legacy-divergences.md`: events plus a 60-second reconciliation while the
-  window is active, through one asynchronous queue. The user's condition is that
-  the database layer does not change. This is a narrow timer exception, not
-  authorization to change database access contracts, schema or server logic.
+  window is active, through one asynchronous queue. DIV-006 subsequently clarifies
+  that a new client SQL subscription adapter through existing DataAccess is approved.
+  Subscription rows may change; schema, procedures, triggers and server UDP protocol
+  must remain unchanged. The periodic check is still a narrow timer exception.
 - B06.02 missing-recipient decision is approved: if any selected employee ID no
   longer exists, reject the whole message before writing and do not remove work.
   Already committed earlier messages remain committed. Maintain all approved
@@ -300,6 +307,37 @@ in its dedicated assembly. Document the Model/View/Controller responsibilities
 for each migrated workflow and test controller behavior without launching WPF.
 Review MVC boundaries as part of every substantial change; do not gradually move
 workflow logic back into windows, dialogs or UI event handlers.
+
+### Replaceable UI framework
+
+The user requires the new implementation to allow a future replacement of WPF
+with Avalonia UI or a comparable cross-platform UI framework. WPF remains the
+current target; this requirement does not authorize a framework migration now.
+
+- Keep business rules and use cases in Domain/Application, independent of any
+  UI framework, dispatcher, control, window, binding or platform-specific event type.
+- Keep presentation state and MVC controllers in the framework-neutral
+  Presentation.Core assembly, targeting plain .NET. They must not reference WPF,
+  Avalonia, WinForms or a Windows-only UI assembly. Test them without a UI runtime.
+- Confine visual trees, styles, framework bindings, input/event translation,
+  window/dialog lifetime, UI-thread dispatch and framework-specific image objects
+  to the concrete UI assembly or its adapters. Expose required UI capabilities
+  through small neutral contracts/delegates; do not leak Dispatcher, Window,
+  DependencyObject, BitmapSource or equivalent framework types into shared contracts.
+- Put navigation decisions, validation, permissions, workflows, asynchronous queues,
+  cancellation and state transitions in shared services/controllers. Views render
+  state and forward user intent; replacing a View must not require copying its
+  business logic. UI-specific selection/scroll/layout mechanics remain in the View.
+- Keep Windows-only integrations (printing, scanning, native IPC and OS services)
+  behind separate adapters. Replacing the UI alone does not prove those integrations
+  portable; document which additional adapters another platform would need.
+- At each substantial change, review dependencies and API signatures for UI leakage.
+  The intended migration boundary is replacement of Views, composition and UI adapters,
+  with Domain/Application and framework-neutral presentation logic reused.
+
+Do not add Avalonia dependencies, duplicate Views or speculative portability layers
+now. Maintain the existing MVC and assembly boundaries and introduce abstractions
+where actual framework/platform dependencies need isolation.
 
 At minimum separate the following responsibilities conceptually and normally
 into separate projects/assemblies:

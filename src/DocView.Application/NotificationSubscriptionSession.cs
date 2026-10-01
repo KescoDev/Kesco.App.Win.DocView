@@ -1,0 +1,171 @@
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Owns employee/document subscriptions and their receivers for one application window.</summary>
+/// <remarks>
+/// One bounded event queue serializes all database lifecycle calls. Selection, valid packets and the existing
+/// client recovery check are producers; there is no second timer. At most two sockets/receive tasks are owned.
+/// The session checks native capability before binding/registering on a real provider; an explicit simulator can
+/// supply the same port. New-session insertion happens once; recovery uses idempotent renewal/recreation, preserving
+/// the original usage trigger only on insertion. No synchronous UI waits or automatic loops after faults.
+/// The owner disposes this session before the refresh controller/readers/logger. Cleanup has a separate five-second
+/// deadline per row and is attempted even after an uncertain opening; endpoints remain reserved until that attempt ends.
+/// </remarks>
+public sealed class NotificationSubscriptionSession : IAsyncDisposable
+{
+    private readonly INotificationSubscriptionStore store;
+    private readonly INotificationReceiverFactory factory;
+    private readonly Action<DatabaseNotification> publish;
+    private readonly ILogger<NotificationSubscriptionSession> logger;
+    private readonly NotificationQueue queue;
+    private Registration? employee, document;
+    private int selectedDocument, stopped;
+    private Task? disposal;
+    private string status = "Subscription not started";
+    // Protects idempotent disposal ownership; registration fields belong solely to the queue until it has stopped.
+    private readonly object disposalGate = new();
+
+    /// <summary>Creates an idle session; owner requests initial reconciliation after composition and UI startup.</summary>
+    public NotificationSubscriptionSession(INotificationSubscriptionStore store, INotificationReceiverFactory factory,
+        Action<DatabaseNotification> publish, ILogger<NotificationSubscriptionSession> logger, ILogger<NotificationQueue> queueLogger)
+    {
+        this.store = store; this.factory = factory; this.publish = publish; this.logger = logger;
+        queue = new NotificationQueue(ReconcileAsync, queueLogger);
+    }
+
+    /// <summary>Safe diagnostic state; does not expose addresses, document contents or SQL errors.</summary>
+    public string Status => Volatile.Read(ref status);
+
+    /// <summary>Enqueues recovery from startup, activation or the existing 60-second client check; never writes on the caller thread.</summary>
+    public bool RequestReconciliation() => Volatile.Read(ref stopped) == 0 && queue.RequestReconciliation();
+
+    /// <summary>Captures the currently authorized single-document card; null removes its document subscription.</summary>
+    public void SelectDocument(int? documentId)
+    {
+        if (documentId <= 0) throw new ArgumentOutOfRangeException(nameof(documentId));
+        if (Volatile.Read(ref stopped) != 0) return;
+        int value = documentId ?? 0;
+        if (Interlocked.Exchange(ref selectedDocument, value) != value) RequestReconciliation();
+    }
+
+    private async Task ReconcileAsync(NotificationBatch _, CancellationToken lifetime)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var token = deadline.Token;
+        var context = await store.GetContextAsync(token).ConfigureAwait(false);
+        if (context is null || !context.HasSender)
+        {
+            await CloseAsync(document).ConfigureAwait(false); document = null;
+            await CloseAsync(employee).ConfigureAwait(false); employee = null;
+            SetStatus(context is null ? "No unique notification operator" : "Server notification sender unavailable; control reconciliation remains active", true);
+            return;
+        }
+        if (employee is not null && (employee.Request.Parameter != context.EmployeeId || employee.Faulted))
+        { await CloseAsync(employee).ConfigureAwait(false); employee = null; }
+        employee ??= Create(11, context.EmployeeId);
+        if (!await EnsureAsync(employee, token).ConfigureAwait(false))
+        {
+            await CloseAsync(document).ConfigureAwait(false); document = null;
+            await CloseAsync(employee).ConfigureAwait(false); employee = null;
+            SetStatus("Notification operator is no longer authorized", true); return;
+        }
+        int selected = Volatile.Read(ref selectedDocument);
+        if (document is not null && (document.Request.Parameter != selected || document.Faulted))
+        { await CloseAsync(document).ConfigureAwait(false); document = null; }
+        if (selected > 0)
+        {
+            document ??= Create(14, selected);
+            if (!await EnsureAsync(document, token).ConfigureAwait(false))
+            { await CloseAsync(document).ConfigureAwait(false); document = null; SetStatus("Selected document notification access unavailable", true); return; }
+        }
+        SetStatus("Notification subscriptions active");
+    }
+
+    private Registration Create(int condition, int parameter)
+    {
+        var receiver = factory.Create();
+        var result = new Registration(receiver, new(receiver.Endpoint, condition, parameter));
+        result.Running = ReceiveAsync(result);
+        return result;
+    }
+
+    private async Task ReceiveAsync(Registration registration)
+    {
+        try
+        {
+            await registration.Receiver.RunAsync(hint =>
+            {
+                // Routing is per exclusive socket, not trusted packet employee fields (substitution can mention other employees).
+                bool expected = registration.Request.Condition == 14
+                    ? hint.Kind == DatabaseNotificationKind.Document && hint.DocumentId == registration.Request.Parameter
+                    : hint.Kind is DatabaseNotificationKind.WorkRefresh or DatabaseNotificationKind.NewMessage
+                        or DatabaseNotificationKind.ReadState or DatabaseNotificationKind.WorkPlacement or DatabaseNotificationKind.FolderStructure;
+                if (!expected || Volatile.Read(ref stopped) != 0) return;
+                RequestReconciliation(); publish(hint);
+            }, registration.Stop.Token).ConfigureAwait(false);
+            if (!registration.Stop.IsCancellationRequested) registration.Faulted = true;
+        }
+        catch (OperationCanceledException) when (registration.Stop.IsCancellationRequested) { }
+        catch (Exception error)
+        {
+            registration.Faulted = true;
+            logger.LogWarning("Notification receive stopped ({ErrorType}); next recovery event will rebind", error.GetType().Name);
+        }
+    }
+
+    private Task<bool> EnsureAsync(Registration registration, CancellationToken token)
+    {
+        bool opening = !registration.Attempted;
+        // Mark before awaiting: uncertain commits recover with renewal, never a second forced INSERT/usage increment.
+        registration.Attempted = true;
+        return store.EnsureAsync(registration.Request, opening, token);
+    }
+
+    private async Task CloseAsync(Registration? registration)
+    {
+        if (registration is null) return;
+        await registration.Stop.CancelAsync().ConfigureAwait(false);
+        try
+        {
+            if (registration.Running is not null) await registration.Running.ConfigureAwait(false);
+            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await store.RemoveAsync(registration.Request, cleanup.Token).ConfigureAwait(false);
+        }
+        catch (Exception error) { logger.LogWarning("Notification cleanup not confirmed ({ErrorType}); server trust expiry remains the fallback", error.GetType().Name); }
+        finally
+        {
+            try { await registration.Receiver.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception error) { logger.LogWarning("Notification socket cleanup failed ({ErrorType})", error.GetType().Name); }
+            registration.Stop.Dispose();
+        }
+    }
+
+    private void SetStatus(string value, bool degraded = false)
+    {
+        if (Status == value) return;
+        Volatile.Write(ref status, value);
+        if (degraded) logger.LogWarning("Notification session: {Status}", value);
+        else logger.LogInformation("Notification session: {Status}", value);
+    }
+
+    /// <summary>Stops lifecycle producers, cancels and drains database work, removes both subscriptions, then disposes their sockets.</summary>
+    public ValueTask DisposeAsync() { lock (disposalGate) return new(disposal ??= DisposeCoreAsync()); }
+    private async Task DisposeCoreAsync()
+    {
+        Interlocked.Exchange(ref stopped, 1);
+        try { await queue.DisposeAsync().ConfigureAwait(false); }
+        finally { await CloseAsync(document).ConfigureAwait(false); document = null; await CloseAsync(employee).ConfigureAwait(false); employee = null; }
+    }
+
+    private sealed class Registration(INotificationReceiver receiver, NotificationSubscription request)
+    {
+        internal INotificationReceiver Receiver { get; } = receiver;
+        internal NotificationSubscription Request { get; } = request;
+        internal CancellationTokenSource Stop { get; } = new();
+        internal Task? Running;
+        internal bool Attempted;
+        internal volatile bool Faulted;
+    }
+}
