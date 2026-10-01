@@ -140,6 +140,13 @@ uncertain outcome, duplicate command, deadline и shutdown. MailingListSqlStandT
 writes не перетирают соседний набор. Коммитящие тесты используют уникальный DV-ML
 маркер на guarded стенде и удаляют созданную запись в finally.
 
+## Search XML compatibility (B08.01)
+
+LegacySearchXmlTests covers B08's ten compatibility families, old send masks,
+preserved attributes/unknown nodes, idempotency, ambiguous/partial input, malformed
+XML, prohibited DTD and size/depth/option bounds. These are source-derived synthetic
+fixtures; they do not establish complete criterion validation or production XML parity.
+
 ## Notification foundations (B07.01)
 
 NotificationTests checks audited wire examples and malformed/oversized packets,

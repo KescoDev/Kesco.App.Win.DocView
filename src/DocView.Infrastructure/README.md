@@ -1,5 +1,11 @@
 # DocView.Infrastructure
 
+LegacySearchXmlAdapter normalizes ten old image-distribution XML families from
+RepairOldSearchOptions using bounded, DTD-free node parsing. Preserves unknown
+criteria and ambiguous families; no DB writes or query execution. Tested by
+LegacySearchXmlTests; not yet composed into the ID-only search UI. See B08 search
+documentation for repair limits and the pending policy for unrepaired criteria.
+
 JsonFileLoggerProvider is the current concrete logging sink, injected by Program.
 It owns a bounded 256-entry queue and one asynchronous JSONL writer task. TryWrite
 never waits on the UI thread; dropped records and writer failure type are exposed.

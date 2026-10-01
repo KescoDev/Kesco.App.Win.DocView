@@ -1,5 +1,10 @@
 # DocView.Application
 
+ILegacySearchXmlAdapter / LegacySearchXmlResult define the B08 compatibility
+boundary before typed criterion validation. The result retains original XML,
+known conversions and non-content diagnostics; successful parsing is not a valid
+search or authorization to execute it. XML editor/compiler integration is pending.
+
 FoundSearchService/IFoundSearchStore implement the first B08 ID-search slice:
 replace/intersect/add to the current operator's persisted found set (DIV-007),
 bounded reads, cancellation/deadline and sanitized unknown-commit failures.
