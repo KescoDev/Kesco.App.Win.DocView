@@ -429,6 +429,17 @@ mandatory visual requirement **визуальная приёмка B08 откр�
    Существующие DIV предупреждения/подтверждения сохраняют свои бизнес-контракты.
    После корректировки View повторить функциональные сценарии уже в этой
    композиции, добавить layout assertions и equivalent-state screenshots.
+   Последовательное source-specific задание и подтверждённые пробелы:
+   [search-legacy-layout.md](features/search-legacy-layout.md). После B09
+   type-picker checkpoint вернуть правильный B08 entry/Found main-grid flow
+   перед остальными lookup Views. Старый functional PASS остаётся evidence,
+   но не закрывает эти новые проверки.
+9. Перенести lv_ItemCheck coordination: NegativeOption conflicts, MainOption
+   suboptions, SeparateType/Separate changes и fixed restrictions. Текущий
+   одиночный XML patch/delete их не реализует. Полный explicit metadata manifest,
+   pure atomic draft transitions, source error/Cancel behavior — до UI wiring;
+   затем тесты и GUI в правильной source composition. Не запускать legacy
+   assembly/static environment для получения runtime metadata в новом проекте.
 
 **Тестовая матрица:** literal `% _ [ ~`/Cyr-Lat/диакритика, пустое/NULL,
 AND/OR и отрицания; даты двух явных форматов; отсутствующий каталог; типы/синонимы;

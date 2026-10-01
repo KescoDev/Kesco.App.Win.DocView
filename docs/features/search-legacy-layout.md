@@ -1,0 +1,107 @@
+# B08.02 — исходная оболочка поиска и координация условий
+
+Дополнение обязательного задания B08, baseline docView_old cda8bc4.
+Анализ 2026-10-02 после завершённого B09 type-picker checkpoint 10d478a.
+Эта работа имеет приоритет перед следующими lookup Views: их GUI должен
+запускаться из правильной оболочки поиска. Новая логика ещё не реализована;
+старые 902 B08 checks подтверждают ранее проверенные контракты, не эти пробелы.
+
+## Проверенные входы и внешний вид
+
+MainFormDialog.On_Search → XmlSearchForm(0,EnabledFeatures.All).
+On_FindID создаёт Option КодДокумента open=true и открывает тот же dialog;
+это отдельный вход, не вкладка «ID». SearchOptionsDialog.lv_refresh открывает
+редактор такого Option. On_Search вызывает docControl.TestImage до открытия;
+контракт dirty-content guard относится к B10/B11, его нельзя забыть при wiring.
+
+Client 560×446. Сверху category tab strip: resource height 72 уменьшается
+TabHeightResize/OptionsDialog_Load до одних заголовков. Ниже checkbox ListView
+доступных **типов условий**, default 232-high, splitter 3, затем описание
+текущего запроса searchHTMLRepresentation. Внизу режимы «в найденных»/
+«добавить к найденным» и 40-high command strip. Весь список результатов сюда
+не помещать. Источник: SearchOptionsDialog.cs, resx/ru.resx и XmlSearchForm.cs.
+
+GetGroups реально возвращает восемь IDs 0..7: Document/Image/EForm/Messages/
+Transactions/ImageSings/Links/Buh; названия берутся из его ru resources.
+Это не новые Group строки текущего SearchCriterionCatalog. GetOptionsInGroup
+задаёт порядок и доступный состав каждой вкладки; сохранить explicit metadata
+mapping, не перечислять произвольные assembly types в новом runtime.
+`groupIndex` — корневой атрибут исходного XML, opening не меняет его самопоиском.
+
+EnabledFeatures/MyInitializeComponent задают нижнюю видимость/позиции. При All
+Save скрыт (SaveAs виден); новая запись показывает «Сохранить запрос»,
+существующая — «Сохранить как ...». Search и Cancel первыми справа;
+Clear отдельно слева. После подтверждённого поиска XmlSearchForm.StartClosed
+закрывает dialog, а MainFormDialog.SearchDialog_DialogEvent выбирает FoundNode
+и обновляет основной DocGrid. Нулевой результат вызывает отдельный Yes/No
+workflow с исходным XML; прочитать NotFoundDialog_DialogEvent перед переносом.
+Saved queries принадлежат дочерним FoundNode с их командами, не отдельной
+придуманной вкладке в окне поиска. Source-specific editor dialogs — B09.
+
+## Подтверждённый пробел координации
+
+SearchOptionsDialog.lv_ItemCheck сверяет наличие Option по имени. Fixed
+удерживает Checked. Включение проверяет NegativeOption и при конфликте
+предупреждает, оставляя запрос прежним. Оно также создаёт GetSubOptionNames,
+меняет Separate связанных GetExtOptions и добавляет GetSepOptions. Снятие
+удаляет соответствующие зависимости и меняет Separate обратно.
+SearchOption.cs строит эти отношения из OptionAttribute.MainOption и
+SeparateOptionAttribute. Прочитать продолжение lv_ItemCheck и EditNode: ошибки
+и Cancel редактора также участвуют в восстановлении checkbox/XML.
+
+Текущий SearchCriteriaXmlEditor.Apply/Remove делает только patch/delete одного
+узла и fixed-aware clear. FoundSearchController.CriteriaEditor проверяет поля
+descriptor, но не содержит этих связей. Поэтому wire старого list toggle к
+ApplyCriterionAsync напрямую не воспроизводит бизнес-контракт. Проверки
+SQL-критериев и атомарного Found от этого не становятся непроверенными;
+новая пользовательская координация имеет отдельное незакрытое покрытие.
+
+## Последовательное задание реализации
+
+1. Завершить source metadata manifest для восьми групп, порядка, реальных
+   90 user criteria, negative pairs, MainOption/SeparateType и EditNode forms.
+   Отделить generated/internal options. Уточнить каждую связь по исходнику,
+   не угадывать по prefix имени. Если source ошибочен, выбрать DIV и записать
+   его до исправления в общий legacy-divergences.md.
+2. Application/Domain: явная immutable policy выбора условия; один чистый
+   transition создаёт кандидат XML с dependency/Separate changes либо
+   возвращает conflict без изменений. Fixed/unknown/root attributes сохранять.
+   XML parsing/serialization остаётся в Infrastructure за портом; queue,
+   cancellation и publication revision — существующий MVC controller.
+   Не менять сырой импортированный запрос при одном открытии редактора.
+3. Found context: проследить FoundNode.LoadDocs и saved-node execution,
+   различие оператор/владелец найденных при замещении. Ввести нейтральный
+   read scope и порт list/details/current-membership без fake WorkItemId.
+   SQL всегда повторно проверяет authorized documents + настоящий Found scope;
+   messages/images/links используют тот же typed scope. Не выдавать root как
+   unrestricted catalog и не менять схему. Simulator задаёт те же факты.
+4. Shared ArchiveWorkspace/MainWindow: источник Found в основном дереве,
+   saved-query children lazy, DocGrid paging/selection/cancel, реальный viewer
+   context, refresh/notification и remove-membership. Work mutations получают
+   настоящие placement capabilities. Координатор больше не трактует всякий
+   не-Catalog контекст как Work; не добавлять ещё один независимый results grid.
+5. WPF C#: SourceSearchOptionsWindow по описанным размерам/порядку,
+   category tabs и virtualized checkbox list, summary hyperlinks к реальным
+   owned editor dialogs. Native HTML control заменить WPF visual sections
+   без переноса COM/IE или SQL. Saved actions — исходный tree/dialog flow.
+   Все завершения асинхронные, task ownership явно; pending load/child close
+   не должны вечно держать открытым parent. Связать Search/FindID отдельно.
+6. После всей логики: tests metadata/policies, conflicts/dependencies/Separate,
+   fixed and duplicate names, editor Cancel, latest revision; SQL membership/
+   rights/deleted result/saved-node execution; no-found and all three modes.
+   Переписать два прежних B08 GUI сценария и type-picker entry на source
+   композицию с независимым supervisor. Checkpoints category list/summary/
+   bottom buttons/ID child/Found main grid; actual owner shutdown и unexpected
+   state timeout. Не запускать heavy imaging suite одновременно с GUI timing.
+7. Обновить ledger/validation/DIV, local commit и следующая готовая область.
+   Functional PASS и source-geometry assertions не заменяют matched legacy
+   screenshots. Пока отсутствует runtime baseline, оставить visual acceptance
+   открытой и продолжать независимые задания, не изобретать подтверждение.
+
+## Внешний baseline
+
+EmployeeBlock и CatalogNode share используют Web.UserDialog. EmployeeSearchString
+берётся через URLsData/URLsDALC.URLsCode.SearchEmployeeURL, не из встроенного
+Designer. Для HTML visual baseline запрошен доступный URL/стенд; до ответа
+продолжать local-source задачи. Это не авторизация нового browser dependency
+и не утверждение визуального совпадения generic picker.
