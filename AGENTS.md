@@ -32,6 +32,11 @@ older branch/publication instructions below:
   business divergences are recorded in the single register `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses until the next
   unresolved business decision, as the user reiterated on 2026-10-01.
+- B07.01 recovery policy is conditionally approved in DIV-005 of
+  `docs/legacy-divergences.md`: events plus a 60-second reconciliation while the
+  window is active, through one asynchronous queue. The user's condition is that
+  the database layer does not change. This is a narrow timer exception, not
+  authorization to change database access contracts, schema or server logic.
 - B06.02 missing-recipient decision is approved: if any selected employee ID no
   longer exists, reject the whole message before writing and do not remove work.
   Already committed earlier messages remain committed. Maintain all approved
