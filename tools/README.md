@@ -174,3 +174,10 @@ Test-DocViewMailingLists.ps1 — синтетический UIA-сценарий
 владельца с child draft. Запускает --demo. Не отправляет сообщений и не пишет SQL.
 Артефакты в TEMP; пустой
 PrintWindow checkpoint сам по себе не подтверждает визуальную корректность.
+
+`Test-DocViewMessageSend.ps1` runs --demo composer UIA: directory/list selection,
+create-list-from-checked, empty-send refusal, Send, SendAndDel, GotoNext and owned
+shutdown with a nested editor. `-MissingRecipient` tests DIV-003 and preserved work.
+No SQL or external messages; screenshot/report files stay in TEMP.
+The SQL application's explicit `--stand-message-delivery` flag emulates only the
+missing master launcher on the guarded synthetic dataset; it is never auto-selected.

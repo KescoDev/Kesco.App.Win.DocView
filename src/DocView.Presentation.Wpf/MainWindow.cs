@@ -53,9 +53,11 @@ internal sealed class MainWindow : Window
     private readonly TextBlock? readStatus;
     private readonly Func<MailingListController>? mailingFactory;
     private readonly Button? mailingLists;
+    private readonly Func<WorkFolderKey,int[],MessageSendController>? sendFactory;
+    private readonly Button? sendMessage;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
@@ -63,6 +65,7 @@ internal sealed class MainWindow : Window
         this.workBatchFactory = workBatchFactory;
         this.history=history;
         this.mailingFactory=mailingFactory;
+        this.sendFactory=sendFactory;
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -102,6 +105,7 @@ internal sealed class MainWindow : Window
         if(model.ReadMarks is {} readMarks)
         {
             var messageTools=new ToolBar {Padding=new Thickness(6)};
+            if(sendFactory is not null){sendMessage=ActionButton("Отправить сообщение (F7)…","Archive.SendMessage",OpenSendAsync);messageTools.Items.Add(sendMessage);}
             if(mailingFactory is not null){mailingLists=ActionButton("Списки рассылки…","Archive.MailingLists",OpenMailingListsAsync);messageTools.Items.Add(mailingLists);}
             markRead=ActionButton("Отметить прочитанным","Archive.MarkRead",()=>MarkMessagesAsync(false));
             messageTools.Items.Add(markRead);readStatus=new TextBlock {Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Center};
@@ -227,6 +231,7 @@ internal sealed class MainWindow : Window
         {
             if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true) await RunAsync(model.RefreshAsync); }
             if (e.Key == Key.Escape) { e.Handled = true; model.Cancel(); }
+            if(e.Key==Key.F7){e.Handled=true;await RunAsync(OpenSendAsync);}
             if(Keyboard.Modifiers==ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
             {e.Handled=true;await RunAsync(()=>ReplayHistoryAsync(e.Key==Key.Y));}
         };
@@ -290,6 +295,7 @@ internal sealed class MainWindow : Window
         }
         renameFolder.IsEnabled = CanRenameFolder();
         if(mailingLists is not null)mailingLists.IsEnabled=CanOpenMailingLists;
+        if(sendMessage is not null)sendMessage.IsEnabled=CanOpenSend;
         createFolder.IsEnabled = CanCreateFolder();
         deleteFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanDelete;
         moveFolder.IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanMove;
@@ -493,6 +499,22 @@ internal sealed class MainWindow : Window
 
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
     private bool CanOpenMailingLists=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && mailingFactory is not null;
+    private bool CanOpenSend=>CanOpenMailingLists && sendFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length is >0 and <=100;
+    /// <summary>Captures source/selection, performs the legacy pre-compose read action and owns the asynchronous composer lifetime.</summary>
+    private async Task OpenSendAsync()
+    {
+        if(!CanOpenSend)return;var source=model.SelectedFolder!.Key;var selected=CapturedDocuments();var ids=selected.Select(x=>x.DocumentId).ToArray();
+        int index=ids.Length==1?model.Documents.ToList().FindIndex(d=>d.DocumentId==ids[0]):-1;
+        int? nextDocument=index>=0 && index+1<model.Documents.Count?model.Documents[index+1].DocumentId:null;
+        if(selected.Any(x=>!x.IsRead) && model.ReadMarks is {} marks)await marks.MarkAsync(selected,true);
+        if(closing || workWindow is not null)return;
+        var operation=sendFactory!(source,ids);workController=operation;workWindow=new MessageSendWindow(operation,mailingFactory!){Owner=this};
+        workWindow.Closed+=async(_,_)=>
+        {await operation.DisposeAsync();workWindow=null;workController=null;
+            if(!closing && operation.RequiresOwnerRefresh)await RunAsync(()=>model.ReconcileSendAsync(source,ids.Length==1?ids[0]:null,nextDocument,
+                operation.Result is {Status:MessageSendStatus.Completed,WorkRemoval:null} && operation.GoToNext));UpdateState();};
+        workWindow.Show();UpdateState();
+    }
     /// <summary>Owns the independent list manager and its queued controller for this window lifetime.</summary>
     private Task OpenMailingListsAsync()
     {
@@ -585,7 +607,8 @@ internal sealed class MainWindow : Window
         closing = true; IsEnabled = false;
         try
         {
-            if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            if(workWindow is MessageSendWindow composer)await composer.CloseOwnedAsync();
+            else if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             if(model.ReadMarks is {} reads){await reads.DisposeAsync();reads.PropertyChanged-=ModelChanged;}
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
             else await folderController.DisposeAsync();

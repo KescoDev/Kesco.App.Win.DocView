@@ -91,3 +91,10 @@ MailingListEditorWindow — отдельное owned modeless окно сост�
 выделение, чтобы повторный выбор той же строки загрузил детали. Закрытие владельца
 дожидается child/queue. Проверка: Test-DocViewMailingLists.ps1; текущий PrintWindow
 снимает чёрную клиентскую область, поэтому визуальная проверка остаётся открытой.
+
+MessageSendWindow is the C# composer opened by F7/Archive.SendMessage. It owns its
+optional mailing-list editor, commits text edits before commands and drains both
+controllers when MainWindow closes. All send/removal logic is in Application.
+Test-DocViewMessageSend.ps1 verifies empty/missing-recipient refusal, lists/search,
+normal/send-and-remove, GotoNext and nested shutdown. SQL stand delivery requires
+explicit --stand-message-delivery; normal SQL mode retains the production launcher.

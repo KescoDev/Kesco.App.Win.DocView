@@ -79,9 +79,9 @@ MailingListService/IMailingListStore обслуживают менеджер с�
 отдельными транзакциями provider; владельца определяет текущая идентичность БД.
 MailingListTests и MailingListSqlStandTests проверяют контракт B06.02.
 
-MessageSendService is the B06.02 send use case: normalize/validate before writes,
-prepare a message/queue transaction, dispatch separately, stop on first failure,
-then optionally remove captured work. MessageSendResult retains known commits
-for reconciliation without body logging or retry. IMessageSendStore is currently
-an unwired port; MessageSendTests verifies orchestration using a fake sender and
-simulated work store. SQL/composer integration awaits the missing-recipient decision.
+
+MessageComposeService / MessageSendService now serve MessageSendController through
+SqlMessageSendStore or the explicit demo adapter. DIV-001 rejects empty effective
+messages; DIV-003 rejects any missing recipient transactionally. Partial commit IDs
+remain observable after dispatch failure. See the [single divergence register](../../docs/legacy-divergences.md)
+and [B06.02](../../docs/features/message-send.md); no bodies/recipients are logged.

@@ -92,3 +92,11 @@ inside its transaction, after access/range locks and original triggers. Replay u
 exact document/folder targets in the same bounded XML write path, all or nothing.
 No schema/version columns are added. WorkHistorySqlStandTests verifies complete
 actions, preexisting memberships, message timestamps and rollback after DML.
+
+SqlMessageSendStore performs subscriber/options reads and atomic message/queue
+preparation. DIV-003 checks every recipient with HOLDLOCK; existing inactive
+recipients retain legacy eligibility. SqlMessageDispatcher invokes the original
+outgoing procedure outside that transaction. SqlStandMessageDispatcher is enabled
+only by --stand-message-delivery and guards the synthetic dataset/no UDP/unrelated
+queue; it substitutes the missing master launcher with existing delivery SQL and
+changes no schema. Tests cover real triggers/delivery and rollback/partial outcomes.

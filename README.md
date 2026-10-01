@@ -67,3 +67,10 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 dotnet publish src/DocView.Presentation.Wpf -c Release --self-contained false -o bin/preview-release
 .\tools\Test-DocViewPreview.ps1 -Executable .\bin\preview-release\DocView.Presentation.Wpf.exe
 ```
+
+Доступны [отправка сообщений и списки рассылки](docs/features/message-send.md).
+Для реальной SQL-доставки на синтетическом стенде явно запускайте приложение с
+`--stand-message-delivery`: адаптер заменяет только отсутствующий master launcher
+вызовом существующей процедуры доставки, с проверкой тестового набора и без DDL.
+Без этого флага используется production launcher; `--demo` не отправляет наружу.
+Все согласованные расхождения: [единый реестр](docs/legacy-divergences.md).

@@ -219,6 +219,22 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         else if(applied)Messages?.Clear();
     }
 
+    /// <summary>Refreshes sent-message/work effects, then selects the captured next identity only if navigation still refers to the send source.</summary>
+    /// <remarks>Used after composer close. Stable IDs survive resorting; an unavailable successor clears selection.
+    /// Caller owns this task; normal navigation cancellation/error handling remains in the existing read slots.</remarks>
+    public async Task ReconcileSendAsync(WorkFolderKey source,int? sentDocumentId,int? nextDocumentId,bool advance)
+    {
+        bool same=SelectedFolder?.Key==source && SelectedDocument?.DocumentId==sentDocumentId;
+        long version=selectionVersion;
+        await ReconcileReadAsync();
+        if(!advance || !same || version!=selectionVersion || SelectedFolder?.Key!=source || nextDocumentId is null)return;
+        var next=Documents.FirstOrDefault(d=>d.DocumentId==nextDocumentId);
+        IsReconcilingSelection=true;
+        try{SelectedWorkItemIds=next is null?[]:[next.WorkItemId];PropertyChanged?.Invoke(this,new(nameof(Documents)));}
+        finally{IsReconcilingSelection=false;}
+        await SelectDocumentsAsync(next is null?[]:[next]);
+    }
+
     /// <summary>Cancels outstanding reads; previously selected document contents stay cleared.</summary>
     public void Cancel() { ReadMarks?.Cancel();selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
 

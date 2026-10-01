@@ -19,3 +19,10 @@ ReadCommitted-транзакции, материализует результа�
 
 Решение и оценка Clayzor: [ADR](../../docs/adr/0002-data-access.md).
 Проверки: PersistenceTests, opt-in SqlStandTests и FolderSqlStandTests в DocView.Tests.
+
+INonTransactionalDatabaseExecutor is the explicit autocommit boundary for message
+dispatch after its separate queue commit. It preserves confirmed results after late
+cancellation and conservatively marks failed execution as possibly committed.
+It is not a general replacement for WriteAsync transactions or QueryAsync reads.
+MessageSendSqlStandTests verifies prepare rollback and partial autocommit effects.
+See [ADR](../../docs/adr/message-dispatch-boundary.md).

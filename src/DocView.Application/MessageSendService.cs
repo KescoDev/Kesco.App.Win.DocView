@@ -26,8 +26,8 @@ public sealed record MessageSendResult(MessageSendStatus Status, IReadOnlyList<M
     int Dispatched, WorkBatchReceipt? WorkRemoval, Guid OperationId);
 
 /// <summary>Application use case for Send and SendAndDel; validates effective messages before any side effect.</summary>
-/// <remarks>Currently exercised by MessageSendTests; composer/provider wiring is the next B06.02 increment.
-/// The caller must serialize attempts and own the returned task.
+/// <remarks>Called by the queued MessageSendController; SqlMessageSendStore and the explicit simulator implement the port.
+/// The caller serializes attempts and owns the returned task.
 /// No UI context, automatic retry or timers. Messages execute sequentially, personal before common;
 /// first failure stops further sends and removal. Each dependency has a cancellable deadline.
 /// Queue commits survive later dispatch failure/cancellation, matching legacy transaction boundaries.

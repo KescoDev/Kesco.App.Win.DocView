@@ -32,6 +32,10 @@ older branch/publication instructions below:
   business divergences are recorded separately in `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses until the next
   unresolved business decision, as the user reiterated on 2026-10-01.
+- B06.02 missing-recipient decision is approved: if any selected employee ID no
+  longer exists, reject the whole message before writing and do not remove work.
+  Already committed earlier messages remain committed. Maintain all approved
+  business divergences in the single file `docs/legacy-divergences.md` (DIV-003).
 - B05.02 covers active substitutions and work-operation permissions. The user
   explicitly moved shared folders to separate scenario B05.04: legacy loaders
   are disabled, so agree on restoration semantics before implementing them.

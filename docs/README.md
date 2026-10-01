@@ -20,7 +20,7 @@
 [замещения и права рабочих операций](features/substitutions.md),
 [просмотр сообщений и счётчики](features/messages.md),
 [ручное и автоматическое прочтение с общей историей](features/message-read.md), а также
-[списки рассылки в текущем B06.02](features/message-send.md) и
+[отправка сообщений и списки рассылки B06.02](features/message-send.md) и
 [self-test схемы при сборке](../tools/DocView.SchemaGuard/README.md): быстрый
 отпечаток метаданных; полная сверка исходного DDL запускается отдельно.
 
@@ -145,3 +145,5 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 выполнены. `main` остался на cda8bc4; новый удалённый коммит ebb6ae5 находится
 в `origin/chore/update-submodule-urls` и меняет адреса подмодулей. Эта ветка
 не слита в эталон. Все 12 подмодулей соответствуют gitlinks основной ветки.
+
+Согласованные расхождения бизнес-логики: [единый реестр](legacy-divergences.md).

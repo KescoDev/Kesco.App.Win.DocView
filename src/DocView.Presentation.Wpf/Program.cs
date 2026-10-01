@@ -42,6 +42,11 @@ internal static class Program
         var readService=new MessageReadService(readStore,logging.CreateLogger<MessageReadService>());
         IMailingListStore mailingStore=database is null?new SimulatedMailingListStore(()=>reader is SimulatedSubstitutionArchive {Granted:true}):new SqlMailingListStore(database);
         var mailingService=new MailingListService(mailingStore,logging.CreateLogger<MailingListService>());
+        IMessageSendStore sendStore=database is null?new SimulatedMessageSendStore(batchStore,simulated!):
+            new SqlMessageSendStore(database,args.Contains("--stand-message-delivery",StringComparer.OrdinalIgnoreCase)?new SqlStandMessageDispatcher(database):new SqlMessageDispatcher(database));
+        if(sendStore is SimulatedMessageSendStore simulatedSend && args.Contains("--demo-missing-recipient",StringComparer.OrdinalIgnoreCase))simulatedSend.MissingEmployeeId=3;
+        var sendService=new MessageSendService(sendStore,batch,logging.CreateLogger<MessageSendService>());
+        var composeService=new MessageComposeService((IMessageComposeReader)sendStore);
         var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>(),readService));
         ArchiveViewModel? model=null;
         var readMarks=new MessageReadController(readService,history,()=>model!.ReconcileReadAsync());
@@ -49,6 +54,7 @@ internal static class Program
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
-            ()=>new MailingListController(mailingService)));
+            ()=>new MailingListController(mailingService),
+            (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService)));
     }
 }

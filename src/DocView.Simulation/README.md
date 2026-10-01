@@ -66,3 +66,8 @@ SimulatedMailingListStore — отдельный явный in-memory адапт
 DIV-002: batch writes and replay capture actual membership deltas under folderLock.
 Substitution translates both request and receipt folder identities; whole-action
 undo restores every affected placement while leaving the other employee untouched.
+
+SimulatedMessageSendStore is the in-memory --demo sender. It records sent messages
+in the operator view, has an explicit missing-recipient test event, and never sends
+externally. It does not establish recipient permissions/folder rules; those use SQL
+integration fixtures. --demo --demo-missing-recipient rejects synthetic employee 3.

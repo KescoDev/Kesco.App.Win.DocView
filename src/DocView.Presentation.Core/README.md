@@ -102,3 +102,9 @@ consumer. Неопределённая запись запрещает повт�
 DIV-002: WorkBatchController registers the committed receipt as one history action;
 its former captured source-folder argument is removed. WorkHistoryController still
 owns the capacity-one event queue. Duplicate/no-op adds do not invalidate redo.
+
+MessageSendController captures the work owner/document selection, owns its bounded
+queue and common/personal recipient draft, prevents duplicate or uncertain resends,
+and feeds checked recipients to an owned list editor. ArchiveViewModel reconciles
+confirmed sends and GotoNext by captured identity without stealing navigation.
+MessageSendControllerTests covers these contracts; no WPF/SQL types enter this assembly.

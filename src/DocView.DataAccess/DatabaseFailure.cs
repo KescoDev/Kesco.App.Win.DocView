@@ -20,7 +20,7 @@ public sealed class DatabaseFailureException : Exception
     public DatabaseFailureKind Kind { get; }
     /// <summary>Links a user-visible failure to the centralized diagnostic event.</summary>
     public Guid OperationId { get; }
-    /// <summary>A commit was attempted; callers must reconcile server state before considering a retry.</summary>
+    /// <summary>A commit or nontransactional write was attempted; callers must reconcile server state before considering a retry.</summary>
     public bool CommitOutcomeUnknown { get; }
 
     /// <summary>Records a safe category and correlation ID after the executor has processed the original database fault.</summary>

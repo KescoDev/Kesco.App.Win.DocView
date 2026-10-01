@@ -20,6 +20,16 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
     private readonly HashSet<int> readMessages = [];
     // Receipt overrides share folderLock; end-work and explicit/history marks observe the same synthetic state.
     private readonly Dictionary<(int Document, int Message), bool> messageMarks = [];
+    private readonly Dictionary<int,List<DocumentMessage>> sentMessages=[];
+    /// <summary>Records confirmed demo dispatch for the real synthetic sender only; no external recipient delivery is implied.</summary>
+    internal void RecordSentMessage(int id,MessageSubmission message)
+    {
+        lock(folderLock)
+        {
+            if(!sentMessages.TryGetValue(message.DocumentId,out var list))sentMessages.Add(message.DocumentId,list=[]);
+            list.Insert(0,new(id,message.Body,DateTime.Now,1,"Тестовый оператор",string.Join(", ",message.RecipientIds.Select(x=>$"Сотрудник {x}")),true));
+        }
+    }
     /// <summary>Explicit simulator setting: disabled in existing manual GUI scenarios; auto-read tests opt into a positive delay.</summary>
     public int ReadDelayMilliseconds { get; set; }
     private static readonly DateTime Epoch = new(2026, 9, 30, 12, 0, 0);
@@ -160,10 +170,12 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
         }
     }
 
-    private IEnumerable<DocumentMessage> MessageRows(int documentId) => Enumerable.Range(1, documentId == 1001 ? 125 : 3)
+    private IEnumerable<DocumentMessage> MessageRows(int documentId) => sentMessages.GetValueOrDefault(documentId,[])
+        .Select(m=>messageMarks.TryGetValue((documentId,m.Id),out bool marked)?m with{IsRead=marked}:m)
+        .Concat(Enumerable.Range(1, documentId == 1001 ? 125 : 3)
         .Select(i => new DocumentMessage(1000-i, $"Тестовое сообщение {i:000}. Проверьте документ и его реквизиты.", Epoch.AddMinutes(-i),
             2, "Тестовый отправитель", "Тестовый архив", messageMarks.TryGetValue((documentId,1000-i), out bool marked)
-                ? marked : readMessages.Contains(documentId) || Lookup(documentId)!.IsRead || i>1));
+                ? marked : readMessages.Contains(documentId) || Lookup(documentId)!.IsRead || i>1)));
     private bool IsDocumentRead(int documentId) => MessageRows(documentId).All(m=>m.IsRead);
 
     /// <inheritdoc />
