@@ -47,3 +47,7 @@ WorkBatchReceipt carries actual membership transitions captured under the mutati
 lock/transaction. WorkHistory replays one complete action through ReplayBatchAsync,
 including every removal; no-op commands are excluded. See approved DIV-002 in
 [the divergence register](../../docs/legacy-divergences.md).
+
+MessageSendPlan captures a nonempty immutable message sequence before any I/O.
+It preserves personal-before-common ordering and rejects empty/whitespace-only
+attempts (approved DIV-001). MessageSendTests covers normalization and bounds.

@@ -78,3 +78,10 @@ MailingListService/IMailingListStore обслуживают менеджер с�
 сохранение подтверждения при поздней отмене. Имя/участники и общий доступ меняются
 отдельными транзакциями provider; владельца определяет текущая идентичность БД.
 MailingListTests и MailingListSqlStandTests проверяют контракт B06.02.
+
+MessageSendService is the B06.02 send use case: normalize/validate before writes,
+prepare a message/queue transaction, dispatch separately, stop on first failure,
+then optionally remove captured work. MessageSendResult retains known commits
+for reconciliation without body logging or retry. IMessageSendStore is currently
+an unwired port; MessageSendTests verifies orchestration using a fake sender and
+simulated work store. SQL/composer integration awaits the missing-recipient decision.
