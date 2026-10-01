@@ -169,3 +169,8 @@ form visibility and the independent main pointer. Null references and damaged re
 are accepted for regression scenarios. The demo includes form completions, distinct
 image annulment authors, a stamp and a mixed restricted/unrestricted image document.
 These fixtures are implementation inputs; their new GUI scenarios have not yet run.
+
+SimulatedPersonSearch copies authorized person links and metadata plus optional
+theme/project nested sets. Attribute selectors resolve once per criterion; simple
+identity searches require no person attributes. Demo persons cover organization,
+individual, bank, verified/unverified, themes, responsibility and project conditions.

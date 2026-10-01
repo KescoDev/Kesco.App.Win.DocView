@@ -30,6 +30,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly IReadOnlyDictionary<int, SimulatedFormFinancialFacts> formFinancialFacts;
     private readonly SimulatedDocumentLinkSearch links;
     private readonly IReadOnlyDictionary<int, SimulatedSignatureSearchFacts> signatureFacts;
+    private readonly SimulatedPersonSearch people;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -63,7 +64,9 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         IEnumerable<SimulatedSearchMessage>? messages = null,
         IReadOnlyDictionary<int, SimulatedFormFinancialFacts>? formFinancialFacts = null,
         IEnumerable<SimulatedSearchDocumentLink>? links = null,
-        IReadOnlyDictionary<int, SimulatedSignatureSearchFacts>? signatureFacts = null)
+        IReadOnlyDictionary<int, SimulatedSignatureSearchFacts>? signatureFacts = null,
+        IEnumerable<(int DocumentId, int PersonId)>? personLinks = null, IEnumerable<SimulatedSearchPerson>? people = null,
+        IEnumerable<SimulatedPersonCatalogNode>? personThemes = null, IEnumerable<SimulatedPersonCatalogNode>? businessProjects = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -91,6 +94,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.formFinancialFacts = formFinancialFacts?.ToDictionary(x => x.Key, x => x.Value) ?? [];
         this.links = new(links ?? []);
         this.signatureFacts = signatureFacts?.ToDictionary(x => x.Key, x => x.Value) ?? [];
+        this.people = new(personLinks ?? [], people ?? [], personThemes, businessProjects);
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -130,6 +134,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 else if (criterion is SignatureSearchCriterion signature)
                 {
                     matches.RemoveWhere(id => !signatureFacts[id].Matches(signature));
+                }
+                else if (criterion is PersonSearchCriterion person)
+                {
+                    var matcher = people.Compile(person);
+                    matches.RemoveWhere(id => !matcher(id));
                 }
                 else if (criterion is DocumentRelationCriterion relation)
                 {

@@ -89,7 +89,11 @@ internal static class Program
                         124 when integrityDemo=>[new(1,null,1,null,new(2026,10,1))],
                         _=>[]
                     }, i==8 || integrityDemo && i==125 ? [] : i is 1 or 3 ? [i*10+1,i*10+2] : [i*10+1],
-                    hasForm:i is 1 or 2 or 8,hasMainImage:i!=8 && (!integrityDemo || i!=125))));
+                    hasForm:i is 1 or 2 or 8,hasMainImage:i!=8 && (!integrityDemo || i!=125))),
+                personLinks:[(1001,1),(1001,2),(1002,2),(1003,3)],
+                people:[new(1,1,false,true,1,[1],[1],[2],2),new(2,2,false,false,2,[2],[2],[],null),new(3,1,true,true,1,[1],[1,2],[3],3)],
+                personThemes:[new(1,1,6),new(2,2,3),new(3,4,5)],
+                businessProjects:[new(1,1,6),new(2,2,3),new(3,4,5)]);
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

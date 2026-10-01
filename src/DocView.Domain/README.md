@@ -126,3 +126,7 @@ authors, stamp IDs, list quantification and the main-image prerequisite. Complet
 annulment groups match one signature row; ordinary employee AND may match different
 rows. This search contract preserves legacy negative rules rather than redefining
 document status. Signature bodies and native resources never enter this model.
+
+PersonSearchCriterion separates simple linked-person identities from immutable
+PersonAttributeFilters. Advanced predicates refer to one person and carry explicit
+theme/project selectors; their catalog expansion and permissions belong to providers.

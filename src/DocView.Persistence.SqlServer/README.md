@@ -219,3 +219,8 @@ including nullable represented authors. DIV-026 fixes negative-annulment groupin
 DIV-027 avoids NOT IN NULL poisoning for individual unrestricted images. Raw signature
 metadata is queried only under an authorized candidate document, with form/image views
 where legacy requires them. It writes no signatures and owns no connections.
+
+PersonSearchSql retains simple link-list AND/OR and advanced same-person matching
+through authorized person/card/link views. Theme/project descendants use existing
+nested-set catalogs. IDs use bounded XML parameters, original XML/display names
+never become SQL. Cross-database identifiers remain exclusively in this provider.

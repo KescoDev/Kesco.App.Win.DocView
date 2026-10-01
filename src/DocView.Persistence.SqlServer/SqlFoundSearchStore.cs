@@ -81,6 +81,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case SignatureSearchCriterion signature:
                     predicates.Add(SignatureSearchSql.Compile(signature, key, parameters));
                     break;
+                case PersonSearchCriterion person:
+                    predicates.Add(PersonSearchSql.Compile(person, key, parameters));
+                    break;
                 case DocumentRelationCriterion or LinkedDocumentTypeCriterion:
                     predicates.Add(DocumentLinkSearchSql.Compile(request.Criteria[i], key, declarations, parameters));
                     break;

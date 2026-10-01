@@ -81,6 +81,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
                         string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "ТипДокумента" => ParseTypes(option),
+                    "ЛицаКонтрагенты" => ParsePeople(option),
                     "СвязанСДокументом" => new DocumentRelationCriterion(int.Parse((string?)option.Attribute("ID") ?? "", NumberStyles.None, CultureInfo.InvariantCulture),
                         ParseLegacyBoolean(option, "Osnovaniya", true), ParseLegacyBoolean(option, "OsnovaniyaAll", false),
                         ParseLegacyBoolean(option, "Vytekayuschie", true), ParseLegacyBoolean(option, "VytekayuschieAll", false)),
@@ -147,7 +148,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             criteria.OfType<MessageSearchCriterion>().Sum(x => x.Senders.Count + x.Recipients.Count) +
             criteria.OfType<RecordedEditorCriterion>().Sum(x => x.Employees.Count) + criteria.OfType<ContractCuratorCriterion>().Sum(x => x.Employees.Count) +
             criteria.OfType<LinkedDocumentTypeCriterion>().Sum(x => x.Types?.Selections.Count ?? 0) +
-            criteria.OfType<SignatureSearchCriterion>().Sum(x => x.Ids.Count) > 10000)
+            criteria.OfType<SignatureSearchCriterion>().Sum(x => x.Ids.Count) +
+            criteria.OfType<PersonSearchCriterion>().Sum(x => x.Ids.Count + (x.Attributes?.ResponsibleEmployees.Count ?? 0) + (x.Attributes?.Themes.Count ?? 0)) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         if (criteria.OfType<FreeSearchCriterion>().Sum(x => x.Input.Tokens.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Свободный поиск содержит более 128 фрагментов. Исходный XML сохранён.");
@@ -156,6 +158,40 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (criteria.OfType<PrintedFormCriterion>().Sum(x => x.Names.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск печатных форм содержит более 128 имён. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Preserves PersonListOption's nonempty-attribute flags and project priority; display names remain in source XML only.</summary>
+    private static PersonSearchCriterion ParsePeople(XElement option)
+    {
+        string Value(string attribute) => (string?)option.Attribute(attribute) ?? "";
+        bool Has(string attribute) => Value(attribute).Length > 0;
+        string[] flags = ["PersonOrganization","PersonPhysical","PersonBank","PersonCheck","PersonUncheck",
+            "PersonArea","PersonUsers","PersonOPForma","PersonThemes","PersonAnyBusinessProject","PersonBusinessProject","PersonNullBusinessProject"];
+        if (!flags.Any(Has))
+        {
+            var ids = ParseIds(option);
+            return new(ids.Ids, ids.RequireAll);
+        }
+        int? Id(string attribute) => Has(attribute) ? int.Parse(Value(attribute), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) : null;
+        IReadOnlyList<int> Pairs(string attribute)
+        {
+            string value = Value(attribute);
+            if (value.Length == 0 || attribute == "PersonThemes" && value == "-1") return [];
+            var parts = value.Split(';');
+            if (parts.Length % 2 != 0 || parts.Length > 20000) throw new FormatException();
+            var ids = parts.Where((_, index) => index % 2 == 0).ToArray();
+            // Names may contain commas; only ID positions are parsed. Source attributes are never rewritten.
+            return ParseIds(new XElement("Option", new XAttribute("value", string.Join(',', ids)))).Ids;
+        }
+        var users = Pairs("PersonUsers");
+        if (Has("PersonUsers") && users.Count == 0) throw new FormatException();
+        var project = Has("PersonAnyBusinessProject") ? PersonProjectFilter.Assigned : Has("PersonBusinessProject")
+            ? PersonProjectFilter.Selected : Has("PersonNullBusinessProject") ? PersonProjectFilter.Unassigned : PersonProjectFilter.None;
+        return new(new PersonAttributeFilters(Has("PersonOrganization"), Has("PersonPhysical"), Has("PersonBank"),
+            Has("PersonCheck") == Has("PersonUncheck") ? null : Has("PersonCheck"), Id("PersonArea"), Id("PersonOPForma"),
+            users, Has("PersonThemes"), Pairs("PersonThemes"), Has("PersonThemes") && Value("PersonThemes") != "-1" && Has("PersonSubThemes"),
+            project, project == PersonProjectFilter.Selected ? Id("PersonBusinessProject") : null,
+            project == PersonProjectFilter.Selected && Has("PersonSubBusinessProject")));
     }
 
     /// <summary>Preserves SearchOption.IsSeparate's exact "True" spelling; missing defaults to true.</summary>
