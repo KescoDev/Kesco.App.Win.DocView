@@ -68,7 +68,8 @@ public sealed class FoundCriteriaSearch
     public FoundCriteriaSearch(IReadOnlyList<DocumentCriterion> criteria, FoundSearchMode mode, bool allowUnrestricted = false)
     {
         ArgumentNullException.ThrowIfNull(criteria);
-        if (criteria.Count > 128 || criteria.Any(x => x is null) || criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) > 10000)
+        if (criteria.Count > 128 || criteria.Any(x => x is null) ||
+            criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) > 10000)
             throw new ArgumentException("Search criterion capacity exceeded.", nameof(criteria));
         if (criteria.Count == 0 && !allowUnrestricted) throw new ArgumentException("Unrestricted search requires acknowledgement.", nameof(criteria));
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));

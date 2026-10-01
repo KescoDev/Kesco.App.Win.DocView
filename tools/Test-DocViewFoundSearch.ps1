@@ -82,6 +82,16 @@ try{
     if((Find-Control $dialog 'Found.ConfirmXml').Current.IsEnabled){throw 'Cancelled review still executable'}
     if($null -eq (Find-Control $dialog 'Found.Document.1003')){throw 'Cancelled review changed results'}
     $checks.Add('lazy-xml-date-criteria-explicit-skip-edit-invalidation-and-malformed-preservation')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="Image.Fax"/><Option name="КодДокумента" value="1001,1002,1003"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'Fax criterion included email or failed fax'
+    if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Successful fax document missing'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'fax-search.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="Image.NotFax"/><Option name="КодДокумента" value="1001,1002,1003"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2.'} 'Negative fax criterion differs'
+    if($null -eq (Find-Control $dialog 'Found.Document.1001') -or $null -eq (Find-Control $dialog 'Found.Document.1003')){throw 'Negative fax is not the complement'}
+    $checks.Add('DIV-010-repaired-fax-excludes-email-and-failure-negative-complement')
     Act 'select' 'Found.IdTab'
     Search ((1001..1125)-join ',') 'Replace' 125
     Act 'invoke' 'Found.Next'

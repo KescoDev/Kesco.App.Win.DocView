@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>B08 parser for document IDs, calendar dates and work membership, with review diagnostics for remaining criteria.</summary>
+/// <summary>B08 parser for document IDs, dates, work and image distribution, with review diagnostics for remaining criteria.</summary>
 /// <remarks>Uses audited ListOption/DateOption semantics. Unknown/invalid conditions are retained in the review;
 /// the Application-facing result cannot authorize dropping them. XML repair occurs first. No I/O or SQL execution.
 /// All allocations are bounded by the adapter input limit and 128 executable criteria; callers may run this pure
@@ -23,11 +23,24 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (options.Length > 128)
             return new(normalized, false, [], [], "Поддерживается не более 128 условий в одном запросе. Исходный XML сохранён.");
         var criteria = new List<DocumentCriterion>(); var review = new List<SearchCriterionReview>();
+        var handled = new HashSet<int>();
         for (int i = 0; i < options.Length; i++)
         {
+            if (handled.Contains(i)) continue;
             var option = options[i]; string name = (string?)option.Attribute("name") ?? "(без имени)";
             try
             {
+                string? family = DistributionFamily(name);
+                if (family is not null)
+                {
+                    var members = options.Select((node, index) => (node, index))
+                        .Where(x => DistributionFamily((string?)x.node.Attribute("name") ?? "") == family).ToArray();
+                    foreach (var member in members) handled.Add(member.index);
+                    name = family;
+                    criteria.Add(ParseDistribution(family, members.Select(x => x.node).ToArray(), today.Date));
+                    review.Add(new(i + 1, name, null));
+                    continue;
+                }
                 DocumentCriterion? criterion = name switch
                 {
                     "КодДокумента" => ParseIds(option),
@@ -41,7 +54,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             catch (Exception error) when (error is ArgumentException or FormatException or OverflowException)
             { review.Add(new(i + 1, name, "Невалидное значение XML-условия.")); }
         }
-        if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) > 10000)
+        if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
     }
@@ -72,5 +85,32 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
     {
         string value = (string?)option.Attribute("value") ?? "";
         return new(value.Length == 0 ? null : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Only the five exact names form a distribution group; unknown similarly named options remain reviewable.</summary>
+    private static string? DistributionFamily(string name)
+    {
+        foreach (string prefix in new[] { "Image.SpreadOut", "Image.NotSpreadOut" })
+            if (name == prefix || name == prefix + "Who" || name == prefix + "When" || name == prefix + "How" || name == prefix + "Where")
+                return prefix;
+        return null;
+    }
+
+    /// <summary>Validates a group atomically: a broken subfilter must never disappear while its parent executes.</summary>
+    private static ImageDistributionCriterion ParseDistribution(string family, XElement[] options, DateTime today)
+    {
+        if (options.GroupBy(x => (string?)x.Attribute("name")).Any(group => group.Count() > 1)) throw new FormatException();
+        XElement? Part(string suffix) => options.SingleOrDefault(x => (string?)x.Attribute("name") == family + suffix);
+        var how = Part("How") ?? throw new FormatException();
+        string value = (string?)how.Attribute("value") ?? "";
+        int mask = value.Length == 0 ? 0 : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture);
+        if (mask == 0) mask = (int)ImageDistributionChannel.All;
+        var who = Part("Who");
+        var people = who is null || string.IsNullOrEmpty((string?)who.Attribute("value")) ? null : ParseIds(who);
+        var when = Part("When"); var bounds = when is null ? null : ParseDate(when, today);
+        var where = Part("Where");
+        return new((ImageDistributionChannel)mask, family == "Image.NotSpreadOut", people?.Ids, people?.RequireAll ?? false,
+            bounds?.From, bounds?.Until, (string?)where?.Attribute("value") ?? "",
+            string.Equals((string?)where?.Attribute("mode"), "intext", StringComparison.OrdinalIgnoreCase));
     }
 }

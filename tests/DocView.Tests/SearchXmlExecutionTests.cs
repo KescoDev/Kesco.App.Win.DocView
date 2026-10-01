@@ -55,10 +55,11 @@ public sealed class SearchXmlExecutionTests
     [Fact]
     public void RepairPrecedesValidationAndUnsupportedDoesNotMeanMalformed()
     {
-        var result = Analyzer().Analyze("<Options><Option name='Image.Print'/><Option name='КодДокумента' value='1,1' mode='AND'/></Options>", Today);
-        Assert.Single(result.Normalization.Changes); Assert.Equal(5, result.Review.Count(x => x.Problem is not null));
+        var result = Analyzer().Analyze("<Options><Option name='Image.Print'/><Option name='КодДокумента' value='1,1' mode='AND'/><Option name='Unknown'/></Options>", Today);
+        Assert.Single(result.Normalization.Changes); Assert.Single(result.Review, x => x.Problem is not null);
         Assert.All(result.Review.Where(x => x.Problem is not null), x => Assert.Contains("пока не поддерживается", x.Problem));
-        var ids = Assert.IsType<DocumentIdsCriterion>(Assert.Single(result.Criteria)); Assert.True(ids.RequireAll); Assert.Equal([1], ids.Ids);
+        Assert.Single(result.Criteria.OfType<ImageDistributionCriterion>());
+        var ids = Assert.Single(result.Criteria.OfType<DocumentIdsCriterion>()); Assert.True(ids.RequireAll); Assert.Equal([1], ids.Ids);
     }
 
     [Fact]

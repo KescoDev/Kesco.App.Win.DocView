@@ -10,6 +10,8 @@ injected during XML repair. Empty is resolved by the executing provider. Every i
 or unsupported condition remains in the review for explicit DIV-008 confirmation.
 No SQL or persistence side effect occurs here. SearchXmlExecutionTests covers
 semantics, limits and controller integration; the full criterion catalog is pending.
+DistributionSearchTests covers grouped SpreadOut/NotSpreadOut parsing after repair:
+one invalid subfilter makes the whole group reviewable, never silently less restrictive.
 
 JsonFileLoggerProvider is the current concrete logging sink, injected by Program.
 It owns a bounded 256-entry queue and one asynchronous JSONL writer task. TryWrite

@@ -15,19 +15,23 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly Func<CancellationToken, Task> beforeCommit;
     private readonly IReadOnlyDictionary<int, HashSet<int>> visibleWork;
     private readonly int currentEmployeeId;
+    private readonly IReadOnlyDictionary<int, SimulatedDistributionEvent[]> distributionEvents;
     private HashSet<int> found = [];
 
-    /// <summary>Creates an isolated catalog, preauthorized visible-work snapshot and optional pre-commit failure hook.</summary>
+    /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
     /// <remarks>visibleWork emulates already-filtered view rows, not production permission rules.
-    /// Memberships are copied; currentEmployeeId resolves the dynamic work criterion independently of explicit employees.</remarks>
+    /// Memberships and distribution events are copied and owned by this store; the caller supplies authorized rows.
+    /// currentEmployeeId resolves the dynamic work criterion independently of explicit employees.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
-        IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1)
+        IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
+        IEnumerable<SimulatedDistributionEvent>? distributionEvents = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.documents = documents.ToDictionary(x => x.DocumentId);
         this.beforeCommit = beforeCommit ?? (_ => Task.CompletedTask);
         this.currentEmployeeId = currentEmployeeId;
         this.visibleWork = (visibleWork ?? []).GroupBy(x => x.EmployeeId).ToDictionary(x => x.Key, x => x.Select(row => row.DocumentId).ToHashSet());
+        this.distributionEvents = (distributionEvents ?? []).GroupBy(x => x.DocumentId).ToDictionary(x => x.Key, x => x.ToArray());
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -52,6 +56,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 {
                     if (visibleWork.TryGetValue(work.EmployeeId ?? currentEmployeeId, out var workIds)) matches.IntersectWith(workIds);
                     else matches.Clear();
+                }
+                else if (criterion is ImageDistributionCriterion distribution)
+                {
+                    var matcher = new SimulatedDistributionMatcher(distribution);
+                    matches.RemoveWhere(id => !matcher.Matches(distributionEvents.TryGetValue(id, out var events) ? events : []));
                 }
                 else matches.RemoveWhere(id => !Matches(documents[id], criterion));
             }

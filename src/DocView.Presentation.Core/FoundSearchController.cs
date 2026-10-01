@@ -145,11 +145,23 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                 DocumentDateCriterion { Missing: true } => "дата отсутствует",
                 DocumentDateCriterion date => $"дата: с {date.From?.ToString("dd.MM.yyyy") ?? "начала"} по {date.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}",
                 DocumentWorkCriterion work => work.EmployeeId is { } employeeId ? $"в работе у сотрудника {employeeId}" : "в работе у текущего оператора",
+                ImageDistributionCriterion distribution => DescribeDistribution(distribution),
                 _ => "готово"
             } : "проверка не завершена");
             lines.Add($"{item.Position}. {item.Name}: {(item.Problem is null ? "ОСТАЁТСЯ — " : "БУДЕТ ПРОПУЩЕНО — ")}{detail}");
         }
         return string.Join(Environment.NewLine, lines);
+    }
+
+    /// <summary>Shows the complete logical group before execution/confirmation without exposing provider SQL.</summary>
+    private static string DescribeDistribution(ImageDistributionCriterion criterion)
+    {
+        var channels = new[] { (ImageDistributionChannel.Email, "email"), (ImageDistributionChannel.Download, "выгрузка"),
+            (ImageDistributionChannel.Print, "печать"), (ImageDistributionChannel.Fax, "факс") };
+        return $"{(criterion.Negated ? "нет" : "есть")} событий: {string.Join(", ", channels.Where(x => criterion.Channels.HasFlag(x.Item1)).Select(x => x.Item2))}; " +
+            $"сотрудники ({(criterion.EveryEmployee ? "все" : "любой")}): {(criterion.Employees.Count == 0 ? "без ограничения" : string.Join(',', criterion.Employees))}; " +
+            $"с {criterion.From?.ToString("dd.MM.yyyy") ?? "начала"} по {criterion.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}; " +
+            $"куда: {(criterion.Destination.Length == 0 ? "без ограничения" : criterion.Destination)}";
     }
     /// <summary>Explicit authoritative read, also clears the uncertain-write guard only after successful completion.</summary>
     public Task RefreshAsync() => Submit(token => ReadPageAsync(Offset, token));

@@ -33,7 +33,13 @@ internal static class Program
         IFoundSearchStore foundStore = database is not null ? new SqlFoundSearchStore(database) :
             new SimulatedFoundSearchStore(Enumerable.Range(1, 125).Select(i => new DocView.Domain.FoundDocument(1000 + i,
                 $"Тестовый договор {i:000}", "Договор", $"Т-{i:000}", new DateTime(2026, 9, 30).AddDays(-i))),
-                visibleWork: Enumerable.Range(1, 125).Select(i => (1000 + i, 1)));
+                visibleWork: Enumerable.Range(1, 125).Select(i => (1000 + i, 1)),
+                distributionEvents:
+                [
+                    new(1001, 1, DocView.Domain.ImageDistributionChannel.Email, 1, new(2026, 10, 1), "demo@example.test"),
+                    new(1002, 2, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111"),
+                    new(1003, 3, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111", Successful: false)
+                ]);
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

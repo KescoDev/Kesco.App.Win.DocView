@@ -42,6 +42,11 @@ older branch/publication instructions below:
   preserve an explicit employee ID; empty means the current executing operator.
   Saved-query loading must not overwrite an explicit employee with the current
   one. Keep the existing authorized database views and diagnose invalid values.
+- B08 distribution policy (DIV-010): fax means successful outgoing fax only,
+  excluding email from the combined log view. Negative conditions use the exact
+  same filters under NOT EXISTS. Keep schema and logs unchanged; validate each
+  transport/employee/date/destination group together so broken subfilters cannot
+  silently disappear. Record this approved correction in the single divergence register.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

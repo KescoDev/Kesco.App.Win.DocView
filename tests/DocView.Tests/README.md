@@ -151,6 +151,12 @@ Today/missing/reversed ranges, explicit omission/unrestricted confirmation, stal
 review invalidation and owned cancellation during analysis. FoundSearchSqlStandTests
 also executes combined typed predicates against the real views in rollback fixtures.
 Test-DocViewFoundSearch.ps1 exercises the lazily created XML tab and explicit review.
+DistributionSearchTests covers the ten repaired image-log families, indivisible
+group review, same-image/channel employee conjunction and DIV-010 negation.
+DistributionSearchSqlStandTests uses table-variable log fixtures with real authorized
+views/found triggers, plus rollback DML against the real fax log/mapping. No sending,
+schema changes or disabled triggers. The GUI demo distinguishes email/successful
+fax/failed fax and verifies the negative complement through old XML names.
 
 ## Notification foundations (B07.01)
 

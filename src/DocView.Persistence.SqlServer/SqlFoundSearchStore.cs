@@ -72,6 +72,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     if (work.EmployeeId is { } employeeId) parameters[key] = employeeId;
                     predicates.Add($"EXISTS (SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=d.КодДокумента AND w.КодСотрудника={(work.EmployeeId.HasValue ? "@" + key : "@Employee")})");
                     break;
+                case ImageDistributionCriterion distribution:
+                    predicates.Add(DistributionSearchSql.Compile(distribution, key, declarations, parameters));
+                    break;
                 default: throw new ArgumentException("Unsupported typed criterion.", nameof(request));
             }
         }
