@@ -1,5 +1,9 @@
 # DocView.Domain
 
+ImageStorageCriterion distinguishes positive inclusive-subtree selection from
+document-wide exclusion, which still requires an image. Zero means any assigned
+storage; missing subtree roots match nothing under DIV-022. No file paths enter Domain.
+
 IncomingFaxCriterion restores Image.Получено (DIV-021): a linked incoming fax,
 regardless of transmission status. It is separate from outgoing distribution.
 

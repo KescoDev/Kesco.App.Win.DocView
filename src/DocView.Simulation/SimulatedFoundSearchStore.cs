@@ -23,6 +23,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly SimulatedTypeCatalog? typeCatalog;
     private readonly IReadOnlyDictionary<int, int> documentTypes;
     private readonly IReadOnlyDictionary<int, SimulatedPrintedForm[]> printedForms;
+    private readonly IReadOnlyDictionary<int, int[]> imageStorages;
+    private readonly SimulatedStorageCatalog? storageCatalog;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -35,7 +37,9 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     /// derive integrity diagnostics. Missing snapshots are fixture errors, never assumed completed documents.
     /// Optional descriptions are copied; unspecified descriptions are empty, as in the base synthetic fixture.
     /// Type searches require an explicit hierarchy and document-to-type mapping; a missing fixture is an error.
-    /// Printed-form facts are copied per document; unspecified entries have no printed forms in the synthetic catalog.</remarks>
+    /// Printed-form facts are copied per document; unspecified entries have no printed forms in the synthetic catalog.
+    /// Storage searches require explicit authorized per-image storage facts (zero means unassigned), including
+    /// empty arrays for documents without images. Descendant searches also require a supplied storage catalog.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
         IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null,
@@ -43,7 +47,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         IEnumerable<(string Native, string English)>? additionalSearchTypes = null,
         IReadOnlyDictionary<int, string>? descriptions = null,
         IEnumerable<SimulatedDocumentType>? typeCatalog = null, IReadOnlyDictionary<int,int>? documentTypes = null,
-        IReadOnlyDictionary<int, IReadOnlyList<SimulatedPrintedForm>>? printedForms = null)
+        IReadOnlyDictionary<int, IReadOnlyList<SimulatedPrintedForm>>? printedForms = null,
+        IReadOnlyDictionary<int, IReadOnlyList<int>>? imageStorages = null, IEnumerable<SimulatedStorage>? storageCatalog = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
@@ -60,6 +65,8 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.typeCatalog = typeCatalog is null ? null : new(typeCatalog);
         this.documentTypes = documentTypes?.ToDictionary(x => x.Key, x => x.Value) ?? [];
         this.printedForms = printedForms?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ?? [];
+        this.imageStorages = imageStorages?.ToDictionary(x => x.Key, x => x.Value.ToArray()) ?? [];
+        this.storageCatalog = storageCatalog is null ? null : new(storageCatalog);
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -115,6 +122,21 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 else if (criterion is PrintedFormCriterion form)
                 {
                     matches.RemoveWhere(id => !SimulatedPrintedFormSearch.Matches(printedForms.GetValueOrDefault(id) ?? [], form));
+                }
+                else if (criterion is ImageStorageCriterion storage)
+                {
+                    HashSet<int>? storageIds = !storage.Excluded && storage.StorageId > 0
+                        ? storage.Descendants
+                            ? (storageCatalog ?? throw new InvalidOperationException("Missing synthetic storage catalog.")).Resolve(storage)
+                            : [storage.StorageId]
+                        : null;
+                    matches.RemoveWhere(id =>
+                    {
+                        var locations = imageStorages[id];
+                        return storage.Excluded
+                            ? locations.Length == 0 || locations.Any(x => storage.StorageId == 0 ? x != 0 : x == storage.StorageId)
+                            : !locations.Any(x => storage.StorageId == 0 ? x > 0 : storageIds!.Contains(x));
+                    });
                 }
                 else if (criterion is IncomingFaxCriterion)
                 {

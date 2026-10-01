@@ -94,6 +94,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case PrintedFormCriterion form:
                     predicates.Add(PrintedFormSearchSql.Compile(form, key, parameters));
                     break;
+                case ImageStorageCriterion storage:
+                    predicates.Add(ImageStorageSearchSql.Compile(storage, key, parameters));
+                    break;
                 case IncomingFaxCriterion:
                     // DIV-021 restores the disabled legacy criterion without the missing vwlogFax dependency.
                     // Authorized image correlation subsumes that view's access filter. Status was unrestricted.

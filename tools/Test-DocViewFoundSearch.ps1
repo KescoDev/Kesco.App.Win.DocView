@@ -175,6 +175,20 @@ try{
     if((Find-Control $dialog 'Found.Xml').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne $incomingXml){throw 'Incoming fax search changed XML'}
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'incoming-fax-search.png')
     $checks.Add('DIV-021-restored-incoming-fax-with-unrestricted-status')
+    $storageXml='<Options><Option name="КодДокумента" value="1001,1002,1003,1004,1008"/><Option name="Image.Хранилище" value="1" subnodes="true"/></Options>'
+    Act 'set-text' 'Found.Xml' $storageXml
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 3.'} 'Storage descendants were not included'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="Image.Хранилище" value="999999999" subnodes="true"/></Options>'
+    Act 'invoke' 'Found.Add'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 3.'} 'Missing storage changed added results'
+    Act 'invoke' 'Found.Intersect'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Missing storage failed instead of matching nothing'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004,1008"/><Option name="Image.НеВХранилище" value="0"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and $null -ne (Find-Control $dialog 'Found.Document.1004')} 'Storage absence lost image existence requirement'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'storage-search.png')
+    $checks.Add('DIV-022-storage-subtrees-empty-missing-root-and-document-wide-exclusion')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'

@@ -1,5 +1,10 @@
 # DocView.Persistence.SqlServer
 
+ImageStorageSearchSql resolves positive descendants through existing storage L/R
+coordinates in the found transaction; missing roots remain empty. Negative selection
+uses document-wide NOT EXISTS plus image existence, preserving legacy semantics.
+Tests exercise actual tree triggers with rollback-only catalog/image changes.
+
 Incoming-fax search joins existing log/link tables to authorized image rows with
 Direction=1 and no status filter (DIV-021). It requires neither missing vwlogFax
 nor archived __ToDel__ views. IncomingFaxSearchSqlStandTests exercises actual rows,

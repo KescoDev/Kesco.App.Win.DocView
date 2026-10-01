@@ -63,6 +63,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                         (string?)option.Attribute("value") ?? "", string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
                     "Выполнен" => ParseCompletion(option),
                     "НеВыполнен" => new DocumentCompletionCriterion(false),
+                    "Image.Хранилище" or "Image.НеВХранилище" => options.Count(x => (string?)x.Attribute("name") == name) == 1
+                        ? ParseStorage(option, name == "Image.НеВХранилище") : throw new FormatException(),
                     "Image.Получено" => new IncomingFaxCriterion(),
                     "ЭлФорма" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, true),
                     "ЭлФормаОтсутствует" => new DocumentContentCriterion(DocumentContentKind.ElectronicForm, false),
@@ -86,6 +88,18 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         if (criteria.OfType<PrintedFormCriterion>().Sum(x => x.Names.Count) > 128)
             return new(normalized, false, [], review.AsReadOnly(), "Поиск печатных форм содержит более 128 имён. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Empty/zero storage means any assigned location; malformed IDs require DIV-008 review instead of broadening.</summary>
+    /// <remarks>Duplicate storage options are reviewed as invalid instead of silently taking the first as legacy does.
+    /// Negative storage never expands subnodes. Original XML and unused attributes remain unchanged.</remarks>
+    private static ImageStorageCriterion ParseStorage(XElement option, bool excluded)
+    {
+        string value = (string?)option.Attribute("value") ?? "";
+        if (value.Length > 9 || value.Any(c => c is < '0' or > '9')) throw new FormatException();
+        int id = value.Length == 0 ? 0 : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture);
+        bool descendants = !excluded && string.Equals((string?)option.Attribute("subnodes"), "true", StringComparison.OrdinalIgnoreCase);
+        return new(id, descendants, excluded);
     }
 
     /// <summary>Reads legacy numeric IDs with optional S then C flags without rewriting or dropping malformed entries.</summary>

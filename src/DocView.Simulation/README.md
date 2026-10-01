@@ -1,5 +1,10 @@
 # DocView.Simulation
 
+Storage search owns per-image storage ID arrays and immutable catalog intervals.
+Empty arrays explicitly model no images; missing fixture entries are errors.
+Subtree intervals assume a valid nested-set catalog. Zero/unassigned locations are
+simulated for legacy semantics even though the current stand's FK has no zero row.
+
 IncomingFaxCriterion reuses owned visible distribution facts: channel Fax and
 Outgoing=false, irrespective of Successful. Unlinked or unauthorized fax events
 must not be supplied as visible image events. IncomingFaxSearchTests guards this
