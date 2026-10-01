@@ -32,6 +32,16 @@ older branch/publication instructions below:
   business divergences are recorded in the single register `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses until the next
   unresolved business decision, as the user reiterated on 2026-10-01.
+- The user changed the migration order: first transfer all business logic in
+  `docs/migration-plan.md`, proceeding through its implementation stages; only
+  after the planned logic is fully transferred, cover it comprehensively with
+  tests. Do not alternate every small implementation slice with new test-writing
+  work or delay the next logic stage solely for missing new coverage. Existing
+  tests remain in place; keep the application buildable and retain the mandatory
+  lightweight table-column build check. This sequencing overrides older test-first
+  and adjacent-test-commit rules below. Deferred coverage remains required in the
+  subsequent testing phase; implementation completion does not establish verification
+  or production readiness. Track implemented logic and pending coverage separately.
 - B08 XML policy (DIV-008): first repair known legacy formats, then warn about
   invalid/unsupported conditions. Skip any unrepaired condition only after an
   explicit user confirmation for the reviewed query/mode; editing invalidates it.
@@ -98,6 +108,10 @@ older branch/publication instructions below:
 - DIV-022 is approved: a missing storage selected with descendants contributes
   no matches. Keep the filter and atomic found-mode semantics; never reinterpret
   catalog/connection failures as an empty selection or repair the database.
+- DIV-023 is resolved by the user's storage contract: only TIF/PDF are persisted
+  in the database. JPEG and other formats may open locally but must be converted
+  to TIF/PDF before database persistence. Keep legacy "both formats" search semantics;
+  no narrower predicate or schema change is required for this clarification.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately
@@ -834,9 +848,10 @@ For each migrated feature:
 1. locate the corresponding legacy behavior;
 2. document inputs, outputs, side effects and error behavior;
 3. identify dependencies and hidden state;
-4. write tests or a reproducible validation scenario where possible;
-5. implement the new behavior through the modern architecture;
-6. compare results against the legacy application;
+4. implement the new behavior through the modern architecture in migration-plan order;
+5. after the planned logic migration is complete, write tests or reproducible
+   validation scenarios for all migrated features;
+6. in that testing phase, compare results against the legacy application;
 7. record any intentional difference.
 
 Do not remove a behavior merely because its purpose is unclear.
@@ -1382,6 +1397,12 @@ Key logic in the modernized projects must be covered by automated tests.
 Tests are not optional documentation or cleanup work; they are part of the
 implementation and part of the definition of done.
 
+Coverage is scheduled after the complete planned logic migration, according to
+the active user decision above. During the implementation phase, record coverage
+debt and continue the next planned logic stage; do not mark unverified features as
+verified or production-ready. The final testing phase must cover all required
+logic and resolve regressions before the overall migration is considered complete.
+
 ### What must be covered
 
 At minimum, automated tests must cover:
@@ -1503,12 +1524,16 @@ For every substantial implementation change, Codex must report:
 A substantial code change is not complete if key logic was added or changed
 without corresponding tests, unless testing is currently impossible.
 
+For the user-authorized implementation phase, this is a final acceptance rule,
+not a prerequisite for proceeding to the next migration stage. Report deferred
+tests explicitly; an implementation checkpoint may be committed before its tests.
+
 If testing is impossible or there are materially different ways to test the
 behavior, stop and ask the user according to the mandatory stop-and-ask rules.
 
-Tests must be committed together with, or immediately adjacent to, the logical
-change they validate so that the repository does not intentionally pass through
-a long-lived state where important new behavior has no regression protection.
+During the subsequent testing phase, group tests by the migrated logic they
+validate and link them to its implementation/scenario. Separate implementation
+and later coverage commits are authorized by the user's migration order.
 
 ## Development/test stand data and database constraints
 
@@ -1776,6 +1801,13 @@ stage. Keep UI commands, contexts, hidden event/timer behavior and database side
 effects in the coverage inventory. Do not equate a locally tested subset with
 complete legacy parity or silently pick unrelated features without updating the plan.
 
+Execute the plan in two phases: first complete the transfer of all planned logic,
+stage by stage, with architecture and behavior documentation; then cover the
+transferred logic with automated tests, integration/simulator scenarios, GUI and
+performance validation as applicable. Retain existing coverage and build checks
+throughout. New coverage work must not interrupt the implementation phase merely
+because an individual criterion or small feature slice has been implemented.
+
 For a substantial feature or subsystem:
 
 1. discover and document current legacy behavior;
@@ -1785,9 +1817,10 @@ For a substantial feature or subsystem:
 5. identify what can be automated or simulated;
 6. propose architectural alternatives if there is more than one serious option;
 7. obtain user decision where required;
-8. create tests/fixtures/scenarios for behavioral parity;
-9. implement modern async code;
-10. validate on Windows;
+8. implement modern async code and complete the planned logic stages;
+9. after the planned logic migration is complete, create tests/fixtures/scenarios
+   for behavioral parity across the migrated features;
+10. in that testing phase, validate on Windows;
 11. validate performance where relevant;
 12. compare with the legacy application;
 13. document intentional differences;
@@ -1803,7 +1836,8 @@ For broad autonomous work:
 - separate instrumentation from behavioral changes;
 - separate provider implementations from provider-neutral contracts;
 - self-review each significant diff;
-- run all available tests/builds;
+- keep builds working; schedule comprehensive test execution in the testing phase,
+  using existing targeted regression checks during implementation when needed;
 - use GUI automation when a real behavioral check is valuable;
 - produce detailed INFO/WARNING/DEBUG progress;
 - stop for mandatory user decisions.
