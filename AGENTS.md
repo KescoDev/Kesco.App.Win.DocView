@@ -26,7 +26,13 @@ older branch/publication instructions below:
 - **Visual legacy parity is mandatory:** reproduce the legacy GUI in the new
   project as visually identically as practical, rather than merely preserving
   its general style. This latest user requirement supersedes the weaker visual
-  guidance below. Design each window/dialog directly from its legacy counterpart:
+  guidance below. **Matching the legacy visual composition is a mandatory current
+  acceptance condition for every migrated window/dialog and its GUI scenarios.**
+  Apply it during the current implementation, not only in a final UI-polish stage.
+  Do not mark the window/scenario complete when its composition differs from the
+  legacy baseline, even if its functional actions pass. Do not treat a documented
+  DIV alone as permission to bypass this mandatory composition requirement.
+  Design each window/dialog directly from its legacy counterpart:
   preserve panel composition and order, placement and proportions, splitters,
   menus/toolbars and command grouping, tabs, labels, grids/columns, visual hierarchy,
   default visibility and important keyboard/mouse interactions. Inspect the legacy
