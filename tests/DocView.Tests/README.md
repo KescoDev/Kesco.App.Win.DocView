@@ -136,3 +136,7 @@ NotificationTests checks audited wire examples and malformed/oversized packets,
 bounded coalescing under 10,000 publications, failure recovery and shutdown ownership.
 Loopback tests replay duplicate/reordered/dropped/delayed packets and release a real
 socket. This does not prove production native UDP, SQL registration or WPF parity.
+
+NotificationControllerTests verifies DIV-005 with an injected clock, cancellation,
+single refresh ownership, preserved navigation/message paging, lost access and late
+responses. No database access contract changes are needed for this client stage.

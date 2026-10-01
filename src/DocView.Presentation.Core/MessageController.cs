@@ -42,6 +42,9 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
         folder = key; documentId = id; return LoadAsync(0);
     }
+
+    /// <summary>Refreshes the visible message page without moving paging; the notification owner's phase token cancels and invalidates late reads.</summary>
+    public Task RefreshCurrentAsync(CancellationToken cancellationToken = default) => LoadAsync(Offset, cancellationToken);
     /// <summary>Hides and cancels, or reloads the last selection when the user reopens the panel.</summary>
     public Task SetVisibleAsync(bool visible)
     {
@@ -61,12 +64,12 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
         Items = []; HasMore = false; IsBusy = false; Status = "Загрузка сообщений отменена."; Changed();
     }
     /// <summary>Invalidates previous work and replaces the single pending slot; hidden/empty context completes without provider I/O.</summary>
-    private Task LoadAsync(int offset)
+    private Task LoadAsync(int offset, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         Cancel(); Offset = offset;
         if (!IsVisible || folder is null) { Status = "Выберите один документ."; Changed(); return Task.CompletedTask; }
-        var job = new Job(revision, folder, documentId, new(offset), new(), new(TaskCreationOptions.RunContinuationsAsynchronously));
+        var job = new Job(revision, folder, documentId, new(offset), CancellationTokenSource.CreateLinkedTokenSource(cancellationToken), new(TaskCreationOptions.RunContinuationsAsynchronously));
         IsBusy = true; Status = "Загрузка сообщений…";
         if (!queue.Writer.TryWrite(job)) throw new InvalidOperationException("Message queue invariant violated.");
         consumer ??= ConsumeAsync(); Changed(); return job.Completion.Task;
@@ -80,7 +83,7 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
             try
             {
                 var page = await browser.LoadAsync(job.Folder, job.DocumentId, job.Page, job.Cancellation.Token);
-                if (job.Revision != revision || disposed) continue;
+                if (job.Revision != revision || disposed || job.Cancellation.IsCancellationRequested) continue;
                 Items = page?.Items ?? []; HasMore = page?.HasMore ?? false;
                 Status = page is null ? "Документ больше недоступен. Обновите архив."
                     : Items.Count == 0 ? "Нет сообщений." : $"Сообщения {Offset + 1}–{Offset + Items.Count}";

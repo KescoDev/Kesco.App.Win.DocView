@@ -108,3 +108,11 @@ queue and common/personal recipient draft, prevents duplicate or uncertain resen
 and feeds checked recipients to an owned list editor. ArchiveViewModel reconciles
 confirmed sends and GotoNext by captured identity without stealing navigation.
 MessageSendControllerTests covers these contracts; no WPF/SQL types enter this assembly.
+
+NotificationController implements DIV-005: one 60-second timer publishes only into
+the bounded notification queue while the owning view is active/ready. Editor/busy/
+inactive states cancel the read phase; resume requests full reconciliation. The
+injected TimeProvider makes scheduling tests immediate. ArchiveViewModel reconciles
+existing authorized reads by identity, preserving expansion, work/message paging,
+selection and unchanged preview. Navigation/cancellation reject obsolete snapshots.
+NotificationControllerTests covers activation, concurrency, cancellation and lost access.

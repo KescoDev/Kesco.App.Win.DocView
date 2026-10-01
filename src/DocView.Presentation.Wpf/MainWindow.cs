@@ -55,9 +55,14 @@ internal sealed class MainWindow : Window
     private readonly Button? mailingLists;
     private readonly Func<WorkFolderKey,int[],MessageSendController>? sendFactory;
     private readonly Button? sendMessage;
+    private readonly NotificationController notifications;
+    private readonly UdpNotificationSource? notificationSource;
+    private Task? notificationReceiver;
+    private bool archiveLoaded;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null)
+    internal MainWindow(ArchiveViewModel model, bool demo, JsonFileLoggerProvider logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null,
+        ILogger<NotificationQueue>? notificationLogger = null, UdpNotificationSource? notificationSource = null, Func<Task>? simulateNotification = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.previewResources = previewResources;
@@ -66,6 +71,11 @@ internal sealed class MainWindow : Window
         this.history=history;
         this.mailingFactory=mailingFactory;
         this.sendFactory=sendFactory;
+        this.notificationSource = notificationSource;
+        notifications = new NotificationController(async (batch, token) =>
+        {
+            await (await Dispatcher.InvokeAsync(() => model.ReconcileExternalAsync(batch, token)));
+        }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1220; Height = 800; MinWidth = 850; MinHeight = 560;
@@ -77,6 +87,8 @@ internal sealed class MainWindow : Window
         refresh = ActionButton("Обновить (F5)", "Archive.Refresh", model.RefreshAsync);
         cancel = ActionButton("Отмена (Esc)", "Archive.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
         toolbar.Items.Add(refresh); toolbar.Items.Add(cancel); toolbar.Items.Add(new Separator());
+        if (simulateNotification is not null)
+            toolbar.Items.Add(ActionButton("Тест: внешнее изменение", "Notifications.Simulate", simulateNotification));
         renameFolder = ActionButton("Переименовать папку", "Archive.RenameFolder", OpenRenameAsync);
         createFolder = ActionButton("Создать папку", "Archive.CreateFolder", OpenCreateAsync);
         toolbar.Items.Add(createFolder);
@@ -144,7 +156,7 @@ internal sealed class MainWindow : Window
         treeStyle.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new Binding(nameof(FolderNode.IsSelected)) { Mode = BindingMode.OneWay }));
         tree.Resources[typeof(TreeViewItem)] = treeStyle;
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
-        tree.SelectedItemChanged += async (_, e) => { if (e.NewValue is FolderNode folder && !ReferenceEquals(folder, model.SelectedFolder)) await RunAsync(() => model.SelectFolderAsync(folder)); };
+        tree.SelectedItemChanged += async (_, e) => { if (!model.IsReconcilingSelection && e.NewValue is FolderNode folder && !ReferenceEquals(folder, model.SelectedFolder)) await RunAsync(() => model.SelectFolderAsync(folder)); };
         tree.AddHandler(TreeViewItem.SelectedEvent, new RoutedEventHandler((_, e) => { if (e.OriginalSource is TreeViewItem item) item.BringIntoView(); }));
         tree.ContextMenuOpening += (_, e) =>
         {
@@ -226,7 +238,17 @@ internal sealed class MainWindow : Window
         model.PropertyChanged += ModelChanged;
         if(history is not null)history.PropertyChanged+=ModelChanged;
         if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
-        Loaded += async (_, _) => await RunAsync(async()=>{if(model.ReadMarks is {} reads)await reads.InitializeAsync();await model.RefreshAsync();});
+        Loaded += async (_, _) => await RunAsync(async()=>
+        {
+            if(model.ReadMarks is {} reads)await reads.InitializeAsync();await model.RefreshAsync();
+            if (closing) return;
+            archiveLoaded = true;
+            if (notificationSource is not null) notificationReceiver = ReceiveNotificationsAsync();
+            UpdateState();
+        });
+        Activated += (_, _) => { if (archiveLoaded) UpdateState(); };
+        Deactivated += (_, _) => notifications.SetEnabled(false);
+        StateChanged += (_, _) => { if (archiveLoaded) UpdateState(); };
         PreviewKeyDown += async (_, e) =>
         {
             if (e.Key == Key.F5) { e.Handled = true; if (folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true) await RunAsync(model.RefreshAsync); }
@@ -285,6 +307,9 @@ internal sealed class MainWindow : Window
     }
     private void UpdateState()
     {
+        notifications.SetEnabled(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
+            && !model.IsBusy && !model.IsCardBusy && folderController.ActiveEditor is null
+            && workWindow is null && history?.IsBusy != true && model.ReadMarks?.IsBusy != true);
         model.ReadMarks?.SetSuspended(closing || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy==true);
         refresh.IsEnabled = !closing && !model.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true;
         if(markRead is not null)
@@ -607,6 +632,14 @@ internal sealed class MainWindow : Window
         closing = true; IsEnabled = false;
         try
         {
+            notifications.SetEnabled(false);
+            if (notificationSource is not null)
+            {
+                // Receive fault is observed by the owned task; disposal still releases the socket.
+                try { await notificationSource.DisposeAsync(); } catch (Exception error) { logger.LogWarning("Notification transport close: {ErrorType}", error.GetType().Name); }
+                if (notificationReceiver is not null) await notificationReceiver;
+            }
+            await notifications.DisposeAsync();
             if(workWindow is MessageSendWindow composer)await composer.CloseOwnedAsync();
             else if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             if(model.ReadMarks is {} reads){await reads.DisposeAsync();reads.PropertyChanged-=ModelChanged;}
@@ -621,5 +654,12 @@ internal sealed class MainWindow : Window
             await logs.DisposeAsync();
         }
         finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
+    }
+
+    /// <summary>Owns the optional stand receive task; transport failure leaves periodic authoritative reads available.</summary>
+    private async Task ReceiveNotificationsAsync()
+    {
+        try { await notificationSource!.RunAsync(hint => notifications.Publish(hint), default); }
+        catch (Exception error) { logger.LogWarning("Notification transport failed ({ErrorType}); control reconciliation remains enabled", error.GetType().Name); }
     }
 }

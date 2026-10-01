@@ -98,3 +98,10 @@ controllers when MainWindow closes. All send/removal logic is in Application.
 Test-DocViewMessageSend.ps1 verifies empty/missing-recipient refusal, lists/search,
 normal/send-and-remove, GotoNext and nested shutdown. SQL stand delivery requires
 explicit --stand-message-delivery; normal SQL mode retains the production launcher.
+
+MainWindow owns NotificationController, pauses it on deactivation/editing/loading,
+and disposes it before readers and logging. Existing SQL reads support the control
+check without any persistence changes. --demo-notifications explicitly adds a
+loopback source and synthetic external-rename button; production SQL subscriptions
+are not yet connected. Test-DocViewNotifications.ps1 exercises the UI path; timer
+activation requires an unlocked foreground-capable desktop.

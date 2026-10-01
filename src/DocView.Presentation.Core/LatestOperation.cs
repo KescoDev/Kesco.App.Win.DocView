@@ -22,9 +22,9 @@ public sealed class LatestOperation : IAsyncDisposable
         lock (sync) { revision++; current?.Cancel(); }
     }
 
-    /// <summary>Runs a request and reports only its still-current outcome; expected cancellation is not an error.</summary>
+    /// <summary>Runs a request and reports only its still-current outcome; optional owner-phase cancellation also invalidates late results without reporting an error.</summary>
     public async Task RunAsync<T>(Func<CancellationToken, Task<T>> load, Action<T> apply,
-        Action<Exception> failed, Action<bool> busy)
+        Action<Exception> failed, Action<bool> busy, CancellationToken cancellationToken = default)
     {
         CancellationTokenSource source;
         long version;
@@ -32,7 +32,7 @@ public sealed class LatestOperation : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(closed, this);
             current?.Cancel();
-            source = current = new CancellationTokenSource();
+            source = current = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             version = ++revision;
         }
         using (source)

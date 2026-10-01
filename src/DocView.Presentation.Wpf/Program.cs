@@ -16,7 +16,8 @@ internal static class Program
     {
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
-        bool demo = substitutions || autoReadDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        bool notificationDemo = args.Contains("--demo-notifications", StringComparer.OrdinalIgnoreCase);
+        bool demo = substitutions || autoReadDemo || notificationDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
         var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
@@ -51,10 +52,19 @@ internal static class Program
         ArchiveViewModel? model=null;
         var readMarks=new MessageReadController(readService,history,()=>model!.ReconcileReadAsync());
         model=new ArchiveViewModel(browser,preview,messages,readMarks);
+        var notificationSource = notificationDemo ? new UdpNotificationSource(new(System.Net.IPAddress.Loopback, 0),
+            System.Net.IPAddress.Loopback, logging.CreateLogger<UdpNotificationSource>()) : null;
+        Func<Task>? simulateNotification = notificationSource is null ? null : async () =>
+        {
+            await simulated!.RenameAsync(new(1, 11), "Изменено извне", default);
+            await UdpNotificationSimulator.ReplayAsync(notificationSource.LocalEndpoint,
+                [new(System.Text.Encoding.ASCII.GetBytes("11|1|11|0|f"))], default);
+        };
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService),
-            (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService)));
+            (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
+            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification));
     }
 }

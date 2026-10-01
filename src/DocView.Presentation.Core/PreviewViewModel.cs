@@ -13,6 +13,8 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     private readonly LatestOperation loading = new();
     private WorkFolderKey? folder;
     private int documentId, pageIndex, quarterTurns, resolution = 1600;
+    // Preserve the user's latest requested viewport even when an external invalidation replaces an in-flight decode.
+    private int requestedPage, requestedRotation, requestedResolution = 1600;
     private PageFrame? frame;
     private bool busy;
     private string status = "Выберите документ с изображением.";
@@ -40,6 +42,14 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
         if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }
         return LoadAsync(0, 0, 1600);
     }
+
+    /// <summary>Reloads an externally changed image at the last requested viewport; the notification phase can cancel its owned preview slot.</summary>
+    public Task RefreshCurrentAsync(WorkFolderKey key, DocumentDetails details, CancellationToken cancellationToken = default)
+    {
+        if (folder != key || documentId != details.DocumentId) return Task.CompletedTask;
+        if (details.MainImageId is null) { Clear(); return Task.CompletedTask; }
+        return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
+    }
     /// <summary>Moves one page only within the decoded document's known bounds.</summary>
     public Task ChangePageAsync(int delta) => !IsBusy && Frame is { } f && PageIndex + delta >= 0 && PageIndex + delta < f.PageCount
         ? LoadAsync(PageIndex + delta, quarterTurns, resolution) : Task.CompletedTask;
@@ -66,16 +76,17 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     public ValueTask DisposeAsync() => loading.DisposeAsync();
 
     /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
-    private Task LoadAsync(int page, int rotation, int detail)
+    private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default)
     {
         if (folder is null) return Task.CompletedTask;
+        requestedPage = page; requestedRotation = rotation; requestedResolution = detail;
         var key = folder; int id = documentId;
         Frame = null; Status = "Загрузка страницы…";
         return loading.RunAsync(token => preview.LoadAsync(key, id, page, detail, detail, rotation, token), result =>
         {
             PageIndex = page; quarterTurns = rotation; resolution = detail; Frame = result;
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
-        }, error => { Frame = null; Status = error is PreviewException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value);
+        }, error => { Frame = null; Status = error is PreviewException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
     }
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     { if (EqualityComparer<T>.Default.Equals(field, value)) return; field = value; PropertyChanged?.Invoke(this, new(name)); }

@@ -65,6 +65,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
 {
     private readonly LatestOperation navigation = new();
     private readonly LatestOperation selection = new();
+    private readonly LatestOperation external = new();
     private IReadOnlyList<FolderNode> folders = [];
     private IReadOnlyList<WorkDocument> documents = [];
     private DocumentDetails? details;
@@ -117,6 +118,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
 
     private async Task RefreshCoreAsync(WorkFolderKey? previous)
     {
+        external.Cancel();
         ReadMarks?.CancelAutomatic();SelectedWorkItemIds=[];
         selectionVersion++; Preview?.Clear(); Messages?.Clear(); selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
         bool applied = false;
@@ -163,6 +165,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Loads a visible row's metadata and optional preview, rejecting stale completions at each stage.</summary>
     public async Task SelectDocumentAsync(WorkDocument? document)
     {
+        external.Cancel();
         ReadMarks?.CancelAutomatic();long version = ++selectionVersion; Preview?.Clear(); Messages?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = document; Error = "";
         if (document is null || SelectedFolder is null) return;
@@ -186,6 +189,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// are retained at apply time, not the initiating mark's IDs. No UI dependency; the view restores these IDs synchronously.</remarks>
     public async Task ReconcileReadAsync()
     {
+        external.Cancel();
         if(SelectedFolder is not {} folder)return;
         int pageOffset=Offset;bool applied=false,reloadWorkspace=false;Exception? failure=null;
         await navigation.RunAsync(async token =>
@@ -236,7 +240,76 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     }
 
     /// <summary>Cancels outstanding reads; previously selected document contents stay cleared.</summary>
-    public void Cancel() { ReadMarks?.Cancel();selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
+    public void Cancel() { external.Cancel();ReadMarks?.Cancel();selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
+
+    /// <summary>Requeries the authorized workspace/current page/card after notifications without resetting unchanged navigation or images.</summary>
+    /// <remarks>
+    /// Called on the presentation context by NotificationController through the WPF dispatcher. All I/O uses
+    /// existing ArchiveBrowser reads; no database contracts or writes change. User navigation cancels this slot.
+    /// Cancellation is checked at apply time even if a provider ignored it. Rebuilt trees retain expansion by ID;
+    /// deleted/unauthorized selections clear their card and preview. This does not mark messages read or rearm auto-read.
+    /// </remarks>
+    public async Task ReconcileExternalAsync(NotificationBatch batch, CancellationToken cancellationToken)
+    {
+        if (IsBusy || IsCardBusy || cancellationToken.IsCancellationRequested) return;
+        var key = SelectedFolder?.Key;
+        int pageOffset = Offset;
+        int? selectedId = SelectedDocument?.DocumentId;
+        long version = selectionVersion;
+        bool applied = false, refreshImage = false;
+        Exception? failure = null;
+        await external.RunAsync(async token =>
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, cancellationToken);
+            var workspace = await browser.LoadWorkspaceAsync(linked.Token);
+            var tree = BuildTree(workspace);
+            var target = Flatten(tree).FirstOrDefault(n => n.Key == key) ?? tree.FirstOrDefault();
+            int newOffset = target?.Key == key ? pageOffset : 0;
+            var page = target is null ? new DocumentPage([], false) : await browser.LoadDocumentsAsync(target.Key, new(newOffset), linked.Token);
+            var details = target is not null && target.Key == key && selectedId is { } id && page.Items.Any(d => d.DocumentId == id)
+                ? await browser.LoadDocumentAsync(target.Key, id, linked.Token) : null;
+            return (tree, target, page, details, newOffset);
+        }, result =>
+        {
+            if (cancellationToken.IsCancellationRequested || version != selectionVersion || SelectedFolder?.Key != key) return;
+            var old = Flatten(Folders).ToArray(); var fresh = Flatten(result.tree).ToArray();
+            bool structureSame = old.Length == fresh.Length && old.Zip(fresh).All(pair => pair.First.Key == pair.Second.Key
+                && pair.First.CanCreate == pair.Second.CanCreate && pair.First.Children.Select(n => n.Key).SequenceEqual(pair.Second.Children.Select(n => n.Key)));
+            var expanded = old.ToDictionary(n => n.Key, n => n.IsExpanded);
+            IsReconcilingSelection = true;
+            try
+            {
+                if (structureSame)
+                    foreach (var pair in old.Zip(fresh)) { pair.First.ApplyName(pair.Second.Name); pair.First.ApplyCounter(pair.Second.Counter); }
+                else
+                {
+                    foreach (var node in fresh) if (expanded.TryGetValue(node.Key, out bool wasExpanded)) node.IsExpanded = wasExpanded;
+                    SelectedFolder = fresh.FirstOrDefault(n => n.Key == result.target?.Key);
+                    if (SelectedFolder is not null) SelectedFolder.IsSelected = true;
+                    Folders = result.tree;
+                }
+                var selected = SelectedWorkItemIds.ToHashSet();
+                int? workId = SelectedDocument?.WorkItemId;
+                SelectedWorkItemIds = result.page.Items.Where(d => selected.Contains(d.WorkItemId)).Select(d => d.WorkItemId).ToArray();
+                SelectedDocument = result.page.Items.FirstOrDefault(d => d.WorkItemId == workId);
+                refreshImage = result.details is not null && (Details?.MainImageId != result.details.MainImageId
+                    || Details?.ModifiedAt != result.details.ModifiedAt
+                    || Details?.SavedAt != result.details.SavedAt
+                    || batch.Notifications.Any(n => n.Kind == DatabaseNotificationKind.Document && n.DocumentId == selectedId));
+                Details = result.details; Documents = result.page.Items; Offset = result.newOffset; HasMore = result.page.HasMore; Error = "";
+                if (SelectedDocument is null || Details is null) { Preview?.Clear(); Messages?.Clear(); ReadMarks?.CancelAutomatic(); }
+                Status = Documents.Count == 0 ? "В папке нет документов." : $"Документы {Offset + 1}–{Offset + Documents.Count}";
+                applied = true;
+            }
+            finally { IsReconcilingSelection = false; }
+        }, error => { if (!cancellationToken.IsCancellationRequested) { failure = error; ReportError(error); } }, _ => { });
+        if (failure is not null) throw failure;
+        if (applied && !cancellationToken.IsCancellationRequested && version == selectionVersion && SelectedFolder is { } current && Details is { } card)
+        {
+            await Task.WhenAll(Messages?.RefreshCurrentAsync(cancellationToken) ?? Task.CompletedTask,
+                refreshImage && Preview is not null ? Preview.RefreshCurrentAsync(current.Key, card, cancellationToken) : Task.CompletedTask);
+        }
+    }
 
     /// <summary>Surfaces a logged presentation failure without exposing arbitrary exception messages.</summary>
     public void ShowInteractionFailure() { Error = "Не удалось выполнить действие. Подробности записаны в журнале."; }
@@ -277,10 +350,11 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public void ShowFolderOperationError(string message) => Error = message;
 
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
-    public async ValueTask DisposeAsync() { if(ReadMarks is not null)await ReadMarks.DisposeAsync();selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
+    public async ValueTask DisposeAsync() { await external.DisposeAsync();if(ReadMarks is not null)await ReadMarks.DisposeAsync();selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
 
     private Task LoadPageAsync(int newOffset)
     {
+        external.Cancel();
         if (SelectedFolder is null) return Task.CompletedTask;
         ReadMarks?.CancelAutomatic();SelectedWorkItemIds=[];
         selectionVersion++; Preview?.Clear(); Messages?.Clear();

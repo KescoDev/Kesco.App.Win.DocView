@@ -181,3 +181,9 @@ shutdown with a nested editor. `-MissingRecipient` tests DIV-003 and preserved w
 No SQL or external messages; screenshot/report files stay in TEMP.
 The SQL application's explicit `--stand-message-delivery` flag emulates only the
 missing master launcher on the guarded synthetic dataset; it is never auto-selected.
+
+`Test-DocViewNotifications.ps1` runs `--demo-notifications`: a simulated external
+rename emits a real loopback UDP packet, WPF preserves document/message paging and
+read state, and closing drains owned work. Foreground failure is reported separately;
+semantic UIA may still run, but does not establish native activation. Artifacts stay
+in TEMP. TimeProvider unit tests verify the approved 60-second scheduling without waiting.
