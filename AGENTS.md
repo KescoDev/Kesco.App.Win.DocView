@@ -55,6 +55,8 @@ older branch/publication instructions below:
   redesign an already established user workflow.
   Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
   for the source layout map, current gaps and the form-by-form validation procedure.
+  B09 picker call paths and implementation assignments are detailed in
+  [Catalog lookup layouts](docs/features/catalog-lookup-layouts.md).
 - `C:\docView_migration\docView_old` is the unchanged legacy reference at
   `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Read its source and build it there.
   The new branch has no legacy source, binary dependencies or submodule gitlinks

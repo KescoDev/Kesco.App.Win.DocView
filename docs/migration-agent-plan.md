@@ -524,6 +524,13 @@ remove-found без удаления архива, открытие child/зак
    реально используемые справочники. Single/multiple/empty/removed ID,
    bounded search, cancellation и сохранение исходного значения. Не заменять
    недоступный ID произвольным первым элементом списка.
+   Обязательное детализированное задание компоновки и call paths:
+   [catalog-lookup-layouts.md](features/catalog-lookup-layouts.md).
+   ТипДокументаSearchForm (список выбранных) → SelectTypeDialog (три раздела),
+   а не TypesListSearchForm тем лиц и не универсальное side-by-side окно.
+   Отдельный type-directory port читает named types/direct children/NULL-parent
+   synonyms без фильтров документа/организации. Implement → tests/SQL/GUI,
+   исходная последовательность окон и mandatory layout checkpoints.
 8. h: передача каталожной папки — explicit recipient + confirmation snapshot;
    сервер повторно определяет допустимый состав и права. Записывает только
    предусмотренные ТипПрав=8, исключает защищённые/имеющие права, не создаёт

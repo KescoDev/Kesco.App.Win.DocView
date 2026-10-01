@@ -148,3 +148,11 @@ detached queue on Escape/deactivation/owner close before the workspace pin CAS.
 Opening a linked leaf in a separate content window remains the explicit B10
 capability; it is not redirected to a work-placement window. Current GUI tests
 and runtime visual comparison remain required before acceptance.
+
+TypeSelectionWindow and DocumentTypePickerWindow replace the document-type
+generic popup with the two audited source layouts and hide/child/return sequence.
+ListBox rows expose their visible names to UIA; selected names load only from
+realized viewport containers. IOwnedLookupWindow lets the search owner drain
+hidden parents and open children. LegacyDialogFrame changes only borrowed HWND
+chrome for sizable source dialogs; no WinForms dependency is introduced.
+Test-DocViewTypeLookup exercises actual nested owner shutdown and source geometry.

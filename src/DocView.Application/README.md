@@ -127,3 +127,9 @@ Reads never initialize preferences; grants require a captured explicit request.
 DocumentReadContext carries the actual Work/Catalog/DocumentNode access scope
 to preview and messages without UI or provider types. See docs/features/catalog.md.
 
+ITypeLookupReader is the source type-chooser directory, independent of archive
+filters. CatalogBrowser validates bounded pages/names, locates a related type,
+and publishes child/synonym pages plus any-child existence under one deadline.
+Reads never change settings or criterion XML. DocumentTypeLookupTests and
+DocumentTypeLookupSqlStandTests cover source relationships and failure handling.
+

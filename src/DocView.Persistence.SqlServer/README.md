@@ -242,3 +242,10 @@ source-scope predicates; no user value becomes an identifier. Leaf naming fields
 remain unformatted for Presentation.Core. DIV-036 suppresses empty hidden-target
 groups; DIV-037 diagnoses malformed pin CSV and refuses silent repair writes.
 
+SqlCatalogStore.TypeLookups implements ITypeLookupReader with source immediate
+Parent/NULL synonym-group rules and localized named lists. ROW_NUMBER pages,
+single-query locate, at-most-100 selected names and any-child EXISTS avoid full
+directory materialization. Read-only calls require a registered principal and
+never initialize settings. Two rollback SQL tests include original predicate
+comparison; SQL2008R2 runtime and production collation/corpus remain unverified.
+

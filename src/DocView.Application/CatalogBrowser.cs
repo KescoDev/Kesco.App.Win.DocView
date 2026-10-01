@@ -157,6 +157,43 @@ public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,I
     },token);
     /// <summary>Explicit owner-scoped initialization/update; a stale snapshot must be refreshed before another attempt.</summary>
     public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value,CatalogPreferences? expected,CancellationToken token)=>Run("Catalog.Preferences",ct=>settings.SavePreferencesAsync(value,expected,ct),token);
+
+    /// <summary>Reads a bounded source type-chooser section without applying archive organization/date filters.</summary>
+    public Task<LookupPage> TypeLookupAsync(DocumentTypeLookupSection section,int? parentId,string text,PageRequest page,CancellationToken token)=>Run("Catalog.TypeLookup",async ct=>
+    {
+        if(!Enum.IsDefined(section)||text is null||text.Length>300||
+            (section==DocumentTypeLookupSection.All?parentId is not null:parentId is null or <=0))throw new ArgumentException("Invalid type lookup context.");
+        var result=await TypeLookups.ReadTypeLookupAsync(section,parentId,text,page,ct).ConfigureAwait(false);
+        ValidateTypeNames(result.Items,page.Size);return result;
+    },token);
+    /// <summary>Restores a related type in the unfiltered main directory without iterating every name page.</summary>
+    public Task<int?> LocateTypeLookupAsync(int id,CancellationToken token)=>Run("Catalog.LocateType",async ct=>
+    {ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);var offset=await TypeLookups.LocateTypeLookupAsync(id,ct).ConfigureAwait(false);
+     if(offset is {} value&&(value<0||value%100!=0))throw new InvalidDataException("Invalid type page offset.");return offset;},token);
+    /// <summary>Resolves only a visible selected-name page; no unknown ID is automatically removed from its draft.</summary>
+    public Task<IReadOnlyList<LookupEntry>> TypeNamesAsync(IReadOnlyList<int> ids,CancellationToken token)=>Run("Catalog.TypeNames",async ct=>
+    {
+        if(ids is null||ids.Count>100||ids.Any(x=>x<=0)||ids.Distinct().Count()!=ids.Count)throw new ArgumentException("Invalid type identity page.");
+        var captured=ids.ToArray();if(captured.Length==0)return Array.Empty<LookupEntry>();
+        var result=await TypeLookups.ReadTypeNamesAsync(captured,ct).ConfigureAwait(false);ValidateTypeNames(result,captured.Length);
+        if(result.Any(x=>!captured.Contains(x.Id)))throw new InvalidDataException("Unexpected type identity.");return result;
+    },token);
+    private ITypeLookupReader TypeLookups=>lookups as ITypeLookupReader??throw new NotSupportedException("Type directory unavailable.");
+    /// <summary>Publishes direct children and synonyms for one captured parent under a single dependency deadline.</summary>
+    /// <remarks>Reads are sequential for adapters owning one connection; the caller sees both pages only after validation.
+    /// This is an independently consistent directory observation, not a database transaction snapshot.</remarks>
+    public Task<(LookupPage Children,LookupPage Similar,bool HasChildren)> TypeRelatedAsync(int id,PageRequest children,PageRequest similar,CancellationToken token)=>Run("Catalog.TypeRelated",async ct=>
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        var child=await TypeLookups.ReadTypeLookupAsync(DocumentTypeLookupSection.Children,id,"",children,ct).ConfigureAwait(false);
+        ValidateTypeNames(child.Items,children.Size);
+        var synonyms=await TypeLookups.ReadTypeLookupAsync(DocumentTypeLookupSection.Similar,id,"",similar,ct).ConfigureAwait(false);
+        ValidateTypeNames(synonyms.Items,similar.Size);
+        bool hasChildren=await TypeLookups.HasTypeChildrenAsync(id,ct).ConfigureAwait(false);return (child,synonyms,hasChildren);
+    },token);
+    /// <summary>Rejects malformed provider names before they can become a selectable UI identity.</summary>
+    private static void ValidateTypeNames(IReadOnlyList<LookupEntry> items,int limit)
+    {if(items.Count>limit||items.Select(x=>x.Id).Distinct().Count()!=items.Count||items.Any(x=>x.Id<=0||string.IsNullOrEmpty(x.Caption)))throw new InvalidDataException("Invalid type directory page.");}
     /// <summary>Executes a separately confirmed immutable share request, never a work or ownership transfer.</summary>
     public Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request,CancellationToken token)=>Run("Catalog.Share",ct=>
     {

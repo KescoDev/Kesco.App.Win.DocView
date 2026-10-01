@@ -26,13 +26,15 @@ public sealed class LookupSelection : INotifyPropertyChanged
     /// <summary>Original identity, absent only for a name-only criterion whose catalog entry is unavailable.</summary>
     public int? Id { get; }
     /// <summary>Catalog name or preserved unknown identity/name; no names enter operational logging.</summary>
-    public string Caption { get=>caption;internal set{if(caption==value)return;caption=value;PropertyChanged?.Invoke(this,new(nameof(Caption)));} }
+    public string Caption { get=>caption;internal set{if(caption==value)return;caption=value;PropertyChanged?.Invoke(this,new(nameof(Caption)));PropertyChanged?.Invoke(this,new(nameof(DisplayCaption)));} }
+    /// <summary>Source type-list sentence including this row's explicit expansion choices.</summary>
+    public string DisplayCaption=>Caption+(Descendants?" (c уточнениями)":"")+(Similar?" (включая похожие типы)":"");
     /// <summary>The currently loaded catalog page contains this selected value; absence is not proof of deletion.</summary>
     public bool Observed { get; internal set; }
     /// <summary>Include nested document types; retained per ID rather than applying one flag to all choices.</summary>
-    public bool Descendants { get=>descendants;set{descendants=value;PropertyChanged?.Invoke(this,new(nameof(Descendants)));} }
+    public bool Descendants { get=>descendants;set{descendants=value;PropertyChanged?.Invoke(this,new(nameof(Descendants)));PropertyChanged?.Invoke(this,new(nameof(DisplayCaption)));} }
     /// <summary>Include type synonyms, independent of descendants.</summary>
-    public bool Similar { get=>similar;set{similar=value;PropertyChanged?.Invoke(this,new(nameof(Similar)));} }
+    public bool Similar { get=>similar;set{similar=value;PropertyChanged?.Invoke(this,new(nameof(Similar)));PropertyChanged?.Invoke(this,new(nameof(DisplayCaption)));} }
     /// <summary>Captures original selector flags for a detached picker draft.</summary>
     public LookupSelection(int? id,string caption,bool descendants=false,bool similar=false)
     {Id=id;this.caption=caption;this.descendants=descendants;this.similar=similar;}
@@ -48,6 +50,7 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
 {
     private readonly CatalogBrowser browser;
     private readonly LatestOperation load=new();
+    private readonly LatestOperation names=new();
     private readonly string original;
     private bool dirty;
     private string search="";
@@ -100,6 +103,30 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
         if(Selected.Any(x=>Format==LookupValueFormat.Names?x.Caption==item.Caption:x.Id==item.Id))return;
         Attach(new(item.Id,item.Caption){Observed=true});dirty=true;Changed();
     }
+    /// <summary>Creates the owned source type chooser; its result is a detached directory observation, not an authorization grant.</summary>
+    public DocumentTypePickerController CreateTypePicker()
+    {if(Kind!=LookupKind.DocumentType||Format!=LookupValueFormat.Types)throw new InvalidOperationException("Not a document-type field.");return new(browser);}
+    /// <summary>Appends a returned ID/flag triple without regex substring edits or dropping broader duplicate selections.</summary>
+    /// <remarks>Called only after the owned chooser closes with OK. Search execution re-resolves types authoritatively;
+    /// exact duplicates are no-ops and retain the original XML spelling until another explicit edit.</remarks>
+    public void AddType(DocumentTypeLookupChoice choice)
+    {
+        if(Kind!=LookupKind.DocumentType||Format!=LookupValueFormat.Types||choice.Entry.Id<=0||string.IsNullOrEmpty(choice.Entry.Caption))throw new ArgumentException("Invalid type choice.");
+        var existing=Selected.FirstOrDefault(x=>x.Id==choice.Entry.Id&&x.Descendants==choice.Descendants&&x.Similar==choice.Similar);
+        if(existing is not null){existing.Caption=choice.Entry.Caption;existing.Observed=true;Changed();return;}
+        if(!Multiple){foreach(var old in Selected)old.PropertyChanged-=Edited;Selected.Clear();}
+        Attach(new(choice.Entry.Id,choice.Entry.Caption,choice.Descendants,choice.Similar){Observed=true});dirty=true;Changed();
+    }
+    /// <summary>Resolves only visible selected type names (maximum 100); errors/removed IDs preserve their explicit original draft entries.</summary>
+    public Task ResolveTypeNamesAsync(IEnumerable<LookupSelection> visible)
+    {
+        if(Kind!=LookupKind.DocumentType||Format!=LookupValueFormat.Types)throw new InvalidOperationException("Not a document-type field.");
+        var captured=visible.Where(Selected.Contains).Take(100).ToArray();var ids=captured.Where(x=>x.Id is >0).Select(x=>x.Id!.Value).Distinct().ToArray();
+        return names.RunAsync(ct=>browser.TypeNamesAsync(ids,ct),items=>
+        {foreach(var item in captured.Where(Selected.Contains)){var found=items.FirstOrDefault(x=>x.Id==item.Id);item.Observed=found is not null;if(found is not null)item.Caption=found.Caption;}
+         Status="Имена выбранных типов загружены. Выбор ещё не применён.";Changed();},
+        _=>{Status="Имена типов недоступны. Исходные коды сохранены.";Changed();},_=>{});
+    }
     /// <summary>Explicitly removes one captured value, including a missing ID; no editor field is changed yet.</summary>
     public void Remove(LookupSelection item){if(Selected.Remove(item)){item.PropertyChanged-=Edited;dirty=true;Changed();}}
     /// <summary>Explicit empty selection; cancellation instead returns the caller's untouched original field.</summary>
@@ -135,7 +162,7 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
     }
     private void Changed()=>PropertyChanged?.Invoke(this,new(null));
     /// <inheritdoc />
-    public ValueTask DisposeAsync()=>load.DisposeAsync();
+    public async ValueTask DisposeAsync(){await load.DisposeAsync();await names.DisposeAsync();}
 }
 
 /// <summary>Criterion-to-picker metadata; field parsing/execution stays in the existing Application/XML pipeline.</summary>

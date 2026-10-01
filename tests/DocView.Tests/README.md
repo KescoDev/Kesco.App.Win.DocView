@@ -194,3 +194,9 @@ atomic grants/settings/pins, stale reads, write quarantine and observed shutdown
 SQL fixtures preserve original triggers and roll back all rows. See
 [catalog validation](../../docs/features/catalog-validation.md); functional tests
 do not establish SQL2008R2 runtime or mandatory legacy screenshot parity.
+
+DocumentTypeLookupTests/DocumentTypeLookupSqlStandTests add 19 source chooser
+contracts: unfiltered named directory, direct children/synonyms, invisible-child
+default C, exact ID/flag edits, unchanged missing/invalid input, latest/cancel/
+deadline/drain, rapid accept and original SQL predicate comparison with rollback.
+The corresponding supervised GUI is tools/Test-DocViewTypeLookup.ps1.

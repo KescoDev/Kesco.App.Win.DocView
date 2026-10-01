@@ -261,7 +261,7 @@ internal sealed partial class FoundSearchWindow : Window
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
         closing = true; IsEnabled = false;
-        foreach(var picker in OwnedWindows.Cast<Window>().OfType<LookupWindow>().ToArray())await picker.CloseOwnedAsync();
+        foreach(var picker in OwnedWindows.Cast<Window>().OfType<IOwnedLookupWindow>().ToArray())await picker.CloseOwnedAsync();
         if (documentOperation is { } child)
         {
             await child.DisposeAsync(); RequiresOwnerRefresh |= child.RequiresOwnerRefresh; documentWindow?.Close();

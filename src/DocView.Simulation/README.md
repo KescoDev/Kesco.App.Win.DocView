@@ -191,3 +191,9 @@ of pair-only graph fixtures; their snapshots are copied. Presence and leaf reads
 recheck the borrowed Work source or catalog/direct-link scope. This does not
 establish SQL authorization, collation or production popup parity.
 
+TypeLookups supplies named/direct-child/unnamed-parent sibling fixtures without
+document or organization filters. CatalogDemo includes types without documents,
+an unnamed synonym group and two named siblings for the source chooser GUI.
+Any-child existence includes invisible groups. These copied facts are explicit
+simulation; they do not establish SQL localization or production directory parity.
+

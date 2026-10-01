@@ -146,3 +146,7 @@ DocumentLinkTree describes one finite direct-relation level, field/type groups
 and stable link identities. DocumentCaptionData carries raw metadata; formatting
 belongs to Presentation.Core rather than Domain or provider SQL.
 
+DocumentTypeLookupSection and DocumentTypeLookupChoice carry source directory
+sections and explicit detached S/C intent. They neither resolve catalogs nor
+authorize documents; Application/providers own those operations.
+

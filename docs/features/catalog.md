@@ -16,7 +16,12 @@ Factory подключён в Program/MainWindow и передаётся ред�
 должны соблюдать mandatory [legacy композицию](../legacy-ui-composition.md).
 Компиляция проходит; новые unit/service/controller и SQL-проверки выполнены.
 Подробные результаты и открытые проверки — [catalog-validation.md](catalog-validation.md).
-DIV-031–037 записаны до изменений. Production parity не заявляется.
+DIV-031–039 поддерживаются в едином register. Production parity не заявляется.
+Типы теперь используют отдельные source-specific TypeSelectionWindow →
+DocumentTypePickerWindow, без archive filters на directory. Layout/call paths,
+отдельные порты и принятые отличия описаны в [catalog-lookup-layouts.md](catalog-lookup-layouts.md).
+18 дополнительных type tests и supervised GUI прошли; matched legacy visual
+acceptance и другие справочники ещё не закрыты.
 
 ArchiveWorkspaceController объединяет Work, закреплённые DocumentNode и Archive
 в одном дереве/DocGrid. WorkItemId остаётся отдельной nullable capability;

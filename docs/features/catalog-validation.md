@@ -66,3 +66,41 @@ production cases и matched legacy runtime screenshots.
 Текущие скриншоты новой WPF composition пригодны для осмотра; это не baseline
 legacy и не полная visual acceptance. Отдельный linked-content window — B10,
 пользовательское хранение display preferences — B02.02.
+
+## Дополнение: source-specific типы, 2026-10-02
+
+После checkpoint 43c6404 реализованы [два исходных окна типов](catalog-lookup-layouts.md)
+и ITypeLookupReader: отдельные directory/direct child/unnamed-parent synonym
+reads, indexed locate, bounded selected-name resolution, any-child EXISTS для
+исходного default C. Reader не использует архивные organization/date filters.
+19 дополнительных tests в DocumentTypeLookupTests/DocumentTypeLookupSqlStandTests
+прошли; два SQL cases работают с оригинальными триггерами внутри rollback и
+сравнивают source DocTypeDALC predicate. Full suite **1005 PASS, 0 SKIP, 52 s**.
+Release build после итоговой ru caption правки: **0 warnings/errors, 4.12 s**.
+Это не SQL2008R2 runtime validation и не проверка production type corpus.
+
+`Test-DocViewTypeLookup.ps1`: **PASS**, 5 workflow/layout checks,
+0 unexpected dialogs, actual owner/search/hidden parent/picker exit.
+TEMP/docview-type-lookup-B09-20261002-run7; около 33 s, из них около 18 s startup.
+Просмотрены непустые source-type-picker, source-selected-type-list и
+source-type-synonyms checkpoints. Проверены explicit S choice, отдельные C/plain
+строки одного ID, точное удаление plain, child/default C и detached cancel/OK.
+Окна следуют source filter/three-sections/list/footer и ru labels; фиксированный
+picker и sizable editor скрывают исходно отсутствующие Minimize/Maximize.
+Mandatory matched legacy runtime baseline **не подтверждён**; текущая B08
+оболочка редактора также имеет отдельный незакрытый visual gap.
+
+Отладка runner: owned WPF окна ищутся внутри owner tree, а не только среди
+desktop siblings; scenario выбирает фактическую группу «Связи и типы».
+ListBoxItem Automation.Name явно привязан к видимому caption (иначе WPF выдавал
+имя CLR-типа). Первый actual UI failure на этом месте получил GUI regression.
+Rapid double-click ждёт owned selection task и повторно проверяет identity.
+Во время единственного параллельного full-suite/GUI run startup превысил 25 s:
+сценарий завершился FAIL и убрал только owned process. Изолированный повтор
+прошёл с прежними finite deadlines; лимиты не увеличены. Для проверок UI timing
+не запускать CPU/imaging suite одновременно с GUI.
+
+DIV-038 покрыт ID1/11/21 и независимыми C/plain вариантами. DIV-039 сохраняет
+выраженное S/C намерение до выполнения; это отдельно записанное бизнес-различие,
+не утверждение совпадения legacy-expanded строк. Прочие формы/HTML employee
+picker, native input, source screenshot baseline остаются открыты в B09.

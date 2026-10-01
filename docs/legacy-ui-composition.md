@@ -127,3 +127,14 @@ InfoGrid.loader_DoWork oldSender/oldSent не обновляются: факти
 получает отдельный header, между ними пустая строка. Не считать задуманное grouping
 подтверждённым поведением. MessagePane сохраняет отдельные headers и разделитель;
 image-time-dependent colors и runtime сравнение остаются открыты.
+
+B09 document-type picker перенесён по фактическому call path:
+ТипДокументаSearchForm selected list → SelectTypeDialog filter/three sections.
+Скрытый parent возвращается после actual child close; cancelled draft не пишет
+XML. Fixed picker client 538×471, selected-list client 410×151, ru resources,
+исходные default flags/chrome и virtualized lists перенесены. Source map и
+remaining form assignments: [catalog-lookup-layouts.md](features/catalog-lookup-layouts.md).
+Supervised Test-DocViewTypeLookup прошёл пять checks, PNG просмотрены.
+Это source-based composition evidence; полная визуальная приёмка не заявляется
+без equivalent-state/DPI legacy runtime screenshots. B08 outer search/editor
+layout также остаётся отдельным незакрытым gap.

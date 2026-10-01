@@ -7,6 +7,11 @@ namespace DocView.Simulation;
 /// <remarks>No production discovery, fallback or permissions are implied. All documents/directory names are synthetic.</remarks>
 public static class CatalogDemo
 {
+    /// <summary>One immutable type hierarchy shared by the archive, chooser and found-search stand adapters.</summary>
+    public static IReadOnlyList<SimulatedCatalogType> TypeFacts {get;}=Array.AsReadOnly(new SimulatedCatalogType[]
+    {new(1,null,"Договор"),new(2,1,"Приложение к договору"),new(3,null,"Тестовая группа похожих типов",true),new(4,3,"Тестовый акт"),new(5,3,"Тестовый счёт")});
+    /// <summary>The same identities/parents for the B08 simulator; types without documents must not disappear from its directory.</summary>
+    public static IReadOnlyList<SimulatedDocumentType> SearchTypeFacts {get;}=Array.AsReadOnly(TypeFacts.Select(x=>new SimulatedDocumentType(x.Id,x.Parent,x.SynonymGroup)).ToArray());
     /// <summary>Creates 125 paged documents, nested types, three persons and every actual lookup kind.</summary>
     /// <returns>A stand store owned and disposed by the composition root after its controller is drained.</returns>
     public static SimulatedCatalogStore Create(IArchiveReader? work=null)
@@ -15,7 +20,7 @@ public static class CatalogDemo
         {
             LookupKind.CurrentOrganization=>[new(0,"[Все организации]"),new(1,"Тестовая организация"),new(2,"Тестовый контрагент")],
             LookupKind.Person=>[new(1,"Тестовая организация"),new(2,"Тестовый контрагент"),new(3,"Тестовое физическое лицо")],
-            LookupKind.DocumentType=>[new(1,"Договор"),new(2,"Приложение к договору")],
+            LookupKind.DocumentType=>TypeFacts.Where(x=>!x.SynonymGroup).Select(x=>new LookupEntry(x.Id,x.Caption)).ToArray(),
             LookupKind.Employee=>[new(1,"Тестовый оператор"),new(2,"Тестовый получатель"),new(3,"Тестовый сотрудник")],
             _=>[new(1,$"Тестовый справочник {kind} — 1"),new(2,$"Тестовый справочник {kind} — 2")]
         }));
@@ -23,7 +28,7 @@ public static class CatalogDemo
             new(1000+i,i==6?2:1,i==6?"Приложение к договору":"Договор",$"Тестовый договор {i:000}",$"Т-{i:000}",
                 new DateTime(2026,9,30).AddDays(-i),"Синтетический документ для проверки каталога.",i%3!=1,null,i%5==0?"Б":""),
             (i%3) switch {0=>new[]{1},1=>new[]{1,2},_=>new[]{1,3}},[new DateTime(2026,10,1)],i==125?(byte)1:(byte)0)).ToArray(),
-            [new(1,null,"Договор"),new(2,1,"Приложение к договору")],lookups,new(1,CatalogGrouping.PersonType),new HashSet<int>{3})
+            TypeFacts,lookups,new(1,CatalogGrouping.PersonType),new HashSet<int>{3})
             {Links=[(1001,1002),(1002,1003),(1003,1001),(1001,1006)],WorkSource=work};
     }
 }

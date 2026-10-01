@@ -11,7 +11,7 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Modeless owned catalog picker with a detached draft; no field changes before explicit Apply.</summary>
 /// <remarks>Opened by search/catalog workflows. Loads names lazily, virtualizes both lists and owns/drains
 /// its portable controller on close. Cancellable asynchronous completion replaces modal synchronization.</remarks>
-internal sealed class LookupWindow : Window
+internal sealed class LookupWindow : Window,IOwnedLookupWindow
 {
     /// <summary>Shows this already owned dialog and completes only after its detached draft and controller lifetime close.</summary>
     internal Task<string?> PickAsync(){Show();return completion.Task;}
@@ -62,9 +62,11 @@ internal sealed class LookupWindow : Window
     }
     /// <summary>Opens an owned asynchronous dialog; the task completes only after its pending catalog load drains.</summary>
     internal static Task<string?> PickAsync(Window owner,LookupController controller)
-    {var window=new LookupWindow(controller){Owner=owner};window.Show();return window.completion.Task;}
+    {if(controller.Kind==LookupKind.DocumentType&&controller.Format==LookupValueFormat.Types)return new TypeSelectionWindow(controller){Owner=owner}.PickAsync();
+     var window=new LookupWindow(controller){Owner=owner};window.Show();return window.completion.Task;}
     /// <summary>Lets the owning View await picker shutdown before releasing shared application services.</summary>
     internal Task CloseOwnedAsync(){if(!closing)Close();return completion.Task;}
+    Task IOwnedLookupWindow.CloseOwnedAsync()=>CloseOwnedAsync();
     private Button Button(string caption,string id,Func<Task> action)
     {var button=new Button{Content=caption,Padding=new Thickness(8,4,8,4),Margin=new Thickness(0,0,5,0)};AutomationProperties.SetAutomationId(button,id);button.Click+=async(_,_)=>{if(!closing)await action();};return button;}
     private void Choose(){if(available.SelectedItem is LookupEntry item)controller.Add(item);}

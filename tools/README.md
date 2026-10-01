@@ -226,3 +226,9 @@ shutdown; matching the legacy runtime baseline remains a separate acceptance.
 supervisor reader. `Test-DocViewUiScenarioState.ps1` verifies 200 writes while
 that reader holds the file open. All outputs remain outside Git.
 
+`Test-DocViewTypeLookup.ps1` follows selected-types → three-section chooser →
+return/cancel/OK, flags/duplicate removal and close of all nested owned windows.
+It uses the same independent 240/35-second supervisor and 25-second state waits.
+Screenshots/geometry accompany five workflow checks; matched legacy baseline is
+still required. Run GUI timing checks separately from heavy imaging/test suites.
+

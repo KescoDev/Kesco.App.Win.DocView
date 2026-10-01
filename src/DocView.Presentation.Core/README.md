@@ -154,3 +154,10 @@ NotificationControllerTests covers activation, concurrency, cancellation and los
 FoundSearchController.SavedQueries shares the owned bounded search command queue for lazy names/open/save/rename/delete. Explicit overwrite/delete snapshots are invalidated by editor changes. Uncertain mutations require reconciliation; stale editor data is never silently rebased on a changed query.
 
 SearchCriterionCatalog describes audited editor fields without UI types. FoundSearchController.CriteriaEditor uses the same bounded queue as search and saved-query work, rejects obsolete positional snapshots and invalidates confirmations after edits.
+
+DocumentTypePickerController owns the source directory/related latest read slots,
+direct-child default C and detached explicit choices. LookupController appends
+whole ID/flag triples (DIV-018/038), preserves original drafts, and resolves only
+realized selected-name chunks. A rapid accept observes the owned selection task
+and the View rechecks its captured identity. These contracts remain UI-neutral;
+DocumentTypeLookupTests cover latest completion, deadlines, disposal and exact edits.
