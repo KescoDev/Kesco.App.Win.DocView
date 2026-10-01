@@ -52,6 +52,9 @@ ImagingTests проверяет PDF/TIFF на синтетическом кор�
 частичные tiles/strips, G4, отказы при аннотациях и порче файла. Запускается на
 Windows x64 с native PDFium; один класс сериализует его глобальное состояние.
 ProcessRendererTests запускает настоящий decoder и отдельный зависающий stub,
+в отдельной непараллельной collection: холодный старт apphost не конкурирует с
+остальными native/SQL fixtures. Лимиты 8 секунд/20 секунд не увеличены; внутреннее
+перекрытие active/queued запросов по-прежнему проверяется самим тестом.
 проверяет active/queued cancellation, deadline, restart и disposal; файлы создаются
 в собственных временных каталогах и удаляются. PreviewTests не требует кодеков.
 SQL-проверка изображения требует tools/Initialize-DocViewImages.ps1. Отдельный

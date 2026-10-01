@@ -6,6 +6,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
 
+// Cold apphost startup must not compete with unrelated native/SQL fixtures.
+// Concurrency inside the renderer is still exercised explicitly by the queued-cancellation test.
+[Collection("Decoder processes")]
 public sealed class ProcessRendererTests : IDisposable
 {
     private readonly string directory = Path.Combine(Path.GetTempPath(), "docview-process-" + Guid.NewGuid().ToString("N"));

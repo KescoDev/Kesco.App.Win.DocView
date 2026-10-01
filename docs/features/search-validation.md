@@ -105,3 +105,10 @@ checkpoints; functional PASS не означает visual parity. Эти про�
 полная suite прошла. Его timeout не увеличивался и production decoder не менялся;
 задержка startup под нагрузкой остаётся наблюдением стенда, не доказанным дефектом.
 Новая B09 lookup логика ещё ожидает тестовой фазы целого этапа.
+
+Следующий полный прогон снова воспроизвёл startup-marker timeout: 901/902 PASS,
+изолированный запуск — PASS 301 ms. Существующие ProcessRendererTests помещены
+в DecoderProcessCollection с DisableParallelization; deadlines не увеличены,
+production decoder не менялся. Повтор полного SQL-enabled набора: 902/902 PASS,
+0 SKIP, 55 s. Это предотвращает наложение process fixtures на другие тесты,
+но не доказывает причину задержки Windows startup и не покрывает новую B09 логику.
