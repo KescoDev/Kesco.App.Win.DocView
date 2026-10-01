@@ -129,3 +129,10 @@ uncertain outcome, duplicate command, deadline и shutdown. MailingListSqlStandT
 каскады и реальные rollback после ошибки/отмены/timeout; concurrent member/share
 writes не перетирают соседний набор. Коммитящие тесты используют уникальный DV-ML
 маркер на guarded стенде и удаляют созданную запись в finally.
+
+## Notification foundations (B07.01)
+
+NotificationTests checks audited wire examples and malformed/oversized packets,
+bounded coalescing under 10,000 publications, failure recovery and shutdown ownership.
+Loopback tests replay duplicate/reordered/dropped/delayed packets and release a real
+socket. This does not prove production native UDP, SQL registration or WPF parity.

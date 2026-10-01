@@ -71,3 +71,9 @@ SimulatedMessageSendStore is the in-memory --demo sender. It records sent messag
 in the operator view, has an explicit missing-recipient test event, and never sends
 externally. It does not establish recipient permissions/folder rules; those use SQL
 integration fixtures. --demo --demo-missing-recipient rejects synthetic employee 3.
+
+UdpNotificationSimulator replays explicit bounded wire scripts to IPv4 loopback only.
+Ordering, duplicates, omitted packets, malformed bytes and one-shot delays are script
+data; the caller awaits replay and owns the immutable input bytes. The simulator owns
+its socket, makes no SQL registrations and does not promise UDP delivery. B07 tests
+exercise the real receiver; production UDP/native SQL calls remain unverified.

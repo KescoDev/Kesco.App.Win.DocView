@@ -16,3 +16,10 @@ It serializes requests; cancellation kills the active owned child, never another
 call's worker while waiting for the gate. No native codec is loaded in this assembly.
 ArchiveImagePath preserves ID-derived legacy filenames. ProcessRendererTests verifies
 real decoding, malformed/missing-file recovery, active/queued cancellation and shutdown.
+
+LegacyNotificationParser maps bounded ASCII SQL packets (11/12/14) to Application
+invalidation hints. UdpNotificationSource owns a single cancellable IPv4 socket,
+filters the configured sender IP and awaits receive without polling. The caller owns
+its run task and disposes the source. It neither registers SQL subscriptions nor
+changes firewall rules; not yet connected to WPF. NotificationTests covers parser
+rejection, real loopback delivery and cancellation/socket release.

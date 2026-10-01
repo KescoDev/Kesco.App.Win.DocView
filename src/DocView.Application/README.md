@@ -85,3 +85,10 @@ SqlMessageSendStore or the explicit demo adapter. DIV-001 rejects empty effectiv
 messages; DIV-003 rejects any missing recipient transactionally. Partial commit IDs
 remain observable after dispatch failure. See the [single divergence register](../../docs/legacy-divergences.md)
 and [B06.02](../../docs/features/message-send.md); no bodies/recipients are logged.
+
+NotificationQueue is the B07 foundation: any producer publishes invalidation hints,
+one consumer awaits authorized refresh work. At most 256 distinct pending hints and
+one wake-up are retained; overflow/failure require full reconciliation. No periodic
+timer or automatic retry. Its owner must cancel/drain it before disposing readers.
+NotificationTests covers bursts, duplicate collapse, overflow, failure and shutdown.
+WPF integration/subscription recovery are still pending; see [B07.01](../../docs/features/notifications.md).

@@ -29,7 +29,7 @@ older branch/publication instructions below:
   memberships. Incidental message reading is not part of placement history.
 - B06.02 must reject sending when normalized text/recipient pairs produce no
   actual message; SendAndDel must not remove work in that case. Both approved
-  business divergences are recorded separately in `docs/legacy-divergences.md`.
+  business divergences are recorded in the single register `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses until the next
   unresolved business decision, as the user reiterated on 2026-10-01.
 - B06.02 missing-recipient decision is approved: if any selected employee ID no
@@ -43,7 +43,7 @@ older branch/publication instructions below:
   child dialogs opened from document-work workflows. Substitution permits work
   operations on documents, but never creation of folders for the substituted
   employee. Enforce this in controllers and persistence, not just disabled UI.
-  This resolves the contradictory legacy creation path; see `docs/features/substitutions.md`.
+  This resolves the contradictory legacy creation path; see DIV-004 in `docs/legacy-divergences.md`.
 - The user authorized required development dependencies and a partial import of
   the supplied schemas. That import is complete with documented omissions; it
   does not authorize further schema redesign, CLR enablement or production links.
