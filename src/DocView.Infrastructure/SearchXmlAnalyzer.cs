@@ -49,6 +49,8 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     // The audited title override produces contains for both legacy modes, unlike generic TextOption.
                     "Название" => new DocumentTextCriterion(DocumentTextField.Title, (string?)option.Attribute("value") ?? ""),
                     "Номер" => ParseNumber(option),
+                    "Выполнен" => ParseCompletion(option),
+                    "НеВыполнен" => new DocumentCompletionCriterion(false),
                     _ => null
                 };
                 if (criterion is null) review.Add(new(i + 1, name, "Условие пока не поддерживается новой реализацией."));
@@ -57,9 +59,17 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             catch (Exception error) when (error is ArgumentException or FormatException or OverflowException)
             { review.Add(new(i + 1, name, "Невалидное значение XML-условия.")); }
         }
-        if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) > 10000)
+        if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) + criteria.OfType<ImageDistributionCriterion>().Sum(x => x.Employees.Count) +
+            criteria.OfType<DocumentCompletionCriterion>().Sum(x => x.Employees.Count) > 10000)
             return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Empty completion author means unrestricted; DIV-015 applies AND to whole per-author conditions.</summary>
+    private static DocumentCompletionCriterion ParseCompletion(XElement option)
+    {
+        var people = string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseIds(option);
+        return new(true, people?.Ids, people?.RequireAll ?? false);
     }
 
     /// <summary>Preserves strict legacy XML ID syntax and its AND/OR list mode; plain-text ID input has its own editor.</summary>

@@ -69,3 +69,10 @@ including every removal; no-op commands are excluded. See approved DIV-002 in
 MessageSendPlan captures a nonempty immutable message sequence before any I/O.
 It preserves personal-before-common ordering and rejects empty/whitespace-only
 attempts (approved DIV-001). MessageSendTests covers normalization and bounds.
+
+DocumentCompletionCriterion describes completed/incomplete search membership;
+DocumentCompletionSnapshot evaluates neutral form/signature facts for simulation
+and rule tests. Employee AND quantifies the whole condition (DIV-015). Incomplete
+remains an independent legacy predicate; corrupt data can satisfy both searches,
+with DIV-013/014 diagnostics. These models do not define or persist a new document
+status and do not load production images or signature contents into Presentation.

@@ -149,6 +149,8 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                 DocumentDateCriterion { Missing: true } => "дата отсутствует",
                 DocumentDateCriterion date => $"дата: с {date.From?.ToString("dd.MM.yyyy") ?? "начала"} по {date.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}",
                 DocumentWorkCriterion work => work.EmployeeId is { } employeeId ? $"в работе у сотрудника {employeeId}" : "в работе у текущего оператора",
+                DocumentCompletionCriterion completion => !completion.Completed ? "невыполнен (правило legacy)" :
+                    $"выполнен; сотрудники ({(completion.EveryEmployee ? "все" : "любой")}): {(completion.Employees.Count == 0 ? "без ограничения" : string.Join(',', completion.Employees))}",
                 ImageDistributionCriterion distribution => DescribeDistribution(distribution),
                 DocumentTextCriterion text => text.Value.Length == 0
                     ? (text.Field == DocumentTextField.Title ? "собственное название заполнено" : "номер отсутствует")

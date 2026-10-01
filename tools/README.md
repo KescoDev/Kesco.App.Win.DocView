@@ -83,7 +83,11 @@ objects automatically. See [the import report](../docs/database-import-result.md
 `Test-DocViewPreview.ps1` checks the populated SQL image workflow: PDF page/rotation/zoom,
 RGB/G4/large TIFF, malformed file, recovery and owned worker shutdown. Create the
 corpus once with `DocView.ImagingFixtures create <new-directory>`, then attach it
-using `Initialize-DocViewImages.ps1`. Files/manifests/screenshots stay outside Git.
+  using `Initialize-DocViewImages.ps1`. Files/manifests/screenshots stay outside Git.
+  After basic and stress fixtures, use `Initialize-DocViewImages.ps1 -CompleteContent`
+  to give the remaining metadata-only synthetic documents the small generated PDF
+  (DIV-013). It requires the exact local synthetic stand, preserves prior rights,
+  verifies hashes on repeat, and refuses active UDP subscriptions. No schema changes.
 See [preview](../docs/features/document-preview.md) for measurements and limits.
 
 Add `-Stress` after preparing `DocView.ImagingFixtures create-stress` and

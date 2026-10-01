@@ -79,6 +79,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                 case DocumentTextCriterion text:
                     predicates.Add(DocumentTextSearchSql.Compile(text, key, declarations, parameters));
                     break;
+                case DocumentCompletionCriterion completion:
+                    predicates.Add(DocumentCompletionSearchSql.Compile(completion, key, declarations, parameters));
+                    break;
                 case ImageDistributionCriterion distribution:
                     predicates.Add(DistributionSearchSql.Compile(distribution, key, declarations, parameters));
                     break;

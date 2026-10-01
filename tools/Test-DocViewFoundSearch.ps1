@@ -113,6 +113,18 @@ try{
     if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Latin T did not match cyrillic number'}
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'title-number-search.png')
     $checks.Add('title-number-conjunction-suffix-and-character-equivalence')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="and"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Completion AND broadened to any employee'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002,1003,1004"/><Option name="Выполнен" value="1,2" mode="or"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 3.'} 'Completion OR or all-image rule differs'
+    if($null -ne (Find-Control $dialog 'Found.Document.1003')){throw 'Different authors across images incorrectly satisfy one selected author'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'completion-employees.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1124"/><Option name="Выполнен"/><Option name="НеВыполнен"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.' -and (Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*завершающая подпись есть*'} 'DIV-014 overlapping predicates changed'
+    $checks.Add('DIV-015-completion-AND-OR-and-DIV-014-overlap-diagnostic')
     Act 'select' 'Found.IdTab'
     Search ((1001..1125)-join ',') 'Replace' 125
     Wait-For {(Find-Control $dialog 'Found.IntegrityError').Current.Name -like '*Ошибка целостности БД*'} 'Offscreen integrity error missing'

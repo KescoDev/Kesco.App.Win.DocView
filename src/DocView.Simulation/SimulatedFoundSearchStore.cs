@@ -17,6 +17,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly int currentEmployeeId;
     private readonly IReadOnlyDictionary<int, SimulatedDistributionEvent[]> distributionEvents;
     private readonly IReadOnlyDictionary<int, (string Title, string Number, string EnglishType)> textCopies;
+    private readonly IReadOnlyDictionary<int, DocumentCompletionSnapshot> completionSnapshots;
     private HashSet<int> found = [];
 
     /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
@@ -24,13 +25,18 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     /// Memberships and distribution events are copied and owned by this store; the caller supplies authorized rows.
     /// currentEmployeeId resolves the dynamic work criterion independently of explicit employees.
     /// Documents supply raw title/number; optional English type names are keyed by document ID. Search copies
-    /// emulate stored RL fields and are prepared once, not rebuilt for every query.</remarks>
+    /// emulate stored RL fields and are prepared once, not rebuilt for every query.
+    /// Completion searches require supplied immutable snapshots for candidate documents; their facts also
+    /// derive integrity diagnostics. Missing snapshots are fixture errors, never assumed completed documents.</remarks>
     public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
         IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1,
-        IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null)
+        IEnumerable<SimulatedDistributionEvent>? distributionEvents = null, IReadOnlyDictionary<int, string>? englishTypeNames = null,
+        IReadOnlyDictionary<int, DocumentCompletionSnapshot>? completionSnapshots = null)
     {
         if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
-        this.documents = documents.ToDictionary(x => x.DocumentId);
+        this.completionSnapshots = completionSnapshots?.ToDictionary(x => x.Key, x => x.Value) ?? [];
+        this.documents = documents.Select(row => this.completionSnapshots.TryGetValue(row.DocumentId, out var snapshot)
+            ? row with { ContentMissing = snapshot.ContentMissing, SignatureWithoutForm = snapshot.SignatureWithoutForm } : row).ToDictionary(x => x.DocumentId);
         this.beforeCommit = beforeCommit ?? (_ => Task.CompletedTask);
         this.currentEmployeeId = currentEmployeeId;
         this.visibleWork = (visibleWork ?? []).GroupBy(x => x.EmployeeId).ToDictionary(x => x.Key, x => x.Select(row => row.DocumentId).ToHashSet());
@@ -66,6 +72,10 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 {
                     string searchCopy = DocumentSearchEquivalence.Normalize(text.Value);
                     matches.RemoveWhere(id => !MatchesText(documents[id], textCopies[id], text, searchCopy));
+                }
+                else if (criterion is DocumentCompletionCriterion completion)
+                {
+                    matches.RemoveWhere(id => !completionSnapshots[id].Matches(completion));
                 }
                 else if (criterion is ImageDistributionCriterion distribution)
                 {

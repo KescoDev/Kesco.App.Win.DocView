@@ -153,3 +153,11 @@ DIV-014 separately diagnoses document-level type-1 signatures without a physical
 electronic form. Its count may overlap the missing-content count; it is not a new
 completion status. Tests preserve original triggers and cover ordinary/image signatures,
 authorization, form restoration and repeated page reads. No automatic data repair.
+
+DocumentCompletionSearchSql compiles completed/incomplete predicates inside the same
+found-set transaction. Authorized form/image views retain legacy visibility; type-1
+document completion and type-2 image annulment are distinct. DIV-015 applies employee
+AND to the full per-author rule using a bounded XML parameter/table variable; it does
+not change signature authors to represented employees. Incomplete is not the complement
+on damaged data. DocumentCompletionSqlStandTests covers real triggers, grouping,
+large employee lists, authorized results and DIV-013/014 diagnostics without schema changes.

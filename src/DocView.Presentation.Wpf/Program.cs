@@ -41,7 +41,16 @@ internal static class Program
                     new(1001, 1, DocView.Domain.ImageDistributionChannel.Email, 1, new(2026, 10, 1), "demo@example.test"),
                     new(1002, 2, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111"),
                     new(1003, 3, DocView.Domain.ImageDistributionChannel.Fax, 1, new(2026, 10, 1), "+111", Successful: false)
-                ]);
+                ], completionSnapshots: Enumerable.Range(1, 125).ToDictionary(i => i + 1000, i => i switch
+                {
+                    1 => new DocView.Domain.DocumentCompletionSnapshot(true, [1], []),
+                    2 => new DocView.Domain.DocumentCompletionSnapshot(true, [2], []),
+                    3 => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[1], [2]]),
+                    4 => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[1]]),
+                    124 when integrityDemo => new DocView.Domain.DocumentCompletionSnapshot(false, [1], [[]]),
+                    125 when integrityDemo => new DocView.Domain.DocumentCompletionSnapshot(false, [], []),
+                    _ => new DocView.Domain.DocumentCompletionSnapshot(false, [], [[]])
+                }));
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

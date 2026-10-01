@@ -7,12 +7,13 @@ not schemas. Existing triggers remain enabled. Files are staged before SQL commi
 on failure only files created by this invocation are removed. Reruns verify hashes.
 #>
 [CmdletBinding()]
-param([string]$CorpusDirectory='', [switch]$Stress,
+param([string]$CorpusDirectory='', [switch]$Stress, [switch]$CompleteContent,
       [string]$ArchiveDirectory='C:\docView_migration\TestArchive\v1',
       [string]$ManifestPath='')
 $ErrorActionPreference='Stop'
+if($Stress -and $CompleteContent){throw 'CompleteContent uses the basic PDF corpus, not the stress profile.'}
 if(-not $CorpusDirectory){$CorpusDirectory=if($Stress){'C:\docView_migration\TestCorpus\stress-v1'}else{'C:\docView_migration\TestCorpus\v1'}}
-if(-not $ManifestPath){$ManifestPath=Join-Path $env:LOCALAPPDATA $(if($Stress){'DocView\StandFixtures\stress-v1.json'}else{'DocView\StandFixtures\images-v1.json'})}
+if(-not $ManifestPath){$ManifestPath=Join-Path $env:LOCALAPPDATA $(if($CompleteContent){'DocView\StandFixtures\content-v1.json'}elseif($Stress){'DocView\StandFixtures\stress-v1.json'}else{'DocView\StandFixtures\images-v1.json'})}
 $corpus=[IO.Path]::GetFullPath($CorpusDirectory)
 $archive=[IO.Path]::GetFullPath($ArchiveDirectory).TrimEnd('\')
 if ($archive.Length -gt 99 -or $archive.StartsWith('\\')) { throw 'Use a short local archive path.' }
@@ -26,6 +27,15 @@ foreach($entry in $manifest.Files) {
     if([IO.Path]::GetFileName($entry.FileName) -ne $entry.FileName -or -not $validNumber) { throw 'Unexpected fixture filename/document.' }
     if((Get-FileHash -LiteralPath (Join-Path $corpus $entry.FileName) -Algorithm SHA256).Hash -ne $entry.Sha256){throw 'Corpus checksum mismatch.'}
 }
+# DIV-013: give the metadata-only documents a small real generated PDF. Preserve the seven specialized preview fixtures.
+$entries=$manifest.Files
+if($CompleteContent){
+    $pdf=@($manifest.Files | Where-Object {$_.DocumentNumber -eq 'DV-TEST-125' -and $_.Format -eq 'PDF'})
+    if($pdf.Count -ne 1){throw 'Expected the standard PDF fixture.'}
+    $entries=@(1..140 | Where-Object {$_ -lt 119 -or $_ -gt 125} | ForEach-Object {
+        [pscustomobject]@{DocumentNumber=('DV-TEST-{0:D3}' -f $_); FileName=$pdf[0].FileName; Format=$pdf[0].Format; Pages=$pdf[0].Pages; Bytes=$pdf[0].Bytes; Sha256=$pdf[0].Sha256}
+    })
+}
 $connection=New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5;Application Name=DocView.TestImages'
 $transaction=$null; $created=[Collections.Generic.List[string]]::new(); $rows=[Collections.Generic.List[object]]::new()
 function New-Command([string]$Sql) {
@@ -38,6 +48,9 @@ try {
     if([int]$guard.ExecuteScalar() -ne 1){throw 'Only the local Developer Edition stand is allowed.'}
     $transaction=$connection.BeginTransaction()
     $guard=New-Command @'
+DECLARE @lock int;
+EXEC @lock=sys.sp_getapplock @Resource=N'DocView.TestImages.v1',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=5000;
+IF @lock<0 RAISERROR('Another image fixture operation is running.',16,1);
 IF (SELECT COUNT(*) FROM dbo.Документы)<>140 OR EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
     RAISERROR('Expected the exact synthetic workspace.',16,1);
 IF EXISTS(SELECT 1 FROM dbo.РегистрацияРассылки) RAISERROR('Active notification subscribers.',16,1);
@@ -47,6 +60,16 @@ IF EXISTS(SELECT 1 FROM dbo.АрхивыИзображений WHERE Архив�
     RAISERROR('An unrelated archive exists.',16,1);
 '@
     $null=$guard.ExecuteNonQuery()
+    $rightsSql="SELECT CONVERT(nvarchar(max),(SELECT КодДокумента,КодСотрудника,ТипПрав FROM dbo.ПраваДокументы ORDER BY КодДокумента,КодСотрудника,ТипПрав FOR XML RAW,TYPE))"
+    $rightsBefore=if($CompleteContent){[string](New-Command $rightsSql).ExecuteScalar()}else{''}
+    if($CompleteContent){
+        $guard=New-Command @'
+IF EXISTS(SELECT 1 FROM dbo.Документы d WHERE d.КодДокумента BETWEEN 119 AND 125
+ AND NOT EXISTS(SELECT 1 FROM dbo.ИзображенияДокументов i WHERE i.КодДокумента=d.КодДокумента))
+ RAISERROR('Initialize basic and stress images before completing the content corpus.',16,1);
+'@
+        $null=$guard.ExecuteNonQuery()
+    }
     $setup=New-Command @'
 IF NOT EXISTS(SELECT 1 FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-TEST-v1') INSERT dbo.Хранилища(Хранилище) VALUES('DOCVIEW-TEST-v1');
 IF NOT EXISTS(SELECT 1 FROM dbo.АрхивыИзображений WHERE АрхивИзображений='DOCVIEW-TEST-v1')
@@ -56,12 +79,17 @@ IF NOT EXISTS(SELECT 1 FROM dbo.АрхивыИзображений WHERE Арх�
 '@
     $null=$setup.Parameters.AddWithValue('@machine',$env:COMPUTERNAME); $null=$setup.Parameters.AddWithValue('@path',$archive)
     $null=$setup.ExecuteNonQuery()
-    foreach($entry in $manifest.Files) {
+    foreach($entry in $entries) {
         $cmd=New-Command @'
-DECLARE @doc int,@image int,@employee int,@store int;
+DECLARE @doc int,@image int,@employee int,@store int,@hadRight bit;
 SELECT @doc=КодДокумента,@image=КодИзображенияДокументаОсновного FROM dbo.Документы WHERE НомерДокумента=@number AND Описание LIKE N'DOCVIEW-TEST-v1:%';
 IF @doc IS NULL RAISERROR('Fixture document is missing.',16,1);
+IF @complete=1 BEGIN
+ IF EXISTS(SELECT 1 FROM dbo.ДокументыДанные WHERE КодДокумента=@doc) BEGIN SELECT 0; RETURN; END;
+ IF @image IS NULL SELECT @image=MIN(КодИзображенияДокумента) FROM dbo.ИзображенияДокументов WHERE КодДокумента=@doc;
+END;
 SELECT @employee=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+SET @hadRight=CASE WHEN EXISTS(SELECT 1 FROM dbo.ПраваДокументы WHERE КодДокумента=@doc AND КодСотрудника=@employee) THEN 1 ELSE 0 END;
 SELECT @store=КодХранилища FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-TEST-v1';
 IF @image IS NULL BEGIN
  INSERT dbo.ИзображенияДокументов(КодДокумента,Сохранил,КодХранилища,ТипИзображения,Страниц,Размер,Изменил,Изменено)
@@ -69,6 +97,8 @@ IF @image IS NULL BEGIN
  SET @image=CONVERT(int,SCOPE_IDENTITY());
  INSERT dbo.АрхивыИзображений_ИзображенияДокументов(КодАрхиваИзображений,КодИзображенияДокумента) VALUES(1,@image);
  UPDATE dbo.Документы SET КодИзображенияДокументаОсновного=@image WHERE КодДокумента=@doc;
+ -- The original document UPDATE trigger grants the editor access. Preserve the fixture's prior authorization.
+ IF @complete=1 AND @hadRight=0 DELETE dbo.ПраваДокументы WHERE КодДокумента=@doc AND КодСотрудника=@employee;
 END;
 IF NOT EXISTS(SELECT 1 FROM dbo.ИзображенияДокументов i JOIN dbo.АрхивыИзображений_ИзображенияДокументов c ON c.КодИзображенияДокумента=i.КодИзображенияДокумента
  WHERE i.КодИзображенияДокумента=@image AND i.КодДокумента=@doc AND i.ТипИзображения=@format AND i.Страниц=@pages AND i.Размер=@bytes AND c.КодАрхиваИзображений=1)
@@ -77,7 +107,9 @@ SELECT @image;
 '@
         $null=$cmd.Parameters.AddWithValue('@number',[string]$entry.DocumentNumber); $null=$cmd.Parameters.AddWithValue('@format',[string]$entry.Format)
         $null=$cmd.Parameters.AddWithValue('@pages',[int]$entry.Pages); $null=$cmd.Parameters.AddWithValue('@bytes',[int]$entry.Bytes)
+        $null=$cmd.Parameters.AddWithValue('@complete',[int][bool]$CompleteContent)
         $id=[int]$cmd.ExecuteScalar()
+        if($CompleteContent -and $id -eq 0){continue}
         if($id -le 0){throw 'Invalid image identity.'}
         $relative=if($id -lt 10000000){('{0:D4}\{1:D8}' -f [int][Math]::Floor($id/10000),$id)}else{('{0}\{1}' -f [int][Math]::Floor($id/10000),$id)}
         $target=[IO.Path]::GetFullPath((Join-Path $archive ($relative+'.'+$entry.Format.ToLowerInvariant())))
@@ -87,6 +119,7 @@ SELECT @image;
         if((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $entry.Sha256){throw 'Archive checksum mismatch.'}
         $rows.Add([pscustomobject]@{Document=$entry.DocumentNumber;ImageId=$id;Path=$target;Sha256=$entry.Sha256;Pages=$entry.Pages})
     }
+    if($CompleteContent -and $rightsBefore -cne [string](New-Command $rightsSql).ExecuteScalar()){throw 'Content completion changed fixture authorization; rolling back.'}
     $transaction.Commit();$transaction.Dispose();$transaction=$null
     $created.Clear()
     $fullManifest=[IO.Path]::GetFullPath($ManifestPath);$null=[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($fullManifest))

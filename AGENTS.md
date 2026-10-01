@@ -73,6 +73,9 @@ older branch/publication instructions below:
   electronic form is also a database integrity violation. Show a specific error,
   retain legacy search results (including overlapping completion predicates), and
   do not repair/delete signatures or change the schema automatically.
+- DIV-015 is approved: completion searches with multiple employees and mode=and
+  require each employee's entire predicate. Correct the legacy missing-parentheses
+  bug; keep OR as any employee, author identity semantics and other completion rules.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

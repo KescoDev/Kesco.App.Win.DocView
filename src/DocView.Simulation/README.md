@@ -110,3 +110,9 @@ The WPF --demo-content-missing option marks document 1125 for the DIV-013 GUI te
 and 1124 with SignatureWithoutForm for DIV-014. Both diagnostics remain independent.
 This models diagnostic/display behavior only; SQL tests check real content existence
 and authorization. Normal demo catalogs make no assertions about production files.
+
+Optional DocumentCompletionSnapshot entries provide owned, immutable form/signature
+facts for completed/incomplete searches and derive both integrity diagnostics. Missing
+snapshots are a fixture error, not an assumed completion status. Demo documents 1001/1002
+have forms completed by different authors; 1003 has images annulled by different authors,
+1004 by one author. Domain truth cases and SQL stand tests validate the same search rules.
