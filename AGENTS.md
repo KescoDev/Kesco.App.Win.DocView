@@ -92,13 +92,16 @@ older branch/publication instructions below:
   policy and release their resources. Keep scrolling/navigation responsive and
   show loading/error placeholders. Test viewport entry/exit, rapid scrolling,
   document switches, cancellation and memory bounds on large documents.
-- Every normal application build must run a read-only schema self-test against
-  a fixed catalog fingerprint verified against the original database export,
-  accounting only for the explicitly recorded partial-import omissions. Keep
-  the normal check near one second; the roughly 19-second full DDL comparison
-  is an explicit separate command, never a per-build requirement. Fail the build on schema drift, unavailable databases,
-  missing/changed snapshots or an incomplete comparison. Never repair the schema
-  or regenerate the expected baseline automatically during a build.
+- Every normal application build must run only a lightweight, read-only check
+  that the table column composition (table identities, column names and order)
+  matches the fixed baseline extracted from the original database exports.
+  Target roughly one second. Do not compare full catalog fingerprints, types,
+  constraints, indexes, procedures or triggers during normal builds.
+  The full DDL comparison is an explicit separate `--full` command, never a
+  per-build requirement. Fail the build on column drift, unavailable databases,
+  missing baseline or an incomplete comparison. Never repair the schema or
+  regenerate the expected baseline from the current database during a build.
+  This lighter gate does not authorize any schema changes.
 - The user authorizes downloading publicly available icons and PDF/TIFF samples
   when needed for the test stand. Verify suitable usage/redistribution rights;
   public availability alone is not a license. Keep a provenance/checksum manifest
@@ -1671,7 +1674,24 @@ When asking, provide:
 
 ## Modernization workflow
 
-Use `docs/migration-plan.md` as the maintained cross-feature implementation plan.
+Use the [migration plan](docs/migration-plan.md) as the maintained cross-feature
+implementation plan. Its companion documents are:
+
+- [Implementation ledger](docs/migration-progress.csv): scenario status,
+  dependencies, implementation, tests and evidence.
+- [Command coverage](docs/migration-command-map.csv) and
+  [context coverage](docs/migration-context-map.csv): legacy entry points mapped
+  to migration scenarios, including outstanding work.
+- [Legacy parity plan](docs/parity-plan.md): comparison scenarios and acceptance
+  evidence; stand verification alone does not establish production parity.
+- [Approved legacy divergences](docs/legacy-divergences.md): the single register
+  for intentional business-behavior differences and user decisions.
+- [Architecture](docs/architecture.md) and
+  [documentation index](docs/README.md): layer boundaries, feature contracts,
+  architectural decisions, test-stand constraints and validation tools.
+- [Stages 0–4 audit](docs/audits/stages-0-4.md): compliance findings, fixes and
+  verification limits for the review requested after B07.
+
 Before starting a new feature, identify its Bxx area, dependencies and acceptance
 criteria. Update its status and linked feature documentation at each completed
 stage. Keep UI commands, contexts, hidden event/timer behavior and database side

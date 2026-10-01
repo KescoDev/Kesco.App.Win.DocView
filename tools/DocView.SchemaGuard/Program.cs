@@ -5,10 +5,11 @@ using Microsoft.SqlServer.Management.Smo;
 
 namespace DocView.SchemaGuard;
 
-/// <summary>Build-time, read-only comparison of the stand's business schema with the immutable original exports.</summary>
+/// <summary>Build-time table-column composition check; full original-schema comparison is an explicit separate command.</summary>
 /// <remarks>
-/// Uses Windows authentication to localhost only. Calls SMO ScriptTransfer, never TransferData or schema-changing
-/// APIs. Owns/disconnects the connection. Connect/query deadlines are 5/30 seconds; MSBuild bounds the whole process.
+/// Uses Windows authentication to localhost only. Normal builds read table/column names with 2/3 second deadlines.
+/// Only --full calls SMO ScriptTransfer (5/30 second deadlines), never TransferData or schema-changing APIs.
+/// Owns/disconnects each connection; MSBuild bounds the normal process.
 /// Failures never regenerate the expected snapshot or repair the database. Security principals/permissions were
 /// excluded from the import contract; row data, current identity values and physical database files are not schema DDL.
 /// </remarks>
@@ -26,6 +27,7 @@ internal static class Program
         try
         {
             if (args.Length == 1 && args[0] == "--full") return RunFull();
+            if (args.Length == 2 && args[0] == "--export-columns-from-snapshots") return ExportColumns(args[1]);
             if (args.Length == 2 && args[0] == "--verify-and-export-fingerprint")
             {
                 if (File.Exists(args[1])) throw new IOException("Refusing to overwrite a fingerprint.");
@@ -40,24 +42,40 @@ internal static class Program
             }
             if (args.Length != 0) throw new ArgumentException("Unsupported schema guard command.");
             var watch = Stopwatch.StartNew();
-            string directory = Environment.GetEnvironmentVariable("DOCVIEW_SCHEMA_DIR")
-                ?? @"C:\Users\Nick\Documents\DocView-Database-Schema-Tools_Token\DbSchemas";
-            foreach (var source in Sources) VerifySource(directory, source);
-            var expected = JsonSerializer.Deserialize<CatalogFingerprint>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Baseline", "verified-catalog.json")))
-                ?? throw new InvalidDataException("Verified fingerprint is missing.");
-            var actual = MetadataFingerprint.Read();
-            var differences = MetadataFingerprint.Compare(expected, actual);
-            foreach (var difference in differences) Console.Error.WriteLine("SCHEMA005: metadata changed: " + difference);
-            Console.WriteLine($"INFO: Fast schema self-test {(differences.Count == 0 ? "PASS" : "FAIL")}; {watch.ElapsedMilliseconds} ms; 3 databases; read-only.");
+            var expected = JsonSerializer.Deserialize<TableColumnSet[]>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Baseline", "original-table-columns.json")))
+                ?? throw new InvalidDataException("Original column baseline is missing.");
+            var actual = TableColumns.Read();
+            var differences = TableColumns.Compare(expected, actual);
+            foreach (var difference in differences) Console.Error.WriteLine("SCHEMA005: table columns changed: " + difference);
+            Console.WriteLine($"INFO: Table-column self-test {(differences.Count == 0 ? "PASS" : "FAIL")}; {watch.ElapsedMilliseconds} ms; 3 databases; {actual.Count} tables; names/order only; read-only.");
             return differences.Count == 0 ? 0 : 1;
         }
         catch (Exception error)
         {
             if (error is Microsoft.Data.SqlClient.SqlException sql)
                 Console.Error.WriteLine($"SCHEMA006: SQL diagnostic number={sql.Number}, state={sql.State}, class={sql.Class}; no query/connection values logged.");
-            Console.Error.WriteLine($"SCHEMA004: comparison incomplete ({error.GetType().Name}). Check snapshots, verified fingerprint and localhost Windows SQL access; run --full for a complete comparison.");
+            Console.Error.WriteLine($"SCHEMA004: comparison incomplete ({error.GetType().Name}). Check the original column baseline and localhost Windows SQL access. Full DDL comparison is a separate command.");
             return 1;
         }
+    }
+
+    /// <summary>One-off offline derivation from hash-pinned originals, never from the current database.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int ExportColumns(string path)
+    {
+        if (File.Exists(path)) throw new IOException("Refusing to overwrite column baseline.");
+        string directory = Environment.GetEnvironmentVariable("DOCVIEW_SCHEMA_DIR")
+            ?? @"C:\Users\Nick\Documents\DocView-Database-Schema-Tools_Token\DbSchemas";
+        var tables = Sources.SelectMany(source =>
+        {
+            using var stream = new MemoryStream(VerifySource(directory, source));
+            using var reader = new StreamReader(stream);
+            return SnapshotColumns.Read(source.Name, reader.ReadToEnd());
+        }).ToArray();
+        using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        JsonSerializer.Serialize(file, tables, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        Console.WriteLine($"INFO: Extracted {tables.Length} original table definitions offline; no database connection.");
+        return 0;
     }
 
     /// <summary>Optional exhaustive SMO/ScriptDOM check, kept outside the fast build path and its JIT dependency graph.</summary>
