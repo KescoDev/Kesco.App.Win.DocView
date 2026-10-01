@@ -146,6 +146,11 @@ LegacySearchXmlTests covers B08's ten compatibility families, old send masks,
 preserved attributes/unknown nodes, idempotency, ambiguous/partial input, malformed
 XML, prohibited DTD and size/depth/option bounds. These are source-derived synthetic
 fixtures; they do not establish complete criterion validation or production XML parity.
+SearchXmlExecutionTests adds audited ID AND/OR and inclusive calendar boundaries,
+Today/missing/reversed ranges, explicit omission/unrestricted confirmation, stale
+review invalidation and owned cancellation during analysis. FoundSearchSqlStandTests
+also executes combined typed predicates against the real views in rollback fixtures.
+Test-DocViewFoundSearch.ps1 exercises the lazily created XML tab and explicit review.
 
 ## Notification foundations (B07.01)
 

@@ -87,6 +87,7 @@ internal static class Program
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService),
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
-            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory, () => new FoundSearchController(foundService)));
+            logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
+            () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()))));
     }
 }

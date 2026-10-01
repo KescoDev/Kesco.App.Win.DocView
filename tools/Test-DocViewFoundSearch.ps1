@@ -43,6 +43,38 @@ try{
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -like 'Укажите положительные*'} 'Invalid input not rejected'
     if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Invalid input removed found rows'}
     $checks.Add('invalid-input-preserves-results')
+    # XML controls are created on first tab activation. Current IDs/date are supported;
+    # malformed values and not-yet-supported criteria require explicit skip approval.
+    Act 'select' 'Found.XmlTab'
+    Wait-For {$null -ne (Find-Control $dialog 'Found.Xml')} 'Lazy XML editor missing'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002"/><Option name="Дата" min="29.09.2026" max="29.09.2026"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'XML date search differs'
+    if($null -eq (Find-Control $dialog 'Found.Document.1001')){throw 'XML date boundary returned wrong document'}
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1002"/><Option name="Дата" min="broken"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.ConfirmXml').Current.IsEnabled} 'Skip confirmation missing'
+    if($null -eq (Find-Control $dialog 'Found.Document.1001')){throw 'Unconfirmed XML changed results'}
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'xml-review.png')
+    Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1003"/><Option name="unknown"/></Options>'
+    if((Find-Control $dialog 'Found.ConfirmXml').Current.IsEnabled){throw 'Editing retained stale confirmation'}
+    Act 'invoke' 'Found.Add'
+    Wait-For {(Find-Control $dialog 'Found.ConfirmXml').Current.IsEnabled} 'Updated confirmation missing'
+    Act 'invoke' 'Found.ConfirmXml'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 2. Пропущено условий по подтверждению: 1.'} 'Confirmed XML add differs'
+    if($null -eq (Find-Control $dialog 'Found.Document.1003')){throw 'Confirmed criterion was not used'}
+    Act 'set-text' 'Found.Xml' '<Options><Option'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -like 'XML невалиден*'} 'Malformed XML not diagnosed'
+    if((Find-Control $dialog 'Found.ConfirmXml').Current.IsEnabled){throw 'Malformed XML offered unrestricted search'}
+    Act 'set-text' 'Found.Xml' '<Options><Option name="unsupported"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -like '*БЕЗ ОГРАНИЧЕНИЙ*'} 'Unrestricted warning missing'
+    Act 'invoke' 'Found.CancelXml'
+    if((Find-Control $dialog 'Found.ConfirmXml').Current.IsEnabled){throw 'Cancelled review still executable'}
+    if($null -eq (Find-Control $dialog 'Found.Document.1003')){throw 'Cancelled review changed results'}
+    $checks.Add('lazy-xml-date-criteria-explicit-skip-edit-invalidation-and-malformed-preservation')
+    Act 'select' 'Found.IdTab'
     Search ((1001..1125)-join ',') 'Replace' 125
     Act 'invoke' 'Found.Next'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные: 101–125.'} 'Last page not loaded'
@@ -56,6 +88,6 @@ try{
     Act 'close' '' '' $mainHandle
     if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Search owner shutdown failed'}
     $checks.Add('owned-shutdown')
-    [pscustomobject]@{Scenario='Found ID search';Success=$true;Checks=$checks;UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
+    [pscustomobject]@{Scenario='Found ID and reviewed XML search';Success=$true;Checks=$checks;UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
 }catch{Write-Output "Failed after: $script:lastAction";throw}
 finally{if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}

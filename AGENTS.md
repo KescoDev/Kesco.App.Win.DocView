@@ -32,6 +32,12 @@ older branch/publication instructions below:
   business divergences are recorded in the single register `docs/legacy-divergences.md`.
 - Continue along the migration plan without routine pauses until the next
   unresolved business decision, as the user reiterated on 2026-10-01.
+- B08 XML policy (DIV-008): first repair known legacy formats, then warn about
+  invalid/unsupported conditions. Skip any unrepaired condition only after an
+  explicit user confirmation for the reviewed query/mode; editing invalidates it.
+  If no effective conditions remain, state clearly that confirmation runs an
+  unrestricted search of authorized documents. Malformed whole XML must not be
+  silently converted into an empty query. Keep found-set writes atomic (DIV-007).
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

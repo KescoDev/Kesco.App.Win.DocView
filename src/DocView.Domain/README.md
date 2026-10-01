@@ -4,6 +4,10 @@ FoundSearchMode defines replace/intersect/add semantics. FoundIdSearch captures
 validated explicit IDs; FoundSearchReceipt and FoundDocumentPage describe committed
 counts and bounded results. These contracts contain no XML, SQL, UI or employee-login
 configuration; the provider determines current-principal authorization.
+FoundCriteriaSearch captures a bounded AND query of immutable DocumentIdsCriterion
+and DocumentDateCriterion predicates. Empty queries require explicit acknowledgement;
+date upper bounds are exclusive calendar days, missing dates are distinct predicates.
+SearchXmlExecutionTests covers query capture, bounds and set/predicate semantics.
 
 Business concepts for the first read workflow: employee/folder identities,
 navigation hierarchy, list rows, metadata cards and bounded page requests.

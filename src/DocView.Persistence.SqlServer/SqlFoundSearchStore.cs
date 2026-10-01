@@ -13,18 +13,22 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database) : IFoundSearchStore
 {
     /// <inheritdoc />
-    public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) => Translate<FoundSearchReceipt?>(async () =>
+    public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
+        SearchCriteriaAsync(new([new DocumentIdsCriterion(request.DocumentIds)], request.Mode), token);
+
+    /// <inheritdoc />
+    public Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token) => Translate<FoundSearchReceipt?>(async () =>
     {
-        string xml = new XElement("ids", request.DocumentIds.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
-        var rows = await database.WriteAsync<int>("Found.Search", """
+        var (declarations, predicate, parameters) = Compile(request);
+        var rows = await database.WriteAsync<int>("Found.Search", $"""
             DECLARE @Employee int;
             SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники WITH(UPDLOCK,HOLDLOCK)
                 WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
             IF @Employee IS NULL RETURN;
-            DECLARE @Input xml=CONVERT(xml,@Ids);
+            {declarations}
             DECLARE @Matches TABLE(Id int PRIMARY KEY);
             INSERT @Matches(Id) SELECT DISTINCT d.КодДокумента FROM dbo.vwДокументы d
-                JOIN @Input.nodes('/ids/id') x(n) ON d.КодДокумента=x.n.value('.','int');
+                WHERE {predicate};
             IF @Mode=0
                 DELETE dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee;
             ELSE IF @Mode=1
@@ -35,9 +39,40 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     SELECT m.Id FROM @Matches m WHERE NOT EXISTS(
                         SELECT 1 FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee AND f.КодДокумента=m.Id);
             SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee;
-            """, new { Ids = xml, Mode = (int)request.Mode }, token).ConfigureAwait(false);
+            """, parameters, token).ConfigureAwait(false);
         return rows.Count == 0 ? null : new(rows.Single());
     });
+
+    /// <summary>Compiles only the closed typed predicate set; parameter values never become SQL text or identifiers.</summary>
+    /// <remarks>XML ID parameters avoid SQL2008R2's scalar-parameter limit. Date bounds retain legacy half-open days.
+    /// All matches remain server-side within the same transaction as result replacement; SQL authorization stays in vwДокументы.</remarks>
+    private static (string Declarations, string Predicate, Dictionary<string, object?> Parameters) Compile(FoundCriteriaSearch request)
+    {
+        var declarations = new List<string>(); var predicates = new List<string>();
+        var parameters = new Dictionary<string, object?> { ["Mode"] = (int)request.Mode };
+        for (int i = 0; i < request.Criteria.Count; i++)
+        {
+            string key = "C" + i;
+            switch (request.Criteria[i])
+            {
+                case DocumentIdsCriterion ids when ids.RequireAll && ids.Ids.Count > 1:
+                    predicates.Add("1=0"); break;
+                case DocumentIdsCriterion ids:
+                    parameters[key] = new XElement("ids", ids.Ids.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
+                    declarations.Add($"DECLARE @Ids{i} xml=CONVERT(xml,@{key});");
+                    predicates.Add($"d.КодДокумента IN (SELECT x.n.value('.','int') FROM @Ids{i}.nodes('/ids/id') x(n))");
+                    break;
+                case DocumentDateCriterion { Missing: true }:
+                    predicates.Add("d.ДатаДокумента IS NULL"); break;
+                case DocumentDateCriterion date:
+                    if (date.From is { } from) { parameters[key + "From"] = from; predicates.Add($"d.ДатаДокумента>=@{key}From"); }
+                    if (date.Until is { } until) { parameters[key + "Until"] = until; predicates.Add($"d.ДатаДокумента<@{key}Until"); }
+                    break;
+                default: throw new ArgumentException("Unsupported typed criterion.", nameof(request));
+            }
+        }
+        return (string.Join('\n', declarations), predicates.Count == 0 ? "1=1" : string.Join(" AND ", predicates), parameters);
+    }
 
     /// <inheritdoc />
     public Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token) => Translate(async () =>

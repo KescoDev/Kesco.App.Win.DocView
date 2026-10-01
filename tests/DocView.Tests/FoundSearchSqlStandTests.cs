@@ -12,6 +12,27 @@ namespace DocView.Tests;
 public sealed class FoundSearchSqlStandTests
 {
     [SqlStandFact]
+    public async Task TypedDateAndIdQueriesPreserveBoundariesConjunctionAndVisibility()
+    {
+        await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET ДатаДокумента=CASE КодДокумента
+                WHEN 1 THEN CONVERT(datetime,'20261001',112)
+                WHEN 2 THEN CONVERT(datetime,'2026-10-01T23:59:59',126)
+                WHEN 3 THEN CONVERT(datetime,'20261002',112) ELSE NULL END
+            WHERE КодДокумента IN(1,2,3,4);
+            """);
+        DocumentCriterion[] day = [new DocumentIdsCriterion([1,2,3,4,139,140]), new DocumentDateCriterion(new(2026,10,1), new(2026,10,2))];
+        Assert.Equal(2, (await store.SearchCriteriaAsync(new(day, FoundSearchMode.Replace), default))!.Count);
+        Assert.Equal([1,2], (await store.ReadAsync(new(), default)).Items.Select(x => x.DocumentId));
+        Assert.Equal(3, (await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([4]), new DocumentDateCriterion(null,null)], FoundSearchMode.Add), default))!.Count);
+        Assert.Equal(0, (await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([1,2],true)], FoundSearchMode.Intersect), default))!.Count);
+        Assert.Equal(1, (await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([1,1],true)], FoundSearchMode.Replace), default))!.Count);
+        var visible = Assert.Single(await db.QueryAsync<int>("Test.VisibleCount", "SELECT COUNT(DISTINCT КодДокумента) FROM dbo.vwДокументы", null, default));
+        Assert.Equal(visible, (await store.SearchCriteriaAsync(new([], FoundSearchMode.Replace, true), default))!.Count);
+    }
+
+    [SqlStandFact]
     public async Task ThreeModesHonorVisibilityDeduplicationAndCurrentSid()
     {
         await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);

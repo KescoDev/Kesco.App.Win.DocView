@@ -3,8 +3,11 @@
 LegacySearchXmlAdapter normalizes ten old image-distribution XML families from
 RepairOldSearchOptions using bounded, DTD-free node parsing. Preserves unknown
 criteria and ambiguous families; no DB writes or query execution. Tested by
-LegacySearchXmlTests; not yet composed into the ID-only search UI. See B08 search
-documentation for repair limits and the pending policy for unrepaired criteria.
+LegacySearchXmlTests. SearchXmlAnalyzer composes it before parsing document IDs
+(AND/OR) and date boundaries/missing dates into Domain predicates. Every invalid
+or unsupported condition remains in the review for explicit DIV-008 confirmation.
+No SQL or persistence side effect occurs here. SearchXmlExecutionTests covers
+semantics, limits and controller integration; the full criterion catalog is pending.
 
 JsonFileLoggerProvider is the current concrete logging sink, injected by Program.
 It owns a bounded 256-entry queue and one asynchronous JSONL writer task. TryWrite

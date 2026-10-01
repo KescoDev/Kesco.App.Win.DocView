@@ -50,7 +50,7 @@ legacy class/method; входы/выходы; контекст и доступн
 | B05 | Авторизация: замещения, общие папки, права операций/отправки/штампов; правила папок, применение правил и свойства общего доступа | SharedWorkFolderNode; App/FolderTree/Dialogs/ShareWorkFolder.cs; Dialogs/RightEditDialog.cs, RuleEditDialog.cs; Data/SharedFolderDALC.cs, FolderRuleDALC.cs, SendRightsHolder.cs, StampRightsDALC.cs | Частично: own-folder SID и read views проверены; полная матрица не перенесена. Завершение: отказ обеспечивается use case/provider, а не только выключенной кнопкой; правила и каскады испытаны |
 | B06 | Сообщения: список/текст, прочитано/непрочитано, таймер чтения, отправка/ответ, адресаты, списки рассылки и их общий доступ | App/Dialogs/MessageShowDialog.cs; MainFormDialog.On_SendMessage/ReadTimerProcessor; Document/Dialogs/SendMessageDialog.cs, MailingList*.cs; Data/MessageDALC.cs | B06.01 просмотр/счётчики и B06.03 read/unread/автопрочтение/история проверены на стенде. Остаётся B06.02 отправка/ответы/рассылки. Завершение: отметки и side effects совпадают, смена документа отменяет отложенное прочтение; отправка только в тестовом контуре |
 | B07 | Изменения извне: SQL-подписки, UDP-пакеты, объединение обновлений, восстановление после потерь, корректное завершение подписок | Kesco.Lib.Win.Receive/Receive.cs; MainFormDialog.receiver_Received/GotMessage/MessageWork; Document/Components/DocumentModel.cs | StandVerified для 11/14: parser/queue/loopback, DIV-005/006, lifecycle и GUI. Native production/SQL2008R2/runtime legacy/multiwindow/fax/replication остаются отдельными проверками; [карточка](features/notifications.md) |
-| B08 | Поиск по ID/критериям/XML, сохранённые запросы, «Найденные», поиск в найденных/добавление, удаление из найденных, пределы результата | App/Forms/XmlSearchForm.cs, FolderTree/FolderNodes/FoundNode.cs; Document/Search; Data/DocumentDALC.SearchDocs, QueryDALC.cs, Search/ | Анализ B08.01 начат; ожидается решение об атомарной замене найденных (см. features/search.md). Завершение: три режима, изоляция сотрудников, отмена/частичный отказ |
+| B08 | Поиск по ID/критериям/XML, сохранённые запросы, «Найденные», поиск в найденных/добавление, удаление из найденных, пределы результата | App/Forms/XmlSearchForm.cs, FolderTree/FolderNodes/FoundNode.cs; Document/Search; Data/DocumentDALC.SearchDocs, QueryDALC.cs, Search/ | Частично: три атомарных режима, ID/XML коды и даты, нормализация и явное подтверждение пропуска (DIV-007/008). Открыты остальные критерии, сохранённые запросы и полный Found-контекст |
 | B09 | Каталог по лицам/типам/организациям, текущая персона, связи навигации, фильтры и контексты каталога | App/FolderTree/FolderNodes/PathNodes/CatalogNodes; Blocks/CurPersonBlock.cs; MainFormDialog.On_GotoCatalog/On_SelectPersonFolder; Data/DocTreeSPDALC.cs | Не начато. Завершение: та же принадлежность документов, типы/группы/синонимы и переходы по контекстам с сохранением правил доступа |
 | B10 | Полный просмотр: список изображений/версий документа, production-пути/копии архива, PDF/TIFF/электронные формы, страницы/масштаб/прокрутка, ленивые thumbnails, несколько окон | Document/Components/DocumentModel*.cs, DocControlComponent.cs; Editor/Models; Data/DocImageDALC.cs, ArchiveDALC.cs | Частично: main-image PDF/TIFF stand preview и TIFF 116,7 МБ/200 стр. проверены. Нет production discovery, thumbnails, полного содержимого annotations/forms. Завершение: fidelity и viewport/memory/отмена на реальном корпусе |
 | B11 | Реквизиты и дополнительные данные, тип/номер/дата/лица, связи документов, подписи/защита, проверки похожих документов, бухгалтерские признаки | App/PropertiesDialogs/PropertiesDBDocDialog.cs, Dialogs/SimilarDocsDialog.cs; MainFormDialog.On_LinkDoc/On_AddDocData; Data/DocDataDALC.cs, DocLinksDALC.cs, DocSignatureDALC.cs, BuhParamDocDalc.cs | Частично: основная карточка только для чтения. Завершение: независимые правила в Model/Application, точные проверки и права, запись/откат и конфликты изменений |
@@ -211,13 +211,14 @@ worker указаны в аудите; полностью зелёный еди�
 B08.01 в работе: DIV-007 согласован, реализован ID-поиск с тремя атомарными
 операциями, SQL/simulator, MVC-контроллером и окном найденных. 354 теста с SQL
 прошли. Полный XML-редактор/Found-контекст ещё не завершены. DIV-008: пользователь
-выбрал предупреждение о невалидном XML без отклонения всего запроса; уточняется
-пропуск нерабочего условия и случай отсутствия рабочих условий.
+выбрал предупреждение о невалидном XML без отклонения всего запроса и затем
+уточнил: пропуск только после явного подтверждения пользователя.
 
 По следующему предложению пользователя добавлен compatibility adapter известных
 старых XML-условий: десять групп распределения изображений, сохранение исходника,
-диагностика неоднозначности, 35 автоматических проверок. Это основа B08, ещё не
-подключённая к полному XML-редактору/компилятору; политика неисправимых условий
-остаётся открытой в DIV-008. Общее правило ленивого создания визуала закреплено
+диагностика неоднозначности, 35 автоматических проверок. Затем адаптер подключён
+к XML-вкладке и исполнению типизированных кодов/даты; пропуск остальных условий
+требует явного подтверждения по DIV-008. Полный каталог критериев остаётся открыт.
+Общее правило ленивого создания визуала закреплено
 в AGENTS.md; левый документный список явно использует recycling без offscreen
 cache, сохраняя существующие ограниченные страницы данных.

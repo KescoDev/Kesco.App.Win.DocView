@@ -22,12 +22,26 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         this.beforeCommit = beforeCommit ?? (_ => Task.CompletedTask);
     }
     /// <inheritdoc />
-    public async Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token)
+    public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
+        SearchCriteriaAsync(new([new DocumentIdsCriterion(request.DocumentIds)], request.Mode), token);
+
+    /// <inheritdoc />
+    public async Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token)
     {
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            var matches = request.DocumentIds.Where(documents.ContainsKey).ToHashSet();
+            var matches = documents.Keys.ToHashSet();
+            foreach (var criterion in request.Criteria)
+            {
+                token.ThrowIfCancellationRequested();
+                if (criterion is DocumentIdsCriterion ids)
+                {
+                    if (ids.RequireAll && ids.Ids.Count > 1) matches.Clear();
+                    else matches.IntersectWith(ids.Ids);
+                }
+                else matches.RemoveWhere(id => !Matches(documents[id], criterion));
+            }
             var next = new HashSet<int>(found);
             switch (request.Mode)
             {
@@ -41,6 +55,15 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
         }
         finally { gate.Release(); }
     }
+    /// <summary>Emulates supported predicates only; production permissions/collation are not simulated.</summary>
+    private static bool Matches(FoundDocument document, DocumentCriterion criterion) => criterion switch
+    {
+        DocumentIdsCriterion ids => ids.RequireAll ? ids.Ids.All(id => id == document.DocumentId) : ids.Ids.Contains(document.DocumentId),
+        DocumentDateCriterion { Missing: true } => document.DocumentDate is null,
+        DocumentDateCriterion date => document.DocumentDate is { } value &&
+            (date.From is null || value >= date.From) && (date.Until is null || value < date.Until),
+        _ => throw new ArgumentException("Unsupported synthetic criterion.", nameof(criterion))
+    };
     /// <inheritdoc />
     public async Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token)
     {

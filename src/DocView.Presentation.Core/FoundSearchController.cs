@@ -10,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// <remarks>One capacity-one queue/consumer, started on the owning presentation context; caller awaits every
 /// command. Duplicate actions share the accepted task. Mutation errors require explicit read reconciliation before
 /// another search. Close cancels/drains I/O. A confirmed receipt is retained across late cancellation; no auto retry.</remarks>
-public sealed class FoundSearchController(FoundSearchService service) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class FoundSearchController(FoundSearchService service, ISearchXmlAnalyzer? xmlAnalyzer = null, TimeProvider? timeProvider = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<Func<CancellationToken, Task>> queue = Channel.CreateBounded<Func<CancellationToken, Task>>(1);
     private readonly CancellationTokenSource lifetime = new();
@@ -19,6 +19,17 @@ public sealed class FoundSearchController(FoundSearchService service) : INotifyP
     private Task active = Task.CompletedTask;
     private TaskCompletionSource? completion;
     private bool disposed;
+    private SearchXmlAnalysis? pendingXml;
+    private FoundSearchMode pendingMode;
+    private int xmlRevision;
+    /// <summary>Whether composition supplies the implemented XML criterion analyzer.</summary>
+    public bool SupportsXml => xmlAnalyzer is not null;
+    /// <summary>Review of repairs, retained conditions and proposed omissions. Never log this user-visible text.</summary>
+    public string XmlReview { get; private set; } = "";
+    /// <summary>Whether a captured XML query is awaiting explicit DIV-008 skip/unrestricted confirmation.</summary>
+    public bool CanConfirmXml => pendingXml is not null && CanSearch;
+    /// <summary>Lets the View label the confirmation as unrestricted only when no effective predicates remain.</summary>
+    public bool IsUnrestrictedXmlConfirmation => pendingXml is { Criteria.Count: 0 };
     /// <summary>Only the current page, never the full found set.</summary>
     public IReadOnlyList<FoundDocument> Items { get; private set; } = [];
     /// <summary>Zero-based current page offset.</summary>
@@ -43,6 +54,7 @@ public sealed class FoundSearchController(FoundSearchService service) : INotifyP
     {
         if (IsBusy) return active;
         if (!CanSearch) return Task.CompletedTask;
+        InvalidateXmlReview();
         FoundIdSearch request;
         try
         {
@@ -60,6 +72,83 @@ public sealed class FoundSearchController(FoundSearchService service) : INotifyP
             await ReadPageAsync(0, token);
             Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
         });
+    }
+    /// <summary>Repairs/analyzes one captured XML query, then executes valid conditions or stages explicit omission confirmation.</summary>
+    /// <remarks>Pure bounded parsing runs off the UI thread on the sole owned command task, not an I/O wrapper.
+    /// No overlapping analysis or writes. Cancellation/editing invalidates its result before publication.
+    /// Today is captured once; confirmation executes that same reviewed calendar snapshot, even after midnight.</remarks>
+    public Task SearchXmlAsync(string xml, FoundSearchMode mode)
+    {
+        if (IsBusy) return active;
+        if (!CanSearch) return Task.CompletedTask;
+        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+        InvalidateXmlReview();
+        if (xmlAnalyzer is null) { Status = "XML-поиск не настроен."; Changed(); return Task.CompletedTask; }
+        int revision = xmlRevision;
+        DateTime today = (timeProvider ?? TimeProvider.System).GetLocalNow().Date;
+        return Submit(async token =>
+        {
+            var analysis = await Task.Run(() => xmlAnalyzer.Analyze(xml, today), token);
+            token.ThrowIfCancellationRequested();
+            if (revision != xmlRevision) { Status = "XML изменён. Запустите проверку заново."; return; }
+            XmlReview = DescribeReview(analysis);
+            if (!analysis.CanExecute) { Status = analysis.EnvelopeProblem!; return; }
+            bool hasProblems = analysis.Review.Any(x => x.Problem is not null);
+            if (hasProblems || analysis.Criteria.Count == 0)
+            {
+                pendingXml = analysis; pendingMode = mode;
+                Status = analysis.Criteria.Count == 0
+                    ? "Рабочих условий нет. Подтверждение запустит поиск БЕЗ ОГРАНИЧЕНИЙ среди доступных документов."
+                    : "Есть нерабочие условия. Пропуск возможен только после явного подтверждения показанного списка.";
+                return;
+            }
+            await ExecuteCriteriaAsync(new(analysis.Criteria, mode), token);
+        });
+    }
+
+    /// <summary>Executes only the currently reviewed snapshot/mode after a separate explicit user action.</summary>
+    public Task ConfirmXmlSearchAsync()
+    {
+        if (IsBusy) return active;
+        if (!CanConfirmXml) return Task.CompletedTask;
+        var snapshot = pendingXml!; var mode = pendingMode; pendingXml = null;
+        return Submit(async token =>
+        {
+            await ExecuteCriteriaAsync(new(snapshot.Criteria, mode, allowUnrestricted: snapshot.Criteria.Count == 0), token);
+            Status += $" Пропущено условий по подтверждению: {snapshot.Review.Count(x => x.Problem is not null)}.";
+        });
+    }
+
+    /// <summary>Called on XML edits, input-mode changes or review cancellation; no stale confirmation may authorize a write.</summary>
+    public void InvalidateXmlReview()
+    { xmlRevision++; pendingXml = null; XmlReview = ""; Changed(); }
+
+    /// <summary>Uses the existing mutation quarantine and post-commit authoritative read for all typed XML searches.</summary>
+    private async Task ExecuteCriteriaAsync(FoundCriteriaSearch request, CancellationToken token)
+    {
+        RequiresReconciliation = true; Receipt = null;
+        Receipt = await service.SearchCriteriaAsync(request, token);
+        await ReadPageAsync(0, token);
+        Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
+    }
+
+    /// <summary>Builds a bounded UI review of every condition; values remain exclusively in presentation, never logs.</summary>
+    private static string DescribeReview(SearchXmlAnalysis analysis)
+    {
+        var lines = new List<string> { $"Исправлений старого формата: {analysis.Normalization.Changes.Count}. Рабочих условий: {analysis.Criteria.Count}." };
+        int validIndex = 0;
+        foreach (var item in analysis.Review)
+        {
+            string detail = item.Problem ?? (validIndex < analysis.Criteria.Count ? analysis.Criteria[validIndex++] switch
+            {
+                DocumentIdsCriterion ids => $"коды ({(ids.RequireAll ? "И" : "ИЛИ")}): {string.Join(',', ids.Ids.Take(20))}" + (ids.Ids.Count > 20 ? $" … всего {ids.Ids.Count}" : ""),
+                DocumentDateCriterion { Missing: true } => "дата отсутствует",
+                DocumentDateCriterion date => $"дата: с {date.From?.ToString("dd.MM.yyyy") ?? "начала"} по {date.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}",
+                _ => "готово"
+            } : "проверка не завершена");
+            lines.Add($"{item.Position}. {item.Name}: {(item.Problem is null ? "ОСТАЁТСЯ — " : "БУДЕТ ПРОПУЩЕНО — ")}{detail}");
+        }
+        return string.Join(Environment.NewLine, lines);
     }
     /// <summary>Explicit authoritative read, also clears the uncertain-write guard only after successful completion.</summary>
     public Task RefreshAsync() => Submit(token => ReadPageAsync(Offset, token));

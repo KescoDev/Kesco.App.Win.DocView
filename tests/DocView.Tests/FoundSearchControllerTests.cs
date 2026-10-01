@@ -54,5 +54,7 @@ public sealed class FoundSearchControllerTests
         }
         public Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token)
         { token.ThrowIfCancellationRequested(); return Task.FromResult(new FoundDocumentPage([], false)); }
+        public Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token) =>
+            SearchAsync(new([1], request.Mode), token);
     }
 }

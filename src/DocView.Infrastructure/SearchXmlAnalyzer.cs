@@ -1,0 +1,68 @@
+using System.Globalization;
+using System.Xml.Linq;
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Infrastructure;
+
+/// <summary>B08 parser for document IDs and calendar dates, with per-condition diagnostics for all remaining criteria.</summary>
+/// <remarks>Uses audited ListOption/DateOption semantics. Unknown/invalid conditions are retained in the review;
+/// the Application-facing result cannot authorize dropping them. XML repair occurs first. No I/O or SQL execution.
+/// All allocations are bounded by the adapter input limit and 128 executable criteria; callers may run this pure
+/// CPU work on their single search worker. Production XML beyond this implemented subset remains unsupported.</remarks>
+public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearchXmlAnalyzer
+{
+    /// <inheritdoc />
+    public SearchXmlAnalysis Analyze(string xml, DateTime today)
+    {
+        var normalized = adapter.Normalize(xml);
+        if (!normalized.ParsedOptions)
+            return new(normalized, false, [], [], "XML невалиден или превышает допустимый размер/структуру. Исправьте исходный текст; условия не удалены.");
+        // The adapter has already rejected DTD and bounded the exact candidate being parsed.
+        var options = XDocument.Parse(normalized.Xml).Root!.Elements().ToArray();
+        if (options.Length > 128)
+            return new(normalized, false, [], [], "Поддерживается не более 128 условий в одном запросе. Исходный XML сохранён.");
+        var criteria = new List<DocumentCriterion>(); var review = new List<SearchCriterionReview>();
+        for (int i = 0; i < options.Length; i++)
+        {
+            var option = options[i]; string name = (string?)option.Attribute("name") ?? "(без имени)";
+            try
+            {
+                DocumentCriterion? criterion = name switch
+                {
+                    "КодДокумента" => ParseIds(option),
+                    "Дата" => ParseDate(option, today.Date),
+                    _ => null
+                };
+                if (criterion is null) review.Add(new(i + 1, name, "Условие пока не поддерживается новой реализацией."));
+                else { criteria.Add(criterion); review.Add(new(i + 1, name, null)); }
+            }
+            catch (Exception error) when (error is ArgumentException or FormatException or OverflowException)
+            { review.Add(new(i + 1, name, "Невалидное значение XML-условия.")); }
+        }
+        if (criteria.OfType<DocumentIdsCriterion>().Sum(x => x.Ids.Count) > 10000)
+            return new(normalized, false, [], review.AsReadOnly(), "Суммарно допускается не более 10000 кодов. Исходный XML сохранён.");
+        return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
+    }
+
+    /// <summary>Preserves strict legacy XML ID syntax and its AND/OR list mode; plain-text ID input has its own editor.</summary>
+    private static DocumentIdsCriterion ParseIds(XElement option)
+    {
+        string value = (string?)option.Attribute("value") ?? "";
+        var parts = value.Split(',');
+        if (parts.Length > 10000 || parts.Any(p => p.Length is < 1 or > 10 || p[0] is < '1' or > '9' || p.Any(c => c is < '0' or > '9')))
+            throw new FormatException();
+        return new(parts.Select(p => int.Parse(p, NumberStyles.None, CultureInfo.InvariantCulture)).ToArray(),
+            string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Infers date mode from min/max as MinMaxOption does; upper day is included using a next-day boundary.</summary>
+    private static DocumentDateCriterion ParseDate(XElement option, DateTime today)
+    {
+        string min = (string?)option.Attribute("min") ?? "", max = (string?)option.Attribute("max") ?? "";
+        bool interval = min.Length != 0 && max.Length != 0 && min != max;
+        DateTime Parse(string value) => value == "Today" && !interval ? today :
+            DateTime.ParseExact(value, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None);
+        return new(min.Length == 0 ? null : Parse(min), max.Length == 0 ? null : Parse(max).AddDays(1));
+    }
+}

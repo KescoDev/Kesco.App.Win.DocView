@@ -3,7 +3,10 @@
 FoundSearchWindow is the first B08 ID-search slice: a passive modeless editor,
 three found-set actions and virtualized results. FoundSearchController owns its
 workflow and bounded queue; the window only forwards input, renders state and
-drains the controller on close. Full XML criteria/Found tree integration remain open.
+drains the controller on close. Its XML tab creates editor/review controls lazily;
+IDs/dates execute through neutral analysis and explicit skip confirmation for other
+conditions. Results recycle virtualized rows/columns with zero offscreen row cache.
+The remaining XML criterion catalog and Found tree integration remain open.
 
 The .NET 10 Windows entry point is `Program.Main`; it owns `MainWindow` and the
 WPF application lifetime. UI is constructed in C#, with no XAML or WinForms.

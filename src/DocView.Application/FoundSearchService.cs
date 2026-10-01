@@ -11,6 +11,8 @@ public interface IFoundSearchStore
     /// <remarks>Provider rechecks identity/document access. Cancellation before commit rolls back; after commit the
     /// confirmed receipt wins. Uncertain writes require a read before any explicit retry. No automatic retry.</remarks>
     Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token);
+    /// <summary>Applies an already reviewed typed AND query atomically; unrestricted requests require caller acknowledgement.</summary>
+    Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token);
     /// <summary>Returns only currently visible found documents, bounded by the requested page; never changes read state.</summary>
     Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token);
 }
@@ -25,7 +27,7 @@ public sealed class FoundSearchException(Guid operationId, bool commitOutcomeUnk
     public bool CommitOutcomeUnknown { get; } = commitOutcomeUnknown;
 }
 
-/// <summary>Search/set-operation use case used by the future found-list controller and non-UI contract tests.</summary>
+/// <summary>Search/set-operation use case used by the found-list controller and non-UI contract tests.</summary>
 /// <remarks>Caller owns and serializes mutations. No UI context; cancellation and a 30-second dependency deadline
 /// propagate to the provider. Committed receipts are retained even if cancellation arrives after commit.
 /// Only safe operation IDs/counts/types and duration are logged; no criteria or document titles.</remarks>
@@ -38,6 +40,17 @@ public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSea
         return RunAsync("Found.Search", async ct =>
         {
             var result = await store.SearchAsync(request, ct).ConfigureAwait(false);
+            if (result is { Count: < 0 }) throw new InvalidDataException("Invalid found count.");
+            return result;
+        }, token);
+    }
+    /// <summary>Executes the captured reviewed criteria with the same deadline, transaction and receipt contract as ID search.</summary>
+    public Task<FoundSearchReceipt?> SearchCriteriaAsync(FoundCriteriaSearch request, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return RunAsync("Found.SearchCriteria", async ct =>
+        {
+            var result = await store.SearchCriteriaAsync(request, ct).ConfigureAwait(false);
             if (result is { Count: < 0 }) throw new InvalidDataException("Invalid found count.");
             return result;
         }, token);

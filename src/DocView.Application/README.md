@@ -3,7 +3,9 @@
 ILegacySearchXmlAdapter / LegacySearchXmlResult define the B08 compatibility
 boundary before typed criterion validation. The result retains original XML,
 known conversions and non-content diagnostics; successful parsing is not a valid
-search or authorization to execute it. XML editor/compiler integration is pending.
+search or authorization to execute it. ISearchXmlAnalyzer adds per-criterion review
+and typed predicates; FoundSearchController requires explicit DIV-008 omission
+confirmation. SearchCriteriaAsync uses the same deadline/commit contract as ID search.
 
 FoundSearchService/IFoundSearchStore implement the first B08 ID-search slice:
 replace/intersect/add to the current operator's persisted found set (DIV-007),

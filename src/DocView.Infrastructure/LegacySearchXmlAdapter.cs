@@ -7,7 +7,7 @@ namespace DocView.Infrastructure;
 /// <summary>Upgrades the ten legacy image-distribution criterion families using XML nodes, not string replacement.</summary>
 /// <remarks>
 /// Reference: RepairOldSearchOptions.RepairAllSpreadOutSearchOptions in the legacy Data library.
-/// Currently a tested B08 foundation, not wired into the ID-only search window. Only unambiguous
+/// Used by SearchXmlAnalyzer before the found-search controller's explicit review. Only unambiguous
 /// flat families are upgraded. Unknown criteria, attributes and values survive for later validation.
 /// No DB/filesystem/UI dependencies, retries, timers or logging of potentially sensitive XML.
 /// Each call owns/disposes its readers and private XML tree; immutable strings leave the adapter.

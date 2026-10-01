@@ -2,7 +2,7 @@ namespace DocView.Application;
 
 /// <summary>Compatibility boundary for saved legacy search XML, before typed criterion validation.</summary>
 /// <remarks>
-/// B08 foundation; not yet wired to the XML editor/compiler. Normalization never executes
+/// Used by ISearchXmlAnalyzer before controller review. Normalization never executes
 /// a search, drops conditions or overwrites saved XML. Parsing success is not permission
 /// to execute: the caller must still validate every criterion and resolve warnings.
 /// </remarks>
