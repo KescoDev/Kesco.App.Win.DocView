@@ -47,6 +47,14 @@ try{
     # malformed values and not-yet-supported criteria require explicit skip approval.
     Act 'select' 'Found.XmlTab'
     Wait-For {$null -ne (Find-Control $dialog 'Found.Xml')} 'Lazy XML editor missing'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="находится в Работе" value="42"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 0.'} 'Explicit employee was replaced by current'
+    Act 'set-text' 'Found.Xml' '<Options><Option name="находится в Работе"/><Option name="КодДокумента" value="1002"/></Options>'
+    Act 'invoke' 'Found.Replace'
+    Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'Empty employee did not use current operator'
+    if($null -eq (Find-Control $dialog 'Found.Document.1002')){throw 'Current work criterion returned wrong result'}
+    $checks.Add('DIV-009-explicit-employee-preserved-empty-current')
     Act 'set-text' 'Found.Xml' '<Options><Option name="КодДокумента" value="1001,1002"/><Option name="Дата" min="29.09.2026" max="29.09.2026"/></Options>'
     Act 'invoke' 'Found.Replace'
     Wait-For {(Find-Control $dialog 'Found.Status').Current.Name -eq 'Найденные обновлены: 1.'} 'XML date search differs'

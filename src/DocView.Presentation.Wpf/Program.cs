@@ -32,7 +32,8 @@ internal static class Program
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         IFoundSearchStore foundStore = database is not null ? new SqlFoundSearchStore(database) :
             new SimulatedFoundSearchStore(Enumerable.Range(1, 125).Select(i => new DocView.Domain.FoundDocument(1000 + i,
-                $"Тестовый договор {i:000}", "Договор", $"Т-{i:000}", new DateTime(2026, 9, 30).AddDays(-i))));
+                $"Тестовый договор {i:000}", "Договор", $"Т-{i:000}", new DateTime(2026, 9, 30).AddDays(-i))),
+                visibleWork: Enumerable.Range(1, 125).Select(i => (1000 + i, 1)));
         var foundService = new FoundSearchService(foundStore, logging.CreateLogger<FoundSearchService>());
         IMessageReader messageReader = database is null ? (IMessageReader)reader : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));

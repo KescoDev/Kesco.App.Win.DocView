@@ -4,7 +4,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Upgrades the ten legacy image-distribution criterion families using XML nodes, not string replacement.</summary>
+/// <summary>Upgrades ten image-distribution families and the DIV-009 work alias using XML nodes, not string replacement.</summary>
 /// <remarks>
 /// Reference: RepairOldSearchOptions.RepairAllSpreadOutSearchOptions in the legacy Data library.
 /// Used by SearchXmlAnalyzer before the found-search controller's explicit review. Only unambiguous
@@ -77,6 +77,14 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
 
         var changes = new List<SearchXmlDiagnostic>();
         var warnings = new List<SearchXmlDiagnostic>();
+        // DIV-009: preserve an explicit employee, unlike the old saved-query editor
+        // that replaced it with CurEmp.ID. Empty remains dynamic until provider execution.
+        for (int i = 0; i < options.Length; i++)
+            if ((string?)options[i].Attribute("name") == "находится в Работе")
+            {
+                options[i].SetAttributeValue("name", "ВРаботе");
+                changes.Add(new("WorkCriterionRenamed", i));
+            }
         // Lookup stays tied to original nodes/positions, so positive and negative upgrades
         // do not accidentally reinterpret nodes synthesized by an earlier family.
         var lookup = options.ToLookup(x => (string?)x.Attribute("name"), StringComparer.Ordinal);

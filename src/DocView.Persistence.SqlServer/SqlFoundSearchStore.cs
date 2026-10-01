@@ -68,6 +68,10 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     if (date.From is { } from) { parameters[key + "From"] = from; predicates.Add($"d.ДатаДокумента>=@{key}From"); }
                     if (date.Until is { } until) { parameters[key + "Until"] = until; predicates.Add($"d.ДатаДокумента<@{key}Until"); }
                     break;
+                case DocumentWorkCriterion work:
+                    if (work.EmployeeId is { } employeeId) parameters[key] = employeeId;
+                    predicates.Add($"EXISTS (SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=d.КодДокумента AND w.КодСотрудника={(work.EmployeeId.HasValue ? "@" + key : "@Employee")})");
+                    break;
                 default: throw new ArgumentException("Unsupported typed criterion.", nameof(request));
             }
         }

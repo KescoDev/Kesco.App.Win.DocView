@@ -80,7 +80,7 @@ internal sealed class FoundSearchWindow : Window
     {
         if (xmlInput is not null) return;
         var panel = new StackPanel { Margin = new Thickness(4) };
-        panel.Children.Add(new TextBlock { Text = "Поддерживаются КодДокумента и Дата. Остальные условия требуют подтверждения пропуска.", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "Поддерживаются КодДокумента, Дата и ВРаботе. Остальные условия требуют подтверждения пропуска.", TextWrapping = TextWrapping.Wrap });
         xmlInput = new TextBox { AcceptsReturn = true, Height = 100, MaxLength = 262144, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Text = "<Options><Option name=\"КодДокумента\" value=\"\" /></Options>" };
         AutomationProperties.SetAutomationId(xmlInput, "Found.Xml"); panel.Children.Add(xmlInput);

@@ -42,6 +42,21 @@ public sealed class DocumentDateCriterion : DocumentCriterion
     }
 }
 
+/// <summary>Document must have an authorized work membership for the explicit employee or current operator.</summary>
+/// <remarks>DIV-009 gives old and current XML names the same employee semantics. This predicate never grants
+/// work/document access; providers retain their existing authorization and resolve null to the executing operator.</remarks>
+public sealed class DocumentWorkCriterion : DocumentCriterion
+{
+    /// <summary>Explicit positive employee identity, or null for the current executing operator.</summary>
+    public int? EmployeeId { get; }
+    /// <summary>Rejects invalid identities rather than silently widening the search to another employee.</summary>
+    public DocumentWorkCriterion(int? employeeId = null)
+    {
+        if (employeeId is <= 0) throw new ArgumentOutOfRangeException(nameof(employeeId));
+        EmployeeId = employeeId;
+    }
+}
+
 /// <summary>Captured AND query for current-principal found-set operations; contains no XML, SQL or UI objects.</summary>
 public sealed class FoundCriteriaSearch
 {

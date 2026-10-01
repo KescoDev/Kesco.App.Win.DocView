@@ -192,4 +192,50 @@ public sealed class SearchXmlExecutionTests
         public override DateTimeOffset GetUtcNow() => Current;
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
+
+    [Theory]
+    [InlineData("ВРаботе", "42", 42)]
+    [InlineData("находится в Работе", "42", 42)]
+    [InlineData("ВРаботе", "", null)]
+    [InlineData("находится в Работе", "", null)]
+    [InlineData("ВРаботе", null, null)]
+    [InlineData("находится в Работе", null, null)]
+    public void WorkAliasPreservesExplicitEmployeeAndLeavesCurrentDynamic(string name, string? value, int? employeeId)
+    {
+        string xml = $"<Options><Option name='{name}' {(value is null ? "" : $"value='{value}'")} open='true'/></Options>";
+        var result = Analyzer().Analyze(xml, Today);
+        Assert.Equal(employeeId, Assert.IsType<DocumentWorkCriterion>(Assert.Single(result.Criteria)).EmployeeId);
+        Assert.Null(Assert.Single(result.Review).Problem); Assert.Equal(xml, result.Normalization.OriginalXml);
+        if (name != "ВРаботе") Assert.Equal("WorkCriterionRenamed", Assert.Single(result.Normalization.Changes).Code);
+        Assert.Contains("open=", result.Normalization.Xml);
+        Assert.Empty(Analyzer().Analyze(result.Normalization.Xml, Today).Normalization.Changes);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("2147483648")]
+    [InlineData("oops")]
+    [InlineData("1 OR 1=1")]
+    public void InvalidExplicitEmployeeIsNotSilentlyReplacedByCurrent(string value)
+    {
+        var result = Analyzer().Analyze($"<Options><Option name='находится в Работе' value='{value}'/></Options>", Today);
+        Assert.True(result.CanExecute); Assert.Empty(result.Criteria); Assert.NotNull(Assert.Single(result.Review).Problem);
+    }
+
+    [Fact]
+    public async Task WorkSearchUsesOnlyCapturedVisibleMembershipsAndExplicitOrExecutingEmployee()
+    {
+        var rows = new[] { new FoundDocument(1,"a","type","",null), new FoundDocument(2,"b","type","",null), new FoundDocument(3,"c","type","",null) };
+        (int DocumentId, int EmployeeId)[] memberships = [(1,7),(2,42)];
+        var store = new SimulatedFoundSearchStore(rows, visibleWork: memberships, currentEmployeeId: 7);
+        memberships[0] = (3,7);
+        await using var controller = Controller(store);
+        await controller.SearchXmlAsync("<Options><Option name='находится в Работе'/></Options>", FoundSearchMode.Replace);
+        Assert.Equal(1, Assert.Single(controller.Items).DocumentId);
+        await controller.SearchXmlAsync("<Options><Option name='находится в Работе' value='42'/></Options>", FoundSearchMode.Replace);
+        Assert.Equal(2, Assert.Single(controller.Items).DocumentId); Assert.False(controller.CanConfirmXml);
+        await controller.SearchXmlAsync("<Options><Option name='ВРаботе' value='999'/></Options>", FoundSearchMode.Replace);
+        Assert.Empty(controller.Items);
+    }
 }

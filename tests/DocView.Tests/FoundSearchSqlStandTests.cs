@@ -12,6 +12,23 @@ namespace DocView.Tests;
 public sealed class FoundSearchSqlStandTests
 {
     [SqlStandFact]
+    public async Task WorkCriteriaRetainCurrentOperatorAndRecheckSubstitutionVisibility()
+    {
+        await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);
+        FoundCriteriaSearch Work(int document, int? employee) => new([new DocumentIdsCriterion([document]), new DocumentWorkCriterion(employee)], FoundSearchMode.Replace);
+        Assert.Equal(1, (await store.SearchCriteriaAsync(Work(1, null), default))!.Count);
+        Assert.Equal(0, (await store.SearchCriteriaAsync(Work(139, 2), default))!.Count);
+        await db.GrantAsync(0);
+        Assert.Equal(1, (await store.SearchCriteriaAsync(Work(139, 2), default))!.Count);
+        Assert.Equal(1, Assert.Single(await db.QueryAsync<int>("Test.FoundOwner", "SELECT КодСотрудника FROM dbo.ДокументыНайденные WHERE КодДокумента=139", null, default)));
+        Assert.Equal(0, (await store.SearchCriteriaAsync(Work(139, null), default))!.Count);
+        Assert.Equal(0, (await store.SearchCriteriaAsync(Work(140, 3), default))!.Count);
+        await db.ResetGrantAsync();
+        Assert.Equal(0, (await store.SearchCriteriaAsync(Work(139, 2), default))!.Count);
+        Assert.Equal(0, (await store.SearchCriteriaAsync(Work(1, int.MaxValue), default))!.Count);
+    }
+
+    [SqlStandFact]
     public async Task TypedDateAndIdQueriesPreserveBoundariesConjunctionAndVisibility()
     {
         await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);

@@ -38,6 +38,10 @@ older branch/publication instructions below:
   If no effective conditions remain, state clearly that confirmation runs an
   unrestricted search of authorized documents. Malformed whole XML must not be
   silently converted into an empty query. Keep found-set writes atomic (DIV-007).
+- B08 work-criterion policy (DIV-009): both `находится в Работе` and `ВРаботе`
+  preserve an explicit employee ID; empty means the current executing operator.
+  Saved-query loading must not overwrite an explicit employee with the current
+  one. Keep the existing authorized database views and diagnose invalid values.
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately

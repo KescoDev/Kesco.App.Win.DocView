@@ -144,6 +144,7 @@ public sealed class FoundSearchController(FoundSearchService service, ISearchXml
                 DocumentIdsCriterion ids => $"коды ({(ids.RequireAll ? "И" : "ИЛИ")}): {string.Join(',', ids.Ids.Take(20))}" + (ids.Ids.Count > 20 ? $" … всего {ids.Ids.Count}" : ""),
                 DocumentDateCriterion { Missing: true } => "дата отсутствует",
                 DocumentDateCriterion date => $"дата: с {date.From?.ToString("dd.MM.yyyy") ?? "начала"} по {date.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}",
+                DocumentWorkCriterion work => work.EmployeeId is { } employeeId ? $"в работе у сотрудника {employeeId}" : "в работе у текущего оператора",
                 _ => "готово"
             } : "проверка не завершена");
             lines.Add($"{item.Position}. {item.Name}: {(item.Problem is null ? "ОСТАЁТСЯ — " : "БУДЕТ ПРОПУЩЕНО — ")}{detail}");

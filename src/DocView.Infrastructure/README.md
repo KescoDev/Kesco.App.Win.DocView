@@ -4,7 +4,9 @@ LegacySearchXmlAdapter normalizes ten old image-distribution XML families from
 RepairOldSearchOptions using bounded, DTD-free node parsing. Preserves unknown
 criteria and ambiguous families; no DB writes or query execution. Tested by
 LegacySearchXmlTests. SearchXmlAnalyzer composes it before parsing document IDs
-(AND/OR) and date boundaries/missing dates into Domain predicates. Every invalid
+(AND/OR), date boundaries/missing dates and work membership into Domain predicates.
+Both work names preserve explicit employees under DIV-009; no current identity is
+injected during XML repair. Empty is resolved by the executing provider. Every invalid
 or unsupported condition remains in the review for explicit DIV-008 confirmation.
 No SQL or persistence side effect occurs here. SearchXmlExecutionTests covers
 semantics, limits and controller integration; the full criterion catalog is pending.

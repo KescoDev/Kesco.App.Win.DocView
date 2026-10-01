@@ -8,6 +8,8 @@ FoundCriteriaSearch captures a bounded AND query of immutable DocumentIdsCriteri
 and DocumentDateCriterion predicates. Empty queries require explicit acknowledgement;
 date upper bounds are exclusive calendar days, missing dates are distinct predicates.
 SearchXmlExecutionTests covers query capture, bounds and set/predicate semantics.
+DocumentWorkCriterion preserves an explicit employee or dynamically resolves the
+executing operator through the provider, per DIV-009; it does not grant permissions.
 
 Business concepts for the first read workflow: employee/folder identities,
 navigation hierarchy, list rows, metadata cards and bounded page requests.

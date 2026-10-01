@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>B08 parser for document IDs and calendar dates, with per-condition diagnostics for all remaining criteria.</summary>
+/// <summary>B08 parser for document IDs, calendar dates and work membership, with review diagnostics for remaining criteria.</summary>
 /// <remarks>Uses audited ListOption/DateOption semantics. Unknown/invalid conditions are retained in the review;
 /// the Application-facing result cannot authorize dropping them. XML repair occurs first. No I/O or SQL execution.
 /// All allocations are bounded by the adapter input limit and 128 executable criteria; callers may run this pure
@@ -32,6 +32,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                 {
                     "КодДокумента" => ParseIds(option),
                     "Дата" => ParseDate(option, today.Date),
+                    "ВРаботе" => ParseWork(option),
                     _ => null
                 };
                 if (criterion is null) review.Add(new(i + 1, name, "Условие пока не поддерживается новой реализацией."));
@@ -64,5 +65,12 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         DateTime Parse(string value) => value == "Today" && !interval ? today :
             DateTime.ParseExact(value, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None);
         return new(min.Length == 0 ? null : Parse(min), max.Length == 0 ? null : Parse(max).AddDays(1));
+    }
+
+    /// <summary>DIV-009: empty means the executing operator; invalid explicit values must be reviewed, never substituted.</summary>
+    private static DocumentWorkCriterion ParseWork(XElement option)
+    {
+        string value = (string?)option.Attribute("value") ?? "";
+        return new(value.Length == 0 ? null : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture));
     }
 }

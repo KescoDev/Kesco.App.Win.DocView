@@ -13,13 +13,21 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly IReadOnlyDictionary<int, FoundDocument> documents;
     private readonly Func<CancellationToken, Task> beforeCommit;
+    private readonly IReadOnlyDictionary<int, HashSet<int>> visibleWork;
+    private readonly int currentEmployeeId;
     private HashSet<int> found = [];
 
-    /// <summary>Creates an isolated synthetic catalog and optional deterministic pre-commit failure/cancellation hook.</summary>
-    public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null)
+    /// <summary>Creates an isolated catalog, preauthorized visible-work snapshot and optional pre-commit failure hook.</summary>
+    /// <remarks>visibleWork emulates already-filtered view rows, not production permission rules.
+    /// Memberships are copied; currentEmployeeId resolves the dynamic work criterion independently of explicit employees.</remarks>
+    public SimulatedFoundSearchStore(IEnumerable<FoundDocument> documents, Func<CancellationToken, Task>? beforeCommit = null,
+        IEnumerable<(int DocumentId, int EmployeeId)>? visibleWork = null, int currentEmployeeId = 1)
     {
+        if (currentEmployeeId <= 0) throw new ArgumentOutOfRangeException(nameof(currentEmployeeId));
         this.documents = documents.ToDictionary(x => x.DocumentId);
         this.beforeCommit = beforeCommit ?? (_ => Task.CompletedTask);
+        this.currentEmployeeId = currentEmployeeId;
+        this.visibleWork = (visibleWork ?? []).GroupBy(x => x.EmployeeId).ToDictionary(x => x.Key, x => x.Select(row => row.DocumentId).ToHashSet());
     }
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> SearchAsync(FoundIdSearch request, CancellationToken token) =>
@@ -39,6 +47,11 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore
                 {
                     if (ids.RequireAll && ids.Ids.Count > 1) matches.Clear();
                     else matches.IntersectWith(ids.Ids);
+                }
+                else if (criterion is DocumentWorkCriterion work)
+                {
+                    if (visibleWork.TryGetValue(work.EmployeeId ?? currentEmployeeId, out var workIds)) matches.IntersectWith(workIds);
+                    else matches.Clear();
                 }
                 else matches.RemoveWhere(id => !Matches(documents[id], criterion));
             }
