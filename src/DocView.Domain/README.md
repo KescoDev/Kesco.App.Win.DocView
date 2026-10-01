@@ -42,3 +42,8 @@ MailingListModels и EmployeeSearch задают имена/участников
 нормализацию legacy-поиска сотрудников. Имя не Trim-ится; ID устраняют дубликаты.
 SelectionPage ограничивает выдачу справочника и списков. MailingListTests покрывает
 валидацию и замену похожих кириллических букв, без UI/SQL.
+
+WorkBatchReceipt carries actual membership transitions captured under the mutation
+lock/transaction. WorkHistory replays one complete action through ReplayBatchAsync,
+including every removal; no-op commands are excluded. See approved DIV-002 in
+[the divergence register](../../docs/legacy-divergences.md).

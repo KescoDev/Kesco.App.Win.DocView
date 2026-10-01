@@ -48,7 +48,7 @@ internal static class Program
         model=new ArchiveViewModel(browser,preview,messages,readMarks);
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
-            (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history,source),history,
+            (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService)));
     }
 }

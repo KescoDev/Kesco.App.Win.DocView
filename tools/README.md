@@ -148,13 +148,13 @@ before-add/added/placements и scenario.json сохраняет в TEMP либо
 Артефакты move-confirmation/moved/end-confirmation/end-read и scenario.json — TEMP
 или ArtifactDirectory. TogglePattern проверяет привязку флажка прочтения.
 
-`Test-DocViewWorkHistory.ps1` проверяет --demo UIA историю: undo только первого
-документа группы, source-folder-only восстановление после end-work, redo, очистку
+`Test-DocViewWorkHistory.ps1` проверяет --demo UIA историю: undo всей группы
+документов, восстановление всех расположений после end-work, redo, очистку
 памяти и выход. `-NativeKeys` выполняет replay сочетаниями Ctrl+Z/Ctrl+Y с явным
 фокусом элемента проверенного окна. Скриншоты/JSON вне Git; SQL не изменяется.
 
 `Test-DocViewSubstitution.ps1` запускает --demo-substitution: выбранный сотрудник,
-запрет folder CRUD, single/batch work, end-work и source-only undo с изоляцией
+запрет folder CRUD, single/batch work, end-work и отмену всех затронутых расположений с изоляцией
 собственных записей. UIA scoped на созданный процесс, JSON/PNG остаются в TEMP.
 
 `Test-DocViewMessages.ps1` — read-only --demo сценарий: сообщения/страницы,

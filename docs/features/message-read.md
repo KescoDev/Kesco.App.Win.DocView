@@ -74,7 +74,7 @@ SQL читает существующую настройку readonly/default 50
   перечисленные правила, реальную SQL-процедуру, rollback, shared history и
   virtual-clock deadline без пятисекундного ожидания в unit tests.
   Полная регрессия: 223 passed, 0 failed/skipped, SQL включён, 31 с.
-- Test-DocViewWorkHistory.ps1 после объединения истории: first-only undo/redo,
+- Историческая проверка до пересмотра DIV-002: first-only undo/redo,
   source-only end-work и очистка — PASS; неожиданных диалогов нет.
 - Test-DocViewMessageRead.ps1: ручное read/unread двух текущих сотрудников,
   частичная отмена/повтор истории и mixed selection — PASS.

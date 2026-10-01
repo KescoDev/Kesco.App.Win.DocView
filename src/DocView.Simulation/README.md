@@ -62,3 +62,7 @@ SimulatedMailingListStore — отдельный явный in-memory адапт
 наборы. Справочник содержит три синтетические записи; поиск в нём упрощён до
 совпадения частей имени и не доказывает SQL collation/parser parity. Все снимки
 и записи защищены коротким lock; внешних отправок и записей БД нет.
+
+DIV-002: batch writes and replay capture actual membership deltas under folderLock.
+Substitution translates both request and receipt folder identities; whole-action
+undo restores every affected placement while leaving the other employee untouched.

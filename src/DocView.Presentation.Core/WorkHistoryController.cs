@@ -22,9 +22,9 @@ public sealed class WorkHistoryController(WorkHistory history) : INotifyProperty
     public bool IsUncertain {get;private set;}
     /// <summary>Safe visible outcome, separate from archive navigation status.</summary>
     public string Status {get;private set;}="";
-    /// <summary>Newest-first legacy entries for menu selection.</summary>
+    /// <summary>Newest-first action entries for menu selection.</summary>
     public IReadOnlyList<ArchiveHistoryEntry> Undo=>history.Undo;
-    /// <summary>Newest-first redo entries; a new legacy registration clears them.</summary>
+    /// <summary>Newest-first redo entries; a new actual change clears them.</summary>
     public IReadOnlyList<ArchiveHistoryEntry> Redo=>history.Redo;
     /// <summary>Whether a single undo command may enter the queue.</summary>
     public bool CanUndo=>!disposed && !IsBusy && !IsUncertain && Undo.Count>0;
@@ -34,8 +34,8 @@ public sealed class WorkHistoryController(WorkHistory history) : INotifyProperty
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Called by single-document controller immediately after a confirmed add, before cancellable follow-up reads.</summary>
     public void RecordAdded(WorkPlacementReceipt receipt){EnsureRegistration();history.RecordAdded(receipt);Changed();}
-    /// <summary>Called by batch controller after commit, with the original UI selection/source captured before navigation.</summary>
-    public void RecordBatch(WorkBatchRequest request,WorkFolderKey source){EnsureRegistration();history.RecordBatch(request,source);Changed();}
+    /// <summary>Called by batch controller after commit with every actual transition captured by the provider.</summary>
+    public void RecordBatch(WorkBatchReceipt receipt){EnsureRegistration();history.RecordBatch(receipt);Changed();}
     /// <summary>Registers a confirmed explicit/automatic message tuple before the next cancellable operation starts.</summary>
     public void RecordRead(MessageReadReceipt receipt){EnsureRegistration();history.RecordRead(receipt);Changed();}
     private void EnsureRegistration(){ObjectDisposedException.ThrowIf(disposed,this);if(IsBusy)throw new InvalidOperationException("History replay owns state.");}

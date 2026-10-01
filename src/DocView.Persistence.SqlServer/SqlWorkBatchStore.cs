@@ -26,14 +26,26 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
     }
     /// <inheritdoc />
     public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token)
+        => await ApplyCoreAsync(request.EmployeeId, request.DocumentIds,
+            request.DocumentIds.SelectMany(id => request.Changes.Select(c => new WorkMembershipChange(id, c.Folder, c.Present))).ToArray(),
+            request.EndWork, request.ReadMessages, token).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
+        => ApplyCoreAsync(changes[0].Folder.EmployeeId, changes.Select(x => x.DocumentId).Distinct().Order().ToArray(), changes, false, false, token);
+
+    /// <summary>Shares one transaction path for user edits and exact-pair history replay; snapshots are captured after authorization and range locks.</summary>
+    private async Task<WorkBatchReceipt?> ApplyCoreAsync(int employeeId, IReadOnlyList<int> ids,
+        IReadOnlyList<WorkMembershipChange> changes, bool endWork, bool readMessages, CancellationToken token)
     {
         try
         {
-            var rows = await database.WriteAsync<WorkBatchReceipt>("WorkBatch.Apply", ApplySql, new { request.EmployeeId,
-                Documents = EncodeIds(request.DocumentIds), Changes = new XElement("changes", request.Changes.Select(x =>
-                    new XElement("f", new XAttribute("id", x.Folder.FolderId ?? 0), new XAttribute("present", x.Present ? 1 : 0)))).ToString(SaveOptions.DisableFormatting),
-                request.EndWork, request.ReadMessages }, token).ConfigureAwait(false);
-            return rows.SingleOrDefault();
+            var rows = await database.WriteAsync<ReceiptRow>("WorkBatch.Apply", ApplySql, new { EmployeeId = employeeId,
+                Documents = EncodeIds(ids), Changes = new XElement("changes", changes.Select(x =>
+                    new XElement("f", new XAttribute("doc", x.DocumentId), new XAttribute("id", x.Folder.FolderId ?? 0), new XAttribute("present", x.Present ? 1 : 0)))).ToString(SaveOptions.DisableFormatting),
+                EndWork = endWork, ReadMessages = readMessages }, token).ConfigureAwait(false);
+            return rows.Count == 0 ? null : new(rows[0].Added, rows[0].Removed, rows[0].ReadDocuments)
+            { Changes = rows.Where(x => x.DocumentId.HasValue).Select(x => new WorkMembershipChange(x.DocumentId!.Value, new(employeeId, x.FolderId), x.Present!.Value)).ToArray() };
         }
         catch (DatabaseFailureException error) { throw new DocumentWorkException(error.OperationId.ToString("N")); }
     }
@@ -58,24 +70,29 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
         SET NOCOUNT ON;
         DECLARE @Xml xml=CONVERT(xml,@Documents),@ChangeXml xml=CONVERT(xml,@Changes),@Added int=0,@Removed int=0,@Read int=0,@Lock int;
         DECLARE @Ids table(Id int PRIMARY KEY);
-        DECLARE @Folders table(Id int PRIMARY KEY,Present bit);
+        DECLARE @Targets table(Doc int,Id int,Present bit,PRIMARY KEY(Doc,Id));
+        DECLARE @Before table(Doc int,Id int,PRIMARY KEY(Doc,Id));
+        DECLARE @After table(Doc int,Id int,PRIMARY KEY(Doc,Id));
         INSERT @Ids SELECT n.value('@id','int') FROM @Xml.nodes('/docs/d') AS x(n);
-        INSERT @Folders SELECT n.value('@id','int'),n.value('@present','bit') FROM @ChangeXml.nodes('/changes/f') AS x(n);
-        IF EXISTS(SELECT 1 FROM @Folders f WHERE f.Id<>0 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WITH(HOLDLOCK)
+        INSERT @Targets SELECT n.value('@doc','int'),n.value('@id','int'),n.value('@present','bit') FROM @ChangeXml.nodes('/changes/f') AS x(n);
+        IF EXISTS(SELECT 1 FROM @Targets f WHERE f.Id<>0 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WITH(HOLDLOCK)
             WHERE КодПапкиДокументов=f.Id AND КодСотрудника=@EmployeeId)) RETURN;
         IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=i.Id)) RETURN;
         SELECT @Lock=w.КодДокументаВРаботе FROM dbo.vwДокументыВРаботе w WITH(UPDLOCK,HOLDLOCK)
             RIGHT JOIN @Ids i ON i.Id=w.КодДокумента AND w.КодСотрудника=@EmployeeId;
+        INSERT @Before SELECT w.КодДокумента,ISNULL(w.КодПапкиДокументов,0) FROM dbo.vwДокументыВРаботе w
+            JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId;
+        IF (SELECT COUNT(*) FROM @Before)>10000 BEGIN RAISERROR('Work history capacity exceeded',16,1); RETURN; END;
         IF @EndWork=0
         BEGIN
             INSERT dbo.vwДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов)
-                SELECT i.Id,@EmployeeId,NULLIF(f.Id,0) FROM @Ids i CROSS JOIN @Folders f WHERE f.Present=1
-                AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=i.Id AND w.КодСотрудника=@EmployeeId
+                SELECT f.Doc,@EmployeeId,NULLIF(f.Id,0) FROM @Targets f WHERE f.Present=1
+                AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=f.Doc AND w.КодСотрудника=@EmployeeId
                     AND (w.КодПапкиДокументов=f.Id OR (w.КодПапкиДокументов IS NULL AND f.Id=0)));
             SET @Added=@@ROWCOUNT;
         END;
         DELETE w FROM dbo.vwДокументыВРаботе w JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId
-            AND (@EndWork=1 OR EXISTS(SELECT 1 FROM @Folders f WHERE f.Present=0 AND
+            AND (@EndWork=1 OR EXISTS(SELECT 1 FROM @Targets f WHERE f.Doc=w.КодДокумента AND f.Present=0 AND
                 (w.КодПапкиДокументов=f.Id OR (w.КодПапкиДокументов IS NULL AND f.Id=0))));
         SET @Removed=@@ROWCOUNT;
         IF @EndWork=1 AND @ReadMessages=1
@@ -99,7 +116,17 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
                 SET @Previous=@Doc;
             END;
         END;
-        SELECT @Added AS Added,@Removed AS Removed,@Read AS ReadDocuments;
+        INSERT @After SELECT w.КодДокумента,ISNULL(w.КодПапкиДокументов,0) FROM dbo.vwДокументыВРаботе w
+            JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId;
+        DECLARE @Delta table(Doc int,Id int,Present bit);
+        INSERT @Delta SELECT a.Doc,a.Id,1 FROM @After a WHERE NOT EXISTS(SELECT 1 FROM @Before b WHERE b.Doc=a.Doc AND b.Id=a.Id)
+            UNION ALL SELECT b.Doc,b.Id,0 FROM @Before b WHERE NOT EXISTS(SELECT 1 FROM @After a WHERE a.Doc=b.Doc AND a.Id=b.Id);
+        IF (SELECT COUNT(*) FROM @Delta)>10000 BEGIN RAISERROR('Work history capacity exceeded',16,1); RETURN; END;
+        SELECT @Added=COUNT(*) FROM @Delta WHERE Present=1;
+        SELECT @Removed=COUNT(*) FROM @Delta WHERE Present=0;
+        SELECT @Added AS Added,@Removed AS Removed,@Read AS ReadDocuments,d.Doc AS DocumentId,NULLIF(d.Id,0) AS FolderId,d.Present
+            FROM (SELECT 1 AS Anchor) a LEFT JOIN @Delta d ON 1=1 ORDER BY d.Doc,d.Id;
         """;
+    private sealed record ReceiptRow(int Added,int Removed,int ReadDocuments,int? DocumentId,int? FolderId,bool? Present);
     private sealed record Row(int DocumentId,string Title,int? WorkItemId,int? FolderId,bool Unread);
 }

@@ -86,3 +86,9 @@ SqlMailingListStore читает authorized list views и постраничны
 участники не удаляются из списка фильтром справочника. MailingListSqlStandTests
 проверяет sharing/substitution, CRUD, каскады, ошибки после DML, отмену/timeout
 и одновременное сохранение состава/общего доступа. DDL не меняется.
+
+B04.03 revision (DIV-002): SqlWorkBatchStore captures before/after membership pairs
+inside its transaction, after access/range locks and original triggers. Replay uses
+exact document/folder targets in the same bounded XML write path, all or nothing.
+No schema/version columns are added. WorkHistorySqlStandTests verifies complete
+actions, preexisting memberships, message timestamps and rollback after DML.

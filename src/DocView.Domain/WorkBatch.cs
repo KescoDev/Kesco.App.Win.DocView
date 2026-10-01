@@ -11,4 +11,12 @@ public sealed record WorkBatchRequest(int EmployeeId, IReadOnlyList<int> Documen
     IReadOnlyList<WorkFolderChange> Changes, bool EndWork = false, bool ReadMessages = false);
 
 /// <summary>Confirmed transaction counts; archive documents/files are never deleted by this workflow.</summary>
-public sealed record WorkBatchReceipt(int Added, int Removed, int ReadDocuments);
+public sealed record WorkBatchReceipt(int Added, int Removed, int ReadDocuments)
+{
+    /// <summary>Actual membership transitions captured inside the write transaction, after triggers; empty for an idempotent command.</summary>
+    public IReadOnlyList<WorkMembershipChange> Changes { get; init; } = [];
+}
+
+/// <summary>One changed document/employee/folder membership. Present is the committed state; the previous state is its opposite.</summary>
+/// <remarks>History restores logical placements, not row identities or incidental message read timestamps.</remarks>
+public sealed record WorkMembershipChange(int DocumentId, WorkFolderKey Folder, bool Present);

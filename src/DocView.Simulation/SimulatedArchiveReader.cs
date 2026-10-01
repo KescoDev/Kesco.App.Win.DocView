@@ -96,24 +96,35 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
 
     /// <summary>Atomically simulates explicit changes/end-work; archive metadata and unrelated memberships survive.</summary>
     public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request,CancellationToken token)
+        => await ApplyCoreAsync(request, null, token).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
+        => ApplyCoreAsync(new(changes[0].Folder.EmployeeId, changes.Select(x => x.DocumentId).Distinct().ToArray(), []), changes, token);
+
+    /// <summary>Captures actual transitions under folderLock so no-op commands cannot undo another action's memberships.</summary>
+    private async Task<WorkBatchReceipt?> ApplyCoreAsync(WorkBatchRequest request, IReadOnlyList<WorkMembershipChange>? exact, CancellationToken token)
     {
         await Task.Delay(100,token).ConfigureAwait(false);
         lock(folderLock)
         {
             token.ThrowIfCancellationRequested();
             if(request.EmployeeId!=1 || request.DocumentIds.Any(id=>Lookup(id) is null) ||
-                request.Changes.Any(c=>c.Folder.EmployeeId!=1 || (c.Folder.FolderId is int id && !folders.ContainsKey(id))))return null;
+                request.Changes.Any(c=>c.Folder.EmployeeId!=1 || (c.Folder.FolderId is int id && !folders.ContainsKey(id))) ||
+                (exact?.Any(c=>c.Folder.EmployeeId!=1 || (c.Folder.FolderId is int id && !folders.ContainsKey(id))) ?? false))return null;
             int added=0,removed=0,read=0;
+            List<WorkMembershipChange> delta = [];
             foreach(int id in request.DocumentIds)
             {
-                var changes=request.EndWork ? new[]{Root}.Concat(folders.Values.Select(x=>x.Key)).Select(x=>new WorkFolderChange(x,false)) : request.Changes;
+                var changes=exact is not null ? exact.Where(x=>x.DocumentId==id).Select(x=>new WorkFolderChange(x.Folder,x.Present)) :
+                    request.EndWork ? new[]{Root}.Concat(folders.Values.Select(x=>x.Key)).Select(x=>new WorkFolderChange(x,false)) : request.Changes;
                 foreach(var change in changes)
                 {
                     var existing=VisibleDocuments(change.Folder).FirstOrDefault(x=>x.DocumentId==id);
                     if(change.Present && existing is null)
-                    { addedWork.Add((id,change.Folder.FolderId),Lookup(id)! with { WorkItemId=nextWorkItemId++ });added++; }
+                    { addedWork.Add((id,change.Folder.FolderId),Lookup(id)! with { WorkItemId=nextWorkItemId++ });added++; delta.Add(new(id,change.Folder,true)); }
                     else if(!change.Present && existing is not null)
-                    { addedWork.Remove((id,change.Folder.FolderId));removedWork.Add((id,change.Folder.FolderId));removed++; }
+                    { addedWork.Remove((id,change.Folder.FolderId));removedWork.Add((id,change.Folder.FolderId));removed++; delta.Add(new(id,change.Folder,false)); }
                 }
                 if(request.EndWork && request.ReadMessages && !IsDocumentRead(id))
                 {
@@ -122,7 +133,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
                     read++;
                 }
             }
-            return new(added,removed,read);
+            return new(added,removed,read) { Changes = delta.ToArray() };
         }
     }
 

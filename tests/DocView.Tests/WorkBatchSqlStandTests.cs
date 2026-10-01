@@ -24,7 +24,7 @@ public sealed class WorkBatchSqlStandTests
         var copy=new WorkBatchRequest(fixture.Owner,ids,[new(fixture.Folder,true)]);
         var concurrent=await Task.WhenAll(Enumerable.Range(0,3).Select(_=>store.ApplyBatchAsync(copy,default)));
         Assert.Equal(1,concurrent.Sum(x=>x!.Added));Assert.All(concurrent,x=>Assert.Equal(0,x!.Removed));
-        var moved=await store.ApplyBatchAsync(copy with{Changes=[new(new(fixture.Owner),false)]},default);Assert.Equal(new(0,2,0),moved);
+        var moved=await store.ApplyBatchAsync(copy with{Changes=[new(new(fixture.Owner),false)]},default);Assert.Equal((0,2,0),Counts(moved));
         snapshot=await store.ReadBatchAsync(fixture.Owner,ids,default);
         Assert.All(snapshot!.Documents,d=>Assert.Equal(fixture.Folder,Assert.Single(d.Placements).Folder));
         int hidden=Assert.Single(await db.QueryAsync<int>("Test.BatchHidden","SELECT КодДокумента FROM dbo.Документы WHERE НомерДокумента='DV-TEST-139'",null,default));
@@ -57,7 +57,7 @@ public sealed class WorkBatchSqlStandTests
         await fixture.SeedMessages();
         await store.ApplyBatchAsync(new(fixture.Owner,ids,[new(new(fixture.Owner),true),new(fixture.Folder,true)]),default);
         var state=await store.ReadBatchAsync(fixture.Owner,ids,default);Assert.Equal(new[]{ids[0]},state!.UnreadDocumentIds);
-        Assert.Equal(new(0,4,0),await store.ApplyBatchAsync(new(fixture.Owner,ids,[],true,false),default));
+        Assert.Equal((0,4,0),Counts(await store.ApplyBatchAsync(new(fixture.Owner,ids,[],true,false),default)));
         Assert.All(await fixture.MessageRows(),x=>Assert.Null(x.ReadAt));
         // Re-enter work, then prove both membership deletion and message reading roll back after the stored procedures ran.
         await store.ApplyBatchAsync(new(fixture.Owner,ids,[new(new(fixture.Owner),true)]),default);
@@ -65,7 +65,7 @@ public sealed class WorkBatchSqlStandTests
         await Assert.ThrowsAsync<DocumentWorkException>(()=>new SqlWorkBatchStore(new AfterWrite(db,"RAISERROR('Synthetic post-read failure',16,1);")).ApplyBatchAsync(end,default));
         Assert.All(await fixture.MessageRows(),x=>Assert.Null(x.ReadAt));
         Assert.All((await store.ReadBatchAsync(fixture.Owner,ids,default))!.Documents,x=>Assert.Single(x.Placements));
-        Assert.Equal(new(0,2,1),await store.ApplyBatchAsync(end,default));
+        Assert.Equal((0,2,1),Counts(await store.ApplyBatchAsync(end,default)));
         var messages=await fixture.MessageRows();
         Assert.Equal(2,messages.Count(x=>x.ReadAt.HasValue));
         Assert.All(messages.Where(x=>x.DocumentId!=ids[0] || x.EmployeeId!=fixture.Owner || x.ParentId.HasValue),x=>Assert.Null(x.ReadAt));
@@ -73,6 +73,7 @@ public sealed class WorkBatchSqlStandTests
         Assert.Empty((await store.ReadBatchAsync(fixture.Owner,ids,default))!.UnreadDocumentIds);
         Assert.Equal(3,(await db.QueryAsync<int>("Test.BatchArchive","SELECT КодДокумента FROM dbo.Документы WHERE Описание=@Marker",new{fixture.Marker},default)).Count);
     }
+    private static (int,int,int) Counts(WorkBatchReceipt? receipt) => (receipt!.Added,receipt.Removed,receipt.ReadDocuments);
     internal sealed class Fixture:IAsyncDisposable
     {
         internal readonly SqlDatabaseExecutor Db=Executor();internal int Owner;internal WorkFolderKey Folder=null!;

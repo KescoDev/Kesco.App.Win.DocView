@@ -81,7 +81,19 @@ public sealed class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) :
         return employee == 1 || snapshot is null ? snapshot : new(snapshot.Documents.Select(s => External(s)!).ToArray(), snapshot.UnreadDocumentIds);
     }
     /// <inheritdoc />
-    public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token) =>
-        Store(request.EmployeeId) is { } store ? await store.ApplyBatchAsync(request with
-        { EmployeeId = 1, Changes = request.Changes.Select(c => new WorkFolderChange(Local(c.Folder), c.Present)).ToArray() }, token).ConfigureAwait(false) : null;
+    public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token)
+    {
+        var result = Store(request.EmployeeId) is { } store ? await store.ApplyBatchAsync(request with
+            { EmployeeId = 1, Changes = request.Changes.Select(c => new WorkFolderChange(Local(c.Folder), c.Present)).ToArray() }, token).ConfigureAwait(false) : null;
+        return ExternalReceipt(result, request.EmployeeId);
+    }
+    /// <inheritdoc />
+    public async Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
+    {
+        int employee = changes[0].Folder.EmployeeId;
+        var result = Store(employee) is { } store ? await store.ReplayBatchAsync(changes.Select(c=>c with { Folder=Local(c.Folder) }).ToArray(),token).ConfigureAwait(false) : null;
+        return ExternalReceipt(result, employee);
+    }
+    private static WorkBatchReceipt? ExternalReceipt(WorkBatchReceipt? receipt, int employee) => employee == 1 || receipt is null ? receipt :
+        receipt with { Changes = receipt.Changes.Select(c=>c with { Folder=External(c.Folder) }).ToArray() };
 }

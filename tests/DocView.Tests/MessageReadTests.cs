@@ -60,7 +60,7 @@ public sealed class MessageReadTests
     {
         var store = new Store(); var service = Service(store); var sim = new SimulatedArchiveReader();
         var history = new WorkHistory(new(sim, NullLogger<WorkBatchService>.Instance), messages: service);
-        history.RecordAdded(new(1001, new(1, new(1)), false)); var receipt = new MessageReadReceipt(2, 1001, 10, 20, false); history.RecordRead(receipt);
+        history.RecordAdded(new(1001, new(1, new(1)), true)); var receipt = new MessageReadReceipt(2, 1001, 10, 20, false); history.RecordRead(receipt);
         Assert.Equal(2, await history.ReplayAsync(false, 2, default)); Assert.Equal((receipt, true), Assert.Single(store.Replays));
         Assert.DoesNotContain((await sim.ReadAsync(1001, 1, default))!.Placements, p => p.Folder.FolderId is null);
         Assert.Equal(2, await history.ReplayAsync(true, 2, default)); Assert.Equal((receipt, false), store.Replays[1]);

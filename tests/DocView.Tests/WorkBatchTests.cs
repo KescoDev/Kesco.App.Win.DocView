@@ -15,7 +15,7 @@ public sealed class WorkBatchTests
         await using(var controller=Controller(sim,[1001,1002]))
         {
             await controller.LoadAsync();Assert.Null(Choice(controller,11).Present);
-            await controller.ApplyAsync();Assert.Equal(new(0,0,0),controller.Receipt);
+            await controller.ApplyAsync();Assert.Equal((0,0,0),(controller.Receipt!.Added,controller.Receipt.Removed,controller.Receipt.ReadDocuments));Assert.Empty(controller.Receipt.Changes);
             await controller.LoadAsync();Choice(controller,11).Present=true;await controller.ApplyAsync();Assert.Equal(1,controller.Receipt!.Added);
             await controller.LoadAsync();Choice(controller,null).Present=false;Choice(controller,10).Present=false;
             await controller.ApplyAsync();Assert.Equal(4,controller.Receipt!.Removed);
@@ -42,7 +42,8 @@ public sealed class WorkBatchTests
         await controller.LoadAsync();var first=controller.ApplyAsync();Assert.Same(first,controller.ApplyAsync());Assert.Same(first,controller.LoadAsync());
         await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
         var close=controller.DisposeAsync().AsTask();Assert.False(close.IsCompleted);Assert.True(store.Token.IsCancellationRequested);
-        Assert.Equal(new[]{1001,1002},store.Request!.DocumentIds);store.Completion.SetResult(new(0,4,0));
+        Assert.Equal(new[]{1001,1002},store.Request!.DocumentIds);store.Completion.SetResult(new(0,4,0)
+        {Changes=[new(1001,new(1),false),new(1001,new(1,10),false),new(1002,new(1),false),new(1002,new(1,10),false)]});
         await first;await close;Assert.Equal(1,store.Writes);Assert.Equal(4,controller.Receipt!.Removed);Assert.True(controller.RequiresOwnerRefresh);
     }
     [Fact]
@@ -61,7 +62,7 @@ public sealed class WorkBatchTests
         Assert.False(controller.CanApply);await controller.LoadAsync();Assert.NotNull(controller.Snapshot);
         await editor.SaveAsync("batch destination");await controller.CompleteCreateFolderAsync(editor);
         Assert.False(Choice(controller,null).Present);Choice(controller,editor.SavedFolder!.Key.FolderId).Present=true;await controller.ApplyAsync();
-        Assert.Equal(new(1,1,0),controller.Receipt);Assert.True(controller.RequiresOwnerRefresh);
+        Assert.Equal((1,1,0),(controller.Receipt!.Added,controller.Receipt.Removed,controller.Receipt.ReadDocuments));Assert.True(controller.RequiresOwnerRefresh);
     }
     [Fact]
     public async Task UnavailableMemberInvalidatesWholeSnapshotAndCancelDoesNotWrite()
@@ -107,6 +108,7 @@ public sealed class WorkBatchTests
         new(1,ids,ending,Service(store??s),new(s,NullLogger<ArchiveBrowser>.Instance),new(s,NullLogger<FolderCreator>.Instance));
     private sealed class Store(SimulatedArchiveReader sim):IWorkBatchStore
     {
+        public Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes,CancellationToken token)=>sim.ReplayBatchAsync(changes,token);
         internal int Reads,Writes;internal bool LoseResponse,Wait;internal CancellationToken Token;internal WorkBatchRequest? Request;internal WorkBatchSnapshot? Snapshot;
         internal TaskCompletionSource<WorkBatchReceipt?>? Completion;internal readonly TaskCompletionSource Entered=new(TaskCreationOptions.RunContinuationsAsynchronously);
         public async Task<WorkBatchSnapshot?> ReadBatchAsync(int employee,IReadOnlyList<int> ids,CancellationToken token)

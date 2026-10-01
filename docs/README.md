@@ -16,7 +16,7 @@
 [перенос/порядок папок](features/folder-move.md),
 [добавление одного документа в работу и его расположения](features/document-work.md),
 [пакетные расположения и завершение работы](features/work-batch.md),
-[undo/redo рабочих операций с ограничениями legacy](features/work-history.md),
+[undo/redo целых рабочих действий](features/work-history.md),
 [замещения и права рабочих операций](features/substitutions.md),
 [просмотр сообщений и счётчики](features/messages.md),
 [ручное и автоматическое прочтение с общей историей](features/message-read.md), а также

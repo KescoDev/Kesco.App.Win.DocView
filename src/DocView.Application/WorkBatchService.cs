@@ -12,6 +12,8 @@ public interface IWorkBatchStore
     /// <summary>Rechecks all access before writes; owns transaction, preserves existing triggers and rolls back pre-commit failures.</summary>
     /// <remarks>Null means access/target loss with no changes. No retry after an uncertain commit response.</remarks>
     Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token);
+    /// <summary>Rechecks all rights and atomically restores the requested pairs; unrelated placements and messages remain unchanged.</summary>
+    Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token);
 }
 
 /// <summary>Application boundary for multiple-selection placements and end-work, called by the queued MVC controller.</summary>
@@ -55,8 +57,42 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
             if (receipt is not null && (receipt.Added < 0 || receipt.Removed < 0 || receipt.ReadDocuments < 0 ||
                 receipt.Added > (long)ids.Length * changes.Count(x => x.Present) ||
                 receipt.ReadDocuments > (request.ReadMessages ? ids.Length : 0))) throw new InvalidDataException("Invalid work batch receipt.");
+            if (receipt is not null) ValidateReceipt(receipt, request.EmployeeId, ids);
             return receipt;
         }, token);
+    }
+    /// <summary>Replays one complete user action in one transaction; confirmed results survive late cancellation.</summary>
+    /// <remarks>Used by WorkHistory. Each pair is idempotently set to its target state; no automatic retry.</remarks>
+    public Task<WorkBatchReceipt?> ReplayAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
+    {
+        var captured = CaptureChanges(changes);
+        int employee = captured[0].Folder.EmployeeId;
+        var ids = captured.Select(x => x.DocumentId).Distinct().ToArray();
+        return RunAsync("WorkBatch.Replay", ids.Length, async ct =>
+        {
+            var receipt = await store.ReplayBatchAsync(captured, ct).ConfigureAwait(false);
+            if (receipt is not null) ValidateReceipt(receipt, employee, ids);
+            return receipt;
+        }, token);
+    }
+    /// <summary>Captures bounded, unique membership transitions before history storage or provider execution.</summary>
+    internal static WorkMembershipChange[] CaptureChanges(IReadOnlyList<WorkMembershipChange> changes)
+    {
+        var copy = changes.ToArray();
+        if (copy.Length is 0 or > 10000 || copy.Any(x => x.DocumentId <= 0 || x.Folder.EmployeeId != copy[0].Folder.EmployeeId) ||
+            copy.Select(x => (x.DocumentId, x.Folder)).Distinct().Count() != copy.Length ||
+            copy.Select(x => x.DocumentId).Distinct().Count() > MaximumDocuments)
+            throw new ArgumentException("Invalid work history changes.");
+        return copy;
+    }
+    private static void ValidateReceipt(WorkBatchReceipt receipt, int employee, IReadOnlyList<int> ids)
+    {
+        if (receipt.Added < 0 || receipt.Removed < 0 || receipt.ReadDocuments < 0 ||
+            receipt.Changes.Count != (long)receipt.Added + receipt.Removed ||
+            receipt.Changes.Count(x => x.Present) != receipt.Added ||
+            receipt.Changes.Any(x => x.Folder.EmployeeId != employee || !ids.Contains(x.DocumentId)))
+            throw new InvalidDataException("Invalid committed membership changes.");
+        if (receipt.Changes.Count > 0) CaptureChanges(receipt.Changes);
     }
     private static int[] Capture(int employeeId, IReadOnlyList<int> ids)
     {

@@ -37,17 +37,17 @@ public sealed class SubstitutionTests
     }
 
     [Fact]
-    public async Task BatchAndHistoryRetainEmployeeAndLegacySourceOnlyRestoration()
+    public async Task BatchAndHistoryRetainEmployeeAndRestoreAllPlacements()
     {
         var own = new SimulatedArchiveReader(); var sim = new SimulatedSubstitutionArchive(own);
         var service = Service(sim); await using var history = new WorkHistoryController(new WorkHistory(service));
-        await using var controller = new WorkBatchController(2, [1001], true, service, Browser(sim), Creator(own), history, new(2, 1010));
+        await using var controller = new WorkBatchController(2, [1001], true, service, Browser(sim), Creator(own), history);
         await controller.LoadAsync(); Assert.True(controller.CanApply); Assert.False(controller.CanManageFolders);
         controller.ReadMessages = true; await controller.ApplyAsync();
-        Assert.Equal(new(0, 2, 1), controller.Receipt);
+        Assert.Equal((0,2,1),(controller.Receipt!.Added,controller.Receipt.Removed,controller.Receipt.ReadDocuments));
         Assert.Equal(2, (await sim.ReadAsync(1001, 1, default))!.Placements.Count);
         await history.ReplayAsync(false);
-        Assert.Equal(new(2, 1010), Assert.Single((await sim.ReadAsync(1001, 2, default))!.Placements).Folder);
+        Assert.Equal(new[]{new WorkFolderKey(2),new WorkFolderKey(2,1010)}, (await sim.ReadAsync(1001, 2, default))!.Placements.Select(p=>p.Folder));
         Assert.Empty((await sim.ReadBatchAsync(2, [1001], default))!.UnreadDocumentIds);
     }
 

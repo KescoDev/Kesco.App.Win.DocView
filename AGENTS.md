@@ -22,11 +22,16 @@ older branch/publication instructions below:
   during this window, immediately start the next planned scenario after completing
   one. Pause only for a genuinely mandatory unresolved user decision or at the
   end of that window; do not request routine confirmation at scenario boundaries.
-- For B04.03 work undo/redo, the user explicitly selected the legacy limitations:
-  group placement additions record only the first document; placement removal has
-  no history; undo end-work restores only the captured source folder per document,
-  never all former placements. Message reading is not undone. Do not replace this
-  with whole-batch snapshot restoration. See `docs/features/work-history.md`.
+- On 2026-10-01 the user superseded the earlier exact-legacy B04.03 decision:
+  undo/redo must cover a whole user action and all actually changed placements
+  of every affected document, including removals and end-work. Capture changes
+  inside the write transaction; duplicate/no-op commands must not undo preexisting
+  memberships. Incidental message reading is not part of placement history.
+- B06.02 must reject sending when normalized text/recipient pairs produce no
+  actual message; SendAndDel must not remove work in that case. Both approved
+  business divergences are recorded separately in `docs/legacy-divergences.md`.
+- Continue along the migration plan without routine pauses until the next
+  unresolved business decision, as the user reiterated on 2026-10-01.
 - B05.02 covers active substitutions and work-operation permissions. The user
   explicitly moved shared folders to separate scenario B05.04: legacy loaders
   are disabled, so agree on restoration semantics before implementing them.

@@ -98,3 +98,7 @@ sharing/delete). Channel ёмкости 1, один consumer, повтор кн�
 задачу; закрытие дочернего окна отменяет/дожидается активного I/O, менеджер дренирует
 consumer. Неопределённая запись запрещает повтор до явного refresh. Состав и
 выбранные адресаты хранятся вне WPF; удаление требует explicit confirmation.
+
+DIV-002: WorkBatchController registers the committed receipt as one history action;
+its former captured source-folder argument is removed. WorkHistoryController still
+owns the capacity-one event queue. Duplicate/no-op adds do not invalidate redo.

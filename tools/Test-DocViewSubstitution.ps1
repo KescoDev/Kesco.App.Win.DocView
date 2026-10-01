@@ -2,7 +2,7 @@
 .SYNOPSIS
 Checks substitution work permissions and owner isolation in WPF using --demo-substitution and scoped UIA.
 .DESCRIPTION
-Checks own-only folder administration and substituted source-folder restoration,
+Checks own-only folder administration and substituted all-placement restoration,
 redo, menu/button availability and clearing. No SQL. Artifacts remain outside Git.
 #>
 [CmdletBinding()]
@@ -74,13 +74,13 @@ try{
     Commit-Batch 'Готово. Добавлено: 0; удалено из работы: 3; прочитано документов: 0.'
     Wait-For {(Find-Control $root 'Archive.Status').Current.Name -eq 'В папке нет документов.'} 'End-work did not remove placements'
     Replay $false
-    Wait-For {$null -ne (Find-Control $root 'Document.100252')} 'Undo lost substitute context'
+    Wait-For {$null -ne (Find-Control $root 'Document.100254')} 'Undo lost substitute context'
     Screenshot 'substitution-undo.png'
     Act 'select' 'Folder.2.0';Wait-For {$null -ne (Find-Control $root 'Document.100002')} 'Substitute root missing'
-    if($null -ne (Find-Control $root 'Document.100001')){throw 'Undo restored extra substitute root'}
+    Wait-For {$null -ne (Find-Control $root 'Document.100252')} 'Undo did not restore substitute root'
     Act 'select' 'Folder.1.0';Wait-For {$null -ne (Find-Control $root 'Document.1')} 'Own work altered'
     if(-not (Find-Control $root 'Archive.CreateFolder').Current.IsEnabled){throw 'Own folder administration lost'}
-    Screenshot 'own-work-preserved.png';$checks.Add('end-work-source-only-undo-and-independent-own-work')
+    Screenshot 'own-work-preserved.png';$checks.Add('end-work-all-placement-undo-and-independent-own-work')
     Act 'close' '';if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Queue shutdown failed'}
     $report=[pscustomobject]@{Scenario='Substitution permissions';Success=$true;Checks=$checks.ToArray();UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
     $report | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $ArtifactDirectory 'scenario.json') -Encoding UTF8;$report
