@@ -14,10 +14,11 @@
 Переносимый MVC Core управляет очередями, отменой и detached editor sessions.
 
 Проверки и ограничения ведутся в [search-validation.md](search-validation.md).
-Полный SQL-enabled набор: 1057 PASS; source workflow/editor/type GUI: 8/15/5
+Полный SQL-enabled набор: 1060 PASS; source workflow/editor/type GUI: 8/15/5
 проверок. Дополнительно saved-tree GUI: 7 PASS, включая overwrite и закрытие
-владельца с открытым rename. Это не закрывает visual acceptance: совпадающие
-runtime-снимки legacy при одинаковых DPI/данных ещё не сопоставлены.
+владельца с открытым rename. По новому решению пользователя достаточно около
+80% сходства: source layout и просмотренные checkpoints подтверждают текущую
+узнаваемую композицию, точный процент не измерялся. Runtime-пара снимков — B19.
 Внешние web selectors отложены пользователем; полная DocControl поверхность
 и отдельное content window относятся к B10. Четыре дополнительных SQL lookup-контракта проверены; lifecycle/revocation coverage продолжается.
 

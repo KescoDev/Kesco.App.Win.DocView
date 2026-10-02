@@ -2,11 +2,16 @@
 
 ## Текущий source-shaped workflow — 02.10.2026
 
+Актуальный visual target по решению пользователя 02.10.2026 — примерно 80%
+сходства, без строгого matched-baseline требования. Source geometry и просмотренные
+checkpoints подтверждают узнаваемую композицию поиска/редакторов; точный процент
+не измерялся. Отсутствие runtime-пары legacy больше не блокирует этот этап.
+
 Main использует SourceSearchWindow, source condition editors и общий Found grid.
 Проверено после wiring и отладки:
 
 - Release solution: 0 ошибок/предупреждений, без DB guards.
-- Полный SQL-enabled набор: **1057 PASS, 0 FAIL, 0 SKIP**, 1 мин 21 с.
+- Полный SQL-enabled набор: **1060 PASS, 0 FAIL, 0 SKIP**, 1 мин 19 с.
   Новые 48 случаев: SourceSearchLocalWorkflowTests, SourceSearchEditorDraftTests,
   SourceSearchDirectoryTests и SourceSearchSqlStandTests. SQL DML выполнялся
   в откатываемых fixtures; accounting simulator читался отдельно без DDL.
@@ -54,12 +59,23 @@ Test-DocViewFoundSearch/Test-DocViewSearchEditor теперь совместим
 из Main прототипу, доступны в Git history и не выдаются за актуальное GUI-покрытие.
 Их predicate/repair/CAS coverage сохраняется в unit/SQL tests.
 
-**Открыто:** точные SQL/lifecycle
-проверки остальных новых lookup-портов, matched legacy screenshots при одинаковых
-DPI/данных/состоянии, GUI revocation во время linked preview. Внешние web selectors
+SourceLookupLifetimeTests дополнительно проверяет поздние ответы при закрытии
+storage picker и смене ввода сотрудника, а также одновременную отмену обеих
+загрузок printed-form picker. Последний тест воспроизвёл последовательную отмену;
+исправлено: оба slot закрываются до ожидания любого из них. 12 targeted tests
+прошли. Release solution: 0 warnings/errors. Повтор source-editor GUI — 15 PASS,
+`%TEMP%/docview-source-editors-d942449db2804625ae9a6247781b8a4f`.
+
+**Отдельная дальнейшая проверка:** matched legacy screenshots при одинаковых
+DPI/данных/состоянии — B19; дополнительный GUI revocation во время linked preview —
+B09/B10 (его source/target authorization уже проверены unit/SQL). Внешние web selectors
 отложены пользователем; отдельное content window и полная DocControl поверхность —
-B10. Этап не помечен завершённым по visual acceptance. Успех demo/SQL2022 не
+B10. Точное визуальное совпадение не является текущим блокером. Успех demo/SQL2022 не
 доказывает production rights, реальную бухгалтерию или SQL Server 2008 R2 runtime.
+
+B08.01/.02 переведены в StandVerified; продолжение — B09.01. Итоговая регрессия
+после исправления shutdown: 1060 PASS, 0 FAIL, 0 SKIP, 1 мин 19 с.
+Это завершение локальной проверки этапа, не production acceptance.
 
 ## Историческая проверка прежнего search entry — 01.10.2026
 

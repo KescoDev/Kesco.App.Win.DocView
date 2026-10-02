@@ -38,36 +38,23 @@ older branch/publication instructions below:
   integration/baseline work. Continue local migration; keep their adapter seams
   and report unavailable external actions explicitly. Do not invent replacement
   HTML, auto-connect to production, or count these deferred windows as validated.
-- **Visual legacy parity is mandatory:** reproduce the legacy GUI in the new
-  project as visually identically as practical, rather than merely preserving
-  its general style. This latest user requirement supersedes the weaker visual
-  guidance below. **Matching the legacy visual composition is a mandatory current
-  acceptance condition for every migrated window/dialog and its GUI scenarios.**
-  Apply it during the current implementation, not only in a final UI-polish stage.
-  Do not mark the window/scenario complete when its composition differs from the
-  legacy baseline, even if its functional actions pass. Do not treat a documented
-  DIV alone as permission to bypass this mandatory composition requirement.
-  Design each window/dialog directly from its legacy counterpart:
-  preserve panel composition and order, placement and proportions, splitters,
-  menus/toolbars and command grouping, tabs, labels, grids/columns, visual hierarchy,
-  default visibility and important keyboard/mouse interactions. Inspect the legacy
-  layout/resources and runtime changes before implementing the View; compare
-  screenshots at equivalent window size, DPI, language and application state.
-  Run GUI scenarios in this actual target composition from the start, not in a
-  temporary simplified layout that is replaced after testing. Include layout and
-  screenshot checkpoints as well as functional assertions; record any remaining
-  difference and its validation status. Write the scenarios themselves against
-  the legacy visual workflow from the outset: the corresponding visible areas,
-  command locations, menu/dialog sequence and keyboard/mouse actions. Stable
-  semantic selectors may differ in the new controls, but they must exercise the
-  reproduced legacy layout. Do not design tests around an alternative simplified
-  UI and treat their success as validation of legacy visual parity.
-  New WPF controls, C#-only visual trees,
-  MVC/layer boundaries, asynchronous work, lazy loading and virtualization remain
-  mandatory. Do not copy obsolete control implementations or sacrifice these
-  requirements for pixel similarity. Document necessary intentional differences
-  in the single legacy-divergence register before applying them; never silently
-  redesign an already established user workflow.
+- **Current visual target: approximately 80% legacy similarity (user decision
+  2026-10-02).** This supersedes earlier strict/near-identical visual acceptance
+  requirements, including older statements in this file and migration documents.
+  Preserve recognizable overall composition, major panels and their relative
+  placement, command grouping, navigation and dialog sequence. Build GUI scenarios
+  against those source workflows from the outset. Exact pixels, spacing, fonts,
+  icons and control rendering are not current stage blockers. Modern WPF controls,
+  C#-only visual trees, MVC/layer boundaries, asynchronous work, lazy loading and
+  virtualization remain mandatory. Record remaining visual differences and their
+  validation status; do not claim a measured similarity percentage without an
+  explicit measurement method. Source layout analysis plus inspected modern GUI
+  checkpoints is sufficient for current approximate visual review when a matched
+  legacy runtime screenshot is unavailable. A missing exact screenshot comparison
+  alone must not keep B08 or another stage open. Functional correctness, business
+  parity, authorization, finite GUI deadlines and owned resource cleanup are not
+  relaxed by this visual tolerance. Matched legacy screenshots remain useful
+  evidence when available; final polish is tracked separately.
   Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
   for the source layout map, current gaps and the form-by-form validation procedure.
   B09 picker call paths and implementation assignments are detailed in

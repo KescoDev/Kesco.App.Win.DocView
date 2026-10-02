@@ -91,5 +91,11 @@ public sealed class PrintedFormPickerController(CatalogBrowser browser) : INotif
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
     /// <inheritdoc />
-    public async ValueTask DisposeAsync() { await typeLoad.DisposeAsync(); await formLoad.DisposeAsync(); }
+    public async ValueTask DisposeAsync()
+    {
+        // Invalidate both directories before waiting: a slow type read must not leave forms publishing after close.
+        var types = typeLoad.DisposeAsync().AsTask();
+        var forms = formLoad.DisposeAsync().AsTask();
+        await Task.WhenAll(types, forms);
+    }
 }
