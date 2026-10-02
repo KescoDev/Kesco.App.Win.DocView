@@ -22,6 +22,16 @@ internal static class Program
         bool sqlNotifications = args.Contains("--sql-notifications", StringComparer.OrdinalIgnoreCase);
         bool demo = substitutions || autoReadDemo || notificationDemo || integrityDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
         if (sqlNotifications && demo) throw new ArgumentException("SQL notifications cannot be combined with demo mode.");
+        // Explicit TEMP fixture enables profile-reopen GUI tests without touching an operator's settings.
+        int profileArgument=Array.FindIndex(args,x=>string.Equals(x,"--demo-display-profile",StringComparison.OrdinalIgnoreCase));
+        string? demoProfile=null;
+        if(profileArgument>=0)
+        {
+            if(!demo||profileArgument+1>=args.Length)throw new ArgumentException("Display fixture requires demo mode and a TEMP file path.");
+            demoProfile=Path.GetFullPath(args[profileArgument+1]);
+            string temporaryRoot=Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+            if(!demoProfile.StartsWith(temporaryRoot,StringComparison.OrdinalIgnoreCase))throw new ArgumentException("Display fixture must be inside TEMP.");
+        }
         var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
         using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
         var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
@@ -178,6 +188,7 @@ internal static class Program
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
             CreateSearch,catalog,
             (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow,
-            demo?null:new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json"))));
+            demo?(demoProfile is null?null:new JsonWorkspaceDisplayStore(demoProfile)):
+                new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json"))));
     }
 }

@@ -1116,6 +1116,10 @@ Legacy Style/ColParams и MainFormDialog используют options folders/re
 Default main layout — DIV-052; явное ручное изменение layout сохраняется отдельно.
 Причина: сменяемость WPF, отсутствие registry-зависимости бизнес-слоёв и тестируемость.
 Статус: принято, реализация/проверки B02.02 в работе.
+
+Проверено на стенде B02.02: enum aliases и whole-set ordering, NULL/stable ties,
+неизменность разрешённого состава Work/Catalog/Found; GUI header ASC/DESC + paging.
+Production collation/SQL2008R2 runtime ещё не проверены; см. workspace assignment.
 ## DIV-055 — Выделение нескольких страниц и повторная сверка
 
 Решение Codex по делегированному правилу DIV, 02.10.2026, B02.02.

@@ -15,18 +15,29 @@ public sealed class WorkspaceDisplayController(IWorkspaceDisplayStore? store,ILo
         new BoundedChannelOptions(1){SingleReader=true,SingleWriter=true,FullMode=BoundedChannelFullMode.DropOldest});
     private readonly CancellationTokenSource lifetime=new();
     private Task? consumer;
+    private Task? initialization,disposal;
+    private CancellationTokenSource? loading;
     private bool closed;
     private readonly Dictionary<DocumentListStyle,DocumentListProfile> defaults=[];
     /// <summary>Current validated immutable local snapshot, independent of catalog DB settings.</summary>
     public WorkspaceDisplayPreferences Current {get;private set;}=WorkspaceDisplayPreferences.Default;
-    /// <summary>Loads once before initial navigation; invalid/unavailable preferences preserve defaults and emit a warning.</summary>
-    public async Task InitializeAsync(CancellationToken token=default)
+    /// <summary>Loads once before initial navigation; repeated calls share the first owner's observed Task.</summary>
+    /// <remarks>Initial owner cancellation propagates; shutdown cancels/drains this read separately from final saves.
+    /// Invalid/unavailable local preferences retain defaults with a warning. No Dispatcher is required by storage.</remarks>
+    public Task InitializeAsync(CancellationToken token=default)=>closed?Task.CompletedTask:initialization??=InitializeCoreAsync(token);
+    private async Task InitializeCoreAsync(CancellationToken token)
     {
-        if(closed||consumer is not null)return;
+        using var cancellation=CancellationTokenSource.CreateLinkedTokenSource(token);loading=cancellation;
+        try
+        {
         if(store is not null)
-            try{var value=await store.ReadAsync(token);value.Validate();if(!closed)Current=value;}
+            try{var value=await store.ReadAsync(cancellation.Token);cancellation.Token.ThrowIfCancellationRequested();value.Validate();if(!closed)Current=value;}
+            catch(OperationCanceledException)when(!cancellation.IsCancellationRequested)
+            {logger.LogWarning("Display preferences read deadline expired; defaults retained");}
             catch(Exception error)when(error is not OperationCanceledException){logger.LogWarning("Display preferences unavailable ({ErrorType}); defaults retained",error.GetType().Name);}
         if(!closed)consumer=ConsumeAsync();
+        }
+        finally{loading=null;}
     }
     /// <summary>Returns the saved source style or a detached default profile.</summary>
     public DocumentListProfile Profile(DocumentListStyle style)
@@ -59,9 +70,12 @@ public sealed class WorkspaceDisplayController(IWorkspaceDisplayStore? store,ILo
         catch(OperationCanceledException)when(lifetime.IsCancellationRequested){ }
     }
     /// <summary>Observes the last save; shutdown deadline cancels cooperative file I/O without leaving a detached worker.</summary>
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
+    private async Task DisposeCoreAsync()
     {
-        if(closed)return;closed=true;queue.Writer.TryComplete();lifetime.CancelAfter(TimeSpan.FromSeconds(6));
+        closed=true;queue.Writer.TryComplete();loading?.Cancel();lifetime.CancelAfter(TimeSpan.FromSeconds(6));
+        if(initialization is not null)
+            try{await initialization.ConfigureAwait(false);}catch(OperationCanceledException){ }
         if(consumer is not null)await consumer.ConfigureAwait(false);lifetime.Dispose();
     }
 }

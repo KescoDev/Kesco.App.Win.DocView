@@ -292,6 +292,11 @@ internal sealed partial class MainWindow : Window
         Column("Сообщение", nameof(WorkDocument.MessageAt), 135, "dd.MM.yyyy HH:mm");
         Column("Проведено", nameof(WorkDocument.AccountingMarks), 70); Column("Описание", nameof(WorkDocument.Description), 220);
         Column("Код", nameof(WorkDocument.DocumentId), 80);
+        foreach(var column in grid.Columns)
+        {
+            var header=new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
+            header.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,"Archive.Column."+column.SortMemberPath));column.HeaderStyle=header;
+        }
         grid.Sorting+=async(_,e)=>{e.Handled=true;if(Enum.TryParse<DocumentSortField>(e.Column.SortMemberPath,out var field))await RunAsync(()=>workspace.SortByAsync(field));};
         grid.ColumnReordered+=(_,_)=>CaptureColumns();
         grid.PreviewMouseLeftButtonUp+=(_,_)=>CaptureColumns();
@@ -387,6 +392,7 @@ internal sealed partial class MainWindow : Window
             history?.IsBusy==true||history?.IsUncertain==true?history.Status:workspace.Status;
         if(readStatus is not null)readStatus.ToolTip=readStatus.Text;
         if(activeStatus is not null&&workspace.Catalog.PinnedSettingsWarning.Length>0)activeStatus.Text+=" · "+workspace.Catalog.PinnedSettingsWarning;
+        if(activeStatus is not null&&workspace.SelectedCount>0)activeStatus.Text+=$" · Выбрано: {workspace.SelectedCount}";
         historyStatus.ToolTip=historyStatus.Text;
         if (workspace.IsCardBusy) card.Text = "Загрузка реквизитов…";
         else if (workspace.Details is { } d)card.Text=$"{d.Title} · {d.Number} · {d.DocumentDate:dd.MM.yyyy} · #{d.DocumentId}";
@@ -584,12 +590,17 @@ internal sealed partial class MainWindow : Window
     private async Task OpenSendAsync()
     {
         if(!CanOpenSend)return;
-        var context=await interactions.PrepareSendAsync(CapturedDocuments());
-        if(closing || workWindow is not null)return;
+        var source=model.SelectedFolder!.Key;
+        var context=await interactions.PrepareCapturedSendAsync(source,CapturedDocuments());
+        if(closing || workWindow is not null || !workspace.IsWork || model.SelectedFolder?.Key!=context.Source)return;
         var operation=sendFactory!(context.Source,context.Documents.ToArray());workController=operation;workWindow=new MessageSendWindow(operation,mailingFactory!){Owner=this};
         workWindow.Closed+=async(_,_)=>
         {await operation.DisposeAsync();workWindow=null;workController=null;
-            if(!closing)await RunAsync(()=>interactions.CompleteSendAsync(context,operation));UpdateState();};
+            if(!closing)await RunAsync(async()=>
+            {
+                await interactions.CompleteSendAsync(context,operation);workspace.ReconcileSelection();
+                if(workspace.IsWork&&model.SelectedFolder?.Key==context.Source&&context.Documents.Count==1)workspace.AdoptCurrentDocument();
+            });UpdateState();};
         workWindow.Show();UpdateState();
     }
     /// <summary>Owns the independent list manager and its queued controller for this window lifetime.</summary>
@@ -619,7 +630,7 @@ internal sealed partial class MainWindow : Window
         workWindow.Closed+=async(_,_)=>
         {
             await operation.DisposeAsync();workWindow=null;workController=null;
-            if(!closing && operation.RequiresOwnerRefresh)await RunAsync(model.RefreshAsync);
+            if(!closing && operation.RequiresOwnerRefresh)await RunAsync(workspace.RefreshAsync);
             UpdateState();
         };
         workWindow.Show();UpdateState();return Task.CompletedTask;
@@ -634,7 +645,7 @@ internal sealed partial class MainWindow : Window
         workWindow.Closed += async (_, _) =>
         {
             await operation.DisposeAsync(); workWindow = null; workController = null;
-            if (!closing && operation.RequiresOwnerRefresh) await RunAsync(model.RefreshAsync);
+            if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
             UpdateState();
         };
         workWindow.Show(); UpdateState(); return Task.CompletedTask;
@@ -653,7 +664,7 @@ internal sealed partial class MainWindow : Window
     private async Task ReplayHistoryAsync(bool forward,int count=1)
     {
         if(!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo))return;
-        await interactions.ReplayHistoryAsync(history,forward,count,()=>!closing);UpdateState();
+        await interactions.ReplayHistoryAsync(history,forward,count,()=>!closing);workspace.ReconcileSelection();UpdateState();
     }
     /// <summary>Provides legacy multi-undo/redo selection through an accessible context menu; each item includes all newer entries.</summary>
     private void AttachHistoryMenu(Button button,bool forward)

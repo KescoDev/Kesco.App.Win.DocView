@@ -18,12 +18,23 @@ public sealed class ArchiveInteractionController(ArchiveViewModel archive)
     /// <summary>Captures source and successor before the legacy pre-compose read action can replace list rows.</summary>
     /// <remarks>Only current-page rows are accepted. Read errors retain the existing controller status;
     /// as in the original workflow, a completed read attempt does not prevent opening the composer.</remarks>
-    public async Task<ArchiveSendContext> PrepareSendAsync(IReadOnlyList<WorkDocument> selection)
+    public Task<ArchiveSendContext> PrepareSendAsync(IReadOnlyList<WorkDocument> selection)
     {
         var source = archive.SelectedFolder?.Key ?? throw new InvalidOperationException("No selected folder.");
         var selected = selection.Where(archive.Documents.Contains).ToArray();
+        return PrepareCapturedSendAsync(source, selected);
+    }
+
+    /// <summary>Prepares a workspace-verified cross-page selection from one captured Work source.</summary>
+    /// <remarks>Only WorkspaceSelection may supply retained snapshots. They are not permissions: message/read
+    /// services recheck access to every ID. The current folder must still match before the read is enqueued.
+    /// A successor is captured only for a single document on the visible page. Caller owns/awaits this Task.</remarks>
+    public async Task<ArchiveSendContext> PrepareCapturedSendAsync(WorkFolderKey source, IReadOnlyList<WorkDocument> selected)
+    {
+        if (archive.SelectedFolder?.Key != source) throw new InvalidOperationException("Send source changed.");
         var ids = selected.Select(x => x.DocumentId).Distinct().ToArray();
-        if (ids.Length is 0 or > 100) throw new ArgumentException("Select between one and 100 current documents.", nameof(selection));
+        if (ids.Length is 0 or > 100 || ids.Any(id => id <= 0))
+            throw new ArgumentException("Select between one and 100 documents in one Work source.", nameof(selected));
         int index = ids.Length == 1 ? archive.Documents.ToList().FindIndex(d => d.DocumentId == ids[0]) : -1;
         int? next = index >= 0 && index + 1 < archive.Documents.Count ? archive.Documents[index + 1].DocumentId : null;
         var context = new ArchiveSendContext(source, Array.AsReadOnly(ids), next);

@@ -37,7 +37,9 @@ internal sealed class DocumentColumnsWindow : Window
         var apply=new Button{Content="OK",IsDefault=true,Margin=new(3),Padding=new(12,3,12,3)};AutomationProperties.SetAutomationId(apply,"Columns.Apply");footer.Children.Add(apply);
         apply.Click+=async(_,_)=>
         {
-            if(saving)return;grid.CommitEdit(DataGridEditingUnit.Cell,true);grid.CommitEdit(DataGridEditingUnit.Row,true);
+            if(saving)return;
+            if(!grid.CommitEdit(DataGridEditingUnit.Cell,true)||!grid.CommitEdit(DataGridEditingUnit.Row,true))
+            {error.Text="Исправьте значения ширины.";return;}
             if(System.Windows.Controls.Validation.GetHasError(grid)){error.Text="Исправьте значения ширины.";return;}
             DocumentListProfile profile;
             try{profile=model.Accept();}catch(Exception failure)when(failure is InvalidDataException or ArgumentException){error.Text="Оставьте хотя бы одну колонку; ширина должна быть от 35 до 2000.";return;}

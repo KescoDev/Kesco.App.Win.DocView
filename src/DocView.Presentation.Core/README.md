@@ -208,3 +208,9 @@ is exclusive to this surface; the imaging renderer remains composition-owned.
 Its separate preview-target slot implements DIV-051: following a relation changes
 preview/caption only, and a typed source-and-target scope rechecks access before
 metadata/decoding. Returning to the anchor repeats the original reviewed query.
+
+B02 workspace display and selection: WorkspaceDisplayController owns bounded coalescing
+saves and initialization/drain; DocumentColumnsController owns detached edits.
+WorkspaceSelection retains only source/order-scoped identities across bounded pages;
+ArchiveWorkspaceController routes captures and authoritative reconciliation. Storage
+and UI remain ports/adapters. Coverage: WorkspaceDisplayTests, WorkspaceListTests.

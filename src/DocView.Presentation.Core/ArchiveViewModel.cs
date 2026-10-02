@@ -126,7 +126,13 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public async Task RefreshAsync()
     { await RefreshCoreAsync(SelectedFolder?.Key);if(Error.Length==0)ReadMarks?.Reconciled(); }
 
-    private async Task RefreshCoreAsync(WorkFolderKey? previous)
+    /// <summary>Reconciles a workspace action while keeping the current bounded page when its folder survives.</summary>
+    /// <remarks>Uses authoritative direct-folder counters to clamp a vanished last page before the list read.
+    /// Unlike initial RefreshAsync, this does not force page zero after each write. No hidden card is probed.</remarks>
+    public async Task RefreshCurrentAsync()
+    {await RefreshCoreAsync(SelectedFolder?.Key,Offset);if(Error.Length==0)ReadMarks?.Reconciled();}
+
+    private async Task RefreshCoreAsync(WorkFolderKey? previous,int requestedOffset=0)
     {
         external.Cancel();
         ReadMarks?.CancelAutomatic();SelectedWorkItemIds=[];
@@ -139,11 +145,18 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
             Status = Folders.Count == 0 ? "Для текущей учётной записи нет доступного рабочего архива." : "Выберите папку.";
             applied = true;
         }, ReportError, value => IsBusy = value);
-        if (applied && SelectedFolder is { } folder) await SelectFolderAsync(folder);
+        if (applied && SelectedFolder is { } folder)
+        {
+            int restoredOffset=folder.Key==previous?requestedOffset:0;
+            if(folder.Counter is {} count)restoredOffset=Math.Min(restoredOffset,Math.Max(0,(count.Total-1)/100)*100);
+            await SelectFolderPageAsync(folder,restoredOffset);
+        }
     }
 
     /// <summary>Switches the visible folder and resets paging, invalidating the previous card before loading.</summary>
     public Task SelectFolderAsync(FolderNode folder)
+        =>SelectFolderPageAsync(folder,0);
+    private Task SelectFolderPageAsync(FolderNode folder,int pageOffset)
     {
         folder = Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key) ?? throw new ArgumentException("Folder is not in the visible workspace.");
         if (SelectedFolder is { } previous) previous.IsSelected = false;
@@ -153,7 +166,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         var current = folder;
         while (parents.TryGetValue(current.Key, out var parent)) { parent.IsExpanded = true; current = parent; }
         folder.IsSelected = true;
-        return LoadPageAsync(0);
+        return LoadPageAsync(pageOffset);
     }
 
     /// <summary>Changes one page while retaining server ordering; the UI enables these actions only for known boundaries.</summary>

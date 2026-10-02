@@ -151,6 +151,8 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
         foreach(var node in Flatten(Roots))node.IsSelected=node.Item.Path==path;
         Status=Documents.Count==0?"В этом контексте документов нет.":$"Документы: {Offset+1}–{Offset+Documents.Count}.";
     }
+    /// <summary>Next explicit history target, used by the workspace to prepare its display style before the read.</summary>
+    public DocumentReadContext? BackContext=>back.TryPeek(out var context)?context:null;
     /// <summary>Returns to a previous explicit context without writing settings.</summary>
     public Task BackAsync()=>Submit(false,async token=>
     {

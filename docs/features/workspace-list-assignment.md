@@ -1,6 +1,7 @@
 # B02.02 — список документов и переносимые display profiles
 
-Статус: анализ завершён, реализация начата 02.10.2026 после локальной проверки B09.
+Статус: локальная логика B02.02 реализована и проверена на стенде 02.10.2026.
+Production/SQL2008R2 parity и ещё не подключённые source contexts остаются ниже.
 Это дополнение к [обязательному заданию B02](../migration-agent-plan.md#7-b02--workspace-infogrid-фильтры-и-выделение).
 Цикл: вся логика → автоматические тесты и supervised GUI → отладка → локальный
 коммит → B05.03/.04. Снимки, credentials и временные отчёты не коммитить.
@@ -87,3 +88,50 @@ DataView. DIV-054 описывает local JSON display profiles вместо le
 Оба решения принимает Codex по делегированному пользователем правилу для DIV.
 SQL Server 2008 R2 runtime и production collation требуют отдельной проверки;
 использование ROW_NUMBER само по себе их не подтверждает.
+
+DIV-055 задаёт bounded cross-page selection (1000 Work batch / 100 compose),
+refresh/write оставляет только видимый разрешённый intersection. Work refresh
+сохраняет страницу, clamping использует direct-folder counters; после удаления
+единственной выбранной строки берётся ближайшая оставшаяся видимая строка.
+Placeholder navigation не очищает выбор. Источник списка у замещаемого использует
+Work style независимо от owner-only создания папок; Shared style остаётся отдельным.
+Display initialization и final saves имеют наблюдаемое завершение при закрытии.
+Для GUI reopen: `--demo --demo-display-profile <TEMP-path>` изолирует JSON от
+настроек оператора. Неиспользуемый старый FoundSearchWindow prototype не получает
+новые headers; основной список идёт через SearchResultsController/reader.
+
+## Проверка стенда 02.10.2026
+
+WorkspaceDisplayTests/WorkspaceListTests проверяют header cycle, immutability,
+границы профилей, detached cancel/apply/reset, JSON corruption/oversize, отмену
+atomic replacement, раздельные файлы, единственное initialization/drain, bounded
+coalescing queue, cross-page capture/clear/reconciliation, source/order invalidation,
+foreign row instances, end-work neighbour/page clamping и стили Catalog/Document.
+WorkspaceSortingSqlStandTests проверяют все допустимые aliases, full-set sort до
+малых страниц, NULL dates/stable ties и неизменность authorized membership Work,
+Catalog, Found. Fixture writes откатываются; схема, triggers и production не меняются.
+
+Первый целевой прогон — 28 PASS с ArchiveInteractionTests и SQL. Полный regression
+— **1083 PASS / 0 FAIL / 0 SKIP, 2m19s**. После полного прогона уточнены порядок
+сохранения sort intent и восстановление defaults при локальном read deadline;
+добавлены две regression проверки. Обновлённый portable B02 набор — **19 PASS**.
+Таким образом, полная suite запускалась до последних двух правок; эти правки
+проверены целевым набором, повторный полный прогон не заявляется.
+
+Test-DocViewWorkspaceDisplay — **14 PASS**, unexpected dialogs = 0, actual exit
+обоих запусков, keyboard Ctrl+Home/Down с проверенным foreground. Проверены ASC/
+DESC headers, cross-page selection, all-page clear, columns cancel/apply/reset,
+все три InfoGrid placements, visibility и fixture profile reopen. Checkpoints
+осмотрены; TEMP/docview-display-ui-11a99836a5ca4a3eaad5623b3e487e1f.
+First-page readiness с накладными расходами UIA — 2481/2033 ms, видимые UIA rows
+33/36 при provider page 100. Это не SQL latency/memory benchmark и не измерение
+всех созданных визуальных контейнеров. Виртуализация включена в WPF; большой архив,
+high-DPI и matched legacy runtime сравнение требуют отдельной B19 проверки.
+
+В отладочных GUI прогонах выявлены два разных наблюдения: открытое WPF-меню
+экспонирует один UIA element через owner/popup paths (сравниваем runtime identity,
+разные видимые элементы по-прежнему запрещены), а Collapsed pane может отсутствовать
+в UIA tree. Сценарий учитывает оба состояния. Keyboard initialization требует
+реального current cell, не только UIA SelectionItem. Неуспешные прогоны завершились
+bounded failure/cleanup; они не засчитываются как PASS. Это изменения сценария,
+не новые business DIV. Последние две Core правки не меняют проверенную компоновку.

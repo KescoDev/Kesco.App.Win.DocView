@@ -47,3 +47,9 @@ firewall. NotificationSubscriptionSession owns the returned socket through SQL
 cleanup. Bounded occupied/reserved-port search runs on the lifecycle worker.
 
 SearchCriteriaXmlEditor owns bounded temporary XML trees behind ISearchCriteriaEditor. It preserves original source on read and unknown metadata on edits; fixed conditions cannot be changed. Compatibility normalization remains separate.
+
+JsonWorkspaceDisplayStore implements IWorkspaceDisplayStore with bounded versioned
+JSON and same-directory atomic replacement for OS-user/source display profiles.
+The workspace controller serializes writes and owns tasks. This adapter owns streams
+and temporary files, applies a five-second I/O deadline, and does not touch registry
+or database settings. WorkspaceDisplayTests cover corruption, cancellation and isolation.

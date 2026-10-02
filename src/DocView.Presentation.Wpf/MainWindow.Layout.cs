@@ -140,7 +140,7 @@ internal sealed partial class MainWindow
         Item(settings,"Сообщения и подтверждения…","Menu.MessageSettings",null);
         Item(settings,"Списки рассылки…","Archive.MailingLists",OpenMailingListsAsync,mailingLists);
         Item(settings,"Настройка колонок…","Menu.Columns",OpenColumnsAsync);
-        var placement=new MenuItem{Header="Отображение сообщений…"};settings.Items.Add(placement);
+        var placement=new MenuItem{Header="Отображение сообщений…"};AutomationProperties.SetAutomationId(placement,"Messages.Placement");settings.Items.Add(placement);
         string[] names=["Под каталогом","Слева от документа","Под документом"];
         for(int i=0;i<names.Length;i++){int value=i;Item(placement,names[i],$"Messages.Placement.{i}",()=>ChangeMessagePlacementAsync(value));}
         var go=Group("Перейти…","Menu.Goto");Item(go,"в рабочую папку","Menu.GotoWork",()=>model.SelectedFolder is {} folder?workspace.SelectAsync(folder):Task.CompletedTask);
@@ -180,7 +180,7 @@ internal sealed partial class MainWindow
         try
         {
             var selected=await dialog.EditAsync();catalogDialog=null;
-            if(!closing&&selected is not null){model.DeactivateReadContext();await workspace.Catalog.SavePreferencesAsync(selected,prefs);workspace.ShowCatalogState();}
+            if(!closing&&selected is not null){model.DeactivateReadContext();workspace.Catalog.ConfigureSort(display.Profile(DocView.Application.DocumentListStyle.Catalog).Sort);await workspace.Catalog.SavePreferencesAsync(selected,prefs);workspace.ShowCatalogState();}
         }
         finally{catalogDialog=null;UpdateState();}
     }
@@ -200,7 +200,7 @@ internal sealed partial class MainWindow
             if(closing||choice is null)return;
             var prefs=snapshot??new CatalogPreferences(choice==0?null:choice);
             var changed=new CatalogPreferences(choice==0?null:choice,prefs.Grouping,prefs.IncludeSublevels,prefs.DocumentDateFilter,prefs.ArchiveDateFilter);
-            model.DeactivateReadContext();await workspace.Catalog.SavePreferencesAsync(changed,snapshot);workspace.ShowCatalogState();
+            model.DeactivateReadContext();workspace.Catalog.ConfigureSort(display.Profile(DocView.Application.DocumentListStyle.Catalog).Sort);await workspace.Catalog.SavePreferencesAsync(changed,snapshot);workspace.ShowCatalogState();
         }
         finally{catalogDialog=null;UpdateState();}
     }
