@@ -3,6 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
+/// <summary>Detached child-editor identity tied to exact original XML; Cancel needs no rollback.</summary>
+/// <remarks>A later parent edit invalidates this token even if another condition occupies the same index.</remarks>
+public sealed record SearchCriterionEditSession(string OriginalXml, SearchEditorOption Option);
+
 /// <summary>Queued editable criterion snapshots; all XML manipulation belongs to the pure Application port.</summary>
 public sealed partial class FoundSearchController
 {
@@ -12,6 +16,24 @@ public sealed partial class FoundSearchController
     public bool SupportsCriteriaEditor => criteriaEditor is not null;
     /// <summary>Current editor snapshot, null after raw XML changes or a failed load.</summary>
     public SearchEditorDocument? CriteriaDocument => editorDocument;
+    /// <summary>Source category used for display; invalid/missing root metadata falls back visually without rewriting XML.</summary>
+    public int CriteriaCategory => int.TryParse(editorDocument?.RootAttributes.GetValueOrDefault("groupIndex"), out int value) && value is >= 0 and <= 7 ? value : 0;
+    /// <summary>Explicit tab navigation persists only groupIndex on the same serialized editor queue.</summary>
+    public Task SelectCategoryAsync(int categoryId) => EditCriteriaAsync(xml => criteriaEditor!.SelectCategory(xml, categoryId));
+    /// <summary>Captures a mutable option for an owned child; no XML changes occur before OK.</summary>
+    public SearchCriterionEditSession? BeginCriterionEdit(int index)
+    {
+        if (IsBusy || editorDocument is null) return null;
+        var option = editorDocument.Options.FirstOrDefault(x => x.Index == index);
+        return option is null || option.Fixed ? null : new(editorDocument.Xml, option);
+    }
+    /// <summary>Applies child OK only to the exact captured draft; unrelated parent edits never rebase positional fields.</summary>
+    public Task CompleteCriterionEditAsync(SearchCriterionEditSession session, IReadOnlyDictionary<string, string> attributes)
+    {
+        if (editorDocument?.Xml != session.OriginalXml)
+        { CriteriaStatus = "Условия изменились. Откройте редактор условия заново."; Changed(); return Task.CompletedTask; }
+        return ApplyCriterionAsync(session.Option.Index, session.Option.Name, attributes);
+    }
     /// <summary>Safe editor validation/status without provider details.</summary>
     public string CriteriaStatus { get; private set; } = "Загрузите условия для редактирования.";
     /// <summary>Operator identity for new MyOption fields only, never a persistence authorization grant.</summary>
@@ -57,8 +79,10 @@ public sealed partial class FoundSearchController
     {
         if (SearchSourceCatalog.Find(name) is null)
         { CriteriaStatus = "Неизвестный тип условия."; Changed(); return Task.CompletedTask; }
+        int? operatorId = EditorOperatorId;
         return EditCriteriaAsync(xml =>
         {
+            int previousCount = criteriaEditor!.Read(xml).Options.Count;
             var result = criteriaEditor!.SetSelected(xml, name, selected);
             if (result.Problem != SearchSelectionProblem.None)
             {
@@ -70,7 +94,21 @@ public sealed partial class FoundSearchController
                     _ => "Конфликт условий: " + caption
                 });
             }
-            return result.Document;
+            var candidate = result.Document;
+            if (!selected || candidate.Xml == xml) return candidate;
+            // Only newly activated options receive defaults. Imported explicit employees/values are untouched.
+            foreach (var option in candidate.Options.Where(x => x.Index >= previousCount).ToArray())
+            {
+                var descriptor = SearchCriterionCatalog.Find(option.Name);
+                if (descriptor is null) continue;
+                var defaults = descriptor.Fields.Where(field => !option.Attributes.ContainsKey(field.Attribute))
+                    .ToDictionary(field => field.Attribute, field => field.CurrentOperator ?
+                        operatorId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "" : field.Default);
+                if (option.Name == "ВРаботе" && operatorId is {} id) defaults["value"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var populated = defaults.Where(x => x.Value.Length > 0).ToDictionary(x => x.Key, x => x.Value);
+                if (populated.Count > 0) candidate = criteriaEditor.Apply(candidate.Xml, option.Index, option.Name, populated);
+            }
+            return candidate;
         });
     }
     /// <summary>Explicitly removes only the selected editable condition, including an unknown condition.</summary>

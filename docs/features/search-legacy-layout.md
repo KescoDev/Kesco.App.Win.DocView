@@ -20,6 +20,41 @@ Root-узлы подтверждены FolderTree.CreateFoundRoot/PrepareAndAddF
 ещё не выполнялись, до завершения логики области. Source editor shell, tree
 saved actions и завершение поиска в главном Found-grid ещё в работе.
 
+Следующий implementation increment: groupIndex читается без нормализации;
+явная смена категории меняет только этот root attribute. Новые MyOption/ВРаботе
+получают текущего оператора только при активации, существующие value сохраняются.
+Дочерний редактор привязан к точному XML/index; stale OK не переносится на другой
+узел. Общий DocGrid получил single-row DeleteFromFound через прежнюю bounded
+mutation queue с повторной проверкой typed membership и quarantine неопределённой
+записи. Источник: MainFormDialog.On_DeleteFromFound/UpdateCommand_DeleteFromFound.
+
+SourceSearchWindow реализует исходную оболочку, но **пока не включён в MainWindow**:
+его owned-editor/save factories должны быть полностью готовы до переключения.
+SearchIntervalEditorState/SearchIntervalWindow реализуют numeric/date radio modes
+из FillForm/FillElement и resx: client 330×207 / 330×256, значения справа x=184,
+нижняя inherited панель 40. HasEmpty подтверждён только для Дата и двух
+SpreadOutWhen; Today сохраняется символически только в одиночных режимах.
+WPF DatePicker заменяет legacy date editor; exact matched screenshots пока нет.
+Build проходит, tests/GUI остаются в общей фазе проверки B08 после всей логики.
+
+Также подготовлены source Views: SearchDocumentIdsWindow (256×136, entry/list/
+Add/Delete), SearchTextWindow (250×119 и 306×183), SearchChoiceWindow (измеряемый
+вертикальный TIFF/PDF либо transport flow) и SearchSaveAsWindow (224×237,
+список имён/поле имени/Save/Cancel). Они возвращают detached patch либо подтверждённый
+save receipt; редактор применяет patch только к прежнему XML session. View не
+переопределяет SQL, режим интервала или bit flags. Save различает новое подтверждённое
+сохранение и ранее открытый snapshot по SavedWriteVersion, не по тексту статуса.
+Список имён ограничен страницей; следующие страницы доступны через контекстное меню.
+Размеры и control replacements пока подтверждены исходниками, не runtime screenshots.
+DIV-041 устраняет потерю десятизначных/невалидных imported ID tokens; DIV-042 вводит
+явный title prefix, не меняя прежний contains при отсутствии нового position.
+
+До включения SourceSearchWindow остаются source adapters для Number/TextList/
+LinkedDocument, Employee/TwoEmployees/Person и специализированных справочников
+Storage/PrintedForm/Accounting/FinancialType; TypeSelectionWindow уже существует.
+Затем связать SaveAs/дерево saved actions, отдельный FindID, успешный поиск и
+нулевой результат с общим Found-grid, обновить GUI сценарии и перейти к проверкам.
+
 ## Проверенные входы и внешний вид
 
 MainFormDialog.On_Search → XmlSearchForm(0,EnabledFeatures.All).

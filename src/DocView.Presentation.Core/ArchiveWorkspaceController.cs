@@ -71,7 +71,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Sanitized work errors; catalog reports safe errors in Status.</summary>
     public string Error=>IsSearch?Search!.IntegrityError:IsCatalog?"":work.Error;
     /// <summary>Current list operation owns its corresponding request slot.</summary>
-    public bool IsBusy=>IsSearch?Search!.IsBusy:IsCatalog?Catalog.IsBusy:work.IsBusy;
+    public bool IsBusy=>IsSearch?(Search!.IsBusy||Search.IsWriting):IsCatalog?Catalog.IsBusy:work.IsBusy;
     /// <summary>Current metadata loading state.</summary>
     public bool IsCardBusy=>IsSearch?Search!.IsCardBusy:IsCatalog?Catalog.IsBusy:work.IsCardBusy;
     /// <summary>Current bounded list offset.</summary>
@@ -84,7 +84,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Selects one source-specific tree node, canceling the previous shared document surface immediately.</summary>
     public async Task SelectAsync(object node)
     {
-        if(closed||Catalog.IsWriting)return;
+        if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;
         switch(node)
         {
             case SearchNavigationNode found when Search is not null&&!found.IsPlaceholder:
@@ -130,7 +130,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Refreshes only the active context; catalog initialization remains explicit through settings.</summary>
     public async Task RefreshAsync()
     {
-        if(closed||Catalog.IsWriting)return;
+        if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;
         long revision=++selectionRevision;ClearSurface();
         if(IsSearch){await Search!.RefreshAsync();await LoadSurfaceAsync(revision);}
         else if(IsCatalog){await Catalog.RefreshCurrentAsync();await LoadSurfaceAsync(revision);}
@@ -138,16 +138,16 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     }
     /// <summary>Returns through the catalog history in the shared workspace, canceling any former Work read context.</summary>
     public async Task BackAsync()
-    {if(closed||!Catalog.CanGoBack)return;Switch(true);work.DeactivateReadContext();await Catalog.BackAsync();}
+    {if(closed||Search?.IsWriting==true||!Catalog.CanGoBack)return;Switch(true);work.DeactivateReadContext();await Catalog.BackAsync();}
     /// <summary>Completes MenuList's Show in catalog: confirm the existing-field pin write, then select its authorized root.</summary>
     public async Task PinAndSelectAsync(int documentId)
     {
-        if(closed||Catalog.IsBusy||Catalog.RequiresReconciliation)return;
+        if(closed||Search?.IsWriting==true||Catalog.IsBusy||Catalog.RequiresReconciliation)return;
         await Catalog.PinAsync(documentId,true);
         if(!closed&&!Catalog.RequiresReconciliation&&Catalog.PinnedNodes.FirstOrDefault(x=>x.DocumentId==documentId) is {} node)await SelectAsync(node);
     }
     /// <summary>Displays the controller's confirmed settings/write outcome without issuing a navigation read that would overwrite its error.</summary>
-    public void ShowCatalogState(){if(closed||Catalog.IsWriting)return;Switch(true);work.DeactivateReadContext();}
+    public void ShowCatalogState(){if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;Switch(true);work.DeactivateReadContext();}
     /// <summary>Reconciles notifications through the current owner; unchanged catalog media keep their page/zoom and message viewport.</summary>
     /// <remarks>Main's notification consumer owns this Task and phase cancellation. The catalog's queue serializes
     /// authoritative reads; changed/revoked metadata clears media, while unchanged metadata refreshes only messages.
@@ -177,7 +177,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Switches to the catalog and resolves an authorized document under unchanged preferences.</summary>
     public async Task GoToCatalogAsync(int? documentId=null,int? personId=null)
     {
-        if(closed||Catalog.IsWriting)return;Switch(true);long revision=selectionRevision;work.DeactivateReadContext();
+        if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;Switch(true);long revision=selectionRevision;work.DeactivateReadContext();
         if(Catalog.Preferences is null)await Catalog.RefreshAsync();
         if(closed||revision!=selectionRevision||!Catalog.CanNavigate)return;
         if(documentId is {} id)await Catalog.GoToDocumentAsync(id,personId);
@@ -209,6 +209,12 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     public async Task ConfirmSearchAsync(){if(closed||!IsSearch||Search is null)return;long version=++selectionRevision;ClearSurface();await Search.ConfirmAsync();await LoadSurfaceAsync(version);}
     /// <summary>Successful search navigates to the operator's persisted Found root in the common grid.</summary>
     public Task ShowFoundAsync(int employeeId)=>Search?.Roots.FirstOrDefault(x=>x.EmployeeId==employeeId) is {} root?SelectAsync(root):Task.CompletedTask;
+    /// <summary>Clears the captured document surface before removing one own Found membership; a saved query is never mutated.</summary>
+    public async Task RemoveFoundAsync(int documentId)
+    {
+        if(closed||!IsSearch||Search?.CanRemove!=true||Documents.All(x=>x.DocumentId!=documentId))return;
+        selectionRevision++;ClearSurface();await Search.RemoveAsync(documentId);
+    }
     /// <summary>Publishes neutral state; page reference checks avoid resetting selection on unrelated busy/progress notifications.</summary>
     private void Publish()
     {

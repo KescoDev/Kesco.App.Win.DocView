@@ -10,7 +10,12 @@ namespace DocView.Application;
 public sealed record SearchEditorOption(int Index, string Name, IReadOnlyDictionary<string, string> Attributes, bool Fixed);
 
 /// <summary>Bounded original source and option snapshots; opening the editor never normalizes or executes XML.</summary>
-public sealed record SearchEditorDocument(string Xml, IReadOnlyList<SearchEditorOption> Options);
+public sealed record SearchEditorDocument(string Xml, IReadOnlyList<SearchEditorOption> Options)
+{
+    /// <summary>Original root metadata, including groupIndex; selection display must not normalize stored XML on opening.</summary>
+    public IReadOnlyDictionary<string, string> RootAttributes { get; init; } =
+        new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(new Dictionary<string, string>());
+}
 
 /// <summary>Selection outcome with the exact unchanged source on conflict/no-op; contains no persistence side effects.</summary>
 public sealed record SearchEditorSelection(SearchEditorDocument Document, SearchSelectionProblem Problem, string? ProblemCondition);
@@ -23,6 +28,8 @@ public interface ISearchCriteriaEditor
 {
     /// <summary>Reads a safe flat Options envelope without repairing or modifying original source text.</summary>
     SearchEditorDocument Read(string xml);
+    /// <summary>Changes only the explicit category selection (0–7), preserving fixed conditions and all other root metadata.</summary>
+    SearchEditorDocument SelectCategory(string xml, int categoryId);
     /// <summary>Applies the whole audited checkbox transition including dependencies/Separate or returns its unchanged source.</summary>
     /// <remarks>Fixed nodes are protected for all dependent mutations. Unknown options and root metadata survive.
     /// Activating a criterion precedes its child editor; cancelling that child does not undo activation.</remarks>

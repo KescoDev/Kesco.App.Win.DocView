@@ -1,0 +1,36 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Owned asynchronous search warning with an optional bounded XML review and explicit Yes/No response.</summary>
+/// <remarks>Used for approved DIV-008 review and source zero-results retry. No execution occurs inside this View;
+/// owner closure means No and releases the caller's awaited task. User text remains outside operational logs.</remarks>
+internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
+{
+    private readonly TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private bool accepted;
+    internal SearchDecisionWindow(string prompt, string details = "")
+    {
+        Title = "Поиск документа"; Width = details.Length == 0 ? 430 : 520; Height = details.Length == 0 ? 165 : 300;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize;
+        AutomationProperties.SetAutomationId(this, "Found.Decision.Window");
+        var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
+        var yes = new Button { Content = "Да", Width = 75, Height = 23, Margin = new Thickness(4) };
+        var no = new Button { Content = "Нет", Width = 75, Height = 23, Margin = new Thickness(4), IsDefault = true, IsCancel = true };
+        AutomationProperties.SetAutomationId(yes, "Found.Decision.Yes"); AutomationProperties.SetAutomationId(no, "Found.Decision.No");
+        actions.Children.Add(yes); actions.Children.Add(no);
+        var text = new TextBlock { Text = prompt, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        DockPanel.SetDock(text, Dock.Top); panel.Children.Add(text);
+        if (details.Length > 0) panel.Children.Add(new TextBox { Text = details, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        yes.Click += (_, _) => { accepted = true; Close(); }; no.Click += (_, _) => Close();
+        Closed += (_, _) => completion.TrySetResult(accepted);
+    }
+    /// <summary>Completes only on actual closure; the caller owns the subsequent operation.</summary>
+    internal Task<bool> AskAsync() { Show(); return completion.Task; }
+    /// <inheritdoc />
+    public Task CloseOwnedAsync() { Close(); return completion.Task; }
+}

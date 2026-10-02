@@ -76,7 +76,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "Дата" => ParseDate(option, today.Date),
                     "ВРаботе" => ParseWork(option),
                     // The audited title override produces contains for both legacy modes, unlike generic TextOption.
-                    "Название" => new DocumentTextCriterion(DocumentTextField.Title, (string?)option.Attribute("value") ?? ""),
+                    "Название" => ParseTitle(option),
                     "Номер" => ParseNumber(option),
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
                         string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase)),
@@ -399,6 +399,18 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
     {
         string value = (string?)option.Attribute("value") ?? "";
         return new(value.Length == 0 ? null : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>DIV-042 preserves old title contains behavior; only a new explicit position enables a true literal prefix.</summary>
+    private static DocumentTextCriterion ParseTitle(XElement option)
+    {
+        var position = ((string?)option.Attribute("position")) switch
+        {
+            null or "" or "contains" => DocumentTextPosition.Contains,
+            "prefix" => DocumentTextPosition.Prefix,
+            _ => throw new FormatException("Unknown title position.")
+        };
+        return new(DocumentTextField.Title, (string?)option.Attribute("value") ?? "", position);
     }
 
     /// <summary>Preserves legacy edges/mode=no unless a new explicit position selects literal contains/prefix/missing (DIV-030).</summary>

@@ -156,3 +156,10 @@ realized viewport containers. IOwnedLookupWindow lets the search owner drain
 hidden parents and open children. LegacyDialogFrame changes only borrowed HWND
 chrome for sizable source dialogs; no WinForms dependency is introduced.
 Test-DocViewTypeLookup exercises actual nested owner shutdown and source geometry.
+
+B08 reopening stages SourceSearchWindow and owned interval/text/document-ID/
+format/transport/SaveAs Views against legacy composition. They use portable
+detached drafts and exact XML sessions; no search result grid lives in the new
+shell. MainWindow still uses the earlier entry until every required source editor
+factory is ready. Source dimensions are audited; new GUI/runtime screenshot
+verification is pending. Track remaining wiring in docs/features/search-legacy-layout.md.

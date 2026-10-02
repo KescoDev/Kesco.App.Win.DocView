@@ -1,0 +1,223 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Source SearchOptionsDialog shell: category headers, condition checkboxes, splitter, query summary and footer.</summary>
+/// <remarks>Client baseline is 560×446. Results belong exclusively to the main DocGrid. Owned condition and save
+/// Views are supplied by composition and edit detached drafts. This window awaits controller operations and
+/// drains children/controller before closing. It performs no XML parsing, SQL, search predicates or I/O itself.</remarks>
+internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
+{
+    private readonly FoundSearchController controller;
+    private readonly Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit;
+    private readonly Func<Window, FoundSearchController, Task<bool>> save;
+    private readonly string initialXml;
+    private readonly TabControl categories;
+    private readonly ListBox options, summary;
+    private readonly CheckBox inFound, addFound;
+    private readonly Button clear, search, saveAs;
+    private readonly TextBlock status;
+    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private SearchEditorDocument? rendered;
+    private bool synchronizing, childOpen, closing, allowClose;
+    /// <summary>Only a confirmed successful search closes with this receipt; main selects its own Found root.</summary>
+    internal FoundSearchReceipt? SearchReceipt { get; private set; }
+    /// <summary>Confirmed save completion returns to the tree query identity, without writing Found.</summary>
+    internal int? SavedQueryId { get; private set; }
+    /// <summary>Original/current draft retained for the next search and the source zero-results retry flow.</summary>
+    internal string DraftXml => controller.CriteriaDocument?.Xml ?? initialXml;
+
+    internal SourceSearchWindow(FoundSearchController controller, string initialXml,
+        Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit,
+        Func<Window, FoundSearchController, Task<bool>> save)
+    {
+        this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save;
+        Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 576; MinHeight = 390;
+        FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        AutomationProperties.SetAutomationId(this, "Found.Window");
+        var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, Margin = new Thickness(4, 1, 4, 1) };
+        root.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new() { Height = new GridLength(232), MinHeight = 60 });
+        root.RowDefinitions.Add(new() { Height = new GridLength(3) });
+        root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
+        root.RowDefinitions.Add(new() { Height = new GridLength(24) });
+        root.RowDefinitions.Add(new() { Height = new GridLength(40) });
+        categories = new TabControl { BorderThickness = new Thickness(0), Padding = new Thickness(0) };
+        AutomationProperties.SetAutomationId(categories, "Found.Categories"); root.Children.Add(categories);
+        foreach (var group in SearchSourceCatalog.Categories)
+        { var tab = new TabItem { Header = group.Caption, Tag = group.Id }; AutomationProperties.SetAutomationId(tab, $"Found.Category.{group.Id}"); categories.Items.Add(tab); }
+        categories.SelectionChanged += async (_, args) =>
+        {
+            if (!ReferenceEquals(args.Source, categories) || synchronizing || closing || childOpen || categories.SelectedItem is not TabItem { Tag: int id }) return;
+            await controller.SelectCategoryAsync(id); Render(true);
+        };
+        options = new ListBox { BorderThickness = new Thickness(1), Background = SystemColors.WindowBrush };
+        TypeSelectionWindow.Virtualize(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
+        var checkbox = new FrameworkElementFactory(typeof(CheckBox));
+        checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ConditionRow.Caption)));
+        checkbox.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(ConditionRow.Selected)) { Mode = BindingMode.OneWay });
+        checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
+        checkbox.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(ConditionRow.AutomationId)));
+        options.ItemTemplate = new DataTemplate { VisualTree = checkbox };
+        options.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
+        {
+            if (closing || childOpen || controller.IsBusy || args.OriginalSource is not CheckBox { DataContext: ConditionRow row } control) return;
+            bool selected = control.IsChecked == true; await controller.SelectCriterionAsync(row.Name, selected); Render(true);
+            status.Text = controller.CriteriaStatus;
+            if (!closing && selected && !row.Selected && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Name == row.Name) is {} option)
+                await EditAsync(option);
+        }));
+        var splitter = new GridSplitter { Height = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
+        AutomationProperties.SetAutomationId(splitter, "Found.SummarySplitter"); Grid.SetRow(splitter, 2); root.Children.Add(splitter);
+        var description = new DockPanel { Background = SystemColors.WindowBrush }; Grid.SetRow(description, 3); root.Children.Add(description);
+        AutomationProperties.SetAutomationId(status, "Found.Status"); DockPanel.SetDock(status, Dock.Bottom); description.Children.Add(status);
+        summary = new ListBox { Background = SystemColors.WindowBrush, BorderThickness = new Thickness(0) };
+        TypeSelectionWindow.Virtualize(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
+        var link = new FrameworkElementFactory(typeof(Button));
+        link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));
+        link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(SummaryRow.AutomationId)));
+        link.SetBinding(IsEnabledProperty, new Binding(nameof(SummaryRow.Editable)));
+        link.SetValue(Control.BorderThicknessProperty, new Thickness(0)); link.SetValue(Control.BackgroundProperty, Brushes.Transparent);
+        link.SetValue(Control.ForegroundProperty, Brushes.Blue); link.SetValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left);
+        summary.ItemTemplate = new DataTemplate { VisualTree = link };
+        summary.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
+        { if (args.OriginalSource is Button { DataContext: SummaryRow row }) await EditAsync(row.Option); }));
+        var modes = new Canvas(); Grid.SetRow(modes, 4); root.Children.Add(modes);
+        inFound = new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 };
+        addFound = new CheckBox { Content = "Добавить к найденному", Width = 180, Height = 24 };
+        Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 152); modes.Children.Add(inFound); modes.Children.Add(addFound);
+        AutomationProperties.SetAutomationId(inFound, "Found.InFound"); AutomationProperties.SetAutomationId(addFound, "Found.AddFound");
+        inFound.Checked += (_, _) => { addFound.IsChecked = false; controller.InvalidateXmlReview(); };
+        addFound.Checked += (_, _) => { inFound.IsChecked = false; controller.InvalidateXmlReview(); };
+        inFound.Unchecked += (_, _) => controller.InvalidateXmlReview(); addFound.Unchecked += (_, _) => controller.InvalidateXmlReview();
+        var footer = new Grid(); Grid.SetRow(footer, 5); root.Children.Add(footer);
+        clear = Action("Очистить", "Found.ClearCriteria", async () => { await controller.ClearCriteriaAsync(); Render(); });
+        clear.Width = 75; clear.HorizontalAlignment = HorizontalAlignment.Left; clear.Margin = new Thickness(8, 0, 0, 0); footer.Children.Add(clear);
+        var actions = new Canvas { Width = 408, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
+        saveAs = Action("Сохранить запрос", "Found.SaveAs", SaveAsync); Place(saveAs, 8, 120);
+        search = Action("Искать", "Found.Search", SearchAsync); search.IsDefault = true; Place(search, 216, 75);
+        var cancel = Action("Отмена", "Found.Close", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; Place(cancel, 304, 75);
+        void Place(Button button, int x, int width) { button.Width = width; Canvas.SetLeft(button, x); Canvas.SetTop(button, 8); actions.Children.Add(button); }
+        controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult();
+        Loaded += async (_, _) =>
+        {
+            await controller.LoadCriteriaAsync(initialXml); Render(true);
+            if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Attributes.GetValueOrDefault("open") == "true") is {} opened) await EditAsync(opened);
+        };
+    }
+
+    private sealed record ConditionRow(string Name, string Caption, bool Selected, bool Editable)
+    { public string AutomationId => "Found.Option." + Name; }
+    private sealed record SummaryRow(SearchEditorOption Option, string Caption, bool Editable)
+    { public string AutomationId => "Found.Summary." + Option.Index; }
+    private Button Action(string caption, string id, Func<Task> action)
+    {
+        var button = new Button { Content = caption, Height = 23 };
+        AutomationProperties.SetAutomationId(button, id);
+        button.Click += async (_, _) => { if (!closing && !childOpen) await action(); };
+        return button;
+    }
+    private void Changed(object? sender, PropertyChangedEventArgs args) => Render();
+    /// <summary>Rebuilds bounded row models only on a changed draft; virtualized controls realize visible rows lazily.</summary>
+    private void Render(bool force = false)
+    {
+        if (closing) return;
+        bool enabled = !childOpen && !controller.IsBusy;
+        categories.IsEnabled = options.IsEnabled = summary.IsEnabled = enabled;
+        clear.IsEnabled = enabled && controller.CriteriaDocument is not null;
+        search.IsEnabled = enabled && (controller.CanSearch || controller.RequiresReconciliation) && controller.CriteriaDocument is not null;
+        search.Content = controller.RequiresReconciliation ? "Проверить" : "Искать";
+        saveAs.IsEnabled = enabled && controller.SupportsSavedQueries && !controller.SavedRequiresReconciliation;
+        inFound.IsEnabled = addFound.IsEnabled = enabled;
+        saveAs.Content = controller.OpenedQuery is null ? "Сохранить запрос" : "Сохранить как ...";
+        if (!force && ReferenceEquals(rendered, controller.CriteriaDocument)) return;
+        rendered = controller.CriteriaDocument;
+        synchronizing = true;
+        try
+        {
+            categories.SelectedIndex = controller.CriteriaCategory;
+            options.ItemsSource = SearchSourceCatalog.InCategory(controller.CriteriaCategory).Select(source =>
+                new ConditionRow(source.Name, source.Caption, rendered?.Options.Any(x => x.Name == source.Name) == true,
+                    rendered?.Options.Any(x => x.Name == source.Name && x.Fixed) != true)).ToArray();
+            summary.ItemsSource = rendered?.Options.Select(option =>
+            {
+                var source = SearchSourceCatalog.Find(option.Name);
+                var descriptor = SearchCriterionCatalog.Find(option.Name);
+                string fields = string.Join("; ", (descriptor?.Fields ?? []).Where(field => option.Attributes.TryGetValue(field.Attribute, out var value) && value.Length > 0)
+                    .Select(field =>
+                    {
+                        string value = option.Attributes[field.Attribute];
+                        string display = field.Choices?.FirstOrDefault(x => x.Value == value)?.Caption ?? value;
+                        return field.Caption + ": " + (display.Length > 160 ? display[..160] + "…" : display);
+                    }));
+                return new SummaryRow(option, (option.Fixed ? "🔒 " : "") + (source?.Caption ?? option.Name) + (fields.Length == 0 ? "" : ": " + fields),
+                    !option.Fixed && source?.LegacyEditor is not null);
+            }).ToArray();
+        }
+        finally { synchronizing = false; }
+    }
+    private async Task EditAsync(SearchEditorOption option)
+    {
+        if (closing || childOpen || controller.IsBusy || SearchSourceCatalog.Find(option.Name)?.LegacyEditor is null || controller.BeginCriterionEdit(option.Index) is not {} session) return;
+        childOpen = true; Render();
+        try
+        {
+            var patch = await edit(this, session);
+            if (!closing && patch is not null) await controller.CompleteCriterionEditAsync(session, patch);
+        }
+        finally { childOpen = false; if (!closing) { Render(true); status.Text = controller.CriteriaStatus; } }
+    }
+    private async Task SearchAsync()
+    {
+        if (controller.RequiresReconciliation && !controller.IsBusy)
+        { await controller.RefreshAsync(); if (!closing) { status.Text = controller.Status; Render(); } return; }
+        if (!controller.CanSearch) return;
+        var mode = inFound.IsChecked == true ? FoundSearchMode.Intersect : addFound.IsChecked == true ? FoundSearchMode.Add : FoundSearchMode.Replace;
+        await controller.SearchXmlAsync(DraftXml, mode);
+        if (closing) return;
+        if (controller.CanConfirmXml)
+        {
+            childOpen = true; Render();
+            bool answer;
+            try { answer = await new SearchDecisionWindow(controller.Status, controller.XmlReview) { Owner = this }.AskAsync(); }
+            finally { childOpen = false; Render(); }
+            if (closing) return;
+            if (answer) await controller.ConfirmXmlSearchAsync(); else controller.InvalidateXmlReview();
+        }
+        if (!closing && controller.Receipt is {} receipt && !controller.RequiresReconciliation)
+        { SearchReceipt = receipt; Close(); }
+        else if (!closing) status.Text = controller.Status;
+    }
+    private async Task SaveAsync()
+    {
+        childOpen = true; Render();
+        try
+        {
+            if (await save(this, controller) && !closing && controller.OpenedQuery is {} query)
+            { SavedQueryId = query.Id; Close(); }
+        }
+        finally { childOpen = false; if (!closing) { status.Text = controller.SavedStatus; Render(); } }
+    }
+    /// <summary>Drains all owned dialogs and the serialized search before releasing subscriptions; no late child reopens the window.</summary>
+    protected override async void OnClosing(CancelEventArgs args)
+    {
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
+        closing = true; IsEnabled = false; controller.Cancel();
+        foreach (var child in OwnedWindows.Cast<Window>().ToArray())
+        { if (child is IOwnedLookupWindow owned) await owned.CloseOwnedAsync(); else child.Close(); }
+        await controller.DisposeAsync(); controller.PropertyChanged -= Changed;
+        await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+    }
+    /// <inheritdoc />
+    public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
+}

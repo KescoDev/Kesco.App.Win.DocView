@@ -42,7 +42,8 @@ public static class SearchCriterionCatalog
         }
         Add("СтрокаПоиска", "Свободная строка", "Документ", Value("Текст поиска"));
         Add("КодДокумента", "Коды документов", "Документ", Value(), Mode());
-        Add("Название", "Название", "Документ", Value("Название содержит"));
+        Add("Название", "Название", "Документ", Value("Название"), new("position", "Положение текста", "contains", Choices:
+            [new("contains", "Содержит"), new("prefix", "Начинается с"), new("", "Содержит (legacy)")], LegacyDefault: ""));
         Add("Номер", "Номер", "Документ", Value("Номер"), new("position", "Положение номера", "contains", Choices:
             [new("contains", "Содержит"), new("prefix", "Начинается с"), new("edges", "Начало или конец"), new("missing", "Номер отсутствует"), new("", "Начало или конец (legacy)")], LegacyDefault: ""));
         Add("Описание", "Описание", "Документ", Value("Подстроки через запятую"), Mode());

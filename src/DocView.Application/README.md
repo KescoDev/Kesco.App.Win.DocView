@@ -121,6 +121,12 @@ IFoundResultEditor is an optional port for legacy single-row remove-from-found, 
 
 ISearchCriteriaEditor is the pure bounded XML editing port: read original, patch one option, remove, clear while retaining fixed restrictions. No execution or omission permission is granted by editing.
 
+Its root metadata snapshot and SelectCategory preserve unknown attributes while
+changing groupIndex only on an explicit tab action. SetSelected applies the whole
+Domain dependency transition atomically. SearchResultsBrowser is the read-only
+Found/saved-query navigation port: bounded pages, exact source membership and
+lazy original XML; it never replaces persisted Found when reading a saved node.
+
 CatalogBrowser orchestrates B09 ICatalogReader/ILookupReader/ICatalogSettingsStore/ICatalogShareStore,
 IPinnedDocumentStore and IDocumentPeopleReader with deadlines and safe logs.
 Reads never initialize preferences; grants require a captured explicit request.

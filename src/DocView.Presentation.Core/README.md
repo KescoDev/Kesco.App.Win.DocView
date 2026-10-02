@@ -167,3 +167,9 @@ names, explicit XML review and separate bounded metadata reads. ArchiveWorkspace
 routes Work, Catalog and Search explicitly; search rows never receive fabricated
 work-placement capabilities. Refresh repeats source membership and invalidates
 changed saved-query XML. Stage-level tests/GUI for this B08 reopening are pending.
+
+The reopened source editor uses exact-XML SearchCriterionEditSession snapshots,
+root groupIndex and activation-only defaults. SearchIntervalEditorState,
+SearchTextEditorState, SearchIdListDraft and SearchChoiceDraft own detached child
+draft semantics; their Views perform no business conversion. DIV-041/042 preserve
+imported IDs and old title behavior while exposing explicit new prefix search.

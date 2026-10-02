@@ -112,7 +112,7 @@ internal static class Program
                     i==125?(byte)1:(byte)0,null,new(2026,9,30),new(2026,10,1))));
         if(simulatedCatalog is not null)simulatedCatalog.SearchSource=searchReader;
         var searchResults = new SearchResultsController(new SearchResultsBrowser(searchReader,logging.CreateLogger<SearchResultsBrowser>()),
-            new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
+            new SearchXmlAnalyzer(new LegacySearchXmlAdapter()),mutations:new FoundSearchController(foundService));
         IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader) : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);

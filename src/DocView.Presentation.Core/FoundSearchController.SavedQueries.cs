@@ -14,6 +14,8 @@ public sealed partial class FoundSearchController
     public IReadOnlyList<SavedQuerySummary> SavedItems { get; private set; } = [];
     /// <summary>Original opened query, also the optimistic source snapshot for save/rename.</summary>
     public SavedQuerySnapshot? OpenedQuery { get; private set; }
+    /// <summary>Monotonic count of confirmed saves in this controller; lets an owned View distinguish a new commit from an already opened snapshot.</summary>
+    public long SavedWriteVersion { get; private set; }
     /// <summary>Offset into the name list; independent of document paging.</summary>
     public int SavedOffset { get; private set; }
     /// <summary>Look-ahead indicator for saved names.</summary>
@@ -78,7 +80,7 @@ public sealed partial class FoundSearchController
         }
         if (receipt.Outcome != SavedQueryOutcome.Completed) { SavedStatus = DescribeSavedOutcome(receipt.Outcome); return; }
         // A committed snapshot is retained even if the following list read is cancelled or fails.
-        OpenedQuery = new(receipt.Id!.Value, request.Name, request.Xml); SavedRequiresReconciliation = true;
+        OpenedQuery = new(receipt.Id!.Value, request.Name, request.Xml); SavedWriteVersion++; SavedRequiresReconciliation = true;
         await ReadSavedAsync(0, token); SavedStatus = "Запрос сохранён.";
     }
     /// <summary>Stages deletion of the opened unchanged query; no document/results are removed.</summary>

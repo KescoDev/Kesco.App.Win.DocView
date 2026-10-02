@@ -53,11 +53,14 @@ public sealed class SearchNavigationNode : INotifyPropertyChanged
 /// navigation/analysis, metadata and lazy tree reads; superseded completion cannot publish. Pure bounded XML analysis
 /// runs off that context. No timer, found-set write, implicit omission, unrestricted query or Work mutation occurs.
 /// Disposal cancels and drains every slot before composition disposes providers.</remarks>
-public sealed class SearchResultsController(SearchResultsBrowser browser, ISearchXmlAnalyzer analyzer, TimeProvider? clock = null)
+public sealed class SearchResultsController(SearchResultsBrowser browser, ISearchXmlAnalyzer analyzer, TimeProvider? clock = null,
+    FoundSearchController? mutations = null)
     : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation navigation = new(), card = new(), tree = new();
     private bool closed;
+    private bool writing;
+    private int? operatorId;
     private long revision;
     private ReviewRequest? pending;
     private sealed record ReviewRequest(SearchNavigationNode Node, SavedQuerySnapshot Snapshot, SearchXmlAnalysis Analysis, int? Organization);
@@ -81,6 +84,11 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     public bool IsBusy { get; private set; }
     /// <summary>Metadata owns its separate request slot.</summary>
     public bool IsCardBusy { get; private set; }
+    /// <summary>Accepted Found membership mutation; workspace navigation cannot supersede or retry it.</summary>
+    public bool IsWriting => writing;
+    /// <summary>Only an own persisted Found root has removal capability; saved-query matches have no removable membership.</summary>
+    public bool CanRemove => !closed && !IsBusy && !writing && mutations?.CanSearch == true && mutations.SupportsRemoval &&
+        ReadContext is FoundDocumentContext own && own.EmployeeId == operatorId;
     /// <summary>Safe navigation/error status.</summary>
     public string Status { get; private set; } = "Выберите Найденные или сохранённый запрос.";
     /// <summary>Integrity errors do not hide matching legacy rows.</summary>
@@ -96,10 +104,12 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     public void SetOwners(IReadOnlyList<FolderNode> workRoots)
     {
         if (closed) return;
+        operatorId = workRoots.FirstOrDefault(x => x.IsRoot && x.CanCreate)?.Key.EmployeeId;
         var owners = workRoots.Where(x => x.IsRoot && x.CanManageWork).GroupBy(x => x.Key.EmployeeId).Select(x => x.First()).ToArray();
         if (Roots.Select(x => x.EmployeeId).SequenceEqual(owners.Select(x => x.Key.EmployeeId))) return;
         Roots = owners.Select(x => Roots.FirstOrDefault(r => r.EmployeeId == x.Key.EmployeeId) ??
             new SearchNavigationNode(x.Key.EmployeeId, x.CanCreate ? "Найденные" : "Найденные — " + x.Name)).ToArray();
+        if (pending is {} review && Roots.All(x => x.EmployeeId != review.Node.EmployeeId)) Cancel();
         if (ReadContext is {} context && Roots.All(x => x.EmployeeId != context.EmployeeId))
         { Cancel(); ReadContext = null; Selected = null; Documents = []; HasMore = false; Offset = 0; IntegrityError = ""; }
         Changed();
@@ -117,7 +127,7 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     /// <summary>Captures original XML, reviews it once with today's date, and reads without replacing persisted Found.</summary>
     public Task SelectAsync(SearchNavigationNode node, int? organizationId = null)
     {
-        if (closed || node.IsPlaceholder || !Roots.Any(x => x.EmployeeId == node.EmployeeId)) return Task.CompletedTask;
+        if (closed || writing || node.IsPlaceholder || !Roots.Any(x => x.EmployeeId == node.EmployeeId)) return Task.CompletedTask;
         BeginNavigation();
         return navigation.RunAsync(async token =>
         {
@@ -158,10 +168,32 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     public void RejectReview() { pending = null; ReviewText = ""; Changed(); }
 
     /// <summary>Refreshes current membership/card without reinterpreting confirmed XML or resetting the result offset.</summary>
-    public Task RefreshAsync(CancellationToken cancellationToken = default) => LoadPageAsync(Offset, true, cancellationToken);
+    public async Task RefreshAsync(CancellationToken cancellationToken = default)
+    {
+        if (closed || writing) return;
+        if (mutations?.RequiresReconciliation == true) await mutations.RefreshAsync();
+        if (!closed && !cancellationToken.IsCancellationRequested) await LoadPageAsync(Offset, true, cancellationToken);
+    }
+    /// <summary>Forwards one current-row removal to the existing bounded mutation queue, then reads the actual source order.</summary>
+    public async Task RemoveAsync(int documentId)
+    {
+        if (!CanRemove || ReadContext is not FoundDocumentContext context || Documents.All(x => x.DocumentId != documentId)) return;
+        writing = true; navigation.Cancel(); card.Cancel(); Details = null; Changed();
+        try
+        {
+            await mutations!.RemoveFromFoundAsync(context, documentId, browser);
+            if (!closed)
+            {
+                await LoadPageAsync(Offset, false, default);
+                Status = mutations.Status; Changed();
+            }
+        }
+        finally { writing = false; Changed(); }
+    }
     /// <summary>Pages only the captured source, clearing the former card.</summary>
     public Task PageAsync(int direction)
     {
+        if (closed || writing) return Task.CompletedTask;
         if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
         if (direction < 0 && Offset == 0 || direction > 0 && !HasMore) return Task.CompletedTask;
         return LoadPageAsync(direction < 0 ? Math.Max(0, Offset - 100) : checked(Offset + 100), false, default);
@@ -194,7 +226,7 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     /// <summary>Loads one current-page card; recycled selections and late completions cannot open another document.</summary>
     public Task SelectDocumentAsync(int id)
     {
-        if (closed || ReadContext is not {} context || Documents.All(x => x.DocumentId != id)) return Task.CompletedTask;
+        if (closed || writing || IsBusy || ReadContext is not {} context || Documents.All(x => x.DocumentId != id)) return Task.CompletedTask;
         Details = null; long version = revision; Changed();
         return card.RunAsync(token => browser.DetailsAsync(context, id, token),
             result => { if (version == revision) { Details = result; Changed(); } }, Failed,
@@ -203,7 +235,7 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     /// <summary>Invalidates a multi/empty selection without cancelling navigation.</summary>
     public void ClearDocumentSelection() { card.Cancel(); Details = null; Changed(); }
     /// <summary>Cancels all source reads and pending confirmation before leaving this workspace.</summary>
-    public void Cancel() { revision++; navigation.Cancel(); tree.Cancel(); ClearDocumentSelection(); RejectReview(); }
+    public void Cancel() { revision++; navigation.Cancel(); tree.Cancel(); mutations?.Cancel(); ClearDocumentSelection(); RejectReview(); }
     private void BeginNavigation() { revision++; card.Cancel(); Details = null; pending = null; ReviewText = ""; }
     private void ApplyNavigation(NavigationResult result)
     {
@@ -236,5 +268,5 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
     /// <summary>Drains every owned slot, invalidating late provider completion first.</summary>
     public async ValueTask DisposeAsync()
-    { if (closed) return; closed = true; Cancel(); await navigation.DisposeAsync(); await card.DisposeAsync(); await tree.DisposeAsync(); }
+    { if (closed) return; closed = true; Cancel(); if (mutations is not null) await mutations.DisposeAsync(); await navigation.DisposeAsync(); await card.DisposeAsync(); await tree.DisposeAsync(); }
 }

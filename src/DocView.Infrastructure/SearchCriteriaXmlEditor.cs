@@ -15,6 +15,14 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
     /// <inheritdoc />
     public SearchEditorDocument Read(string xml) => Snapshot(xml, Parse(xml));
     /// <inheritdoc />
+    public SearchEditorDocument SelectCategory(string xml, int categoryId)
+    {
+        if (categoryId is < 0 or > 7) throw new ArgumentOutOfRangeException(nameof(categoryId));
+        var tree = Parse(xml); string value = categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if ((string?)tree.Root!.Attribute("groupIndex") == value) return Snapshot(xml, tree);
+        tree.Root.SetAttributeValue("groupIndex", value); return Edited(tree);
+    }
+    /// <inheritdoc />
     public SearchEditorSelection SetSelected(string xml, string name, bool selected)
     {
         var tree = Parse(xml); var nodes = tree.Root!.Elements().ToArray();
@@ -98,5 +106,6 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
     }
     private static SearchEditorDocument Snapshot(string xml, XDocument tree) => new(xml,
         tree.Root!.Elements().Select((option, index) => new SearchEditorOption(index, (string?)option.Attribute("name") ?? "",
-            new ReadOnlyDictionary<string, string>(option.Attributes().ToDictionary(x => x.Name.ToString(), x => x.Value)), IsFixed(option))).ToArray());
+            new ReadOnlyDictionary<string, string>(option.Attributes().ToDictionary(x => x.Name.ToString(), x => x.Value)), IsFixed(option))).ToArray())
+        { RootAttributes = new ReadOnlyDictionary<string, string>(tree.Root.Attributes().ToDictionary(x => x.Name.ToString(), x => x.Value)) };
 }

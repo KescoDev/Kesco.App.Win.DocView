@@ -39,6 +39,25 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
             Status = Receipt is null ? "Текущий сотрудник не определён. Список не изменён." : "Документ удалён из найденных. Сам документ сохранён.";
         });
     }
+    /// <summary>Shared DocGrid removal: rechecks captured Found membership without relying on this dialog's differently ordered page.</summary>
+    /// <remarks>Only a typed persisted Found root is accepted. Browser/provider retain SID restrictions;
+    /// a saved query never supplies this context. The existing queue owns the write and unknown-outcome quarantine.
+    /// Source MainFormDialog.On_DeleteFromFound removes one membership, not the document or its work placements.</remarks>
+    public Task RemoveFromFoundAsync(FoundDocumentContext context, int documentId, SearchResultsBrowser browser)
+    {
+        if (!CanSearch || !SupportsRemoval) return Task.CompletedTask;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
+        InvalidateXmlReview();
+        return Submit(async token =>
+        {
+            if (await browser.DetailsAsync(context, documentId, token) is null)
+            { Status = "Документ уже отсутствует в найденных или недоступен."; return; }
+            RequiresReconciliation = true; Receipt = null;
+            Receipt = await service.RemoveAsync(documentId, token);
+            await ReadPageAsync(0, token); ShowIntegrityError(Receipt);
+            Status = Receipt is null ? "Текущий сотрудник не определён. Список не изменён." : "Документ удалён из найденных. Сам документ сохранён.";
+        });
+    }
     /// <summary>Review of repairs, retained conditions and proposed omissions. Never log this user-visible text.</summary>
     public string XmlReview { get; private set; } = "";
     /// <summary>Whether a captured XML query is awaiting explicit DIV-008 skip/unrestricted confirmation.</summary>
