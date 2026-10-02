@@ -98,6 +98,8 @@ older branch/publication instructions below:
   [Folder rule assignment](docs/features/folder-rules-assignment.md). Its source
   authorization/automatic-routing audit is complete; implemented contracts, stand
   validation and production limits are in [Folder rules](docs/features/folder-rules.md).
+  B05.04 restored shared-folder scope, server rights matrix and implementation
+  acceptance are mandatory in [Shared-folder assignment](docs/features/shared-folders-assignment.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

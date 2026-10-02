@@ -1209,3 +1209,32 @@ scope больше не охватывает другие authorized employees. 
 root/subtree/non-root/equal captions/substitute isolation и rollback второй записи
 проверены; supervised GUI подтвердил preview/apply/whole-action undo. Живое expiry,
 SQL2008R2 runtime и конкуренция legacy остаются открытыми.
+
+## DIV-060 — Восстановление общих папок с отдельной областью полномочий
+
+Решение Codex по делегированию до реализации B05.04, 02.10.2026. Legacy отключил
+shared loaders, а SharedFolderDALC/WorkNode путают current recipient и actual owner.
+Восстанавливаем отдельный shared root и typed context; объединяем наследуемые
+grants по MAX прав каждого child, читаем только shared folder memberships и
+независимо разрешённые документы. FullAccess позволяет add/remove в этой папке,
+не owner root/end-work, не global folder CRUD/rules и не обход document прав.
+История повторно проверяет shared grant, не используется как owner authorization.
+Глобальные rename/move по derived view не переносим: owner управляет общим деревом.
+Причина: устранение пустых/ошибочных списков без расширения полномочий. Последствие:
+disabled workflow становится рабочим, recipient видит ограниченную общую область.
+Schema/procs неизменны. Статус: source audit/задание, runtime ещё не проверен;
+[подробности](features/shared-folders-assignment.md).
+
+## DIV-061 — Атомарное управление grants и достоверные свойства общего доступа
+
+Решение Codex по делегированию до реализации B05.04, 02.10.2026. ShareWorkFolder
+пишет выбранных сотрудников по одному и поглощает failures; grants DELETE не имеет
+own guard в trigger, Rights путает recipient/owner. Новый owner-only workflow
+проверяет actual SID, captured grant/audit CAS, обновляет выбранный набор одной
+транзакцией, перечитывает post-trigger receipt и сохраняет draft при failure.
+No-op не меняет audit. Recipient свойства показывают owner/effective rights,
+полный direct-client список доступен владельцу; исходное необоснованное раскрытие
+всех сотрудников не переносим. Immediate confirmed actions сохраняются, Close
+не отменяет их; unknown outcome требует явной сверки без retry. Причина: защита
+чужих grants и устранение partial success/недостоверных прав. Schema неизменна.
+Статус: source audit/решение, implementation/tests ещё не выполнены.

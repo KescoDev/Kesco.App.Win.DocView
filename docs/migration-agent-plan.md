@@ -344,6 +344,8 @@ disabled functionality имеет DIV и отдельную приёмку.
 B05.03: локальная реализация/27 feature tests и 10 supervised GUI checks
 завершены; контракты и ограничения — [Folder rules](features/folder-rules.md).
 SQL2008R2 runtime и production automatic routing не объявлены проверенными.
+B05.04 выполнять по [Shared-folder assignment](features/shared-folders-assignment.md):
+separate context/FullAccess placement scope, owner-only grants и DIV-060/061.
 
 ## 11. B06 — сообщения, история, адресаты и рассылки
 
