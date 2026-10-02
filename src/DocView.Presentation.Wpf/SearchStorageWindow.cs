@@ -37,7 +37,8 @@ internal sealed class SearchStorageWindow : Window, IOwnedLookupWindow
         Put(status, 16, 76, 314, 28, "Found.Storage.Status");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 186, 111, 75, 23, "Found.Storage.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 266, 111, 75, 23, "Found.Storage.Cancel");
-        subnodes.Click += (_, _) => controller.Draft.Subnodes = subnodes.IsChecked == true;
+        subnodes.Checked += (_, _) => controller.Draft.Subnodes = true;
+        subnodes.Unchecked += (_, _) => controller.Draft.Subnodes = false;
         choose.Click += (_, _) =>
         {
             if (closing || child is not null) return;

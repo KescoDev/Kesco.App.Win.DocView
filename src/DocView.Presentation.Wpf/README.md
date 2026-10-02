@@ -3,10 +3,7 @@
 SourceSearchEditorFactory maps all eighteen audited legacy editor families to their
 owned source-shaped Views and detached XML patches. Web employee/person selectors
 remain optional, explicitly deferred adapters; their absence reports unavailable
-actions while local historical/recent hints keep working. SearchLinkedDocumentWindow
-and the read-only picker Core are staged; SelectDocUniversal View, Main wiring and
-new stage GUI validation remain outstanding. Factory coverage alone is not end-to-end
-workflow or visual-parity evidence.
+actions while local historical/recent hints keep working.
 
 The source search entry is now wired from Main through SourceSearchWorkflow.
 F3 opens its general draft; FindID opens the source code child once. Found rows
@@ -14,18 +11,18 @@ remain in the main grid. Saved tree actions edit with Clear/Save, rename through
 SearchQueryNameWindow or explicitly confirm delete. SearchDocumentPickerWindow
 owns a scoped read-only chooser/surface, preserving the query on zero/retry.
 External web selectors and separate B10 document opening remain deferred/unavailable.
-The earlier paragraph describes the preceding staged checkpoint; new unit/SQL/GUI
-verification and matched legacy screenshots remain pending at this wiring checkpoint.
+SourceSearchWindow consumes the requested child-editor flag once, owns child windows,
+and drains its controller before reporting Closed. Checkbox/radio state events support
+mouse, keyboard and UI Automation consistently. Tab changes let the UIA selection
+callback finish before publishing asynchronous busy state.
 
-FoundSearchWindow is the first B08 ID-search slice: a passive modeless editor,
-three found-set actions and virtualized results. FoundSearchController owns its
-workflow and bounded queue; the window only forwards input, renders state and
-drains the controller on close. Its XML tab creates editor/review controls lazily;
-IDs/title/number/dates/work/image distribution execute through neutral analysis and explicit skip
-confirmation for unsupported or invalid conditions. Results recycle virtualized
-rows/columns with zero offscreen row cache. The demo includes distinct email,
-successful fax and failed fax fixtures; the GUI script verifies DIV-010.
-The remaining XML criterion catalog and Found tree integration remain open.
+Test-DocViewSourceSearch covers the main Found modes, SaveAs/tree selection, nested
+read-only document choice and owner shutdown. Test-DocViewTypeLookup starts from
+the source condition checkbox and summary, then checks detached type selection.
+Test-DocViewSourceEditors covers the other source editor families. Current evidence
+and gaps are recorded in docs/features/search-validation.md. Matched legacy
+screenshots remain required; successful simulator actions alone do not establish
+visual parity. FoundSearchWindow is an unused earlier prototype, not the Main entry.
 
 The .NET 10 Windows entry point is `Program.Main`; it owns `MainWindow` and the
 WPF application lifetime. UI is constructed in C#, with no XAML or WinForms.
@@ -146,9 +143,9 @@ Do not combine this switch with demo mode. `--demo-notifications` remains isolat
 MainWindow forwards the authorized current card's ID; lifecycle logic stays in
 Application and remains reusable by an Avalonia UI adapter.
 
-FoundSearchWindow lazily constructs the saved-query tab. It reads name-only pages, opens selected XML without executing a search, and forwards save/save-as/rename/delete plus explicit confirmation to portable MVC state.
-
-FoundSearchWindow.CriteriaEditor creates selected option fields lazily. A captured found row may open one owned DocumentWorkWindow; closing drains both and propagates owner reconciliation. B09 catalog pickers and B10 full content remain separate.
+Saved-query name pages and exact XML snapshots are read independently. Main tree
+actions forward save/rename/delete plus explicit confirmation to portable MVC state;
+loading a saved node does not replace the persisted Found set.
 
 Program connects CatalogBrowser/Controller and the detached lookup factory.
 CurrentOrganizationWindow and CatalogPreferencesWindow follow audited source
@@ -174,14 +171,12 @@ hidden parents and open children. LegacyDialogFrame changes only borrowed HWND
 chrome for sizable source dialogs; no WinForms dependency is introduced.
 Test-DocViewTypeLookup exercises actual nested owner shutdown and source geometry.
 
-B08 reopening stages SourceSearchWindow and owned interval/text/document-ID/
-format/transport/SaveAs Views against legacy composition. They use portable
-detached drafts and exact XML sessions; no search result grid lives in the new
-shell. MainWindow still uses the earlier entry until every required source editor
-factory is ready. Source dimensions are audited; new GUI/runtime screenshot
-verification is pending. Track remaining wiring in docs/features/search-legacy-layout.md.
+B08 SourceSearchWindow and owned interval/text/document-ID/format/transport/SaveAs
+Views use portable detached drafts and exact XML sessions. Search results remain
+in the main grid. Source dimensions and remaining acceptance requirements are
+documented in docs/features/search-legacy-layout.md.
 
-Staged number/description/single-catalog Views also follow their source geometry.
+Number/description/single-catalog Views follow their source geometry.
 Single-catalog pages preserve unknown original IDs and own cancellation on close;
 DIV-043 restores selection by identity instead of the legacy object comparisons.
 
@@ -192,7 +187,7 @@ resources; runtime screenshot parity and stage GUI scenarios remain unverified.
 SearchEmployeesWindow preserves source one-list/two-list geometry and input
 placement, with virtualized names and an owned cancellable external chooser
 callback. Its HTML source baseline and production adapter are not yet verified;
-the staged window is not a claim that the Main search entry has been replaced.
+the deferred external window is not emulated by a generic directory dialog.
 
 SearchPersonsWindow reproduces the visible PersonBlock, OR/AND and footer; all
 seven advanced source groups remain hidden. Copy-name and person-card actions

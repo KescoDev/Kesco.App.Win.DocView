@@ -35,7 +35,7 @@ internal sealed class SearchChoiceWindow : Window, IOwnedLookupWindow
         {
             var check = new CheckBox { Content = choice.Caption, IsChecked = draft.Selected(choice.Bit), Margin = new Thickness(3) };
             AutomationProperties.SetAutomationId(check, $"Found.Choice.{choice.Bit}"); choices.Children.Add(check); controls.Add(choice.Bit, check);
-            check.Click += (_, _) =>
+            RoutedEventHandler changed = (_, _) =>
             {
                 if (synchronizing) return;
                 draft.Set(choice.Bit, check.IsChecked == true);
@@ -43,6 +43,7 @@ internal sealed class SearchChoiceWindow : Window, IOwnedLookupWindow
                 try { foreach (var item in controls) item.Value.IsChecked = draft.Selected(item.Key); }
                 finally { synchronizing = false; }
             };
+            check.Checked += changed; check.Unchecked += changed;
         }
         ok.Click += (_, _) => { result = new Dictionary<string, string> { ["value"] = draft.Value }; Close(); };
         cancel.Click += (_, _) => Close(); Closed += (_, _) => completion.TrySetResult(result);

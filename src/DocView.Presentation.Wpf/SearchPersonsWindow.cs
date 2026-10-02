@@ -71,7 +71,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
             var item = ItemsControl.ContainerFromElement(list, target) as ListBoxItem;
             if (item?.Content is SearchPersonDraftRow { Id: { } id }) { external = true; Update(); externalTask = OpenCardAsync(id); }
         };
-        any.Click += (_, _) => controller.Every = false; every.Click += (_, _) => controller.Every = true;
+        any.Checked += (_, _) => controller.Every = false; every.Checked += (_, _) => controller.Every = true;
         ok.Click += (_, _) => { if (ok.IsEnabled) { result = controller.Attributes(); Close(); } };
         cancel.Click += (_, _) => Close(); controller.PropertyChanged += Changed;
         list.ItemContainerGenerator.StatusChanged += async (_, _) => { if (list.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated) await ResolveNamesAsync(); };

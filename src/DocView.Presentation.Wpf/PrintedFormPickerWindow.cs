@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using DocView.Domain;
@@ -57,8 +58,9 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         var formGroup = new GroupBox { Header = "Печатные формы", Content = forms, Padding = new Thickness(0) }; Grid.SetColumn(formGroup, 2); body.Children.Add(formGroup);
         ConfigureList(types, true); ConfigureList(forms, false);
         filter.TextChanged += async (_, _) => { if (IsLoaded && !closing) await FilterAsync(); };
-        inTypes.Click += async (_, _) => { if (!closing) await FilterAsync(); };
-        inForms.Click += async (_, _) => { if (!closing) await FilterAsync(); };
+        RoutedEventHandler scopeChanged = async (_, _) => { if (IsLoaded && !closing) await FilterAsync(); };
+        inTypes.Checked += scopeChanged; inTypes.Unchecked += scopeChanged;
+        inForms.Checked += scopeChanged; inForms.Unchecked += scopeChanged;
         types.SelectionChanged += async (_, _) =>
         { if (!rendering && !closing && types.SelectedItem is LookupEntry type) await controller.SelectTypeAsync(type); };
         forms.SelectionChanged += (_, _) =>
@@ -72,6 +74,11 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
     private void ConfigureList(ListBox list, bool isTypes)
     {
         AutomationProperties.SetAutomationId(list, isTypes ? "Found.PrintPicker.Types" : "Found.PrintPicker.Forms");
+        var rowStyle = new Style(typeof(ListBoxItem));
+        rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
+        rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id))
+            { StringFormat = isTypes ? "Found.PrintPicker.Type.{0}" : "Found.PrintPicker.Form.{0}" }));
+        list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
         var menu = new ContextMenu(); list.ContextMenu = menu;
         foreach (int direction in new[] { -1, 1 })

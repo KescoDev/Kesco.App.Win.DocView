@@ -47,13 +47,15 @@ internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
             var direct = new RadioButton { Content = "непосредственные", Height = 16, GroupName = id, IsChecked = !all };
             var every = new RadioButton { Content = "все", Height = 16, GroupName = id, IsChecked = all };
             AutomationProperties.SetAutomationId(direct, id + ".Direct"); AutomationProperties.SetAutomationId(every, id + ".All");
-            direct.Click += (_, _) => set(false); every.Click += (_, _) => set(true); group.Children.Add(direct); group.Children.Add(every);
+            direct.Checked += (_, _) => set(false); every.Checked += (_, _) => set(true); group.Children.Add(direct); group.Children.Add(every);
         }
         Depth(basesDepth, controller.Draft.AllBases, "Found.Linked.Bases", value => controller.Draft.AllBases = value);
         Depth(resultsDepth, controller.Draft.AllResults, "Found.Linked.Results", value => controller.Draft.AllResults = value);
         basesDepth.IsEnabled = controller.Draft.Bases; resultsDepth.IsEnabled = controller.Draft.Results;
-        bases.Click += (_, _) => basesDepth.IsEnabled = controller.Draft.Bases = bases.IsChecked == true;
-        results.Click += (_, _) => resultsDepth.IsEnabled = controller.Draft.Results = results.IsChecked == true;
+        RoutedEventHandler basesChanged = (_, _) => basesDepth.IsEnabled = controller.Draft.Bases = bases.IsChecked == true;
+        RoutedEventHandler resultsChanged = (_, _) => resultsDepth.IsEnabled = controller.Draft.Results = results.IsChecked == true;
+        bases.Checked += basesChanged; bases.Unchecked += basesChanged;
+        results.Checked += resultsChanged; results.Unchecked += resultsChanged;
         Put(status, 8, 104, 276, 15, "Found.Linked.Status");
         var ok = new Button { Content = "OK" }; Put(ok, 132, 119, 75, 23, "Found.Linked.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 212, 119, 75, 23, "Found.Linked.Cancel");

@@ -1,5 +1,55 @@
 # B08 — результаты проверки на стенде
 
+## Текущий source-shaped workflow — 02.10.2026
+
+Main использует SourceSearchWindow, source condition editors и общий Found grid.
+Проверено после wiring и отладки:
+
+- Release solution: 0 ошибок/предупреждений, без DB guards.
+- Полный SQL-enabled набор: **1053 PASS, 0 FAIL, 0 SKIP**, 1 мин 27 с.
+  Новые 48 случаев: SourceSearchLocalWorkflowTests, SourceSearchEditorDraftTests,
+  SourceSearchDirectoryTests и SourceSearchSqlStandTests. SQL DML выполнялся
+  в откатываемых fixtures; accounting simulator читался отдельно без DDL.
+- Test-DocViewSourceSearch: **8 checks PASS** — три режима Found, zero/No,
+  SaveAs с выбором узла, nested unrestricted confirmation, одиночный read-only
+  выбор и закрытие владельца с открытым child. Артефакты:
+  `%TEMP%/docview-source-search-6516153c0296463e95883ae075c52f37`.
+- Test-DocViewSourceEditors: **15 checks PASS** — literal/title position, free
+  input, missing number, Today, numeric bounds, description Add/AND, format and
+  transport flags, financial/accounting selection restoration, printed-form
+  child, storage/descendants, employee mode/two lists и recent-person choice.
+  Проверено повторное открытие условий. Артефакты:
+  `%TEMP%/docview-source-editors-ed0aeaba84934f91a0edf90fdc72be0d`.
+- Test-DocViewTypeLookup: **5 checks PASS** через новый source entry и summary;
+  артефакты `%TEMP%/docview-type-lookup-ui-2159101d0ca44d1d86ed176ea7b47b7a`.
+
+Исправлено обнаруженное GUI-проверками: TogglePattern менял флажок без обработки
+старого Click handler; synchronous busy state прерывал завершающий UIA выбор
+категории. Редакторы теперь реагируют на Checked/Unchecked, а выбор вкладки
+заканчивает UIA callback перед постановкой изменения категории в очередь.
+Ошибочный GUI запуск завершился с FAIL по конечному ожиданию, очистив owned
+process; открытая форма не была засчитана как PASS. Новый снимок chooser,
+employee editor и printed-form chooser просмотрен, чёрных областей нет.
+
+Первый общий прогон: 1051 PASS/1 FAIL; прежний CatalogSqlStandTests ожидал чтение
+бухгалтерий без отдельного подключения. Тест исправлен под уже реализованный
+контракт, добавлена проверка отдельного маркированного accounting simulator.
+Повтор: указанные выше 1053 PASS. Это не изменение production-схемы.
+
+Test-DocViewFoundSearch/Test-DocViewSearchEditor теперь совместимые entry scripts
+к новым supervised сценариям. Старые raw-XML/tab сценарии относятся к удалённому
+из Main прототипу, доступны в Git history и не выдаются за актуальное GUI-покрытие.
+Их predicate/repair/CAS coverage сохраняется в unit/SQL tests.
+
+**Открыто:** GUI edit/rename/delete/overwrite сохранённых узлов, точные lifecycle
+проверки остальных новых lookup-портов, matched legacy screenshots при одинаковых
+DPI/данных/состоянии, GUI revocation во время linked preview. Внешние web selectors
+отложены пользователем; отдельное content window и полная DocControl поверхность —
+B10. Этап не помечен завершённым по visual acceptance. Успех demo/SQL2022 не
+доказывает production rights, реальную бухгалтерию или SQL Server 2008 R2 runtime.
+
+## Историческая проверка прежнего search entry — 01.10.2026
+
 01.10.2026, локальная ветка `codex/docview-rewrite`, legacy pin `cda8bc4`.
 Логика B08.01/B08.02 завершена и проверена на синтетическом стенде.
 Это не production parity и не подтверждение SQL Server 2008 R2 runtime.

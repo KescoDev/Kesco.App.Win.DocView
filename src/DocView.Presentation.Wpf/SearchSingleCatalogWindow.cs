@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using DocView.Domain;
@@ -41,6 +42,10 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement control, int x, int y, int w, int h, string id)
         { control.Width = w; control.Height = h; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(list, 8, 8, accounting ? 270 : 358, 120, "Found.SingleCatalog.Items");
+        var rowStyle = new Style(typeof(ListBoxItem));
+        rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
+        rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id)) { StringFormat = "Found.SingleCatalog.Item.{0}" }));
+        list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(list, true);
         Put(status, 8, 130, width - 16, 14, "Found.SingleCatalog.Status");

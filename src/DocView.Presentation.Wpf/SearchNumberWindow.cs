@@ -28,7 +28,8 @@ internal sealed class SearchNumberWindow : Window, IOwnedLookupWindow
         var help = new TextBlock { Text = draft.Description, TextWrapping = TextWrapping.Wrap }; Put(help, 13, 61, 446, 39, "Found.Number.Description");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 324, 111, 75, 23, "Found.Number.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 404, 111, 75, 23, "Found.Number.Cancel");
-        missing.Click += (_, _) => { draft.Missing = missing.IsChecked == true; input.IsEnabled = !draft.Missing; help.Text = draft.Description; };
+        RoutedEventHandler missingChanged = (_, _) => { draft.Missing = missing.IsChecked == true; input.IsEnabled = !draft.Missing; help.Text = draft.Description; };
+        missing.Checked += missingChanged; missing.Unchecked += missingChanged;
         ok.Click += (_, _) => { draft.Value = input.Text; result = draft.Attributes(); Close(); };
         cancel.Click += (_, _) => Close(); Closed += (_, _) => completion.TrySetResult(result);
     }

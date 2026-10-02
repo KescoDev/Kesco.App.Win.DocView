@@ -81,6 +81,8 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         void Column(string title, string path, int width, string? format = null) => documents.Columns.Add(new DataGridTextColumn { Header = title,
             Binding = new Binding(path) { StringFormat = format }, Width = width });
         AutomationProperties.SetAutomationId(documents, "Found.DocumentPicker.Documents");
+        var rowStyle = new Style(typeof(DataGridRow)); rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,
+            new Binding(nameof(FoundDocument.DocumentId)) { StringFormat = "Found.DocumentPicker.Document.{0}" })); documents.RowStyle = rowStyle;
         var documentGroup = new GroupBox { Header = "Документы", Content = documents }; Grid.SetRow(documentGroup, 1); root.Children.Add(documentGroup);
         var horizontal = new GridSplitter { Height = 1, HorizontalAlignment = HorizontalAlignment.Stretch,
             ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };

@@ -350,8 +350,11 @@ open=true потребляется один раз; ошибка чтения/un
 обновления. Прежняя FoundSearchWindow остаётся в исходниках как неиспользуемый
 прототип, не является GUI entry.
 
-Локальная логика этого задания готова к общей фазе tests/SQL/simulator GUI и
-отладке; наличие успешной сборки не устанавливает PASS. Внешние web windows
+Локальная логика подключена; начальная общая фаза tests/SQL/simulator GUI
+пройдена: 48 новых тестов, полный набор 1053 PASS, source-search 8 checks,
+source-editors 15 checks и type-picker 5 checks. Конкретные результаты и ещё
+открытые сценарии находятся в [search-validation.md](search-validation.md).
+Внешние web windows
 отложены пользователем. Separate-document opening и полная DocControl toolbar/
 thumbnail/editing поверхность относятся к B10: capability выделена, остаётся
 недоступной до реализации. Source parent composition перенесена; matched legacy

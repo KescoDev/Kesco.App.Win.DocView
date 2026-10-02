@@ -40,15 +40,15 @@ function Checkpoint([string]$Name){Step "screenshot $Name";$null=& "$PSScriptRoo
 function PickerReady{Wait {(Find $dialog 'Lookup.TypePicker.Types').Current.IsEnabled -and $null -ne (Find $dialog 'Lookup.TypePicker.Type.1')} 'Named type page missing'}
 function ParentReady{Dialog 'Lookup.Types.Window';Wait {(Find $dialog 'Lookup.Choose').Current.IsEnabled} 'Selected-list child did not close/drain'}
 function TypeRows{$dialog.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'Lookup.Selected.1'))}
-function FieldValue{(Find $found 'Found.CriterionField.value').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value}
+function Summary{(Find $found 'Found.Summary.0').Current.Name}
 try{
     Step 'launch owned simulator';Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'Main window missing'
     $script:mainHandle=[long]$process.MainWindowHandle;$script:handle=$mainHandle;$root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$mainHandle)
     Wait {(Find $root 'Archive.SearchFound').Current.IsEnabled} 'Archive not ready';Act 'invoke' 'Archive.SearchFound'
     Dialog 'Found.Window';$found=$dialog;$foundHandle=$handle
-    Act 'select' 'Found.CriteriaTab';Wait {$null -ne (Find $found 'Found.CriterionType')} 'Lazy criterion editor missing'
-    ChooseName $found 'Found.CriterionType' 'Связи и типы — Тип документа';Wait {$null -ne (Find $found 'Found.Pick.value')} 'Type criterion lookup command missing'
-    Act 'invoke' 'Found.Pick.value';Dialog 'Lookup.TypePicker.Window';PickerReady
+    Wait {(Find $found 'Found.Search').Current.IsEnabled} 'Source criteria not ready'
+    Step 'enable source document-type condition';(Find $found 'Found.Option.ТипДокумента').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Dialog 'Lookup.TypePicker.Window';PickerReady;$originalSummary=Summary
     $types=(Find $dialog 'Lookup.TypePicker.Types').Current.BoundingRectangle;$children=(Find $dialog 'Lookup.TypePicker.Children').Current.BoundingRectangle;$similar=(Find $dialog 'Lookup.TypePicker.Similar').Current.BoundingRectangle
     $filter=(Find $dialog 'Lookup.TypePicker.Filter').Current.BoundingRectangle;$flags=(Find $dialog 'Lookup.Descendants').Current.BoundingRectangle
     if($types.Right -ge $children.Left -or $filter.Bottom -gt $types.Top -or $children.Bottom -gt $similar.Top -or $flags.Bottom -gt $children.Top){throw 'Legacy filter / left-types / stacked-right-groups composition violated'}
@@ -61,10 +61,10 @@ try{
     if(-not (Find $dialog 'Lookup.TypePicker.Type.1').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected){throw 'Related single-click changed the displayed parent'}
     Act 'invoke' 'Lookup.TypePicker.Apply';ParentReady
     Wait {$null -ne (Find $dialog 'Lookup.Selected.2')} 'Returned child choice missing from selected list';Checkpoint 'source-selected-type-list'
-    if((FieldValue) -ne ''){throw 'Detached chooser mutated criterion before selected-list OK'}
+    if((Summary) -ne $originalSummary){throw 'Detached chooser mutated criterion before selected-list OK'}
     Act 'invoke' 'Lookup.Cancel';Dialog 'Found.Window'
-    if((FieldValue) -ne ''){throw 'Selected-list Cancel mutated original criterion'};$checks.Add('related-click-keeps-parent-child-default-and-detached-cancel')
-    Act 'invoke' 'Found.Pick.value';Dialog 'Lookup.TypePicker.Window';PickerReady
+    if((Summary) -ne $originalSummary){throw 'Selected-list Cancel mutated original criterion'};$checks.Add('related-click-keeps-parent-child-default-and-detached-cancel')
+    Act 'invoke' 'Found.Summary.0';Dialog 'Lookup.TypePicker.Window';PickerReady
     Act 'invoke' 'Lookup.TypePicker.Cancel';ParentReady
     if($null -ne (Find $dialog 'Lookup.Selected.1')){throw 'Child Cancel unexpectedly added a type'}
     Act 'invoke' 'Lookup.Choose';Dialog 'Lookup.TypePicker.Window';PickerReady
@@ -78,16 +78,16 @@ try{
     if($plain.Count -ne 1){throw 'Exact plain type row missing'}
     Step 'select exact plain duplicate';$plain[0].GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select();Act 'invoke' 'Lookup.Remove'
     Wait {(TypeRows).Count -eq 1} 'Exact duplicate removal deleted the broader type too'
-    Act 'invoke' 'Lookup.Apply';Dialog 'Found.Window';Wait {(FieldValue) -eq '1C'} 'Selected-list OK did not publish the exact expanded choice'
+    Act 'invoke' 'Lookup.Apply';Dialog 'Found.Window';Wait {(Summary) -match '1C'} 'Selected-list OK did not publish the expanded choice';$acceptedSummary=Summary
     $checks.Add('child-cancel-explicit-repeat-flags-and-exact-row-removal')
-    Act 'invoke' 'Found.Pick.value';ParentReady;Act 'invoke' 'Lookup.Choose';Dialog 'Lookup.TypePicker.Window';PickerReady
+    Act 'invoke' 'Found.Summary.0';ParentReady;Act 'invoke' 'Lookup.Choose';Dialog 'Lookup.TypePicker.Window';PickerReady
     Act 'select' 'Lookup.TypePicker.Type.4';Wait {(Find $dialog 'Lookup.TypePicker.Apply').Current.IsEnabled -and $null -ne (Find $dialog 'Lookup.TypePicker.Synonym.5')} 'Unnamed-parent synonym relation missing'
     Checkpoint 'source-type-synonyms';Step 'explicitly include similar types';(Find $dialog 'Lookup.Similar').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
     Act 'select' 'Lookup.TypePicker.Synonym.5';Act 'invoke' 'Lookup.TypePicker.Apply';ParentReady
     if((Find $dialog 'Lookup.Selected.5').Current.Name -notlike '*похож*'){throw 'Explicit similar expansion was not visible in the selected row'}
     Wait {$null -ne (Find $dialog 'Lookup.Selected.5')} 'Related synonym choice missing';Act 'invoke' 'Lookup.Cancel';Dialog 'Found.Window'
-    if((FieldValue) -ne '1C'){throw 'Cancelled appended synonym replaced the original criterion'};$checks.Add('real-synonym-relation-and-cancel-keeps-original')
-    Act 'invoke' 'Found.Pick.value';ParentReady;Act 'invoke' 'Lookup.Choose';Dialog 'Lookup.TypePicker.Window';PickerReady
+    if((Summary) -ne $acceptedSummary){throw 'Cancelled appended synonym replaced the original criterion'};$checks.Add('real-synonym-relation-and-cancel-keeps-original')
+    Act 'invoke' 'Found.Summary.0';ParentReady;Act 'invoke' 'Lookup.Choose';Dialog 'Lookup.TypePicker.Window';PickerReady
     Act 'close' '' $mainHandle;State 'Owner, search, hidden list and type chooser must actually exit within 10 seconds'
     if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Owner shutdown did not drain all nested owned windows'};$checks.Add('owner-close-drains-hidden-list-and-open-type-chooser')
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B09 source document-type chooser sequence';Success=$true;Checks=$checks;UnexpectedDialogs=@();VisualParity='Pending matched legacy baseline';Artifacts=$ArtifactDirectory})

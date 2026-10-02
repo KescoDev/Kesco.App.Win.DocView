@@ -67,6 +67,10 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         categories.SelectionChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.Source, categories) || synchronizing || closing || childOpen || categories.SelectedItem is not TabItem { Tag: int id }) return;
+            // Finish the native/UIA selection callback before busy state disables its owning selector.
+            // A newer navigation supersedes this queued display-only request; no timer or polling is involved.
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+            if (closing || childOpen || controller.IsBusy || categories.SelectedItem is not TabItem { Tag: int current } || current != id) return;
             await controller.SelectCategoryAsync(id); Render(true);
         };
         options = new ListBox { BorderThickness = new Thickness(1), Background = SystemColors.WindowBrush };
@@ -77,14 +81,20 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
         checkbox.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(ConditionRow.AutomationId)));
         options.ItemTemplate = new DataTemplate { VisualTree = checkbox };
-        options.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
+        // Observe state changes so keyboard, mouse and accessibility TogglePattern share the same workflow.
+        // Binding initialization is ignored; only a change from the detached row snapshot edits the query.
+        RoutedEventHandler conditionChanged = async (_, args) =>
         {
-            if (closing || childOpen || controller.IsBusy || args.OriginalSource is not CheckBox { DataContext: ConditionRow row } control) return;
-            bool selected = control.IsChecked == true; await controller.SelectCriterionAsync(row.Name, selected); Render(true);
+            if (synchronizing || closing || childOpen || controller.IsBusy || args.OriginalSource is not CheckBox { DataContext: ConditionRow row } control) return;
+            bool selected = control.IsChecked == true;
+            if (selected == row.Selected) return;
+            await controller.SelectCriterionAsync(row.Name, selected); Render(true);
             status.Text = controller.CriteriaStatus;
             if (!closing && selected && !row.Selected && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Name == row.Name) is {} option)
                 await EditAsync(option);
-        }));
+        };
+        options.AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, conditionChanged);
+        options.AddHandler(System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent, conditionChanged);
         var splitter = new GridSplitter { Height = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
         AutomationProperties.SetAutomationId(splitter, "Found.SummarySplitter"); Grid.SetRow(splitter, 2); root.Children.Add(splitter);
         var description = new DockPanel { Background = SystemColors.WindowBrush }; Grid.SetRow(description, 3); root.Children.Add(description);

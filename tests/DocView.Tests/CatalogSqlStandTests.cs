@@ -36,8 +36,9 @@ public sealed class CatalogSqlStandTests
         Assert.NotNull(await store.ReadDetailsAsync(123,CatalogPath.Root,prefs,default));Assert.Null(await store.ReadDetailsAsync(139,CatalogPath.Root,prefs,default));
         Assert.Equal(CatalogPath.Root,(await store.ResolveAsync(123,CatalogPath.Root,prefs,default)).Path);
         Assert.Null((await store.ResolveAsync(139,CatalogPath.Root,prefs,default)).Path);
-        foreach(var kind in Enum.GetValues<LookupKind>())
+        foreach(var kind in Enum.GetValues<LookupKind>().Where(kind => kind != LookupKind.Accounting))
         {var page=await store.ReadLookupAsync(kind,"",new(),default);Assert.InRange(page.Items.Count,0,100);Assert.Equal(page.Items.Count,page.Items.Select(x=>x.Id).Distinct().Count());}
+        await Assert.ThrowsAsync<NotSupportedException>(() => store.ReadLookupAsync(LookupKind.Accounting,"",new(),default));
         var people=await store.ReadDocumentPeopleAsync(new CatalogDocumentContext(CatalogPath.Root,prefs),123,new(),default);
         Assert.Equal(new[]{1,2},people.Items.Select(x=>x.Id).Order());
         Assert.Empty((await store.ReadDocumentPeopleAsync(new CatalogDocumentContext(CatalogPath.Root,prefs),139,new(),default)).Items);

@@ -106,7 +106,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
             AddList(false, 52, 376, 82, 402, 44, 72); AddInput(false, 8, 466);
             var any = new RadioButton { Content = "Или", GroupName = "Mode", IsChecked = !draft.Every }; Put(any, 402, 84, 48, 24, "Found.Employees.Any");
             var every = new RadioButton { Content = "И", GroupName = "Mode", IsChecked = draft.Every }; Put(every, 402, 108, 48, 24, "Found.Employees.Every");
-            any.Click += (_, _) => draft.Every = false; every.Click += (_, _) => draft.Every = true;
+            any.Checked += (_, _) => draft.Every = false; every.Checked += (_, _) => draft.Every = true;
         }
         Put(status, 8, height - 47, width - 16, 14, "Found.Employees.Status");
         Put(ok, width - 160, height - 32, 75, 23, "Found.Employees.OK");

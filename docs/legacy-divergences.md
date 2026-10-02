@@ -1061,6 +1061,19 @@ preview. При просмотре связи явно показывать её
 
 Реализован typed SearchLinkedPreviewContext в Domain/SQL/simulator и отдельный
 preview-target slot в Core surface. Источник должен продолжать соответствовать
-reviewed запросу, связь — существовать, target — быть доступен. UI wiring и
-проверки ещё не завершены; статический контракт и успешная сборка не означают
-runtime/visual PASS.
+reviewed запросу, связь — существовать, target — быть доступен. UI wiring выполнен.
+SourceSearchLocalWorkflowTests/SourceSearchSqlStandTests проверяют раздельные
+source/target scope, направление, исчезнувшую связь, отозванный доступ и отмену
+устаревшего OK. GUI подтверждает nested single choice без Found write; сценарий
+отзыва связи во время уже отображённого preview ещё открыт.
+
+### Проверка решений DIV-041–051, 02.10.2026
+
+SourceSearchEditorDraftTests/SourceSearchDirectoryTests проверяют сохранение
+исходных кодов/текста, точное удаление позиций, границы форматов, раздельные
+employee lists, bounded storage route и атомарный явный Enter по выражениям.
+GUI source editors/type/source search проверяют сохранение detached значений,
+повторное открытие, выбор parent storage до раскрытия и source-shaped окна.
+Это текущий verified checkpoint после исходных pre-implementation записей выше;
+подробный перечень и ограничения — [search validation](features/search-validation.md).
+Matched legacy visual baseline и production directory rights не подтверждены.

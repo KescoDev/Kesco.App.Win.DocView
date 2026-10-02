@@ -3,7 +3,15 @@
 FoundSearchTests/FoundSearchSqlStandTests/FoundSearchControllerTests cover DIV-007
 atomic found-set replacement, intersection/addition, authorization, rollback,
 deadline/cancellation, paging and uncertain-write recovery. SQL tests preserve the
-synthetic stand; no DDL. Test-DocViewFoundSearch.ps1 checks the demo View and shutdown.
+synthetic stand; no DDL. Test-DocViewSourceSearch.ps1 checks the current source-shaped
+search entry, shared main results, read-only nested choice and owned shutdown.
+
+SourceSearchLocalWorkflowTests cover nested confirmation/access/selection races and
+bounded saved-node location. SourceSearchEditorDraftTests retain literal/unknown
+imported values and explicit editor rules. SourceSearchDirectoryTests cover recent
+person side effects, historical employees, printed-form scopes and lazy storage
+routes. SourceSearchSqlStandTests use original views with rollback fixture DML and
+read the separately marked DocView_Accounting_Sim directory. No schema checks run.
 
 ArchitectureTests guard compiled framework-neutral layer dependencies.
 ArchiveInteractionTests cover pre-compose reading/captured navigation and post-send
