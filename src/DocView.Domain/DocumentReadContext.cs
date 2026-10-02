@@ -2,7 +2,8 @@ namespace DocView.Domain;
 
 /// <summary>Captured authorization context for the shared document surface, independent of a UI framework or DBMS.</summary>
 /// <remarks>Providers recheck this context on every image/message read. A catalog document never acquires
-/// a fabricated work membership merely because both contexts share a grid and viewer.</remarks>
+/// a fabricated work membership merely because both contexts share a grid and viewer.
+/// SharedDocumentContext captures incoming-folder authority separately from normal Work/substitution.</remarks>
 public abstract record DocumentReadContext;
 
 /// <summary>Document read requiring current membership in an authorized employee's work folder.</summary>

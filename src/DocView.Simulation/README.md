@@ -1,5 +1,11 @@
 # DocView.Simulation
 
+SimulatedSharedFolderStore owns separate incoming read/full folders, inherited
+grants, explicit revocation, independent document visibility and atomic snapshot
+publication. SharedFolderTests covers its contracts. It borrows the archive for
+owner-folder existence; it does not simulate the complete production permissions
+model or cross-store atomic external folder deletion.
+
 SimulatedArchiveReader.FolderRules shares the folder lock for immutable CRUD/apply
 publication and controlled pre-commit failures. Typed message/signature/person/type
 facts and directed links avoid parsing display captions. Sent/received automatic

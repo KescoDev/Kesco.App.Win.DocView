@@ -1222,8 +1222,9 @@ grants по MAX прав каждого child, читаем только shared 
 Глобальные rename/move по derived view не переносим: owner управляет общим деревом.
 Причина: устранение пустых/ошибочных списков без расширения полномочий. Последствие:
 disabled workflow становится рабочим, recipient видит ограниченную общую область.
-Schema/procs неизменны. Статус: source audit/задание, runtime ещё не проверен;
-[подробности](features/shared-folders-assignment.md).
+Schema/procs неизменны. Статус: реализовано, 24 feature tests/SQL и 11 supervised
+GUI checks PASS; [контракт и границы](features/shared-folders.md).
+SQL2008R2 runtime, production/common recipient expiry и concurrent legacy unverified.
 
 ## DIV-061 — Атомарное управление grants и достоверные свойства общего доступа
 
@@ -1237,4 +1238,8 @@ No-op не меняет audit. Recipient свойства показывают o
 всех сотрудников не переносим. Immediate confirmed actions сохраняются, Close
 не отменяет их; unknown outcome требует явной сверки без retry. Причина: защита
 чужих grants и устранение partial success/недостоверных прав. Schema неизменна.
-Статус: source audit/решение, implementation/tests ещё не выполнены.
+Статус: реализовано; captured CAS/no-op/owner DELETE, post-trigger grants,
+rollback второй записи и recipient properties проверены SQL/сервисами.
+GUI подтверждает FullAccess после reload, scoped history и фактический owned exit.
+Общий прогон 1136 PASS; потерянный сетевой ответ COMMIT и production права
+здесь не имитировались. [Подробности](features/shared-folders.md).

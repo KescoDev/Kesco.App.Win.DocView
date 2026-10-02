@@ -25,12 +25,19 @@ public sealed record MessageHistoryEntry(MessageReadReceipt Receipt) : ArchiveHi
     public override string Caption => $"{(Receipt.WasRead ? "Прочитано" : "Непрочитано")}: документ {DocumentId}, сотрудник {Receipt.EmployeeId}";
 }
 
+/// <summary>Shared-origin membership action; replay cannot acquire the owner's normal work or root permissions.</summary>
+public sealed record SharedWorkHistoryEntry(SharedFolderKey Folder,IReadOnlyList<WorkMembershipChange> Changes) : ArchiveHistoryEntry(Changes[0].DocumentId)
+{
+    /// <inheritdoc />
+    public override string Caption=>$"Общая папка: документов {Changes.Count}";
+}
+
 /// <summary>Application-owned action history, explicitly approved to replace legacy work limitations; used through WorkHistoryController.</summary>
 /// <remarks>50 LIFO actions in memory, each bounded to 10000 transitions. Actual changes clear redo; no-op additions do not.
 /// End-work restores every removed placement and never reverses its incidental message reading.
 /// Explicit/automatic message marks share these stacks and replay captured ranges through MessageReadService.
 /// One provider transaction per work action; caller serializes calls and owns returned tasks. No retry or UI dependency.</remarks>
-public sealed class WorkHistory(WorkBatchService service,ILogger<WorkHistory>? logger=null, MessageReadService? messages=null)
+public sealed class WorkHistory(WorkBatchService service,ILogger<WorkHistory>? logger=null, MessageReadService? messages=null,SharedFolderService? shared=null)
 {
     private readonly List<ArchiveHistoryEntry> undo=[];
     private readonly List<ArchiveHistoryEntry> redo=[];
@@ -52,6 +59,14 @@ public sealed class WorkHistory(WorkBatchService service,ILogger<WorkHistory>? l
     /// <summary>Registers one committed action from the provider's transaction receipt, never from a stale presentation snapshot.</summary>
     public void RecordBatch(WorkBatchReceipt receipt)
     { if(receipt.Changes.Count>0) RecordChanges(receipt.Changes); }
+    /// <summary>Registers only actual shared-folder transitions; every replay rechecks its current shared grant.</summary>
+    public void RecordShared(SharedFolderKey folder,WorkBatchReceipt receipt)
+    {
+        if(shared is null)throw new InvalidOperationException("Shared history provider is not configured.");
+        if(receipt.Changes.Count==0)return;
+        if(receipt.Changes.Count>100||receipt.Changes.Any(x=>x.Folder!=folder.Membership))throw new ArgumentException("Invalid shared history scope.");
+        Record(new SharedWorkHistoryEntry(folder,Array.AsReadOnly(WorkBatchService.CaptureChanges(receipt.Changes))));
+    }
     private void RecordChanges(IReadOnlyList<WorkMembershipChange> changes) =>
         Record(new WorkHistoryEntry(Array.AsReadOnly(WorkBatchService.CaptureChanges(changes))));
     private void Record(ArchiveHistoryEntry entry)
@@ -73,7 +88,9 @@ public sealed class WorkHistory(WorkBatchService service,ILogger<WorkHistory>? l
             {
                 token.ThrowIfCancellationRequested();var entry=from[^1];
                 bool applied;
-                if (entry is MessageHistoryEntry message)
+                if(entry is SharedWorkHistoryEntry sharedWork)
+                    applied=await shared!.ChangeAsync(sharedWork.Folder,sharedWork.Changes.Select(x=>x with{Present=forward?x.Present:!x.Present}).ToArray(),token) is not null;
+                else if (entry is MessageHistoryEntry message)
                     applied = await messages!.ReplayAsync(message.Receipt, forward ? message.Receipt.WasRead : !message.Receipt.WasRead, token);
                 else if (entry is WorkHistoryEntry work)
                 {

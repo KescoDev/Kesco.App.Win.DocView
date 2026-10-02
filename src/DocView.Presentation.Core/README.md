@@ -1,5 +1,11 @@
 # DocView.Presentation.Core
 
+SharedFoldersController owns lazy incoming navigation/pages/cards and rejects late
+reads. SharedFolderCommandsController owns one bounded mutation queue, captured
+grant revisions, scoped history and uncertain-write reconciliation. Both are UI
+framework independent and drained by their owning Views/workspace. SharedFolder
+tests cover cancellation, receipts, revocation and duplicate task ownership.
+
 FolderRulesController owns a bounded B05.03 command queue, detached draft/scope,
 preview invalidation, uncertain-write recovery and whole-action WorkHistory.
 The WPF list owns and drains it; no UI framework enters its API. FolderRuleTests

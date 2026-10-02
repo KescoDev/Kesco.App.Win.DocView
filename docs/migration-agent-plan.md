@@ -346,6 +346,10 @@ B05.03: локальная реализация/27 feature tests и 10 supervise
 SQL2008R2 runtime и production automatic routing не объявлены проверенными.
 B05.04 выполнять по [Shared-folder assignment](features/shared-folders-assignment.md):
 separate context/FullAccess placement scope, owner-only grants и DIV-060/061.
+Локальная реализация завершена: 24 feature tests, 11 supervised shared GUI checks,
+10 rule GUI regression checks, общий прогон 1136 PASS без skips; контракты и
+production/SQL2008R2 ограничения — [Shared folders](features/shared-folders.md).
+Следующее готовое задание — B10.02/B10.03, с дополнительным source анализом до кода.
 
 ## 11. B06 — сообщения, история, адресаты и рассылки
 

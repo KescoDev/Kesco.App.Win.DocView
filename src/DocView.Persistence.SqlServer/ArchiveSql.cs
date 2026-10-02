@@ -1,7 +1,8 @@
 namespace DocView.Persistence.SqlServer;
 
 /// <summary>SQL Server 2008 R2-compatible read contracts traced to FolderDALC and DocumentDALC in the legacy reference.</summary>
-/// <remarks>Visibility stays in legacy views/functions. Never replace these with direct base-table reads for convenience.</remarks>
+/// <remarks>Normal Work visibility stays in legacy views/functions. Incoming shared memberships use the separate
+/// SharedFolderSql provider with independent shared-grant and document guards; they never broaden this Work contract.</remarks>
 internal static class ArchiveSql
 {
     // Exact legacy counter semantics differ from the work-list union of current employees' rights.

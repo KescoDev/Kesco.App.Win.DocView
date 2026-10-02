@@ -1,0 +1,133 @@
+using DocView.Domain;
+using DocView.DataAccess;
+using System.Data;
+using DocView.Persistence.SqlServer;
+using Fixture=DocView.Tests.SubstitutionSqlStandTests.Fixture;
+
+namespace DocView.Tests;
+
+/// <summary>Shared-folder SQL2022 rollback fixtures use unchanged rights/audit/tree triggers; no schema or SID impersonation.</summary>
+[Collection("SQL stand")]
+public sealed class SharedFolderSqlStandTests
+{
+    private static async Task<WorkFolderKey> Folder(Fixture db,WorkFolderKey? parent=null)=>
+        (await new SqlFolderWriter(db).CreateAsync(parent??new(1),"DV-SH-"+Guid.NewGuid().ToString("N"),default))!.Key;
+    /// <summary>Seed a synthetic foreign tree through original triggers, then transfer fixture ownership; no active substitution is required.</summary>
+    private static async Task<(SharedFolderKey Root,SharedFolderKey Child)> Incoming(Fixture db,SharedFolderAccess access)
+    {
+        var root=await Folder(db);var child=await Folder(db,root);var store=new SqlSharedFolderStore(db);
+        Assert.Equal(SharedGrantOutcome.Completed,(await store.EditGrantsAsync(root,[new(1,access,null)],default)).Outcome);
+        await db.ExecuteAsync("""
+            UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@Root,@Child);
+            INSERT dbo.ДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов) VALUES(123,2,@Root),(124,2,@Child),(140,2,@Child);
+            """,new{Root=root.FolderId,Child=child.FolderId});
+        return(new(2,root.FolderId!.Value),new(2,child.FolderId!.Value));
+    }
+
+    [SqlStandFact]
+    public async Task OwnerGrantCrudReturnsTriggerAuditNoOpAndAtomicStaleConflict()
+    {
+        await using var db=await Fixture.CreateAsync();var folder=await Folder(db);var store=new SqlSharedFolderStore(db);
+        Assert.Empty((await store.ReadGrantsAsync(folder,default))!);
+        var added=await store.EditGrantsAsync(folder,[new(2,SharedFolderAccess.ReadOnly,null),new(3,SharedFolderAccess.FullAccess,null)],default);
+        Assert.Equal(SharedGrantOutcome.Completed,added.Outcome);Assert.Equal(2,added.Grants.Count);Assert.All(added.Grants,x=>Assert.Equal(1,x.ModifiedBy));
+        var first=added.Grants.Single(x=>x.RecipientId==2);var second=added.Grants.Single(x=>x.RecipientId==3);
+        var noop=await store.EditGrantsAsync(folder,[new(2,first.Access,first)],default);Assert.Equal(SharedGrantOutcome.Unchanged,noop.Outcome);Assert.Equal(added.Grants,noop.Grants);
+        Assert.Equal(SharedGrantOutcome.Duplicate,(await store.EditGrantsAsync(folder,[new(2,SharedFolderAccess.FullAccess,null)],default)).Outcome);
+        await store.EditGrantsAsync(folder,[new(3,SharedFolderAccess.ReadOnly,second)],default);
+        Assert.Equal(SharedGrantOutcome.Stale,(await store.EditGrantsAsync(folder,[new(2,null,first),new(3,null,second)],default)).Outcome);Assert.Equal(2,(await store.ReadGrantsAsync(folder,default))!.Count);
+        var fresh=(await store.ReadGrantsAsync(folder,default))!;Assert.Empty((await store.EditGrantsAsync(folder,fresh.Select(x=>new SharedGrantEdit(x.RecipientId,null,x)).ToArray(),default)).Grants);
+        Assert.Equal(SharedGrantOutcome.Unavailable,(await store.EditGrantsAsync(folder,[new(int.MaxValue,SharedFolderAccess.ReadOnly,null)],default)).Outcome);
+    }
+
+    [SqlStandFact]
+    public async Task IncomingReadOnlyUsesActualOwnerAndIndependentDocumentRights()
+    {
+        await using var db=await Fixture.CreateAsync();var keys=await Incoming(db,SharedFolderAccess.ReadOnly);var store=new SqlSharedFolderStore(db);
+        var tree=await store.ReadFoldersAsync(default);Assert.Equal(2,tree.Count);Assert.Null(tree.Single(x=>x.Key==keys.Root).ParentId);Assert.Equal(keys.Root.FolderId,tree.Single(x=>x.Key==keys.Child).ParentId);
+        Assert.All(tree,x=>Assert.Equal(SharedFolderAccess.ReadOnly,x.Access));
+        Assert.Equal(new[]{123},(await store.ReadDocumentsAsync(keys.Root,new(),default))!.Items.Select(x=>x.DocumentId));
+        Assert.Equal(new[]{124},(await store.ReadDocumentsAsync(keys.Child,new(),default))!.Items.Select(x=>x.DocumentId));
+        Assert.NotNull(await store.ReadDocumentAsync(keys.Child,124,default));Assert.Null(await store.ReadDocumentAsync(keys.Child,140,default));
+        Assert.Null(await store.ReadDocumentsAsync(new(1,keys.Child.FolderId),new(),default));
+        Assert.Null(await store.ChangeMembershipsAsync(keys.Child,[new(124,keys.Child.Membership,false)],default));
+        Assert.DoesNotContain((await new SqlArchiveReader(db).GetWorkspaceAsync(default)).Employees,x=>x.Id==2);
+        Assert.Null(await new SqlArchiveReader(db).GetDocumentAsync(keys.Child.Membership,124,default));
+    }
+
+    [SqlStandFact]
+    public async Task EffectiveFullAccessRechecksRevocationAndChangesOnlySharedMemberships()
+    {
+        await using var db=await Fixture.CreateAsync();var keys=await Incoming(db,SharedFolderAccess.FullAccess);var store=new SqlSharedFolderStore(db);
+        var result=await store.ChangeMembershipsAsync(keys.Child,[new(124,keys.Child.Membership,false),new(125,keys.Child.Membership,true)],default);
+        Assert.Equal(1,result!.Added);Assert.Equal(1,result.Removed);Assert.All(result.Changes,x=>Assert.Equal(keys.Child.Membership,x.Folder));
+        Assert.Empty((await store.ChangeMembershipsAsync(keys.Child,[new(125,keys.Child.Membership,true)],default))!.Changes);
+        Assert.Contains((await new SqlArchiveReader(db).GetDocumentsAsync(new(1),new(0,200),default)).Items,x=>x.DocumentId==125);
+        Assert.Equal(new[]{125},(await store.ReadDocumentsAsync(keys.Child,new(),default))!.Items.Select(x=>x.DocumentId));
+        Assert.Null(await store.ChangeMembershipsAsync(keys.Child,[new(123,keys.Child.Membership,true),new(140,keys.Child.Membership,true)],default));
+        Assert.Null(await store.ReadGrantsAsync(keys.Child.Membership,default));Assert.Equal(SharedGrantOutcome.Unavailable,(await store.EditGrantsAsync(keys.Child.Membership,[new(3,SharedFolderAccess.FullAccess,null)],default)).Outcome);
+        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;",new{Id=keys.Root.FolderId});
+        Assert.Empty(await store.ReadFoldersAsync(default));Assert.Null(await store.ReadDocumentAsync(keys.Child,125,default));
+        Assert.Null(await store.ChangeMembershipsAsync(keys.Child,result.Changes.Select(x=>x with{Present=!x.Present}).ToArray(),default));
+    }
+
+    [SqlStandFact]
+    public async Task OverlappingGrantsDeduplicateChildrenAndKeepHiddenParentOutOfTree()
+    {
+        await using var db=await Fixture.CreateAsync();var root=await Folder(db);var child=await Folder(db,root);var grand=await Folder(db,child);var store=new SqlSharedFolderStore(db);
+        await store.EditGrantsAsync(root,[new(1,SharedFolderAccess.ReadOnly,null)],default);await store.EditGrantsAsync(child,[new(1,SharedFolderAccess.FullAccess,null)],default);
+        await db.ExecuteAsync("UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@Root,@Child,@Grand);",new{Root=root.FolderId,Child=child.FolderId,Grand=grand.FolderId});
+        var rows=await store.ReadFoldersAsync(default);Assert.Equal(3,rows.Count);Assert.Equal(SharedFolderAccess.FullAccess,rows.Single(x=>x.Key.FolderId==grand.FolderId).Access);
+        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;",new{Id=root.FolderId});
+        rows=await store.ReadFoldersAsync(default);Assert.Equal(2,rows.Count);Assert.Null(rows.Single(x=>x.Key.FolderId==child.FolderId).ParentId);
+        Assert.Empty((await store.ReadDocumentsAsync(new(2,grand.FolderId!.Value),new(),default))!.Items);
+    }
+
+    [SqlStandFact]
+    public async Task FailureAfterFirstGrantMutationRollsBackEverySelectedRecipient()
+    {
+        await using var db=await Fixture.CreateAsync();var folder=await Folder(db);var store=new SqlSharedFolderStore(db);
+        var originals=(await store.EditGrantsAsync(folder,[new(2,SharedFolderAccess.ReadOnly,null),new(3,SharedFolderAccess.ReadOnly,null)],default)).Grants;
+        var fault=new SqlSharedFolderStore(new FaultExecutor(db,"UPDATE g SET Права=e.Access"));
+        await Assert.ThrowsAnyAsync<Exception>(()=>fault.EditGrantsAsync(folder,[new(2,null,originals.Single(x=>x.RecipientId==2)),new(3,SharedFolderAccess.FullAccess,originals.Single(x=>x.RecipientId==3))],default));
+        Assert.Equal(originals,(await store.ReadGrantsAsync(folder,default))!);
+    }
+
+    [SqlStandFact]
+    public async Task FailureBetweenSharedAdditionAndRemovalLeavesEveryMembershipUnchanged()
+    {
+        await using var db=await Fixture.CreateAsync();var keys=await Incoming(db,SharedFolderAccess.FullAccess);var store=new SqlSharedFolderStore(db);
+        var original=(await store.ReadDocumentsAsync(keys.Child,new(),default))!.Items;
+        var fault=new SqlSharedFolderStore(new FaultExecutor(db,"DELETE w FROM dbo.ДокументыВРаботе w INNER JOIN @Changes"));
+        await Assert.ThrowsAnyAsync<Exception>(()=>fault.ChangeMembershipsAsync(keys.Child,[new(123,keys.Child.Membership,true),new(124,keys.Child.Membership,false)],default));
+        Assert.Equal(original,(await store.ReadDocumentsAsync(keys.Child,new(),default))!.Items);
+    }
+
+    [SqlStandFact]
+    public async Task SharedMessagePeopleAndLinkGuardsDenyRevokedOrHiddenDocumentAndForeignGrantDelete()
+    {
+        await using var db=await Fixture.CreateAsync();var keys=await Incoming(db,SharedFolderAccess.FullAccess);var context=new SharedDocumentContext(keys.Child);
+        var messages=new SqlMessageReader(db);var catalog=new SqlCatalogStore(db);
+        Assert.NotNull(await messages.ReadInContextAsync(context,124,new(),default));Assert.Null(await messages.ReadInContextAsync(context,140,new(),default));
+        await catalog.ReadDocumentPeopleAsync(context,124,new(),default);await catalog.HasDirectLinksAsync(context,124,default);
+        var original=Assert.Single(await db.QueryAsync<GrantSeed>("Test.SharedGrant", "SELECT КодПапкиДокументовОбщегоДоступа AS Id,Изменил AS ModifiedBy,Изменено AS ModifiedUtc FROM dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id",new{Id=keys.Root.FolderId},default));
+        var captured=new SharedFolderGrant(original.Id,keys.Root.Membership,1,"",SharedFolderAccess.FullAccess,original.ModifiedBy,original.ModifiedUtc);
+        Assert.Equal(SharedGrantOutcome.Unavailable,(await new SqlSharedFolderStore(db).EditGrantsAsync(keys.Root.Membership,[new(1,null,captured)],default)).Outcome);
+        Assert.NotNull(await messages.ReadInContextAsync(context,124,new(),default));
+        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;",new{Id=keys.Root.FolderId});
+        Assert.Null(await messages.ReadInContextAsync(context,124,new(),default));Assert.Empty((await catalog.ReadDocumentPeopleAsync(context,124,new(),default)).Items);Assert.False(await catalog.HasDirectLinksAsync(context,124,default));
+    }
+
+    private sealed record GrantSeed(int Id,int ModifiedBy,DateTime ModifiedUtc);
+    /// <summary>Injects a deterministic second-statement failure under a rollback-only savepoint, without altering triggers.</summary>
+    private sealed class FaultExecutor(Fixture fixture,string checkpoint) : ITransactionalDatabaseExecutor
+    {
+        public Task<IReadOnlyList<T>> QueryAsync<T>(string name,string sql,object? values,CancellationToken token,CommandType type=CommandType.Text)=>fixture.QueryAsync<T>(name,sql,values,token,type);
+        public async Task<IReadOnlyList<T>> WriteAsync<T>(string name,string sql,object? values,CancellationToken token,CommandType type=CommandType.Text)
+        {
+            await fixture.ExecuteAsync("SAVE TRANSACTION SharedWrite;");
+            try{return await fixture.QueryAsync<T>(name,sql.Replace(checkpoint,"RAISERROR('Injected shared write failure',16,1);RETURN; "+checkpoint,StringComparison.Ordinal),values,token,type);}
+            catch{await fixture.ExecuteAsync("ROLLBACK TRANSACTION SharedWrite;");throw;}
+        }
+    }
+}

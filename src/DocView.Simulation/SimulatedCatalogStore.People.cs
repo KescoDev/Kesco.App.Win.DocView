@@ -10,6 +10,8 @@ public sealed partial class SimulatedCatalogStore : IDocumentPeopleReader
     public IArchiveReader? WorkSource {get;init;}
     /// <summary>Borrowed search reader wired by composition before navigation; absent means no search-context access.</summary>
     public ISearchResultsReader? SearchSource {get;set;}
+    /// <summary>Borrowed shared stand source; each card/lookup rechecks its separate shared scope.</summary>
+    public ISharedFolderStore? SharedSource {get;set;}
     /// <inheritdoc />
     public async Task<LookupPage> ReadDocumentPeopleAsync(DocumentReadContext context,int documentId,PageRequest page,CancellationToken token)
     {
@@ -17,6 +19,7 @@ public sealed partial class SimulatedCatalogStore : IDocumentPeopleReader
             await source.GetDocumentAsync(workContext.Folder,documentId,token) is not null;
         bool searchAllowed=context is SearchResultsContext search&&SearchSource is {} searchSource&&
             await searchSource.ReadDetailsAsync(search,documentId,token) is not null;
+        bool sharedAllowed=context is SharedDocumentContext shared&&SharedSource is {} sharedSource&&await sharedSource.ReadDocumentAsync(shared.Folder,documentId,token) is not null;
         await gate.WaitAsync(token);try
         {
             var doc=documents.SingleOrDefault(x=>x.Row.DocumentId==documentId);
@@ -26,6 +29,7 @@ public sealed partial class SimulatedCatalogStore : IDocumentPeopleReader
                 DocumentNodeContext node=>documents.Any(x=>x.Row.DocumentId==node.RootDocumentId)&&(node.RootDocumentId==documentId||RelatedIds(node.RootDocumentId,node.Direction).Contains(documentId)),
                 WorkDocumentContext=>workAllowed,
                 SearchResultsContext=>searchAllowed,
+                SharedDocumentContext=>sharedAllowed,
                 _=>false
             };
             if(!allowed||doc is null)return new([],false);

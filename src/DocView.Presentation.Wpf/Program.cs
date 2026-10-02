@@ -42,7 +42,10 @@ internal static class Program
         var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
+        ISharedFolderStore sharedStore=database is null?new SimulatedSharedFolderStore(simulated!):new SqlSharedFolderStore(database);
+        var sharedService=new SharedFolderService(sharedStore,(ISharedGrantStore)sharedStore,logging.CreateLogger<SharedFolderService>());
         using var simulatedCatalog = demo ? CatalogDemo.Create(reader) : null;
+        if(simulatedCatalog is not null)simulatedCatalog.SharedSource=sharedStore;
         var sqlCatalog = database is null ? null : new SqlCatalogStore(database,
             SqlStandConfiguration.CreateAccountingExecutor(logging.CreateLogger<SqlDatabaseExecutor>()));
         ICatalogReader catalogReader = sqlCatalog is not null ? sqlCatalog : simulatedCatalog!;
@@ -126,7 +129,7 @@ internal static class Program
         var searchBrowser = new SearchResultsBrowser(searchReader,logging.CreateLogger<SearchResultsBrowser>());
         var searchResults = new SearchResultsController(searchBrowser,
             new SearchXmlAnalyzer(new LegacySearchXmlAdapter()),mutations:new FoundSearchController(foundService));
-        IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader) : new SqlMessageReader(database);
+        IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader,sharedStore) : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
@@ -146,7 +149,7 @@ internal static class Program
         if(sendStore is SimulatedMessageSendStore simulatedSend && args.Contains("--demo-missing-recipient",StringComparer.OrdinalIgnoreCase))simulatedSend.MissingEmployeeId=3;
         var sendService=new MessageSendService(sendStore,batch,logging.CreateLogger<MessageSendService>());
         var composeService=new MessageComposeService((IMessageComposeReader)sendStore);
-        var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>(),readService));
+        var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>(),readService,sharedService));
         IFolderRuleReader ruleReader = database is null ? (IFolderRuleReader)reader : new SqlFolderRuleStore(database);
         var ruleService = new FolderRuleService(ruleReader, (IFolderRuleWriter)ruleReader,
             (IFolderRuleApplication)ruleReader, logging.CreateLogger<FolderRuleService>());
@@ -193,6 +196,6 @@ internal static class Program
             (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow,
             demo?(demoProfile is null?null:new JsonWorkspaceDisplayStore(demoProfile)):
                 new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json")),
-            (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history)));
+            (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history),sharedService));
     }
 }

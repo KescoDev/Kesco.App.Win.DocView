@@ -126,6 +126,8 @@ internal sealed partial class MainWindow
         Item(doc,"Размещение в рабочих папках…","Archive.WorkPlaces",()=>OpenDocumentWorkAsync(workspace.Details?.DocumentId),workPlaces);
         Item(doc,"Изменить расположения…","Archive.EditWork",()=>OpenWorkBatchAsync(false),editWork);
         Item(doc,"Завершить работу с документом","Archive.EndWork",()=>OpenWorkBatchAsync(true),endWork);Separator(doc);
+        Item(doc,"Добавить в общую папку…","SharedFolder.Add",()=>OpenSharedMembershipAsync(true),sharedAddCommand);
+        Item(doc,"Удалить из общей папки…","SharedFolder.Remove",()=>OpenSharedMembershipAsync(false),sharedRemoveCommand);Separator(doc);
         Item(doc,"Свойства…","Menu.Properties",null);Separator(doc);Item(doc,"Выход из программы","Menu.Exit",()=>{Close();return Task.CompletedTask;});
         var view=Group("Вид","Menu.View");Item(view,"Обновить","Menu.Refresh",workspace.RefreshAsync,refresh);
         Item(view,"Очистить выделение","Menu.ClearSelection",()=>{workspace.ClearSelection();return Task.CompletedTask;});
@@ -140,6 +142,8 @@ internal sealed partial class MainWindow
         Item(settings,"Сообщения и подтверждения…","Menu.MessageSettings",null);
         Item(settings,"Списки рассылки…","Archive.MailingLists",OpenMailingListsAsync,mailingLists);
         Item(settings,"Правила рабочей папки…","Menu.FolderRules",OpenFolderRulesAsync,folderRulesCommand);
+        Item(settings,"Общий доступ к рабочей папке…","Menu.SharedAccess",OpenSharedAccessAsync,sharedAccessCommand);
+        Item(settings,"Свойства общей папки…","Menu.SharedProperties",()=>OpenSharedMembershipAsync(null),sharedPropertiesCommand);
         Item(settings,"Настройка колонок…","Menu.Columns",OpenColumnsAsync);
         var placement=new MenuItem{Header="Отображение сообщений…"};AutomationProperties.SetAutomationId(placement,"Messages.Placement");settings.Items.Add(placement);
         string[] names=["Под каталогом","Слева от документа","Под документом"];

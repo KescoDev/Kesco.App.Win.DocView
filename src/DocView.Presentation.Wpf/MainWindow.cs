@@ -74,11 +74,12 @@ internal sealed partial class MainWindow : Window
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
         CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null,
         SourceSearchWorkflow? searchWorkflow = null, IWorkspaceDisplayStore? displayStore = null,
-        Func<WorkFolderKey,string,FolderRulesController>? folderRulesFactory = null)
+        Func<WorkFolderKey,string,FolderRulesController>? folderRulesFactory = null,SharedFolderService? sharedFolderService=null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         display=new(displayStore,logger);
-        workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults,display);
+        this.sharedFolderService=sharedFolderService;
+        workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults,display,sharedFolderService is null?null:new SharedFoldersController(sharedFolderService));
         this.lookupFactory=lookupFactory??throw new ArgumentNullException(nameof(lookupFactory));
         interactions = new(model);
         this.previewResources = previewResources;
@@ -109,6 +110,10 @@ internal sealed partial class MainWindow : Window
         cancel = ActionButton("Отмена (Esc)", "Archive.Cancel", () => { workspace.Cancel(); return Task.CompletedTask; });
         renameFolder = ActionButton("Переименовать папку", "Archive.RenameFolder", OpenRenameAsync);
         folderRulesCommand = ActionButton("Правила папки…", "Archive.FolderRules", OpenFolderRulesAsync);
+        sharedAccessCommand=ActionButton("Общий доступ к папке…","Folder.Share",OpenSharedAccessAsync);
+        sharedPropertiesCommand=ActionButton("Свойства общей папки…","SharedFolder.Properties",()=>OpenSharedMembershipAsync(null));
+        sharedAddCommand=ActionButton("Добавить в общую папку…","SharedFolder.Add",()=>OpenSharedMembershipAsync(true));
+        sharedRemoveCommand=ActionButton("Удалить из общей папки…","SharedFolder.Remove",()=>OpenSharedMembershipAsync(false));
         createFolder = ActionButton("Создать папку", "Archive.CreateFolder", OpenCreateAsync);
         deleteFolder = ActionButton("Удалить папку", "Archive.DeleteFolder", OpenDeleteAsync);
         moveFolder = ActionButton("Переместить папку…", "Archive.MoveFolder", OpenMoveAsync);
@@ -149,6 +154,7 @@ internal sealed partial class MainWindow : Window
         tree.SelectedItemChanged += async (_, e) =>
         {
             if(model.IsReconcilingSelection||workspace.IsApplyingState)return;
+            if(e.NewValue is SharedFolderNode shared&&!shared.IsPlaceholder){await RunAsync(()=>workspace.SelectAsync(shared));return;}
             if(e.NewValue is SearchNavigationNode found&&!found.IsPlaceholder&&(!workspace.IsSearch||!ReferenceEquals(workspace.Search?.Selected,found)))
             {await RunAsync(()=>SelectSearchNodeAsync(found));return;}
             if(e.NewValue is FolderNode folder && (!workspace.IsWork||!ReferenceEquals(folder,model.SelectedFolder)))await RunAsync(()=>workspace.SelectAsync(folder));
@@ -157,11 +163,13 @@ internal sealed partial class MainWindow : Window
         };
         tree.AddHandler(TreeViewItem.ExpandedEvent,new RoutedEventHandler(async(_,e)=>
         {if(e.OriginalSource is TreeViewItem {DataContext:CatalogNavigationNode node})await RunAsync(()=>workspace.ExpandAsync(node));
+         else if(e.OriginalSource is TreeViewItem {DataContext:SharedFolderNode {Folder:null,IsPlaceholder:false}}&&workspace.Shared is {} shared)await RunAsync(shared.ExpandAsync);
          else if(e.OriginalSource is TreeViewItem {DataContext:SearchNavigationNode found}&&workspace.Search is {} search&&!found.Loaded)await RunAsync(()=>search.ChildrenAsync(found));
          else if(e.OriginalSource is TreeViewItem {DataContext:CatalogDocumentNode pinned})await RunAsync(()=>workspace.Catalog.ExpandPinnedAsync(pinned));}));
         tree.AddHandler(TreeViewItem.SelectedEvent, new RoutedEventHandler((_, e) => { if (e.OriginalSource is TreeViewItem item) item.BringIntoView(); }));
         tree.ContextMenuOpening += (_, e) =>
         {
+            if(tree.SelectedItem is SharedFolderNode shared){PrepareSharedFolderMenu(tree.ContextMenu,shared);e.Handled=tree.ContextMenu.Items.Count==0;return;}
             if(tree.SelectedItem is SearchNavigationNode found&&workspace.Search is {} search)
             {
                 tree.ContextMenu.Items.Clear();
@@ -190,6 +198,7 @@ internal sealed partial class MainWindow : Window
             ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
             ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanDelete;
             ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanMove;
+            if(sharedFolderService is not null&&folder.CanCreate&&folder.Key.FolderId.HasValue){var share=new MenuItem{Header="Общий доступ…",IsEnabled=CanOpenOwnerSharedAccess};AutomationProperties.SetAutomationId(share,"Folder.Share");share.Click+=async(_,_)=>await RunAsync(OpenSharedAccessAsync);tree.ContextMenu.Items.Add(share);}
             if (folderRulesFactory is not null && folder.Key.FolderId.HasValue)
             {
                 var rules = new MenuItem { Header = "Правила папки…", IsEnabled = CanOpenFolderRules };
@@ -378,6 +387,8 @@ internal sealed partial class MainWindow : Window
         }
         renameFolder.IsEnabled = CanRenameFolder();
         folderRulesCommand.IsEnabled = CanOpenFolderRules;
+        sharedAccessCommand.IsEnabled=CanOpenOwnerSharedAccess;sharedPropertiesCommand.IsEnabled=CanOpenSharedProperties;
+        sharedAddCommand.IsEnabled=CanChangeSharedMembership;sharedRemoveCommand.IsEnabled=CanChangeSharedMembership&&workspace.CaptureSharedSelection().Length is >0 and <=100;
         if(mailingLists is not null)mailingLists.IsEnabled=CanOpenMailingLists;
         if(sendMessage is not null)sendMessage.IsEnabled=CanOpenSend;
         createFolder.IsEnabled = CanCreateFolder();
@@ -674,7 +685,9 @@ internal sealed partial class MainWindow : Window
     private async Task ReplayHistoryAsync(bool forward,int count=1)
     {
         if(!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo))return;
-        await interactions.ReplayHistoryAsync(history,forward,count,()=>!closing);workspace.ReconcileSelection();UpdateState();
+        if(workspace.IsShared){await history.ReplayAsync(forward,count);if(!closing)await workspace.RefreshAsync();}
+        else await interactions.ReplayHistoryAsync(history,forward,count,()=>!closing);
+        workspace.ReconcileSelection();UpdateState();
     }
     /// <summary>Provides legacy multi-undo/redo selection through an accessible context menu; each item includes all newer entries.</summary>
     private void AttachHistoryMenu(Button button,bool forward)

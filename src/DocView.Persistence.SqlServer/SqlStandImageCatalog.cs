@@ -23,6 +23,9 @@ public sealed class SqlStandImageCatalog(IDatabaseExecutor database, string mach
         string guard, filter;
         switch(context)
         {
+            case SharedDocumentContext shared:
+                parameters["SharedOwner"]=shared.Folder.OwnerId;parameters["SharedFolder"]=shared.Folder.FolderId;
+                guard=SharedFolderSql.Actor(false);filter=SharedFolderSql.MembershipFilter;break;
             case WorkDocumentContext work:
                 parameters["EmployeeId"]=work.Folder.EmployeeId;parameters["FolderId"]=work.Folder.FolderId;
                 guard="";filter="""

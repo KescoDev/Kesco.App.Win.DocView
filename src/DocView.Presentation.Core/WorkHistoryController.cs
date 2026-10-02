@@ -36,6 +36,8 @@ public sealed class WorkHistoryController(WorkHistory history) : INotifyProperty
     public void RecordAdded(WorkPlacementReceipt receipt){EnsureRegistration();history.RecordAdded(receipt);Changed();}
     /// <summary>Called by batch controller after commit with every actual transition captured by the provider.</summary>
     public void RecordBatch(WorkBatchReceipt receipt){EnsureRegistration();history.RecordBatch(receipt);Changed();}
+    /// <summary>Captures a confirmed shared action without converting its owner into a normal work principal.</summary>
+    public void RecordShared(SharedFolderKey folder,WorkBatchReceipt receipt){EnsureRegistration();history.RecordShared(folder,receipt);Changed();}
     /// <summary>Registers a confirmed explicit/automatic message tuple before the next cancellable operation starts.</summary>
     public void RecordRead(MessageReadReceipt receipt){EnsureRegistration();history.RecordRead(receipt);Changed();}
     private void EnsureRegistration(){ObjectDisposedException.ThrowIf(disposed,this);if(IsBusy)throw new InvalidOperationException("History replay owns state.");}

@@ -22,6 +22,9 @@ public sealed class SqlMessageReader(IDatabaseExecutor database) : IMessageReade
         string guard;
         switch(context)
         {
+            case SharedDocumentContext shared:
+                parameters["SharedOwner"]=shared.Folder.OwnerId;parameters["SharedFolder"]=shared.Folder.FolderId;
+                guard=SharedFolderSql.Actor(false)+$"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND {SharedFolderSql.MembershipFilter}) RETURN;";break;
             case WorkDocumentContext work:
                 parameters["EmployeeId"]=work.Folder.EmployeeId;parameters["FolderId"]=work.Folder.FolderId;guard=WorkGuard;break;
             case CatalogDocumentContext catalog:

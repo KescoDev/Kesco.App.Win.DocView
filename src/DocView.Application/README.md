@@ -1,5 +1,11 @@
 # DocView.Application
 
+SharedFolderService owns scoped reads, membership writes and actual-owner grant
+edits through ISharedFolderStore/ISharedGrantStore. It validates bounded receipts,
+propagates cancellation/deadlines and preserves confirmed late commits without
+retrying uncertain writes. WorkHistory records/replays whole shared actions through
+the same port. SharedFolderTests/SharedFolderCoordinationTests cover the workflow.
+
 FolderRuleService owns B05.03 validation, deadlines and safe receipt checks through
 IFolderRuleReader/Writer/Application. Save never applies; apply returns actual work
 transitions for the caller's history. Tasks belong to presentation; no implicit retry.

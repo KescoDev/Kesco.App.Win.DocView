@@ -1,5 +1,11 @@
 # DocView.Persistence.SqlServer
 
+SqlSharedFolderStore uses DataAccess for incoming shared-grant plus independent
+document authorization, inherited MAX rights and post-trigger atomic membership
+receipts. Actual SID owner grants use full captured CAS, including guarded DELETE.
+SharedFolderSqlStandTests covers original triggers/rollback-only fixtures; SQL2008R2
+runtime is unverified. [Scope and constraints](../../docs/features/shared-folders.md).
+
 SqlFolderRuleStore uses the shared DataAccess executor for authorized rule CRUD,
 full-field/audit CAS, preview and atomic manual distribution with post-trigger
 receipts. Existing DB objects remain unchanged; parameterized XML/base64 preserves

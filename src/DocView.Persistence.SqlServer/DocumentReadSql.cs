@@ -10,6 +10,9 @@ internal static class DocumentReadSql
     {
         switch(context)
         {
+            case SharedDocumentContext shared:
+                values["SharedOwner"]=shared.Folder.OwnerId;values["SharedFolder"]=shared.Folder.FolderId;
+                return(SharedFolderSql.Actor(false),SharedFolderSql.MembershipFilter);
             case WorkDocumentContext work:
                 values["Employee"]=work.Folder.EmployeeId;values["Folder"]=work.Folder.FolderId;
                 return("","""

@@ -100,6 +100,8 @@ older branch/publication instructions below:
   validation and production limits are in [Folder rules](docs/features/folder-rules.md).
   B05.04 restored shared-folder scope, server rights matrix and implementation
   acceptance are mandatory in [Shared-folder assignment](docs/features/shared-folders-assignment.md).
+  Implemented shared scope, atomic grants/history, GUI and validation limits are in
+  [Shared folders](docs/features/shared-folders.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

@@ -1,5 +1,11 @@
 # DocView.Presentation.Wpf
 
+SharedFolderAccessWindow preserves the immediate owner employee/right list and
+full checkbox. SharedFolderMembershipWindow provides rechecked recipient properties
+or one-folder FullAccess mutations. C#-only Views own/drain lookup/confirmation
+children and call portable controllers. Test-DocViewSharedFolders validates scoped
+actions/history, persisted checkbox writes and actual owned-process shutdown.
+
 FolderRulesWindow owns the modeless B05.03 editor/apply children and controller
 lifetime. Settings/tree entry captures authorized folder/owner; lists and scope paths
 are virtualized, layout is C# only. Test-DocViewFolderRules checks the complete
@@ -110,7 +116,8 @@ B05.02: команды рабочих документов используют 
 У замещаемого доступны расположения/end-work, а управление деревом и создание
 папки в дочернем диалоге отключены. --demo-substitution явно включает два
 синтетических контекста. Test-DocViewSubstitution.ps1 проверяет UIA, исходную
-папку при undo и сохранение собственных записей. Общие папки отложены в B05.04.
+папку при undo и сохранение собственных записей. Общие папки имеют отдельный
+B05.04 shared context; [контракт](../../docs/features/shared-folders.md).
 
 MessagePane — пассивная C# InfoGrid-панель в одном из трёх исходных размещений:
 виртуализированные sender/time/recipients/body, выделение и копирование read-only текста,

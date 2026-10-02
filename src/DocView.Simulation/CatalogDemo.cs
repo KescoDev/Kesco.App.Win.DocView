@@ -44,7 +44,7 @@ public static class CatalogDemo
 /// <summary>Stand-only messages for the captured catalog document, never obtained through a fabricated work key.</summary>
 /// <remarks>The work adapter is delegated unchanged. Catalog reads recheck the synthetic facts/preferences;
 /// no read marks or real delivery occur. This is not proof of production receipt/substitution behavior.</remarks>
-public sealed class SimulatedCatalogMessageReader(IMessageReader work,ICatalogReader catalog,ISearchResultsReader? search=null) : IMessageReader
+public sealed class SimulatedCatalogMessageReader(IMessageReader work,ICatalogReader catalog,ISearchResultsReader? search=null,ISharedFolderStore? shared=null) : IMessageReader
 {
     /// <inheritdoc />
     public Task<MessagePage?> ReadAsync(WorkFolderKey folder,int documentId,PageRequest page,CancellationToken token)=>work.ReadAsync(folder,documentId,page,token);
@@ -56,6 +56,7 @@ public sealed class SimulatedCatalogMessageReader(IMessageReader work,ICatalogRe
         {CatalogDocumentContext archive=>await catalog.ReadDetailsAsync(documentId,archive.Path,archive.Preferences,token),
          DocumentNodeContext node=>await ((IPinnedDocumentStore)catalog).ReadNodeDetailsAsync(node,documentId,token),
          SearchResultsContext results when search is not null=>await search.ReadDetailsAsync(results,documentId,token),
+         SharedDocumentContext scope when shared is not null=>await shared.ReadDocumentAsync(scope.Folder,documentId,token),
          _=>throw new ArgumentException("Unknown read context.")};token.ThrowIfCancellationRequested();
         if(details is null)return null;
         return page.Offset>0?new([],false):new([new(documentId,"Тестовое сообщение каталога.",new(2026,10,1),2,"Тестовый получатель","Тестовый оператор",false)],false);

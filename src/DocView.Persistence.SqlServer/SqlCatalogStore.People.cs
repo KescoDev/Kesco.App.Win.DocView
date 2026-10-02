@@ -13,6 +13,9 @@ public sealed partial class SqlCatalogStore : IDocumentPeopleReader
         string guard="",filter;
         switch(context)
         {
+            case SharedDocumentContext shared:
+                parameters["SharedOwner"]=shared.Folder.OwnerId;parameters["SharedFolder"]=shared.Folder.FolderId;
+                guard=SharedFolderSql.Actor(false);filter=SharedFolderSql.MembershipFilter;break;
             case WorkDocumentContext work:
                 parameters["Employee"]=work.Folder.EmployeeId;parameters["Folder"]=work.Folder.FolderId;
                 filter="EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе work WHERE work.КодДокумента=d.КодДокумента AND work.КодСотрудника=@Employee AND ((@Folder IS NULL AND work.КодПапкиДокументов IS NULL) OR work.КодПапкиДокументов=@Folder))";break;

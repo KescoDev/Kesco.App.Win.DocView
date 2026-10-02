@@ -1,5 +1,10 @@
 # DocView.Domain
 
+SharedFolderKey/SharedDocumentContext keep incoming folder authority separate from
+normal Work and substitution. SharedFolderGrant carries captured audit CAS;
+access 0/1 never implies global document rights. SharedFolderTests covers these
+DB/UI-neutral contracts; [B05.04](../../docs/features/shared-folders.md).
+
 FolderRuleDefinition/Snapshot and FolderRuleMatcher describe B05.03 typed conditions,
 independent message predicates, effective signers and directed relation sets.
 No SQL, permissions transport or UI enters these contracts. FolderRuleTests covers
