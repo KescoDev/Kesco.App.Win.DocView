@@ -18,8 +18,8 @@ older branch/publication instructions below:
   applying them. Do not silently omit, replace or invent tasks outside the plan.
   This rule applies to all agents and future sessions. It does not require a new
   user confirmation for work already authorized, and does not suspend the agreed
-  cycle of complete stage logic, tests plus simulator GUI, debugging, local commit
-  and immediate continuation to the next ready stage.
+  cycle of complete stage logic, legacy visual alignment, tests plus simulator
+  GUI, debugging, local commit and immediate continuation to the next ready stage.
 - Write the new application from scratch in `C:\docView_migration\docView`, on
   local branch `codex/docview-rewrite`. Source folder structure may differ from
   legacy; preserve business behavior and recognizable UI structure/workflows.
@@ -155,9 +155,13 @@ older branch/publication instructions below:
   It does not itself authorize database schema changes, restricted licenses,
   privileged machine-wide changes or actions outside the migration scope.
 - The latest user instruction defines the cycle for each stage in
-  `docs/migration-plan.md`: first transfer the entire stage's business logic,
-  then write its required tests, debug failures and complete validation, and
-  immediately proceed to the next stage without routine confirmation. This
+  **`docs/migration-agent-plan.md`** (user clarification 2026-10-02):
+  **migration of all stage logic → align the visual composition with legacy →
+  cover the stage with automated tests and simulator GUI scenarios → debug and
+  complete validation → local commit → next stage without a routine pause.**
+  Visual alignment is a separate required step after logic and before writing
+  new stage tests/GUI scenarios; use the current approximately 80% legacy visual
+  target and preserve business/architecture/performance requirements. This
   supersedes the earlier interpretation of postponing tests until all stages
   are implemented. Do not alternate every small implementation slice with
   new test-writing work before that stage's logic is complete. Existing
@@ -167,7 +171,7 @@ older branch/publication instructions below:
   stage's testing phase; implementation completion does not establish verification
   or production readiness. Track implemented logic and pending coverage separately.
 - GUI scenarios in the simulator belong to that same stage's testing phase:
-  after completing its logic, add/update automated tests and simulator GUI
+  after completing its logic and legacy visual alignment, add/update automated tests and simulator GUI
   scenarios, run both, debug failures, and record actions, expected results and
   screenshot checkpoints. Do not interrupt each implementation slice with GUI
   scenario runs. Simulator success does not establish production integration parity;

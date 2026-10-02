@@ -118,7 +118,8 @@ Items/VarListItem/VarListItem.cs,Items/VarListItem/VariantType.cs}; DALC/Documen
     queue, authorized IDs, idempotent completion, finite expiry/shutdown.
     Application валидирует IDs; listener не исполняет SQL/deskop commands.
     Owner close/edited draft invalidates session; capture tokens/page data не логируются.
-12. Вся логика выше, затем tests/simulator GUI/debug/local commit. Не считать
+12. Вся логика выше → приведение визуала к legacy → tests/simulator GUI →
+    debug/validation/local commit → следующий этап. Не считать
     миграцию B10 завершённой после одного metadata port или установленного NuGet.
     Browser и bridge допускают отдельный reviewable increment с явным статусом
     pending общей приёмки, но не незаметное исключение их из B10.
