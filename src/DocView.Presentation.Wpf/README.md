@@ -20,9 +20,12 @@ Test-DocViewSourceSearch covers the main Found modes, SaveAs/tree selection, nes
 read-only document choice and owner shutdown. Test-DocViewTypeLookup starts from
 the source condition checkbox and summary, then checks detached type selection.
 Test-DocViewSourceEditors covers the other source editor families. Current evidence
-and gaps are recorded in docs/features/search-validation.md. Matched legacy
-screenshots remain required; successful simulator actions alone do not establish
-visual parity. FoundSearchWindow is an unused earlier prototype, not the Main entry.
+and gaps are recorded in docs/features/search-validation.md. Current visual review
+uses the user's approximate 80% target; no numerical similarity is measured.
+MainWindow starts maximized with 25/75 proportional navigation/document columns
+and a movable splitter (DIV-052). Test-DocViewCatalog verifies these proportions
+at restored and maximized sizes. Exact legacy screenshots remain B19 evidence.
+FoundSearchWindow is an unused earlier prototype, not the Main entry.
 
 The .NET 10 Windows entry point is `Program.Main`; it owns `MainWindow` and the
 WPF application lifetime. UI is constructed in C#, with no XAML or WinForms.

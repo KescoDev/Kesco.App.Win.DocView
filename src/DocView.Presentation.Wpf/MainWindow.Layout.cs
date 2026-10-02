@@ -23,7 +23,8 @@ internal sealed partial class MainWindow
     private MenuItem createItem=null!,renameItem=null!,deleteItem=null!,moveItem=null!;
 
     /// <summary>Constructs the source-derived main frame: menu/toolbar, shared tree/messages/list, document, status bar.</summary>
-    /// <remarks>Resource defaults are 309/8/right, tree 183, InfoGrid 48; screenshots at matched DPI are still required.
+    /// <remarks>DIV-052 replaces source 309/8/right with user-requested 25/75 proportional widths and a movable splitter.
+    /// Tree 183 and InfoGrid 48 remain source defaults; visual review follows the current approximate target.
     /// Variant/signature/conversation subcontrols remain B10 work. There is no separate catalog workspace or invented tab pair.</remarks>
     private FrameworkElement CreateLegacyLayout(TreeView tree,FrameworkElement list,FrameworkElement viewer)
     {
@@ -54,10 +55,10 @@ internal sealed partial class MainWindow
         DockPanel.SetDock(error,Dock.Top);root.Children.Add(error);
 
         legacyBody=new Grid();AutomationProperties.SetAutomationId(legacyBody,"Layout.MainSplit");
-        legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(309),MinWidth=100});
+        legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star),MinWidth=100});
         legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(8)});
         legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(0)});legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(0)});
-        legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star),MinWidth=100});
+        legacyBody.ColumnDefinitions.Add(new(){Width=new GridLength(3,GridUnitType.Star),MinWidth=100});
         legacyLeft=new Grid();AutomationProperties.SetAutomationId(legacyLeft,"Layout.Navigation");
         legacyLeft.RowDefinitions.Add(new(){Height=new GridLength(183),MinHeight=40});legacyLeft.RowDefinitions.Add(new(){Height=new GridLength(8)});
         legacyLeft.RowDefinitions.Add(new(){Height=new GridLength(0)});legacyLeft.RowDefinitions.Add(new(){Height=new GridLength(0)});

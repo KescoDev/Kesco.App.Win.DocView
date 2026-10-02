@@ -1077,3 +1077,18 @@ GUI source editors/type/source search проверяют сохранение de
 Это текущий verified checkpoint после исходных pre-implementation записей выше;
 подробный перечень и ограничения — [search validation](features/search-validation.md).
 Matched legacy visual baseline и production directory rights не подтверждены.
+
+## DIV-052 — развёрнутое главное окно и левая область 25% (B09 / main layout)
+
+Решение пользователя 02.10.2026: главное окно по умолчанию занимает рабочую
+область монитора; левым панелям отводится 25% ширины вместо первоначально
+предложенных 30%. Legacy MainFormDialog хранит размеры/Maximized и
+LeftPanelWidth; source-derived WPF ранее открывался 1032×530 с фиксированной
+левой колонкой 309. Новая начальная компоновка: WindowState.Maximized и
+пропорциональные колонки 1:3 после разделителей и отдельной области сообщений,
+если она включена сбоку. Дерево и список остаются в общей левой области;
+GridSplitter разрешает ручное изменение пропорции. Диалоги сохраняют собственные
+размеры. Это индивидуальное решение пользователя, не вычисленная visual parity.
+Записано до изменения; реализовано и проверено в Test-DocViewCatalog.ps1:
+WindowPattern.Maximized при запуске, 25% по bounds в maximized/normal/maximized,
+main-work checkpoint просмотрен. Полный GUI сценарий — 11 PASS.

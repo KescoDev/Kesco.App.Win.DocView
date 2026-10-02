@@ -55,6 +55,12 @@ older branch/publication instructions below:
   parity, authorization, finite GUI deadlines and owned resource cleanup are not
   relaxed by this visual tolerance. Matched legacy screenshots remain useful
   evidence when available; final polish is tracked separately.
+  Main-window defaults (user decision 2026-10-02): open maximized to the monitor
+  work area; allocate 25% of the available body width to the shared left navigation
+  and document-list panels (proportional tracks 1:3 after splitters/optional side
+  messages). Keep manual splitter resizing. The user's final 25% supersedes 30%.
+  Dialogs retain their own sizes. This overrides source fixed-width defaults;
+  see DIV-052 in the single divergence register.
   Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
   for the source layout map, current gaps and the form-by-form validation procedure.
   B09 picker call paths and implementation assignments are detailed in

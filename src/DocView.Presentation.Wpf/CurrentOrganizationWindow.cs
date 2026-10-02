@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using DocView.Domain;
 using DocView.Presentation.Core;
 
@@ -26,6 +27,11 @@ internal sealed class CurrentOrganizationWindow : Window
         WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;FontSize=11;
         AutomationProperties.SetAutomationId(this,"Catalog.Organization.Window");var canvas=new Canvas();Content=canvas;
         organizations=new ComboBox{Width=160,Height=21,DisplayMemberPath=nameof(Choice.Caption)};
+        // UI Automation must announce the visible archive name, not the internal Choice record representation.
+        var choiceStyle=new Style(typeof(ComboBoxItem));
+        choiceStyle.Setters.Add(new Setter(AutomationProperties.NameProperty,new Binding(nameof(Choice.Caption))));
+        choiceStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,new Binding(nameof(Choice.Id)){StringFormat="Catalog.Organization.Item.{0}"}));
+        organizations.ItemContainerStyle=choiceStyle;
         Canvas.SetLeft(organizations,8);Canvas.SetTop(organizations,8);AutomationProperties.SetAutomationId(organizations,"Catalog.Organization.Choices");canvas.Children.Add(organizations);
         VirtualizingPanel.SetIsVirtualizing(organizations,true);VirtualizingPanel.SetVirtualizationMode(organizations,VirtualizationMode.Recycling);
         apply=new Button{Content="OK",Width=56,Height=23,IsDefault=true};Canvas.SetLeft(apply,46);Canvas.SetTop(apply,37);AutomationProperties.SetAutomationId(apply,"Catalog.Organization.Apply");canvas.Children.Add(apply);

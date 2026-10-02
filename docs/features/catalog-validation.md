@@ -3,6 +3,38 @@
 Этап остаётся InProgress. Основа — B09.01 в [детализированном задании](../migration-agent-plan.md),
 [контракты каталога](catalog.md) и [обязательная legacy-композиция](../legacy-ui-composition.md).
 
+## Текущий GUI checkpoint — 02.10.2026
+
+Актуальный ориентир пользователя — около 80% visual similarity; точный процент
+не измерялся, matched screenshot pair не блокирует текущий этап. DIV-052:
+главное окно запускается maximized, левая область имеет пропорцию 25/75 после
+разделителя; ручной splitter сохранён. Проверены WindowPattern и реальные bounds
+при maximized → normal → maximized, осмотрен main-work screenshot.
+
+Test-DocViewCatalog.ps1: **11 checks PASS**, unexpected dialogs = 0, owned
+приложение и открытый organization selector действительно закрылись.
+Артефакты `%TEMP%/docview-catalog-ui-ad138f8fb1de47c7b407f7ef5c66d509`.
+Дополнительно к прежним сценариям: lazy document-person submenu исключает
+текущую организацию при нескольких лицах и сохраняет документ после перехода;
+archive selector Cancel/Apply/reopen/All (ID0); folder grant cancel/explicit
+confirm/repeat completion. Получатель выбирается локальным stand selector;
+production Web.UserDialog явно отложен пользователем. GUI не измеряет changed
+count: idempotence и право ТипПрав=8 покрывают отдельные service/SQL tests.
+
+Исправлено UIA имя ComboBoxItem: объявляется видимый caption организации,
+не представление внутренней записи Choice. Изначальные ошибки runner
+(SelectionPattern API, попытка фокуса на DataGridRow, Grid без UIA peer)
+исправлены; неудачные прогоны завершались FAIL с очисткой owned process.
+Transient статус передачи заменяется фоновой сверкой при возвращении активности;
+GUI теперь проверяет завершение принятого действия, не гонку за строкой статуса.
+Release solution: 0 warnings/errors; plan checker согласован.
+Последняя полная логическая регрессия: 1060 PASS/0 FAIL/0 SKIP (до этих View changes).
+
+Остаток B09: audit оставшихся lookup/отмены и production corpus/procedure
+comparison; deferred web selectors не выдаются за проверенные интеграции.
+Старые strict-baseline ограничения ниже относятся к прежнему требованию;
+для текущей приёмки применяются новые правила в AGENTS.md.
+
 Добавлено 82 B09 test: CatalogDomainTests (codec/route/CSV/captions),
 CatalogWorkflowTests (grouping/date/resolve/CAS/share/pins), CatalogLinkTreeTests
 (field/type ordering, authorization, direct levels/paging), CatalogControllerTests

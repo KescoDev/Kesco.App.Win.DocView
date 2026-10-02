@@ -64,10 +64,53 @@ function Dialog([string]$Id){
     $script:handle=[long]$dialog.Current.NativeWindowHandle
 }
 function Ready{$script:handle=$script:mainHandle;Wait {(Find $root 'Archive.Refresh').Current.IsEnabled -and (Find $root 'Catalog.Filter').Current.IsEnabled} 'Main queue or owned dialog did not complete'}
+function OpenOrganization{
+    Ready;Act 'select' 'Catalog.Node.|';Ready
+    Step 'archive root context menu SHIFT+F10'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $mainHandle -AutomationId 'Catalog.Node.|' -Key 'SHIFT+F10' -TimeoutSeconds 10
+    Wait {$null -ne (Find $root 'Catalog.SelectOrganization')} 'Archive selector command missing'
+    (Find $root 'Catalog.SelectOrganization').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Dialog 'Catalog.Organization.Window';Wait {(Find $dialog 'Catalog.Organization.Choices').Current.IsEnabled} 'Organization directory did not finish'
+}
+function SelectedOrganization([string]$Name){
+    $combo=Find $dialog 'Catalog.Organization.Choices'
+    $selected=$combo.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+    if($selected.Count -ne 1 -or $selected[0].Current.Name -ne $Name){throw "Organization selection was not preserved: $Name"}
+}
+function ContextCommand([string]$Target,[string]$Command){
+    Ready;Act 'select' $Target;Ready;Step "context $Target -> $Command"
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $mainHandle -AutomationId $Target -Key 'SHIFT+F10' -TimeoutSeconds 10
+    Wait {$null -ne (Find $root $Command)} "Context command missing: $Command"
+    (Find $root $Command).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function ShareChoice{
+    ContextCommand 'Catalog.Node.|\T:1\L:3' 'Catalog.Share';Dialog 'Lookup.Window'
+    Wait {$null -ne (Find $dialog 'Lookup.Item.2')} 'Synthetic recipient missing'
+    Act 'select' 'Lookup.Item.2' $handle;Act 'invoke' 'Lookup.Choose' $handle;Act 'invoke' 'Lookup.Apply' $handle
+    Dialog 'Catalog.Share.Window';Wait {(Find $dialog 'Catalog.Share.Confirm').Current.IsEnabled} 'Captured folder confirmation unavailable'
+}
+function CheckNavigationRatio{
+    # Plain WPF Grid has no UIA peer; measure its visible children and the full-width menu.
+    $left=(Find $root 'Archive.Folders').Current.BoundingRectangle
+    $full=(Find $root 'Archive.Menu').Current.BoundingRectangle
+    $splitter=(Find $root 'Layout.DocumentSplitter').Current.BoundingRectangle
+    $ratio=$left.Width/($full.Width-$splitter.Width)
+    if([Math]::Abs($ratio-0.25) -gt 0.01){throw "Left panels occupy $ratio; expected 25% before manual resizing"}
+}
 try{
     Step 'launch owned simulator';Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'Main window missing'
     $script:mainHandle=[long]$process.MainWindowHandle;$script:handle=$mainHandle;$root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$mainHandle)
     if($root.Current.AutomationId -ne 'DocView.MainWindow'){throw 'Unexpected main owner'}
+    Ready;Step 'check maximized launch and 25% navigation at both window sizes'
+    $window=$root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern)
+    if($window.Current.WindowVisualState -ne [Windows.Automation.WindowVisualState]::Maximized){throw 'Main window did not start maximized'}
+    CheckNavigationRatio
+    $window.SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal)
+    Wait {$window.Current.WindowVisualState -eq [Windows.Automation.WindowVisualState]::Normal} 'Main window did not restore'
+    CheckNavigationRatio
+    $window.SetWindowVisualState([Windows.Automation.WindowVisualState]::Maximized)
+    Wait {$window.Current.WindowVisualState -eq [Windows.Automation.WindowVisualState]::Maximized} 'Main window did not maximize again'
+    CheckNavigationRatio;$checks.Add('maximized-launch-and-responsive-quarter-width-navigation')
     Ready;Act 'select' 'Folder.1.0';Wait {$null -ne (Find $root 'Document.1')} 'Work document viewport missing'
     $treeRect=(Find $root 'Archive.Folders').Current.BoundingRectangle;$gridRect=(Find $root 'Archive.Documents').Current.BoundingRectangle
     if([Math]::Abs($treeRect.Left-$gridRect.Left) -gt 3 -or [Math]::Abs($treeRect.Width-$gridRect.Width) -gt 3 -or $treeRect.Bottom -gt $gridRect.Top){throw 'Source tree-above-grid left-panel composition violated'}
@@ -86,6 +129,16 @@ try{
     Act 'select' 'Catalog.Document.1002';Ready;Act 'invoke' 'Catalog.Goto'
     Wait {$null -ne (Find $root 'Catalog.Node.|\L:3\T:1') -and $null -ne (Find $root 'Catalog.Document.1002')} 'Typed archive route was not restored'
     Checkpoint 'catalog-person-type';$checks.Add('finite-pinned-directions-and-resolved-catalog-route')
+    Act 'select' 'Catalog.Document.1002';Ready;Step 'document person submenu through SHIFT+F10'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $mainHandle -AutomationId 'Archive.Documents' -Key 'SHIFT+F10' -TimeoutSeconds 10
+    Wait {$null -ne (Find $root 'Catalog.PersonFolder')} 'Person-folder submenu missing'
+    (Find $root 'Catalog.PersonFolder').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Wait {$null -ne (Find $root 'Catalog.PersonFolder.3')} 'Authorized document person not loaded'
+    if($null -ne (Find $root 'Catalog.PersonFolder.1')){throw 'Current organization was not excluded from a multi-person menu'}
+    Checkpoint 'document-person-submenu'
+    (Find $root 'Catalog.PersonFolder.3').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Ready;Wait {$null -ne (Find $root 'Catalog.Document.1002') -and (Find $root 'Catalog.Node.|\L:3\T:1').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected} 'Person navigation lost captured document or target route'
+    $checks.Add('lazy-document-person-submenu-excludes-current-company-and-navigates')
     Act 'invoke' 'Catalog.Grouping';Dialog 'Catalog.Preferences.Window'
     $first=(Find $dialog 'Catalog.Grouping.First').Current.BoundingRectangle;$second=(Find $dialog 'Catalog.Grouping.Second').Current.BoundingRectangle;$sublevels=(Find $dialog 'Catalog.Grouping.Sublevels').Current.BoundingRectangle
     if($first.Bottom -ge $second.Top -or $second.Bottom -ge $sublevels.Top){throw 'Source two-level grouping composition violated'}
@@ -97,17 +150,35 @@ try{
     Act 'select' 'Catalog.Document.1002';Ready;Act 'invoke' 'Archive.Refresh';Ready
     Wait {$null -ne (Find $root 'Catalog.Document.1002') -and (Find $root 'Catalog.Node.|\T:1\L:3').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected} 'Refresh lost current path or document page'
     $checks.Add('grouping-CAS-lazy-type-person-and-refresh-context')
+    ShareChoice;Checkpoint 'catalog-share-confirmation' $handle;Act 'invoke' 'Catalog.Share.Cancel' $handle;Ready
+    ShareChoice;Act 'invoke' 'Catalog.Share.Confirm' $handle;Ready
+    Wait {$null -eq (Find $root 'Catalog.Share.Window')} 'Confirmed grant window did not close'
+    ShareChoice;Act 'invoke' 'Catalog.Share.Confirm' $handle;Ready
+    Wait {$null -eq (Find $root 'Catalog.Share.Window')} 'Repeated explicit grant window did not close'
+    # Reconciliation when the owner regains activity replaces the transient status.
+    # Changed-count/idempotence are asserted by service/SQL tests, not by racing this display text.
+    $checks.Add('synthetic-recipient-detached-confirm-cancel-and-repeat-completion')
     Act 'invoke' 'Catalog.Filter';Dialog 'Catalog.Preferences.Window';Act 'select' 'Catalog.Date.5' $handle
     Checkpoint 'source-date-dialog' $handle;Act 'invoke' 'Catalog.Preferences.Cancel' $handle
     Wait {$null -eq (Find $root 'Catalog.Preferences.Window')} 'Cancelled date dialog remained open';Ready
     if($null -eq (Find $root 'Catalog.Document.1002')){throw 'Cancelled filter changed current viewport'}
     Act 'invoke' 'Catalog.Filter';Dialog 'Catalog.Preferences.Window';Act 'select' 'Catalog.Date.5' $handle;Act 'invoke' 'Catalog.Preferences.Apply' $handle
     Wait {$null -eq (Find $root 'Catalog.Preferences.Window')} 'Applied date dialog remained open';Ready;$checks.Add('detached-date-cancel-and-explicit-apply')
-    Act 'invoke' 'Catalog.Grouping';Dialog 'Catalog.Preferences.Window';Act 'close' '' $mainHandle
+    OpenOrganization;SelectedOrganization 'Тестовая организация'
+    Choose 'Catalog.Organization.Choices' 'Тестовый контрагент';Checkpoint 'source-organization-cancel' $handle
+    Act 'invoke' 'Catalog.Organization.Cancel' $handle;Ready
+    OpenOrganization;SelectedOrganization 'Тестовая организация'
+    Choose 'Catalog.Organization.Choices' 'Тестовый контрагент';Act 'invoke' 'Catalog.Organization.Apply' $handle;Ready
+    OpenOrganization;SelectedOrganization 'Тестовый контрагент';$checks.Add('organization-detached-cancel-and-persisted-explicit-choice')
+    Choose 'Catalog.Organization.Choices' '[Все организации]';Act 'invoke' 'Catalog.Organization.Apply' $handle;Ready
+    OpenOrganization;SelectedOrganization '[Все организации]';Checkpoint 'source-all-organizations' $handle
+    Choose 'Catalog.Organization.Choices' 'Тестовая организация';Act 'invoke' 'Catalog.Organization.Apply' $handle;Ready
+    $checks.Add('organization-zero-means-all-and-restores-explicit-company')
+    OpenOrganization;Act 'close' '' $mainHandle
     State 'Owner and child must actually exit within 10 seconds'
     if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Owner shutdown did not drain the open child'}
     $checks.Add('owner-shutdown-drains-child')
-    [pscustomobject]@{Scenario='B09 source catalog composition and lifecycle';Success=$true;Checks=$checks;UnexpectedDialogs=@();VisualParity='Pending matched legacy baseline';Artifacts=$ArtifactDirectory} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'result.json')
+    [pscustomobject]@{Scenario='B09 source catalog composition and lifecycle';Success=$true;Checks=$checks;UnexpectedDialogs=@();VisualParity='Approximate source composition; exact comparison deferred under user 80% target. Recipient uses local stand selector; external Web.UserDialog deferred.';Artifacts=$ArtifactDirectory} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'result.json')
 }catch{
     $failure=$_;Write-Host "WARNING: Failed after $script:lastAction; artifacts: $ArtifactDirectory"
     [pscustomobject]@{Scenario='B09 source catalog composition and lifecycle';Success=$false;LastAction=$script:lastAction;Error=$failure.Exception.Message;Checks=$checks;Artifacts=$ArtifactDirectory} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'result.json')

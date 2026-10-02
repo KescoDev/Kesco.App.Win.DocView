@@ -98,6 +98,7 @@ internal sealed partial class MainWindow : Window
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 350;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        WindowState = WindowState.Maximized;
         DataContext = workspace;
         AutomationProperties.SetAutomationId(this, "DocView.MainWindow");
         simulateNotificationAction=simulateNotification;
