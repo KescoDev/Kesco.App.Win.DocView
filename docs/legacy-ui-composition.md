@@ -152,3 +152,11 @@ Supervised Test-DocViewTypeLookup прошёл пять checks, PNG просмо
 Это source-based composition evidence; полная визуальная приёмка не заявляется
 без equivalent-state/DPI legacy runtime screenshots. B08 outer search/editor
 layout также остаётся отдельным незакрытым gap.
+
+B10 content surface теперь C#-only: полоса image/printed/data вариантов над
+page toolbar, recycled thumbnail lane слева от изображения, Chromium вместо
+image region при electronic selection. Main navigation/list сохраняет 25%.
+Standalone DocumentWindow повторно использует surface и независимый viewport;
+полная source InfoGrid child composition и nested picker shared surface ещё
+в работе. Source-based map реализован частично; новые runtime screenshots/GUI
+этого этапа не выполнялись, visual acceptance не заявляется.

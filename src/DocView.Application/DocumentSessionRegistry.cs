@@ -14,19 +14,26 @@ public sealed class DocumentViewLease:IAsyncDisposable
 {
     private readonly DocumentSessionRegistry registry;
     private readonly CancellationTokenSource lifetime;
+    private readonly CancellationToken lifetimeToken;
     private int released;
     /// <summary>Captured authorized origin and document identity, independent of WPF.</summary>
     public DocumentSessionKey Key {get;}
     /// <summary>Borrowed exact-image catalog shared by the session's consumers.</summary>
     public DocumentContentCatalog Content {get;}
     /// <summary>Cancellation propagated by the View to its session requests.</summary>
-    public CancellationToken Lifetime=>lifetime.Token;
+    public CancellationToken Lifetime=>lifetimeToken;
+    /// <summary>Stops this view's current requests immediately; release remains an owned asynchronous operation.</summary>
+    /// <remarks>Presentation calls on unselection before enqueueing lease teardown. A canceled lease cannot be reused.</remarks>
+    public void CancelRequests(){if(Volatile.Read(ref released)==0)try{lifetime.Cancel();}catch(ObjectDisposedException){/* Concurrent release completed. */}}
     internal DocumentViewLease(DocumentSessionRegistry registry,DocumentSessionKey key,DocumentContentCatalog content,CancellationToken token)
-    {this.registry=registry;Key=key;Content=content;lifetime=CancellationTokenSource.CreateLinkedTokenSource(token);}
+    {this.registry=registry;Key=key;Content=content;lifetime=CancellationTokenSource.CreateLinkedTokenSource(token);lifetimeToken=lifetime.Token;}
     /// <summary>Cancels this View and releases one consumer; the last release drains its session renderer.</summary>
     public async ValueTask DisposeAsync()
-    {if(Interlocked.Exchange(ref released,1)!=0)return;await lifetime.CancelAsync().ConfigureAwait(false);
-        try{await registry.ReleaseAsync(this).ConfigureAwait(false);}finally{lifetime.Dispose();}}
+    {
+        if(Interlocked.Exchange(ref released,1)!=0)return;
+        try{await lifetime.CancelAsync().ConfigureAwait(false);}
+        finally{try{await registry.ReleaseAsync(this).ConfigureAwait(false);}finally{lifetime.Dispose();}}
+    }
 }
 
 /// <summary>Owns bounded multiwindow document resources and the global active-decoder budget.</summary>
@@ -42,7 +49,7 @@ public sealed class DocumentSessionRegistry: IAsyncDisposable
     private readonly IArchiveLocationProvider locations;
     private readonly Func<IImagePageRenderer> factory;
     private readonly ILogger<DocumentContentCatalog> logger;
-    // Serializes session/consumer registration and last-owner removal, including the awaited renderer drain.
+    // Serializes registration and retiring-session publication; native cleanup never holds this gate.
     private readonly SemaphoreSlim gate=new(1,1);
     // Protects the maximum number of simultaneously allocating native decoder frames across all sessions.
     private readonly SemaphoreSlim decoders;
@@ -67,6 +74,9 @@ public sealed class DocumentSessionRegistry: IAsyncDisposable
     public async Task<DocumentViewLease> AcquireAsync(DocumentSessionKey key,CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(key.Context);if(key.DocumentId<=0)throw new ArgumentOutOfRangeException(nameof(key));
+        while(true)
+        {
+        Task? retiring=null;
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
@@ -77,22 +87,43 @@ public sealed class DocumentSessionRegistry: IAsyncDisposable
                 var renderer=new BoundedRenderer(factory(),decoders,lifetime.Token);
                 session=new(new DocumentContentCatalog(reader,locations,renderer,logger),renderer);sessions.Add(key,session);
             }
-            if(session.Leases.Count>=maximumLeases)throw new DocumentContentException("Достигнут предел окон одного документа.");
-            var lease=new DocumentViewLease(this,key,session.Content,lifetime.Token);session.Leases.Add(lease);return lease;
+            if(session.Retiring is {} cleanup)retiring=cleanup.Task;
+            else
+            {
+                if(session.Leases.Count>=maximumLeases)throw new DocumentContentException("Достигнут предел окон одного документа.");
+                var lease=new DocumentViewLease(this,key,session.Content,lifetime.Token);session.Leases.Add(lease);return lease;
+            }
         }
         finally{gate.Release();}
+        // Retiring entries still count toward the session bound. Same-key acquire waits without blocking unrelated windows.
+        await retiring!.WaitAsync(token).ConfigureAwait(false);
+        }
     }
 
     internal async ValueTask ReleaseAsync(DocumentViewLease lease)
     {
+        Session? retiring=null;
         await gate.WaitAsync().ConfigureAwait(false);
         try
         {
             if(!sessions.TryGetValue(lease.Key,out var session)||!session.Leases.Remove(lease))return;
             if(session.Leases.Count!=0)return;
-            sessions.Remove(lease.Key);await session.Renderer.DisposeAsync().ConfigureAwait(false);
+            session.Retiring=new(TaskCreationOptions.RunContinuationsAsynchronously);retiring=session;
         }
         finally{gate.Release();}
+        if(retiring is null)return;
+        Exception? failure=null;
+        try{await retiring.Renderer.DisposeAsync().ConfigureAwait(false);}
+        catch(Exception error){failure=error;}
+        finally
+        {
+            await gate.WaitAsync().ConfigureAwait(false);
+            try{if(sessions.GetValueOrDefault(lease.Key)==retiring)sessions.Remove(lease.Key);}
+            finally{gate.Release();}
+            if(failure is null)retiring.Retiring!.SetResult();else retiring.Retiring!.SetException(failure);
+        }
+        // Observe failures through the published task also awaited by concurrent acquire/shutdown.
+        await retiring.Retiring!.Task.ConfigureAwait(false);
     }
 
     /// <summary>Refuses new leases, cancels all consumers and observes renderer cleanup; repeat disposal is harmless.</summary>
@@ -110,13 +141,18 @@ public sealed class DocumentSessionRegistry: IAsyncDisposable
         var failures=new List<Exception>();
         try{await lifetime.CancelAsync().ConfigureAwait(false);}catch(Exception error){failures.Add(error);}
         foreach(var session in owned)
-            try{await session.Renderer.DisposeAsync().ConfigureAwait(false);}catch(Exception error){failures.Add(error);}
+            try
+            {
+                if(session.Retiring is {} cleanup)await cleanup.Task.ConfigureAwait(false);
+                else await session.Renderer.DisposeAsync().ConfigureAwait(false);
+            }
+            catch(Exception error){failures.Add(error);}
         if(failures.Count>0)throw new AggregateException("Document session cleanup failed.",failures);
     }
 
     private sealed class Session(DocumentContentCatalog content,IImagePageRenderer renderer)
     {internal DocumentContentCatalog Content{get;}=content;internal IImagePageRenderer Renderer{get;}=renderer;
-        internal HashSet<DocumentViewLease> Leases{get;}=[];}
+        internal HashSet<DocumentViewLease> Leases{get;}=[];internal TaskCompletionSource? Retiring{get;set;}}
 
     /// <summary>Owns one renderer while borrowing the registry-wide allocation budget and lifetime token.</summary>
     private sealed class BoundedRenderer(IImagePageRenderer inner,SemaphoreSlim capacity,CancellationToken lifetime):IImagePageRenderer

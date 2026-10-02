@@ -1284,3 +1284,21 @@ DocControl.ShowHTMLDoc делает глобальный Replace("id=", ...) и 
 по произвольному адресу. DB URL/schema не переписываются. Статус: source/решение,
 typed URI policy и bounded native browser origin guards реализованы; build verified
 only. Browser runtime, production URL validation и stage tests pending.
+
+## DIV-065 — Отдельные окна различают контекст доступа
+
+Решение Codex по делегированию до реализации окна B10, 02.10.2026.
+AppEnvironment.NewWindow(DocumentModel, ViewParameters, Context) ищет OpenDocs
+только по document ID: уже открытая SubFormDialog активируется независимо от
+нового источника открытия. Рекомендуем повторно использовать окно только по
+паре captured read context + document ID. Разные origin не подменяют полномочия
+или viewport друг друга; registry повторно проверяет каждый точный контекст.
+Предел отдельных окон — семь на главное окно, registry — восемь live/retiring
+sessions и 16 leases на session. Это ресурсные пределы, не измеренная оптимальная
+конфигурация. Linked opening использует видимые source/target и существующую
+direct relation через DocumentNodeContext, без создания work membership.
+Причина: нельзя активировать окно с другим захваченным основанием доступа как
+если бы это был результат текущего запроса. Последствие: один документ может
+иметь несколько отдельных окон в разных контекстах. Schema не меняется.
+Статус: owned windows/context key, shared registry, bounded additional document
+subscriptions реализованы; пока build verified only, tests/GUI ещё не выполнены.

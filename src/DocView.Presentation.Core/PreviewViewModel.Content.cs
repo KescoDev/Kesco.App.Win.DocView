@@ -12,6 +12,11 @@ public sealed partial class PreviewViewModel
     private DocumentContentSnapshot? contentSnapshot;
     private bool contentBusy;
     private string contentStatus="";
+    private ViewportScrollPosition scroll=ViewportScrollPosition.Start;
+    /// <summary>Normalized scroll for the current window/variant; the View captures and restores it after layout.</summary>
+    public ViewportScrollPosition ScrollPosition=>scroll;
+    /// <summary>Captures the current image viewport without changing content, database state or another window.</summary>
+    public void CaptureScroll(ViewportScrollPosition position){position.Validate();scroll=position;}
     // Window-local bounded state protects independent navigation in different views of the same document.
     private readonly Dictionary<(DocumentReadContext Context,int Document,DocumentContentKey Key),VariantViewport> viewports=[];
 
@@ -39,26 +44,33 @@ public sealed partial class PreviewViewModel
         RememberVariantViewport();loading.Cancel();Frame=null;SelectedVariant=key;selectedMetadata=variant.Image;
         PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
         if(variant.Image is null){PageIndex=0;Status="Электронная форма: требуется браузерный адаптер.";return Task.CompletedTask;}
-        var viewport=viewports.GetValueOrDefault((folder,documentId,key),new(0,0,1600));
+        var viewport=viewports.GetValueOrDefault((folder,documentId,key),new(0,0,1600,ViewportScrollPosition.Start));
+        scroll=viewport.Scroll;
         int page=variant.Image.Pages>0?Math.Clamp(viewport.Page,0,variant.Image.Pages-1):Math.Max(0,viewport.Page);
-        return LoadAsync(page,viewport.Rotation,viewport.Resolution,token);
+        return LoadAsync(page,viewport.Rotation,viewport.Resolution,token,preserveScroll:true);
     }
 
     /// <summary>Refreshes metadata and clears revoked pixels while retaining accessible selection according to DIV-062.</summary>
     private async Task LoadContentAsync(DocumentContentKey? previous,CancellationToken token)
     {
-        if(content is null||folder is null)return;
-        RememberVariantViewport();loading.Cancel();Frame=null;
+        if(content is null&&sessions is null||folder is null)return;
+        RememberVariantViewport();loading.Cancel();thumbnails?.Clear();Frame=null;
         var context=folder;int id=documentId;DocumentContentKey? next=null;
-        await contentLoading.RunAsync(ct=>content.ReadAsync(context,id,ct),snapshot=>
+        ContentLoad? completed=null;bool adopted=false;
+        try
         {
+        await contentLoading.RunAsync(async ct=>completed=await ReadContentAsync(context,id,ct),loaded=>
+        {
+            adopted=true;AdoptContent(loaded);var snapshot=loaded.Snapshot;
             contentSnapshot=snapshot;Variants=snapshot?.Variants()??[];next=snapshot?.Select(previous);
             ContentStatus=snapshot is null?"Содержимое больше недоступно в выбранном контексте.":
                 snapshot.Images.Count==0&&!snapshot.HasElectronicData?"Нарушение целостности: документ не содержит данных или изображений.":
                 snapshot.MainImageId is {} main&&!snapshot.Images.Any(x=>x.ImageId==main)?"Основное изображение не найдено среди доступных вариантов.":"";
             SelectedVariant=null;selectedMetadata=null;PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
             if(next is null)Status=ContentStatus.Length>0?ContentStatus:"Документ не содержит доступного изображения.";
-        },error=>{ClearContent();Status="Не удалось загрузить варианты документа. Обновите документ.";},value=>IsContentBusy=value,token);
+        },error=>{RetireCurrent();ClearContent();Status="Не удалось загрузить варианты документа. Обновите документ.";},value=>IsContentBusy=value,token);
+        }
+        finally{if(!adopted&&completed is {NewlyAcquired:true,Resources:{} abandoned})await abandoned.DisposeAsync();}
         if(folder==context&&documentId==id&&!token.IsCancellationRequested&&next is {} key)await SelectVariantAsync(key,token);
     }
 
@@ -68,9 +80,9 @@ public sealed partial class PreviewViewModel
         if(folder is null||SelectedVariant is not {} key||selectedMetadata is null)return;
         var identity=(folder,documentId,key);
         if(!viewports.ContainsKey(identity)&&viewports.Count>=256)viewports.Remove(viewports.Keys.First());
-        viewports[identity]=new(requestedPage,requestedRotation,requestedResolution);
+        viewports[identity]=new(requestedPage,requestedRotation,requestedResolution,scroll);
     }
     private void ClearContent()
     {contentSnapshot=null;Variants=[];SelectedVariant=null;selectedMetadata=null;ContentStatus="";PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));}
-    private sealed record VariantViewport(int Page,int Rotation,int Resolution);
+    private sealed record VariantViewport(int Page,int Rotation,int Resolution,ViewportScrollPosition Scroll);
 }

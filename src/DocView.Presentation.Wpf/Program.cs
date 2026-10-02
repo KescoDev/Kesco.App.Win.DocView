@@ -5,6 +5,7 @@ using DocView.Infrastructure;
 using DocView.Persistence.SqlServer;
 using DocView.Presentation.Core;
 using DocView.Simulation;
+using DocView.Domain;
 using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
@@ -39,8 +40,6 @@ internal static class Program
         if(autoReadDemo)simulated!.ReadDelayMilliseconds=5000;
         IArchiveReader reader = database is not null ? new SqlArchiveReader(database) :
             substitutions ? new SimulatedSubstitutionArchive(simulated!) : simulated!;
-        var renderer = demo ? null : new ProcessPageRenderer(System.IO.Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), logging.CreateLogger<ProcessPageRenderer>());
-        var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         ISharedFolderStore sharedStore=database is null?new SimulatedSharedFolderStore(simulated!):new SqlSharedFolderStore(database);
         var sharedService=new SharedFolderService(sharedStore,(ISharedGrantStore)sharedStore,logging.CreateLogger<SharedFolderService>());
@@ -127,6 +126,34 @@ internal static class Program
                     i==125?(byte)1:(byte)0,null,new(2026,9,30),new(2026,10,1))));
         if(simulatedCatalog is not null)simulatedCatalog.SearchSource=searchReader;
         var searchBrowser = new SearchResultsBrowser(searchReader,logging.CreateLogger<SearchResultsBrowser>());
+        async Task<DocumentDetails?> ReadContentDetails(DocumentReadContext context,int id,CancellationToken token)
+        {
+            DocumentDetails? details=context switch
+            {
+                WorkDocumentContext work=>await reader.GetDocumentAsync(work.Folder,id,token),
+                CatalogDocumentContext archive=>await catalogBrowser.DetailsAsync(id,archive.Path,archive.Preferences,token),
+                DocumentNodeContext node=>await catalogBrowser.NodeDetailsAsync(node,id,token),
+                SearchResultsContext found=>await searchBrowser.DetailsAsync(found,id,token),
+                SharedDocumentContext incoming=>await sharedService.ReadDocumentAsync(incoming.Folder,id,token),
+                _=>throw new ArgumentException("Unsupported content origin.")
+            };
+            token.ThrowIfCancellationRequested();return details;
+        }
+        async Task<bool> AuthorizeContent(DocumentReadContext context,int id,CancellationToken token)
+            =>(await ReadContentDetails(context,id,token))?.DocumentId==id;
+        var simulatedContent=demo?new SimulatedDocumentContent(AuthorizeContent):null;
+        if(integrityDemo)simulatedContent!.Set(new(1125,null,false,[]));
+        var sqlContent=database is null?null:new SqlDocumentContentReader(database,Environment.MachineName);
+        IDocumentContentReader contentReader=sqlContent is not null?sqlContent:simulatedContent!;
+        IArchiveLocationProvider copyReader=sqlContent is not null?sqlContent:simulatedContent!;
+        var documentSessions=new DocumentSessionRegistry(contentReader,copyReader,()=>demo?new SimulatedContentRenderer():
+            new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory,"ImagingWorker","DocView.Imaging.Worker.exe"),
+                logging.CreateLogger<ProcessPageRenderer>()),logging.CreateLogger<DocumentContentCatalog>());
+        var preview=new PreviewViewModel(documentSessions);
+        var webForms=WebFormConfiguration.FromEnvironment();
+        IElectronicFormReader electronicReader=sqlContent is not null?sqlContent:simulatedContent!;
+        var electronicForms=new ElectronicFormNavigationService(electronicReader,new ElectronicFormNavigationPolicy(),
+            logging.CreateLogger<ElectronicFormNavigationService>());
         var searchResults = new SearchResultsController(searchBrowser,
             new SearchXmlAnalyzer(new LegacySearchXmlAdapter()),mutations:new FoundSearchController(foundService));
         IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader,sharedStore) : new SqlMessageReader(database);
@@ -182,11 +209,12 @@ internal static class Program
         }
         FoundSearchController CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
             criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()));
-        PreviewViewModel? CreateSearchPreview() => renderer is null ? null : new(new DocumentPreview(
-            new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
+        PreviewViewModel CreateSearchPreview() => new(documentSessions);
+        MainWindow? main=null;
         var searchWorkflow = new SourceSearchWorkflow(CreateSearch, new(new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),
-            catalogBrowser, searchBrowser, CreateSearchPreview);
-        return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
+            catalogBrowser, searchBrowser, CreateSearchPreview,(context,id,token)=>main!.OpenDocumentAsync(context,id,token));
+        var application=new System.Windows.Application();
+        main=new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService),
@@ -196,6 +224,10 @@ internal static class Program
             (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow,
             demo?(demoProfile is null?null:new JsonWorkspaceDisplayStore(demoProfile)):
                 new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json")),
-            (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history),sharedService));
+            (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history),sharedService,
+            demo?null:publish=>new SelectedImageFileObserver(copyReader,publish,logging.CreateLogger<SelectedImageFileObserver>()),
+            electronicForms,webForms,(context,id,publish)=>new DocumentWindow(new(context,id,new PreviewViewModel(documentSessions),ReadContentDetails),
+                electronicForms,webForms,logging.CreateLogger<DocumentWindow>(),demo?null:new SelectedImageFileObserver(copyReader,publish,logging.CreateLogger<SelectedImageFileObserver>())));
+        return application.Run(main);
     }
 }

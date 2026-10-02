@@ -10,7 +10,8 @@ namespace DocView.Presentation.Wpf;
 /// executes a Found mutation. Cancel/owner close drains each displayed child; zero results and Edit reopen the same
 /// detached XML, without dropping confirmation requirements. Caller owns and awaits each modeless workflow Task.</remarks>
 internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controllers, SearchEntryDrafts drafts,
-    CatalogBrowser catalog, SearchResultsBrowser results, Func<PreviewViewModel?> previewFactory)
+    CatalogBrowser catalog, SearchResultsBrowser results, Func<PreviewViewModel?> previewFactory,
+    Func<DocumentReadContext,int,CancellationToken,Task>? openDocument=null)
 {
     /// <summary>Creates the main or nested source editor with every audited condition family and its owned callbacks.</summary>
     internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchController? controller = null, bool savedEdit = false)
@@ -44,7 +45,7 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
                     return null;
                 }
                 var surface = new SearchDocumentPickerSurface(catalog, results, previewFactory());
-                var view = new SearchDocumentPickerWindow(picker, surface, editor.SummaryText) { Owner = owner };
+                var view = new SearchDocumentPickerWindow(picker, surface, editor.SummaryText,openDocument) { Owner = owner };
                 try { await view.ShowAsync(); token.ThrowIfCancellationRequested(); if (view.Retry) continue; return view.SelectedDocument; }
                 finally { await view.CloseOwnedAsync(); }
             }

@@ -9,7 +9,7 @@ namespace DocView.Simulation;
 /// The fixture owns only immutable metadata and virtual copy roots. CompleteCopy is an explicit test event,
 /// never a timer or claim of production replication compatibility.</remarks>
 public sealed class SimulatedDocumentContent(Func<DocumentReadContext,int,CancellationToken,Task<bool>> authorize)
-    :IDocumentContentReader,IArchiveLocationProvider,IArchiveCopyRequester
+    :IDocumentContentReader,IArchiveLocationProvider,IArchiveCopyRequester,IElectronicFormReader
 {
     // Protects fixture revisions, rotations and explicit copy-completion publication as one snapshot.
     private readonly object sync=new();
@@ -26,6 +26,13 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext,int,Cancel
     {if(imageId<=0||page<0||quarterTurns is <0 or >3)throw new ArgumentOutOfRangeException(nameof(imageId));lock(sync)rotations[(imageId,page)]=quarterTurns;}
     /// <summary>Completes only a previously queued synthetic copy; no filesystem or imported database side effect.</summary>
     public bool CompleteCopy(int imageId){lock(sync){if(!pendingCopies.Remove(imageId))return false;completedCopies.Add(imageId);return true;}}
+
+    /// <summary>Returns explicit synthetic electronic-data presence, with no production URL; only configured simulator fallback may navigate.</summary>
+    public async Task<ElectronicFormMetadata?> ReadFormAsync(DocumentReadContext context,int documentId,CancellationToken token)
+    {
+        var snapshot=await ReadAsync(context,documentId,token).ConfigureAwait(false);
+        return snapshot is null?null:new(documentId,1,snapshot.HasElectronicData,snapshot.Images.Count>0,"");
+    }
 
     /// <inheritdoc />
     public async Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context,int documentId,CancellationToken token)

@@ -125,13 +125,23 @@ NotificationTests covers bursts, duplicate collapse, overflow, failure and shutd
 WPF reconciliation and the separate subscription lifecycle now consume these contracts;
 production/runtime limits remain in [B07.01](../../docs/features/notifications.md).
 
-NotificationSubscriptionSession owns at most two receivers (operator 11/current
-document 14), their observed tasks and one bounded lifecycle queue. Existing
+NotificationSubscriptionSession owns at most nine receivers (operator 11 and up
+to eight distinct main/owned-child documents 14), their observed tasks and one bounded lifecycle queue. Existing
 activation/60-second checks, selection and packets trigger renewal; no second timer.
 INotificationSubscriptionStore and INotificationReceiverFactory keep SQL/socket APIs
 out of the workflow and future UI frameworks. Cleanup precedes socket release even
 after an uncertain opening. NotificationSubscriptionTests covers loss, usage, failure,
 cancellation and the real loopback path with an explicit simulated store.
+The B10 additional-document extension is build-verified only; its usage/deduplication/
+close coverage belongs to the pending B10 testing phase.
+
+B10 DocumentSessionRegistry owns exact-context/document catalog/decoder sessions;
+DocumentViewLease transfers only one View's cancellation/release responsibility.
+Eight live/retiring sessions, sixteen leases per session and two active decodes
+bound resources. Last-release native drain occurs outside registration locking.
+ElectronicFormNavigationService rechecks electronic-data existence before pure
+URI resolution; browser lifecycle belongs to Presentation adapters, not Application.
+See docs/features/document-content-assignment.md and document-content-progress.md.
 
 SavedQueryService owns B08 saved-query validation, deadlines and safe timing logs through ISavedQueryStore. Original XML is retained; malformed envelopes cannot be saved. Explicit overwrite/delete confirmation belongs to the MVC controller.
 

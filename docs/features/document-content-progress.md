@@ -19,9 +19,25 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   MissingFile fallback отделён от integrity error. Проверка не является checksum.
 - Portable presentation: variant viewport restoration, stale cancellation и
   bounded visible-first thumbnail controller. SQL/file permissions не заменяются cache.
+- Main/search preview используют общий registry с exact-context identity, отдельными
+  leases и viewport. Native renderer cleanup идёт вне registration gate; retiring
+  sessions учитываются в лимите до полного drain. Ошибка catalog read очищает
+  старые thumbnail references, а не только главную страницу.
+- MainWindow и отдельный DocumentWindow используют C# DocumentContentSurface:
+  variants → page toolbar → virtualized thumbnail lane + image/browser.
+  Indexed page source хранит count, не массив pages; scroll queue один, visible
+  максимум 32, prefetch максимум 2. WPF pixel copies только для отображаемых frames.
+  Variant/page/rotation/zoom/normalized scroll сохраняются независимо для каждого окна.
+  Ctrl+W, DocGrid menu, linked leaf и nested picker открывают owned content window.
+- Local fixed-drive file events направляются в существующую notification queue,
+  без remote watchers/таймера. Единый subscription session регистрирует employee
+  и до восьми уникальных main/child document IDs; один ID не получает повторный
+  usage insertion из-за другого view context. Main queue/60-second recovery
+  обслуживает активные child views, root editing по-прежнему откладывает root refresh.
 - CefSharp.Wpf.HwndHost 152.0.100: отдельный x64 WPF host, bounded private IPC,
   origin/resource guards, owned process/job/commands/queue and coalesced native
-  viewport adapter. Main executable пока не подключает browser visual. Native
+  viewport adapter. Main/child content surface подключает browser только при
+  электронной selection и явно разрешённом origin. Native
   HWND attachment/DPI/focus/actual page rendering не проверялись.
 - Два канала выбора: HTTP listener и actual main-frame CefSharp.PostMessage →
   private host stdio → тот же Application session/validator. Capabilities не в
@@ -35,20 +51,21 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
 
 ## Обязательное оставшееся до завершения B10
 
-1. Подключить sessions/content/variants/thumbnails к главному и отдельным owned
-   document windows; сохранить independent viewports и legacy composition ~80%.
-2. Подключить guarded form policy/native browser в content surface без скрытой
-   production navigation; wire owner lifetime/selection endpoint к current draft.
+1. Завершить shared viewer wiring для nested picker, source InfoGrid child
+   composition и browser late-failure UI state; затем review legacy composition ~80%.
+2. Подключить Application broker/HTTP listener к application lifetime и
+   wire selection endpoint к current draft/owned selector View.
    Bootstrap внешних production pages ещё требует их реального согласованного
    контракта; URL ранее отложены пользователем. Не выдавать API за эту интеграцию.
-3. Обработать relevant file/metadata/copy events через bounded async queue,
-   preserve selected variant при refresh и очистить cache/pixels при revoke.
+3. Проверить все relevant file/metadata/copy events и owner close, preserve
+   selection/viewport, bounded queue и очистку cache/pixels при revoke в tests.
 4. После всей логики/визуала добавить unit/service/SQL/IPC/HTTP/simulator tests,
    supervised GUI, worker/large TIFF measurements и отладить найденные ошибки.
 5. Проверить exact bundled runtime notices/redistribution, CEF native/runtime
    dependencies, airspace/DPI/input and process exit. BSD CefSharp/CEF не заменяет
    аудит лицензий всех Chromium components; packaging остаётся незавершённым.
 
-Текущая Release solution build: 0 errors/0 warnings (6–8 s на стенде; не benchmark).
+Последняя Release solution build: 0 errors/0 warnings (3.72 s; наблюдались 3.7–15 s
+при разном объёме пересборки, это не benchmark).
 Schema/column checks в сборке отключены. Новая логика ещё не StandVerified;
 последняя полная suite 1136 PASS относится к завершённому B05.04, не к B10.

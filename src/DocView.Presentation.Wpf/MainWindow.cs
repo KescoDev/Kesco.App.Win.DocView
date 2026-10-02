@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DocView.Domain;
 using DocView.Application;
+using DocView.Infrastructure;
 
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging;
@@ -33,13 +34,9 @@ internal sealed partial class MainWindow : Window
     private readonly Button refresh, cancel, previous, next;
     private readonly TextBlock card;
     private readonly IAsyncDisposable? previewResources;
-    private Image? pageImage;
-    private TextBlock? pageStatus;
-    private ScrollViewer? imageScroll;
-    private Button? pagePrevious, pageNext, pageRotate, zoomIn, zoomOut;
-    private Button? pageFirst, pageLast, pageGo;
-    private TextBox? pageNumber;
-    private DocView.Imaging.Contracts.PageFrame? displayedFrame;
+    private DocumentContentSurface? contentSurface;
+    private readonly ElectronicFormNavigationService? electronicForms;
+    private readonly WebFormConfiguration? webForms;
     private bool closing, allowClose;
     private readonly FolderController folderController;
     private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
@@ -65,6 +62,7 @@ internal sealed partial class MainWindow : Window
     private readonly NotificationController notifications;
     private readonly INotificationReceiver? notificationSource;
     private readonly NotificationSubscriptionSession? subscriptions;
+    private readonly SelectedImageFileObserver? imageFiles;
     private Task? notificationReceiver;
     private bool archiveLoaded;
 
@@ -74,9 +72,14 @@ internal sealed partial class MainWindow : Window
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
         CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null,
         SourceSearchWorkflow? searchWorkflow = null, IWorkspaceDisplayStore? displayStore = null,
-        Func<WorkFolderKey,string,FolderRulesController>? folderRulesFactory = null,SharedFolderService? sharedFolderService=null)
+        Func<WorkFolderKey,string,FolderRulesController>? folderRulesFactory = null,SharedFolderService? sharedFolderService=null,
+        Func<Action<DatabaseNotification>,SelectedImageFileObserver>? imageFileObserverFactory=null,
+        ElectronicFormNavigationService? electronicForms=null,WebFormConfiguration? webForms=null,
+        Func<DocumentReadContext,int,Action<DatabaseNotification>,DocumentWindow>? documentWindowFactory=null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
+        this.electronicForms=electronicForms;this.webForms=webForms;
+        this.documentWindowFactory=documentWindowFactory;
         display=new(displayStore,logger);
         this.sharedFolderService=sharedFolderService;
         workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults,display,sharedFolderService is null?null:new SharedFoldersController(sharedFolderService));
@@ -95,9 +98,10 @@ internal sealed partial class MainWindow : Window
         notifications = new NotificationController(async (batch, token) =>
         {
             subscriptions?.RequestReconciliation();
-            await (await Dispatcher.InvokeAsync(() => workspace.ReconcileExternalAsync(batch,token)));
+            await (await Dispatcher.InvokeAsync(() => ReconcileDocumentViewsAsync(batch,token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
         subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
+        imageFiles=imageFileObserverFactory?.Invoke(hint=>notifications.Publish(hint));
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 350;
@@ -271,7 +275,7 @@ internal sealed partial class MainWindow : Window
             UpdateState();
         });
         Activated += (_, _) => { if (archiveLoaded) UpdateState(); };
-        Deactivated += (_, _) => notifications.SetEnabled(false);
+        Deactivated += (_, _) => {if(archiveLoaded)UpdateState();};
         StateChanged += (_, _) => { if (archiveLoaded) UpdateState(); };
         PreviewKeyDown += async (_, e) =>
         {
@@ -281,6 +285,7 @@ internal sealed partial class MainWindow : Window
             if(e.Key==Key.F&&Keyboard.Modifiers==ModifierKeys.Control){e.Handled=true;await RunAsync(OpenCatalogFilterAsync);}
             if (e.Key == Key.Escape) { e.Handled = true; workspace.Cancel(); }
             if(e.Key==Key.F7){e.Handled=true;await RunAsync(OpenSendAsync);}
+            if(e.Key==Key.W&&Keyboard.Modifiers==ModifierKeys.Control){e.Handled=true;await RunAsync(OpenCurrentDocumentAsync);}
             if(Keyboard.Modifiers==ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
             {e.Handled=true;await RunAsync(()=>ReplayHistoryAsync(e.Key==Key.Y));}
         };
@@ -374,9 +379,10 @@ internal sealed partial class MainWindow : Window
     {
         ApplyDisplayProfile();
         SyncVisibleSelection();
-        notifications.SetAvailability(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
-            && folderController.ActiveEditor is null && catalogDialog is null && workWindow is null
-            && history?.IsBusy != true && model.ReadMarks?.IsBusy != true,workspace.IsBusy||workspace.IsCardBusy);
+        notifications.SetAvailability(!closing&&archiveLoaded&&(RootCanReconcile||ActiveDocumentChild),
+            !ActiveDocumentChild&&(workspace.IsBusy||workspace.IsCardBusy));
+        if(deferredRootRefresh&&RootCanReconcile&&!workspace.IsBusy&&!workspace.IsCardBusy)
+        {deferredRootRefresh=false;notifications.RequestReconciliation();}
         model.ReadMarks?.SetSuspended(closing || !workspace.IsWork || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy==true);
         refresh.IsEnabled = !closing && !workspace.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true;
         if(markRead is not null)
@@ -426,59 +432,14 @@ internal sealed partial class MainWindow : Window
     /// <summary>Builds the page surface and view-only navigation; decoding stays behind the application port.</summary>
     private FrameworkElement CreatePreviewPane()
     {
-        var pane = new DockPanel { Margin = new Thickness(6), Background = Brushes.WhiteSmoke };
-        var toolbar = new WrapPanel { Margin = new Thickness(0, 0, 0, 5) };
-        var preview = model.Preview;
-        pageFirst = ActionButton("|◀", "Preview.First", () => preview?.GoToBoundaryAsync(false) ?? Task.CompletedTask);
-        pagePrevious = ActionButton("◀", "Preview.Previous", () => preview?.ChangePageAsync(-1) ?? Task.CompletedTask);
-        pageNext = ActionButton("▶", "Preview.Next", () => preview?.ChangePageAsync(1) ?? Task.CompletedTask);
-        pageLast = ActionButton("▶|", "Preview.Last", () => preview?.GoToBoundaryAsync(true) ?? Task.CompletedTask);
-        pageNumber = new TextBox { Width = 52, MaxLength = 10, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0), ToolTip = "Номер страницы" };
-        AutomationProperties.SetAutomationId(pageNumber, "Preview.PageNumber"); AutomationProperties.SetName(pageNumber, "Номер страницы");
-        pageNumber.PreviewKeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await RunAsync(() => preview?.GoToPageAsync(pageNumber.Text) ?? Task.CompletedTask); } };
-        pageGo = ActionButton("Перейти", "Preview.Go", () => preview?.GoToPageAsync(pageNumber.Text) ?? Task.CompletedTask);
-        pageRotate = ActionButton("Повернуть", "Preview.Rotate", () => preview?.RotateAsync() ?? Task.CompletedTask);
-        zoomOut = ActionButton("−", "Preview.ZoomOut", () => preview?.ZoomAsync(-1) ?? Task.CompletedTask);
-        zoomIn = ActionButton("+", "Preview.ZoomIn", () => preview?.ZoomAsync(1) ?? Task.CompletedTask);
-        foreach (var control in new FrameworkElement[] { pageFirst, pagePrevious, pageNumber, pageGo, pageNext, pageLast, pageRotate, zoomOut, zoomIn }) toolbar.Children.Add(control);
-        DockPanel.SetDock(toolbar, Dock.Top); pane.Children.Add(toolbar);
-        pageStatus = new TextBlock { Padding = new Thickness(5), TextWrapping = TextWrapping.Wrap };
-        AutomationProperties.SetAutomationId(pageStatus, "Preview.Status"); DockPanel.SetDock(pageStatus, Dock.Bottom); pane.Children.Add(pageStatus);
-        pageImage = new Image { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
-        AutomationProperties.SetAutomationId(pageImage, "Preview.Page");
-        imageScroll = new ScrollViewer { Content = pageImage, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
-        imageScroll.SizeChanged += (_, _) => UpdatePreviewWidth(); pane.Children.Add(imageScroll); return pane;
+        if(model.Preview is null)return new TextBlock{Text="Просмотр документа недоступен."};
+        return contentSurface=new(model.Preview,logger,electronicForms,webForms?.AllowedOrigins,webForms?.Fallback,mainWindow:true);
     }
 
     private void UpdatePreview()
     {
-        if (pageStatus is null) return;
-        var preview = model.Preview; var frame = preview?.Frame;
-        pageStatus.Text = preview?.Status ?? "Синтетический режим списка не содержит файлов изображений.";
-        bool ready = !closing && preview is { IsBusy: false, Frame: not null };
-        pagePrevious!.IsEnabled = ready && preview!.PageIndex > 0;
-        pageNext!.IsEnabled = ready && preview!.PageIndex + 1 < frame!.PageCount;
-        pageFirst!.IsEnabled = pagePrevious.IsEnabled; pageLast!.IsEnabled = pageNext.IsEnabled;
-        pageGo!.IsEnabled = ready; pageNumber!.IsEnabled = ready;
-        pageRotate!.IsEnabled = ready; zoomIn!.IsEnabled = ready && preview!.Resolution < 3200; zoomOut!.IsEnabled = ready && preview!.Resolution > 800;
-        if (!ReferenceEquals(displayedFrame, frame))
-        {
-            displayedFrame = frame;
-            if (frame is null) pageImage!.Source = null;
-            else
-            {
-                // WPF owns its copy; a frozen source is detached from decoder/IPC buffer lifetime.
-                pageNumber.Text = (preview!.PageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4);
-                bitmap.Freeze(); pageImage!.Source = bitmap; imageScroll!.ScrollToTop();
-            }
-        }
-        UpdatePreviewWidth();
-    }
-    private void UpdatePreviewWidth()
-    {
-        if (pageImage is not null && imageScroll is not null && model.Preview is { Frame: { } frame } preview)
-            pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
+        imageFiles?.Select(closing?null:model.Preview?.ContentContext,closing?null:model.Preview?.SelectedImage);
+        contentSurface?.Render();
     }
 
     private bool CanRenameFolder() => !closing && workspace.IsWork && catalogDialog is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanRename;
@@ -718,6 +679,7 @@ internal sealed partial class MainWindow : Window
         try
         {
             notifications.SetEnabled(false);
+            if(imageFiles is not null)await imageFiles.DisposeAsync();
             if (subscriptions is not null) await subscriptions.DisposeAsync();
             if (notificationSource is not null)
             {
@@ -726,6 +688,8 @@ internal sealed partial class MainWindow : Window
                 if (notificationReceiver is not null) await notificationReceiver;
             }
             await notifications.DisposeAsync();
+            foreach(var child in documentWindows.Values.ToArray())
+                try{await child.CloseOwnedAsync();}catch(Exception error){logger.LogWarning("Owned child close failed: {ExceptionType}",error.GetType().Name);}
             if(documentPeople is {} people){await people.DisposeAsync();documentPeople=null;}
             if(catalogDialog is CurrentOrganizationWindow organization)await organization.CloseOwnedAsync();
             else if(catalogDialog is LookupWindow picker)await picker.CloseOwnedAsync();
@@ -743,6 +707,7 @@ internal sealed partial class MainWindow : Window
             if(history is not null){await history.DisposeAsync();history.PropertyChanged-=ModelChanged;}
             if(columnsWindow is {} columns)await columns.CloseOwnedAsync();
             await display.DisposeAsync();
+            if(contentSurface is not null)await contentSurface.DisposeAsync();
             await workspace.DisposeAsync();workspace.PropertyChanged-=ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;

@@ -5,7 +5,9 @@ namespace DocView.Application;
 /// <summary>Owns employee/document subscriptions and their receivers for one application window.</summary>
 /// <remarks>
 /// One bounded event queue serializes all database lifecycle calls. Selection, valid packets and the existing
-/// client recovery check are producers; there is no second timer. At most two sockets/receive tasks are owned.
+/// client recovery check are producers; there is no second timer. At most nine sockets/receive tasks are owned:
+/// one real-operator registration and eight distinct main/child document registrations. Same document in different
+/// view contexts shares only the notification hint, never authorization or viewport state.
 /// The session checks native capability before binding/registering on a real provider; an explicit simulator can
 /// supply the same port. New-session insertion happens once; recovery uses idempotent renewal/recreation, preserving
 /// the original usage trigger only on insertion. No synchronous UI waits or automatic loops after faults.
@@ -19,7 +21,9 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
     private readonly Action<DatabaseNotification> publish;
     private readonly ILogger<NotificationSubscriptionSession> logger;
     private readonly NotificationQueue queue;
-    private Registration? employee, document;
+    private Registration? employee;
+    private readonly Dictionary<int,Registration> documents=[];
+    private int[] additionalDocuments=[];
     private int selectedDocument, stopped;
     private Task? disposal;
     private string status = "Subscription not started";
@@ -49,6 +53,17 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         if (Interlocked.Exchange(ref selectedDocument, value) != value) RequestReconciliation();
     }
 
+    /// <summary>Captures the bounded distinct documents in owned child windows; main selection remains independent.</summary>
+    /// <remarks>UI owner calls after child open/close. One registration per document preserves usage insertion once
+    /// while any View remains open. All registration/receiver changes occur on the existing lifecycle queue.</remarks>
+    public void SelectAdditionalDocuments(IReadOnlyCollection<int> documentIds)
+    {
+        if(documentIds.Count>7||documentIds.Any(x=>x<=0))throw new ArgumentException("Invalid owned document set.",nameof(documentIds));
+        if(Volatile.Read(ref stopped)!=0)return;
+        var next=documentIds.Distinct().Order().ToArray();var previous=Interlocked.Exchange(ref additionalDocuments,next);
+        if(!previous.SequenceEqual(next))RequestReconciliation();
+    }
+
     private async Task ReconcileAsync(NotificationBatch _, CancellationToken lifetime)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
@@ -57,7 +72,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         var context = await store.GetContextAsync(token).ConfigureAwait(false);
         if (context is null || !context.HasSender)
         {
-            await CloseAsync(document).ConfigureAwait(false); document = null;
+            await CloseDocumentsAsync().ConfigureAwait(false);
             await CloseAsync(employee).ConfigureAwait(false); employee = null;
             SetStatus(context is null ? "No unique notification operator" : "Server notification sender unavailable; control reconciliation remains active", true);
             return;
@@ -67,20 +82,29 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         employee ??= Create(11, context.EmployeeId);
         if (!await EnsureAsync(employee, token).ConfigureAwait(false))
         {
-            await CloseAsync(document).ConfigureAwait(false); document = null;
+            await CloseDocumentsAsync().ConfigureAwait(false);
             await CloseAsync(employee).ConfigureAwait(false); employee = null;
             SetStatus("Notification operator is no longer authorized", true); return;
         }
         int selected = Volatile.Read(ref selectedDocument);
-        if (document is not null && (document.Request.Parameter != selected || document.Faulted))
-        { await CloseAsync(document).ConfigureAwait(false); document = null; }
-        if (selected > 0)
+        var wanted=Volatile.Read(ref additionalDocuments).Concat(selected>0?[selected]:[]).Distinct().ToHashSet();
+        foreach(var id in documents.Keys.Where(x=>!wanted.Contains(x)||documents[x].Faulted).ToArray())
+        {var removed=documents[id];documents.Remove(id);await CloseAsync(removed).ConfigureAwait(false);}
+        bool denied=false;
+        foreach(int id in wanted.Order())
         {
-            document ??= Create(14, selected);
-            if (!await EnsureAsync(document, token).ConfigureAwait(false))
-            { await CloseAsync(document).ConfigureAwait(false); document = null; SetStatus("Selected document notification access unavailable", true); return; }
+            if(!documents.TryGetValue(id,out var registration)){registration=Create(14,id);documents.Add(id,registration);}
+            if(!await EnsureAsync(registration,token).ConfigureAwait(false))
+            {documents.Remove(id);await CloseAsync(registration).ConfigureAwait(false);denied=true;}
         }
-        SetStatus("Notification subscriptions active");
+        SetStatus(denied?"Some document notification access unavailable":"Notification subscriptions active",denied);
+    }
+
+    /// <summary>Queue/shutdown-owned cleanup retains each exclusive endpoint until its matching row removal is attempted.</summary>
+    private async Task CloseDocumentsAsync()
+    {
+        var owned=documents.Values.ToArray();documents.Clear();
+        foreach(var registration in owned)await CloseAsync(registration).ConfigureAwait(false);
     }
 
     private Registration Create(int condition, int parameter)
@@ -150,13 +174,13 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         else logger.LogInformation("Notification session: {Status}", value);
     }
 
-    /// <summary>Stops lifecycle producers, cancels and drains database work, removes both subscriptions, then disposes their sockets.</summary>
+    /// <summary>Stops producers, drains lifecycle work and removes all bounded document/operator rows before releasing sockets.</summary>
     public ValueTask DisposeAsync() { lock (disposalGate) return new(disposal ??= DisposeCoreAsync()); }
     private async Task DisposeCoreAsync()
     {
         Interlocked.Exchange(ref stopped, 1);
         try { await queue.DisposeAsync().ConfigureAwait(false); }
-        finally { await CloseAsync(document).ConfigureAwait(false); document = null; await CloseAsync(employee).ConfigureAwait(false); employee = null; }
+        finally { await CloseDocumentsAsync().ConfigureAwait(false); await CloseAsync(employee).ConfigureAwait(false); employee = null; }
     }
 
     private sealed class Registration(INotificationReceiver receiver, NotificationSubscription request)

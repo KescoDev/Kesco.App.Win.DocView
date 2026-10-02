@@ -128,6 +128,7 @@ internal sealed partial class MainWindow
         Item(doc,"Завершить работу с документом","Archive.EndWork",()=>OpenWorkBatchAsync(true),endWork);Separator(doc);
         Item(doc,"Добавить в общую папку…","SharedFolder.Add",()=>OpenSharedMembershipAsync(true),sharedAddCommand);
         Item(doc,"Удалить из общей папки…","SharedFolder.Remove",()=>OpenSharedMembershipAsync(false),sharedRemoveCommand);Separator(doc);
+        Item(doc,"Открыть в новом окне (Ctrl+W)","Menu.NewWindow",documentWindowFactory is null?null:OpenCurrentDocumentAsync);
         Item(doc,"Свойства…","Menu.Properties",null);Separator(doc);Item(doc,"Выход из программы","Menu.Exit",()=>{Close();return Task.CompletedTask;});
         var view=Group("Вид","Menu.View");Item(view,"Обновить","Menu.Refresh",workspace.RefreshAsync,refresh);
         Item(view,"Очистить выделение","Menu.ClearSelection",()=>{workspace.ClearSelection();return Task.CompletedTask;});
@@ -171,7 +172,8 @@ internal sealed partial class MainWindow
     private async Task OpenLinksAsync()
     {
         if(closing||catalogDialog is not null||workWindow is not null||!workspace.HasDocumentLinks||workspace.Details is not {} details||workspace.ReadContext is not {} context||linksButton is null)return;
-        var dialog=new DocumentLinksWindow(workspace.Catalog.CreateLinkPopup(context,details.DocumentId),linksButton){Owner=this};catalogDialog=dialog;UpdateState();
+        var dialog=new DocumentLinksWindow(workspace.Catalog.CreateLinkPopup(context,details.DocumentId),linksButton,
+            documentWindowFactory is null?null:id=>OpenDocumentAsync(new DocumentNodeContext(details.DocumentId),id)){Owner=this};catalogDialog=dialog;UpdateState();
         bool pin=await dialog.PickAsync();catalogDialog=null;
         if(!closing&&pin)await workspace.PinAndSelectAsync(details.DocumentId);UpdateState();
     }

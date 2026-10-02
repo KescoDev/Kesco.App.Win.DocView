@@ -61,3 +61,11 @@ JSON and same-directory atomic replacement for OS-user/source display profiles.
 The workspace controller serializes writes and owns tasks. This adapter owns streams
 and temporary files, applies a five-second I/O deadline, and does not touch registry
 or database settings. WorkspaceDisplayTests cover corruption, cancellation and isolation.
+
+SelectedImageFileObserver owns at most sixteen fixed-local-drive FileSystemWatchers
+for one selected image. A capacity-one selection/rebind queue owns metadata lookup
+and watcher teardown; callbacks publish only document invalidations into the existing
+notification queue. Remote paths, file-byte reads, replication and additional polling
+timers are excluded. WebFormConfiguration reads bounded explicit trusted HTTP(S)
+origins/fallback; empty configuration leaves production pages disabled on the stand.
+B10 runtime/contract tests remain pending; see document-content-progress.md.

@@ -188,3 +188,13 @@ UDP без sequence/ack не позволяет обнаружить потер�
 [DIV-005 единого реестра](../legacy-divergences.md). Клиентская recovery policy
 реализована; полноценная GUI/production-приёмка ещё не закрыта. Гарантированная
 доставка UDP этим решением не вводится.
+
+B10 расширяет существующий lifecycle owner: один operator receiver и максимум
+восемь receiver registrations для уникальных main/child document IDs. Несколько
+read contexts одного документа не создают повторную usage insertion, но каждое
+окно перечитывает свой точный контекст. Одна main notification queue и её ранее
+одобренная 60-second recovery обслуживают активные owned document windows;
+root refresh при editing откладывается до безопасного состояния. Схема/SQL
+store/protocol неизменны. Это новое расширение пока подтверждено сборкой;
+дедупликация, usage, cancellation, editor/child activation и cleanup требуют
+нового покрытия в общей тестовой фазе B10.

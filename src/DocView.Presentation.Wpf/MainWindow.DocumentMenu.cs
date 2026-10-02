@@ -25,6 +25,11 @@ internal sealed partial class MainWindow
             }
             if(documents.SelectedItems.Count==1&&documents.SelectedItem is ArchiveDocumentRow row&&workspace.ReadContext is {} context)
             {
+                if(documentWindowFactory is not null)
+                {
+                    var open=new MenuItem{Header="Открыть в новом окне (Ctrl+W)"};AutomationProperties.SetAutomationId(open,"Document.OpenWindow");
+                    open.Click+=async(_,_)=>await RunAsync(()=>OpenDocumentAsync(context,row.DocumentId));menu.Items.Add(open);
+                }
                 if(workspace.IsSearch&&workspace.Search is {CanRemove:true} search)
                 {
                     var remove=new MenuItem{Header="Удалить из найденных"};AutomationProperties.SetAutomationId(remove,"Found.Remove");

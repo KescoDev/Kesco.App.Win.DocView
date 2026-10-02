@@ -1,0 +1,32 @@
+using System.Windows.Controls;
+using DocView.Browser.Wpf;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>WPF/native form lifetime adapter borrowed by the portable electronic-form controller.</summary>
+/// <remarks>Owns one browser at a time, attached before asynchronous startup. Controller serializes show/clear on
+/// this visual's Dispatcher. Clear awaits the browser process/job before detaching its HWND; no native child outlives
+/// the surface. Production navigation is limited to composition's explicit origins. This is read-only B10 navigation;
+/// form-save/signature and selector draft sessions retain their separate Application contracts.</remarks>
+internal sealed class ElectronicFormDisplay(ContentControl surface,string executable,IReadOnlySet<string> origins,ILogger logger):IElectronicFormDisplay
+{
+    private NativeBrowserView? current;
+    public async Task ShowAsync(Uri address,CancellationToken token)
+    {
+        surface.Dispatcher.VerifyAccess();token.ThrowIfCancellationRequested();
+        await ClearAsync(token);token.ThrowIfCancellationRequested();
+        var browser=new NativeBrowserView(executable,logger);current=browser;surface.Content=browser;
+        try{await browser.ShowAsync(address,origins,null,token);}
+        catch{await ClearAsync(CancellationToken.None);throw;}
+    }
+    public async Task ClearAsync(CancellationToken token)
+    {
+        surface.Dispatcher.VerifyAccess();
+        // Shutdown observes owned native resources even if the superseding navigation token is already canceled.
+        var browser=current;current=null;
+        if(browser is null)return;
+        try{await browser.DisposeAsync();}finally{if(ReferenceEquals(surface.Content,browser))surface.Content=null;}
+    }
+}

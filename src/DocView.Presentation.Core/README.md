@@ -232,3 +232,11 @@ saves and initialization/drain; DocumentColumnsController owns detached edits.
 WorkspaceSelection retains only source/order-scoped identities across bounded pages;
 ArchiveWorkspaceController routes captures and authoritative reconciliation. Storage
 and UI remain ports/adapters. Coverage: WorkspaceDisplayTests, WorkspaceListTests.
+
+B10 PreviewViewModel borrows a DocumentSessionRegistry and owns one independently
+cancellable view lease, viewport thumbnail controller and bounded release queue.
+Variant/page/zoom/rotation/normalized scroll are window-local, never shared with
+another consumer. DocumentWindowController owns exact-scope standalone metadata
+and preview refresh. ElectronicFormController serializes electronic selection
+through a capacity-one event queue and borrowed IElectronicFormDisplay/dispatch
+ports; no WPF/browser/SQL types enter these contracts. B10 tests remain pending.

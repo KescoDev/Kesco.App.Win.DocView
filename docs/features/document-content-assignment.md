@@ -109,6 +109,15 @@ Items/VarListItem/VarListItem.cs,Items/VarListItem/VariantType.cs}; DALC/Documen
    с image viewer, source toolbar/menu/page selector; separate owned document window
    для linked document, independent viewport. Existing tree/left DocGrid 25% intact.
    Virtualization, keyboard commands, busy/error/capability states обязательны.
+   Отдельные окна: MainFormDialog.On_NewWindow → AppEnvironment.NewWindow →
+   SubFormDialog, DocControl в splitContainer рядом с InfoGrid. Legacy OpenDocs
+   повторно активирует child только по document ID; по DIV-065 новый window owner
+   различает точный read context + ID, максимум семь children, единый renderer
+   registry сохраняет своё ограничение live/retiring sessions. Linked leaf opening
+   перечитывает visible root, target и current direct relation в DocumentNodeContext;
+   current row/search opening сохраняет исходный точный контекст. Ctrl+W/new-window
+   action, source variant strip/page toolbar и independent viewport обязательны.
+   Main notification queue обновляет children; close дренирует их до registry.
 10. Browser adapter **CefSharp/CEF выбран пользователем 02.10.2026**: отдельная
     WPF assembly, без WinForms/XAML; bounded browser/environment lifetime, navigation
     allowlist/cancel/error, no arbitrary local file or executable scheme, portable

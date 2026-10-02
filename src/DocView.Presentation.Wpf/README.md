@@ -217,3 +217,14 @@ SearchPersonsWindow reproduces the visible PersonBlock, OR/AND and footer; all
 seven advanced source groups remain hidden. Copy-name and person-card actions
 follow source interaction, with separate injected external chooser/card adapters.
 New tests/GUI are pending, including external HTML baseline and owner shutdown.
+
+B10 DocumentContentSurface is shared by MainWindow and owned DocumentWindow:
+source variant strip, page navigation, virtualized thumbnail lane and image/native
+browser region, all built in C#. ThumbnailLane stores an indexed page count,
+creates recycled realized containers and coalesces visible-page work; it does not
+allocate/decode every page. ElectronicFormDisplay owns the isolated CEF host only
+for the currently selected data variant. MainWindow.Documents bounds child windows
+and routes their notifications through the existing root queue/60-second exception.
+Windows own their portable controllers and release only their registry lease.
+Production origins are opt-in environment configuration. This wiring is build-only
+evidence; B10 visual/runtime/GUI and codec performance acceptance remain pending.
