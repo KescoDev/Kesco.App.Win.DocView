@@ -1,10 +1,10 @@
-# B10 — состояние реализации, 02.10.2026
+# B10 — состояние реализации и проверок, 03.10.2026
 
-Это progress record, не приёмка. Работа строго по
+Это запись приёмки на локальном стенде, без заявления production parity. Работа строго по
 [детализированному заданию](document-content-assignment.md). Вся логика → визуал
 legacy → automated tests и simulator GUI → debug/validation → следующий этап.
 
-## Реализованная логика, подтверждённая пока только сборкой
+## Реализованная логика
 
 - Domain: typed image/data variant identity, metadata, source ordering/main/data
   fallback. Наличие paper original, main и printed — независимые признаки.
@@ -18,7 +18,7 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   count сверяются с metadata; read lease запрещает concurrent Windows write/delete.
   MissingFile fallback отделён от integrity error. Проверка не является checksum.
 - Portable presentation: variant viewport restoration, stale cancellation и
-  bounded visible-first thumbnail controller. SQL/file permissions не заменяются cache.
+  bounded visible-first thumbnail ViewModel. SQL/file permissions не заменяются cache.
 - Main/search preview используют общий registry с exact-context identity, отдельными
   leases и viewport. Native renderer cleanup идёт вне registration gate; retiring
   sessions учитываются в лимите до полного drain. Ошибка catalog read очищает
@@ -42,13 +42,14 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   origin/resource guards, owned process/job/commands/queue and coalesced native
   viewport adapter. Main/child content surface подключает browser только при
   электронной selection и явно разрешённом origin. Native
-  HWND attachment/DPI/focus/actual page rendering не проверялись.
+  HWND attachment и actual synthetic page rendering проверены GUI. Полная DPI/input
+  матрица и production pages остаются отдельной приёмкой.
 - Два канала выбора: HTTP listener и actual main-frame CefSharp.PostMessage →
   private host stdio → тот же Application session/validator. Capabilities не в
-  command line/query/logs. Portable WebSelectionController invalidates old drafts.
+  command line/query/logs. Portable WebSelectionViewModel invalidates old drafts.
   Application broker limits 16 sessions/proposals, serial consumer, finite session
-  wait и cooperative validation deadline. Ни один из новых wire paths ещё не
-  проверялся runtime tests; реализация не доказывает browser/production parity.
+  wait и cooperative validation deadline. HTTP/stdio contracts проверены automated
+  tests; это не доказывает интеграцию с отложенными production selector pages.
 - Application-owned DesktopWebSelectionRuntime создан в composition: общий broker
   и optional listener по явному DOCVIEW_WEB_SELECTION_PORT, configured origins,
   owned startup вне Dispatcher и shutdown. Selector View/current draft wiring
@@ -68,34 +69,65 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   stale/cancel не заменяет его. B10 read-only policy, real edits/save/close guards —
   B12/B13. Browser surface не отсоединяется при перестройке child InfoGrid.
 
-## Обязательное оставшееся до завершения B10
+## Приёмка на стенде
 
-1. Logic wiring shared viewer/nested picker/InfoGrid/selector/copy/variant guard
-   реализовано. Source composition reviewed: Main split/tree/DocGrid и source
-   SubForm InfoGrid placements сохраняются; общий viewer variants/toolbar/thumbnails
-   используется также в SelectDocUniversal lower-right, people/links остаются слева,
-   query/results сверху. Responsive query header сохраняет обе actions видимыми
-   при minimum width вместо offscreen absolute coordinates; height bounded с
-   scrollbar для длинного summary. Exact pixel/font/icon polish не является
-   текущим blocker; процент не измерялся. Перехожу к stage tests/GUI checkpoints
-   и проверке ownership/races. Текущая сборка не устанавливает приёмку.
-2. Production selection endpoint подключён к current draft/owned selector View.
-   Bootstrap внешних production pages ещё требует их реального согласованного
-   контракта; URL ранее отложены пользователем. Не выдавать API за эту интеграцию.
-3. Проверить все relevant file/metadata/copy events и owner close, preserve
-   selection/viewport, bounded queue и очистку cache/pixels при revoke в tests.
-4. После всей логики/визуала добавить unit/service/SQL/IPC/HTTP/simulator tests,
-   supervised GUI, worker/large TIFF measurements и отладить найденные ошибки.
-5. Проверить exact bundled runtime notices/redistribution, CEF native/runtime
-   dependencies, airspace/DPI/input and process exit. BSD CefSharp/CEF не заменяет
-   аудит лицензий всех Chromium components; packaging остаётся незавершённым.
+Source composition reviewed: Main split/tree/DocGrid и source SubForm InfoGrid
+placements сохраняются; общий viewer variants/toolbar/thumbnails используется
+также в SelectDocUniversal lower-right, people/links слева, query/results сверху.
+Main maximized, left 25%; screenshot checkpoints просмотрены, процент не измерялся.
 
-Последняя Release solution build: 0 errors/0 warnings (8.68 s; наблюдались 3.7–15 s
-при разном объёме пересборки, это не benchmark).
-Schema/column checks в сборке отключены. Новая логика ещё не StandVerified;
-Промежуточные B10 content/copy/HTTP/stdio tests: 36 PASS/0 SKIP; SQL mapping,
-authorization and substitution checks: 4 PASS/0 SKIP on rollback-only stand data.
-Это не завершение GUI/performance validation. Перед продолжением тестового цикла
-пользователь назначил промежуточный MVVM-аудит всего перенесённого кода.
-Последняя полная suite 1166 PASS/0 SKIP была logging regression checkpoint,
-не приёмкой новой логики B10. Logging GUI lifecycle также не проверяет B10.
+- Итоговая SQL-enabled regression после visual/fixture правок:
+  1255 PASS / 0 SKIP, 1 min 47 s; Release build 0 errors/0 warnings.
+  Catalog ordering/revision/selection, revoke/stale/late frame, exact copy receipt,
+  variant guard, bounded cache/leases, cancellation/drain и HTTP/stdio contracts
+  проверяются без production endpoints.
+- SQL: восемь rollback-only content tests на исходных tables/views/triggers.
+  Work/substitution, catalog-preference revision, found membership, saved/ad-hoc
+  XML, shared descendants/revocation и direct linked relation проверяются всеми
+  read ports. Fixture executor возвращает raw RAISERROR 50000 при stale catalog;
+  production DataAccess переводит его в ArchiveAccessException. DDL не выполняется.
+- Native worker: header/format/size/page-count/page-range mismatch, alternate root,
+  crash/restart/cancel/deadline и active child disposal; исходные bytes неизменны.
+- `tools/Test-DocViewContent.ps1`: восемь checks — main/non-main/printed viewport,
+  действительно опубликованные thumbnail pixels, copy только после explicit UDP
+  completion, два независимых окна, настоящий Chromium на явной loopback fixture,
+  закрытие browser descendants, pending HTTP response и pending simulated render,
+  отсутствие Error/Fatal. Actual application exit 0, окна не остаются открытыми.
+  Metadata/codec pixels этого сценария симулируются; CEF runtime настоящий.
+- `tools/Test-DocViewNativeContent.ps1`: семь checks на Windows-auth SQL и реальных
+  PDF/TIFF: first/last page, bounds, rotation/restoration, color TIFF, bounded
+  realized containers (9 для 200 pages), worker/process exit и source hashes.
+  Compressed TIFF 116737622 bytes; metadata и codec не симулируются.
+- Обе GUI программы имеют независимый overall/per-step supervisor. Первое ожидание
+  SQL rows превысило 30 с; другие запуски дали 2–20 с. Причина разброса не установлена;
+  ожидание ограничено 60 с, диагностический сбой не маскирует исходную ошибку.
+- Производительность текущих session/cache/native paths:
+  [измерения и ограничения](../performance/tiff-100mb.md). Cache ≤16 МиБ, sampled
+  managed/handles plateau на трёх проходах; это не долгосрочный production soak.
+
+Отладка выявила два дефекта новой реализации: copy-success message терялось при
+same-revision refresh (regression test сохраняет его только для точного revision);
+WPF ItemsControl заменял DataContext контейнера integer page index и скрывал
+декодированные миниатюры. Explicit panel DataContext исправляет binding; accessible
+loaded state и GUI ожидание pixels предотвращают ложный pass по пустым контейнерам.
+Это исправления нового кода, не новые отличия бизнес-логики от legacy.
+UIA driver теперь исключает owned top-level windows из поиска внутри другого HWND;
+duplicate-ID probe проверяет обе физические области. CEF cold initialization
+заняла 18,4 с в одном запуске; startup deadline 40 с, последующие commands 20 с,
+общий Show 65 с. Safe phase logs не содержат URL/capabilities/credentials.
+
+Артефакты вне Git:
+`%TEMP%/docview-content-ui-3274e9fb4e6042ef9d8ee9648253da34` и
+`%TEMP%/docview-native-content-ui-90637b199867432f818ee59517cb0244`.
+Release solution build 0 errors/0 warnings. Schema/column checks остаются вне build.
+
+## Открытые production gates
+
+Production archive IP/locality/native replication, real EForm/selector URLs,
+form validation/save и accounting, native SQL Server 2008 R2, annotation/signature
+fidelity, network/cold-disk corpus и production soak не проверены этим этапом.
+Real editor/save/dirty-close guards входят в B11/B12/B13; current policy read-only.
+Полная DPI/airspace/input матрица, точные bundled Chromium notices, dependency
+redistribution/servicing и installer/runtime packaging должны быть закрыты до B20.
+BSD CefSharp/CEF не заменяет аудит лицензий всех bundled components.
+Недоступные external pages ранее отложены пользователем; bootstrap не выдумывается.

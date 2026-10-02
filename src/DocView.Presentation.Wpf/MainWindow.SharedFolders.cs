@@ -20,7 +20,7 @@ internal sealed partial class MainWindow
     private async Task OpenSharedAccessAsync()
     {
         if (!CanOpenOwnerSharedAccess || model.SelectedFolder is not { } folder) return;
-        var controller = new SharedFolderCommandsController(sharedFolderService!, ownerFolder: folder.Key);
+        var controller = new SharedFolderCommandsViewModel(sharedFolderService!, ownerFolder: folder.Key);
         var view = new SharedFolderAccessWindow(controller, folder.Name, value => lookupFactory(LookupKind.Employee, value, LookupValueFormat.Ids, true)) { Owner = this };
         workWindow = view; UpdateState();
         try { await view.ShowAsync(); }
@@ -32,7 +32,7 @@ internal sealed partial class MainWindow
         if (!CanOpenSharedProperties || present is not null && !CanChangeSharedMembership || workspace.Shared?.Selected is not { } folder) return;
         var selected = present == false ? workspace.CaptureSharedSelection() : [];
         if (present == false && selected.Length is < 1 or > 100) return;
-        var controller = new SharedFolderCommandsController(sharedFolderService!, sharedFolder: folder.Key, history: history);
+        var controller = new SharedFolderCommandsViewModel(sharedFolderService!, sharedFolder: folder.Key, history: history);
         var view = new SharedFolderMembershipWindow(controller, folder.Name, logger, present, selected) { Owner = this }; workWindow = view; UpdateState();
         try { await view.ShowAsync(); }
         finally { await view.CloseOwnedAsync(); workWindow = null; if (!closing && controller.NeedsRefresh) await workspace.RefreshAsync(); if (!closing) UpdateState(); }

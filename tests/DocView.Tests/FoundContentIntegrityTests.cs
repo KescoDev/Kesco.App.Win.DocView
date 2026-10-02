@@ -20,9 +20,9 @@ public sealed class FoundContentIntegrityTests
     {
         var store = new SimulatedFoundSearchStore(Enumerable.Range(1, 125)
             .Select(id => new FoundDocument(id, "test", "type", "", null)
-                { ContentMissing = id == 125 && missingContent, SignatureWithoutForm = id == 125 && signatureWithoutForm }));
+            { ContentMissing = id == 125 && missingContent, SignatureWithoutForm = id == 125 && signatureWithoutForm }));
         var service = new FoundSearchService(store, NullLogger<FoundSearchService>.Instance);
-        await using (var controller = new FoundSearchController(service))
+        await using (var controller = new FoundSearchViewModel(service))
         {
             await controller.SearchAsync(string.Join(',', Enumerable.Range(1, 125)), FoundSearchMode.Replace);
             Assert.Equal(125, controller.Receipt!.Count);
@@ -39,7 +39,7 @@ public sealed class FoundContentIntegrityTests
             await controller.SearchAsync("125", FoundSearchMode.Intersect);
             Assert.Single(controller.Items); Assert.Equal(missingContent ? 1 : 0, controller.Receipt!.MissingContentCount);
         }
-        await using var reopened = new FoundSearchController(service);
+        await using var reopened = new FoundSearchViewModel(service);
         await reopened.RefreshAsync();
         Assert.Contains("125", reopened.IntegrityError); Assert.Single(reopened.Items);
         await reopened.SearchAsync("1", FoundSearchMode.Replace);
@@ -55,14 +55,14 @@ public sealed class FoundContentIntegrityTests
             INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи,КодИзображенияДокумента)
                 SELECT 124,1,2,КодИзображенияДокументаОсновного FROM dbo.Документы WHERE КодДокумента=124;
             """);
-        Assert.Equal(0, (await store.SearchAsync(new([124,125], FoundSearchMode.Replace), default))!.SignatureWithoutFormCount);
+        Assert.Equal(0, (await store.SearchAsync(new([124, 125], FoundSearchMode.Replace), default))!.SignatureWithoutFormCount);
         await db.ExecuteAsync("""
             INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,1);
             INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(139,1,1);
             """);
         // The signature trigger grants its author document access. Revoke that fixture-only grant to test visibility.
         await db.ExecuteAsync("DELETE dbo.ПраваДокументы WHERE КодДокумента=139 AND КодСотрудника=1;");
-        var receipt = await store.SearchAsync(new([124,125,139], FoundSearchMode.Replace), default);
+        var receipt = await store.SearchAsync(new([124, 125, 139], FoundSearchMode.Replace), default);
         Assert.Equal(2, receipt!.Count); Assert.Equal(0, receipt.MissingContentCount); Assert.Equal(1, receipt.SignatureWithoutFormCount);
         var page = await store.ReadAsync(new(), default);
         Assert.False(page.Items.Single(x => x.DocumentId == 124).SignatureWithoutForm);

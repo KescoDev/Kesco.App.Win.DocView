@@ -26,6 +26,8 @@ internal static class Program
         if (args is ["create-stress", var stressDirectory]) { Console.WriteLine(JsonSerializer.Serialize(StressCorpus.Create(stressDirectory))); return 0; }
         if (args is ["measure-worker", var executable, var archive, var imageId, var report])
         { await WorkerMeasurement.RunAsync(executable, archive, int.Parse(imageId), report); return 0; }
+        if (args is ["measure-viewer", var viewerExecutable, var viewerArchive, var viewerImageId, var viewerReport])
+        { await ViewerMeasurement.RunAsync(viewerExecutable, viewerArchive, int.Parse(viewerImageId), viewerReport); return 0; }
         if (args is [var mode, var file] && mode is "measure" or "measure-full")
         {
             using var decoder = new PageDecoder(); var rows = new List<object>();
@@ -34,9 +36,16 @@ internal static class Program
                 var watch = Stopwatch.StartNew(); long before = GC.GetTotalAllocatedBytes(true);
                 var frame = mode == "measure-full" ? RasterBaseline.Render(file) : decoder.Render(new PageRequest(file, 0, 1600, 1600));
                 long elapsed = watch.ElapsedMilliseconds, allocated = GC.GetTotalAllocatedBytes(true) - before;
-                rows.Add(new { Iteration = i, ElapsedMs = elapsed,
-                    AllocatedBytes = allocated, frame.Width, frame.Height, frame.PageCount,
-                    PixelSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(frame.Pixels)) });
+                rows.Add(new
+                {
+                    Iteration = i,
+                    ElapsedMs = elapsed,
+                    AllocatedBytes = allocated,
+                    frame.Width,
+                    frame.Height,
+                    frame.PageCount,
+                    PixelSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(frame.Pixels))
+                });
             }
             Console.WriteLine(JsonSerializer.Serialize(new { Rows = rows, PeakWorkingSet = Process.GetCurrentProcess().PeakWorkingSet64 })); return 0;
         }

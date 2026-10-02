@@ -7,7 +7,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class MainWindow
 {
-    private DocumentPeopleController? documentPeople;
+    private DocumentPeopleViewModel? documentPeople;
     /// <summary>Reproduces DocGrid's read-mark and person-folder context commands using captured current-page identities.</summary>
     /// <remarks>Person names load only when that submenu opens. Dismissal cancels/drains its owned read slot;
     /// commands recheck the source context after every await. No global directory is substituted for document persons.</remarks>
@@ -41,7 +41,7 @@ internal sealed partial class MainWindow
                 personMenu.SubmenuOpened += async (_, _) => await RunAsync(async () =>
                 {
                     if (documentPeople is not null) return;
-                    var people = workspace.Catalog.CreatePeopleController(context, row.DocumentId); documentPeople = people;
+                    var people = workspace.Catalog.CreatePeopleViewModel(context, row.DocumentId); documentPeople = people;
                     void Populate()
                     {
                         if (closing || !ReferenceEquals(documentPeople, people) || workspace.ReadContext != context || !ReferenceEquals(documents.SelectedItem, row)) return;

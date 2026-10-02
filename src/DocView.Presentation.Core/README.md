@@ -1,11 +1,11 @@
 # DocView.Presentation.Core
 
-B10 in progress: PreviewViewModel.Content owns typed variants and window-local
-viewport restoration; ViewportThumbnailController loads only bounded visible pages,
-with explicit small prefetch/cache and fresh authorization. WebSelectionController
+B10 stand implementation: PreviewViewModel.Content owns typed variants and window-local
+viewport restoration; ViewportThumbnailViewModel loads only bounded visible pages,
+with explicit small prefetch/cache and fresh authorization. WebSelectionViewModel
 owns current-draft session/view lifetime and ignores superseded terminal replies.
 All remain UI-framework neutral; native browser is a separate View adapter.
-Main/child/nested viewer wiring is implemented; new stage verification pending:
+Main/child/nested viewer wiring and stage tests/GUI are verified on the local stand:
 [B10 progress](../../docs/features/document-content-progress.md). SearchDocumentPickerSurface
 refreshes intended anchor/linked target through one latest slot; revoked content
 clears pixels while the grid choice stays unchanged. ContentTransitionGuard is
@@ -13,33 +13,33 @@ the portable variant save/discard/cancel seam: B10 read-only policy permits it,
 B12 must supply the real edit owner and guard document navigation/close before
 forced Clear. Clear remains immediate for authorization invalidation, never a save.
 
-SharedFoldersController owns lazy incoming navigation/pages/cards and rejects late
-reads. SharedFolderCommandsController owns one bounded mutation queue, captured
+SharedFoldersViewModel owns lazy incoming navigation/pages/cards and rejects late
+reads. SharedFolderCommandsViewModel owns one bounded mutation queue, captured
 grant revisions, scoped history and uncertain-write reconciliation. Both are UI
 framework independent and drained by their owning Views/workspace. SharedFolder
 tests cover cancellation, receipts, revocation and duplicate task ownership.
 
-FolderRulesController owns a bounded B05.03 command queue, detached draft/scope,
+FolderRulesViewModel owns a bounded B05.03 command queue, detached draft/scope,
 preview invalidation, uncertain-write recovery and whole-action WorkHistory.
 The WPF list owns and drains it; no UI framework enters its API. FolderRuleTests
 and FolderRuleCoordinationTests validate task sharing and cancellation.
 
-ArchiveWorkspaceController coordinates the shared legacy Work/DocumentNode/Archive
+ArchiveWorkspaceViewModel coordinates the shared legacy Work/DocumentNode/Archive
 tree and DocGrid without WPF or provider dependencies. Typed DocumentReadContext
 keeps membership, archive filters and direct-link access distinct for preview and
-messages. CatalogController owns one bounded read/write queue, cached route
+messages. CatalogViewModel owns one bounded read/write queue, cached route
 restoration, current-context refresh, exact preferences/pin CAS and captured share.
-DocumentPeopleController owns one detached cancellable document-person submenu.
+DocumentPeopleViewModel owns one detached cancellable document-person submenu.
 Views own Tasks and drain controllers before shared providers are disposed.
-DocumentLinkPopupController owns one bounded popup read queue for source field/type
+DocumentLinkPopupViewModel owns one bounded popup read queue for source field/type
 groups, stable direct leaves and presence capability. DocumentCaptionFormatter
 keeps DocDisplay formatting outside providers. B09 logic is implemented; its new
 tests and source-layout GUI acceptance are the current phase (docs/features/catalog.md).
 
-FoundSearchController владеет вводом ID, очередью поиска/страниц и состоянием
+FoundSearchViewModel владеет вводом ID, очередью поиска/страниц и состоянием
 неопределённой записи: новые поиски разрешаются только после явной успешной
 сверки. Закрытие отменяет и дренирует очередь; подтверждённый receipt сохраняется.
-Проверяется FoundSearchControllerTests без UI-framework.
+Проверяется FoundSearchViewModelTests без UI-framework.
 XML-анализ идёт на одной наблюдаемой CPU-задаче внутри той же очереди. Контроллер
 показывает исправления/рабочие/нерабочие условия и по DIV-008 требует отдельного
 подтверждения пропуска (особое предупреждение для поиска без ограничений).
@@ -52,8 +52,9 @@ Review распределения изображений показывает т
 Сборка переносимых MVVM-моделей представления, команд и их сервисов на обычном net10.0.
 Ни WPF, ни Avalonia не входят в контракты; UI предоставляет свой context/dispatch.
 ArchiveViewModel и PreviewViewModel публикуют наблюдаемое состояние и вызывают
-Application через нейтральные Domain-модели. Исторические имена остальных
-observable Controllers не требуют переименования: они выполняют роль ViewModels.
+Application через нейтральные Domain-модели. По решению 03.10.2026 все observable
+модели и их partial-файлы названы ViewModel; stateless interaction и background
+coordination остаются Service/Coordinator. References/tests/docs обновлены вместе.
 ArchiveShellViewModel содержит правила доступности основных команд;
 AsyncUiCommand владеет задачей/ошибкой/отменой, явным CanExecuteChanged и запретом
 повторного выполнения, без CommandManager/Dispatcher. PreviewViewModel.Commands
@@ -62,7 +63,7 @@ SharedFolderMembershipViewModel связывают detached input с прове�
 [Промежуточный аудит](../../docs/audits/mvvm-intermediate.md) описывает границы.
 SourceDocumentSelectionViewModel владеет read-only zero/retry/retained XML;
 DocumentSelectionViews — neutral navigation ports, которые заменяет другой UI.
-ArchiveInteractionController владеет подготовкой отправки (прочтение выбранных
+ArchiveInteractionService владеет подготовкой отправки (прочтение выбранных
 документов и захват следующего ID), решением о переходе после отправки и выбором
 сверки после истории. View владеет окнами и передаёт действия/выбор.
 ArchiveInteractionTests и ArchitectureTests проверяют эти границы без WPF.
@@ -95,7 +96,7 @@ FolderRenameViewModel принадлежит одному немодальном
 применяет подтверждённое имя без замены узла, выделения, реквизитов или preview.
 Проверки: FolderRenameTests; обращения к WPF/SQL в модели нет.
 
-Наблюдаемый сервис FolderController координирует создание, переименование и удаление, фиксирует
+Наблюдаемый сервис FolderViewModel координирует создание, переименование и удаление, фиксирует
 цель и разрешает один редактор. После записи обновляет Model; при неопределённом
 исходе перечитывает дерево без повторной записи. IFolderNameEditor — контракт
 состояния/действий общего пассивного окна. FolderCreateViewModel хранит состояние
@@ -104,46 +105,46 @@ FolderRenameViewModel принадлежит одному немодальном
 проверяет контроллер без запуска WPF, включая потерянный ответ после commit.
 
 IFolderOperation задаёт общий контракт завершения/отмены для редактора имени и
-подтверждения удаления. FolderDeleteController пишет только после ConfirmAsync;
+подтверждения удаления. FolderDeleteViewModel пишет только после ConfirmAsync;
 открытие, «Нет» и «Отмена» не вызывают provider. После commit ArchiveViewModel
 перечитывает рабочее пространство и выбирает фактического родителя, если выбранный
 узел находился в удалённом поддереве. FolderDeleteTests проверяет этот путь,
 повторные команды, закрытие и перечитывание после потерянного ответа.
 
-FolderMoveController обслуживает drag и диалог назначения через один контракт:
+FolderMoveViewModel обслуживает drag и диалог назначения через один контракт:
 фиксирует источник, исключает его поддерево/других владельцев из целей, допускает
-одну попытку. FolderController перечитывает дерево и выбирает перемещённый узел;
+одну попытку. FolderViewModel перечитывает дерево и выбирает перемещённый узел;
 при неопределённом ответе выполняется только чтение. FolderMoveTests проверяет
 правила, отмену/повторы/потерянный commit и навигацию во время операции без WPF.
 
-DocumentWorkController — переносимая модель немодального окна B04.01. Захватывает код
+DocumentWorkViewModel — переносимая модель немодального окна B04.01. Захватывает код
 и назначение, владеет одной задачей и дочерним FolderCreateViewModel; загружает
 назначения захваченного сотрудника, очищает старый документ при новом поиске. Неопределённая
 запись запрещает повтор до явного чтения. Владелец обновляет рабочий список после
 закрытия окна с выполненной/неопределённой записью. DocumentWorkTests проверяет
 контекст, блокировку повторов, создание назначения и асинхронное закрытие.
 
-WorkBatchController владеет событийным Channel ёмкости 1 и одним consumer на
+WorkBatchViewModel владеет событийным Channel ёмкости 1 и одним consumer на
 presentation context. Load/Apply и обновление после создания папки — явные события,
 без периодического таймера. Повтор во время операции наблюдает ту же задачу;
 shutdown завершает producer, отменяет I/O и дожидается consumer/child editor.
 WorkFolderChoice хранит tri-state и исходное состояние: mixed без действия
 сохраняется. WorkBatchTests проверяет captured IDs, очередь, закрытие и потерю ответа.
 
-WorkHistoryController — общая история одного главного окна. Регистрация commit
-из DocumentWorkController/WorkBatchController синхронна на presentation context;
+WorkHistoryViewModel — общая история одного главного окна. Регистрация commit
+из DocumentWorkViewModel/WorkBatchViewModel синхронна на presentation context;
 undo/redo — Channel ёмкости 1, один consumer, запускаемый первым UI-событием.
 Повтор разделяет задачу, неопределённый ответ блокирует replay до очистки памяти,
 Dispose отменяет I/O и дожидается очереди. История живёт до закрытия главного окна,
 а не до закрытия отдельного редактора. WorkHistoryTests проверяет этот контракт.
 
 B05.02: FolderNode.CanManageWork независимо от CanCreate/CanRename/CanDelete.
-DocumentWorkController и WorkBatchController сохраняют выбранного сотрудника;
+DocumentWorkViewModel и WorkBatchViewModel сохраняют выбранного сотрудника;
 CanManageFolders разрешает дочернее создание только владельцу. Provider повторно
 проверяет назначение при каждой записи; история удерживает первоначальный контекст.
 SubstitutionTests покрывает разные права, изоляцию и отзыв открытого диалога.
 
-MessageController (B06.01) — очередь чтения ёмкости 1 с единственным consumer:
+MessageViewModel (B06.01) — очередь чтения ёмкости 1 с единственным consumer:
 активный запрос отменяется, ожидающий заменяется последним выделением. Все задачи,
 включая отброшенные, завершаются; revision запрещает применение старого результата.
 Скрытая панель сохраняет только контекст, навигация/множественное выделение очищают
@@ -151,52 +152,52 @@ MessageController (B06.01) — очередь чтения ёмкости 1 с �
 дожидается обоих при shutdown. FolderNode.Caption содержит счётчик, Name остаётся
 редактируемым названием. MessageTests покрывает очередь, отмену, ошибки и скрытие.
 
-MessageReadController (B06.03) владеет двумя Channel ёмкости 1: очередью записи и
+MessageReadViewModel (B06.03) владеет двумя Channel ёмкости 1: очередью записи и
 последним ожидающим выделением. Автопрочтение использует одно отменяемое ожидание
 реального ReadTimeout, без периодического опроса. Подтверждённые пары сразу
 регистрируются в общей истории; неопределённый результат блокирует новую отметку
 до явного успешного refresh. ArchiveViewModel.ReconcileReadAsync сохраняет текущий
 выбор по ID, перечитывает строки/сообщения/счётчики и удаляет отозванные контексты.
-Shutdown дожидается контроллера до уничтожения истории. MessageReadControllerTests
+Shutdown дожидается контроллера до уничтожения истории. MessageReadViewModelTests
 проверяет время виртуальными часами, отмену, закрытие и сверку без WPF.
 
-MailingListController владеет менеджером и одним captured draft (create/members/
+MailingListViewModel владеет менеджером и одним captured draft (create/members/
 sharing/delete). Channel ёмкости 1, один consumer, повтор кнопки наблюдает ту же
 задачу; закрытие дочернего окна отменяет/дожидается активного I/O, менеджер дренирует
 consumer. Неопределённая запись запрещает повтор до явного refresh. Состав и
 выбранные адресаты хранятся вне WPF; удаление требует explicit confirmation.
 
-DIV-002: WorkBatchController registers the committed receipt as one history action;
-its former captured source-folder argument is removed. WorkHistoryController still
+DIV-002: WorkBatchViewModel registers the committed receipt as one history action;
+its former captured source-folder argument is removed. WorkHistoryViewModel still
 owns the capacity-one event queue. Duplicate/no-op adds do not invalidate redo.
 
-MessageSendController captures the work owner/document selection, owns its bounded
+MessageSendViewModel captures the work owner/document selection, owns its bounded
 queue and common/personal recipient draft, prevents duplicate or uncertain resends,
 and feeds checked recipients to an owned list editor. ArchiveViewModel reconciles
 confirmed sends and GotoNext by captured identity without stealing navigation.
-MessageSendControllerTests covers these contracts; no WPF/SQL types enter this assembly.
+MessageSendViewModelTests covers these contracts; no WPF/SQL types enter this assembly.
 
-NotificationController implements DIV-005: one 60-second timer publishes only into
+NotificationCoordinator implements DIV-005: one 60-second timer publishes only into
 the bounded notification queue while the owning view is active/ready. Editor/busy/
 inactive states cancel the read phase; resume requests full reconciliation. The
 injected TimeProvider makes scheduling tests immediate. ArchiveViewModel reconciles
 existing authorized reads by identity, preserving expansion, work/message paging,
 selection and unchanged preview. Navigation/cancellation reject obsolete snapshots.
-NotificationControllerTests covers activation, concurrency, cancellation and lost access.
+NotificationCoordinatorTests covers activation, concurrency, cancellation and lost access.
 
-FoundSearchController.SavedQueries shares the owned bounded search command queue for lazy names/open/save/rename/delete. Explicit overwrite/delete snapshots are invalidated by editor changes. Uncertain mutations require reconciliation; stale editor data is never silently rebased on a changed query.
+FoundSearchViewModel.SavedQueries shares the owned bounded search command queue for lazy names/open/save/rename/delete. Explicit overwrite/delete snapshots are invalidated by editor changes. Uncertain mutations require reconciliation; stale editor data is never silently rebased on a changed query.
 
-SearchCriterionCatalog describes audited editor fields without UI types. FoundSearchController.CriteriaEditor uses the same bounded queue as search and saved-query work, rejects obsolete positional snapshots and invalidates confirmations after edits.
+SearchCriterionCatalog describes audited editor fields without UI types. FoundSearchViewModel.CriteriaEditor uses the same bounded queue as search and saved-query work, rejects obsolete positional snapshots and invalidates confirmations after edits.
 
-DocumentTypePickerController owns the source directory/related latest read slots,
-direct-child default C and detached explicit choices. LookupController appends
+DocumentTypePickerViewModel owns the source directory/related latest read slots,
+direct-child default C and detached explicit choices. LookupViewModel appends
 whole ID/flag triples (DIV-018/038), preserves original drafts, and resolves only
 realized selected-name chunks. A rapid accept observes the owned selection task
 and the View rechecks its captured identity. These contracts remain UI-neutral;
 DocumentTypeLookupTests cover latest completion, deadlines, disposal and exact edits.
 
-SearchResultsController owns read-only Found/saved-query navigation, lazy query
-names, explicit XML review and separate bounded metadata reads. ArchiveWorkspaceController
+SearchResultsViewModel owns read-only Found/saved-query navigation, lazy query
+names, explicit XML review and separate bounded metadata reads. ArchiveWorkspaceViewModel
 routes Work, Catalog and Search explicitly; search rows never receive fabricated
 work-placement capabilities. Refresh repeats source membership and invalidates
 changed saved-query XML. Stage-level tests/GUI for this B08 reopening are pending.
@@ -210,26 +211,26 @@ imported IDs and old title behavior while exposing explicit new prefix search.
 SearchNumberEditorState and SearchDescriptionListDraft preserve literal input and
 separate explicit list edits from merely opening a legacy condition.
 
-PrintedFormPickerController owns two bounded latest-read slots; type selection
+PrintedFormPickerViewModel owns two bounded latest-read slots; type selection
 and filter edits follow source directory scope. SearchPrintedFormListDraft removes
-exact positions. StoragePickerController loads direct-child pages and only the
+exact positions. StoragePickerViewModel loads direct-child pages and only the
 ancestor pages required to restore a selection; the field controller resolves a
 name without editing its original ID. Closing cancels/drains every owned read.
 
 SearchEmployeeListDraft owns the ordinary AND/OR and two-sided employee values.
-SearchEmployeeInputController provides bounded historical hints; explicit Enter
+SearchEmployeeInputViewModel provides bounded historical hints; explicit Enter
 confirms only a fully unambiguous multi-expression input (DIV-048). Neither name
 resolution nor typing rewrites original tokens. External chooser intent is typed
 separately, with no production browser dependency in Core.
 
-SearchPersonEditorController preserves hidden Person* attributes and the source
+SearchPersonEditorViewModel preserves hidden Person* attributes and the source
 simple-list enablement rule. Names/hints are bounded latest reads; explicit
 selection and recent-use writes run through one owned capacity-one queue.
 History failures preserve the detached choice and never trigger automatic retries.
 
 SearchLinkedDocumentDraft/Controller implement the one-anchor source search editor:
 an authorized read-only ID context resolves its caption, without rewriting XML.
-SearchDocumentPickerController owns bounded result/card/acceptance reads for a
+SearchDocumentPickerViewModel owns bounded result/card/acceptance reads for a
 reviewed AdHocQueryDocumentContext. Acceptance rechecks the complete predicate and
 current access (DIV-050); page/selection changes invalidate old receipts. Neither
 workflow touches persisted Found or creates work placements. Stage tests remain pending.
@@ -242,16 +243,17 @@ Its separate preview-target slot implements DIV-051: following a relation change
 preview/caption only, and a typed source-and-target scope rechecks access before
 metadata/decoding. Returning to the anchor repeats the original reviewed query.
 
-B02 workspace display and selection: WorkspaceDisplayController owns bounded coalescing
-saves and initialization/drain; DocumentColumnsController owns detached edits.
+B02 workspace display and selection: WorkspaceDisplayViewModel owns bounded coalescing
+saves and initialization/drain; DocumentColumnsViewModel owns detached edits.
 WorkspaceSelection retains only source/order-scoped identities across bounded pages;
-ArchiveWorkspaceController routes captures and authoritative reconciliation. Storage
+ArchiveWorkspaceViewModel routes captures and authoritative reconciliation. Storage
 and UI remain ports/adapters. Coverage: WorkspaceDisplayTests, WorkspaceListTests.
 
 B10 PreviewViewModel borrows a DocumentSessionRegistry and owns one independently
 cancellable view lease, viewport thumbnail controller and bounded release queue.
 Variant/page/zoom/rotation/normalized scroll are window-local, never shared with
-another consumer. DocumentWindowController owns exact-scope standalone metadata
-and preview refresh. ElectronicFormController serializes electronic selection
+another consumer. DocumentWindowViewModel owns exact-scope standalone metadata
+and preview refresh. ElectronicFormViewModel serializes electronic selection
 through a capacity-one event queue and borrowed IElectronicFormDisplay/dispatch
-ports; no WPF/browser/SQL types enter these contracts. B10 tests remain pending.
+ports; no WPF/browser/SQL types enter these contracts. B10 contracts and GUI pass
+on the stand; production limits are recorded in document-content-progress.md.

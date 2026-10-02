@@ -18,7 +18,7 @@ namespace DocView.Presentation.Wpf;
 /// The selected anchor and linked preview are separate (DIV-051). New-window opening is a supplied B10 capability.</remarks>
 internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
 {
-    private readonly SearchDocumentPickerController controller;
+    private readonly SearchDocumentPickerViewModel controller;
     private readonly SearchDocumentPickerSurface surface;
     private readonly DataGrid documents;
     private readonly ListBox people;
@@ -32,17 +32,17 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private readonly CancellationTokenSource lifetime = new();
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IReadOnlyList<FoundDocument>? rows;
-    private DocumentLinkPopupController? observedLinks;
+    private DocumentLinkPopupViewModel? observedLinks;
     private bool closing, allowClose, rendering;
     private long selectionRevision;
     private Task externalTask = Task.CompletedTask;
     private IAsyncDisposable? notifications;
-    private Task initial=Task.CompletedTask;
+    private Task initial = Task.CompletedTask;
     /// <summary>Freshly revalidated single choice; null on Cancel/retry.</summary>
     internal DocumentDetails? SelectedDocument { get; private set; }
     /// <summary>Only an explicit Edit button returns to the exact original query draft.</summary>
     internal bool Retry { get; private set; }
-    internal SearchDocumentPickerWindow(SearchDocumentPickerController controller, SearchDocumentPickerSurface surface,
+    internal SearchDocumentPickerWindow(SearchDocumentPickerViewModel controller, SearchDocumentPickerSurface surface,
         string summary, Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null,
         Func<PreviewViewModel, DocumentContentSurface>? contentFactory = null, ILogger? logger = null)
     {
@@ -53,44 +53,67 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Found.DocumentPicker.Window");
         var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
         int lines = summary.Count(x => x == '\n') + 1;
-        root.RowDefinitions.Add(new() { Height = new GridLength(Math.Clamp(lines * 15 + 20,38,120)) });
+        root.RowDefinitions.Add(new() { Height = new GridLength(Math.Clamp(lines * 15 + 20, 38, 120)) });
         root.RowDefinitions.Add(new() { Height = new GridLength(184), MinHeight = 70 });
         root.RowDefinitions.Add(new() { Height = new GridLength(1) });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 100 });
         root.RowDefinitions.Add(new() { Height = new GridLength(48) });
         // Keeps source query/actions above DocGrid while making both commands visible at the legacy minimum width.
-        var header = new Grid{Margin=new Thickness(8)};root.Children.Add(header);
-        header.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});
-        header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        var header = new Grid { Margin = new Thickness(8) }; root.Children.Add(header);
+        header.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         var text = new TextBlock { Text = summary };
-        var scroll = new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var scroll = new ScrollViewer
+        {
+            Content = text,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+        };
         header.Children.Add(scroll);
         AutomationProperties.SetAutomationId(scroll, "Found.DocumentPicker.Summary");
-        var edit = new Button { Content = "Изменить", Width = 75, Height = 23,Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Top };
-        Grid.SetColumn(edit,1);header.Children.Add(edit);
+        var edit = new Button { Content = "Изменить", Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        Grid.SetColumn(edit, 1); header.Children.Add(edit);
         AutomationProperties.SetAutomationId(edit, "Found.DocumentPicker.Edit"); edit.Click += (_, _) => { Retry = true; Close(); };
-        open = new Button { Content = "Открыть в новом окне", Width = 155, Height = 23,Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Top };
-        Grid.SetColumn(open,2);header.Children.Add(open);
+        open = new Button { Content = "Открыть в новом окне", Width = 155, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        Grid.SetColumn(open, 2); header.Children.Add(open);
         AutomationProperties.SetAutomationId(open, "Found.DocumentPicker.Open");
         open.ToolTip = openDocument is null ? "Отдельное окно документа относится к этапу B10." : null;
         open.Click += (_, _) => { if (openDocument is not null && controller.Details is { } card) { open.IsEnabled = false; externalTask = OpenAsync(card.DocumentId); } };
 
-        documents = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Single,
-            SelectionUnit = DataGridSelectionUnit.FullRow, CanUserAddRows = false, CanUserDeleteRows = false,
-            CanUserSortColumns = false, HeadersVisibility = DataGridHeadersVisibility.Column, EnableRowVirtualization = true, EnableColumnVirtualization = true,
-            Margin = new Thickness(6, 0, 6, 6) };
+        documents = new DataGrid
+        {
+            AutoGenerateColumns = false,
+            IsReadOnly = true,
+            SelectionMode = DataGridSelectionMode.Single,
+            SelectionUnit = DataGridSelectionUnit.FullRow,
+            CanUserAddRows = false,
+            CanUserDeleteRows = false,
+            CanUserSortColumns = false,
+            HeadersVisibility = DataGridHeadersVisibility.Column,
+            EnableRowVirtualization = true,
+            EnableColumnVirtualization = true,
+            Margin = new Thickness(6, 0, 6, 6)
+        };
         Column("Код Документа", nameof(FoundDocument.DocumentId), 60); Column("Название документа", nameof(FoundDocument.Title), 75);
         Column("Дата Документа", nameof(FoundDocument.DocumentDate), 68, "dd.MM.yyyy"); Column("Номер Документа", nameof(FoundDocument.Number), 75);
         Column("Описание", nameof(FoundDocument.Description), 200);
-        void Column(string title, string path, int width, string? format = null) => documents.Columns.Add(new DataGridTextColumn { Header = title,
-            Binding = new Binding(path) { StringFormat = format }, Width = width });
+        void Column(string title, string path, int width, string? format = null) => documents.Columns.Add(new DataGridTextColumn
+        {
+            Header = title,
+            Binding = new Binding(path) { StringFormat = format },
+            Width = width
+        });
         AutomationProperties.SetAutomationId(documents, "Found.DocumentPicker.Documents");
         var rowStyle = new Style(typeof(DataGridRow)); rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,
             new Binding(nameof(FoundDocument.DocumentId)) { StringFormat = "Found.DocumentPicker.Document.{0}" })); documents.RowStyle = rowStyle;
         var documentGroup = new GroupBox { Header = "Документы", Content = documents }; Grid.SetRow(documentGroup, 1); root.Children.Add(documentGroup);
-        var horizontal = new GridSplitter { Height = 1, HorizontalAlignment = HorizontalAlignment.Stretch,
-            ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
+        var horizontal = new GridSplitter
+        {
+            Height = 1,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ResizeDirection = GridResizeDirection.Rows,
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext
+        };
         Grid.SetRow(horizontal, 2); root.Children.Add(horizontal);
         var lower = new Grid(); lower.ColumnDefinitions.Add(new() { Width = new GridLength(296), MinWidth = 100 });
         lower.ColumnDefinitions.Add(new() { Width = new GridLength(3) }); lower.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 100 });
@@ -99,23 +122,33 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         left.RowDefinitions.Add(new() { Height = new GridLength(1) }); left.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 35 }); lower.Children.Add(left);
         people = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), Margin = new Thickness(1, 0, 1, 1) }; TypeSelectionWindow.Virtualize(people);
         AutomationProperties.SetAutomationId(people, "Found.DocumentPicker.People"); left.Children.Add(new GroupBox { Header = "Лица", Content = people });
-        var peopleSplitter = new GridSplitter { Height = 1, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows,
-            ResizeBehavior = GridResizeBehavior.PreviousAndNext }; Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
+        var peopleSplitter = new GridSplitter
+        {
+            Height = 1,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ResizeDirection = GridResizeDirection.Rows,
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext
+        }; Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
         links = new TreeView { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0) };
         AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = new GroupBox { Header = "Связи", Content = links };
         Grid.SetRow(linkGroup, 2); left.Children.Add(linkGroup); ConfigureLinks();
-        var vertical = new GridSplitter { Width = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns,
-            ResizeBehavior = GridResizeBehavior.PreviousAndNext }; Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
+        var vertical = new GridSplitter
+        {
+            Width = 3,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ResizeDirection = GridResizeDirection.Columns,
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext
+        }; Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
         var viewer = new DockPanel(); Grid.SetColumn(viewer, 2); lower.Children.Add(viewer);
         DockPanel.SetDock(previewCaption, Dock.Top); viewer.Children.Add(previewCaption);
         // The read-only nested picker borrows the same viewer composition as main/standalone windows.
         // Its exact query/relation scope remains owned by the portable picker surface.
-        if(surface.Preview is { } previewModel)
+        if (surface.Preview is { } previewModel)
         {
-            contentSurface=contentFactory?.Invoke(previewModel)??new DocumentContentSurface(previewModel,this.logger);
+            contentSurface = contentFactory?.Invoke(previewModel) ?? new DocumentContentSurface(previewModel, this.logger);
             viewer.Children.Add(contentSurface);
         }
-        else viewer.Children.Add(new TextBlock{Text="Просмотр изображения недоступен на этом стенде.",TextWrapping=TextWrapping.Wrap});
+        else viewer.Children.Add(new TextBlock { Text = "Просмотр изображения недоступен на этом стенде.", TextWrapping = TextWrapping.Wrap });
         var footer = new Grid(); Grid.SetRow(footer, 4); root.Children.Add(footer);
         status.Margin = new Thickness(8, 5, 178, 0); status.VerticalAlignment = VerticalAlignment.Top; footer.Children.Add(status);
         AutomationProperties.SetAutomationId(status, "Found.DocumentPicker.Status");
@@ -130,13 +163,13 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         AttachPaging(people, () => surface.PeopleOffset, () => surface.HasMorePeople, surface.PeoplePageAsync);
         controller.PropertyChanged += Changed; surface.PropertyChanged += Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged += Changed;
-        Loaded += async (_, _) => {initial=InitializeAsync();await initial;};
+        Loaded += async (_, _) => { initial = InitializeAsync(); await initial; };
         Closed += (_, _) => completion.TrySetResult(); Update();
     }
-    private async Task InitializeAsync(){if(!controller.Loaded)await controller.LoadPageAsync(token:lifetime.Token);if(!closing)Update();}
+    private async Task InitializeAsync() { if (!controller.Loaded) await controller.LoadPageAsync(token: lifetime.Token); if (!closing) Update(); }
     /// <summary>Attaches the main owner's bounded notification/file registration before Show; this View owns its drain.</summary>
     internal void AttachNotifications(IAsyncDisposable registration)
-    {if(notifications is not null||closing)throw new InvalidOperationException("Picker registration is already attached or closed.");notifications=registration;}
+    { if (notifications is not null || closing) throw new InvalidOperationException("Picker registration is already attached or closed."); notifications = registration; }
     private void ConfigureLinks()
     {
         var style = new Style(typeof(TreeViewItem));
@@ -159,18 +192,27 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         {
             menu.Items.Clear(); if (surface.Links is not { } current || links.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) return;
             Add("Предыдущие элементы", node.Offset > 0, Math.Max(0, node.Offset - 100)); Add("Следующие элементы", node.HasMore, node.Offset + 100);
-            void Add(string title, bool enabled, int offset) { var item = new MenuItem { Header = title, IsEnabled = enabled };
-                item.Click += async (_, _) => { if (!closing) await current.PageAsync(node, offset); }; menu.Items.Add(item); }
+            void Add(string title, bool enabled, int offset)
+            {
+                var item = new MenuItem { Header = title, IsEnabled = enabled };
+                item.Click += async (_, _) => { if (!closing) await current.PageAsync(node, offset); }; menu.Items.Add(item);
+            }
         };
     }
     private static void AttachPaging(Control control, Func<int> offset, Func<bool> more, Func<int, Task> load)
     {
         var menu = new ContextMenu(); control.ContextMenu = menu;
-        menu.Opened += (_, _) => { menu.Items.Clear(); Add("Обновить", true, offset()); Add("Предыдущие элементы", offset() > 0, Math.Max(0, offset() - 100)); Add("Следующие элементы", more(), offset() + 100);
-            void Add(string caption, bool enabled, int page) { var item = new MenuItem { Header = caption, IsEnabled = enabled }; item.Click += async (_, _) => await load(page); menu.Items.Add(item); } };
-        control.PreviewKeyDown += async (_, args) => { if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        menu.Opened += (_, _) =>
+        {
+            menu.Items.Clear(); Add("Обновить", true, offset()); Add("Предыдущие элементы", offset() > 0, Math.Max(0, offset() - 100)); Add("Следующие элементы", more(), offset() + 100);
+            void Add(string caption, bool enabled, int page) { var item = new MenuItem { Header = caption, IsEnabled = enabled }; item.Click += async (_, _) => await load(page); menu.Items.Add(item); }
+        };
+        control.PreviewKeyDown += async (_, args) =>
+        {
+            if (Keyboard.Modifiers != ModifierKeys.Control) return;
             if (args.Key == Key.PageDown && more()) { args.Handled = true; await load(offset() + 100); }
-            else if (args.Key == Key.PageUp && offset() > 0) { args.Handled = true; await load(Math.Max(0, offset() - 100)); } };
+            else if (args.Key == Key.PageUp && offset() > 0) { args.Handled = true; await load(Math.Max(0, offset() - 100)); }
+        };
     }
     private async Task SelectAsync(int? id)
     {
@@ -215,24 +257,24 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         closing = true; IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;
         if (observedLinks is not null) observedLinks.PropertyChanged -= Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged -= Changed;
-        var failures=new List<Exception>();
+        var failures = new List<Exception>();
         try
         {
-            if(notifications is not null)try{await notifications.DisposeAsync();}catch(Exception error){failures.Add(error);}
+            if (notifications is not null) try { await notifications.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             // Native browser and thumbnail bindings must drain before the borrowed preview lease is released.
-            if(contentSurface is not null)try{await contentSurface.DisposeAsync();}catch(Exception error){failures.Add(error);}
-            try{await Task.WhenAll(controller.DisposeAsync().AsTask(),surface.DisposeAsync().AsTask(),externalTask,initial);}
-            catch(Exception error){failures.Add(error);}
+            if (contentSurface is not null) try { await contentSurface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
+            try { await Task.WhenAll(controller.DisposeAsync().AsTask(), surface.DisposeAsync().AsTask(), externalTask, initial); }
+            catch (Exception error) { failures.Add(error); }
         }
         finally
         {
             lifetime.Dispose();
-            if(failures.Count>0)
+            if (failures.Count > 0)
             {
-                logger.LogWarning("Nested document picker cleanup failed in {Count} owned operations",failures.Count);
+                logger.LogWarning("Nested document picker cleanup failed in {Count} owned operations", failures.Count);
                 completion.TrySetException(new AggregateException(failures));
             }
-            allowClose=true;Close();
+            allowClose = true; Close();
         }
     }
 }

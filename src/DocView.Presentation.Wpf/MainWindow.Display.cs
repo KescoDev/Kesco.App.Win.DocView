@@ -9,103 +9,106 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class MainWindow
 {
-    private readonly WorkspaceDisplayController display;
+    private readonly WorkspaceDisplayViewModel display;
     private DocumentListProfile? appliedProfile;
-    private bool applyingDisplay,displayReady;
+    private bool applyingDisplay, displayReady;
     private DocumentColumnsWindow? columnsWindow;
     /// <summary>Restores current-page containers from portable selection while suppressing binding-generated commands.</summary>
     private void SyncVisibleSelection()
     {
-        if(documents is null||restoringGridSelection||workspace.IsBusy)return;
-        var chosen=workspace.VisibleSelection;
-        if(chosen.Count==0&&workspace.Details is {} card&&workspace.Documents.FirstOrDefault(x=>x.DocumentId==card.DocumentId) is {} current)chosen=[current];
-        var actual=documents.SelectedItems.OfType<ArchiveDocumentRow>().ToArray();
-        if(actual.Length==chosen.Count&&actual.All(row=>chosen.Any(value=>ReferenceEquals(row,value))))return;
-        restoringGridSelection=true;
-        try{documents.SelectedItems.Clear();foreach(var row in chosen)documents.SelectedItems.Add(row);}
-        finally{restoringGridSelection=false;}
+        if (documents is null || restoringGridSelection || workspace.IsBusy) return;
+        var chosen = workspace.VisibleSelection;
+        if (chosen.Count == 0 && workspace.Details is { } card && workspace.Documents.FirstOrDefault(x => x.DocumentId == card.DocumentId) is { } current) chosen = [current];
+        var actual = documents.SelectedItems.OfType<ArchiveDocumentRow>().ToArray();
+        if (actual.Length == chosen.Count && actual.All(row => chosen.Any(value => ReferenceEquals(row, value)))) return;
+        restoringGridSelection = true;
+        try { documents.SelectedItems.Clear(); foreach (var row in chosen) documents.SelectedItems.Add(row); }
+        finally { restoringGridSelection = false; }
     }
 
     /// <summary>Restores local display state before navigation; model owns message visibility and all asynchronous work.</summary>
     private async Task InitializeDisplayAsync()
     {
-        await display.InitializeAsync();if(closing)return;
+        await display.InitializeAsync(); if (closing) return;
         model.ConfigureSort(display.Profile(DocumentListStyle.Work).Sort);
         workspace.Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
         workspace.Search?.ConfigureSort(display.Profile(DocumentListStyle.Found).Sort);
-        var layout=display.Current.Layout;messagePlacement=layout.MessagePlacement;
-        if(legacyBody is not null)
-        {legacyBody.ColumnDefinitions[0].Width=new(layout.LeftFraction,GridUnitType.Star);legacyBody.ColumnDefinitions[4].Width=new(1-layout.LeftFraction,GridUnitType.Star);}
-        if(legacyLeft is not null)legacyLeft.RowDefinitions[0].Height=new(layout.TreeHeight);
-        displayReady=true;if(model.Messages is {} messages)await messages.SetVisibleAsync(layout.MessagesVisible);
-        ApplyMessagePlacement();ApplyDisplayProfile();
+        var layout = display.Current.Layout; messagePlacement = layout.MessagePlacement;
+        if (legacyBody is not null)
+        { legacyBody.ColumnDefinitions[0].Width = new(layout.LeftFraction, GridUnitType.Star); legacyBody.ColumnDefinitions[4].Width = new(1 - layout.LeftFraction, GridUnitType.Star); }
+        if (legacyLeft is not null) legacyLeft.RowDefinitions[0].Height = new(layout.TreeHeight);
+        displayReady = true; if (model.Messages is { } messages) await messages.SetVisibleAsync(layout.MessagesVisible);
+        ApplyMessagePlacement(); ApplyDisplayProfile();
     }
     /// <summary>Applies source-specific columns only when their immutable profile changes; updates sort priorities separately.</summary>
     private void ApplyDisplayProfile()
     {
-        if(documents is null||applyingDisplay)return;
-        var profile=display.Profile(workspace.ListStyle);applyingDisplay=true;
+        if (documents is null || applyingDisplay) return;
+        var profile = display.Profile(workspace.ListStyle); applyingDisplay = true;
         try
         {
-            if(!ReferenceEquals(profile,appliedProfile))
+            if (!ReferenceEquals(profile, appliedProfile))
             {
-                foreach(var value in profile.Columns.OrderBy(x=>x.Position))
+                foreach (var value in profile.Columns.OrderBy(x => x.Position))
                 {
-                    var column=documents.Columns.Single(x=>x.SortMemberPath==value.Field.ToString());
-                    column.Width=new(value.Width);column.Visibility=value.Visible?Visibility.Visible:Visibility.Collapsed;column.DisplayIndex=value.Position;
+                    var column = documents.Columns.Single(x => x.SortMemberPath == value.Field.ToString());
+                    column.Width = new(value.Width); column.Visibility = value.Visible ? Visibility.Visible : Visibility.Collapsed; column.DisplayIndex = value.Position;
                 }
-                appliedProfile=profile;
+                appliedProfile = profile;
             }
-            foreach(var column in documents.Columns)
+            foreach (var column in documents.Columns)
             {
-                var field=Enum.Parse<DocumentSortField>(column.SortMemberPath);int priority=-1;
-                for(int i=0;i<workspace.Sort.Terms.Count;i++)if(workspace.Sort.Terms[i].Field==field){priority=i;break;}
-                column.CanUserSort=field!=DocumentSortField.MessageAt||workspace.IsWork;
-                column.SortDirection=priority<0?null:workspace.Sort.Terms[priority].Ascending?
-                    System.ComponentModel.ListSortDirection.Ascending:System.ComponentModel.ListSortDirection.Descending;
-                column.Header=DocumentColumnDraft.CaptionFor(field)+(priority<0?"":$" [{priority+1}]");
+                var field = Enum.Parse<DocumentSortField>(column.SortMemberPath); int priority = -1;
+                for (int i = 0; i < workspace.Sort.Terms.Count; i++) if (workspace.Sort.Terms[i].Field == field) { priority = i; break; }
+                column.CanUserSort = field != DocumentSortField.MessageAt || workspace.IsWork;
+                column.SortDirection = priority < 0 ? null : workspace.Sort.Terms[priority].Ascending ?
+                    System.ComponentModel.ListSortDirection.Ascending : System.ComponentModel.ListSortDirection.Descending;
+                column.Header = DocumentColumnDraft.CaptionFor(field) + (priority < 0 ? "" : $" [{priority + 1}]");
             }
         }
-        finally{applyingDisplay=false;}
+        finally { applyingDisplay = false; }
     }
     /// <summary>Captures a completed manual column reorder/resize; does not perform file I/O on the event handler.</summary>
     private void CaptureColumns()
     {
-        if(!displayReady||applyingDisplay||closing)return;
-        var profile=display.Profile(workspace.ListStyle);
-        var columns=documents.Columns.Select(column=>new DocumentColumnPreference(Enum.Parse<DocumentSortField>(column.SortMemberPath),
-            column.DisplayIndex,Math.Clamp(column.ActualWidth,35,2000),column.Visibility==Visibility.Visible)).ToArray();
-        if(columns.OrderBy(x=>x.Field).SequenceEqual(profile.Columns.OrderBy(x=>x.Field)))return;
-        display.SetProfile(profile with{Columns=Array.AsReadOnly(columns)});
+        if (!displayReady || applyingDisplay || closing) return;
+        var profile = display.Profile(workspace.ListStyle);
+        var columns = documents.Columns.Select(column => new DocumentColumnPreference(Enum.Parse<DocumentSortField>(column.SortMemberPath),
+            column.DisplayIndex, Math.Clamp(column.ActualWidth, 35, 2000), column.Visibility == Visibility.Visible)).ToArray();
+        if (columns.OrderBy(x => x.Field).SequenceEqual(profile.Columns.OrderBy(x => x.Field))) return;
+        display.SetProfile(profile with { Columns = Array.AsReadOnly(columns) });
     }
     /// <summary>Captures completed splitter changes into the portable layout snapshot, preserving hidden tracks.</summary>
     private void CaptureLayout()
     {
-        if(!displayReady||closing||legacyBody is null||legacyLeft is null||legacyRight is null)return;
-        var old=display.Current.Layout;bool visible=model.Messages?.IsVisible==true;
-        double bodyWidth=legacyBody.ColumnDefinitions[0].ActualWidth+legacyBody.ColumnDefinitions[4].ActualWidth;
+        if (!displayReady || closing || legacyBody is null || legacyLeft is null || legacyRight is null) return;
+        var old = display.Current.Layout; bool visible = model.Messages?.IsVisible == true;
+        double bodyWidth = legacyBody.ColumnDefinitions[0].ActualWidth + legacyBody.ColumnDefinitions[4].ActualWidth;
         display.SetLayout(old with
         {
-            LeftFraction=bodyWidth>0?Math.Clamp(legacyBody.ColumnDefinitions[0].ActualWidth/bodyWidth,.1,.75):old.LeftFraction,
-            TreeHeight=Math.Clamp(legacyLeft.RowDefinitions[0].ActualHeight,40,2000),MessagePlacement=messagePlacement,MessagesVisible=visible,
-            ListMessageHeight=visible&&messagePlacement==0?Math.Clamp(legacyLeft.RowDefinitions[2].ActualHeight,24,2000):old.ListMessageHeight,
-            SideMessageWidth=visible&&messagePlacement==1?Math.Clamp(legacyBody.ColumnDefinitions[2].ActualWidth,80,3000):old.SideMessageWidth,
-            BottomMessageHeight=visible&&messagePlacement==2?Math.Clamp(legacyRight.RowDefinitions[2].ActualHeight,40,2000):old.BottomMessageHeight
+            LeftFraction = bodyWidth > 0 ? Math.Clamp(legacyBody.ColumnDefinitions[0].ActualWidth / bodyWidth, .1, .75) : old.LeftFraction,
+            TreeHeight = Math.Clamp(legacyLeft.RowDefinitions[0].ActualHeight, 40, 2000),
+            MessagePlacement = messagePlacement,
+            MessagesVisible = visible,
+            ListMessageHeight = visible && messagePlacement == 0 ? Math.Clamp(legacyLeft.RowDefinitions[2].ActualHeight, 24, 2000) : old.ListMessageHeight,
+            SideMessageWidth = visible && messagePlacement == 1 ? Math.Clamp(legacyBody.ColumnDefinitions[2].ActualWidth, 80, 3000) : old.SideMessageWidth,
+            BottomMessageHeight = visible && messagePlacement == 2 ? Math.Clamp(legacyRight.RowDefinitions[2].ActualHeight, 40, 2000) : old.BottomMessageHeight
         });
     }
-    /// <summary>Moves the existing InfoGrid using a local profile; all messages remain owned by MessageController.</summary>
+    /// <summary>Moves the existing InfoGrid using a local profile; all messages remain owned by MessageViewModel.</summary>
     private Task ChangeMessagePlacementAsync(int placement)
-    {messagePlacement=placement;display.SetLayout(display.Current.Layout with{MessagePlacement=placement});ApplyMessagePlacement();return Task.CompletedTask;}
+    { messagePlacement = placement; display.SetLayout(display.Current.Layout with { MessagePlacement = placement }); ApplyMessagePlacement(); return Task.CompletedTask; }
     /// <summary>Opens a detached source-shaped column editor for the captured style; owner holds its lifetime.</summary>
     private Task OpenColumnsAsync()
     {
-        if(closing||columnsWindow is not null)return Task.CompletedTask;
-        var profile=display.Profile(workspace.ListStyle) with{Sort=workspace.Sort};
-        columnsWindow=new(new(profile),async value=>
+        if (closing || columnsWindow is not null) return Task.CompletedTask;
+        var profile = display.Profile(workspace.ListStyle) with { Sort = workspace.Sort };
+        columnsWindow = new(new(profile), async value =>
         {
             display.SetProfile(value);
-            if(!closing&&workspace.ListStyle==value.Style)await workspace.SetSortAsync(value.Sort);
-            appliedProfile=null;ApplyDisplayProfile();
-        }){Owner=this};columnsWindow.Closed+=(_,_)=>columnsWindow=null;columnsWindow.Show();return Task.CompletedTask;
+            if (!closing && workspace.ListStyle == value.Style) await workspace.SetSortAsync(value.Sort);
+            appliedProfile = null; ApplyDisplayProfile();
+        })
+        { Owner = this }; columnsWindow.Closed += (_, _) => columnsWindow = null; columnsWindow.Show(); return Task.CompletedTask;
     }
 }

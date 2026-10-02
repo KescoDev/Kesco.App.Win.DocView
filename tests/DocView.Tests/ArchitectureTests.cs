@@ -12,7 +12,7 @@ public sealed class ArchitectureTests
     [Theory]
     [InlineData(typeof(WorkFolderKey), new string[0])]
     [InlineData(typeof(ArchiveBrowser), new[] { "DocView.Domain", "DocView.Imaging.Contracts" })]
-    [InlineData(typeof(ArchiveInteractionController), new[] { "DocView.Domain", "DocView.Application", "DocView.Imaging.Contracts" })]
+    [InlineData(typeof(ArchiveInteractionService), new[] { "DocView.Domain", "DocView.Application", "DocView.Imaging.Contracts" })]
     public void SharedLayersHaveOnlyApprovedProjectDependenciesAndNoPlatformFramework(Type anchor, string[] allowed)
     {
         var assembly = anchor.Assembly;

@@ -61,7 +61,7 @@ public sealed class FolderNode : INotifyPropertyChanged
 /// After metadata authorization, messages and the main-image preview load independently without marking documents read.
 /// Every load has visible busy/error/cancel state. Changing a folder clears old documents and the card immediately.
 /// </remarks>
-public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? preview = null, MessageController? messages = null, MessageReadController? readMarks = null) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? preview = null, MessageViewModel? messages = null, MessageReadViewModel? readMarks = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation navigation = new();
     private readonly LatestOperation selection = new();
@@ -79,9 +79,9 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Optional read-only image pane, owned with the archive model; absent in metadata-only tests/demo.</summary>
     public PreviewViewModel? Preview { get; } = preview;
     /// <summary>Optional read-only message controller; owned and drained with this archive.</summary>
-    public MessageController? Messages { get; } = messages;
+    public MessageViewModel? Messages { get; } = messages;
     /// <summary>Optional message mutation/automatic-read owner; initialized by MainWindow and drained before shared history.</summary>
-    public MessageReadController? ReadMarks { get; } = readMarks;
+    public MessageReadViewModel? ReadMarks { get; } = readMarks;
     /// <summary>Stable selected work identities used by the passive view to preserve multiple selection during read-state refresh.</summary>
     public IReadOnlyList<int> SelectedWorkItemIds { get; private set; } = [];
     /// <summary>Synchronous replacement guard: the view restores captured identities rather than interpreting ItemsSource reset as user input.</summary>
@@ -282,7 +282,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
 
     /// <summary>Requeries the authorized workspace/current page/card after notifications without resetting unchanged navigation or images.</summary>
     /// <remarks>
-    /// Called on the presentation context by NotificationController through the WPF dispatcher. All I/O uses
+    /// Called on the presentation context by NotificationCoordinator through the WPF dispatcher. All I/O uses
     /// existing ArchiveBrowser reads; no database contracts or writes change. User navigation cancels this slot.
     /// Cancellation is checked at apply time even if a provider ignored it. Rebuilt trees retain expansion by ID;
     /// deleted/unauthorized selections clear their card and preview. This does not mark messages read or rearm auto-read.

@@ -46,7 +46,7 @@ internal sealed class SearchPrintedFormsWindow : Window, IOwnedLookupWindow
         void Select()
         {
             if (closing || child is not null) return;
-            child = new(new PrintedFormPickerController(browser)) { Owner = this }; IsEnabled = false;
+            child = new(new PrintedFormPickerViewModel(browser)) { Owner = this }; IsEnabled = false;
             childTask = ChooseAsync(Render);
         }
         select.Click += (_, _) => Select();

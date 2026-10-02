@@ -19,7 +19,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
 {
     private readonly SearchEmployeeListDraft draft;
-    private readonly List<SearchEmployeeInputController> inputs = [];
+    private readonly List<SearchEmployeeInputViewModel> inputs = [];
     private readonly List<ListBox> selectedLists = [];
     private readonly List<Popup> popups = [];
     private readonly HashSet<SearchEmployeeDraftRow> requestedNames = [];
@@ -55,7 +55,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
         }
         void AddInput(bool second, int y, int inputWidth)
         {
-            var input = new SearchEmployeeInputController(browser, entries => draft.Add(entries, second)); inputs.Add(input);
+            var input = new SearchEmployeeInputViewModel(browser, entries => draft.Add(entries, second)); inputs.Add(input);
             string suffix = second ? "Second" : "First";
             var block = new Grid(); block.ColumnDefinitions.Add(new() { Width = new GridLength(80) }); block.ColumnDefinitions.Add(new());
             Put(block, 8, y, inputWidth, 24, "Found.Employees.Input" + suffix);

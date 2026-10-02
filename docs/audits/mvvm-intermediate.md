@@ -12,9 +12,13 @@
 1. Проверить зависимости Domain/Application/Presentation.Core и все группы
    перенесённых окон: архив/каталог, папки/общий доступ/правила, рабочие
    расположения/история, сообщения, поиск/редакторы/справочники, просмотрщик/веб.
-2. Сохранить существующие нейтральные состояния и очереди. Наблюдаемые классы
-   `*Controller` считать ViewModel по ответственности, не переименовывать ради
-   формального совпадения. Сервисы без состояния остаются сервисами за ViewModel.
+2. Сохранить существующие нейтральные состояния и очереди. По уточнению пользователя
+   03.10.2026 привести имена типов и файлов состояния к `*ViewModel`, включая partial
+   и связанные тесты/документацию. Очередь фоновых уведомлений именовать
+   `NotificationCoordinator`, orchestration действий архива без своего observable
+   состояния — `ArchiveInteractionService`. Остальные модели владеют состоянием
+   окон/редакторов/списков/настроек и получают суффикс ViewModel. Не изменять
+   SQL/wire-контракты, business IDs, legacy baseline или виртуализацию ради имён.
 3. Вынести правила доступности команд главного окна из WPF в переносимую модель.
    UI передаёт только признаки владения окнами/активности; права и состояние
    рабочих операций проверяются по существующим переносимым моделям.
@@ -60,9 +64,9 @@
 
 | Группа | Переносимая ответственность и результат |
 | --- | --- |
-| Архив/каталог/найденные/общие папки | ArchiveViewModel, ArchiveWorkspaceController, CatalogController, SearchResultsController и SharedFoldersController уже публикуют observable state и владеют reads/cancel; сохранены lazy pages и typed scopes |
+| Архив/каталог/найденные/общие папки | ArchiveViewModel, ArchiveWorkspaceViewModel, CatalogViewModel, SearchResultsViewModel и SharedFoldersViewModel уже публикуют observable state и владеют reads/cancel; сохранены lazy pages и typed scopes |
 | Основные команды и права | Новый ArchiveShellViewModel: owner-only folder CRUD, substitution work employee, shared FullAccess, send/read/history guards, paging; WPF сообщает только физическое владение окнами |
-| Папки/правила/расположения | FolderController теперь уведомляет об editor lifetime; FolderNameEditorViewModel владеет bound draft/save; CanCreateFolderAt в WorkBatch/DocumentWork повторно использует Core policy |
+| Папки/правила/расположения | FolderViewModel теперь уведомляет об editor lifetime; FolderNameEditorViewModel владеет bound draft/save; CanCreateFolderAt в WorkBatch/DocumentWork повторно использует Core policy |
 | Общий доступ и membership | Проверка serialized recipients/IDs в Core; SharedFolderMembershipViewModel фиксирует draft до подтверждения, отключает конфликтующий input/refresh и не пишет при Cancel/ReadOnly |
 | Сообщения/история | Existing portable queued ViewModels остаются; toggle caption, captured marking и shared/work history reconciliation вынесены из MainWindow в shell |
 | Поиск/редакторы/справочники | Typed drafts/XML validation/acceptance остаются в Core/Application; SourceDocumentSelectionViewModel владеет zero/retry/retained-XML loop; UI adapter только показывает/закрывает editor/decision/picker |
@@ -80,8 +84,13 @@ selection/scroll/Loaded/Closed не являются нарушением MVVM. 
 workflow. Потребуется заменить visual trees/bindings, UI dispatch, owned-window
 adapters, image/browser display; для другой ОС отдельно реализуются Windows job,
 HWND, printer/scanner/native/file-observer adapters. Avalonia сейчас не подключена.
-Исторические имена Controller и ранние feature reports с термином MVC не меняют
-действующее правило AGENTS. Dormant FoundSearchWindow не имеет production creation
+По уточнению 03.10.2026 переименованы 34 модели состояния (38 src-файлов с partial),
+2 технических помощника и 5 связанных файлов тестов. В src больше нет файлов
+с Controller в имени. Типы, construction sites, generic logger categories,
+XML documentation, тесты и ссылки в docs приведены к новым именам; прежние имена
+доступны через Git. SQL/UDP/HTTP/stdio/business IDs от rename не менялись.
+Ранние feature reports с термином MVC не меняют действующее правило AGENTS.
+Dormant FoundSearchWindow не имеет production creation
 site; его portable child models сохранены, отдельный новый GUI run не выполнялся.
 
 ## Проверка
@@ -109,6 +118,15 @@ site; его portable child models сохранены, отдельный нов
 
 B00.05 завершён на стенде (проверки закончены 03.10.2026). Далее выполняется B10
 по текущему детальному заданию.
+
+После naming pass 03.10.2026: все 40 переименованных src-файлов и пять файлов
+тестов собираются; в src нет Controller filenames/types. Итоговая SQL-enabled
+suite 1255 PASS/0 SKIP (1 min 47 s), focused `dotnet format --verify-no-changes`
+для решения и UIA tool PASS. B10 supervised GUI: content/Chromium 8 checks,
+SQL/native PDF/TIFF 7 checks, actual exit/worker shutdown. UIA duplicate-ID
+owned-window probe PASS; пустые thumbnail containers больше не считаются
+доказательством отображения pixels. Это дополнительная стендовая регрессия,
+production gates перечислены в [B10 progress](../features/document-content-progress.md).
 
 Артефакты последнего MVVM GUI:
 `%TEMP%/docview-mvvm-ui-ef96f85ee9724a0088f7b2fdd109da52`.

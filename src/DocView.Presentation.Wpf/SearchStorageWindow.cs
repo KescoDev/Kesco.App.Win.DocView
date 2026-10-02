@@ -13,7 +13,7 @@ namespace DocView.Presentation.Wpf;
 /// edits the detached ID. Close drains both lifetimes before the parent search may complete its XML session.</remarks>
 internal sealed class SearchStorageWindow : Window, IOwnedLookupWindow
 {
-    private readonly SearchStorageEditorController controller;
+    private readonly SearchStorageEditorViewModel controller;
     private readonly TextBox name = new() { IsReadOnly = true };
     private readonly CheckBox subnodes = new() { Content = "Включая вложенные" };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
@@ -42,7 +42,7 @@ internal sealed class SearchStorageWindow : Window, IOwnedLookupWindow
         choose.Click += (_, _) =>
         {
             if (closing || child is not null) return;
-            child = new(new StoragePickerController(browser), controller.Draft.Id) { Owner = this };
+            child = new(new StoragePickerViewModel(browser), controller.Draft.Id) { Owner = this };
             IsEnabled = false; childTask = ChooseAsync();
         };
         ok.Click += (_, _) => { result = controller.Draft.Attributes(); Close(); };

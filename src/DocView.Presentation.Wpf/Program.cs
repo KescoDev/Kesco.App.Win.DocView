@@ -39,6 +39,8 @@ internal static class Program
         bool integrityDemo = args.Contains("--demo-content-missing", StringComparer.OrdinalIgnoreCase);
         bool sqlNotifications = args.Contains("--sql-notifications", StringComparer.OrdinalIgnoreCase);
         bool demo = substitutions || autoReadDemo || notificationDemo || integrityDemo || args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        bool pendingRenderDemo = args.Contains("--demo-pending-render", StringComparer.OrdinalIgnoreCase);
+        if (pendingRenderDemo && !demo) throw new ArgumentException("Pending render fixture requires explicit demo mode.");
         if (sqlNotifications && demo) throw new ArgumentException("SQL notifications cannot be combined with demo mode.");
         // Explicit TEMP fixture enables profile-reopen GUI tests without touching an operator's settings.
         int profileArgument = Array.FindIndex(args, x => string.Equals(x, "--demo-display-profile", StringComparison.OrdinalIgnoreCase));
@@ -65,7 +67,7 @@ internal static class Program
         ICatalogReader catalogReader = sqlCatalog is not null ? sqlCatalog : simulatedCatalog!;
         var catalogBrowser = new CatalogBrowser(catalogReader, (ILookupReader)catalogReader, (ICatalogSettingsStore)catalogReader,
             (ICatalogShareStore)catalogReader, logging.CreateLogger<CatalogBrowser>());
-        var catalog = new CatalogController(catalogBrowser);
+        var catalog = new CatalogViewModel(catalogBrowser);
         IFoundSearchStore foundStore = database is not null ? new SqlFoundSearchStore(database) :
             new SimulatedFoundSearchStore(Enumerable.Range(1, 125).Select(i => new DocView.Domain.FoundDocument(1000 + i,
                 $"Тестовый договор {i:000}", "Договор", i switch { 5 => "MOTOR-123", 6 => "NoA-123", _ => $"Т-{i:000}" }, new DateTime(2026, 9, 30).AddDays(-i))
@@ -174,7 +176,8 @@ internal static class Program
                 System.Globalization.CultureInfo.InvariantCulture, out int parsed) || parsed <= 0) throw new InvalidOperationException("Invalid archive copy destination.");
             copyDestination = parsed;
         }
-        var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer() :
+        var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,
+            () => logging.CreateLogger<SimulatedContentRenderer>().LogInformation("Demo rendering held until owner cancellation")) :
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
                 logging.CreateLogger<ProcessPageRenderer>()), logging.CreateLogger<DocumentContentCatalog>());
         PreviewViewModel CreateContentPreview()
@@ -192,11 +195,11 @@ internal static class Program
             context.DocumentContext is null || await AuthorizeContent(context.DocumentContext, context.DocumentId!.Value, token)) :
             new SqlWebSelectionValidator(database);
         var webSelections = new DesktopWebSelectionRuntime(webForms, webValidator, logging);
-        var searchResults = new SearchResultsController(searchBrowser,
-            new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), mutations: new FoundSearchController(foundService));
+        var searchResults = new SearchResultsViewModel(searchBrowser,
+            new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), mutations: new FoundSearchViewModel(foundService));
         IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader, catalogReader, searchReader, sharedStore) : new SqlMessageReader(database);
         var messageBrowser = new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>());
-        var messages = new MessageController(messageBrowser);
+        var messages = new MessageViewModel(messageBrowser);
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
@@ -215,12 +218,12 @@ internal static class Program
         if (sendStore is SimulatedMessageSendStore simulatedSend && args.Contains("--demo-missing-recipient", StringComparer.OrdinalIgnoreCase)) simulatedSend.MissingEmployeeId = 3;
         var sendService = new MessageSendService(sendStore, batch, logging.CreateLogger<MessageSendService>());
         var composeService = new MessageComposeService((IMessageComposeReader)sendStore);
-        var history = new WorkHistoryController(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService));
+        var history = new WorkHistoryViewModel(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService));
         IFolderRuleReader ruleReader = database is null ? (IFolderRuleReader)reader : new SqlFolderRuleStore(database);
         var ruleService = new FolderRuleService(ruleReader, (IFolderRuleWriter)ruleReader,
             (IFolderRuleApplication)ruleReader, logging.CreateLogger<FolderRuleService>());
         ArchiveViewModel? model = null;
-        var readMarks = new MessageReadController(readService, history, () => model!.ReconcileReadAsync());
+        var readMarks = new MessageReadViewModel(readService, history, () => model!.ReconcileReadAsync());
         model = new ArchiveViewModel(browser, preview, messages, readMarks);
         var notificationSource = notificationDemo ? new UdpNotificationSource(new(System.Net.IPAddress.Loopback, 0),
             System.Net.IPAddress.Loopback, logging.CreateLogger<UdpNotificationSource>()) : null;
@@ -249,7 +252,7 @@ internal static class Program
             subscriptionFactory = publish => new NotificationSubscriptionSession(subscriptions, receivers, publish,
                 logging.CreateLogger<NotificationSubscriptionSession>(), logging.CreateLogger<NotificationQueue>());
         }
-        FoundSearchController CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
+        FoundSearchViewModel CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
             criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()));
         PreviewViewModel CreateSearchPreview() => CreateContentPreview();
         MainWindow? main = null;
@@ -261,18 +264,18 @@ internal static class Program
             (view, surface) => main!.RegisterDocumentPicker(view, surface));
         var application = new System.Windows.Application();
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
-            employee => new DocumentWorkController(employee, work, browser, creator, history),
-            (source, ids, ending) => new WorkBatchController(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
-            () => new MailingListController(mailingService),
-            (source, ids) => new MessageSendController(source, ids, composeService, sendService, mailingService),
+            employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
+            (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
+            () => new MailingListViewModel(mailingService),
+            (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
             CreateSearch, catalog,
-            (kind, value, format, multiple) => new LookupController(catalogBrowser, kind, value, format, multiple), searchResults, searchWorkflow,
+            (kind, value, format, multiple) => new LookupViewModel(catalogBrowser, kind, value, format, multiple), searchResults, searchWorkflow,
             demo ? (demoProfile is null ? null : new JsonWorkspaceDisplayStore(demoProfile)) :
                 new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "display-profiles.json")),
-            (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history), sharedService,
+            (destination, caption) => new FolderRulesViewModel(destination, caption, ruleService, browser, history), sharedService,
             demo ? null : publish => new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>()),
-            electronicForms, webForms, (context, id, publish) => new DocumentWindow(new(context, id, CreateContentPreview(), ReadContentDetails, () => new MessageController(messageBrowser)),
+            electronicForms, webForms, (context, id, publish) => new DocumentWindow(new(context, id, CreateContentPreview(), ReadContentDetails, () => new MessageViewModel(messageBrowser)),
                 electronicForms, webForms, logging.CreateLogger<DocumentWindow>(), demo ? null : new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>())), webSelections, copyEvents);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;

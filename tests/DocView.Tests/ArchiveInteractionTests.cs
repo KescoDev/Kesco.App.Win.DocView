@@ -14,16 +14,16 @@ public sealed class ArchiveInteractionTests
     {
         var store = new SimulatedArchiveReader();
         var read = new MessageReadService(store, NullLogger<MessageReadService>.Instance);
-        await using var history = new WorkHistoryController(new(new(store, NullLogger<WorkBatchService>.Instance), messages: read));
+        await using var history = new WorkHistoryViewModel(new(new(store, NullLogger<WorkBatchService>.Instance), messages: read));
         ArchiveViewModel? archive = null;
-        var marks = new MessageReadController(read, history, () => archive!.ReconcileReadAsync());
+        var marks = new MessageReadViewModel(read, history, () => archive!.ReconcileReadAsync());
         await using var owned = archive = new(new(store, NullLogger<ArchiveBrowser>.Instance), readMarks: marks);
         await archive.RefreshAsync();
         var row = archive.Documents.First(d => !d.IsRead);
         await archive.SelectDocumentsAsync([row]);
         int index = archive.Documents.ToList().IndexOf(row);
         int successor = archive.Documents[index + 1].DocumentId;
-        var context = await new ArchiveInteractionController(archive).PrepareSendAsync([row]);
+        var context = await new ArchiveInteractionService(archive).PrepareSendAsync([row]);
         Assert.Equal(archive.SelectedFolder!.Key, context.Source);
         Assert.Equal([row.DocumentId], context.Documents);
         Assert.Equal(successor, context.NextDocumentId);
@@ -36,7 +36,7 @@ public sealed class ArchiveInteractionTests
     {
         await using var archive = new ArchiveViewModel(new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));
         await archive.RefreshAsync();
-        var controller = new ArchiveInteractionController(archive);
+        var controller = new ArchiveInteractionService(archive);
         var old = archive.Documents.Take(2).ToArray();
         Assert.Null((await controller.PrepareSendAsync(old)).NextDocumentId);
         await archive.ChangePageAsync(1);
@@ -54,7 +54,7 @@ public sealed class ArchiveInteractionTests
     public void OnlyConfirmedSendWithoutRemovalHonorsAdvancePreference(MessageSendStatus status, bool preference, bool removed, bool expected)
     {
         var result = new MessageSendResult(status, [], 0, removed ? new(0, 1, 0) : null, Guid.NewGuid());
-        Assert.Equal(expected, ArchiveInteractionController.ShouldAdvance(result, preference));
-        Assert.False(ArchiveInteractionController.ShouldAdvance(null, true));
+        Assert.Equal(expected, ArchiveInteractionService.ShouldAdvance(result, preference));
+        Assert.False(ArchiveInteractionService.ShouldAdvance(null, true));
     }
 }

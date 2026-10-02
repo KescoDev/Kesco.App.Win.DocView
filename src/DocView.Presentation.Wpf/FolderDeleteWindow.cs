@@ -8,23 +8,27 @@ using DocView.Presentation.Core;
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Passive, modeless subtree-deletion confirmation; retains legacy Yes/No/Cancel with No as the default.</summary>
-/// <remarks>FolderController owns the target and operation. This view renders state and awaits commands; close cancels/drains the write.</remarks>
+/// <remarks>FolderViewModel owns the target and operation. This view renders state and awaits commands; close cancels/drains the write.</remarks>
 internal sealed class FolderDeleteWindow : Window
 {
-    private readonly FolderDeleteController controller;
+    private readonly FolderDeleteViewModel controller;
     private readonly Button confirm;
     private readonly TextBlock status;
     private bool closing, allowClose;
 
-    internal FolderDeleteWindow(FolderDeleteController controller)
+    internal FolderDeleteWindow(FolderDeleteViewModel controller)
     {
         this.controller = controller;
         Title = "Удалить папку"; Width = 530; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "FolderDelete.Window");
         var layout = new StackPanel { Margin = new Thickness(16) };
-        var message = new TextBlock { TextWrapping = TextWrapping.Wrap, Text =
-            $"Вы действительно хотите удалить папку «{controller.Name}» со всеми подпапками?\n\nПри этом будет завершена работа со всеми документами в этих папках. Документы и файлы архива сохранятся." };
+        var message = new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap,
+            Text =
+            $"Вы действительно хотите удалить папку «{controller.Name}» со всеми подпапками?\n\nПри этом будет завершена работа со всеми документами в этих папках. Документы и файлы архива сохранятся."
+        };
         AutomationProperties.SetAutomationId(message, "FolderDelete.Message"); layout.Children.Add(message);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DarkRed, Margin = new Thickness(0, 12, 0, 12) };
         AutomationProperties.SetAutomationId(status, "FolderDelete.Status"); layout.Children.Add(status);

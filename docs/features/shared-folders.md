@@ -56,9 +56,9 @@ WorkHistory хранит SharedFolderKey и целое фактическое д
   DataAccess; параметризованные SQL2008R2-compatible statements, authority/locking.
 - Simulation: SimulatedSharedFolderStore, отдельный incoming owner, inherited
   grants, revocation, независимое скрытие документа и ошибки до публикации snapshot.
-- Presentation.Core: SharedFoldersController отменяет устаревшие navigation/card
-  reads; SharedFolderCommandsController владеет bounded queue capacity 1.
-  ArchiveWorkspaceController объединяет только визуальные проекции контекстов.
+- Presentation.Core: SharedFoldersViewModel отменяет устаревшие navigation/card
+  reads; SharedFolderCommandsViewModel владеет bounded queue capacity 1.
+  ArchiveWorkspaceViewModel объединяет только визуальные проекции контекстов.
 - WPF: SharedFolderAccessWindow и SharedFolderMembershipWindow, C# visual tree,
   owned modeless children, виртуализированный grid, наблюдаемое закрытие/дренирование.
 

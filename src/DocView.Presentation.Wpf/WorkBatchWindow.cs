@@ -13,7 +13,7 @@ namespace DocView.Presentation.Wpf;
 /// closing drains controller operations before releasing both views. No SQL or image/message processing.</remarks>
 internal sealed class WorkBatchWindow : Window
 {
-    private readonly WorkBatchController controller;
+    private readonly WorkBatchViewModel controller;
     private readonly ILogger logger;
     private readonly ListBox documents, folders;
     private readonly TextBlock status;
@@ -22,7 +22,7 @@ internal sealed class WorkBatchWindow : Window
     private FolderNameWindow? child;
     private bool closing, allowClose;
     /// <summary>Builds a recognizable document-list/folder-choice dialog; end-work instead displays explicit confirmation and message choice.</summary>
-    internal WorkBatchWindow(WorkBatchController controller, ILogger logger)
+    internal WorkBatchWindow(WorkBatchViewModel controller, ILogger logger)
     {
         this.controller = controller; this.logger = logger; DataContext = controller; Title = controller.EndWork ? "Завершение работы" : "Расположения документов";
         Width = 700; Height = 620; MinWidth = 570; MinHeight = 450; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -33,7 +33,7 @@ internal sealed class WorkBatchWindow : Window
         AutomationProperties.SetAutomationId(status, "WorkBatch.Status"); footer.Children.Add(status);
         read = new CheckBox { Content = "Прочитать сообщения по выбранным документам", Margin = new Thickness(0, 0, 0, 10), Visibility = controller.EndWork ? Visibility.Visible : Visibility.Collapsed };
         AutomationProperties.SetAutomationId(read, "WorkBatch.ReadMessages");
-        read.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(WorkBatchController.ReadMessages)) { Source = controller, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+        read.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(WorkBatchViewModel.ReadMessages)) { Source = controller, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         footer.Children.Add(read);
         var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(buttons);
         reload = Button("Обновить", "Reload"); create = Button("Создать папку…", "CreateFolder"); apply = Button(controller.EndWork ? "Да, завершить" : "Применить", "Apply");

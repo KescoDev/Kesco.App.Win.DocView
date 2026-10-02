@@ -59,7 +59,7 @@ Runtime legacy/SQL 2008 R2, production UDP и настройки остаютс�
 
 ## Очередь и отличия реализации
 
-WorkBatchController владеет bounded Channel ёмкости 1 и одной задачей consumer.
+WorkBatchViewModel владеет bounded Channel ёмкости 1 и одной задачей consumer.
 Load/Apply/обновление после создания папки — события, без таймерного опроса.
 Пока команда выполняется, повторный вызов получает ту же задачу. Потребитель
 сохраняет presentation context; SQL await не блокирует Dispatcher. Shutdown

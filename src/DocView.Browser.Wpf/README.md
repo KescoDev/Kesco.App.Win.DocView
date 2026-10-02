@@ -8,6 +8,7 @@ Viewport/focus use a coalescing capacity-one queue. Selection endpoint is borrow
 its draft owner invalidates it on edit/close. HTTP and embedded stdio proposals call
 the same Application session, not different permission logic. Uses Infrastructure
 and Browser.Contracts, no direct SQL or production-page configuration. Native
-airspace/DPI/focus and actual GUI remain pending B10's verification phase.
+HWND attachment, actual loopback HTML rendering and owner shutdown are GUI-verified.
+Full airspace/DPI/focus matrix and production pages remain deployment/parity gates.
 See [protocol](../../docs/integrations/desktop-web-selection.md) and
 [ADR 0004](../../docs/adr/0004-chromium-adapter.md).

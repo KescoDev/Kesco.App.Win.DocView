@@ -2,4 +2,5 @@
   <PropertyGroup><OutputType>Exe</OutputType><RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>false</SelfContained></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/DocView.Imaging/DocView.Imaging.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/DocView.Infrastructure/DocView.Infrastructure.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../src/DocView.Presentation.Core/DocView.Presentation.Core.csproj" /></ItemGroup>
 </Project>

@@ -13,9 +13,9 @@ public sealed class FolderDeleteTests
     {
         var provider = new Deleter(); var useCase = UseCase(provider);
         await Assert.ThrowsAsync<ArgumentException>(() => useCase.DeleteAsync(new(1), default));
-        Assert.Throws<ArgumentException>(() => new FolderDeleteController(new(new(1), "root", [], true), useCase));
-        Assert.Throws<ArgumentException>(() => new FolderDeleteController(new(new(2, 10), "foreign", []), useCase));
-        var confirmation = new FolderDeleteController(new(new(1, 10), "own", [], true), useCase);
+        Assert.Throws<ArgumentException>(() => new FolderDeleteViewModel(new(new(1), "root", [], true), useCase));
+        Assert.Throws<ArgumentException>(() => new FolderDeleteViewModel(new(new(2, 10), "foreign", []), useCase));
+        var confirmation = new FolderDeleteViewModel(new(new(1, 10), "own", [], true), useCase);
         await confirmation.DisposeAsync(); Assert.Equal(0, provider.Calls);
     }
 
@@ -23,7 +23,7 @@ public sealed class FolderDeleteTests
     public async Task RepeatedConfirmationSharesOneTaskAndCloseRetainsConfirmedCommit()
     {
         var provider = new Deleter { Completion = new(TaskCreationOptions.RunContinuationsAsynchronously) };
-        var controller = new FolderDeleteController(new(new(1, 10), "captured", [], true), UseCase(provider));
+        var controller = new FolderDeleteViewModel(new(new(1, 10), "captured", [], true), UseCase(provider));
         var first = controller.ConfirmAsync(); Assert.Same(first, controller.ConfirmAsync()); Assert.Equal(1, provider.Calls);
         var close = controller.DisposeAsync().AsTask(); Assert.Same(close, controller.DisposeAsync().AsTask());
         Assert.True(provider.Token.IsCancellationRequested); Assert.False(close.IsCompleted);
@@ -37,7 +37,7 @@ public sealed class FolderDeleteTests
     public async Task MissingTargetOrUnknownCommitBlocksRetryUntilRefresh(bool failure)
     {
         var provider = new Deleter { Unavailable = !failure, Failure = failure ? new FolderWriteException("opaque") : null };
-        await using var controller = new FolderDeleteController(new(new(1, 10), "own", [], true), UseCase(provider));
+        await using var controller = new FolderDeleteViewModel(new(new(1, 10), "own", [], true), UseCase(provider));
         await controller.ConfirmAsync(); await controller.ConfirmAsync();
         Assert.True(controller.RequiresRefresh); Assert.False(controller.IsComplete); Assert.NotEmpty(controller.Error); Assert.Equal(1, provider.Calls);
     }
@@ -73,7 +73,7 @@ public sealed class FolderDeleteTests
     {
         var simulation = new SimulatedArchiveReader(); var child = await simulation.CreateAsync(new(1, 10), "child", default);
         await using var archive = new ArchiveViewModel(new(simulation, NullLogger<ArchiveBrowser>.Instance));
-        await using var controller = new FolderController(archive, null, null, UseCase(simulation));
+        await using var controller = new FolderViewModel(archive, null, null, UseCase(simulation));
         await archive.RefreshAsync(); Assert.False(controller.CanDelete);
         await archive.SelectFolderAsync(archive.Folders[0].Children[0]); await archive.SelectDocumentAsync(archive.Documents[0]);
         Assert.NotNull(archive.Details);
@@ -97,7 +97,7 @@ public sealed class FolderDeleteTests
     {
         var simulation = new SimulatedArchiveReader(); var provider = new LostResponse(simulation);
         await using var archive = new ArchiveViewModel(new(simulation, NullLogger<ArchiveBrowser>.Instance));
-        await using var controller = new FolderController(archive, null, null, UseCase(provider));
+        await using var controller = new FolderViewModel(archive, null, null, UseCase(provider));
         await archive.RefreshAsync(); await archive.SelectFolderAsync(archive.Folders[0].Children[0]);
         var operation = controller.BeginDelete(); await operation.ConfirmAsync(); await operation.ConfirmAsync();
         Assert.True(operation.RequiresRefresh); await controller.CompleteAsync(operation);

@@ -11,109 +11,109 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Bounded owned-document windows and their routing through the existing root notification queue.</summary>
 internal sealed partial class MainWindow
 {
-    private readonly Dictionary<DocumentSessionKey,DocumentWindow> documentWindows=[];
-    private readonly Dictionary<SearchDocumentPickerWindow,PickerRegistration> documentPickers=[];
-    private Func<Action<DatabaseNotification>,SelectedImageFileObserver>? documentFileObserverFactory;
-    private readonly Func<DocumentReadContext,int,Action<DatabaseNotification>,DocumentWindow>? documentWindowFactory;
+    private readonly Dictionary<DocumentSessionKey, DocumentWindow> documentWindows = [];
+    private readonly Dictionary<SearchDocumentPickerWindow, PickerRegistration> documentPickers = [];
+    private Func<Action<DatabaseNotification>, SelectedImageFileObserver>? documentFileObserverFactory;
+    private readonly Func<DocumentReadContext, int, Action<DatabaseNotification>, DocumentWindow>? documentWindowFactory;
     private bool deferredRootRefresh;
-    private bool ActiveDocumentChild=>documentWindows.Values.Any(x=>x.IsActive&&x.WindowState!=WindowState.Minimized)
-        ||documentPickers.Keys.Any(x=>x.IsActive&&x.WindowState!=WindowState.Minimized);
-    private bool RootCanReconcile=>archiveLoaded&&IsActive&&WindowState!=WindowState.Minimized&&!closing
-        &&folderController.ActiveEditor is null&&catalogDialog is null&&workWindow is null&&history?.IsBusy!=true&&model.ReadMarks?.IsBusy!=true;
+    private bool ActiveDocumentChild => documentWindows.Values.Any(x => x.IsActive && x.WindowState != WindowState.Minimized)
+        || documentPickers.Keys.Any(x => x.IsActive && x.WindowState != WindowState.Minimized);
+    private bool RootCanReconcile => archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
+        && folderViewModel.ActiveEditor is null && catalogDialog is null && workWindow is null && history?.IsBusy != true && model.ReadMarks?.IsBusy != true;
 
     /// <summary>Opens only the captured origin; same-key reuse preserves viewport, another scope never replaces it.</summary>
-    internal Task OpenDocumentAsync(DocumentReadContext context,int id,CancellationToken token=default)
+    internal Task OpenDocumentAsync(DocumentReadContext context, int id, CancellationToken token = default)
     {
-        Dispatcher.VerifyAccess();token.ThrowIfCancellationRequested();
-        if(closing||documentWindowFactory is null)return Task.CompletedTask;
-        var key=new DocumentSessionKey(context,id);
-        if(documentWindows.TryGetValue(key,out var previous))
-        {if(previous.WindowState==WindowState.Minimized)previous.WindowState=WindowState.Normal;previous.Activate();return Task.CompletedTask;}
-        if(documentWindows.Count+documentPickers.Count>=7)throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
-        var window=documentWindowFactory(context,id,hint=>notifications.Publish(hint));window.Owner=this;documentWindows.Add(key,window);
-        window.Activated+=(_,_)=>{if(!closing)UpdateState();};window.Deactivated+=(_,_)=>{if(!closing)UpdateState();};
-        window.Closed+=async(_,_)=>
+        Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        if (closing || documentWindowFactory is null) return Task.CompletedTask;
+        var key = new DocumentSessionKey(context, id);
+        if (documentWindows.TryGetValue(key, out var previous))
+        { if (previous.WindowState == WindowState.Minimized) previous.WindowState = WindowState.Normal; previous.Activate(); return Task.CompletedTask; }
+        if (documentWindows.Count + documentPickers.Count >= 7) throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
+        var window = documentWindowFactory(context, id, hint => notifications.Publish(hint)); window.Owner = this; documentWindows.Add(key, window);
+        window.Activated += (_, _) => { if (!closing) UpdateState(); }; window.Deactivated += (_, _) => { if (!closing) UpdateState(); };
+        window.Closed += async (_, _) =>
         {
-            documentWindows.Remove(key);UpdateDocumentSubscriptions();
-            try{await window.CloseOwnedAsync();}catch(Exception error){logger.LogWarning("Owned document cleanup failed: {ExceptionType}",error.GetType().Name);}
-            if(!closing)UpdateState();
+            documentWindows.Remove(key); UpdateDocumentSubscriptions();
+            try { await window.CloseOwnedAsync(); } catch (Exception error) { logger.LogWarning("Owned document cleanup failed: {ExceptionType}", error.GetType().Name); }
+            if (!closing) UpdateState();
         };
-        try{window.Show();UpdateDocumentSubscriptions();}
-        catch{documentWindows.Remove(key);window.Close();throw;}
+        try { window.Show(); UpdateDocumentSubscriptions(); }
+        catch { documentWindows.Remove(key); window.Close(); throw; }
         return Task.CompletedTask;
     }
-    private Task OpenCurrentDocumentAsync()=>workspace.ReadContext is {} context&&workspace.Details is {} document
-        ?OpenDocumentAsync(context,document.DocumentId):Task.CompletedTask;
+    private Task OpenCurrentDocumentAsync() => workspace.ReadContext is { } context && workspace.Details is { } document
+        ? OpenDocumentAsync(context, document.DocumentId) : Task.CompletedTask;
 
     /// <summary>Registers one read-only picker in the same owner queue, retaining exact anchor/target dependencies.</summary>
-    internal IAsyncDisposable RegisterDocumentPicker(SearchDocumentPickerWindow view,SearchDocumentPickerSurface surface)
+    internal IAsyncDisposable RegisterDocumentPicker(SearchDocumentPickerWindow view, SearchDocumentPickerSurface surface)
     {
-        Dispatcher.VerifyAccess();if(closing)throw new OperationCanceledException();
-        if(documentWindows.Count+documentPickers.Count>=7)throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
-        var registration=new PickerRegistration(this,view,surface,documentFileObserverFactory?.Invoke(hint=>notifications.Publish(hint)));
-        documentPickers.Add(view,registration);registration.Attach();UpdateDocumentSubscriptions();return registration;
+        Dispatcher.VerifyAccess(); if (closing) throw new OperationCanceledException();
+        if (documentWindows.Count + documentPickers.Count >= 7) throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
+        var registration = new PickerRegistration(this, view, surface, documentFileObserverFactory?.Invoke(hint => notifications.Publish(hint)));
+        documentPickers.Add(view, registration); registration.Attach(); UpdateDocumentSubscriptions(); return registration;
     }
     /// <summary>Deduplicates only invalidation dependencies; shared ID never merges authorization/view state.</summary>
     private void UpdateDocumentSubscriptions()
     {
-        var ids=documentWindows.Keys.SelectMany(x=>DocumentNotificationDependencies.For(x.Context,x.DocumentId))
-            .Concat(documentPickers.Values.SelectMany(x=>x.Dependencies))
-            .Concat(workspace.ReadContext is {} origin&&workspace.Details is {} current
-                ?DocumentNotificationDependencies.For(origin,current.DocumentId).Where(x=>x!=current.DocumentId):[])
+        var ids = documentWindows.Keys.SelectMany(x => DocumentNotificationDependencies.For(x.Context, x.DocumentId))
+            .Concat(documentPickers.Values.SelectMany(x => x.Dependencies))
+            .Concat(workspace.ReadContext is { } origin && workspace.Details is { } current
+                ? DocumentNotificationDependencies.For(origin, current.DocumentId).Where(x => x != current.DocumentId) : [])
             .Distinct().Order().ToArray();
         subscriptions?.SelectAdditionalDocuments(ids);
     }
 
     /// <summary>One queue dispatches root/child refreshes. A root edit remains suspended while active read-only children can reconcile.</summary>
-    private async Task ReconcileDocumentViewsAsync(NotificationBatch batch,CancellationToken token)
+    private async Task ReconcileDocumentViewsAsync(NotificationBatch batch, CancellationToken token)
     {
-        if(closing)return;
-        if(batch.RequiresReconciliation)copyEvents?.Publish(0);
-        else foreach(int id in batch.Notifications.Select(x=>x.DocumentId).Distinct())copyEvents?.Publish(id);
-        if(RootCanReconcile&&!workspace.IsBusy&&!workspace.IsCardBusy)
-        {deferredRootRefresh=false;await workspace.ReconcileExternalAsync(batch,token);}
-        else deferredRootRefresh=true;
-        foreach(var child in documentWindows.Values.ToArray())
+        if (closing) return;
+        if (batch.RequiresReconciliation) copyEvents?.Publish(0);
+        else foreach (int id in batch.Notifications.Select(x => x.DocumentId).Distinct()) copyEvents?.Publish(id);
+        if (RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
+        { deferredRootRefresh = false; await workspace.ReconcileExternalAsync(batch, token); }
+        else deferredRootRefresh = true;
+        foreach (var child in documentWindows.Values.ToArray())
         {
             token.ThrowIfCancellationRequested();
-            var dependencies=DocumentNotificationDependencies.For(child.SessionKey.Context,child.SessionKey.DocumentId);
-            if(batch.RequiresReconciliation||batch.Notifications.Any(x=>dependencies.Contains(x.DocumentId)||x.DocumentId==0))
+            var dependencies = DocumentNotificationDependencies.For(child.SessionKey.Context, child.SessionKey.DocumentId);
+            if (batch.RequiresReconciliation || batch.Notifications.Any(x => dependencies.Contains(x.DocumentId) || x.DocumentId == 0))
                 await child.RefreshAsync(token);
         }
-        foreach(var picker in documentPickers.Values.ToArray())
+        foreach (var picker in documentPickers.Values.ToArray())
         {
             token.ThrowIfCancellationRequested();
-            if(batch.RequiresReconciliation||batch.Notifications.Any(x=>x.DocumentId==0||picker.Dependencies.Contains(x.DocumentId)))
+            if (batch.RequiresReconciliation || batch.Notifications.Any(x => x.DocumentId == 0 || picker.Dependencies.Contains(x.DocumentId)))
                 await picker.Surface.RefreshPreviewAsync(token);
         }
     }
 
     /// <summary>View-owned UI-context subscription; file lookup uses its own bounded worker and common hint queue.</summary>
-    private sealed class PickerRegistration(MainWindow owner,SearchDocumentPickerWindow view,SearchDocumentPickerSurface surface,
-        SelectedImageFileObserver? files):IAsyncDisposable
+    private sealed class PickerRegistration(MainWindow owner, SearchDocumentPickerWindow view, SearchDocumentPickerSurface surface,
+        SelectedImageFileObserver? files) : IAsyncDisposable
     {
         private bool detached;
-        internal SearchDocumentPickerSurface Surface=>surface;
-        internal IReadOnlyList<int> Dependencies=>surface.PreviewContext is {} context&&surface.PreviewDocumentId>0
-            ?DocumentNotificationDependencies.For(context,surface.PreviewDocumentId).Concat(surface.AnchorDocumentId>0?[surface.AnchorDocumentId]:[]).Distinct().ToArray()
-            :surface.AnchorDocumentId>0?[surface.AnchorDocumentId]:[];
+        internal SearchDocumentPickerSurface Surface => surface;
+        internal IReadOnlyList<int> Dependencies => surface.PreviewContext is { } context && surface.PreviewDocumentId > 0
+            ? DocumentNotificationDependencies.For(context, surface.PreviewDocumentId).Concat(surface.AnchorDocumentId > 0 ? [surface.AnchorDocumentId] : []).Distinct().ToArray()
+            : surface.AnchorDocumentId > 0 ? [surface.AnchorDocumentId] : [];
         internal void Attach()
         {
-            surface.PropertyChanged+=Changed;if(surface.Preview is {} preview)preview.PropertyChanged+=Changed;
-            view.Activated+=Activity;view.Deactivated+=Activity;Changed(null,new(null));
+            surface.PropertyChanged += Changed; if (surface.Preview is { } preview) preview.PropertyChanged += Changed;
+            view.Activated += Activity; view.Deactivated += Activity; Changed(null, new(null));
         }
-        private void Activity(object? sender,EventArgs args){if(!owner.closing)owner.UpdateState();}
-        private void Changed(object? sender,PropertyChangedEventArgs args)
+        private void Activity(object? sender, EventArgs args) { if (!owner.closing) owner.UpdateState(); }
+        private void Changed(object? sender, PropertyChangedEventArgs args)
         {
-            if(detached)return;owner.UpdateDocumentSubscriptions();
-            if(surface.Preview is {} preview)files?.Select(preview.ContentContext,preview.SelectedImage);
+            if (detached) return; owner.UpdateDocumentSubscriptions();
+            if (surface.Preview is { } preview) files?.Select(preview.ContentContext, preview.SelectedImage);
         }
         public async ValueTask DisposeAsync()
         {
-            if(detached)return;detached=true;surface.PropertyChanged-=Changed;
-            if(surface.Preview is {} preview)preview.PropertyChanged-=Changed;view.Activated-=Activity;view.Deactivated-=Activity;
-            owner.documentPickers.Remove(view);owner.UpdateDocumentSubscriptions();
-            if(files is not null)await files.DisposeAsync();if(!owner.closing)owner.UpdateState();
+            if (detached) return; detached = true; surface.PropertyChanged -= Changed;
+            if (surface.Preview is { } preview) preview.PropertyChanged -= Changed; view.Activated -= Activity; view.Deactivated -= Activity;
+            owner.documentPickers.Remove(view); owner.UpdateDocumentSubscriptions();
+            if (files is not null) await files.DisposeAsync(); if (!owner.closing) owner.UpdateState();
         }
     }
 }

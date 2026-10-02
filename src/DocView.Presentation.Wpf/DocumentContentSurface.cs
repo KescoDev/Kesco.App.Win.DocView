@@ -37,7 +37,7 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
     private readonly Grid imageArea = new();
     private readonly ContentControl web = new();
     private readonly Button? requestCopy;
-    private readonly ElectronicFormController? electronic;
+    private readonly ElectronicFormViewModel? electronic;
     private PageFrame? displayed;
     private IReadOnlyList<DocumentVariantChoice>? displayedVariants;
     private DispatcherOperation? restoreScroll;

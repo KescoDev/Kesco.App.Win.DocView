@@ -6,5 +6,6 @@ CefSharp.Wpf.HwndHost 152.0.100 without WinForms hosting or application XAML.
 Depends on Browser.Contracts and CefSharp; never DataAccess or database credentials.
 Main DocView owns the process/job/deadlines. Startup/shutdown native stalls remain
 inside this process; job isolation is **not** Chromium sandbox. Runtime notices,
-servicing, airspace/DPI/focus and production pages remain pending B10 validation.
+servicing, full airspace/DPI/focus matrix and production pages remain deployment/parity gates.
+Actual runtime rendering and shutdown during a pending HTTP response pass B10 GUI.
 See [ADR 0004](../../docs/adr/0004-chromium-adapter.md).

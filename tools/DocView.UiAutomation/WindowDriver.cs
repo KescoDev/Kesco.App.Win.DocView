@@ -97,7 +97,7 @@ internal static class WindowDriver
                 // A standard WM_CLOSE addresses the already validated HWND; it
                 // still lets application guards/asynchronous cleanup handle close.
                 // Dispatch acknowledgement is not proof that the window closed.
-                if (!NativeMethods.PostMessage(handle,0x0010,IntPtr.Zero,IntPtr.Zero))
+                if (!NativeMethods.PostMessage(handle, 0x0010, IntPtr.Zero, IntPtr.Zero))
                     throw new InvalidOperationException("Windows rejected the scoped close request.");
                 break;
             case "focus": break;
@@ -122,7 +122,8 @@ internal static class WindowDriver
                 RequireForeground(request.ProcessId);
                 SendKey(request.Key ?? throw new ArgumentException("Key is required."));
                 break;
-            case "move": case "click":
+            case "move":
+            case "click":
                 Move(handle, request.ProcessId, request.X, request.Y);
                 if (request.Action == "click") NativeMethods.Send(NativeMethods.Mouse(2), NativeMethods.Mouse(4));
                 break;
@@ -180,7 +181,7 @@ internal static class WindowDriver
         return handle;
     }
 
-    /// <summary>Requires a unique semantic selector; ambiguous matches never receive an action.</summary>
+    /// <summary>Requires one semantic match in the requested physical window; owned child windows are independent scopes.</summary>
     internal static AutomationElement Find(AutomationElement root, Request request)
     {
         if (string.IsNullOrEmpty(request.AutomationId) && string.IsNullOrEmpty(request.Name)) throw new ArgumentException("AutomationId or Name is required.");
@@ -188,10 +189,24 @@ internal static class WindowDriver
         if (!string.IsNullOrEmpty(request.AutomationId)) conditions.Add(new PropertyCondition(AutomationElement.AutomationIdProperty, request.AutomationId));
         if (!string.IsNullOrEmpty(request.Name)) conditions.Add(new PropertyCondition(AutomationElement.NameProperty, request.Name));
         Condition condition = conditions.Count == 1 ? conditions[0] : new AndCondition(conditions.ToArray());
-        var matches = root.FindAll(TreeScope.Descendants, condition);
-        if (matches.Count != 1) throw new InvalidOperationException($"Selector matched {matches.Count} controls; expected exactly one.");
+        var matches = root.FindAll(TreeScope.Descendants, condition).Cast<AutomationElement>()
+            .Where(element => IsInWindow(element, root)).ToArray();
+        if (matches.Length != 1) throw new InvalidOperationException($"Selector matched {matches.Length} controls; expected exactly one.");
         if (!matches[0].Current.IsEnabled) throw new InvalidOperationException("Control is disabled.");
         return matches[0];
+    }
+
+    /// <summary>UIA nests owned top-level WPF windows below their owner; stop at the first Window so shared IDs never cross that boundary.</summary>
+    private static bool IsInWindow(AutomationElement element, AutomationElement root)
+    {
+        AutomationElement? current = element;
+        for (int depth = 0; current is not null && depth < 64; depth++)
+        {
+            if (current.Equals(root)) return true;
+            if (current.Current.ControlType == ControlType.Window) return false;
+            current = TreeWalker.ControlViewWalker.GetParent(current);
+        }
+        return false;
     }
 
     internal static void Focus(IntPtr window, int processId)
@@ -231,10 +246,23 @@ internal static class WindowDriver
     {
         ushort Parse(string key) => key.ToUpperInvariant() switch
         {
-            "CTRL" => 0x11, "SHIFT" => 0x10, "ALT" => 0x12, "ENTER" => 0x0D, "TAB" => 9,
-            "ESC" => 0x1B, "SPACE" => 0x20, "BACKSPACE" => 8, "DELETE" => 0x2E,
-            "LEFT" => 0x25, "UP" => 0x26, "RIGHT" => 0x27, "DOWN" => 0x28,
-            "HOME" => 0x24, "END" => 0x23, "F4" => 0x73, "F10" => 0x79,
+            "CTRL" => 0x11,
+            "SHIFT" => 0x10,
+            "ALT" => 0x12,
+            "ENTER" => 0x0D,
+            "TAB" => 9,
+            "ESC" => 0x1B,
+            "SPACE" => 0x20,
+            "BACKSPACE" => 8,
+            "DELETE" => 0x2E,
+            "LEFT" => 0x25,
+            "UP" => 0x26,
+            "RIGHT" => 0x27,
+            "DOWN" => 0x28,
+            "HOME" => 0x24,
+            "END" => 0x23,
+            "F4" => 0x73,
+            "F10" => 0x79,
             _ when key.Length == 1 && char.IsAsciiLetterOrDigit(key[0]) => char.ToUpperInvariant(key[0]),
             _ => throw new ArgumentException("Unsupported key chord.")
         };

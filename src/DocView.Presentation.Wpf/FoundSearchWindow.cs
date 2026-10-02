@@ -15,11 +15,11 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class FoundSearchWindow : Window
 {
     private readonly TaskCompletionSource closedCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly FoundSearchController controller;
-    private readonly Func<DocumentWorkController>? documentWorkFactory;
-    private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupController>? lookupFactory;
+    private readonly FoundSearchViewModel controller;
+    private readonly Func<DocumentWorkViewModel>? documentWorkFactory;
+    private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory;
     private DocumentWorkWindow? documentWindow;
-    private DocumentWorkController? documentOperation;
+    private DocumentWorkViewModel? documentOperation;
     /// <summary>Propagates confirmed/uncertain child work mutations to the owning archive's refresh on close.</summary>
     internal bool RequiresOwnerRefresh { get; private set; }
     private readonly TextBox codes;
@@ -44,8 +44,8 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly Button removeFound;
     private readonly Button openFound;
     private bool closing, allowClose;
-    internal FoundSearchWindow(FoundSearchController controller, Func<DocumentWorkController>? documentWorkFactory = null,
-        Func<LookupKind, string, LookupValueFormat, bool, LookupController>? lookupFactory = null)
+    internal FoundSearchWindow(FoundSearchViewModel controller, Func<DocumentWorkViewModel>? documentWorkFactory = null,
+        Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory = null)
     {
         this.controller = controller;
         this.documentWorkFactory = documentWorkFactory;

@@ -16,7 +16,7 @@ namespace DocView.Presentation.Wpf;
 /// Close cancels/drains reads and completes only after actual window closure.</remarks>
 internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
 {
-    private readonly StoragePickerController controller;
+    private readonly StoragePickerViewModel controller;
     private readonly TreeView tree = new();
     private readonly Button ok = new() { Content = "OK", IsDefault = true };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
@@ -24,7 +24,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
     private StorageDirectoryEntry? result;
     private bool closing, allowClose;
 
-    internal StoragePickerWindow(StoragePickerController controller, int? initialId)
+    internal StoragePickerWindow(StoragePickerViewModel controller, int? initialId)
     {
         this.controller = controller; Title = "Выбор хранилища";
         SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;

@@ -16,9 +16,9 @@ namespace DocView.Presentation.Wpf;
 /// drains children/controller before closing. It performs no XML parsing, SQL, search predicates or I/O itself.</remarks>
 internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
 {
-    private readonly FoundSearchController controller;
+    private readonly FoundSearchViewModel controller;
     private readonly Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit;
-    private readonly Func<Window, FoundSearchController, Task<bool>> save;
+    private readonly Func<Window, FoundSearchViewModel, Task<bool>> save;
     private readonly string initialXml;
     private readonly bool reviewOnly;
     private readonly bool savedEdit;
@@ -43,9 +43,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     /// <summary>Owns the modeless lifetime; completion follows child/controller drain and actual Closed.</summary>
     internal Task ShowAsync() { Show(); return completion.Task; }
 
-    internal SourceSearchWindow(FoundSearchController controller, string initialXml,
+    internal SourceSearchWindow(FoundSearchViewModel controller, string initialXml,
         Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit,
-        Func<Window, FoundSearchController, Task<bool>> save, bool reviewOnly = false, bool savedEdit = false)
+        Func<Window, FoundSearchViewModel, Task<bool>> save, bool reviewOnly = false, bool savedEdit = false)
     {
         this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly; this.savedEdit = savedEdit;
         Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
@@ -90,7 +90,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
             if (selected == row.Selected) return;
             await controller.SelectCriterionAsync(row.Name, selected); Render(true);
             status.Text = controller.CriteriaStatus;
-            if (!closing && selected && !row.Selected && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Name == row.Name) is {} option)
+            if (!closing && selected && !row.Selected && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Name == row.Name) is { } option)
                 await EditAsync(option);
         };
         options.AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, conditionChanged);
@@ -134,10 +134,10 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
             await controller.LoadCriteriaAsync(initialXml); Render(true);
             if (controller.CriteriaDocument is null) status.Text = controller.CriteriaStatus;
             else if (controller.CriteriaDocument.RootAttributes.GetValueOrDefault("title") is { Length: > 0 } title) Title = title;
-            if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Attributes.GetValueOrDefault("open") == "true") is {} opened)
+            if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Attributes.GetValueOrDefault("open") == "true") is { } opened)
             {
                 await controller.ApplyCriterionAsync(opened.Index, opened.Name, new Dictionary<string, string> { ["open"] = "false" });
-                if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Index == opened.Index) is {} current) await EditAsync(current);
+                if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Index == opened.Index) is { } current) await EditAsync(current);
             }
         };
     }
@@ -194,7 +194,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     }
     private async Task EditAsync(SearchEditorOption option)
     {
-        if (closing || childOpen || controller.IsBusy || SearchSourceCatalog.Find(option.Name)?.LegacyEditor is null || controller.BeginCriterionEdit(option.Index) is not {} session) return;
+        if (closing || childOpen || controller.IsBusy || SearchSourceCatalog.Find(option.Name)?.LegacyEditor is null || controller.BeginCriterionEdit(option.Index) is not { } session) return;
         childOpen = true; Render();
         try
         {
@@ -223,7 +223,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         }
         if (!closing && reviewOnly && controller.ReviewedReadQuery is { } query)
         { ReadQuery = query; Close(); }
-        else if (!closing && !reviewOnly && controller.Receipt is {} receipt && !controller.RequiresReconciliation)
+        else if (!closing && !reviewOnly && controller.Receipt is { } receipt && !controller.RequiresReconciliation)
         { SearchReceipt = receipt; Close(); }
         else if (!closing) status.Text = controller.Status;
     }
@@ -244,7 +244,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
                 saved = controller.SavedWriteVersion > version && !controller.SavedRequiresReconciliation;
             }
             else saved = await save(this, controller);
-            if (saved && !closing && controller.OpenedQuery is {} query)
+            if (saved && !closing && controller.OpenedQuery is { } query)
             { SavedQueryId = query.Id; Close(); }
         }
         finally { childOpen = false; if (!closing) { status.Text = controller.SavedStatus; Render(); } }

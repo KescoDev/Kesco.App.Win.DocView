@@ -28,7 +28,7 @@ UndoRedoCommands.UndoAddToWork/RedoAddToWork выявлены и выделен�
 
 Model: снимок доступного документа и его рабочих принадлежностей, квитанция записи.
 Application: DocumentWorkService с deadline/cancellation и проверкой ответов.
-MVC Controller: DocumentWorkController, одна наблюдаемая задача, независимость
+MVC Controller: DocumentWorkViewModel, одна наблюдаемая задача, независимость
 от WPF/SQL, отсутствие повторной записи после неопределённого ответа.
 View: C# WPF, загрузка/ошибка/отмена, виртуализация списка назначений.
 Provider: SqlDocumentWorkStore, ADO.NET/Dapper только через DocView.DataAccess.

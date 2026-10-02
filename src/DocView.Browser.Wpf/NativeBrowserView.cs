@@ -18,99 +18,100 @@ namespace DocView.Browser.Wpf;
 /// A supplied selection endpoint is borrowed: its draft/window owner must invalidate it on edits/close. This control
 /// checks session correlation independently; neither page JSON nor browser state mutates a desktop draft directly.
 /// Native airspace applies: WPF overlays cannot be drawn over the Chromium surface.</remarks>
-public sealed class NativeBrowserView:HwndHost,IAsyncDisposable
+public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
 {
     private readonly string hostExecutable;
     private readonly ILogger logger;
-    private readonly CancellationTokenSource lifetime=new();
-    private readonly SemaphoreSlim navigationGate=new(1,1);
-    private readonly Channel<bool> updates=Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
-        {SingleReader=true,SingleWriter=false,FullMode=BoundedChannelFullMode.DropOldest});
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly SemaphoreSlim navigationGate = new(1, 1);
+    private readonly Channel<bool> updates = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
+    { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.DropOldest });
     private readonly Task updateTask;
-    private readonly TaskCompletionSource<IntPtr> parentReady=new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<IntPtr> parentReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     // Protects the latest physical extent/focus intent and shared process/endpoint publication across UI and consumer.
-    private readonly object sync=new();
+    private readonly object sync = new();
     private OwnedBrowserProcess? process;
     private WebSelectionEndpoint? endpoint;
-    private int wantedWidth=1,wantedHeight=1;
-    private bool wantedFocus,disposed,browserReady;
+    private int wantedWidth = 1, wantedHeight = 1;
+    private bool wantedFocus, disposed, browserReady;
     private IntPtr parent;
     private Task? disposeTask;
 
     /// <summary>Reports safe browser states on the owning Dispatcher; page captions, URI and capabilities are omitted.</summary>
     public event EventHandler<BrowserNotice>? StateChanged;
     /// <summary>Creates the adapter with an explicitly configured local host and operational logger.</summary>
-    public NativeBrowserView(string hostExecutable,ILogger logger)
+    public NativeBrowserView(string hostExecutable, ILogger logger)
     {
-        this.hostExecutable=Path.GetFullPath(hostExecutable);this.logger=logger;Focusable=true;
-        updateTask=ConsumeUpdatesAsync();
+        this.hostExecutable = Path.GetFullPath(hostExecutable); this.logger = logger; Focusable = true;
+        updateTask = ConsumeUpdatesAsync();
     }
 
     /// <summary>Opens one allowed form using a new owned host; serialized calls cancel/drain through their owning controller.</summary>
     /// <remarks>Must run on the Dispatcher after attachment. Caller owns the returned task/token. A new navigation
     /// replaces the previous host/profile/bootstrap; no stale JavaScript retains the new selection capability.</remarks>
-    public async Task ShowAsync(Uri address,IReadOnlySet<string> origins,WebSelectionEndpoint? selectionEndpoint,CancellationToken token,
-        BrowserLookupIntent? intent=null)
+    public async Task ShowAsync(Uri address, IReadOnlySet<string> origins, WebSelectionEndpoint? selectionEndpoint, CancellationToken token,
+        BrowserLookupIntent? intent = null)
     {
-        Dispatcher.VerifyAccess();ObjectDisposedException.ThrowIf(disposed,this);
+        Dispatcher.VerifyAccess(); ObjectDisposedException.ThrowIf(disposed, this);
         intent?.Validate();
-        if(intent is not null&&(selectionEndpoint is null||intent.Kind!=selectionEndpoint.Session.Context.Kind.ToString().ToLowerInvariant()||
-            intent.Multiple!=selectionEndpoint.Session.Context.Multiple))throw new ArgumentException("Selector intent does not match its captured session.",nameof(intent));
-        if(!BrowserOrigins.Allows(address.AbsoluteUri,origins))throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
-        using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,lifetime.Token);
-        linked.CancelAfter(TimeSpan.FromSeconds(40));
+        if (intent is not null && (selectionEndpoint is null || intent.Kind != selectionEndpoint.Session.Context.Kind.ToString().ToLowerInvariant() ||
+            intent.Multiple != selectionEndpoint.Session.Context.Multiple)) throw new ArgumentException("Selector intent does not match its captured session.", nameof(intent));
+        if (!BrowserOrigins.Allows(address.AbsoluteUri, origins)) throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+        // One overall navigation budget includes bounded cold startup and its subsequent command, while close stays cancellable.
+        linked.CancelAfter(TimeSpan.FromSeconds(65));
         await navigationGate.WaitAsync(linked.Token);
-        OwnedBrowserProcess? created=null;
+        OwnedBrowserProcess? created = null;
         try
         {
-            IntPtr handle=await parentReady.Task.WaitAsync(linked.Token);
+            IntPtr handle = await parentReady.Task.WaitAsync(linked.Token);
             OwnedBrowserProcess? previous;
-            lock(sync){previous=process;process=null;endpoint=null;browserReady=false;}
-            if(previous is not null)await previous.DisposeAsync();
-            created=new(hostExecutable,logger,(notice,ct)=>PublishForAsync(created,notice,ct),SelectAsync);
-            int width,height;lock(sync){width=wantedWidth;height=wantedHeight;process=created;endpoint=selectionEndpoint;}
-            await created.StartAsync(handle,width,height,origins,linked.Token);
-            BrowserBootstrap? bootstrap=selectionEndpoint is null?null:new(selectionEndpoint.Session.Id,
-                selectionEndpoint.CallbackUri.AbsoluteUri,selectionEndpoint.Capability,selectionEndpoint.Origin,intent);
-            await created.NavigateAsync(address,bootstrap,linked.Token);
-            lock(sync){if(ReferenceEquals(process,created))browserReady=true;}
+            lock (sync) { previous = process; process = null; endpoint = null; browserReady = false; }
+            if (previous is not null) await previous.DisposeAsync();
+            created = new(hostExecutable, logger, (notice, ct) => PublishForAsync(created, notice, ct), SelectAsync);
+            int width, height; lock (sync) { width = wantedWidth; height = wantedHeight; process = created; endpoint = selectionEndpoint; }
+            await created.StartAsync(handle, width, height, origins, linked.Token);
+            BrowserBootstrap? bootstrap = selectionEndpoint is null ? null : new(selectionEndpoint.Session.Id,
+                selectionEndpoint.CallbackUri.AbsoluteUri, selectionEndpoint.Capability, selectionEndpoint.Origin, intent);
+            await created.NavigateAsync(address, bootstrap, linked.Token);
+            lock (sync) { if (ReferenceEquals(process, created)) browserReady = true; }
             updates.Writer.TryWrite(true);
         }
         catch
         {
-            if(created is not null)await created.DisposeAsync();
-            lock(sync){if(ReferenceEquals(process,created)){process=null;endpoint=null;browserReady=false;}}
+            if (created is not null) await created.DisposeAsync();
+            lock (sync) { if (ReferenceEquals(process, created)) { process = null; endpoint = null; browserReady = false; } }
             throw;
         }
-        finally{navigationGate.Release();}
+        finally { navigationGate.Release(); }
     }
 
     /// <summary>Creates only a native STATIC placeholder; the browser process attaches its own child HWND asynchronously.</summary>
     protected override HandleRef BuildWindowCore(HandleRef hwndParent)
     {
-        parent=CreateWindowExW(0,"STATIC",null,0x40000000|0x10000000|0x02000000,
-            0,0,1,1,hwndParent.Handle,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
-        if(parent==IntPtr.Zero)throw new InvalidOperationException("Cannot create browser parent.");
-        CaptureViewport(false);parentReady.TrySetResult(parent);return new(this,parent);
+        parent = CreateWindowExW(0, "STATIC", null, 0x40000000 | 0x10000000 | 0x02000000,
+            0, 0, 1, 1, hwndParent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        if (parent == IntPtr.Zero) throw new InvalidOperationException("Cannot create browser parent.");
+        CaptureViewport(false); parentReady.TrySetResult(parent); return new(this, parent);
     }
     /// <summary>Emergency native-lifetime guard; ordinary owners await DisposeAsync before removing the visual.</summary>
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
-        lock(sync){process?.Abort();}
-        DestroyWindow(hwnd.Handle);parent=IntPtr.Zero;
+        lock (sync) { process?.Abort(); }
+        DestroyWindow(hwnd.Handle); parent = IntPtr.Zero;
     }
     /// <summary>Queues the latest viewport size instead of performing blocking native cross-process resize calls.</summary>
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo){base.OnRenderSizeChanged(sizeInfo);CaptureViewport(false);}
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) { base.OnRenderSizeChanged(sizeInfo); CaptureViewport(false); }
     /// <summary>Coalesces keyboard-focus transfer with current size; keyboard input itself goes to the native Chromium HWND.</summary>
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs args){base.OnGotKeyboardFocus(args);CaptureViewport(true);}
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs args) { base.OnGotKeyboardFocus(args); CaptureViewport(true); }
     private void CaptureViewport(bool focus)
     {
-        var dpi=VisualTreeHelper.GetDpi(this);
-        lock(sync)
+        var dpi = VisualTreeHelper.GetDpi(this);
+        lock (sync)
         {
-            wantedWidth=Math.Clamp((int)Math.Ceiling(Math.Max(1,ActualWidth)*dpi.DpiScaleX),1,16384);
-            wantedHeight=Math.Clamp((int)Math.Ceiling(Math.Max(1,ActualHeight)*dpi.DpiScaleY),1,16384);
-            wantedFocus|=focus;
+            wantedWidth = Math.Clamp((int)Math.Ceiling(Math.Max(1, ActualWidth) * dpi.DpiScaleX), 1, 16384);
+            wantedHeight = Math.Clamp((int)Math.Ceiling(Math.Max(1, ActualHeight) * dpi.DpiScaleY), 1, 16384);
+            wantedFocus |= focus;
         }
         updates.Writer.TryWrite(true);
     }
@@ -120,59 +121,68 @@ public sealed class NativeBrowserView:HwndHost,IAsyncDisposable
     {
         try
         {
-            await foreach(bool _ in updates.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
+            await foreach (bool _ in updates.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
-                OwnedBrowserProcess? current;int width,height;bool focus;
-                lock(sync){current=browserReady?process:null;width=wantedWidth;height=wantedHeight;focus=wantedFocus;
-                    if(current is not null)wantedFocus=false;}
-                if(current is null)continue;
-                try{await current.ResizeAsync(width,height,lifetime.Token).ConfigureAwait(false);
-                    if(focus)await current.FocusAsync(lifetime.Token).ConfigureAwait(false);}
-                catch(Exception error)when(!lifetime.IsCancellationRequested)
-                {logger.LogWarning("Browser viewport update failed: {ExceptionType}",error.GetType().Name);
-                    await PublishForAsync(current,new(BrowserProtocol.Version,Guid.Empty,BrowserState.Failed,"ViewportFailure"),lifetime.Token).ConfigureAwait(false);}
+                OwnedBrowserProcess? current; int width, height; bool focus;
+                lock (sync)
+                {
+                    current = browserReady ? process : null; width = wantedWidth; height = wantedHeight; focus = wantedFocus;
+                    if (current is not null) wantedFocus = false;
+                }
+                if (current is null) continue;
+                try
+                {
+                    await current.ResizeAsync(width, height, lifetime.Token).ConfigureAwait(false);
+                    if (focus) await current.FocusAsync(lifetime.Token).ConfigureAwait(false);
+                }
+                catch (Exception error) when (!lifetime.IsCancellationRequested)
+                {
+                    logger.LogWarning("Browser viewport update failed: {ExceptionType}", error.GetType().Name);
+                    await PublishForAsync(current, new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, "ViewportFailure"), lifetime.Token).ConfigureAwait(false);
+                }
             }
         }
-        catch(OperationCanceledException)when(lifetime.IsCancellationRequested){}
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
-    private async ValueTask PublishForAsync(OwnedBrowserProcess? owner,BrowserNotice notice,CancellationToken token)
+    private async ValueTask PublishForAsync(OwnedBrowserProcess? owner, BrowserNotice notice, CancellationToken token)
     {
-        lock(sync){if(!ReferenceEquals(owner,process)||disposed)return;}
-        await Dispatcher.InvokeAsync(()=>
+        lock (sync) { if (!ReferenceEquals(owner, process) || disposed) return; }
+        await Dispatcher.InvokeAsync(() =>
         {
-            lock(sync){if(!ReferenceEquals(owner,process)||disposed)return;}
-            StateChanged?.Invoke(this,notice);
-        },System.Windows.Threading.DispatcherPriority.DataBind,token).Task.ConfigureAwait(false);
+            lock (sync) { if (!ReferenceEquals(owner, process) || disposed) return; }
+            StateChanged?.Invoke(this, notice);
+        }, System.Windows.Threading.DispatcherPriority.DataBind, token).Task.ConfigureAwait(false);
     }
     /// <summary>Bridges CefSharp's captured main-frame proposal into the same Application session used by HTTP.</summary>
-    private async Task<EmbeddedSelectionReply> SelectAsync(EmbeddedSelectionProposal proposal,CancellationToken token)
+    private async Task<EmbeddedSelectionReply> SelectAsync(EmbeddedSelectionProposal proposal, CancellationToken token)
     {
-        WebSelectionEndpoint? current;lock(sync)current=endpoint;
-        if(current is null||current.Session.Id!=proposal.SessionId)
-            return new(proposal.MessageId,proposal.SessionId,"cancelled","session-closed");
-        var reply=await current.SubmitEmbeddedAsync(proposal.SessionId,proposal.Origin,proposal.Capability,
-            proposal.Kind=="person"?LookupKind.Person:LookupKind.Employee,proposal.Ids,proposal.Action=="cancel",token).ConfigureAwait(false);
-        return new(proposal.MessageId,proposal.SessionId,reply.State.ToString().ToLowerInvariant(),reply.ErrorCode);
+        WebSelectionEndpoint? current; lock (sync) current = endpoint;
+        if (current is null || current.Session.Id != proposal.SessionId)
+            return new(proposal.MessageId, proposal.SessionId, "cancelled", "session-closed");
+        var reply = await current.SubmitEmbeddedAsync(proposal.SessionId, proposal.Origin, proposal.Capability,
+            proposal.Kind == "person" ? LookupKind.Person : LookupKind.Employee, proposal.Ids, proposal.Action == "cancel", token).ConfigureAwait(false);
+        return new(proposal.MessageId, proposal.SessionId, reply.State.ToString().ToLowerInvariant(), reply.ErrorCode);
     }
 
     /// <summary>Observes navigation/native updates and browser teardown before destroying this control's native HWND.</summary>
     public ValueTask DisposeAsync()
     {
-        Dispatcher.VerifyAccess();return new(disposeTask??=DisposeCoreAsync());
+        Dispatcher.VerifyAccess(); return new(disposeTask ??= DisposeCoreAsync());
     }
     private async Task DisposeCoreAsync()
     {
-        disposed=true;lifetime.Cancel();updates.Writer.TryComplete();parentReady.TrySetCanceled(lifetime.Token);
+        disposed = true; lifetime.Cancel(); updates.Writer.TryComplete(); parentReady.TrySetCanceled(lifetime.Token);
         await navigationGate.WaitAsync();
         try
         {
-            OwnedBrowserProcess? current;lock(sync){current=process;process=null;endpoint=null;browserReady=false;}
-            if(current is not null)await current.DisposeAsync();
-            await updateTask;base.Dispose();StateChanged=null;
+            OwnedBrowserProcess? current; lock (sync) { current = process; process = null; endpoint = null; browserReady = false; }
+            if (current is not null) await current.DisposeAsync();
+            await updateTask; base.Dispose(); StateChanged = null;
         }
-        finally{navigationGate.Release();}
+        finally { navigationGate.Release(); }
     }
-    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)]private static extern IntPtr CreateWindowExW(
-        uint exStyle,string className,string? name,uint style,int x,int y,int width,int height,IntPtr parent,IntPtr menu,IntPtr instance,IntPtr parameter);
-    [DllImport("user32.dll",SetLastError=true)]private static extern bool DestroyWindow(IntPtr handle);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateWindowExW(
+        uint exStyle, string className, string? name, uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr parameter);
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool DestroyWindow(IntPtr handle);
 }

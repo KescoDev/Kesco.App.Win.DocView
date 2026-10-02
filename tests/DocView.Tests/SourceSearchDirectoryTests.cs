@@ -25,7 +25,7 @@ public sealed class SourceSearchDirectoryTests
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>())
         { SearchEmployeeDirectory = [new(1, "Alpha", 4, "Alpha", "One", "", "Alpha", "One"), new(2, "Beta", 0, "Beta", "Two", "", "Beta", "Two"), new(3, "Alpha removed", 5, "Alpha", "Three", "", "Alpha", "Three")] };
         var accepted = new List<IReadOnlyList<LookupEntry>>();
-        await using var input = new SearchEmployeeInputController(CatalogWorkflowTests.Browser(store), accepted.Add);
+        await using var input = new SearchEmployeeInputViewModel(CatalogWorkflowTests.Browser(store), accepted.Add);
         await input.InputAsync("Alpha"); Assert.Empty(accepted); Assert.Equal(1, Assert.Single(input.Candidates).Id);
         await input.InputAsync("Alpha;missing", confirm: true); Assert.Empty(accepted);
         await input.InputAsync("Alpha;Beta;Alpha", confirm: true);
@@ -38,7 +38,7 @@ public sealed class SourceSearchDirectoryTests
     public async Task PersonTypingReadsOnlyRecentsAndExplicitFindPublishesChoiceBeforeIndependentHistory()
     {
         using var store = People(); var browser = CatalogWorkflowTests.Browser(store);
-        await using var controller = new SearchPersonEditorController(Person("000999,bad"), browser);
+        await using var controller = new SearchPersonEditorViewModel(Person("000999,bad"), browser);
         await controller.InputAsync("Al"); Assert.Equal(1, Assert.Single(controller.Candidates).Id);
         Assert.Equal("000999,bad", controller.Attributes()["value"]);
         Assert.False(await controller.FindAsync("Al")); Assert.Equal("000999,bad,1", controller.Attributes()["value"]);
@@ -51,7 +51,7 @@ public sealed class SourceSearchDirectoryTests
     [Fact]
     public async Task HiddenPersonConstraintsPreventSimpleListEditsWithoutDroppingImportedXml()
     {
-        using var store = People(); await using var controller = new SearchPersonEditorController(Person("001,bad", "42"), CatalogWorkflowTests.Browser(store));
+        using var store = People(); await using var controller = new SearchPersonEditorViewModel(Person("001,bad", "42"), CatalogWorkflowTests.Browser(store));
         await controller.InputAsync("Al"); await controller.AddAsync([new(2, "Beta")]); controller.Remove(controller.Items.ToArray()); controller.Every = true;
         Assert.True(controller.HasHiddenConstraints); Assert.Empty(controller.Candidates);
         Assert.Equal("001,bad", controller.Attributes()["value"]); Assert.Single(controller.Attributes());
@@ -62,7 +62,7 @@ public sealed class SourceSearchDirectoryTests
     {
         using var store = People(); var probe = new PersonProbe(store);
         var browser = new CatalogBrowser(store, probe, store, store, NullLogger<CatalogBrowser>.Instance);
-        await using var controller = new SearchPersonEditorController(Person(), browser);
+        await using var controller = new SearchPersonEditorViewModel(Person(), browser);
         var accepted = controller.AddAsync([new(1, "Alpha")]); await probe.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
         var repeated = controller.AddAsync([new(2, "Beta")]); Assert.Same(accepted, repeated);
         Assert.Throws<InvalidOperationException>(() => controller.Attributes());
@@ -75,7 +75,7 @@ public sealed class SourceSearchDirectoryTests
     public async Task ClosingPersonEditorCancelsAndDrainsAcceptedHistoryWrite()
     {
         using var store = People(); var probe = new PersonProbe(store);
-        var controller = new SearchPersonEditorController(Person(), new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
+        var controller = new SearchPersonEditorViewModel(Person(), new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
         var accepted = controller.AddAsync([new(1, "Alpha")]); await probe.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
         await controller.DisposeAsync(); await accepted;
         Assert.True(probe.Cancelled); Assert.False(controller.IsBusy); Assert.Equal(1, probe.Writes);
@@ -87,7 +87,7 @@ public sealed class SourceSearchDirectoryTests
     {
         using var store = new SimulatedCatalogStore([], [new(1, null, "Contract"), new(2, null, "Invoice")], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>())
         { PrintedForms = Enumerable.Range(1, 105).Select(i => new SimulatedPrintableForm(i, 1, $"Form {i:000}")).Append(new(201, 2, "Form 001")).ToArray() };
-        await using var picker = new PrintedFormPickerController(CatalogWorkflowTests.Browser(store));
+        await using var picker = new PrintedFormPickerViewModel(CatalogWorkflowTests.Browser(store));
         await picker.FilterAsync("", true, true); Assert.Equal(100, picker.Forms.Count); Assert.True(picker.HasMoreForms);
         Assert.Empty(picker.Selected); Assert.Throws<InvalidOperationException>(() => picker.Accept());
         var stale = picker.Forms[0]; picker.Select([stale]); await picker.PageAsync(false, 1);
@@ -103,7 +103,7 @@ public sealed class SourceSearchDirectoryTests
     {
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>())
         { StorageDirectory = Enumerable.Range(1, 230).Select(i => new SimulatedStorageDirectoryEntry(i, null, $"Root {i}", i)).Append(new(1000, 210, "Child", 1)).ToArray() };
-        await using var picker = new StoragePickerController(CatalogWorkflowTests.Browser(store));
+        await using var picker = new StoragePickerViewModel(CatalogWorkflowTests.Browser(store));
         await picker.InitializeAsync(1000); Assert.Equal(200, picker.Root.Offset); Assert.Equal(30, picker.Root.Children.Count);
         var parent = picker.Root.Children.Single(x => x.Entry!.Id == 210); Assert.True(parent.IsExpanded);
         Assert.Equal(1000, picker.Accept().Id); Assert.All(picker.Root.Children.Where(x => x != parent), x => Assert.False(x.Loaded));
@@ -119,7 +119,7 @@ public sealed class SourceSearchDirectoryTests
     {
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>())
         { StorageDirectory = [new(1, 2, "Broken", 1), new(2, cycle ? 1 : 999, "Parent", 2)] };
-        await using var picker = new StoragePickerController(CatalogWorkflowTests.Browser(store));
+        await using var picker = new StoragePickerViewModel(CatalogWorkflowTests.Browser(store));
         await picker.InitializeAsync(1); Assert.False(picker.IsBusy); Assert.Null(picker.Selected); Assert.Empty(picker.Root.Children);
         Assert.Contains("повреждена", picker.Status);
     }

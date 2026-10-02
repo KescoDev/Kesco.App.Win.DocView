@@ -1,6 +1,6 @@
 # DocView.Tests
 
-FoundSearchTests/FoundSearchSqlStandTests/FoundSearchControllerTests cover DIV-007
+FoundSearchTests/FoundSearchSqlStandTests/FoundSearchViewModelTests cover DIV-007
 atomic found-set replacement, intersection/addition, authorization, rollback,
 deadline/cancellation, paging and uncertain-write recovery. SQL tests preserve the
 synthetic stand; no DDL. Test-DocViewSourceSearch.ps1 checks the current source-shaped
@@ -136,7 +136,7 @@ rollback-only Fixture из SubstitutionSqlStandTests; sender/time и язык �
 GUI: Test-DocViewMessages.ps1; регрессия отделения имени от счётчика —
 Test-DocViewFolderRename.ps1. Снимки и отчёты остаются вне Git.
 
-MessageReadTests/MessageReadControllerTests/MessageReadSqlStandTests покрывают
+MessageReadTests/MessageReadViewModelTests/MessageReadSqlStandTests покрывают
 B06.03: обход всех текущих сотрудников, продолжение после ошибки отдельной пары,
 сохранение подтверждений при поздней отмене, min/max и max-only unread, полную
 историю диапазонов, смешанную историю work/message, отзыв доступа, child/foreign
@@ -186,7 +186,7 @@ bounded coalescing under 10,000 publications, failure recovery and shutdown owne
 Loopback tests replay duplicate/reordered/dropped/delayed packets and release a real
 socket. This does not prove production native UDP, SQL registration or WPF parity.
 
-NotificationControllerTests verifies DIV-005 with an injected clock, cancellation,
+NotificationCoordinatorTests verifies DIV-005 with an injected clock, cancellation,
 single refresh ownership, preserved navigation/message paging, lost access and late
 responses. No database access contract changes are needed for this client stage.
 

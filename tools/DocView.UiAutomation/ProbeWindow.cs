@@ -19,7 +19,7 @@ internal sealed class ProbeWindow : Window
     internal ProbeWindow()
     {
         Title = "DocView UI automation probe";
-        Width = 560; Height = 360; WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Width = 560; Height = 420; WindowStartupLocation = WindowStartupLocation.CenterScreen;
         var panel = new StackPanel { Margin = new Thickness(24) };
         panel.Children.Add(new TextBlock { Text = "DocView automation test", FontSize = 22 });
         panel.Children.Add(new TextBlock { Text = "Synthetic data only. This is not the DocView application.", Margin = new Thickness(0, 8, 0, 12) });
@@ -30,6 +30,17 @@ internal sealed class ProbeWindow : Window
         AutomationProperties.SetAutomationId(apply, "Apply");
         apply.Click += (_, _) => status.Text = $"Applied {++applies}: {input.Text}";
         panel.Children.Add(apply);
+        var openChild = new Button { Content = "Open owned scope probe", Height = 24 };
+        AutomationProperties.SetAutomationId(openChild, "OpenChild");
+        openChild.Click += (_, _) =>
+        {
+            var child = new Window { Owner = this, Title = "Owned scope probe", Width = 360, Height = 180 };
+            AutomationProperties.SetAutomationId(child, "ScopeChild");
+            var childInput = new TextBox { Text = "child value" };
+            AutomationProperties.SetAutomationId(childInput, "Input");
+            child.Content = childInput; child.Show();
+        };
+        panel.Children.Add(openChild);
         AutomationProperties.SetAutomationId(status, "Status");
         panel.Children.Add(status);
         var drag = new Border { Height = 64, Background = Brushes.LightSteelBlue, Child = new TextBlock { Text = "Drag here", Margin = new Thickness(12) } };
@@ -87,10 +98,24 @@ internal sealed class ProbeWindow : Window
             ExpectFailure(() => Run(request with { Action = "invoke", AutomationId = "missing" })); checks.Add("reject-missing-selector");
             ExpectFailure(() => Run(request with { Action = "inspect", ProcessId = 0 })); checks.Add("reject-unrelated-process");
             ExpectFailure(() => Run(request with { Action = "inspect", WindowHandle = 1 })); checks.Add("reject-wrong-window");
+            Run(request with { Action = "invoke", AutomationId = "OpenChild" });
+            AutomationElement? childWindow = null;
+            WaitUntil(() => (childWindow = root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "ScopeChild"))) is not null,
+                "Owned probe window did not appear.");
+            Run(request with { Action = "set-text", AutomationId = "Input", Text = "owner only" });
+            WaitUntil(() => Value() == "owner only", "Owner selector crossed a child-window boundary.");
+            var childRequest = request with { WindowHandle = childWindow!.Current.NativeWindowHandle };
+            var childRoot = AutomationElement.FromHandle(new IntPtr(childRequest.WindowHandle));
+            var childInputElement = WindowDriver.Find(childRoot, childRequest with { AutomationId = "Input" });
+            if (((ValuePattern)childInputElement.GetCurrentPattern(ValuePattern.Pattern)).Current.Value != "child value")
+                throw new InvalidOperationException("Owner action changed the child's duplicate Input.");
+            Run(childRequest with { Action = "set-text", AutomationId = "Input", Text = "child only" });
+            if (Value() != "owner only") throw new InvalidOperationException("Child action changed owner input.");
+            Run(childRequest with { Action = "close" }); checks.Add("owned-child-identical-selector-scope");
             Run(request with { Action = "screenshot", OutputPath = screenshot }); checks.Add("window-screenshot");
             if (new FileInfo(screenshot).Length < 1000) throw new InvalidOperationException("Screenshot is unexpectedly small.");
-            Run(request with { Action="close" });
-            WaitUntil(()=>probe.HasExited,"Scoped close request did not complete.");checks.Add("scoped-close-completes");
+            Run(request with { Action = "close" });
+            WaitUntil(() => probe.HasExited, "Scoped close request did not complete."); checks.Add("scoped-close-completes");
             return new { Scenario = "Synthetic WPF automation smoke", Success = true, Checks = checks, Screenshot = screenshot, UnexpectedDialogs = Array.Empty<string>() };
         }
         finally

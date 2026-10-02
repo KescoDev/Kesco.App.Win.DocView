@@ -15,7 +15,7 @@ namespace DocView.Presentation.Wpf;
 /// View owns/drains all actions and the controller on close; confirmed transitions are registered by Core, not this View.</remarks>
 internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
 {
-    private readonly SharedFolderCommandsController controller;
+    private readonly SharedFolderCommandsViewModel controller;
     private readonly SharedFolderMembershipViewModel model;
     private readonly bool? present;
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap }, status = new() { TextWrapping = TextWrapping.Wrap };
@@ -23,7 +23,7 @@ internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
     private readonly Button apply;
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task active = Task.CompletedTask; private bool closing, allowClose;
-    internal SharedFolderMembershipWindow(SharedFolderCommandsController controller, string caption, ILogger logger, bool? present = null, IReadOnlyList<int>? documentIds = null)
+    internal SharedFolderMembershipWindow(SharedFolderCommandsViewModel controller, string caption, ILogger logger, bool? present = null, IReadOnlyList<int>? documentIds = null)
     {
         model = new(controller, present, documentIds, ConfirmRemovalAsync, logger); DataContext = model;
         this.controller = controller; this.present = present; Title = present is null ? $"Свойства общей папки «{caption}»" : $"Расположения в общей папке «{caption}»"; Width = 550; Height = 290; MinWidth = 450; MinHeight = 240; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;

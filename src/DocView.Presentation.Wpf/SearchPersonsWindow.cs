@@ -18,7 +18,7 @@ namespace DocView.Presentation.Wpf;
 /// The owner awaits closure; shutdown drains queries, the recent-use queue and owned external windows.</remarks>
 internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
 {
-    private readonly SearchPersonEditorController controller;
+    private readonly SearchPersonEditorViewModel controller;
     private readonly Func<Window, string, CancellationToken, Task<IReadOnlyList<LookupEntry>?>> chooser;
     private readonly Func<int, CancellationToken, Task> openCard;
     private readonly TextBox input = new() { MaxLength = 4000 };
@@ -52,8 +52,13 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         Put(status, 8, 288, 266, 14, "Found.Persons.Status"); Put(ok, 122, 304, 75, 23, "Found.Persons.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 202, 304, 75, 23, "Found.Persons.Cancel");
         list.ItemsSource = controller.Items; TypeSelectionWindow.Virtualize(list); TypeSelectionWindow.Virtualize(hints);
-        popup = new() { PlacementTarget = input, Placement = PlacementMode.Bottom, StaysOpen = false,
-            Child = new Border { BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1), Background = SystemColors.WindowBrush, Child = hints } };
+        popup = new()
+        {
+            PlacementTarget = input,
+            Placement = PlacementMode.Bottom,
+            StaysOpen = false,
+            Child = new Border { BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1), Background = SystemColors.WindowBrush, Child = hints }
+        };
         AutomationProperties.SetAutomationId(hints, "Found.Persons.Hints");
         input.TextChanged += async (_, _) => { if (!closing && !external) await controller.InputAsync(input.Text); };
         input.PreviewKeyDown += async (_, args) =>

@@ -13,34 +13,34 @@ namespace DocView.Presentation.Wpf;
 /// Each invocation captures a new revision and returns only Application-validated IDs with authoritative directory
 /// captions, in page-supplied order. Empty configuration fails explicitly without opening production pages.
 /// Legacy query/message-party/list purpose is sent as non-authorizing bootstrap hints; real server adoption is deferred.</remarks>
-internal sealed class WebSelectionWorkflow(DesktopWebSelectionRuntime runtime,WebFormConfiguration configuration,
-    CatalogBrowser catalog,ILogger logger)
+internal sealed class WebSelectionWorkflow(DesktopWebSelectionRuntime runtime, WebFormConfiguration configuration,
+    CatalogBrowser catalog, ILogger logger)
 {
     private long revision;
     /// <summary>Preserves employee chooser purpose and returns a detached result for exactly the requesting first/second list.</summary>
-    internal Task<IReadOnlyList<LookupEntry>?> ChooseEmployeesAsync(Window owner,SearchEmployeeChooserRequest request,CancellationToken token)
-        =>ChooseAsync(owner,LookupKind.Employee,configuration.EmployeeSelector,
-            new("employee",true,request.Query,request.MessageParties,request.SecondList),token);
+    internal Task<IReadOnlyList<LookupEntry>?> ChooseEmployeesAsync(Window owner, SearchEmployeeChooserRequest request, CancellationToken token)
+        => ChooseAsync(owner, LookupKind.Employee, configuration.EmployeeSelector,
+            new("employee", true, request.Query, request.MessageParties, request.SecondList), token);
     /// <summary>Returns persons for the detached PersonBlock list; recent-use writes remain owned by its existing Application workflow.</summary>
-    internal Task<IReadOnlyList<LookupEntry>?> ChoosePersonsAsync(Window owner,string query,CancellationToken token)
-        =>ChooseAsync(owner,LookupKind.Person,configuration.PersonSelector,new("person",true,query),token);
-    private async Task<IReadOnlyList<LookupEntry>?> ChooseAsync(Window owner,LookupKind kind,Uri? address,BrowserLookupIntent intent,CancellationToken token)
+    internal Task<IReadOnlyList<LookupEntry>?> ChoosePersonsAsync(Window owner, string query, CancellationToken token)
+        => ChooseAsync(owner, LookupKind.Person, configuration.PersonSelector, new("person", true, query), token);
+    private async Task<IReadOnlyList<LookupEntry>?> ChooseAsync(Window owner, LookupKind kind, Uri? address, BrowserLookupIntent intent, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if(address is null||!await runtime.StartAsync(token))throw new NotSupportedException("Web selector configuration is deferred or unavailable.");
-        intent.Validate();IReadOnlyList<int>? accepted=null;
-        await using var controller=new WebSelectionController(runtime.Broker);
-        await controller.RunAsync(new(kind,true,Interlocked.Increment(ref revision)),async(session,ct)=>
+        if (address is null || !await runtime.StartAsync(token)) throw new NotSupportedException("Web selector configuration is deferred or unavailable.");
+        intent.Validate(); IReadOnlyList<int>? accepted = null;
+        await using var controller = new WebSelectionViewModel(runtime.Broker);
+        await controller.RunAsync(new(kind, true, Interlocked.Increment(ref revision)), async (session, ct) =>
         {
-            var endpoint=runtime.Register(session,address);
-            return await WebSelectionWindow.OpenAsync(owner,session,endpoint,address,configuration.AllowedOrigins,intent,logger,ct);
-        },ids=>accepted=ids.ToArray(),token);
+            var endpoint = runtime.Register(session, address);
+            return await WebSelectionWindow.OpenAsync(owner, session, endpoint, address, configuration.AllowedOrigins, intent, logger, ct);
+        }, ids => accepted = ids.ToArray(), token);
         token.ThrowIfCancellationRequested();
-        if(controller.HasError||controller.Outcome==WebSelectionState.Expired)throw new InvalidOperationException(controller.Status);
-        if(accepted is null)return null;
-        var names=kind==LookupKind.Employee?await catalog.SearchEmployeeNamesAsync(accepted,token):await catalog.SearchPersonNamesAsync(accepted,token);
-        var byId=names.ToDictionary(x=>x.Id);
-        if(accepted.Any(id=>!byId.ContainsKey(id)))throw new InvalidOperationException("Selected directory entries are no longer available.");
-        return accepted.Select(id=>byId[id]).ToArray();
+        if (controller.HasError || controller.Outcome == WebSelectionState.Expired) throw new InvalidOperationException(controller.Status);
+        if (accepted is null) return null;
+        var names = kind == LookupKind.Employee ? await catalog.SearchEmployeeNamesAsync(accepted, token) : await catalog.SearchPersonNamesAsync(accepted, token);
+        var byId = names.ToDictionary(x => x.Id);
+        if (accepted.Any(id => !byId.ContainsKey(id))) throw new InvalidOperationException("Selected directory entries are no longer available.");
+        return accepted.Select(id => byId[id]).ToArray();
     }
 }

@@ -35,8 +35,11 @@ public sealed class FolderRuleCoordinationTests
     [Fact]
     public async Task ProviderCannotReturnOutOfScopeTransitionsOrUnboundedPreview()
     {
-        var fake = new Fake { Apply = _ => Task.FromResult(new FolderRuleApplyResult(FolderRuleOutcome.Completed, 1,
-            new(1, 0, 0) { Changes = [new(1001, new(2, 1011), true)] })) };
+        var fake = new Fake
+        {
+            Apply = _ => Task.FromResult(new FolderRuleApplyResult(FolderRuleOutcome.Completed, 1,
+            new(1, 0, 0) { Changes = [new(1001, new(2, 1011), true)] }))
+        };
         await Assert.ThrowsAsync<InvalidDataException>(() => Service(fake).ApplyAsync(new(Rule, new(1), false), default));
         fake.Preview = _ => Task.FromResult(new FolderRulePreview(FolderRuleOutcome.Completed, 1001));
         await Assert.ThrowsAsync<InvalidDataException>(() => Service(fake).PreviewAsync(new(Rule, new(1), false), default));
@@ -46,7 +49,7 @@ public sealed class FolderRuleCoordinationTests
     {
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var fake = new Fake { Save = async ct => { entered.SetResult(); await Task.Delay(Timeout.Infinite, ct); return new(FolderRuleOutcome.Completed, Rule); } };
-        var controller = new FolderRulesController(Folder, "test", Service(fake), new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));
+        var controller = new FolderRulesViewModel(Folder, "test", Service(fake), new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));
         await controller.LoadAsync(); var draft = controller.BeginEdit(controller.Items.Single()); draft.Name = "changed";
         var first = controller.SaveAsync(draft); await entered.Task;
         Assert.Same(first, controller.SaveAsync(draft));

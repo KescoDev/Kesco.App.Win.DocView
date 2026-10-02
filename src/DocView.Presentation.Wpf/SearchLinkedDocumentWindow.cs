@@ -15,7 +15,7 @@ namespace DocView.Presentation.Wpf;
 /// read before returning a detached patch. No database or XML parsing belongs in this C# visual tree.</remarks>
 internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
 {
-    private readonly SearchLinkedDocumentController controller;
+    private readonly SearchLinkedDocumentViewModel controller;
     private readonly Func<Window, string, CancellationToken, Task<DocumentDetails?>> choose;
     private readonly CancellationTokenSource lifetime = new();
     private readonly TaskCompletionSource<IReadOnlyDictionary<string, string>?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);

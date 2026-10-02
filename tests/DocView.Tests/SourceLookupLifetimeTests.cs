@@ -15,7 +15,7 @@ public sealed class SourceLookupLifetimeTests
     {
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>());
         var probe = new Probe();
-        var picker = new LookupController(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance),
+        var picker = new LookupViewModel(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance),
             LookupKind.DocumentType, "0001C", LookupValueFormat.Types);
         var directory = picker.SearchAsync("");
         var names = picker.ResolveTypeNamesAsync(picker.Selected);
@@ -43,7 +43,7 @@ public sealed class SourceLookupLifetimeTests
         var probe = new Probe();
         var option = new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())
             .Apply("<Options/>", null, "ЛицаКонтрагенты", new Dictionary<string, string> { ["value"] = "0001,bad" }).Options.Single();
-        var editor = new SearchPersonEditorController(option, new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
+        var editor = new SearchPersonEditorViewModel(option, new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
         var hints = editor.InputAsync("A"); var names = editor.ResolveNamesAsync(editor.Items);
         await Task.WhenAll(probe.Generic.Entered.Task, probe.Names.Entered.Task).WaitAsync(TimeSpan.FromSeconds(3));
         var close = editor.DisposeAsync().AsTask();
@@ -67,7 +67,7 @@ public sealed class SourceLookupLifetimeTests
     {
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>());
         var probe = new Probe();
-        var picker = new PrintedFormPickerController(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
+        var picker = new PrintedFormPickerViewModel(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
         var read = picker.FilterAsync("", true, true);
         await probe.Types.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
         await probe.Forms.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
@@ -93,7 +93,7 @@ public sealed class SourceLookupLifetimeTests
     {
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>());
         var probe = new Probe(); var chosen = new List<IReadOnlyList<LookupEntry>>();
-        await using var input = new SearchEmployeeInputController(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance), chosen.Add);
+        await using var input = new SearchEmployeeInputViewModel(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance), chosen.Add);
         var old = input.InputAsync("old", confirm: true);
         await probe.Employees.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
         var current = input.InputAsync("new");
@@ -109,7 +109,7 @@ public sealed class SourceLookupLifetimeTests
     {
         using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>());
         var probe = new Probe();
-        var picker = new StoragePickerController(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
+        var picker = new StoragePickerViewModel(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
         var read = picker.InitializeAsync(null);
         await probe.Storages.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
         var close = picker.DisposeAsync().AsTask();

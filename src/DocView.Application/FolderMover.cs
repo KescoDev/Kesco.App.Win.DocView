@@ -17,7 +17,7 @@ public interface IFolderMover
 
 /// <summary>Application use case for ordinary/Ctrl folder drops and the accessible destination dialog.</summary>
 /// <remarks>
-/// FolderMoveController owns/awaits each call on the presentation context; this service captures no UI context.
+/// FolderMoveViewModel owns/awaits each call on the presentation context; this service captures no UI context.
 /// A 30-second default deadline bounds the provider. Confirmed commits survive late cancellation; unknown outcomes require refresh.
 /// Logs identities/outcome/timing, never folder names or raw SQL. No automatic retries or schema changes.
 /// </remarks>
@@ -29,9 +29,15 @@ public sealed class FolderMover(IFolderMover provider, ILogger<FolderMover> logg
         if (!move.HasValidIdentities) throw new ArgumentException("Invalid folder move identities.", nameof(move));
         using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(),
-            ["Operation"] = "Folder.Move", ["FolderId"] = move.Source.FolderId!.Value,
-            ["DestinationId"] = move.Destination.FolderId ?? 0, ["Kind"] = move.Kind, ["Provider"] = provider.GetType().Name });
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = Guid.NewGuid(),
+            ["Operation"] = "Folder.Move",
+            ["FolderId"] = move.Source.FolderId!.Value,
+            ["DestinationId"] = move.Destination.FolderId ?? 0,
+            ["Kind"] = move.Kind,
+            ["Provider"] = provider.GetType().Name
+        });
         var watch = Stopwatch.StartNew(); string outcome = "Failed";
         logger.LogInformation("Folder move started");
         try
@@ -47,7 +53,7 @@ public sealed class FolderMover(IFolderMover provider, ILogger<FolderMover> logg
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "CancelledReconcile"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         { outcome = "TimedOutReconcile"; throw new TimeoutException("Folder move deadline exceeded; reconcile state."); }
-        catch (Exception error) { logger.LogError(error,"Folder move failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error, "Folder move failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder move ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

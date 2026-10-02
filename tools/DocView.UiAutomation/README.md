@@ -22,6 +22,11 @@ parallel input scenarios or target unrelated user applications.
 
 Prefer unique AutomationId (or Name) with InvokePattern/ValuePattern or
 SelectionItemPattern (`select` for tree nodes/grid rows). Inspection
+uses the UIA ownership tree; actions additionally stop at the nearest Window
+boundary. An owned top-level WPF window may appear below its owner in UIA, but
+identical control IDs in that child must never make the owner's selector ambiguous
+or redirect an action. The probe self-test covers duplicate `Input` IDs and checks
+that neither window's text changes when the other is targeted. Inspection
 is bounded to 500 controls and depth six. Text values are omitted, but names,
 titles and screenshots can still contain sensitive data: use synthetic fixtures
 and keep artifacts outside Git. Password controls reject `set-text`.

@@ -13,9 +13,9 @@ namespace DocView.Presentation.Wpf;
 internal sealed class SearchQueryReviewWindow : Window
 {
     private readonly TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly SearchResultsController controller;
+    private readonly SearchResultsViewModel controller;
     private bool accepted;
-    internal SearchQueryReviewWindow(SearchResultsController controller)
+    internal SearchQueryReviewWindow(SearchResultsViewModel controller)
     {
         this.controller = controller;
         Title = "Поиск документов"; Width = 520; Height = 300; MinWidth = 360; MinHeight = 220;
@@ -31,8 +31,13 @@ internal sealed class SearchQueryReviewWindow : Window
         buttons.Children.Add(yes); buttons.Children.Add(no);
         var prompt = new TextBlock { Text = controller.Status, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
         DockPanel.SetDock(prompt, Dock.Top); panel.Children.Add(prompt);
-        panel.Children.Add(new TextBox { Text = controller.ReviewText, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        panel.Children.Add(new TextBox
+        {
+            Text = controller.ReviewText,
+            IsReadOnly = true,
+            TextWrapping = TextWrapping.Wrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        });
         yes.Click += (_, _) => { accepted = controller.NeedsConfirmation; Close(); };
         no.Click += (_, _) => Close();
         controller.PropertyChanged += Changed;

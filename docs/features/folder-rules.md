@@ -77,7 +77,7 @@ matcher. Настоящая серверная доставка и её конк
   проверен только на SQL Server 2022.
 - Simulation: immutable publication под общим folder lock; fault/cancellation
   до commit; отдельное пространство заместителя и явный отзыв доступа.
-- Presentation.Core: FolderRulesController, одна bounded очередь ёмкостью 1,
+- Presentation.Core: FolderRulesViewModel, одна bounded очередь ёмкостью 1,
   detached editor, captured preview и общая WorkHistory. Повторное действие
   разделяет активную Task; dispose отменяет и дренирует consumer.
 - WPF: owned modeless list/editor/apply windows, C# visual tree и виртуализация.

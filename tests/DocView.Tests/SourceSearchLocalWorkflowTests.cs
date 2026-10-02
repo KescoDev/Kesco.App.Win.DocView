@@ -39,7 +39,7 @@ public sealed class SourceSearchLocalWorkflowTests
     {
         var drafts = new SearchEntryDrafts(Editor()); Assert.Equal(SearchEntryDrafts.Empty, await drafts.FromTextAsync(""));
         var found = new SimulatedFoundSearchStore([new(1, "Один", "", "", null)]);
-        await using var controller = new FoundSearchController(new(found, NullLogger<FoundSearchService>.Instance), new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
+        await using var controller = new FoundSearchViewModel(new(found, NullLogger<FoundSearchService>.Instance), new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
         await controller.ReviewXmlForSelectionAsync(SearchEntryDrafts.Empty);
         Assert.True(controller.CanConfirmXml); Assert.Null(controller.ReviewedReadQuery);
         await controller.ConfirmXmlSearchAsync(); Assert.NotNull(controller.ReviewedReadQuery);
@@ -53,7 +53,7 @@ public sealed class SourceSearchLocalWorkflowTests
         var found = new SimulatedFoundSearchStore([new(1, "Один", "", "", null), new(2, "Два", "", "", null)]);
         var service = new FoundSearchService(found, NullLogger<FoundSearchService>.Instance);
         await service.SearchAsync(new FoundIdSearch([1], FoundSearchMode.Replace), default);
-        await using var controller = new FoundSearchController(service, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
+        await using var controller = new FoundSearchViewModel(service, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
         string xml = "<Options><Option name='КодДокумента' value='2'/>" + (brokenCondition ? "<Option name='future' value='keep'/>" : "") + "</Options>";
         await controller.ReviewXmlForSelectionAsync(xml);
         if (brokenCondition) { Assert.True(controller.CanConfirmXml); Assert.Null(controller.ReviewedReadQuery); await controller.ConfirmXmlSearchAsync(); }
@@ -66,7 +66,7 @@ public sealed class SourceSearchLocalWorkflowTests
     public async Task EditingInvalidatesReadOnlyConfirmationAndMalformedEnvelopeNeverBecomesUnrestricted()
     {
         var found = new SimulatedFoundSearchStore([]);
-        await using var controller = new FoundSearchController(new(found, NullLogger<FoundSearchService>.Instance), new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
+        await using var controller = new FoundSearchViewModel(new(found, NullLogger<FoundSearchService>.Instance), new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
         await controller.ReviewXmlForSelectionAsync(SearchEntryDrafts.Empty); Assert.True(controller.CanConfirmXml);
         controller.InvalidateXmlReview(); await controller.ConfirmXmlSearchAsync(); Assert.Null(controller.ReviewedReadQuery);
         await controller.ReviewXmlForSelectionAsync("<Options"); Assert.False(controller.CanConfirmXml); Assert.Null(controller.ReviewedReadQuery);
@@ -99,7 +99,7 @@ public sealed class SourceSearchLocalWorkflowTests
     [Fact]
     public async Task PickerDoesNotChooseFirstRowAndRechecksRevokedAccessBeforeAccept()
     {
-        var reader = new ControlledReader(); await using var picker = new SearchDocumentPickerController(Browser(reader), 1, Query(1));
+        var reader = new ControlledReader(); await using var picker = new SearchDocumentPickerViewModel(Browser(reader), 1, Query(1));
         await picker.LoadPageAsync(); Assert.Null(picker.SelectedId); Assert.False(picker.CanAccept);
         await picker.SelectAsync(999); Assert.Null(picker.Details);
         await picker.SelectAsync(1); Assert.True(picker.CanAccept);
@@ -109,7 +109,7 @@ public sealed class SourceSearchLocalWorkflowTests
     [Fact]
     public async Task AcceptanceIgnoringCancellationCannotReturnAfterSelectionChanged()
     {
-        var reader = new ControlledReader(); await using var picker = new SearchDocumentPickerController(Browser(reader), 1, Query(1));
+        var reader = new ControlledReader(); await using var picker = new SearchDocumentPickerViewModel(Browser(reader), 1, Query(1));
         await picker.LoadPageAsync(); await picker.SelectAsync(1); reader.BlockOne = true;
         var acceptance = picker.AcceptAsync(); await reader.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await picker.SelectAsync(2); reader.Release.TrySetResult(Card(1));
@@ -118,7 +118,7 @@ public sealed class SourceSearchLocalWorkflowTests
     [Fact]
     public async Task CancellationAndPageChangesClearTheOldAcceptableCard()
     {
-        var reader = new ControlledReader(); await using var picker = new SearchDocumentPickerController(Browser(reader), 1, Query(1));
+        var reader = new ControlledReader(); await using var picker = new SearchDocumentPickerViewModel(Browser(reader), 1, Query(1));
         await picker.LoadPageAsync(); await picker.SelectAsync(1);
         using var cancelled = new CancellationTokenSource(); cancelled.Cancel(); Assert.Null(await picker.AcceptAsync(cancelled.Token));
         await picker.LoadPageAsync(100); Assert.Null(picker.Details); Assert.False(picker.CanAccept);

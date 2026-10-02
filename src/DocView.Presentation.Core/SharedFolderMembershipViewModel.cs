@@ -10,14 +10,14 @@ namespace DocView.Presentation.Core;
 /// rechecks cancellation afterwards and invokes the original scoped transaction once. No owner work semantics.</remarks>
 public sealed class SharedFolderMembershipViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
-    private readonly SharedFolderCommandsController controller;
+    private readonly SharedFolderCommandsViewModel controller;
     private readonly bool? present;
     private readonly Func<Task<bool>> confirmRemoval;
     private string input, error = "";
     private bool stopping;
     private Task? disposal;
     /// <summary>Seeds a detached input and captures the exact incoming folder command mode.</summary>
-    public SharedFolderMembershipViewModel(SharedFolderCommandsController controller, bool? present, IReadOnlyList<int>? identities,
+    public SharedFolderMembershipViewModel(SharedFolderCommandsViewModel controller, bool? present, IReadOnlyList<int>? identities,
         Func<Task<bool>> confirmRemoval, ILogger logger)
     {
         this.controller = controller; this.present = present; this.confirmRemoval = confirmRemoval; input = string.Join(";", identities ?? []);

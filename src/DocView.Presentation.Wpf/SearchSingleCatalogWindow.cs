@@ -17,7 +17,7 @@ namespace DocView.Presentation.Wpf;
 /// Parent awaits actual closure, including controller disposal; only OK returns a value patch.</remarks>
 internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
 {
-    private readonly LookupController controller;
+    private readonly LookupViewModel controller;
     private readonly ListBox list = new() { DisplayMemberPath = nameof(LookupEntry.Caption) };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Button ok = new() { Content = "OK", IsDefault = true };
@@ -26,7 +26,7 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
     private IReadOnlyList<LookupEntry>? rendered;
     private bool rendering, closing, allowClose;
 
-    internal SearchSingleCatalogWindow(LookupController controller)
+    internal SearchSingleCatalogWindow(LookupViewModel controller)
     {
         if (controller.Multiple || controller.Kind is not (LookupKind.Accounting or LookupKind.FinancialType))
             throw new ArgumentException("Expected a single accounting or financial-type lookup.", nameof(controller));

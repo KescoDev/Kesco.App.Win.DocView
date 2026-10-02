@@ -2,7 +2,7 @@
 
 Аудит 01.10.2026: подготовка отправки (прочтение выбранных строк и захват следующего
 ID) и решение о переходе после подтверждения перенесены из MainWindow в общий
-ArchiveInteractionController. WPF владеет окном редактора, но не этой логикой.
+ArchiveInteractionService. WPF владеет окном редактора, но не этой логикой.
 ArchiveInteractionTests проверяют прочтение/историю, отсечение устаревших строк,
 отсутствие перехода у пакета и условия advance. Поведение не изменено.
 
@@ -58,7 +58,7 @@ WorkBatchService. MessageSendResult хранит известные ID подт�
 подтверждением доставки каждому адресату. Отмена после commit сохраняет receipt.
 Ни сообщение, ни частичная/неопределённая отправка не повторяются автоматически.
 
-MessageComposeService читает авторизованный контекст; MessageSendController
+MessageComposeService читает авторизованный контекст; MessageSendViewModel
 владеет Channel ёмкости 1 и одним consumer на presentation context. Повторные
 нажатия во время операции получают ту же Task. Подтверждённая отправка закрывает
 редактирование; частичный/неопределённый исход требует сверки. Достоверный отказ
@@ -123,7 +123,7 @@ EmployeeBlock пока заменён последовательным доба�
 
 - MessageSendTests: нормализация, границы, последовательность, partial commit,
   cancellation/deadline, запрет удаления при ошибке, root/папка.
-- MessageSendControllerTests: подписчики/себя/check-all/списки, корректируемый
+- MessageSendViewModelTests: подписчики/себя/check-all/списки, корректируемый
   отказ до записи, whole-send gate, shutdown с поздним commit, GotoNext по ID.
 - MessageSendSqlStandTests: DIV-003, скрытые документы, реальный отправитель,
   неактивный адресат, original delivery, настройка GotoNext, откат Prepare,

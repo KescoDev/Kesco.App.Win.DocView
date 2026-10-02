@@ -10,10 +10,10 @@ using DocView.Presentation.Core;
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Passive modeless alternative to folder drag, with a keyboard-accessible destination and Into/Before choice.</summary>
-/// <remarks>MainWindow owns the view; FolderMoveController owns captured state, validation, writes and cancellation.</remarks>
+/// <remarks>MainWindow owns the view; FolderMoveViewModel owns captured state, validation, writes and cancellation.</remarks>
 internal sealed class FolderMoveWindow : Window
 {
-    private readonly FolderMoveController controller;
+    private readonly FolderMoveViewModel controller;
     private readonly ListBox targets;
     private readonly RadioButton before;
     private readonly Button confirm;
@@ -21,7 +21,7 @@ internal sealed class FolderMoveWindow : Window
     private bool closing, allowClose;
 
     /// <summary>Builds the captured source caption, virtualized destination list, placement choices and observed operation status.</summary>
-    internal FolderMoveWindow(FolderMoveController controller)
+    internal FolderMoveWindow(FolderMoveViewModel controller)
     {
         this.controller = controller;
         Title = "Переместить папку"; Width = 600; Height = 470; MinWidth = 460; MinHeight = 340;

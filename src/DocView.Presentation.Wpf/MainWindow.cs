@@ -29,9 +29,9 @@ internal sealed partial class MainWindow : Window
     /// <summary>Nonzero when owned resource cleanup failed; Program preserves it after the message loop exits.</summary>
     internal int ShutdownExitCode { get; private set; }
     private readonly ArchiveViewModel model;
-    private readonly ArchiveWorkspaceController workspace;
-    private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupController> lookupFactory;
-    private readonly ArchiveInteractionController interactions;
+    private readonly ArchiveWorkspaceViewModel workspace;
+    private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel> lookupFactory;
+    private readonly ArchiveInteractionService interactions;
     private readonly IAsyncDisposable logs;
     private readonly ILogger logger;
     private readonly Button refresh, cancel, previous, next;
@@ -43,28 +43,28 @@ internal sealed partial class MainWindow : Window
     private readonly DesktopWebSelectionRuntime? webSelections;
     private readonly ArchiveCopyEvents? copyEvents;
     private bool closing, allowClose;
-    private readonly FolderController folderController;
+    private readonly FolderViewModel folderViewModel;
     private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
     private Window? folderEditor;
-    private readonly Func<int, DocumentWorkController>? documentWorkFactory;
+    private readonly Func<int, DocumentWorkViewModel>? documentWorkFactory;
     private readonly Button findDocument, workPlaces, editWork, endWork;
     private readonly Button searchDocuments;
-    private readonly Func<FoundSearchController>? searchFactory;
-    private readonly Func<WorkFolderKey, int[], bool, WorkBatchController>? workBatchFactory;
-    private readonly WorkHistoryController? history;
+    private readonly Func<FoundSearchViewModel>? searchFactory;
+    private readonly Func<WorkFolderKey, int[], bool, WorkBatchViewModel>? workBatchFactory;
+    private readonly WorkHistoryViewModel? history;
     private readonly Button undoWork, redoWork, clearHistory;
     private readonly TextBlock historyStatus;
     private readonly DataGrid documents;
-    private IAsyncDisposable? workController;
+    private IAsyncDisposable? workViewModel;
     private Window? workWindow;
     private readonly MessagePane? messagePane;
     private readonly Button? markRead;
     private readonly TextBlock? readStatus;
-    private readonly Func<MailingListController>? mailingFactory;
+    private readonly Func<MailingListViewModel>? mailingFactory;
     private readonly Button? mailingLists;
-    private readonly Func<WorkFolderKey, int[], MessageSendController>? sendFactory;
+    private readonly Func<WorkFolderKey, int[], MessageSendViewModel>? sendFactory;
     private readonly Button? sendMessage;
-    private readonly NotificationController notifications;
+    private readonly NotificationCoordinator notifications;
     private readonly INotificationReceiver? notificationSource;
     private readonly NotificationSubscriptionSession? subscriptions;
     private readonly SelectedImageFileObserver? imageFiles;
@@ -72,12 +72,12 @@ internal sealed partial class MainWindow : Window
     private bool archiveLoaded;
 
     /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
-    internal MainWindow(ArchiveViewModel model, bool demo, IAsyncDisposable logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey, int[], bool, WorkBatchController>? workBatchFactory = null, WorkHistoryController? history = null, Func<MailingListController>? mailingFactory = null, Func<WorkFolderKey, int[], MessageSendController>? sendFactory = null,
+    internal MainWindow(ArchiveViewModel model, bool demo, IAsyncDisposable logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkViewModel>? documentWorkFactory = null, Func<WorkFolderKey, int[], bool, WorkBatchViewModel>? workBatchFactory = null, WorkHistoryViewModel? history = null, Func<MailingListViewModel>? mailingFactory = null, Func<WorkFolderKey, int[], MessageSendViewModel>? sendFactory = null,
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
-        Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
-        CatalogController? catalog = null, Func<LookupKind, string, LookupValueFormat, bool, LookupController>? lookupFactory = null, SearchResultsController? searchResults = null,
+        Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchViewModel>? searchFactory = null,
+        CatalogViewModel? catalog = null, Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory = null, SearchResultsViewModel? searchResults = null,
         SourceSearchWorkflow? searchWorkflow = null, IWorkspaceDisplayStore? displayStore = null,
-        Func<WorkFolderKey, string, FolderRulesController>? folderRulesFactory = null, SharedFolderService? sharedFolderService = null,
+        Func<WorkFolderKey, string, FolderRulesViewModel>? folderRulesFactory = null, SharedFolderService? sharedFolderService = null,
         Func<Action<DatabaseNotification>, SelectedImageFileObserver>? imageFileObserverFactory = null,
         ElectronicFormNavigationService? electronicForms = null, WebFormConfiguration? webForms = null,
         Func<DocumentReadContext, int, Action<DatabaseNotification>, DocumentWindow>? documentWindowFactory = null,
@@ -90,7 +90,7 @@ internal sealed partial class MainWindow : Window
         this.copyEvents = copyEvents;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
-        workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersController(sharedFolderService));
+        workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
         this.lookupFactory = lookupFactory ?? throw new ArgumentNullException(nameof(lookupFactory));
         interactions = new(model);
         this.previewResources = previewResources;
@@ -103,15 +103,15 @@ internal sealed partial class MainWindow : Window
         this.mailingFactory = mailingFactory;
         this.sendFactory = sendFactory;
         this.notificationSource = notificationSource;
-        notifications = new NotificationController(async (batch, token) =>
+        notifications = new NotificationCoordinator(async (batch, token) =>
         {
             subscriptions?.RequestReconciliation();
             await (await Dispatcher.InvokeAsync(() => ReconcileDocumentViewsAsync(batch, token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
         subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
         documentFileObserverFactory = imageFileObserverFactory; imageFiles = imageFileObserverFactory?.Invoke(hint => notifications.Publish(hint));
-        folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
-        shell = new(workspace, model, folderController, history,
+        folderViewModel = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
+        shell = new(workspace, model, folderViewModel, history,
             new(searchWorkflow is not null, documentWorkFactory is not null, workBatchFactory is not null,
                 mailingFactory is not null, sendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null), logger);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
@@ -265,10 +265,10 @@ internal sealed partial class MainWindow : Window
         list.Children.Add(documents);
         card = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 26 };
         AutomationProperties.SetAutomationId(card, "Archive.DocumentCard");
-        if (model.Messages is { } messageController)
+        if (model.Messages is { } messageViewModel)
         {
-            messagePane = new MessagePane(messageController, RunAsync);
-            messageController.PropertyChanged += ModelChanged;
+            messagePane = new MessagePane(messageViewModel, RunAsync);
+            messageViewModel.PropertyChanged += ModelChanged;
         }
         Content = CreateLegacyLayout(tree, list, CreatePreviewPane());
         model.PropertyChanged += ModelChanged;
@@ -418,7 +418,7 @@ internal sealed partial class MainWindow : Window
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
         { deferredRootRefresh = false; notifications.RequestReconciliation(); }
-        model.ReadMarks?.SetSuspended(closing || !workspace.IsWork || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy == true);
+        model.ReadMarks?.SetSuspended(closing || !workspace.IsWork || folderViewModel.ActiveEditor is not null || workWindow is not null || history?.IsBusy == true);
         if (markRead is not null)
         {
             markRead.Content = shell.ReadToggleCaption;
@@ -460,12 +460,12 @@ internal sealed partial class MainWindow : Window
     private Task OpenRenameAsync()
     {
         if (!CanRenameFolder()) return Task.CompletedTask;
-        var edit = folderController.BeginRename();
+        var edit = folderViewModel.BeginRename();
         folderEditor = new FolderNameWindow(edit, logger: logger) { Owner = this };
         folderEditor.Closed += async (_, _) =>
         {
             folderEditor = null;
-            if (!closing) await RunAsync(() => folderController.CompleteAsync(edit));
+            if (!closing) await RunAsync(() => folderViewModel.CompleteAsync(edit));
             UpdateState();
         };
         folderEditor.Show(); UpdateState();
@@ -479,7 +479,7 @@ internal sealed partial class MainWindow : Window
     private void WireFolderDragging(TreeView tree)
     {
         Point? origin = null; FolderNode? source = null;
-        FolderMoveController? drag = null; WorkFolderKey? destination = null; FolderMoveKind kind = default;
+        FolderMoveViewModel? drag = null; WorkFolderKey? destination = null; FolderMoveKind kind = default;
         tree.AllowDrop = true;
         tree.ToolTip = "Перетащите папку внутрь другой. Ctrl + перетаскивание — перед папкой.";
         FolderNode? NodeAt(object original) => original is DependencyObject element ? FolderItemFromElement(element)?.DataContext as FolderNode : null;
@@ -491,19 +491,19 @@ internal sealed partial class MainWindow : Window
             var delta = e.GetPosition(tree) - start;
             if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             origin = null;
-            if (!workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
+            if (!workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanMove || source?.Key != model.SelectedFolder?.Key) return;
             await RunAsync(async () =>
             {
-                var operation = folderController.BeginMove(); drag = operation; destination = null; UpdateState();
+                var operation = folderViewModel.BeginMove(); drag = operation; destination = null; UpdateState();
                 try
                 {
-                    DragDrop.DoDragDrop(tree, new DataObject(typeof(FolderMoveController), operation), DragDropEffects.Move);
+                    DragDrop.DoDragDrop(tree, new DataObject(typeof(FolderMoveViewModel), operation), DragDropEffects.Move);
                     if (!closing && destination is { } target) await operation.ConfirmAsync(target, kind);
                 }
                 finally
                 {
                     drag = null;
-                    await folderController.CompleteAsync(operation);
+                    await folderViewModel.CompleteAsync(operation);
                     if (!closing && operation.Error.Length > 0) model.ShowFolderOperationError(operation.Error);
                     UpdateState();
                 }
@@ -513,8 +513,8 @@ internal sealed partial class MainWindow : Window
         {
             var target = NodeAt(e.OriginalSource);
             var mode = e.KeyStates.HasFlag(DragDropKeyStates.ControlKey) ? FolderMoveKind.Before : FolderMoveKind.Into;
-            bool allowed = !closing && drag is not null && e.Data.GetDataPresent(typeof(FolderMoveController)) &&
-                ReferenceEquals(e.Data.GetData(typeof(FolderMoveController)), drag) && target is not null && drag.CanMoveTo(target.Key, mode);
+            bool allowed = !closing && drag is not null && e.Data.GetDataPresent(typeof(FolderMoveViewModel)) &&
+                ReferenceEquals(e.Data.GetData(typeof(FolderMoveViewModel)), drag) && target is not null && drag.CanMoveTo(target.Key, mode);
             e.Effects = allowed ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true;
             if (drop && allowed) { destination = target!.Key; kind = mode; }
         }
@@ -533,13 +533,13 @@ internal sealed partial class MainWindow : Window
     /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
     private Task OpenMoveAsync()
     {
-        if (closing || !workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderController.CanMove) return Task.CompletedTask;
-        var operation = folderController.BeginMove();
+        if (closing || !workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanMove) return Task.CompletedTask;
+        var operation = folderViewModel.BeginMove();
         folderEditor = new FolderMoveWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
         {
             folderEditor = null;
-            if (!closing) await RunAsync(() => folderController.CompleteAsync(operation));
+            if (!closing) await RunAsync(() => folderViewModel.CompleteAsync(operation));
             UpdateState();
         };
         folderEditor.Show(); UpdateState(); return Task.CompletedTask;
@@ -548,13 +548,13 @@ internal sealed partial class MainWindow : Window
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
     private Task OpenDeleteAsync()
     {
-        if (closing || !workspace.IsWork || workWindow is not null || catalogDialog is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderController.CanDelete) return Task.CompletedTask;
-        var operation = folderController.BeginDelete();
+        if (closing || !workspace.IsWork || workWindow is not null || catalogDialog is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanDelete) return Task.CompletedTask;
+        var operation = folderViewModel.BeginDelete();
         folderEditor = new FolderDeleteWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
         {
             folderEditor = null;
-            if (!closing) await RunAsync(() => folderController.CompleteAsync(operation));
+            if (!closing) await RunAsync(() => folderViewModel.CompleteAsync(operation));
             UpdateState();
         };
         folderEditor.Show(); UpdateState(); return Task.CompletedTask;
@@ -564,12 +564,12 @@ internal sealed partial class MainWindow : Window
     private Task OpenCreateAsync()
     {
         if (!CanCreateFolder()) return Task.CompletedTask;
-        var edit = folderController.BeginCreate();
+        var edit = folderViewModel.BeginCreate();
         folderEditor = new FolderNameWindow(edit, create: true, logger: logger) { Owner = this };
         folderEditor.Closed += async (_, _) =>
         {
             folderEditor = null;
-            if (!closing) await RunAsync(() => folderController.CompleteAsync(edit));
+            if (!closing) await RunAsync(() => folderViewModel.CompleteAsync(edit));
             UpdateState();
         };
         folderEditor.Show(); UpdateState();
@@ -587,10 +587,10 @@ internal sealed partial class MainWindow : Window
         var source = model.SelectedFolder!.Key;
         var context = await interactions.PrepareCapturedSendAsync(source, CapturedDocuments());
         if (closing || workWindow is not null || !workspace.IsWork || model.SelectedFolder?.Key != context.Source) return;
-        var operation = sendFactory!(context.Source, context.Documents.ToArray()); workController = operation; workWindow = new MessageSendWindow(operation, mailingFactory!) { Owner = this };
+        var operation = sendFactory!(context.Source, context.Documents.ToArray()); workViewModel = operation; workWindow = new MessageSendWindow(operation, mailingFactory!) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
-            await operation.DisposeAsync(); workWindow = null; workController = null;
+            await operation.DisposeAsync(); workWindow = null; workViewModel = null;
             if (!closing) await RunAsync(async () =>
             {
                 await interactions.CompleteSendAsync(context, operation); workspace.ReconcileSelection();
@@ -603,8 +603,8 @@ internal sealed partial class MainWindow : Window
     private Task OpenMailingListsAsync()
     {
         if (!CanOpenMailingLists) return Task.CompletedTask;
-        var operation = mailingFactory!(); workController = operation; workWindow = new MailingListWindow(operation) { Owner = this };
-        workWindow.Closed += async (_, _) => { await operation.DisposeAsync(); workWindow = null; workController = null; UpdateState(); };
+        var operation = mailingFactory!(); workViewModel = operation; workWindow = new MailingListWindow(operation) { Owner = this };
+        workWindow.Closed += async (_, _) => { await operation.DisposeAsync(); workWindow = null; workViewModel = null; UpdateState(); };
         workWindow.Show(); UpdateState(); return Task.CompletedTask;
     }
     /// <summary>Captures current source selection across pages; stale UI containers cannot redirect a batch after navigation.</summary>
@@ -620,11 +620,11 @@ internal sealed partial class MainWindow : Window
     {
         var ids = CapturedDocumentIds();
         if (!shell.CanEditWork) return Task.CompletedTask;
-        var operation = workBatchFactory!(model.SelectedFolder!.Key, ids, ending); workController = operation;
+        var operation = workBatchFactory!(model.SelectedFolder!.Key, ids, ending); workViewModel = operation;
         workWindow = new WorkBatchWindow(operation, logger) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
-            await operation.DisposeAsync(); workWindow = null; workController = null;
+            await operation.DisposeAsync(); workWindow = null; workViewModel = null;
             if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
             UpdateState();
         };
@@ -635,11 +635,11 @@ internal sealed partial class MainWindow : Window
     private Task OpenDocumentWorkAsync(int? documentId)
     {
         if (!CanOpenDocumentWork) return Task.CompletedTask;
-        var operation = documentWorkFactory!(shell.WorkEmployeeId!.Value); workController = operation;
+        var operation = documentWorkFactory!(shell.WorkEmployeeId!.Value); workViewModel = operation;
         workWindow = new DocumentWorkWindow(operation, documentId, logger) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
-            await operation.DisposeAsync(); workWindow = null; workController = null;
+            await operation.DisposeAsync(); workWindow = null; workViewModel = null;
             if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
             UpdateState();
         };
@@ -713,12 +713,12 @@ internal sealed partial class MainWindow : Window
             logger.LogDebug("Main window notification shutdown completed");
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
-            else if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             logger.LogDebug("Main window child workflow shutdown completed");
             await shell.DisposeAsync();
             if (model.ReadMarks is { } reads) { await reads.DisposeAsync(); reads.PropertyChanged -= ModelChanged; }
-            if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
-            else await folderController.DisposeAsync();
+            if (folderEditor is { } editor) { editor.IsEnabled = false; await folderViewModel.DisposeAsync(); editor.Close(); }
+            else await folderViewModel.DisposeAsync();
             if (history is not null) { await history.DisposeAsync(); history.PropertyChanged -= ModelChanged; }
             if (columnsWindow is { } columns) await columns.CloseOwnedAsync();
             await display.DisposeAsync();

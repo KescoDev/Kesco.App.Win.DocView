@@ -13,8 +13,8 @@
 один DELETE родителя не воспроизводит `DeleteAll`.
 
 Model: `FolderDeletion`, состояние дерева и независимое состояние подтверждения.
-Controller: `FolderController` фиксирует цель и применяет результат;
-`FolderDeleteController` разрешает одну явную попытку подтверждения. View:
+Controller: `FolderViewModel` фиксирует цель и применяет результат;
+`FolderDeleteViewModel` разрешает одну явную попытку подтверждения. View:
 `FolderDeleteWindow`, немодальный C# WPF, Yes/No/Cancel с безопасным default No.
 Application `FolderDeleter` запрещает root, задаёт срок 30 секунд и проверяет
 ответ. `IFolderDeleter` отделяет DBMS; SQL остаётся в `SqlFolderWriter`, исполнение

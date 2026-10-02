@@ -14,8 +14,12 @@ older branch/publication instructions below:
   translation and framework-specific window/image/browser lifetime. Use portable
   commands with observed asynchronous execution; never depend on WPF CommandManager
   or Dispatcher in ViewModels. Domain/Application remain independent of UI.
-  Existing `*Controller` names may remain where the class already fulfils the
-  ViewModel role or is a service behind a ViewModel; renaming alone is not migration.
+  **Naming decision 2026-10-03:** name presentation state types and their source
+  files `*ViewModel`, including partial files. Update construction, contracts,
+  tests and documentation together. Stateless interaction orchestration and
+  background coordinators use purpose-specific `*Service`/`*Coordinator` names;
+  never label a technical worker a ViewModel solely to remove `Controller`.
+  Naming must reflect the audited responsibility; renaming alone is not migration.
   No WPF/Avalonia controls or concrete providers may enter shared presentation APIs.
   Review these boundaries at every stage and maintain the
   [intermediate MVVM audit and assignment](docs/audits/mvvm-intermediate.md).
@@ -394,6 +398,8 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 .\tools\Invoke-DocViewUi.ps1 -Action self-test
 .\tools\Test-DocViewShell.ps1
 .\tools\Test-DocViewArchive.ps1
+.\tools\Test-DocViewContent.ps1
+.\tools\Test-DocViewNativeContent.ps1
 .\tools\Invoke-DocViewUi.ps1 -Action list
 ```
 

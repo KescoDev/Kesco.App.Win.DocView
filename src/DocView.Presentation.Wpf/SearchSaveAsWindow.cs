@@ -11,11 +11,11 @@ namespace DocView.Presentation.Wpf;
 
 /// <summary>Legacy SaveAsDialog layout: saved names above a new name, then Save/Cancel (224×237 client).</summary>
 /// <remarks>Names load one bounded page on opening; a context menu exposes further pages without eager catalog
-/// materialization. The borrowed FoundSearchController owns CAS/overwrite/reconciliation. Closing cancels and
+/// materialization. The borrowed FoundSearchViewModel owns CAS/overwrite/reconciliation. Closing cancels and
 /// awaits only this View's accepted task; its search-window owner disposes the shared controller afterwards.</remarks>
 internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
 {
-    private readonly FoundSearchController controller;
+    private readonly FoundSearchViewModel controller;
     private readonly ListBox names;
     private readonly TextBox name;
     private readonly Button apply;
@@ -23,7 +23,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
     private readonly TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task active = Task.CompletedTask;
     private bool accepted, closing, allowClose, busy;
-    internal SearchSaveAsWindow(FoundSearchController controller)
+    internal SearchSaveAsWindow(FoundSearchViewModel controller)
     {
         this.controller = controller;
         Title = "Сохранить как запрос ..."; SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
@@ -64,7 +64,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
     private async Task SaveAsync()
     {
         if (controller.SavedRequiresReconciliation) { await controller.RefreshSavedAsync(); return; }
-        if (controller.CriteriaDocument is not {} document) return;
+        if (controller.CriteriaDocument is not { } document) return;
         long version = controller.SavedWriteVersion;
         await controller.SaveQueryAsync(name.Text, document.Xml, saveAs: true);
         if (closing) return;

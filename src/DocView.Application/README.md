@@ -22,13 +22,13 @@ ILegacySearchXmlAdapter / LegacySearchXmlResult define the B08 compatibility
 boundary before typed criterion validation. The result retains original XML,
 known conversions and non-content diagnostics; successful parsing is not a valid
 search or authorization to execute it. ISearchXmlAnalyzer adds per-criterion review
-and typed predicates; FoundSearchController requires explicit DIV-008 omission
+and typed predicates; FoundSearchViewModel requires explicit DIV-008 omission
 confirmation. SearchCriteriaAsync uses the same deadline/commit contract as ID search.
 
 FoundSearchService/IFoundSearchStore implement the first B08 ID-search slice:
 replace/intersect/add to the current operator's persisted found set (DIV-007),
 bounded reads, cancellation/deadline and sanitized unknown-commit failures.
-Called by FoundSearchController; no XML-to-SQL compiler or UI dependencies.
+Called by FoundSearchViewModel; no XML-to-SQL compiler or UI dependencies.
 FoundSearchTests and FoundSearchSqlStandTests cover its contracts.
 
 Database-neutral archive reading. ArchiveBrowser orchestrates workspace/list/card
@@ -111,7 +111,7 @@ MailingListService/IMailingListStore обслуживают менеджер с�
 MailingListTests и MailingListSqlStandTests проверяют контракт B06.02.
 
 
-MessageComposeService / MessageSendService now serve MessageSendController through
+MessageComposeService / MessageSendService now serve MessageSendViewModel through
 SqlMessageSendStore or the explicit demo adapter. DIV-001 rejects empty effective
 messages; DIV-003 rejects any missing recipient transactionally. Partial commit IDs
 remain observable after dispatch failure. See the [single divergence register](../../docs/legacy-divergences.md)

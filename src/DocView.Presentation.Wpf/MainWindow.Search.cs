@@ -17,8 +17,10 @@ internal sealed partial class MainWindow
         if (node.IsPlaceholder) return;
         bool owner = OwnEmployeeId == node.EmployeeId;
         void Add(string caption, string id, Func<Task> action, bool enabled)
-        { var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id);
-            item.Click += async (_, _) => await RunAsync(action); menu.Items.Add(item); }
+        {
+            var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id);
+            item.Click += async (_, _) => await RunAsync(action); menu.Items.Add(item);
+        }
         if (node.QueryId is null)
         { Add("Найти…", "Found.Node.Search", OpenSearchAsync, owner && CanOpenSearch); Add("Найти по коду…", "Found.Node.FindId", OpenIdSearchAsync, owner && CanOpenSearch); return; }
         Add("Изменить запрос…", "Found.Node.Edit", () => ChangeSavedNodeAsync(node, SavedNodeAction.Edit), owner && CanOpenSearch);
@@ -29,7 +31,7 @@ internal sealed partial class MainWindow
     private async Task ChangeSavedNodeAsync(SearchNavigationNode node, SavedNodeAction action)
     {
         if (!CanOpenSearch || node.QueryId is not { } id || OwnEmployeeId != node.EmployeeId || workspace.Search is not { } navigation || searchFactory is null) return;
-        searchActionBusy = true; var operation = searchFactory(); workController = operation; operation.SetEditorOperator(node.EmployeeId); UpdateState();
+        searchActionBusy = true; var operation = searchFactory(); workViewModel = operation; operation.SetEditorOperator(node.EmployeeId); UpdateState();
         int? savedId = null; bool deleted = false;
         try
         {
@@ -57,7 +59,7 @@ internal sealed partial class MainWindow
         }
         finally
         {
-            await operation.DisposeAsync(); if (ReferenceEquals(workController, operation)) workController = null;
+            await operation.DisposeAsync(); if (ReferenceEquals(workViewModel, operation)) workViewModel = null;
             workWindow = null; searchActionBusy = false; UpdateState();
         }
         if (closing) return;
@@ -116,7 +118,7 @@ internal sealed partial class MainWindow
     /// <summary>Owns the saved-query warning lifetime; navigation cannot implicitly authorize omitted conditions.</summary>
     private async Task SelectSearchNodeAsync(SearchNavigationNode node)
     {
-        if (closing || catalogDialog is not null || workWindow is not null || workspace.Search is not {} search) return;
+        if (closing || catalogDialog is not null || workWindow is not null || workspace.Search is not { } search) return;
         await workspace.SelectAsync(node);
         if (closing || !search.NeedsConfirmation) return;
         var review = new SearchQueryReviewWindow(search) { Owner = this }; catalogDialog = review; UpdateState();

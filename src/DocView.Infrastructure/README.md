@@ -1,12 +1,13 @@
 # DocView.Infrastructure
 
-B10 in progress: LoopbackWebSelectionListener owns bounded HTTP routes/capabilities;
+B10: LoopbackWebSelectionListener owns bounded HTTP routes/capabilities;
 its WebSelectionEndpoint also validates embedded-channel proposals through the same
 Application session. OwnedBrowserProcess owns private bounded stdio, Chromium job,
 deadlines and observed queues; no DB credentials enter its OS environment.
 ElectronicFormNavigationPolicy replaces global query substitution with allowed
 typed URI parameters. Browser controls live in separate Browser.Wpf/Host assemblies.
-Actual runtime/production URLs and new tests pending: [B10 progress](../../docs/features/document-content-progress.md).
+Contracts and actual Chromium loopback GUI verified; production URLs deferred:
+[B10 progress](../../docs/features/document-content-progress.md).
 
 LegacySearchXmlAdapter normalizes ten old image-distribution XML families from
 RepairOldSearchOptions using bounded, DTD-free node parsing. Preserves unknown
@@ -73,7 +74,7 @@ and watcher teardown; callbacks publish only document invalidations into the exi
 notification queue. Remote paths, file-byte reads, replication and additional polling
 timers are excluded. WebFormConfiguration reads bounded explicit trusted HTTP(S)
 origins/fallback; empty configuration leaves production pages disabled on the stand.
-B10 runtime/contract tests remain pending; see document-content-progress.md.
+B10 runtime/contract stand checks pass; see document-content-progress.md for production gates.
 
 DesktopWebSelectionRuntime owns one broker and optional configured loopback
 listener for the application lifetime. It starts local prefix registration off

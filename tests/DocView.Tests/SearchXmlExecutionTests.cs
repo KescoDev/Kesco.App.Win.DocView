@@ -14,7 +14,7 @@ public sealed class SearchXmlExecutionTests
     private static readonly DateTime Today = new(2026, 10, 1);
     private static SimulatedFoundSearchStore Store() => new([
         new(1, "a", "type", "1", Today), new(2, "b", "type", "2", Today.AddDays(1)), new(3, "c", "type", "3", null)]);
-    private static FoundSearchController Controller(IFoundSearchStore store, ISearchXmlAnalyzer? analyzer = null) =>
+    private static FoundSearchViewModel Controller(IFoundSearchStore store, ISearchXmlAnalyzer? analyzer = null) =>
         new(new(store, NullLogger<FoundSearchService>.Instance), analyzer ?? Analyzer());
 
     [Theory]
@@ -172,7 +172,7 @@ public sealed class SearchXmlExecutionTests
     public async Task ConfirmationUsesTheReviewedTodayAfterCalendarChanges()
     {
         var clock = new MutableClock();
-        await using var controller = new FoundSearchController(new(Store(), NullLogger<FoundSearchService>.Instance), Analyzer(), clock);
+        await using var controller = new FoundSearchViewModel(new(Store(), NullLogger<FoundSearchService>.Instance), Analyzer(), clock);
         await controller.SearchXmlAsync("<Options><Option name='Дата' min='Today' max='Today'/><Option name='unknown'/></Options>", FoundSearchMode.Replace);
         Assert.True(controller.CanConfirmXml); clock.Current = clock.Current.AddDays(1);
         await controller.ConfirmXmlSearchAsync(); Assert.Equal(1, Assert.Single(controller.Items).DocumentId);
@@ -227,10 +227,10 @@ public sealed class SearchXmlExecutionTests
     [Fact]
     public async Task WorkSearchUsesOnlyCapturedVisibleMembershipsAndExplicitOrExecutingEmployee()
     {
-        var rows = new[] { new FoundDocument(1,"a","type","",null), new FoundDocument(2,"b","type","",null), new FoundDocument(3,"c","type","",null) };
-        (int DocumentId, int EmployeeId)[] memberships = [(1,7),(2,42)];
+        var rows = new[] { new FoundDocument(1, "a", "type", "", null), new FoundDocument(2, "b", "type", "", null), new FoundDocument(3, "c", "type", "", null) };
+        (int DocumentId, int EmployeeId)[] memberships = [(1, 7), (2, 42)];
         var store = new SimulatedFoundSearchStore(rows, visibleWork: memberships, currentEmployeeId: 7);
-        memberships[0] = (3,7);
+        memberships[0] = (3, 7);
         await using var controller = Controller(store);
         await controller.SearchXmlAsync("<Options><Option name='находится в Работе'/></Options>", FoundSearchMode.Replace);
         Assert.Equal(1, Assert.Single(controller.Items).DocumentId);

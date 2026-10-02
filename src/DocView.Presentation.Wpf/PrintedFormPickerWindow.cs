@@ -15,7 +15,7 @@ namespace DocView.Presentation.Wpf;
 /// responsibilities. This programmatic View virtualizes both lists and owns/drains its controller on close.</remarks>
 internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
 {
-    private readonly PrintedFormPickerController controller;
+    private readonly PrintedFormPickerViewModel controller;
     private readonly ListBox types = new() { DisplayMemberPath = nameof(LookupEntry.Caption) };
     private readonly ListBox forms = new() { DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Extended };
     private readonly TextBox filter = new() { MaxLength = 4000 };
@@ -28,7 +28,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
     private IReadOnlyList<LookupEntry>? renderedTypes, renderedForms;
     private bool rendering, closing, allowClose;
 
-    internal PrintedFormPickerWindow(PrintedFormPickerController controller)
+    internal PrintedFormPickerWindow(PrintedFormPickerViewModel controller)
     {
         this.controller = controller; Title = "Выбор печатной формы";
         Width = 423; Height = 481; MinWidth = 256; MinHeight = 279;
@@ -77,7 +77,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         var rowStyle = new Style(typeof(ListBoxItem));
         rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id))
-            { StringFormat = isTypes ? "Found.PrintPicker.Type.{0}" : "Found.PrintPicker.Form.{0}" }));
+        { StringFormat = isTypes ? "Found.PrintPicker.Type.{0}" : "Found.PrintPicker.Form.{0}" }));
         list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
         var menu = new ContextMenu(); list.ContextMenu = menu;

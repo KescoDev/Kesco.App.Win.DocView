@@ -14,7 +14,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>Owns an optional folder-name child window. Closing asynchronously cancels/drains controller and child before unsubscribing.</remarks>
 internal sealed class DocumentWorkWindow : Window
 {
-    private readonly DocumentWorkController controller;
+    private readonly DocumentWorkViewModel controller;
     private readonly ILogger logger;
     private readonly TextBox code;
     private readonly TextBlock title, status;
@@ -24,9 +24,9 @@ internal sealed class DocumentWorkWindow : Window
     private bool closing, allowClose;
 
     /// <summary>Builds code lookup, read-only current locations and destination/add controls entirely in C#.</summary>
-    internal DocumentWorkWindow(DocumentWorkController controller, int? documentId, ILogger? logger = null)
+    internal DocumentWorkWindow(DocumentWorkViewModel controller, int? documentId, ILogger? logger = null)
     {
-        this.controller = controller; this.logger = logger ?? NullLogger<DocumentWorkController>.Instance; DataContext = controller;
+        this.controller = controller; this.logger = logger ?? NullLogger<DocumentWorkViewModel>.Instance; DataContext = controller;
         Title = "Документ в работе"; Width = 650; Height = 590; MinWidth = 500; MinHeight = 430;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "DocumentWork.Window");

@@ -27,7 +27,7 @@ public sealed class SubstitutionTests
     public async Task CapturedSubstituteCanAddButCannotCreateFolderOrChangeOwnPlacements()
     {
         var own = new SimulatedArchiveReader(); var sim = new SimulatedSubstitutionArchive(own);
-        await using var controller = new DocumentWorkController(2, new(sim, NullLogger<DocumentWorkService>.Instance), Browser(sim), Creator(own));
+        await using var controller = new DocumentWorkViewModel(2, new(sim, NullLogger<DocumentWorkService>.Instance), Browser(sim), Creator(own));
         await controller.LoadAsync("2001"); Assert.True(controller.CanAddTo(new(2, 1011)));
         Assert.False(controller.CanManageFolders);
         Assert.Throws<InvalidOperationException>(() => controller.BeginCreateFolder(new(2)));
@@ -40,14 +40,14 @@ public sealed class SubstitutionTests
     public async Task BatchAndHistoryRetainEmployeeAndRestoreAllPlacements()
     {
         var own = new SimulatedArchiveReader(); var sim = new SimulatedSubstitutionArchive(own);
-        var service = Service(sim); await using var history = new WorkHistoryController(new WorkHistory(service));
-        await using var controller = new WorkBatchController(2, [1001], true, service, Browser(sim), Creator(own), history);
+        var service = Service(sim); await using var history = new WorkHistoryViewModel(new WorkHistory(service));
+        await using var controller = new WorkBatchViewModel(2, [1001], true, service, Browser(sim), Creator(own), history);
         await controller.LoadAsync(); Assert.True(controller.CanApply); Assert.False(controller.CanManageFolders);
         controller.ReadMessages = true; await controller.ApplyAsync();
-        Assert.Equal((0,2,1),(controller.Receipt!.Added,controller.Receipt.Removed,controller.Receipt.ReadDocuments));
+        Assert.Equal((0, 2, 1), (controller.Receipt!.Added, controller.Receipt.Removed, controller.Receipt.ReadDocuments));
         Assert.Equal(2, (await sim.ReadAsync(1001, 1, default))!.Placements.Count);
         await history.ReplayAsync(false);
-        Assert.Equal(new[]{new WorkFolderKey(2),new WorkFolderKey(2,1010)}, (await sim.ReadAsync(1001, 2, default))!.Placements.Select(p=>p.Folder));
+        Assert.Equal(new[] { new WorkFolderKey(2), new WorkFolderKey(2, 1010) }, (await sim.ReadAsync(1001, 2, default))!.Placements.Select(p => p.Folder));
         Assert.Empty((await sim.ReadBatchAsync(2, [1001], default))!.UnreadDocumentIds);
     }
 
@@ -57,7 +57,7 @@ public sealed class SubstitutionTests
         var own = new SimulatedArchiveReader(); var sim = new SimulatedSubstitutionArchive(own);
         var service = Service(sim); var history = new WorkHistory(service);
         history.RecordAdded((await sim.AddAsync(2001, new(2), default))!);
-        await using var controller = new WorkBatchController(2, [1001], false, service, Browser(sim), Creator(own));
+        await using var controller = new WorkBatchViewModel(2, [1001], false, service, Browser(sim), Creator(own));
         await controller.LoadAsync(); controller.Folders.Single(x => x.Key.FolderId == 1011).Present = true;
         Assert.Throws<InvalidOperationException>(() => controller.BeginCreateFolder(new(2, 1011)));
         sim.Granted = false; await controller.ApplyAsync(); Assert.Null(controller.Receipt); Assert.True(controller.RequiresRefresh);
@@ -72,7 +72,7 @@ public sealed class SubstitutionTests
     public async Task RevokedSingleAddAndForeignContextDoNotDiscloseOrWrite()
     {
         var own = new SimulatedArchiveReader(); var sim = new SimulatedSubstitutionArchive(own);
-        await using var controller = new DocumentWorkController(2, new(sim, NullLogger<DocumentWorkService>.Instance), Browser(sim), Creator(own));
+        await using var controller = new DocumentWorkViewModel(2, new(sim, NullLogger<DocumentWorkService>.Instance), Browser(sim), Creator(own));
         await controller.LoadAsync("2001"); sim.Granted = false; await controller.AddAsync(new(2));
         Assert.Null(controller.Receipt); Assert.True(controller.RequiresRefresh);
         await controller.LoadAsync("2001"); Assert.Empty(controller.Destinations); Assert.Null(controller.State);

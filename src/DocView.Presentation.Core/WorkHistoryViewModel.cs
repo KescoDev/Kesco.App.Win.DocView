@@ -1,0 +1,78 @@
+using System.ComponentModel;
+using System.Threading.Channels;
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Owns the main window's event-driven undo/redo queue and Application history; shared by its document-work editors.</summary>
+/// <remarks>Capacity 1, one consumer started on the first UI command to capture its presentation context.
+/// Registrations are synchronous UI events after confirmed writes; owner forbids other editors during replay.
+/// Duplicate commands share one task. Close completes producer, cancels I/O and drains accepted work, without timers.</remarks>
+public sealed class WorkHistoryViewModel(WorkHistory history) : INotifyPropertyChanged, IAsyncDisposable
+{
+    private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
+    private readonly CancellationTokenSource lifetime = new();
+    private Task? consumer, disposal;
+    private Task active = Task.CompletedTask;
+    private bool disposed;
+    /// <summary>Disables overlapping edits and replay commands while one queue item owns the history.</summary>
+    public bool IsBusy { get; private set; }
+    /// <summary>Unknown write outcome blocks replay until explicit history clearing; no automatic retry.</summary>
+    public bool IsUncertain { get; private set; }
+    /// <summary>Safe visible outcome, separate from archive navigation status.</summary>
+    public string Status { get; private set; } = "";
+    /// <summary>Newest-first action entries for menu selection.</summary>
+    public IReadOnlyList<ArchiveHistoryEntry> Undo => history.Undo;
+    /// <summary>Newest-first redo entries; a new actual change clears them.</summary>
+    public IReadOnlyList<ArchiveHistoryEntry> Redo => history.Redo;
+    /// <summary>Whether a single undo command may enter the queue.</summary>
+    public bool CanUndo => !disposed && !IsBusy && !IsUncertain && Undo.Count > 0;
+    /// <summary>Whether a single redo command may enter the queue.</summary>
+    public bool CanRedo => !disposed && !IsBusy && !IsUncertain && Redo.Count > 0;
+    /// <summary>Observed by MainWindow on its presentation context.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Called by single-document controller immediately after a confirmed add, before cancellable follow-up reads.</summary>
+    public void RecordAdded(WorkPlacementReceipt receipt) { EnsureRegistration(); history.RecordAdded(receipt); Changed(); }
+    /// <summary>Called by batch controller after commit with every actual transition captured by the provider.</summary>
+    public void RecordBatch(WorkBatchReceipt receipt) { EnsureRegistration(); history.RecordBatch(receipt); Changed(); }
+    /// <summary>Captures a confirmed shared action without converting its owner into a normal work principal.</summary>
+    public void RecordShared(SharedFolderKey folder, WorkBatchReceipt receipt) { EnsureRegistration(); history.RecordShared(folder, receipt); Changed(); }
+    /// <summary>Registers a confirmed explicit/automatic message tuple before the next cancellable operation starts.</summary>
+    public void RecordRead(MessageReadReceipt receipt) { EnsureRegistration(); history.RecordRead(receipt); Changed(); }
+    private void EnsureRegistration() { ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) throw new InvalidOperationException("History replay owns state."); }
+    /// <summary>Enqueues undo/redo for one or several entries; does not use a timer to discover command completion.</summary>
+    public Task ReplayAsync(bool forward, int count = 1)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) return active;
+        if (!(forward ? CanRedo : CanUndo)) return Task.CompletedTask;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count); if (count > WorkHistory.Capacity) throw new ArgumentOutOfRangeException(nameof(count));
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        active = completion.Task; IsBusy = true;
+        if (!queue.Writer.TryWrite(new(forward, count, completion))) throw new InvalidOperationException("History queue invariant violated.");
+        consumer ??= ConsumeAsync(); Changed(); return active;
+    }
+    /// <summary>Explicit recovery clears memory only; it never attempts to reverse a possibly committed database action.</summary>
+    public void Clear() { EnsureRegistration(); history.Clear(); IsUncertain = false; Status = "История очищена. Данные не изменены."; Changed(); }
+    private async Task ConsumeAsync()
+    {
+        await foreach (var job in queue.Reader.ReadAllAsync())
+        {
+            try
+            {
+                int completed = await history.ReplayAsync(job.Forward, job.Count, lifetime.Token);
+                Status = completed == job.Count ? $"{(job.Forward ? "Повторено" : "Отменено")}: {completed}."
+                    : $"Выполнено: {completed}. Документ или папка недоступны; история оставшихся действий сохранена.";
+            }
+            catch (Exception)
+            { IsUncertain = true; Status = "Результат истории не подтверждён. Обновите данные и очистите историю перед новыми отменами."; }
+            finally { IsBusy = false; Changed(); job.Completion.TrySetResult(); }
+        }
+    }
+    private void Changed() => PropertyChanged?.Invoke(this, new(null));
+    /// <summary>Drains the single consumer before the main window disposes logs and presentation state.</summary>
+    public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
+    private async Task DisposeCoreAsync()
+    { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); }
+    private sealed record Job(bool Forward, int Count, TaskCompletionSource Completion);
+}

@@ -66,7 +66,7 @@ runtime screenshot comparison remain open, so visual acceptance is not claimed.
 It supports refresh (F5), cancellation (Esc), page
 navigation, preview rotation/zoom, busy/error states and asynchronous close. SQL
 mode composes the isolated PDF/TIFF worker. FolderNameWindow is an owned modeless
-view for own-folder create/rename; FolderController in Presentation.Core owns the
+view for own-folder create/rename; FolderViewModel in Presentation.Core owns the
 workflow and applies results to the model. MainWindow drains the controller on close.
 The tree context menu opens it. FolderCreateTests/FolderRenameTests and
 tools/Test-DocViewFolderCreate.ps1 / Test-DocViewFolderRename.ps1 validate these workflows.
@@ -74,12 +74,12 @@ Selection arms the separate B06.03 auto-read workflow when its delay is positive
 
 FolderDeleteWindow is the passive, owned modeless confirmation view for deleting
 an own-folder subtree. It displays the captured target and Yes/No/Cancel (default
-No); FolderDeleteController owns the write and FolderController reconciles the
+No); FolderDeleteViewModel owns the write and FolderViewModel reconciles the
 tree. Closing drains the operation asynchronously. FolderDeleteTests and scoped
 UIA in tools/Test-DocViewFolderDelete.ps1 validate the workflow and owner lifetime.
 
 FolderMoveWindow provides a virtualized destination list and Into/Before choices
-through FolderMoveController. MainWindow retains ordinary/Ctrl drag; it resolves
+through FolderMoveViewModel. MainWindow retains ordinary/Ctrl drag; it resolves
 the nearest nested item and starts asynchronous DB work only after the native
 gesture completes. Foreign drag data is rejected. The destination dialog uses
 the same controller and remains modeless; close cancels/drains the owned write.
@@ -117,7 +117,7 @@ tools/Test-DocViewWorkBatch.ps1 проверяет полный путь и за
 
 Главное окно предоставляет UndoWork/RedoWork/ClearHistory, Ctrl+Z/Ctrl+Y и
 контекстные меню нескольких действий. Текстовые поля сохраняют обычный undo ввода.
-Запись выполняет WorkHistoryController, окно обновляет текущую навигацию и отдельный
+Запись выполняет WorkHistoryViewModel, окно обновляет текущую навигацию и отдельный
 HistoryStatus; на время replay отключает конфликтующие редакторы/refresh.
 Shutdown сначала дожидается дочерних редакторов, затем общей очереди истории.
 Test-DocViewWorkHistory.ps1 проверяет отмену всей группы и восстановление всех расположений.
@@ -132,14 +132,14 @@ B05.04 shared context; [контракт](../../docs/features/shared-folders.md)
 MessagePane — пассивная C# InfoGrid-панель в одном из трёх исходных размещений:
 виртуализированные sender/time/recipients/body, выделение и копирование read-only текста,
 страницы по 100 сообщений. Кнопка «Сообщения» скрывает/показывает панель через
-MessageController. MainWindow отсоединяет подписки после дренирования модели.
+MessageViewModel. MainWindow отсоединяет подписки после дренирования модели.
 Дерево показывает собственные счётчики папок и выделяет непрочитанное жирным.
 Test-DocViewMessages.ps1 — прежняя functional evidence; его повтор требует
 адаптации supervision/layout. Placements реализованы, сохранение размеров — B02.02.
 
 B06.03: Archive.MarkRead переключает прочтение выделенных документов; Space в
 таблице только читает. Archive.ReadStatus показывает результат, включая частичный.
-MainWindow делегирует команду MessageReadController, при записи отключает
+MainWindow делегирует команду MessageReadViewModel, при записи отключает
 конфликтующие редакторы/history и восстанавливает UI-выбор после сверки модели.
 SQL использует сохранённый delay/default 5000 мс. --demo оставляет auto выключенным,
 --demo-auto-read явно включает пять секунд для GUI-теста. Закрытие сначала
@@ -148,7 +148,7 @@ SQL использует сохранённый delay/default 5000 мс. --demo 
 
 MailingListWindow сохраняет name/author columns и группу create/edit/delete/share;
 MailingListEditorWindow — отдельное owned modeless окно состава/общего доступа
-или подтверждения удаления. UI передаёт действия MailingListController; данные
+или подтверждения удаления. UI передаёт действия MailingListViewModel; данные
 постраничные, списки виртуализированы. Обновление ItemsSource явно снимает старое
 выделение, чтобы повторный выбор той же строки загрузил детали. Закрытие владельца
 дожидается child/queue. Проверка: Test-DocViewMailingLists.ps1; текущий PrintWindow
@@ -161,7 +161,7 @@ Test-DocViewMessageSend.ps1 verifies empty/missing-recipient refusal, lists/sear
 normal/send-and-remove, GotoNext and nested shutdown. SQL stand delivery requires
 explicit --stand-message-delivery; normal SQL mode retains the production launcher.
 
-MainWindow owns NotificationController, pauses it on deactivation/editing/loading,
+MainWindow owns NotificationCoordinator, pauses it on deactivation/editing/loading,
 and disposes it before readers and logging. Existing SQL reads support the control
 check without any persistence changes. --demo-notifications explicitly adds a
 loopback source and synthetic external-rename button; production SQL subscriptions
@@ -235,6 +235,9 @@ creates recycled realized containers and coalesces visible-page work; it does no
 allocate/decode every page. ElectronicFormDisplay owns the isolated CEF host only
 for the currently selected data variant. MainWindow.Documents bounds child windows
 and routes their notifications through the existing root queue/60-second exception.
-Windows own their portable controllers and release only their registry lease.
-Production origins are opt-in environment configuration. This wiring is build-only
-evidence; B10 visual/runtime/GUI and codec performance acceptance remain pending.
+Windows own their portable ViewModels and release only their registry lease.
+Production origins are opt-in environment configuration. B10 tests, supervised
+GUI and native codec measurements pass on the local stand. Thumbnail image state
+is bound explicitly to its visual panel because recycled containers own page-index
+DataContext. GUI checks require actual loaded pixels, not only realized rows.
+See [B10 evidence and production gates](../../docs/features/document-content-progress.md).

@@ -13,8 +13,8 @@ namespace DocView.Presentation.Wpf;
 /// this View owns modeless editor/scope children, virtualizes the current page and drains them on close.</remarks>
 internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
 {
-    private readonly FolderRulesController controller;
-    private readonly Func<LookupKind, string, LookupController> lookup;
+    private readonly FolderRulesViewModel controller;
+    private readonly Func<LookupKind, string, LookupViewModel> lookup;
     private readonly Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument;
     private readonly DataGrid rules = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
@@ -24,7 +24,7 @@ internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
     private Task childTask = Task.CompletedTask;
     private bool closing, allowClose;
 
-    internal FolderRulesWindow(FolderRulesController controller, Func<LookupKind, string, LookupController> lookup,
+    internal FolderRulesWindow(FolderRulesViewModel controller, Func<LookupKind, string, LookupViewModel> lookup,
         Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument)
     {
         this.controller = controller; this.lookup = lookup; this.chooseDocument = chooseDocument;

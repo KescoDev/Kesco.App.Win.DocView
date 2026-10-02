@@ -1,11 +1,14 @@
 # DocView.Simulation
 
-B10 in progress: SimulatedDocumentContent provides multiple typed versions/printed/
+B10 stand contracts: SimulatedDocumentContent provides multiple typed versions/printed/
 data with independent authorized context, explicit rotations and copy-completion
 events. SimulatedContentRenderer generates bounded deterministic fixture pixels,
 not production file bytes. SimulatedWebSelectionValidator validates explicit
-directory fixtures for the same session contract as SQL. New contract/GUI tests
-and composition wiring pending: [B10 progress](../../docs/features/document-content-progress.md).
+directory fixtures for the same session contract as SQL. Contract/GUI evidence and
+production limits: [B10 progress](../../docs/features/document-content-progress.md).
+Explicit `--demo --demo-pending-render` holds rendering in a cancellation-owned
+task without a timer; the supervised GUI verifies owner shutdown during a pending
+request. It cannot select the production provider or claim native decoder fidelity.
 
 SimulatedSharedFolderStore owns separate incoming read/full folders, inherited
 grants, explicit revocation, independent document visibility and atomic snapshot

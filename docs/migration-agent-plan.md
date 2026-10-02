@@ -86,7 +86,7 @@ Bxx, «сценарий» — существующую строку Bxx.yy. По
 | B06/B07 | Внутренние сообщения/рассылки/прочтение, очередь и подписки 11/14 | Все production adapters, fax/replication/multiwindow и настройки |
 | B08 | Поиск, редактор и сохранённые запросы: 902 tests + оба simulator GUI прошли; search-validation.md | Production corpus/hierarchy views, SQL2008R2, final UI parity |
 | B09 | Бизнес-контракты a–h, shared MVC workspace, typed media scopes, pins/CAS, person navigation и source MenuList реализованы; начата фаза tests/GUI-доработки | Новые tests/SQL/supervised GUI и mandatory legacy visual acceptance не завершены; отдельное content window — B10 |
-| B10 | Read-only main-image preview, worker, стрессовый TIFF | Полный content catalog, копии/репликация, thumbnails, несколько окон |
+| B10 | StandVerified read-only content catalog, exact copies, variants, lazy thumbnails, independent windows, native PDF/TIFF и Chromium; tests/GUI/measurements выполнены | Production replication/IP, URLs/form-save, annotations/signatures, SQL2008R2 и deployment runtime; подробные границы в document-content-progress.md |
 | B11–B18 | Найдены entry points, часть правил используется поиском/preview | Полные workflow записи, редактирования, вывода, почты, печати, сканов, факсов |
 | B19/B20 | Часть UI и инструменты автоматизации | Полная совместимость UI и приёмка продукта |
 
@@ -533,7 +533,7 @@ adapter для electronic forms согласовать с B10/B13, не ввод
    владельца; учесть, что старые procedures могут делать её внутри чтения.
    Read APIs ничего не инициализируют; явное создание/изменение проверяет
    доступную организацию и optimistic snapshot пяти catalog-настроек.
-5. e: CatalogController, одна очередь изменения контекста, lazy children,
+5. e: CatalogViewModel, одна очередь изменения контекста, lazy children,
    отмена прошлых загрузок, восстановление выделения/пути. При исчезновении
    узла показывать причину и ближайший допустимый контекст, не расширять права.
 6. f: программный WPF-корень «Архив», типы/лица/внутренние документы,

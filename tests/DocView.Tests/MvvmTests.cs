@@ -78,8 +78,8 @@ public sealed class MvvmTests
     {
         var store = new SimulatedArchiveReader(); var delegated = new SimulatedSubstitutionArchive(store);
         using var catalogStore = CatalogWorkflowTests.Store(); await using var archive = new ArchiveViewModel(new(delegated, NullLogger<ArchiveBrowser>.Instance));
-        await using var workspace = new ArchiveWorkspaceController(archive, new(CatalogWorkflowTests.Browser(catalogStore)));
-        await using var folders = new FolderController(archive, new(store, NullLogger<FolderRenamer>.Instance), new(store, NullLogger<FolderCreator>.Instance));
+        await using var workspace = new ArchiveWorkspaceViewModel(archive, new(CatalogWorkflowTests.Browser(catalogStore)));
+        await using var folders = new FolderViewModel(archive, new(store, NullLogger<FolderRenamer>.Instance), new(store, NullLogger<FolderCreator>.Instance));
         await using var shell = new ArchiveShellViewModel(workspace, archive, folders, null, new(true, true, true, true, true, true, true), NullLogger.Instance);
         var create = shell.Register("Archive.CreateFolder", () => Task.CompletedTask); int events = 0; create.CanExecuteChanged += (_, _) => events++;
         await archive.RefreshAsync(); Assert.True(create.CanExecute(null)); Assert.Equal(1, shell.OwnEmployeeId);
@@ -106,7 +106,7 @@ public sealed class MvvmTests
     public async Task SharedMembershipValidationAndCancelledConfirmationNeverWrite()
     {
         var store = new SimulatedSharedFolderStore(new SimulatedArchiveReader()); var service = new SharedFolderService(store, store, NullLogger<SharedFolderService>.Instance);
-        var key = new SharedFolderKey(3, 302); var controller = new SharedFolderCommandsController(service, sharedFolder: key); int confirmations = 0;
+        var key = new SharedFolderKey(3, 302); var controller = new SharedFolderCommandsViewModel(service, sharedFolder: key); int confirmations = 0;
         await using var model = new SharedFolderMembershipViewModel(controller, false, [1001], () => { confirmations++; return Task.FromResult(false); }, NullLogger.Instance);
         await model.RefreshCommand.ExecuteAsync(); var before = (await service.ReadDocumentsAsync(key, new(), default))!.Items.Count;
         model.Input = "1001;invalid"; await model.ApplyCommand.ExecuteAsync(); Assert.Equal(0, confirmations); Assert.NotEmpty(model.Status);
@@ -117,7 +117,7 @@ public sealed class MvvmTests
     public async Task SharedApplyCapturesDraftBeforeConfirmationAndReadOnlyCannotEnableApply()
     {
         var store = new SimulatedSharedFolderStore(new SimulatedArchiveReader()); var service = new SharedFolderService(store, store, NullLogger<SharedFolderService>.Instance);
-        var key = new SharedFolderKey(3, 302); var controller = new SharedFolderCommandsController(service, sharedFolder: key);
+        var key = new SharedFolderKey(3, 302); var controller = new SharedFolderCommandsViewModel(service, sharedFolder: key);
         var choice = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var model = new SharedFolderMembershipViewModel(controller, false, [1001], () => choice.Task, NullLogger.Instance);
         await model.RefreshCommand.ExecuteAsync(); var apply = model.ApplyCommand.ExecuteAsync(); Assert.False(model.IsInputEnabled); Assert.False(model.RefreshCommand.CanExecute(null));

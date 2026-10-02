@@ -72,7 +72,7 @@ SeparateOptionAttribute. Прочитать продолжение lv_ItemCheck 
 и Cancel редактора также участвуют в восстановлении checkbox/XML.
 
 Текущий SearchCriteriaXmlEditor.Apply/Remove делает только patch/delete одного
-узла и fixed-aware clear. FoundSearchController.CriteriaEditor проверяет поля
+узла и fixed-aware clear. FoundSearchViewModel.CriteriaEditor проверяет поля
 descriptor, но не содержит этих связей. Поэтому wire старого list toggle к
 ApplyCriterionAsync напрямую не воспроизводит бизнес-контракт. Проверки
 SQL-критериев и атомарного Found от этого не становятся непроверенными;
@@ -186,7 +186,7 @@ reviewed XML, при нулевом результате предлагать в
 Проверять разрешение/состав результата ещё раз перед OK; контексты отмены/latest
 общие для detail/preview, side effects работы/прочтения не добавлять.
 Нижний linkList — тот же Controls.MenuList: переиспользовать portable
-DocumentLinkPopupController, не создавать отдельную семантику связей. Его lifetime
+DocumentLinkPopupViewModel, не создавать отдельную семантику связей. Его lifetime
 может быть связан с отменой текущей строки. Отдельный picker surface controller
 в Core владеет people page, link controller и своим PreviewViewModel; View только
 отображает данные. При смене строки сначала убрать старую карточку/pixels/links,
@@ -197,7 +197,7 @@ Tests/SQL/GUI после всей логики: Found неизменен, пра
 warning confirmation, zero/retry, unchanged editor cancel, child shutdown.
 
 Staged SearchLinkedDocumentWindow воспроизводит parent composition; detached
-draft и async caption controller реализованы. SearchDocumentPickerController
+draft и async caption controller реализованы. SearchDocumentPickerViewModel
 читает страницы/карточку и повторно проверяет OK; SourceSearchWindow поддерживает
 review-only completion. Пока не завершены сама SelectDocUniversal View и wiring,
 этот workflow не считается доступным из Main или визуально проверенным.

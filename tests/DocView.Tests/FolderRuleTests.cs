@@ -16,7 +16,8 @@ public sealed class FolderRuleTests
         (await Service(store).SaveAsync(Destination, definition, null, default)).Rule!;
 
     [Theory]
-    [InlineData(0)] [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(-1)]
     public void InvalidConditionIdentityFailsBeforePersistence(int id) =>
         Assert.Throws<ArgumentException>(() => new FolderRuleDefinition("test", SenderId: id).Validate());
     [Fact]
@@ -151,8 +152,8 @@ public sealed class FolderRuleTests
     {
         var store = new SimulatedArchiveReader(); var service = Service(store);
         var rule = await Create(store, new("anchor", RelatedDocumentId: 1005));
-        await using var history = new WorkHistoryController(new(new(store, NullLogger<WorkBatchService>.Instance)));
-        await using var controller = new FolderRulesController(Destination, "Пустая папка", service,
+        await using var history = new WorkHistoryViewModel(new(new(store, NullLogger<WorkBatchService>.Instance)));
+        await using var controller = new FolderRulesViewModel(Destination, "Пустая папка", service,
             new(store, NullLogger<ArchiveBrowser>.Instance), history);
         await controller.LoadAsync(); await controller.BeginApplyAsync(controller.Items.Single());
         Assert.DoesNotContain(controller.Sources, x => x.Key == Destination);
@@ -166,7 +167,7 @@ public sealed class FolderRuleTests
     public async Task ControllerPreservesDraftOnConflictAndBlocksUnknownWriteUntilExplicitRead()
     {
         var store = new SimulatedArchiveReader(); await Create(store, TextRule());
-        await using var controller = new FolderRulesController(Destination, "test", Service(store), new(store, NullLogger<ArchiveBrowser>.Instance));
+        await using var controller = new FolderRulesViewModel(Destination, "test", Service(store), new(store, NullLogger<ArchiveBrowser>.Instance));
         await controller.LoadAsync(); var draft = controller.BeginEdit(controller.Items.Single()); draft.Name = "changed";
         store.BeforeFolderRuleCommit = () => throw new IOException("fault"); await controller.SaveAsync(draft);
         Assert.True(controller.IsUncertain); Assert.Same(draft, controller.Editor); Assert.Equal(0, controller.SavedVersion);

@@ -28,14 +28,14 @@ public sealed class FolderMoveTests
         var source = new FolderNode(new(1, 10), "source", [child], true);
         var root = new FolderNode(new(1), "root", [source, new(new(1, 11), "target", [], true)], true);
         var provider = new Mover();
-        await using var controller = new FolderMoveController(source, [root, new(new(2), "foreign", [], true)], UseCase(provider));
+        await using var controller = new FolderMoveViewModel(source, [root, new(new(2), "foreign", [], true)], UseCase(provider));
         Assert.Equal(new[] { new WorkFolderKey(1), new(1, 11) }, controller.Destinations.Select(x => x.Key));
         Assert.False(controller.CanMoveTo(child.Key, FolderMoveKind.Into));
         Assert.False(controller.CanMoveTo(root.Key, FolderMoveKind.Before));
         await controller.ConfirmAsync(child.Key, FolderMoveKind.Into);
         Assert.NotEmpty(controller.Error); Assert.False(controller.RequiresRefresh); Assert.Equal(0, provider.Calls);
-        Assert.Throws<ArgumentException>(() => new FolderMoveController(root, [root], UseCase(provider)));
-        Assert.Throws<ArgumentException>(() => new FolderMoveController(new(new(2, 10), "read-only", []), [root], UseCase(provider)));
+        Assert.Throws<ArgumentException>(() => new FolderMoveViewModel(root, [root], UseCase(provider)));
+        Assert.Throws<ArgumentException>(() => new FolderMoveViewModel(new(new(2, 10), "read-only", []), [root], UseCase(provider)));
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class FolderMoveTests
     {
         var simulation = new SimulatedArchiveReader(); var child = (await simulation.CreateAsync(new(1, 10), "child", default))!;
         await using var archive = new ArchiveViewModel(new(simulation, NullLogger<ArchiveBrowser>.Instance));
-        await using var controller = new FolderController(archive, null, null, mover: UseCase(simulation));
+        await using var controller = new FolderViewModel(archive, null, null, mover: UseCase(simulation));
         await archive.RefreshAsync(); Assert.False(controller.CanMove);
         await archive.SelectFolderAsync(archive.Folders[0].Children[0]);
         var operation = controller.BeginMove(); Assert.False(controller.CanMove);
@@ -129,7 +129,7 @@ public sealed class FolderMoveTests
     {
         var simulation = new SimulatedArchiveReader(); var provider = new LostResponse(simulation);
         await using var archive = new ArchiveViewModel(new(simulation, NullLogger<ArchiveBrowser>.Instance));
-        await using var controller = new FolderController(archive, null, null, mover: UseCase(provider));
+        await using var controller = new FolderViewModel(archive, null, null, mover: UseCase(provider));
         await archive.RefreshAsync(); await archive.SelectFolderAsync(archive.Folders[0].Children[0]);
         var operation = controller.BeginMove(); await operation.ConfirmAsync(new(1, 11), FolderMoveKind.Into);
         await operation.ConfirmAsync(new(1), FolderMoveKind.Into); await controller.CompleteAsync(operation);
@@ -138,7 +138,7 @@ public sealed class FolderMoveTests
     }
 
     private static FolderMover UseCase(IFolderMover provider) => new(provider, NullLogger<FolderMover>.Instance);
-    private static FolderMoveController Controller(IFolderMover provider)
+    private static FolderMoveViewModel Controller(IFolderMover provider)
     {
         var source = new FolderNode(new(1, 10), "source", [], true);
         return new(source, [new(new(1), "root", [source, new(new(1, 11), "target", [], true)], true)], UseCase(provider));

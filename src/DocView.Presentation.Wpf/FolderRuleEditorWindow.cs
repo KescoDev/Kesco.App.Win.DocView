@@ -12,9 +12,9 @@ namespace DocView.Presentation.Wpf;
 /// No SQL or matching belongs here. Cancel never saves, and write failure leaves the editor available for review.</remarks>
 internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
 {
-    private readonly FolderRulesController controller;
+    private readonly FolderRulesViewModel controller;
     private readonly FolderRuleEditDraft draft;
-    private readonly Func<LookupKind, string, LookupController> lookup;
+    private readonly Func<LookupKind, string, LookupViewModel> lookup;
     private readonly Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument;
     private readonly StackPanel conditions = new();
     private readonly StackPanel heading = new();
@@ -25,8 +25,8 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     private Task active = Task.CompletedTask;
     private bool choosing, closing, allowClose;
 
-    internal FolderRuleEditorWindow(FolderRulesController controller, FolderRuleEditDraft draft,
-        Func<LookupKind, string, LookupController> lookup, Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument)
+    internal FolderRuleEditorWindow(FolderRulesViewModel controller, FolderRuleEditDraft draft,
+        Func<LookupKind, string, LookupViewModel> lookup, Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument)
     {
         this.controller = controller; this.draft = draft; this.lookup = lookup; this.chooseDocument = chooseDocument;
         Title = draft.Original is null ? "Создание правила папки" : "Изменение правила папки";

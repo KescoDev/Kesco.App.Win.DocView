@@ -64,6 +64,24 @@ public sealed class ProcessRendererTests : IDisposable
     }
 
     [Fact]
+    public async Task MetadataAndPageMismatchCannotReturnPixelsOrChangeSource()
+    {
+        string path = ArchiveImagePath.Resolve(directory, 1, "PDF");
+        FixtureCorpus.WritePdf(path);
+        byte[] before = await File.ReadAllBytesAsync(path);
+        await using var renderer = Renderer();
+        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image() with { DeclaredBytes = before.Length + 1 }, 0, 100, 100, 0, default));
+        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image() with { DeclaredPages = 4 }, 0, 100, 100, 0, default));
+        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image(), 3, 100, 100, 0, default));
+        string wrongFormat = ArchiveImagePath.Resolve(directory, 1, "TIF");
+        await File.WriteAllBytesAsync(wrongFormat, before);
+        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image() with { Format = "TIF" }, 0, 100, 100, 0, default));
+        var recovered = await renderer.RenderAsync(Image() with { DeclaredBytes = before.Length }, 0, 100, 100, 0, default);
+        Assert.Equal(3, recovered.PageCount);
+        Assert.Equal(before, await File.ReadAllBytesAsync(path));
+    }
+
+    [Fact]
     public async Task DisposalCancelsAndObservesAnActiveChild()
     {
         var renderer = Renderer(stub: true);

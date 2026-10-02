@@ -92,7 +92,7 @@ public sealed class FolderCreateTests
     {
         var simulator = new SimulatedArchiveReader();
         await using var archive = new ArchiveViewModel(new(simulator, NullLogger<ArchiveBrowser>.Instance));
-        await using var controller = new FolderController(archive, new(simulator, NullLogger<FolderRenamer>.Instance), UseCase(simulator));
+        await using var controller = new FolderViewModel(archive, new(simulator, NullLogger<FolderRenamer>.Instance), UseCase(simulator));
         await archive.RefreshAsync(); Assert.True(controller.CanCreate); Assert.False(controller.CanRename);
         var parent = archive.Folders[0].Children[0]; await archive.SelectFolderAsync(parent);
         var edit = controller.BeginCreate(); Assert.False(controller.CanCreate); Assert.False(controller.CanRename);
@@ -119,7 +119,7 @@ public sealed class FolderCreateTests
     {
         var simulator = new SimulatedArchiveReader(); var provider = new LostResponseCreator(simulator);
         await using var archive = new ArchiveViewModel(new(simulator, NullLogger<ArchiveBrowser>.Instance));
-        await using var controller = new FolderController(archive, null, UseCase(provider));
+        await using var controller = new FolderViewModel(archive, null, UseCase(provider));
         await archive.RefreshAsync(); var editor = controller.BeginCreate();
         await editor.SaveAsync("committed"); Assert.True(editor.RequiresRefresh); Assert.Null(editor.SavedFolder);
         await editor.SaveAsync("retry"); Assert.Equal(1, provider.Calls);
@@ -133,7 +133,7 @@ public sealed class FolderCreateTests
     {
         var simulator = new SimulatedArchiveReader(); var provider = new Creator { Completion = new(TaskCreationOptions.RunContinuationsAsynchronously) };
         await using var archive = new ArchiveViewModel(new(simulator, NullLogger<ArchiveBrowser>.Instance));
-        var controller = new FolderController(archive, null, UseCase(provider)); await archive.RefreshAsync();
+        var controller = new FolderViewModel(archive, null, UseCase(provider)); await archive.RefreshAsync();
         var edit = controller.BeginCreate(); var save = edit.SaveAsync("new"); var close = controller.DisposeAsync().AsTask();
         Assert.True(provider.Token.IsCancellationRequested); Assert.False(close.IsCompleted);
         provider.Completion.SetResult(new(new(1, 20), null, "new", 3));

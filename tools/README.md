@@ -226,6 +226,15 @@ shutdown; matching the legacy runtime baseline remains a separate acceptance.
 supervisor reader. `Test-DocViewUiScenarioState.ps1` verifies 200 writes while
 that reader holds the file open. All outputs remain outside Git.
 
+`Test-DocViewContent.ps1` checks B10 variants, actual loaded thumbnail pixels,
+copy completion via UDP, independent windows and real CEF loopback rendering.
+It also closes during pending HTTP and simulated rendering; actual process exit
+is required. Metadata/codec are explicit demo adapters; production URLs are deferred.
+`Test-DocViewNativeContent.ps1` verifies guarded local SQL metadata, real PDF/TIFF,
+200-page lazy visuals, rotation/restoration, native worker exit and unchanged sources.
+Both use an independent overall/per-step supervisor; screenshots/reports stay in TEMP.
+Run separately from heavy suites. Details: [B10 validation](../docs/features/document-content-progress.md).
+
 `Test-DocViewTypeLookup.ps1` follows selected-types → three-section chooser →
 return/cancel/OK, flags/duplicate removal and close of all nested owned windows.
 It uses the same independent 240/35-second supervisor and 25-second state waits.

@@ -13,7 +13,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>Uses NumericIntervalSearchForm 330×207 and DateIntervalSearchForm 330×256 resource client sizes.
 /// WPF DatePicker replaces the legacy date control while Core owns draft/radio/Today semantics. This View owns
 /// no I/O, timers or search task. OK returns a detached patch; Cancel/owner close returns null. Its caller must
-/// apply the captured editor session through FoundSearchController, rejecting stale original XML.</remarks>
+/// apply the captured editor session through FoundSearchViewModel, rejecting stale original XML.</remarks>
 internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
 {
     private readonly SearchIntervalEditorState draft;

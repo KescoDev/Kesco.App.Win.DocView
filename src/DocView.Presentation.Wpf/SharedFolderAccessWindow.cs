@@ -14,15 +14,15 @@ namespace DocView.Presentation.Wpf;
 /// before controller disposal. Close does not undo confirmed immediate writes. No SQL or grant rules live here.</remarks>
 internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
 {
-    private readonly SharedFolderCommandsController controller;
-    private readonly Func<string, LookupController> lookup;
+    private readonly SharedFolderCommandsViewModel controller;
+    private readonly Func<string, LookupViewModel> lookup;
     private readonly DataGrid list = new() { AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false, CanUserDeleteRows = false, SelectionMode = DataGridSelectionMode.Extended, EnableRowVirtualization = true, EnableColumnVirtualization = true };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly CheckBox full = new() { Content = "Полный доступ", IsThreeState = true, Margin = new Thickness(0, 8, 0, 4) };
     private readonly Button add, remove, refresh;
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task active = Task.CompletedTask; private LookupWindow? child; private bool closing, allowClose, rendering, choosing;
-    internal SharedFolderAccessWindow(SharedFolderCommandsController controller, string caption, Func<string, LookupController> lookup)
+    internal SharedFolderAccessWindow(SharedFolderCommandsViewModel controller, string caption, Func<string, LookupViewModel> lookup)
     {
         this.controller = controller; this.lookup = lookup; Title = $"Общий доступ к папке «{caption}»"; Width = 570; Height = 420; MinWidth = 470; MinHeight = 330; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "SharedAccess.Window"); var body = new DockPanel { Margin = new Thickness(12) }; Content = body;

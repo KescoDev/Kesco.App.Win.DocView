@@ -12,7 +12,7 @@ namespace DocView.Presentation.Wpf;
 /// an explicit read reconciliation instead of retrying a write. Close cancels/drains both before completion.</remarks>
 internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
 {
-    private readonly FoundSearchController controller;
+    private readonly FoundSearchViewModel controller;
     private readonly TextBox name;
     private readonly TextBlock label;
     private readonly Button ok;
@@ -20,7 +20,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
     private bool closing, allowClose;
     /// <summary>Only a confirmed rename receipt establishes the returned query ID.</summary>
     internal int? SavedQueryId { get; private set; }
-    internal SearchQueryNameWindow(FoundSearchController controller)
+    internal SearchQueryNameWindow(FoundSearchViewModel controller)
     {
         this.controller = controller; Title = "Имя запроса"; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;

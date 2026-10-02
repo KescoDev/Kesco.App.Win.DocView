@@ -10,7 +10,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>Composition supplies fresh controllers and exclusively owned preview state. Nested selection never
 /// executes a Found mutation. Cancel/owner close drains each displayed child; zero results and Edit reopen the same
 /// detached XML, without dropping confirmation requirements. Caller owns and awaits each modeless workflow Task.</remarks>
-internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controllers, SearchEntryDrafts drafts,
+internal sealed class SourceSearchWorkflow(Func<FoundSearchViewModel> controllers, SearchEntryDrafts drafts,
     CatalogBrowser catalog, SearchResultsBrowser results, Func<PreviewViewModel?> previewFactory,
     Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null,
     Func<PreviewViewModel, DocumentContentSurface>? contentFactory = null, ILogger? logger = null,
@@ -19,7 +19,7 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
     Func<SearchDocumentPickerWindow, SearchDocumentPickerSurface, IAsyncDisposable>? registerPicker = null)
 {
     /// <summary>Creates the main or nested source editor with every audited condition family and its owned callbacks.</summary>
-    internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchController? controller = null, bool savedEdit = false)
+    internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchViewModel? controller = null, bool savedEdit = false)
     {
         controller ??= controllers(); controller.SetEditorOperator(employeeId);
         var editors = new SourceSearchEditorFactory(catalog, results, employeeId,

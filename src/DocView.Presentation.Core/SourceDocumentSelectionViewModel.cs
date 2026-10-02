@@ -16,7 +16,7 @@ public sealed record DocumentSelectionDecision(bool Retry, DocumentDetails? Sele
 public sealed record DocumentSelectionViews(
     Func<int, string, CancellationToken, Task<ReviewedDocumentSelection?>> Edit,
     Func<CancellationToken, Task<bool>> ConfirmRetry,
-    Func<SearchDocumentPickerController, string, CancellationToken, Task<DocumentSelectionDecision>> Pick);
+    Func<SearchDocumentPickerViewModel, string, CancellationToken, Task<DocumentSelectionDecision>> Pick);
 
 /// <summary>Portable MVVM workflow for source DocBlock selection, retained XML and explicit zero-results retry.</summary>
 /// <remarks>Created per selection request by the parent ViewModel/UI composition; caller owns and awaits ChooseAsync.
@@ -46,7 +46,7 @@ public sealed class SourceDocumentSelectionViewModel(SearchEntryDrafts drafts, S
             {
                 var reviewed = await views.Edit(employeeId, DraftXml, token); token.ThrowIfCancellationRequested();
                 if (reviewed is null) return null; DraftXml = reviewed.Xml; PropertyChanged?.Invoke(this, new(nameof(DraftXml)));
-                await using var picker = new SearchDocumentPickerController(results, employeeId, reviewed.Query);
+                await using var picker = new SearchDocumentPickerViewModel(results, employeeId, reviewed.Query);
                 await picker.LoadPageAsync(token: token); token.ThrowIfCancellationRequested();
                 if (picker.Loaded && picker.Documents.Count == 0)
                 { if (await views.ConfirmRetry(token)) continue; return null; }

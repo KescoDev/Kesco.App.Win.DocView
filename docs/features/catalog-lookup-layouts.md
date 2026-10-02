@@ -212,7 +212,7 @@ DIV-044/045 фиксируют исправления фильтра/удале�
 raw-name preservation, Cancel, автоматически открытый child и shutdown supervisor.
 
 План типов записан до дополнительной реализации. Реализованы ITypeLookupReader,
-read-only SQL/simulator adapters, portable DocumentTypePickerController и два
+read-only SQL/simulator adapters, portable DocumentTypePickerViewModel и два
 source-specific WPF окна. Fixed SelectTypeDialog сохраняет client 538×471 и
 отсутствие Minimize/Maximize; sizable selected-list сохраняет resize border,
 скрывая эти кнопки. Background/11-pixel Microsoft Sans Serif и ru captions

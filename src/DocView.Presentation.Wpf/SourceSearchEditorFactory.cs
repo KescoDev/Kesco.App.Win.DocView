@@ -36,10 +36,12 @@ internal sealed class SourceSearchEditorFactory(
             "ТипПечатнойФормыSearchForm" => new SearchPrintedFormsWindow(option, catalog) { Owner = owner }.EditAsync(),
             "ХранилищеSearchForm" => new SearchStorageWindow(option, catalog) { Owner = owner }.EditAsync(),
             "EmployeeListSearchForm" or "TwoEmployeesListsSearchForm" => new SearchEmployeesWindow(option, catalog,
-                chooseEmployees ?? ((_, _, _) => Task.FromException<IReadOnlyList<LookupEntry>?>(new NotSupportedException("External employee selector deferred.")))) { Owner = owner }.EditAsync(),
+                chooseEmployees ?? ((_, _, _) => Task.FromException<IReadOnlyList<LookupEntry>?>(new NotSupportedException("External employee selector deferred."))))
+            { Owner = owner }.EditAsync(),
             "PersonListNewSearchForm" => new SearchPersonsWindow(option, catalog,
                 choosePersons ?? ((_, _, _) => Task.FromException<IReadOnlyList<LookupEntry>?>(new NotSupportedException("External person selector deferred."))),
-                openPerson ?? ((_, _) => Task.FromException(new NotSupportedException("External person card deferred.")))) { Owner = owner }.EditAsync(),
+                openPerson ?? ((_, _) => Task.FromException(new NotSupportedException("External person card deferred."))))
+            { Owner = owner }.EditAsync(),
             "LinkedDokumentSearchForm" => new SearchLinkedDocumentWindow(option, results, employeeId, chooseDocument) { Owner = owner }.EditAsync(),
             null => Task.FromResult<IReadOnlyDictionary<string, string>?>(null),
             _ => throw new InvalidOperationException("An audited source editor has no View mapping.")
@@ -52,6 +54,6 @@ internal sealed class SourceSearchEditorFactory(
         return chosen is null ? null : new Dictionary<string, string> { ["value"] = chosen };
     }
     /// <summary>Source SaveAs shares the owning controller's queue and confirmation/quarantine state.</summary>
-    internal static Task<bool> SaveAsync(Window owner, FoundSearchController controller)
+    internal static Task<bool> SaveAsync(Window owner, FoundSearchViewModel controller)
         => new SearchSaveAsWindow(controller) { Owner = owner }.SaveAsAsync();
 }

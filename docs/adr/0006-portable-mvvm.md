@@ -16,13 +16,14 @@ ViewModels владеют state, validation, commands, permission-derived availa
 одной наблюдаемой Task, explicit CanExecuteChanged, error/cancel/drain и общим
 ILogger. CommandManager/Dispatcher в Core запрещены.
 
-Рассмотрены массовое переименование Controllers/переписывание рабочих очередей
-и перенос обязанностей с сохранением уже проверенных нейтральных контрактов.
-Выбран второй вариант: имя не определяет паттерн; observable Controllers являются
-ViewModels по ответственности, остальные координаторы — сервисами за ними.
-Массовое переименование не исправило бы WPF policy, зато увеличило бы риск
-регрессии и изменения истории/документации без бизнес-пользы. Новый UI toolkit/MVVM
-пакет не нужен для имеющихся neutral bindings/queues.
+Первоначально выбран перенос обязанностей с сохранением проверенных нейтральных
+контрактов; один rename не исправляет WPF policy. После этого пользователь
+03.10.2026 потребовал также согласовать названия файлов и типов с MVVM.
+34 модели состояния получают суффикс ViewModel, включая partial-файлы;
+NotificationCoordinator остаётся владельцем фоновой очереди, ArchiveInteractionService
+— orchestration без собственного observable состояния. Все references, тесты и
+документация обновляются вместе; SQL/IPC-контракты и бизнес-поведение от rename
+не меняются. Новый UI toolkit/MVVM пакет для neutral bindings/queues не нужен.
 
 Последствия: shell/editor/preview commands и source zero-results retry можно
 тестировать без UI. UI adapter передаёт физические lifetime facts/результаты

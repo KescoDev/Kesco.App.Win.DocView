@@ -12,7 +12,7 @@ public sealed class SavedQueryTests
 {
     private const string Xml = "<Options><Option name='КодДокумента' value='1'/></Options>";
     private static SavedQueryService Service(ISavedQueryStore store) => new(store, new LegacySearchXmlAdapter(), NullLogger<SavedQueryService>.Instance);
-    private static FoundSearchController Controller(ISavedQueryStore store) => new(new(new SimulatedFoundSearchStore([new(1,"one","type","",null)]), NullLogger<FoundSearchService>.Instance), savedQueries: Service(store));
+    private static FoundSearchViewModel Controller(ISavedQueryStore store) => new(new(new SimulatedFoundSearchStore([new(1, "one", "type", "", null)]), NullLogger<FoundSearchService>.Instance), savedQueries: Service(store));
     [Fact]
     public async Task OriginalXmlSaveAsRenameAndAtomicConfirmedOverwriteRetainSourceIdentity()
     {
@@ -36,7 +36,7 @@ public sealed class SavedQueryTests
     [Fact]
     public async Task SourceAndConflictChangesNeverEraseNewerContent()
     {
-        using var store = new SimulatedSavedQueryStore([new(1,"source",Xml), new(2,"target",Xml)]);
+        using var store = new SimulatedSavedQueryStore([new(1, "source", Xml), new(2, "target", Xml)]);
         var source = (await store.ReadAsync(1, default))!; var target = (await store.ReadAsync(2, default))!;
         await store.SaveAsync(new("target", "<Options/>", target), default);
         Assert.Equal(SavedQueryOutcome.Changed, (await store.SaveAsync(new("target", Xml, source, target), default)).Outcome);
@@ -48,52 +48,52 @@ public sealed class SavedQueryTests
     [Fact]
     public async Task DuplicateNamesUnrepresentableInputAndCancellationDoNotMutateState()
     {
-        using var store = new SimulatedSavedQueryStore([new(1,"same",Xml),new(2,"SAME",Xml)], text => !text.Contains("😀", StringComparison.Ordinal));
-        Assert.Equal(SavedQueryOutcome.AmbiguousName, (await store.SaveAsync(new("same",Xml), default)).Outcome);
+        using var store = new SimulatedSavedQueryStore([new(1, "same", Xml), new(2, "SAME", Xml)], text => !text.Contains("😀", StringComparison.Ordinal));
+        Assert.Equal(SavedQueryOutcome.AmbiguousName, (await store.SaveAsync(new("same", Xml), default)).Outcome);
         Assert.Equal(SavedQueryOutcome.EncodingUnsupported, (await store.SaveAsync(new("emoji", "<Options value='😀'/>"), default)).Outcome);
         using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.SaveAsync(new("new",Xml), cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.SaveAsync(new("new", Xml), cancelled.Token));
         Assert.Equal(2, (await store.ListAsync(new(), default)).Items.Count);
     }
     [Fact]
     public async Task MalformedEnvelopeIsRejectedButReviewableConditionsAreSavedUnchanged()
     {
         using var store = new SimulatedSavedQueryStore(); var service = Service(store);
-        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveAsync(new("bad","<Options>"), default));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveAsync(new("bad", "<Options>"), default));
         string xml = "<Options><Option name='Дата' min='broken'/></Options>";
-        var receipt = await service.SaveAsync(new("draft",xml), default);
+        var receipt = await service.SaveAsync(new("draft", xml), default);
         Assert.Equal(xml, (await service.ReadAsync(receipt.Id!.Value, default))!.Xml);
     }
     [Fact]
     public async Task ControllerConfirmationIsExplicitAndInvalidatedByEditing()
     {
-        using var store = new SimulatedSavedQueryStore([new(1,"existing",Xml)]);
+        using var store = new SimulatedSavedQueryStore([new(1, "existing", Xml)]);
         await using var controller = Controller(store); await controller.RefreshSavedAsync();
-        await controller.SaveQueryAsync("existing", "<Options/>", saveAs:true);
+        await controller.SaveQueryAsync("existing", "<Options/>", saveAs: true);
         Assert.True(controller.CanConfirmSavedChange); Assert.Equal(Xml, (await store.ReadAsync(1, default))!.Xml);
         controller.InvalidateSavedConfirmation(); await controller.ConfirmSavedChangeAsync();
         Assert.Equal(Xml, (await store.ReadAsync(1, default))!.Xml);
-        await controller.SaveQueryAsync("existing", "<Options/>", saveAs:true); await controller.ConfirmSavedChangeAsync();
+        await controller.SaveQueryAsync("existing", "<Options/>", saveAs: true); await controller.ConfirmSavedChangeAsync();
         Assert.Equal("<Options/>", controller.OpenedQuery!.Xml);
-        controller.RequestDeleteSaved(); Assert.NotEmpty((await store.ListAsync(new(),default)).Items);
-        await controller.ConfirmSavedChangeAsync(); Assert.Empty((await store.ListAsync(new(),default)).Items);
+        controller.RequestDeleteSaved(); Assert.NotEmpty((await store.ListAsync(new(), default)).Items);
+        await controller.ConfirmSavedChangeAsync(); Assert.Empty((await store.ListAsync(new(), default)).Items);
     }
     [Fact]
     public async Task RefreshNeverRebasesStaleEditorOntoAnotherSessionsChanges()
     {
-        using var store = new SimulatedSavedQueryStore([new(1,"existing",Xml)]);
+        using var store = new SimulatedSavedQueryStore([new(1, "existing", Xml)]);
         await using var controller = Controller(store); await controller.OpenSavedAsync(1);
-        await store.SaveAsync(new("changed","<Options/>", controller.OpenedQuery), default);
+        await store.SaveAsync(new("changed", "<Options/>", controller.OpenedQuery), default);
         await controller.RefreshSavedAsync(); Assert.Null(controller.OpenedQuery); Assert.Contains("заново", controller.SavedStatus);
     }
     [Fact]
     public async Task NamePaginationAndConcurrentCreationRemainBoundedAndDoNotDuplicate()
     {
-        using var store = new SimulatedSavedQueryStore(Enumerable.Range(1,125).Select(id=>new SavedQuerySnapshot(id,$"query-{id:000}",Xml)));
+        using var store = new SimulatedSavedQueryStore(Enumerable.Range(1, 125).Select(id => new SavedQuerySnapshot(id, $"query-{id:000}", Xml)));
         var first = await store.ListAsync(new(), default); Assert.Equal(100, first.Items.Count); Assert.True(first.HasMore);
-        var next = await store.ListAsync(new(100), default); Assert.Equal(25,next.Items.Count); Assert.False(next.HasMore);
-        var results = await Task.WhenAll(Enumerable.Range(0,10).Select(_=>store.SaveAsync(new("unique",Xml),default)));
-        Assert.Single(results,x=>x.Outcome==SavedQueryOutcome.Completed); Assert.Equal(9,results.Count(x=>x.Outcome==SavedQueryOutcome.NameConflict));
+        var next = await store.ListAsync(new(100), default); Assert.Equal(25, next.Items.Count); Assert.False(next.HasMore);
+        var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => store.SaveAsync(new("unique", Xml), default)));
+        Assert.Single(results, x => x.Outcome == SavedQueryOutcome.Completed); Assert.Equal(9, results.Count(x => x.Outcome == SavedQueryOutcome.NameConflict));
     }
 
     [Fact]
@@ -101,10 +101,10 @@ public sealed class SavedQueryTests
     {
         using var store = new FaultingStore { LoseSaveResponse = true };
         await using var controller = Controller(store);
-        await controller.SaveQueryAsync("committed", Xml, saveAs:true);
+        await controller.SaveQueryAsync("committed", Xml, saveAs: true);
         Assert.True(controller.SavedRequiresReconciliation);
         Assert.Null(controller.OpenedQuery);
-        await controller.SaveQueryAsync("duplicate", Xml, saveAs:true);
+        await controller.SaveQueryAsync("duplicate", Xml, saveAs: true);
         Assert.Equal(1, store.SaveCalls);
         await controller.RefreshSavedAsync();
         Assert.False(controller.SavedRequiresReconciliation);
@@ -118,14 +118,14 @@ public sealed class SavedQueryTests
     {
         using var store = new FaultingStore { FailList = true };
         await using var controller = Controller(store);
-        await controller.SaveQueryAsync("committed", Xml, saveAs:true);
+        await controller.SaveQueryAsync("committed", Xml, saveAs: true);
         Assert.Equal(Xml, controller.OpenedQuery!.Xml);
         Assert.True(controller.SavedRequiresReconciliation);
         store.FailList = false;
         await controller.RefreshSavedAsync();
         Assert.False(controller.SavedRequiresReconciliation);
         store.WaitBeforeSave = true;
-        var write = controller.SaveQueryAsync("cancelled", Xml, saveAs:true);
+        var write = controller.SaveQueryAsync("cancelled", Xml, saveAs: true);
         await store.SaveEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await controller.DisposeAsync();
         await write;
@@ -139,18 +139,18 @@ public sealed class SavedQueryTests
         internal bool LoseSaveResponse, FailList, WaitBeforeSave;
         internal int SaveCalls;
         internal TaskCompletionSource SaveEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public Task<SavedQueryPage> ListAsync(PageRequest page,CancellationToken token) => FailList
-            ? Task.FromException<SavedQueryPage>(new SavedQueryException(Guid.NewGuid(), false)) : Inner.ListAsync(page,token);
-        public Task<SavedQuerySnapshot?> ReadAsync(int id,CancellationToken token) => Inner.ReadAsync(id,token);
-        public async Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request,CancellationToken token)
+        public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => FailList
+            ? Task.FromException<SavedQueryPage>(new SavedQueryException(Guid.NewGuid(), false)) : Inner.ListAsync(page, token);
+        public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token) => Inner.ReadAsync(id, token);
+        public async Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token)
         {
             SaveCalls++;
-            if (WaitBeforeSave) { SaveEntered.TrySetResult(); await Task.Delay(Timeout.InfiniteTimeSpan,token); }
-            var receipt = await Inner.SaveAsync(request,token);
-            if (LoseSaveResponse) throw new SavedQueryException(Guid.NewGuid(),true);
+            if (WaitBeforeSave) { SaveEntered.TrySetResult(); await Task.Delay(Timeout.InfiniteTimeSpan, token); }
+            var receipt = await Inner.SaveAsync(request, token);
+            if (LoseSaveResponse) throw new SavedQueryException(Guid.NewGuid(), true);
             return receipt;
         }
-        public Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected,CancellationToken token) => Inner.DeleteAsync(expected,token);
+        public Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token) => Inner.DeleteAsync(expected, token);
         public void Dispose() => Inner.Dispose();
     }
 }

@@ -25,7 +25,7 @@ public interface IFolderDeleter
 
 /// <summary>Application use case behind MVVM folder deletion; enforces root protection, deadline and returned-result invariants.</summary>
 /// <remarks>
-/// Called after confirmation by FolderDeleteController. Captures no UI context; caller owns/awaits the task.
+/// Called after confirmation by FolderDeleteViewModel. Captures no UI context; caller owns/awaits the task.
 /// Defaults to 30 seconds. Cancellation before commit rolls back; an uncertain response requires refresh, while a confirmed
 /// commit survives late cancellation. Logs IDs/timing/outcomes, never captions, SQL or document contents. No automatic retries.
 /// </remarks>

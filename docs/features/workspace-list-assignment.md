@@ -21,8 +21,8 @@ Production/SQL2008R2 parity и ещё не подключённые source conte
   `Layout.InfoGridVisible`, размеры дерева/InfoGrid/левой области; записывает их
   при сохранении layout. InfoGrid размещается под деревом, слева от документа
   либо под документом. На стенде сообщения и их visibility уже реализованы B06.
-- Новые цепочки: MainWindow → ArchiveWorkspaceController → ArchiveViewModel /
-  CatalogController / SearchResultsController → соответствующий Application
+- Новые цепочки: MainWindow → ArchiveWorkspaceViewModel → ArchiveViewModel /
+  CatalogViewModel / SearchResultsViewModel → соответствующий Application
   browser → SQL или simulator. Каждый документ/preview/message читает свой
   DocumentReadContext. Catalog organization/date/grouping уже принадлежат B09
   и сохраняются существующим CAS; их нельзя дублировать в local display profile.
@@ -98,7 +98,7 @@ Work style независимо от owner-only создания папок; Sha
 Display initialization и final saves имеют наблюдаемое завершение при закрытии.
 Для GUI reopen: `--demo --demo-display-profile <TEMP-path>` изолирует JSON от
 настроек оператора. Неиспользуемый старый FoundSearchWindow prototype не получает
-новые headers; основной список идёт через SearchResultsController/reader.
+новые headers; основной список идёт через SearchResultsViewModel/reader.
 
 ## Проверка стенда 02.10.2026
 

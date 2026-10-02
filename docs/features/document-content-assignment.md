@@ -1,11 +1,11 @@
 # B10.02/B10.03 — содержимое, копии, viewport и отдельные окна
 
 Обязательное дополнение [migration-agent-plan](../migration-agent-plan.md#15-b10--полный-просмотр-варианты-копии-и-thumbnails).
-Статус 02.10.2026: исходные перечисленные пути исследованы; реализация новой
-логики и её проверка ещё не завершены. Baseline cda8bc4. B10.01 worker/preview
+Статус 03.10.2026: логика, source composition, tests/GUI и measurements выполнены
+на локальном стенде; production gates явно открыты. Baseline cda8bc4. B10.01 worker/preview
 сохраняется; full editor/signature writes относятся к B11/B12/B13.
 Текущие реализованные ports и обязательные gaps:
-[implementation progress](document-content-progress.md), без заявления stage completion.
+[implementation progress и границы приёмки](document-content-progress.md).
 
 ## Проверенные исходные пути
 
@@ -103,7 +103,7 @@ Items/VarListItem/VarListItem.cs,Items/VarListItem/VariantType.cs}; DALC/Documen
    independently cancellable view leases и отдельным viewport каждого окна.
    Не раздавать shared worker ownership одной View; последнее release дренирует
    ресурсы. Контексты авторизации не объединяются только по document ID.
-7. Portable MVC: content selection/refresh + exact-image preview, stale-generation
+7. Portable MVVM: content selection/refresh + exact-image preview, stale-generation
    rejection, per-view variant/page/zoom/scroll/rotation restoration. On external
    change сохранить доступный identity; удалённый/отозванный variant очищает pixels
    и выбирается явный fallback по source priority. Нет implicit read marks/writes.

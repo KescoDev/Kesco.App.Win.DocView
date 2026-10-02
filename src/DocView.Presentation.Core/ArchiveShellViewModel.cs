@@ -20,18 +20,18 @@ public sealed record ArchiveShellViewState(bool Closing = false, bool WorkDialog
 public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly ArchiveViewModel archive;
-    private readonly FolderController folders;
-    private readonly WorkHistoryController? history;
+    private readonly FolderViewModel folders;
+    private readonly WorkHistoryViewModel? history;
     private readonly ArchiveShellCapabilities capabilities;
     private readonly ILogger logger;
     private readonly Dictionary<string, AsyncUiCommand> commands = new(StringComparer.Ordinal);
     private readonly List<INotifyPropertyChanged> observed = [];
     private ArchiveShellViewState view = new();
     /// <summary>Shared observable list/tree/card state, reusable by either UI framework.</summary>
-    public ArchiveWorkspaceController Workspace { get; }
+    public ArchiveWorkspaceViewModel Workspace { get; }
     /// <summary>Captures only portable dependencies and begins state observation; does not start database work.</summary>
-    public ArchiveShellViewModel(ArchiveWorkspaceController workspace, ArchiveViewModel archive,
-        FolderController folders, WorkHistoryController? history, ArchiveShellCapabilities capabilities, ILogger logger)
+    public ArchiveShellViewModel(ArchiveWorkspaceViewModel workspace, ArchiveViewModel archive,
+        FolderViewModel folders, WorkHistoryViewModel? history, ArchiveShellCapabilities capabilities, ILogger logger)
     {
         Workspace = workspace; this.archive = archive; this.folders = folders; this.history = history;
         this.capabilities = capabilities; this.logger = logger;
@@ -99,7 +99,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     {
         if (!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo)) return;
         if (Workspace.IsShared) { await history.ReplayAsync(forward, count); if (!view.Closing) await Workspace.RefreshAsync(); }
-        else await new ArchiveInteractionController(archive).ReplayHistoryAsync(history, forward, count, () => !view.Closing);
+        else await new ArchiveInteractionService(archive).ReplayHistoryAsync(history, forward, count, () => !view.Closing);
         Workspace.ReconcileSelection();
     }
     /// <summary>Applies physical lifetime facts and invalidates derived command policy; no window references are retained.</summary>

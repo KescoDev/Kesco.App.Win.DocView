@@ -92,3 +92,38 @@ SQL manifest и screenshots остаются вне Git. GUI проверил п
 Остаются непроверенными: production scans, сетевые диски и холодный cache, тысячи
 страниц, BigTIFF, TIFF с гигантским единичным strip, полная legacy parity.
 Не менялись fidelity, сохранённые файлы, настройки GC, лимит памяти и разрешения БД.
+
+## B10: сеансы и ленивые миниатюры, 03.10.2026
+
+`measure-viewer` проходит production Application/Core/session/cache/IPC/native
+decoder pipeline с явными synthetic metadata. Два разных read origin владеют
+разными workers; SQL/WPF этим замером не проверяются. Файл тот же: 116 737 622
+байта / 200 страниц, исходный SHA-256 не изменился. Дисковый cache ОС прогрет;
+native-cold означает новый процесс, а не очищенный системный cache.
+
+| Измерение | Результат |
+|---|---:|
+| Первая миниатюра, новый worker и первый вызов pipeline | 884 мс |
+| Первая полная страница в другом новом worker, parent уже прогрет | 244 мс |
+| Все 200 полных страниц | 6038 мс; медиана 28 мс; P95 52 мс |
+| 150 viewport batches: 3 прохода, 4 visible + до 2 prefetch | медиана 58 мс; P95 68 мс |
+| Максимальный кэш миниатюр | 16 588 800 байт; жёсткий предел 16 МиБ |
+| Максимальные sampled private bytes parent / одного worker | 128 258 048 / 67 956 736 |
+| Последний проход: retained managed bytes после явного GC | 17 187 128–17 198 120 байт |
+| Последний проход: handles parent / каждого worker | 290 / 223, неизменны на 5 checkpoints |
+| Отмена после IPC flush | 6 мс; активный worker завершён, restart подтверждён |
+| После закрытия | кэш 0; все workers завершены; исходный TIFF не изменён |
+
+GC выполняется только инструментом на границах измерения, чтобы отделить retained
+bytes от временных allocations. Sampled maxima не выдаются за непрерывный peak.
+Числа — один текущий лабораторный запуск; production/network performance и другие
+размеры страниц не экстраполируются. На этом корпусе лабораторные ориентиры с
+запасом: native-cold ≤2 с; warm page P95 и viewport batch P95 ≤150 мс;
+retained managed ≤32 МиБ; sampled parent private ≤256 МиБ и worker ≤128 МиБ.
+Это ориентиры отдельных повторяемых замеров, не новые startup/build hooks и не
+разрешение уменьшать качество. Runtime job/cache/concurrency limits не менялись.
+
+Воспроизведение: подготовить отдельный synthetic archive с ID-derived TIF path,
+затем `DocView.ImagingFixtures.exe measure-viewer <worker-exe> <archive-root>
+<image-id> <TEMP-report.json>`. Текущий TEMP report:
+`docview-b10-measure-44b8034db3a64411bf186dbeadf0613d/viewer.json`.

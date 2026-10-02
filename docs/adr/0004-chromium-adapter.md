@@ -30,7 +30,8 @@ Shutdown не даёт остановить зависший native вызов. 
 - Общий browser IPC contract: length-prefixed JSON до 16 KiB, один подтверждаемый
   command, bounded event queue, allowlist HTTP(S) origins; capability bootstrap
   передаётся по private stdio, никогда в command line/URL/logs.
-- Не более четырёх активных hosts; startup/navigation/command до 20 секунд,
+- Не более четырёх активных hosts; native-cold startup до 40 секунд,
+  navigation/прочие commands до 20 секунд (общий Show deadline 65 секунд),
   shutdown до 5 секунд; owner close отменяет задачи и завершает свой process tree.
   Job ограничивает дерево 16 процессами и 1 GiB committed memory. Лимиты являются
   начальными защитными bounds, производительность/достаточность ещё не измерены.

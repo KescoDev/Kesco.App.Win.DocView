@@ -13,7 +13,7 @@ namespace DocView.Presentation.Wpf;
 /// The controller rechecks revision/rights in the write transaction and owns history registration.</remarks>
 internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
 {
-    private readonly FolderRulesController controller;
+    private readonly FolderRulesViewModel controller;
     private readonly ListBox sources = new();
     private readonly CheckBox nested = new() { Content = "Применять во вложенных папках", Margin = new Thickness(0, 8, 0, 6) };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
@@ -21,7 +21,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task active = Task.CompletedTask;
     private bool closing, allowClose;
-    internal FolderRuleApplyWindow(FolderRulesController controller)
+    internal FolderRuleApplyWindow(FolderRulesViewModel controller)
     {
         this.controller = controller; Title = $"Применение правила «{controller.Applying!.Definition.Name}»";
         Width = 620; Height = 440; MinWidth = 480; MinHeight = 350; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;

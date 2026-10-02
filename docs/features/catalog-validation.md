@@ -38,11 +38,11 @@ SQL2008R2 runtime и deferred web selectors остаётся в rollout validati
 
 Добавлено 82 B09 test: CatalogDomainTests (codec/route/CSV/captions),
 CatalogWorkflowTests (grouping/date/resolve/CAS/share/pins), CatalogLinkTreeTests
-(field/type ordering, authorization, direct levels/paging), CatalogControllerTests
+(field/type ordering, authorization, direct levels/paging), CatalogViewModelTests
 (lazy restoration, refresh, selected pins, detached confirmation, latest queue,
 unknown writes and drain), CatalogLookupTests (all 13 kinds, original/invalid
 drafts, literal text, flags, separators and deadlines), CatalogSqlStandTests.
-NotificationControllerTests дополнен двумя regression cases: собственная загрузка
+NotificationCoordinatorTests дополнен двумя regression cases: собственная загрузка
 не отменяет сверку, а обычная навигация без уведомлений не запускает новую сверку.
 
 SQL-проверки на localhost/SQL Server 2022: пять provider cases и дополнительный

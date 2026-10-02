@@ -24,7 +24,7 @@ public sealed class MessageTests
         var release = new TaskCompletionSource<MessagePage?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var reader = new Reader((id, _, _) => { if (id == 1) { started.SetResult(); return release.Task; } return Task.FromResult<MessagePage?>(Page(id)); });
-        await using var controller = new MessageController(Browser(reader));
+        await using var controller = new MessageViewModel(Browser(reader));
         var first = controller.SelectAsync(new(1), 1); await started.Task.WaitAsync(TimeSpan.FromSeconds(3));
         var second = controller.SelectAsync(new(1), 2); var third = controller.SelectAsync(new(1), 3);
         await second.WaitAsync(TimeSpan.FromSeconds(3));
@@ -37,7 +37,7 @@ public sealed class MessageTests
     public async Task HiddenSelectionDoesNotLoadAndReopeningUsesLastContext()
     {
         var reader = new Reader((id, _, _) => Task.FromResult<MessagePage?>(Page(id)));
-        await using var controller = new MessageController(Browser(reader));
+        await using var controller = new MessageViewModel(Browser(reader));
         await controller.SetVisibleAsync(false); await controller.SelectAsync(new(1), 7);
         Assert.Empty(reader.Calls); await controller.SetVisibleAsync(true);
         Assert.Equal(7, Assert.Single(controller.Items).Id);
@@ -48,7 +48,7 @@ public sealed class MessageTests
     [Fact]
     public async Task PagesRemainBoundedAndSelectionResetsOffset()
     {
-        var simulator = new SimulatedArchiveReader(); await using var controller = new MessageController(Browser(simulator));
+        var simulator = new SimulatedArchiveReader(); await using var controller = new MessageViewModel(Browser(simulator));
         await controller.SelectAsync(new(1), 1001); Assert.Equal(100, controller.Items.Count); Assert.True(controller.HasMore);
         int first = controller.Items[0].Id;
         await controller.ChangePageAsync(1); Assert.Equal(25, controller.Items.Count); Assert.Equal(100, controller.Offset); Assert.False(controller.HasMore);
@@ -64,7 +64,7 @@ public sealed class MessageTests
     {
         var reader = new Reader(async (id, _, token) =>
         { if (id == 2) return Page(id); if (timeout) await Task.Delay(Timeout.Infinite, token); throw new InvalidOperationException("secret body"); });
-        await using var controller = new MessageController(Browser(reader, TimeSpan.FromMilliseconds(50)));
+        await using var controller = new MessageViewModel(Browser(reader, TimeSpan.FromMilliseconds(50)));
         await controller.SelectAsync(new(1), 1); Assert.False(controller.IsBusy); Assert.Empty(controller.Items);
         Assert.DoesNotContain("secret", controller.Status); Assert.Contains(timeout ? "истекло" : "Не удалось", controller.Status);
         await controller.SelectAsync(new(1), 2); Assert.Single(controller.Items);
@@ -75,7 +75,7 @@ public sealed class MessageTests
     {
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var reader = new Reader(async (_, _, token) => { started.TrySetResult(); await Task.Delay(Timeout.Infinite, token); return null; });
-        var controller = new MessageController(Browser(reader)); var read = controller.SelectAsync(new(1), 1);
+        var controller = new MessageViewModel(Browser(reader)); var read = controller.SelectAsync(new(1), 1);
         await started.Task; var pending = controller.SelectAsync(new(1), 2);
         await controller.DisposeAsync(); await Task.WhenAll(read, pending).WaitAsync(TimeSpan.FromSeconds(3));
         Assert.Empty(controller.Items); Assert.False(controller.IsBusy); await controller.DisposeAsync();
@@ -94,7 +94,7 @@ public sealed class MessageTests
     [Fact]
     public async Task ArchiveClearsMessagesOnFolderAndMultipleSelectionAndPreservesUnreadState()
     {
-        var simulator = new SimulatedArchiveReader(); var messages = new MessageController(Browser(simulator));
+        var simulator = new SimulatedArchiveReader(); var messages = new MessageViewModel(Browser(simulator));
         await using var model = new ArchiveViewModel(new(simulator, NullLogger<ArchiveBrowser>.Instance), messages: messages);
         await model.RefreshAsync(); var row = model.Documents.First(); Assert.False(row.IsRead);
         await model.SelectDocumentAsync(row); Assert.Equal(100, messages.Items.Count); Assert.False(model.Documents.First().IsRead);

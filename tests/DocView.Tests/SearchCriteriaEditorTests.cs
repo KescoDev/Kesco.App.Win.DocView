@@ -89,7 +89,7 @@ public sealed class SearchCriteriaEditorTests
     public async Task QueuedEditorInvalidatesConfirmationsAndCannotUsePositionsAfterRawEdits()
     {
         var store = new SimulatedFoundSearchStore([new(1, "one", "type", "", null)]);
-        await using var controller = new FoundSearchController(new(store, NullLogger<FoundSearchService>.Instance), Analyzer, criteriaEditor: Editor());
+        await using var controller = new FoundSearchViewModel(new(store, NullLogger<FoundSearchService>.Instance), Analyzer, criteriaEditor: Editor());
         await controller.LoadCriteriaAsync("<Options><Option name='Название' value='one'/><Option name='future'/></Options>");
         await controller.SearchXmlAsync(controller.CriteriaDocument!.Xml, FoundSearchMode.Replace); Assert.True(controller.CanConfirmXml);
         await controller.ApplyCriterionAsync(0, "Название", new Dictionary<string, string> { ["value"] = "two" });
@@ -103,7 +103,7 @@ public sealed class SearchCriteriaEditorTests
     public async Task NegativeOnlyDistributionRetainsLegacyExplicitBroadSearchWarning()
     {
         var store = new SimulatedFoundSearchStore([new(1, "one", "type", "", null)]);
-        await using var controller = new FoundSearchController(new(store, NullLogger<FoundSearchService>.Instance), Analyzer);
+        await using var controller = new FoundSearchViewModel(new(store, NullLogger<FoundSearchService>.Instance), Analyzer);
         await controller.SearchXmlAsync(Sample("Image.NotSpreadOutHow"), FoundSearchMode.Replace);
         Assert.True(controller.CanConfirmXml); Assert.True(controller.IsBroadXmlConfirmation); Assert.Null(controller.Receipt);
         await controller.ConfirmXmlSearchAsync(); Assert.Equal(1, controller.Receipt!.Count);

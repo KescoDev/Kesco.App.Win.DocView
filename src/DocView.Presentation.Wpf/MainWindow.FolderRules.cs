@@ -5,7 +5,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class MainWindow
 {
-    private readonly Func<WorkFolderKey, string, FolderRulesController>? folderRulesFactory;
+    private readonly Func<WorkFolderKey, string, FolderRulesViewModel>? folderRulesFactory;
     private readonly System.Windows.Controls.Button folderRulesCommand;
     private bool CanOpenFolderRules => shell.CanOpenFolderRules;
 

@@ -59,7 +59,7 @@ B18/B08/B09/B07/B19; их будущие точки входа использу�
 ## Реализация и свидетельства проверки
 
 MessageReadService и IMessageReadStore — Application; SqlMessageReadStore вызывает
-штатные процедуры в транзакции DataAccess. MessageReadController владеет записью,
+штатные процедуры в транзакции DataAccess. MessageReadViewModel владеет записью,
 отложенным событием и наблюдаемыми задачами. Главное окно предоставляет отдельную
 строку команд read/unread и Space (только read) в таблице; история общая с work.
 Неопределённый результат блокирует новую отметку до явного успешного refresh.
@@ -70,7 +70,7 @@ SQL читает существующую настройку readonly/default 50
 Обычный --demo имеет auto=0 для детерминированных UI-сценариев; --demo-auto-read
 явно включает 5000 мс. Это тестовая конфигурация, не отличие SQL-контракта.
 
-- MessageReadTests, MessageReadControllerTests, MessageReadSqlStandTests проверяют
+- MessageReadTests, MessageReadViewModelTests, MessageReadSqlStandTests проверяют
   перечисленные правила, реальную SQL-процедуру, rollback, shared history и
   virtual-clock deadline без пятисекундного ожидания в unit tests.
   Полная регрессия: 223 passed, 0 failed/skipped, SQL включён, 31 с.

@@ -44,7 +44,11 @@ public sealed class FreeSearchInputTests
     }
 
     [Theory]
-    [InlineData("")][InlineData("a")][InlineData("   ")][InlineData("от from")][InlineData("№ No. #")]
+    [InlineData("")]
+    [InlineData("a")]
+    [InlineData("   ")]
+    [InlineData("от from")]
+    [InlineData("№ No. #")]
     public void NoEffectiveTermsCannotBecomeAnUnrestrictedQuery(string value) => Assert.Throws<ArgumentException>(() => new FreeSearchInput(value));
 
     [Fact]
@@ -52,8 +56,8 @@ public sealed class FreeSearchInputTests
     {
         Assert.Throws<ArgumentException>(() => new FreeSearchInput(new string('x', 4001)));
         Assert.Equal(4000, new FreeSearchInput(new string('x', 4000)).Original.Length);
-        Assert.Equal(128, new FreeSearchInput(string.Join(' ', Enumerable.Repeat("x",128))).Tokens.Count);
-        Assert.Throws<ArgumentException>(() => new FreeSearchInput(string.Join(' ', Enumerable.Repeat("x",129))));
+        Assert.Equal(128, new FreeSearchInput(string.Join(' ', Enumerable.Repeat("x", 128))).Tokens.Count);
+        Assert.Throws<ArgumentException>(() => new FreeSearchInput(string.Join(' ', Enumerable.Repeat("x", 129))));
     }
 
     [Fact]
@@ -61,19 +65,19 @@ public sealed class FreeSearchInputTests
     {
         var analyzer = new SearchXmlAnalyzer(new LegacySearchXmlAdapter());
         const string xml = "<Options><Option name=\"КодДокумента\" value=\"1\"/><Option name=\"СтрокаПоиска\" value=\"MOTOR-123 NoA-123\"/></Options>";
-        var analysis = analyzer.Analyze(xml, new(2026,10,1));
+        var analysis = analyzer.Analyze(xml, new(2026, 10, 1));
         var free = analysis.Review.Single(r => r.FreeInput is not null);
         Assert.Equal("MOTOR-123 NoA-123", free.FreeInput!.Original);
-        Assert.Null(free.Problem); Assert.Equal(2,analysis.Criteria.Count);
-        var store = new SimulatedFoundSearchStore([new(1,"test","type","MOTOR-123",null),new(2,"test2","type","NoA-123",null)]);
-        await using var controller = new FoundSearchController(new(store,NullLogger<FoundSearchService>.Instance),analyzer);
-        await controller.SearchAsync("2",FoundSearchMode.Replace);
-        await controller.SearchXmlAsync(xml,FoundSearchMode.Replace);
-        Assert.False(controller.CanConfirmXml); Assert.Equal(1,Assert.Single(controller.Items).DocumentId);
-        Assert.Contains("MOTOR-123 | NoA-123",controller.XmlReview);
-        await controller.SearchXmlAsync("<Options><Option name=\"КодДокумента\" value=\"2\"/><Option name=\"СтрокаПоиска\" value=\"от from\"/></Options>",FoundSearchMode.Replace);
-        Assert.True(controller.CanConfirmXml); Assert.Equal(1,Assert.Single(controller.Items).DocumentId);
+        Assert.Null(free.Problem); Assert.Equal(2, analysis.Criteria.Count);
+        var store = new SimulatedFoundSearchStore([new(1, "test", "type", "MOTOR-123", null), new(2, "test2", "type", "NoA-123", null)]);
+        await using var controller = new FoundSearchViewModel(new(store, NullLogger<FoundSearchService>.Instance), analyzer);
+        await controller.SearchAsync("2", FoundSearchMode.Replace);
+        await controller.SearchXmlAsync(xml, FoundSearchMode.Replace);
+        Assert.False(controller.CanConfirmXml); Assert.Equal(1, Assert.Single(controller.Items).DocumentId);
+        Assert.Contains("MOTOR-123 | NoA-123", controller.XmlReview);
+        await controller.SearchXmlAsync("<Options><Option name=\"КодДокумента\" value=\"2\"/><Option name=\"СтрокаПоиска\" value=\"от from\"/></Options>", FoundSearchMode.Replace);
+        Assert.True(controller.CanConfirmXml); Assert.Equal(1, Assert.Single(controller.Items).DocumentId);
         await controller.ConfirmXmlSearchAsync();
-        Assert.Equal(2,Assert.Single(controller.Items).DocumentId);
+        Assert.Equal(2, Assert.Single(controller.Items).DocumentId);
     }
 }

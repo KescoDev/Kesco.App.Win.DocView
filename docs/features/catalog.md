@@ -9,7 +9,7 @@ DocTreeSPDALC и sp_TreeSubNodes/sp_DocsList/sp_DocFullPath/sp_Передать�
 B09.01 a–h; этап не закрыт. Реализованы Domain codec,
 нейтральные read/settings/share/lookup ports, Application deadlines/logging,
 SQL2008R2-compatible provider и simulator; подключена MVC/View composition.
-Добавлены portable LookupController и отдельный picker View с detached draft,
+Добавлены portable LookupViewModel и отдельный picker View с detached draft,
 original-value preservation, single/multiple choices и per-type S/C flags.
 Factory подключён в Program/MainWindow и передаётся редактору B08.
 Это ещё не означает визуальную приёмку всех pickers или закрытие B09.01/g. Сценарии
@@ -23,7 +23,7 @@ DocumentTypePickerWindow, без archive filters на directory. Layout/call pat
 18 дополнительных type tests и supervised GUI прошли; matched legacy visual
 acceptance и другие справочники ещё не закрыты.
 
-ArchiveWorkspaceController объединяет Work, закреплённые DocumentNode и Archive
+ArchiveWorkspaceViewModel объединяет Work, закреплённые DocumentNode и Archive
 в одном дереве/DocGrid. WorkItemId остаётся отдельной nullable capability;
 каталожные строки не получают фиктивного рабочего расположения. Переключение
 контекста отменяет старые metadata/media/automatic marks. Preview и сообщения
@@ -108,6 +108,6 @@ Stand без настроек/holding business project не подтвержда
 
 SimulatedCatalogStore — явный тестовый adapter, не SQL fallback. Имеет copy/publish
 grants, CAS и injected time/precommit fault, не эмулирует SQL collation/trigger rights.
-CatalogController владеет одной очередью с capacity=1, заменяет устаревший read,
+CatalogViewModel владеет одной очередью с capacity=1, заменяет устаревший read,
 сохраняет write ownership, ограничивает загруженные tree nodes и history.
 Все ресурсы закрываются владельцем; UI layout/визуализация остаются в WPF.
