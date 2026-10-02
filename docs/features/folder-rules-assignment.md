@@ -1,7 +1,8 @@
 # B05.03 — правила рабочих папок: уточнение задания агента
 
-Статус 02.10.2026: начат следующий после B02 этап; выполнен статический анализ
-перечисленных цепочек. Нового runtime правила/SQL/UI пока нет. Выполнять вместе с
+Статус 02.10.2026: завершён статический анализ цепочек, authorized views и
+автоматических DB callers; новая реализация и локальная приёмка завершены.
+Контракт, доказательства и ограничения: [Folder rules](folder-rules.md). Выполнять вместе с
 [общим заданием B05](../migration-agent-plan.md#10-b05--доступ-замещения-общие-папки-и-правила),
 не переносить штамповые правила или добавлять несуществующие колонки.
 B05.04 общих папок остаётся отдельным сценарием после этих правил.
@@ -52,8 +53,8 @@ Baseline legacy — `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`.
 в модели сохраняется как присутствие соответствующего typed значения; XML — API
 legacy модели, не отдельная колонка. IncludeSubfolders — параметр **применения**,
 не сохранённого правила. Не создавать такие колонки или имитировать их storage.
-NotMessageText создан в старой модели, но отдельной колонки в снимке нет: проверить
-включение в allOptions/editor до подключения; не обещать новый persisted criterion.
+NotMessageText создан в allOptions/XML, но отсутствует в UI enumeration и DB
+save/load. Он не включён в новый редактор и не обещан как persisted criterion.
 
 ## Matching и эффекты процедуры
 
@@ -119,6 +120,31 @@ SQL fixtures не выключают triggers или rights; всё DML отка
 GUI: создать → изменить → preview scope → применить → refresh → удалить; отмена
 сохраняет draft/list; owner close во время apply; unexpected state всегда bounded.
 
-Статически подтверждены поля/источники/эффекты выше. Server-side automatic routing,
-production rights и совместная запись legacy ещё не проверены. Исправление нового
-ручного клиента не означает исправление неаудированных server-side callers.
+## Завершённый предварительный аудит
+
+fn_ТекущийСотрудник возвращает SID-сотрудника, optional common employee и один
+уровень текущих замещений. Это не own-only view. WorkAuthorizationSql уже содержит
+проверку уникального SID и locked write guard этой модели; применять её и к правилам.
+CRUD доступен authorized владельцу папки/замещающему; создание папки остаётся own-only.
+Ручное применение ограничивается captured employee назначения: legacy NULL scope
+может захватить root всех видимых employees и удалить их размещения. Исправление
+согласовано по делегированному DIV-059, без новых прав или изменения схемы.
+
+Полный поиск CREATE objects в трёх schema exports выявил два automatic callers:
+sp_ДоставкаСообщений (received rules) и sp_ОтправкаСообщения (sent rules).
+Они читают физическую таблицу правил под server delivery contract; ручную процедуру
+не вызывают. Received routing проверяет текст, sent routing текст не проверяет.
+Новый SQL клиент сохраняет правила в той же таблице, поэтому эти существующие
+server callers продолжают действовать; DDL/их алгоритмы не меняются в B05.03.
+Их точное production выполнение и внешняя доставка остаются B06/B20 validation.
+Simulator должен явно различать ручной matcher и эти два automatic режима.
+
+GetFolderRuleOptions предлагает девять критериев каждого mode; NotMessageText
+есть в allOptions/XML, но отсутствует в UI enumeration и DB save/load. Не добавлять
+его в редактор/storage. Mode switch отключает противоположный participant.
+fn_ReplaceKeySymbols заменяет tab/LF/CR/NBSP на пробел и экранирует [, _, %;
+это уже буквальный contains, а не wildcard UI. Сохранить raw текст и применять
+эквивалентную копию при matching. Не создавать вымышленный DIV для уже literal LIKE.
+
+Статически подтверждены эти источники; production права, конкурентная legacy
+запись, SQL2008R2 runtime и automatic delivery execution ещё не проверены.

@@ -95,8 +95,9 @@ older branch/publication instructions below:
   B02.02 source call paths, ordering/display-profile contracts and acceptance
   are detailed in [Workspace list assignment](docs/features/workspace-list-assignment.md).
   B05.03 verified source paths, rule fields and implementation sequence are in
-  [Folder rule assignment](docs/features/folder-rules-assignment.md); complete its
-  remaining authorization/automatic-routing audit before provider implementation.
+  [Folder rule assignment](docs/features/folder-rules-assignment.md). Its source
+  authorization/automatic-routing audit is complete; implemented contracts, stand
+  validation and production limits are in [Folder rules](docs/features/folder-rules.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

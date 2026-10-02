@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 /// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
-public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMessageReadStore, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
+public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMessageReadStore, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
 {
     // Protects synthetic hierarchy/identity across overlapping reads and writes; no production authorization data.
     private readonly object folderLock = new();
@@ -28,6 +28,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
         {
             if(!sentMessages.TryGetValue(message.DocumentId,out var list))sentMessages.Add(message.DocumentId,list=[]);
             list.Insert(0,new(id,message.Body,DateTime.Now,1,"Тестовый оператор",string.Join(", ",message.RecipientIds.Select(x=>$"Сотрудник {x}")),true));
+            RouteSentFolderRules(message);
         }
     }
     /// <summary>Explicit simulator setting: disabled in existing manual GUI scenarios; auto-read tests opt into a positive delay.</summary>
@@ -273,6 +274,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
             {
                 foreach (var child in children[current]) pending.Push(child.Key.FolderId!.Value);
                 folders.Remove(current); removed++;
+                foreach (var ruleId in folderRules.Values.Where(r => r.Destination.FolderId == current).Select(r => r.Id).ToArray()) folderRules.Remove(ruleId);
                 if (current == 10) memberships += Documents.Count(x=>!removedWork.Contains((x.DocumentId,10)));
                 var extra = addedWork.Keys.Where(x => x.FolderId == current).ToArray();
                 foreach (var key in extra) addedWork.Remove(key);

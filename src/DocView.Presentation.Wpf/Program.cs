@@ -147,6 +147,9 @@ internal static class Program
         var sendService=new MessageSendService(sendStore,batch,logging.CreateLogger<MessageSendService>());
         var composeService=new MessageComposeService((IMessageComposeReader)sendStore);
         var history=new WorkHistoryController(new WorkHistory(batch,logging.CreateLogger<WorkHistory>(),readService));
+        IFolderRuleReader ruleReader = database is null ? (IFolderRuleReader)reader : new SqlFolderRuleStore(database);
+        var ruleService = new FolderRuleService(ruleReader, (IFolderRuleWriter)ruleReader,
+            (IFolderRuleApplication)ruleReader, logging.CreateLogger<FolderRuleService>());
         ArchiveViewModel? model=null;
         var readMarks=new MessageReadController(readService,history,()=>model!.ReconcileReadAsync());
         model=new ArchiveViewModel(browser,preview,messages,readMarks);
@@ -189,6 +192,7 @@ internal static class Program
             CreateSearch,catalog,
             (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow,
             demo?(demoProfile is null?null:new JsonWorkspaceDisplayStore(demoProfile)):
-                new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json"))));
+                new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json")),
+            (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history)));
     }
 }

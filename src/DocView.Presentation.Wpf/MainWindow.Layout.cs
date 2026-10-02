@@ -139,6 +139,7 @@ internal sealed partial class MainWindow
         Group("Заметки","Menu.Notes");var settings=Group("Настройки","Menu.Settings");
         Item(settings,"Сообщения и подтверждения…","Menu.MessageSettings",null);
         Item(settings,"Списки рассылки…","Archive.MailingLists",OpenMailingListsAsync,mailingLists);
+        Item(settings,"Правила рабочей папки…","Menu.FolderRules",OpenFolderRulesAsync,folderRulesCommand);
         Item(settings,"Настройка колонок…","Menu.Columns",OpenColumnsAsync);
         var placement=new MenuItem{Header="Отображение сообщений…"};AutomationProperties.SetAutomationId(placement,"Messages.Placement");settings.Items.Add(placement);
         string[] names=["Под каталогом","Слева от документа","Под документом"];

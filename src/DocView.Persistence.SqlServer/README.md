@@ -1,5 +1,11 @@
 # DocView.Persistence.SqlServer
 
+SqlFolderRuleStore uses the shared DataAccess executor for authorized rule CRUD,
+full-field/audit CAS, preview and atomic manual distribution with post-trigger
+receipts. Existing DB objects remain unchanged; parameterized XML/base64 preserves
+raw CRLF snapshots. FolderRuleSqlStandTests uses rollback-only DML. SQL2008R2
+runtime remains unverified; [contract](../../docs/features/folder-rules.md).
+
 ImageMetadataSearchSql groups ranges, formats and positive storage into one
 authorized-image EXISTS. Negative storage remains document-wide. Values are
 parameters; no files are decoded or metadata repaired by these searches.

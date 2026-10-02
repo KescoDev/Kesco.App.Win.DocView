@@ -22,6 +22,9 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
     }
     /// <summary>Generates the separate FindID entry through the pure XML port, leaving any previous general-search draft intact.</summary>
     internal Task<string> CreateIdDraftAsync() => drafts.ByIdAsync();
+    /// <summary>Reuses the reviewed read-only document chooser for folder-rule relation anchors; never mutates Found.</summary>
+    internal Task<DocumentDetails?> ChooseFolderRuleDocumentAsync(Window owner, int employeeId, string text, CancellationToken token) =>
+        ChooseAsync(owner, employeeId, text, token);
     /// <summary>Runs DocBlock's read-only search, explicit zero/retry decisions and one revalidated choice.</summary>
     private async Task<DocumentDetails?> ChooseAsync(Window owner, int employeeId, string text, CancellationToken token)
     {

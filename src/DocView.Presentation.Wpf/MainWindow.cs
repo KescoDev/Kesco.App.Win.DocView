@@ -73,7 +73,8 @@ internal sealed partial class MainWindow : Window
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
         CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null,
-        SourceSearchWorkflow? searchWorkflow = null, IWorkspaceDisplayStore? displayStore = null)
+        SourceSearchWorkflow? searchWorkflow = null, IWorkspaceDisplayStore? displayStore = null,
+        Func<WorkFolderKey,string,FolderRulesController>? folderRulesFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         display=new(displayStore,logger);
@@ -84,6 +85,7 @@ internal sealed partial class MainWindow : Window
         this.documentWorkFactory = documentWorkFactory;
         this.searchFactory = searchFactory;
         this.searchWorkflow = searchWorkflow;
+        this.folderRulesFactory = folderRulesFactory;
         this.workBatchFactory = workBatchFactory;
         this.history=history;
         this.mailingFactory=mailingFactory;
@@ -106,6 +108,7 @@ internal sealed partial class MainWindow : Window
         refresh = ActionButton("Обновить (F5)", "Archive.Refresh", workspace.RefreshAsync);
         cancel = ActionButton("Отмена (Esc)", "Archive.Cancel", () => { workspace.Cancel(); return Task.CompletedTask; });
         renameFolder = ActionButton("Переименовать папку", "Archive.RenameFolder", OpenRenameAsync);
+        folderRulesCommand = ActionButton("Правила папки…", "Archive.FolderRules", OpenFolderRulesAsync);
         createFolder = ActionButton("Создать папку", "Archive.CreateFolder", OpenCreateAsync);
         deleteFolder = ActionButton("Удалить папку", "Archive.DeleteFolder", OpenDeleteAsync);
         moveFolder = ActionButton("Переместить папку…", "Archive.MoveFolder", OpenMoveAsync);
@@ -181,12 +184,18 @@ internal sealed partial class MainWindow : Window
                     AutomationProperties.SetAutomationId(remove,"Pinned.Remove");remove.Click+=async(_,_)=>await RunAsync(()=>workspace.Catalog.PinAsync(pinned.DocumentId,false));tree.ContextMenu.Items.Add(remove);}
                 e.Handled=tree.ContextMenu.Items.Count==0;return;
             }
-            if (tree.SelectedItem is not FolderNode folder || !folder.CanCreate) { e.Handled = true; return; }
+            if (tree.SelectedItem is not FolderNode folder || !folder.CanManageWork) { e.Handled = true; return; }
             tree.ContextMenu.Items.Clear();tree.ContextMenu.Items.Add(createItem);tree.ContextMenu.Items.Add(renameItem);tree.ContextMenu.Items.Add(deleteItem);tree.ContextMenu.Items.Add(moveItem);
             ((MenuItem)tree.ContextMenu.Items[0]).IsEnabled = CanCreateFolder();
             ((MenuItem)tree.ContextMenu.Items[1]).IsEnabled = CanRenameFolder();
             ((MenuItem)tree.ContextMenu.Items[2]).IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanDelete;
             ((MenuItem)tree.ContextMenu.Items[3]).IsEnabled = !closing && workWindow is null && history?.IsBusy!=true && folderController.CanMove;
+            if (folderRulesFactory is not null && folder.Key.FolderId.HasValue)
+            {
+                var rules = new MenuItem { Header = "Правила папки…", IsEnabled = CanOpenFolderRules };
+                AutomationProperties.SetAutomationId(rules, "Folder.Rules");
+                rules.Click += async (_, _) => await RunAsync(OpenFolderRulesAsync); tree.ContextMenu.Items.Add(rules);
+            }
         };
         tree.PreviewMouseRightButtonDown += (_, e) =>
         {
@@ -368,6 +377,7 @@ internal sealed partial class MainWindow : Window
             readStatus!.Text=model.ReadMarks!.Status;
         }
         renameFolder.IsEnabled = CanRenameFolder();
+        folderRulesCommand.IsEnabled = CanOpenFolderRules;
         if(mailingLists is not null)mailingLists.IsEnabled=CanOpenMailingLists;
         if(sendMessage is not null)sendMessage.IsEnabled=CanOpenSend;
         createFolder.IsEnabled = CanCreateFolder();

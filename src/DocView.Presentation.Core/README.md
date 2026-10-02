@@ -1,5 +1,10 @@
 # DocView.Presentation.Core
 
+FolderRulesController owns a bounded B05.03 command queue, detached draft/scope,
+preview invalidation, uncertain-write recovery and whole-action WorkHistory.
+The WPF list owns and drains it; no UI framework enters its API. FolderRuleTests
+and FolderRuleCoordinationTests validate task sharing and cancellation.
+
 ArchiveWorkspaceController coordinates the shared legacy Work/DocumentNode/Archive
 tree and DocGrid without WPF or provider dependencies. Typed DocumentReadContext
 keeps membership, archive filters and direct-link access distinct for preview and

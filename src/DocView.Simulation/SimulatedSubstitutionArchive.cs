@@ -7,7 +7,7 @@ namespace DocView.Simulation;
 /// <remarks>Used by --demo-substitution and MVC tests. The owner handles folder administration;
 /// employee 2 only has work permissions. Each underlying simulator owns its bounded in-memory state.
 /// Revocation is explicit, without polling/timers. SQL date, audit and locking semantics require integration tests.</remarks>
-public sealed class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) : IArchiveReader, IMessageReader, IMessageReadStore, IDocumentWorkStore, IWorkBatchStore
+public sealed partial class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) : IArchiveReader, IMessageReader, IMessageReadStore, IDocumentWorkStore, IWorkBatchStore
 {
     private readonly SimulatedArchiveReader substitute = new();
     private volatile bool granted = true;

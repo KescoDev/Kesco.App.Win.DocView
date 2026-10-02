@@ -1,5 +1,10 @@
 # DocView.Application
 
+FolderRuleService owns B05.03 validation, deadlines and safe receipt checks through
+IFolderRuleReader/Writer/Application. Save never applies; apply returns actual work
+transitions for the caller's history. Tasks belong to presentation; no implicit retry.
+FolderRuleCoordinationTests covers cancellation/late commits and invalid receipts.
+
 ILegacySearchXmlAdapter / LegacySearchXmlResult define the B08 compatibility
 boundary before typed criterion validation. The result retains original XML,
 known conversions and non-content diagnostics; successful parsing is not a valid

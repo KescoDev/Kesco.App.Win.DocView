@@ -1,5 +1,10 @@
 # DocView.Domain
 
+FolderRuleDefinition/Snapshot and FolderRuleMatcher describe B05.03 typed conditions,
+independent message predicates, effective signers and directed relation sets.
+No SQL, permissions transport or UI enters these contracts. FolderRuleTests covers
+invariants; [workflow](../../docs/features/folder-rules.md) records manual/automatic differences.
+
 ImageRangeCriterion/ImageFormatCriterion capture recorded image measurements and
 stored-format selection. Their predicates share one image with positive storage
 conditions. Only TIF/PDF may be persisted; local other-format conversion belongs to

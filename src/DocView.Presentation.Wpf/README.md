@@ -1,5 +1,11 @@
 # DocView.Presentation.Wpf
 
+FolderRulesWindow owns the modeless B05.03 editor/apply children and controller
+lifetime. Settings/tree entry captures authorized folder/owner; lists and scope paths
+are virtualized, layout is C# only. Test-DocViewFolderRules checks the complete
+workflow and actual owned shutdown under a finite supervisor. See
+[folder rules](../../docs/features/folder-rules.md) for visual differences and limits.
+
 SourceSearchEditorFactory maps all eighteen audited legacy editor families to their
 owned source-shaped Views and detached XML patches. Web employee/person selectors
 remain optional, explicitly deferred adapters; their absence reports unavailable

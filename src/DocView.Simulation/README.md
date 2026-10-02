@@ -1,5 +1,12 @@
 # DocView.Simulation
 
+SimulatedArchiveReader.FolderRules shares the folder lock for immutable CRUD/apply
+publication and controlled pre-commit failures. Typed message/signature/person/type
+facts and directed links avoid parsing display captions. Sent/received automatic
+routing is distinct from manual DIV-057 matching. SimulatedSubstitutionArchive maps
+isolated owners and explicit grant revocation; SQL collation is approximated only.
+FolderRuleTests covers these contracts; production delivery is not simulated fully.
+
 SimulatedImageMetadata rows own consistent per-image storage/size/pages/format facts.
 Do not supply both metadata and independent storage arrays. Same-image matching
 cannot combine measurements from two different files. Stored formats are TIF/PDF.

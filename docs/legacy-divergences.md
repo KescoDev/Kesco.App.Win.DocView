@@ -1170,7 +1170,42 @@ sp_ПрименитьПравилоПапкиДокументов отрицат
 основания/вытекающие исключаются. Обход графа — cycle-safe, без изменения schema,
 процедуры или triggers. Scope/права сохраняются; дефектный anchor не становится
 неограниченным правилом. Последствие: результаты отрицательного правила изменятся.
-Статус: только source analysis и выбранное решение; код, SQL/regression/GUI ещё
-не реализованы. Отдельно проверить server-side automatic routing, не заявлять
-его исправленным изменением только ручного клиента. Подробности —
+Статус: manual Domain/simulator/SQL реализованы; regression на directed cycles и
+отрицании проходят на локальном стенде. Server-side automatic routing не изменён
+и не объявлен исправленным изменением ручного клиента. Подробности —
 [B05 rule assignment](features/folder-rules-assignment.md).
+
+## DIV-058 — Надёжное редактирование и подтверждение записи правил папок
+
+Решение Codex по делегированному правилу, до реализации 02.10.2026, B05.03.
+FolderRule.Exists/NameExists включают собственный ID, поэтому unchanged edit может
+блокироваться. SaveRule поглощает SQL failure, а окно закрывается как успешное.
+Новая запись исключает собственный ID из conflicts, сравнивает полный исходный
+snapshot с audit revision под блокировкой и возвращает перечитанный после trigger
+receipt. No-op edit не пишет audit. При stale/conflict/denied остаётся draft;
+неподтверждённая запись требует перечитать состояние, без автоматического retry.
+Причина: предотвращение потерянного редактирования и ложного сообщения об успехе.
+Последствие: исправлена блокировка собственного правила; concurrent stale edit
+отклоняется явно. Schema и triggers сохраняются. Статус: CRUD/CAS/CRLF/encoding,
+stale/atomic delete, deadline/unknown outcome проверены unit/SQL stand tests;
+own-ID edit/cancel/delete завершены в supervised GUI. Production parity остаётся
+непроверенной; [контракт и доказательства](features/folder-rules.md).
+
+## DIV-059 — Ручное применение правила в захваченном рабочем пространстве
+
+Решение Codex по делегированному правилу, до реализации 02.10.2026, B05.03.
+PropertiesFolderRuleApplyDialog запрещает source по совпадению FolderName; разные
+папки с одинаковым caption ошибочно блокируются. SQL procedure NULL scope читает
+root всех employees из authorized view и удаляет matching roots без employee key.
+Новый выбор использует (EmployeeId, FolderId), source принадлежит employee папки
+назначения. Сохраняются root/subtree/destination exclusion, copy из non-root,
+root removal, но только данного employee. Preview read-only; apply заново проверяет
+revision/rights и выполняет matching, добавление и удаление в одной транзакции.
+Реальные transitions после triggers поступают в общую историю; no-op её не меняет.
+Для bounded receipt до 1000 matched documents / 10000 transitions, превышение
+явно отклоняется до mutation, без truncation. SQL caller procedures не изменяются.
+Причина: защита unrelated workspaces и атомарность действия. Последствие: manual
+scope больше не охватывает другие authorized employees. Статус: SQL/simulator
+root/subtree/non-root/equal captions/substitute isolation и rollback второй записи
+проверены; supervised GUI подтвердил preview/apply/whole-action undo. Живое expiry,
+SQL2008R2 runtime и конкуренция legacy остаются открытыми.
