@@ -1,3 +1,5 @@
+using DocView.Domain;
+
 namespace DocView.Application;
 
 /// <summary>One immutable original flat XML option exposed to the portable criterion editor.</summary>
@@ -10,6 +12,9 @@ public sealed record SearchEditorOption(int Index, string Name, IReadOnlyDiction
 /// <summary>Bounded original source and option snapshots; opening the editor never normalizes or executes XML.</summary>
 public sealed record SearchEditorDocument(string Xml, IReadOnlyList<SearchEditorOption> Options);
 
+/// <summary>Selection outcome with the exact unchanged source on conflict/no-op; contains no persistence side effects.</summary>
+public sealed record SearchEditorSelection(SearchEditorDocument Document, SearchSelectionProblem Problem, string? ProblemCondition);
+
 /// <summary>Pure XML editing boundary used by the queued MVC editor, with no persistence or UI dependency.</summary>
 /// <remarks>Each call owns its temporary XML tree. Preserve unknown options/attributes and fixed restrictions.
 /// Parsing/serialization is bounded; the caller schedules CPU work and awaits it. Returned XML is a draft,
@@ -18,6 +23,10 @@ public interface ISearchCriteriaEditor
 {
     /// <summary>Reads a safe flat Options envelope without repairing or modifying original source text.</summary>
     SearchEditorDocument Read(string xml);
+    /// <summary>Applies the whole audited checkbox transition including dependencies/Separate or returns its unchanged source.</summary>
+    /// <remarks>Fixed nodes are protected for all dependent mutations. Unknown options and root metadata survive.
+    /// Activating a criterion precedes its child editor; cancelling that child does not undo activation.</remarks>
+    SearchEditorSelection SetSelected(string xml, string name, bool selected);
     /// <summary>Adds an option or patches only supplied attributes on one nonfixed original position.</summary>
     SearchEditorDocument Apply(string xml, int? index, string name, IReadOnlyDictionary<string, string> attributes);
     /// <summary>Explicitly removes one nonfixed option; unknown options are removed only by this explicit action.</summary>

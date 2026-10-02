@@ -40,6 +40,8 @@ Saved queries принадлежат дочерним FoundNode с их кома
 
 ## Подтверждённый пробел координации
 
+Полный compiled-source manifest: [search-condition-manifest.md](search-condition-manifest.md).
+
 SearchOptionsDialog.lv_ItemCheck сверяет наличие Option по имени. Fixed
 удерживает Checked. Включение проверяет NegativeOption и при конфликте
 предупреждает, оставляя запрос прежним. Оно также создаёт GetSubOptionNames,
@@ -59,10 +61,21 @@ SQL-критериев и атомарного Found от этого не ста
 ## Последовательное задание реализации
 
 1. Завершить source metadata manifest для восьми групп, порядка, реальных
-   90 user criteria, negative pairs, MainOption/SeparateType и EditNode forms.
+   условий, negative pairs, MainOption/SeparateType и EditNode forms.
    Отделить generated/internal options. Уточнить каждую связь по исходнику,
    не угадывать по prefix имени. Если source ошибочен, выбрать DIV и записать
    его до исправления в общий legacy-divergences.md.
+   Уточнение полного compiled-source анализа: GetOptionsInGroup показывает 76
+   пунктов; 14 остальных из текущего каталога 90 — dependent/compatibility поля,
+   а три составных Image.SpreadOut/Image.NotSpreadOut/Message.FromTo — отдельные
+   checkbox entries, отсутствующие в прежнем каталоге. Image.Получено возвращается
+   в категорию изображений по уже принятому DIV-021 (итого 77 checkbox entries).
+   MainOption: storage → employee/date, distribution → who/when/how/where,
+   FromTo → employees/date. SeparateType: явные 16 signature criteria → form/image.
+   NegativeValueOption не имеет consumer в компилируемом source; хранить для
+   аудита, не превращать в запрет целого условия. EditNodeWithFormComplete при
+   Cancel не снимает уже установленный checkbox; BaseSearchForm пишет поля только
+   на OK. DIV-040 защищает atomic/fixed/duplicate transitions.
 2. Application/Domain: явная immutable policy выбора условия; один чистый
    transition создаёт кандидат XML с dependency/Separate changes либо
    возвращает conflict без изменений. Fixed/unknown/root attributes сохранять.

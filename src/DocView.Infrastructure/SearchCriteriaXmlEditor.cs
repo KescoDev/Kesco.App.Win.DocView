@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Xml;
 using System.Xml.Linq;
 using DocView.Application;
+using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
@@ -13,6 +14,25 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
 {
     /// <inheritdoc />
     public SearchEditorDocument Read(string xml) => Snapshot(xml, Parse(xml));
+    /// <inheritdoc />
+    public SearchEditorSelection SetSelected(string xml, string name, bool selected)
+    {
+        var tree = Parse(xml); var nodes = tree.Root!.Elements().ToArray();
+        var states = nodes.Select((node, index) => new SearchConditionSnapshot(index,
+            (string?)node.Attribute("name") ?? "", IsFixed(node),
+            node.Attribute("Separate") is null || (string?)node.Attribute("Separate") == "True")).ToArray();
+        var transition = SearchConditionSelectionPolicy.Plan(states, name, selected);
+        if (!transition.Changes) return new(Snapshot(xml, tree), transition.Problem, transition.ProblemCondition);
+        foreach (var change in transition.Separate) nodes[change.Index].SetAttributeValue("Separate", change.Value ? "True" : "False");
+        foreach (int index in transition.Remove) nodes[index].Remove();
+        foreach (string added in transition.Add)
+        {
+            var node = new XElement("Option", new XAttribute("name", added));
+            if (SearchConditionRules.Find(added)?.SeparateWith is not null) node.SetAttributeValue("Separate", "True");
+            tree.Root.Add(node);
+        }
+        return new(Edited(tree), SearchSelectionProblem.None, null);
+    }
     /// <inheritdoc />
     public SearchEditorDocument Apply(string xml, int? index, string name, IReadOnlyDictionary<string, string> attributes)
     {

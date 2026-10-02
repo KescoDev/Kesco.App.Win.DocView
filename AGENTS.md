@@ -60,6 +60,8 @@ older branch/publication instructions below:
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.
+  Its compiled source contracts and selection relationships are listed in
+  [Search condition manifest](docs/features/search-condition-manifest.md).
 - `C:\docView_migration\docView_old` is the unchanged legacy reference at
   `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Read its source and build it there.
   The new branch has no legacy source, binary dependencies or submodule gitlinks

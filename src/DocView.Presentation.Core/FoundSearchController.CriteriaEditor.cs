@@ -1,4 +1,5 @@
 using DocView.Application;
+using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
@@ -49,6 +50,29 @@ public sealed partial class FoundSearchController
         var captured = attributes.ToDictionary(x => x.Key, x => x.Value);
         return EditCriteriaAsync(xml => criteriaEditor!.Apply(xml, index, name, captured));
     }
+    /// <summary>Captures an explicit source checkbox action on the sole owned queue; conflicts never publish partial XML.</summary>
+    /// <remarks>Opening/import does not call this method. A later raw edit invalidates the captured revision.
+    /// Source compound entries have no field editor; their dependencies become summary links after activation.</remarks>
+    public Task SelectCriterionAsync(string name, bool selected)
+    {
+        if (SearchSourceCatalog.Find(name) is null)
+        { CriteriaStatus = "Неизвестный тип условия."; Changed(); return Task.CompletedTask; }
+        return EditCriteriaAsync(xml =>
+        {
+            var result = criteriaEditor!.SetSelected(xml, name, selected);
+            if (result.Problem != SearchSelectionProblem.None)
+            {
+                string caption = SearchSourceCatalog.Find(result.ProblemCondition ?? "")?.Caption ?? result.ProblemCondition ?? "";
+                throw new ArgumentException(result.Problem switch
+                {
+                    SearchSelectionProblem.Fixed => "Фиксированное условие защищено: " + caption,
+                    SearchSelectionProblem.Capacity => "Редактор поддерживает не более 128 условий.",
+                    _ => "Конфликт условий: " + caption
+                });
+            }
+            return result.Document;
+        });
+    }
     /// <summary>Explicitly removes only the selected editable condition, including an unknown condition.</summary>
     public Task RemoveCriterionAsync(int index) => EditCriteriaAsync(xml => criteriaEditor!.Remove(xml, index));
     /// <summary>Preserves fixed legacy restrictions while clearing ordinary editable conditions.</summary>
@@ -64,6 +88,7 @@ public sealed partial class FoundSearchController
             {
                 var candidate = await Task.Run(() => edit(source), token);
                 token.ThrowIfCancellationRequested(); if (revision != editorRevision) return;
+                if (candidate.Xml == source) { CriteriaStatus = "Условия не изменены."; return; }
                 editorDocument = candidate; editorRevision++; InvalidateXmlReview(); InvalidateSavedConfirmation();
                 CriteriaStatus = "Условия изменены. Перед поиском они будут проверены.";
             }
