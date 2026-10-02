@@ -173,3 +173,6 @@ root groupIndex and activation-only defaults. SearchIntervalEditorState,
 SearchTextEditorState, SearchIdListDraft and SearchChoiceDraft own detached child
 draft semantics; their Views perform no business conversion. DIV-041/042 preserve
 imported IDs and old title behavior while exposing explicit new prefix search.
+
+SearchNumberEditorState and SearchDescriptionListDraft preserve literal input and
+separate explicit list edits from merely opening a legacy condition.

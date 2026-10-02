@@ -28,6 +28,12 @@ older branch/publication instructions below:
   resumed. Its uncommitted preparation is preserved in the stash named
   `Deferred repository split preparation by user request 2026-10-02`; do not apply
   it during B08 work. No GitHub publication is authorized.
+- On 2026-10-02 the user authorized a simulated accounting database in the local
+  default MSSQLSERVER instance. `tools/Initialize-DocViewAccountingSimulator.ps1`
+  creates only the explicitly marked `DocView_Accounting_Sim` fixture database;
+  see [Accounting simulator](docs/accounting-simulator.md). This authorization
+  does not permit DDL in the three imported legacy databases, production access,
+  or enabling schema/column checks during builds.
 - **Visual legacy parity is mandatory:** reproduce the legacy GUI in the new
   project as visually identically as practical, rather than merely preserving
   its general style. This latest user requirement supersedes the weaker visual

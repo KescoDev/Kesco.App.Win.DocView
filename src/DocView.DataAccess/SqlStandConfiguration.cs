@@ -5,6 +5,28 @@ namespace DocView.DataAccess;
 /// <summary>Builds the local stand executor without exposing connection strings to WPF or business code.</summary>
 public static class SqlStandConfiguration
 {
+    /// <summary>Creates the optional, separately configured accounting directory connection using Windows identity.</summary>
+    /// <remarks>No server/database is inferred from the document connection. Null means the directory is unavailable.
+    /// Composition owns this immutable executor; every read owns its connection. Configuration is never logged.</remarks>
+    public static SqlDatabaseExecutor? CreateAccountingExecutor(Microsoft.Extensions.Logging.ILogger<SqlDatabaseExecutor> logger)
+    {
+        string? Read(string name) => Environment.GetEnvironmentVariable(name)
+            ?? Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User);
+        string? server = Read("DOCVIEW_ACCOUNTING_SQL_SERVER"), catalog = Read("DOCVIEW_ACCOUNTING_SQL_DATABASE");
+        if (string.IsNullOrWhiteSpace(server) && string.IsNullOrWhiteSpace(catalog)) return null;
+        if (string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(catalog))
+            throw new InvalidOperationException("Both accounting SQL server and database must be configured.");
+        var builder = new SqlConnectionStringBuilder
+        {
+            DataSource = server, InitialCatalog = catalog, IntegratedSecurity = true,
+            ConnectTimeout = 5, CommandTimeout = 25, ApplicationName = "DocView.Accounting",
+            Encrypt = SqlConnectionEncryptOption.Mandatory,
+            TrustServerCertificate = server.Equals("localhost", StringComparison.OrdinalIgnoreCase) || server is "." or "(local)",
+            MultipleActiveResultSets = false, ConnectRetryCount = 0
+        };
+        return new SqlDatabaseExecutor(builder.ConnectionString, logger);
+    }
+
     /// <summary>Reads existing environment configuration; defaults to Windows login and explicit local-server certificate trust.</summary>
     /// <remarks>SQL password login requires DOCVIEW_SQL_AUTH=SqlPassword. No automatic authentication fallback occurs.</remarks>
     public static SqlDatabaseExecutor CreateExecutor(Microsoft.Extensions.Logging.ILogger<SqlDatabaseExecutor> logger)

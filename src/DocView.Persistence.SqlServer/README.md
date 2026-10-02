@@ -256,3 +256,8 @@ marks; operator resolves dynamic criteria; organization affects accounting marks
 only. Direct saved-query reads never call the found-set mutation. New runtime SQL
 validation is pending the reopened B08 testing phase; no schema changes are made.
 
+Accounting lookup uses a separately supplied IDatabaseExecutor for BuhDALC's
+vwБазы1s contract. Missing configuration is an unavailable directory, not a list
+invented from document posting history. docs/accounting-simulator.md describes
+the explicitly authorized separate fixture database; it changes no imported schema.
+

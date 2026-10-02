@@ -99,6 +99,7 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
     public void Add(LookupEntry item)
     {
         if(!Items.Contains(item))throw new ArgumentException("Value is not in current lookup page.");
+        if(!Multiple && Selected.Count==1 && (Format==LookupValueFormat.Names?Selected[0].Caption==item.Caption:Selected[0].Id==item.Id))return;
         if(!Multiple){foreach(var old in Selected)old.PropertyChanged-=Edited;Selected.Clear();}
         if(Selected.Any(x=>Format==LookupValueFormat.Names?x.Caption==item.Caption:x.Id==item.Id))return;
         Attach(new(item.Id,item.Caption){Observed=true});dirty=true;Changed();

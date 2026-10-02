@@ -7,7 +7,7 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>SQL Server B09 adapter over original authorized views, settings and catalogs; SQL2008R2 compatible.</summary>
 /// <remarks>DataAccess exclusively owns connections, errors and write transactions. No DDL or implicit
 /// settings writes from reads. Client parameter values never become SQL identifiers; no automatic retries.</remarks>
-public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor database) : ICatalogReader,ILookupReader,ICatalogSettingsStore,ICatalogShareStore
+public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor database, IDatabaseExecutor? accountingDatabase = null) : ICatalogReader,ILookupReader,ICatalogSettingsStore,ICatalogShareStore
 {
     /// <inheritdoc />
     public Task<CatalogSession?> ReadSessionAsync(CancellationToken token)=>Translate(async()=>

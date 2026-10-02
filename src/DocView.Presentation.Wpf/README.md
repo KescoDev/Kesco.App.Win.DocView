@@ -163,3 +163,7 @@ detached drafts and exact XML sessions; no search result grid lives in the new
 shell. MainWindow still uses the earlier entry until every required source editor
 factory is ready. Source dimensions are audited; new GUI/runtime screenshot
 verification is pending. Track remaining wiring in docs/features/search-legacy-layout.md.
+
+Staged number/description/single-catalog Views also follow their source geometry.
+Single-catalog pages preserve unknown original IDs and own cancellation on close;
+DIV-043 restores selection by identity instead of the legacy object comparisons.

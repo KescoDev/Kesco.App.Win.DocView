@@ -8,6 +8,7 @@ public sealed partial class SqlCatalogStore
     /// <inheritdoc />
     public Task<LookupPage> ReadLookupAsync(LookupKind kind,string text,PageRequest page,CancellationToken token)=>Translate(async()=>
     {
+        if (kind == LookupKind.Accounting) return await ReadAccountingAsync(text, page, token).ConfigureAwait(false);
         string source=kind switch
         {
             LookupKind.CurrentOrganization=>"SELECT ISNULL(КодЛица,0) AS Id,Кличка AS Caption FROM Справочники.dbo.vwЛицаХолдингаСотрудника",
@@ -22,8 +23,6 @@ public sealed partial class SqlCatalogStore
             LookupKind.PersonTheme=>"SELECT КодТемыЛица AS Id,ТемаЛица AS Caption FROM Справочники.dbo.vwТемыЛиц",
             LookupKind.BusinessProject=>"SELECT КодБизнесПроекта AS Id,БизнесПроект AS Caption FROM Справочники.dbo.БизнесПроекты WHERE Закрыт=0",
             LookupKind.FinancialType=>"SELECT КодТипаТранзакции AS Id,CASE WHEN @Language='ru' THEN ТипТранзакции ELSE ТипТранзакцииEN END AS Caption FROM dbo.ТипыТранзакций",
-            // The external accounting name catalog is absent on the stand. Actual authorized document IDs are displayed explicitly.
-            LookupKind.Accounting=>"SELECT DISTINCT posted.КодБухгалтерии AS Id,N'Код бухгалтерии '+CONVERT(nvarchar(11),posted.КодБухгалтерии) AS Caption FROM (SELECT КодДокумента,КодБухгалтерии FROM dbo.БухПараметрыДокумента UNION SELECT КодДокумента,КодБухгалтерии FROM dbo.БухПараметрыДоговоров) posted JOIN dbo.vwДокументы d ON d.КодДокумента=posted.КодДокумента WHERE posted.КодБухгалтерии>0",
             _=>throw new ArgumentOutOfRangeException(nameof(kind))
         };
         string pattern="%"+text.Replace("~","~~").Replace("%","~%").Replace("_","~_").Replace("[","~[").Replace("]","~]")+"%";
@@ -34,4 +33,24 @@ public sealed partial class SqlCatalogStore
             new{Pattern=pattern,page.Offset,EndRow=page.Offset+page.Size+1},token).ConfigureAwait(false);
         return new LookupPage(rows.Take(page.Size).ToArray(),rows.Count>page.Size);
     });
+
+    /// <summary>Pages the separate BuhDALC.Get1CName directory; posting history cannot substitute its identities or captions.</summary>
+    /// <remarks>The configured accounting executor owns Windows authentication, connections, cancellation and errors.
+    /// SQL uses only 2008 R2 syntax. Missing configuration is an explicit read failure, never an empty directory.
+    /// The local stand supplies an isolated simulated view with this contract; production rights still need validation.</remarks>
+    private async Task<LookupPage> ReadAccountingAsync(string text, PageRequest page, CancellationToken token)
+    {
+        if (accountingDatabase is null) throw new NotSupportedException("Accounting directory is not configured.");
+        string pattern = "%" + text.Replace("~", "~~").Replace("%", "~%").Replace("_", "~_").Replace("[", "~[").Replace("]", "~]") + "%";
+        var rows = await accountingDatabase.QueryAsync<LookupEntry>("Catalog.Accounting", """
+            ;WITH Directory AS (
+                SELECT DISTINCT КодЛица AS Id, Бухгалтерия AS Caption FROM dbo.vwБазы1s
+                WHERE ТипКонфигурации=0 AND КодЛица>0
+            ), Ordered AS (
+                SELECT Id,Caption,ROW_NUMBER() OVER(ORDER BY Caption,Id) AS RowNumber
+                FROM Directory WHERE Caption LIKE @Pattern ESCAPE N'~'
+            ) SELECT Id,Caption FROM Ordered WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
+            """, new { Pattern = pattern, page.Offset, EndRow = page.Offset + page.Size + 1 }, token).ConfigureAwait(false);
+        return new LookupPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
+    }
 }

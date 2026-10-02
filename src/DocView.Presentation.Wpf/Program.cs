@@ -32,7 +32,8 @@ internal static class Program
         var preview = renderer is null ? null : new PreviewViewModel(new DocumentPreview(new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         using var simulatedCatalog = demo ? CatalogDemo.Create(reader) : null;
-        var sqlCatalog = database is null ? null : new SqlCatalogStore(database);
+        var sqlCatalog = database is null ? null : new SqlCatalogStore(database,
+            SqlStandConfiguration.CreateAccountingExecutor(logging.CreateLogger<SqlDatabaseExecutor>()));
         ICatalogReader catalogReader = sqlCatalog is not null ? sqlCatalog : simulatedCatalog!;
         var catalogBrowser = new CatalogBrowser(catalogReader,(ILookupReader)catalogReader,(ICatalogSettingsStore)catalogReader,
             (ICatalogShareStore)catalogReader,logging.CreateLogger<CatalogBrowser>());
