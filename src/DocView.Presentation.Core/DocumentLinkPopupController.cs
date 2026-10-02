@@ -47,12 +47,19 @@ public sealed class DocumentLinkPopupNode : INotifyPropertyChanged
 /// the presentation-context consumer observes every failure/cancellation. New reads cancel stale work,
 /// writes do not belong to this controller. Dismissal rejects new jobs and drains the consumer. Cached
 /// group nodes are bounded to 2000; no recursion through linked documents. The View owns all returned Tasks.</remarks>
+/// <param name="browser">Application read service; its adapters remain owned by composition.</param>
+/// <param name="context">Captured source scope revalidated before revealing any relation.</param>
+/// <param name="documentId">Source card identity; never changed by expanding a link group.</param>
+/// <param name="preferences">Detached source grouping/sorting settings; defaults do not write settings.</param>
+/// <param name="ownerToken">Optional embedding selection lifetime; cancels queued/current reads when the source card changes.
+/// The owning surface must still await DisposeAsync before releasing adapters.</param>
 public sealed class DocumentLinkPopupController(CatalogBrowser browser,DocumentReadContext context,int documentId,
-    DocumentLinkViewPreferences? preferences=null) : INotifyPropertyChanged,IAsyncDisposable
+    DocumentLinkViewPreferences? preferences=null,CancellationToken ownerToken=default) : INotifyPropertyChanged,IAsyncDisposable
 {
     private sealed record Job(long Version,Func<CancellationToken,Task> Action,TaskCompletionSource Completion);
     private readonly Channel<Job> queue=Channel.CreateBounded<Job>(new BoundedChannelOptions(1){SingleReader=false,SingleWriter=true});
-    private readonly CancellationTokenSource lifetime=new();
+    // An embedded chooser binds this lifetime to its selected card; standalone popups use their own close lifetime.
+    private readonly CancellationTokenSource lifetime=CancellationTokenSource.CreateLinkedTokenSource(ownerToken);
     private readonly DocumentLinkViewPreferences settings=preferences??new();
     private CancellationTokenSource? active;
     private Task? consumer,disposal;

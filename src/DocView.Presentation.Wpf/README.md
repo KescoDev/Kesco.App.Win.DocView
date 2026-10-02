@@ -1,5 +1,13 @@
 # DocView.Presentation.Wpf
 
+SourceSearchEditorFactory maps all eighteen audited legacy editor families to their
+owned source-shaped Views and detached XML patches. Web employee/person selectors
+remain optional, explicitly deferred adapters; their absence reports unavailable
+actions while local historical/recent hints keep working. SearchLinkedDocumentWindow
+and the read-only picker Core are staged; SelectDocUniversal View, Main wiring and
+new stage GUI validation remain outstanding. Factory coverage alone is not end-to-end
+workflow or visual-parity evidence.
+
 FoundSearchWindow is the first B08 ID-search slice: a passive modeless editor,
 three found-set actions and virtualized results. FoundSearchController owns its
 workflow and bounded queue; the window only forwards input, renders state and

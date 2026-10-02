@@ -214,6 +214,12 @@ Header summary visible в используемом constructor. При смен�
 reviewed XML, при нулевом результате предлагать возврат к тому же запросу.
 Проверять разрешение/состав результата ещё раз перед OK; контексты отмены/latest
 общие для detail/preview, side effects работы/прочтения не добавлять.
+Нижний linkList — тот же Controls.MenuList: переиспользовать portable
+DocumentLinkPopupController, не создавать отдельную семантику связей. Его lifetime
+может быть связан с отменой текущей строки. Отдельный picker surface controller
+в Core владеет people page, link controller и своим PreviewViewModel; View только
+отображает данные. При смене строки сначала убрать старую карточку/pixels/links,
+отменить и дождаться прежних чтений; хранить ограниченные страницы и группы.
 DIV-049 фиксирует однозначный выбор одного документа вместо потери multiselect.
 DIV-050 уточняет проверку всего текущего запроса перед OK вместо только fixed.
 Tests/SQL/GUI после всей логики: Found неизменен, права/отзыв, direct criteria,
@@ -224,6 +230,20 @@ draft и async caption controller реализованы. SearchDocumentPickerCo
 читает страницы/карточку и повторно проверяет OK; SourceSearchWindow поддерживает
 review-only completion. Пока не завершены сама SelectDocUniversal View и wiring,
 этот workflow не считается доступным из Main или визуально проверенным.
+
+Дополнительный анализ SelectDocUniversal.linkList_TreeMouseUp: source смешивает
+ID preview и ID выбора. Применить DIV-051, сохраняя раздельные selected-result и
+preview-target. Перед показом target проверять исходный result scope и актуальную
+авторизованную связь; общий независимый поиск target по ID не заменяет этот
+контракт. Отдельное «Открыть в новом окне» относится к B10 и передаётся capability,
+не подменяется окном работы. Это требуется до объявления chooser завершённым.
+
+Checkpoint после f89483a: SourceSearchEditorFactory теперь покрывает все 18
+семейств; внешние callbacks не подключены по решению пользователя. Нижняя surface
+в Core владеет отменяемыми people/link/preview чтениями и ограниченными страницами.
+Следующее: закончить SelectDocUniversal View/preview-target scope и coordinator
+вложенного search→zero/retry→pick, затем Main entry/FindID/saved-tree действия.
+Сборка проверена; новые unit/SQL/GUI ещё не запускались, B08 остаётся InProgress.
 
 ### Дополнение задания: два одиночных справочника
 

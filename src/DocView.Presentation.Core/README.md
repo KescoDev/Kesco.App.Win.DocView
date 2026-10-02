@@ -200,3 +200,8 @@ SearchDocumentPickerController owns bounded result/card/acceptance reads for a
 reviewed AdHocQueryDocumentContext. Acceptance rechecks the complete predicate and
 current access (DIV-050); page/selection changes invalidate old receipts. Neither
 workflow touches persisted Found or creates work placements. Stage tests remain pending.
+
+SearchDocumentPickerSurface owns the lower source people/links/preview region.
+Selection replacement clears stale visuals, cancels the old card lifetime and
+drains its link controller before starting a new bounded read. Its PreviewViewModel
+is exclusive to this surface; the imaging renderer remains composition-owned.
