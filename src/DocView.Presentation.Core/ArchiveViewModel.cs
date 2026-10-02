@@ -178,12 +178,14 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     }
 
     /// <summary>Captures single/multiple UI selection by stable work identity before loading the optional single-document card.</summary>
-    public Task SelectDocumentsAsync(IReadOnlyList<WorkDocument> selected)
+    public Task SelectDocumentsAsync(IReadOnlyList<WorkDocument> selected,bool allowSingleCard=true)
     {
         if(selected.Any(d=>!Documents.Contains(d)))throw new ArgumentException("Selection is not in the current page.");
         SelectedWorkItemIds=selected.Select(d=>d.WorkItemId).Distinct().ToArray();
-        return SelectDocumentAsync(selected.Count==1 ? selected[0] : null);
+        return SelectDocumentAsync(allowSingleCard&&selected.Count==1 ? selected[0] : null);
     }
+    /// <summary>Clears the visible Work selection/card without changing folder or paging state.</summary>
+    public void ClearDocumentSelection(){SelectedWorkItemIds=[];SelectedDocument=null;Details=null;selection.Cancel();ReadMarks?.CancelAutomatic();Preview?.Clear();Messages?.Clear();}
 
     /// <summary>Loads a visible row's metadata and optional preview, rejecting stale completions at each stage.</summary>
     public async Task SelectDocumentAsync(WorkDocument? document)

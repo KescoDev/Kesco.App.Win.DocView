@@ -312,7 +312,7 @@ internal sealed partial class MainWindow : Window
             "Preview.ZoomIn"=>"Увеличить масштаб", "Preview.ZoomOut"=>"Уменьшить масштаб", _=>caption
         };
         bool iconOnly=caption is "◀" or "▶" or "+" or "−";
-        var button = new Button { Content = LegacyUiIcons.Content(id,caption,iconOnly), ToolTip=name, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 5, 0) };
+        var button = new Button { Content = CommandIcons.Content(id,caption,iconOnly), ToolTip=name, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 5, 0) };
         AutomationProperties.SetAutomationId(button, id);
         AutomationProperties.SetName(button,name);
         button.Click += async (_, _) => await RunAsync(action);
@@ -333,7 +333,8 @@ internal sealed partial class MainWindow : Window
             if(!workspace.IsWork&&!ReferenceEquals(lastGridPage,workspace.Documents))
             {
                 lastGridPage=workspace.Documents;restoringGridSelection=true;
-                try{documents.SelectedItems.Clear();if(workspace.Details is {} details&&workspace.Documents.FirstOrDefault(x=>x.DocumentId==details.DocumentId) is {} row)documents.SelectedItem=row;}
+                try{documents.SelectedItems.Clear();foreach(var row in workspace.VisibleSelection)documents.SelectedItems.Add(row);
+                    if(workspace.VisibleSelection.Count==0&&workspace.Details is {} details&&workspace.Documents.FirstOrDefault(x=>x.DocumentId==details.DocumentId) is {} current)documents.SelectedItem=current;}
                 finally{restoringGridSelection=false;}
             }
         }
@@ -349,6 +350,7 @@ internal sealed partial class MainWindow : Window
     private void UpdateState()
     {
         ApplyDisplayProfile();
+        SyncVisibleSelection();
         notifications.SetAvailability(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
             && folderController.ActiveEditor is null && catalogDialog is null && workWindow is null
             && history?.IsBusy != true && model.ReadMarks?.IsBusy != true,workspace.IsBusy||workspace.IsCardBusy);
@@ -598,10 +600,10 @@ internal sealed partial class MainWindow : Window
         workWindow.Closed+=async(_,_)=>{await operation.DisposeAsync();workWindow=null;workController=null;UpdateState();};
         workWindow.Show();UpdateState();return Task.CompletedTask;
     }
-    /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
+    /// <summary>Captures current source selection across pages; stale UI containers cannot redirect a batch after navigation.</summary>
     private int[] CapturedDocumentIds()=>CapturedDocuments().Select(x=>x.DocumentId).Distinct().ToArray();
     private bool CanOpenDocumentWork => !closing && !searchActionBusy && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
-    private WorkDocument[] CapturedDocuments()=>workspace.IsWork?documents?.SelectedItems.OfType<ArchiveDocumentRow>().Where(row=>row.Work is not null).Select(row=>row.Work!).Where(d=>model.Documents.Contains(d)).ToArray()??[]:[];
+    private WorkDocument[] CapturedDocuments()=>workspace.CaptureWorkSelection();
     private bool CanMarkMessages=>!closing && !model.IsBusy && model.ReadMarks is {IsBusy:false,RequiresRefresh:false} &&
         workWindow is null && folderController.ActiveEditor is null && history?.IsBusy!=true && CapturedDocuments().Length>0;
     /// <summary>Captures the current selection for the controller; Space only reads, the toolbar toggles based on any unread row.</summary>

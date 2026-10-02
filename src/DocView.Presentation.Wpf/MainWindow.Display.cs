@@ -13,6 +13,18 @@ internal sealed partial class MainWindow
     private DocumentListProfile? appliedProfile;
     private bool applyingDisplay,displayReady;
     private DocumentColumnsWindow? columnsWindow;
+    /// <summary>Restores current-page containers from portable selection while suppressing binding-generated commands.</summary>
+    private void SyncVisibleSelection()
+    {
+        if(documents is null||restoringGridSelection||workspace.IsBusy)return;
+        var chosen=workspace.VisibleSelection;
+        if(chosen.Count==0&&workspace.Details is {} card&&workspace.Documents.FirstOrDefault(x=>x.DocumentId==card.DocumentId) is {} current)chosen=[current];
+        var actual=documents.SelectedItems.OfType<ArchiveDocumentRow>().ToArray();
+        if(actual.Length==chosen.Count&&actual.All(row=>chosen.Any(value=>ReferenceEquals(row,value))))return;
+        restoringGridSelection=true;
+        try{documents.SelectedItems.Clear();foreach(var row in chosen)documents.SelectedItems.Add(row);}
+        finally{restoringGridSelection=false;}
+    }
 
     /// <summary>Restores local display state before navigation; model owns message visibility and all asynchronous work.</summary>
     private async Task InitializeDisplayAsync()

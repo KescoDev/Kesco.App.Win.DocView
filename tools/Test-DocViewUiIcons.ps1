@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-Checks packaged legacy toolbar icons, accessible command names and actual owned-window shutdown.
+Checks WPF vector toolbar images, accessible command names and actual owned-window shutdown.
 #>
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-icons-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker)
@@ -21,10 +21,10 @@ try{
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned main window created'
     $script:handle=[long]$process.MainWindowHandle;$root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
     Wait {$null -ne (Find 'Document.1') -and (Find 'Archive.Refresh').Current.IsEnabled} 'initial authorized work page ready'
-    Step 'verify original toolbar images and accessible command names'
+    Step 'verify vector toolbar images and accessible command names'
     foreach($id in @('Archive.SearchFound','Archive.Refresh','Catalog.Grouping','Catalog.Filter','Archive.ToggleMessages','Archive.SendMessage','Archive.Links','Catalog.Goto','Archive.GotoWork','Archive.UndoWork','Archive.RedoWork')){
         $button=Find $id;$image=Find ('Icon.'+$id)
-        if($null -eq $button -or $null -eq $image){throw "Packaged icon missing: $id"}
+        if($null -eq $button -or $null -eq $image){throw "WPF image missing: $id"}
         if([string]::IsNullOrWhiteSpace($button.Current.Name)){throw "Accessible name lost: $id"}
         $bounds=$image.Current.BoundingRectangle
         if($image.Current.ControlType -ne [Windows.Automation.ControlType]::Image -or $bounds.Width -le 0 -or $bounds.Height -le 0 -or [Math]::Abs($bounds.Width-$bounds.Height) -gt 1){throw "Icon bounds/control invalid: $id"}
@@ -32,7 +32,7 @@ try{
     }
     Step 'invoke refresh by semantic UI Automation with decorative icon present'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Archive.Refresh' -TimeoutSeconds 8
-    Wait {(Find 'Archive.Refresh').Current.IsEnabled -and $null -ne (Find 'Document.1')} 'refresh completed with original icon present'
+    Wait {(Find 'Archive.Refresh').Current.IsEnabled -and $null -ne (Find 'Document.1')} 'refresh completed with vector image present'
     $checks.Add('decorative-icon-retains-command-invocation')
     Step 'capture main toolbar and confirm actual exit'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory 'main-icons.png') -TimeoutSeconds 5

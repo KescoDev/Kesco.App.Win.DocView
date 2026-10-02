@@ -32,7 +32,7 @@ internal sealed partial class MainWindow
         var menu=CreateLegacyMenu();DockPanel.SetDock(menu,Dock.Top);root.Children.Add(menu);
         var tools=new ToolBar {Padding=new Thickness(0),Height=30};
         void Add(Button button,string tip)
-        {string id=AutomationProperties.GetAutomationId(button);button.Content=LegacyUiIcons.Content(id,id=="Catalog.Goto"?"Архив":AutomationProperties.GetName(button),true);
+        {string id=AutomationProperties.GetAutomationId(button);button.Content=CommandIcons.Content(id,id=="Catalog.Goto"?"Архив":AutomationProperties.GetName(button),true);
          button.ToolTip=tip;button.Padding=new Thickness(4,1,4,1);button.Margin=new Thickness(0);button.MinWidth=25;tools.Items.Add(button);}
         Add(searchDocuments,"Найти документ в архиве (F3)");tools.Items.Add(new Separator());
         Add(refresh,"Обновить список документов (F5)");
@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
         MenuItem Group(string title,string id){var item=new MenuItem{Header=title};AutomationProperties.SetAutomationId(item,id);menu.Items.Add(item);return item;}
         void Item(MenuItem owner,string text,string id,Func<Task>? action,Button? capability=null)
         {var item=new MenuItem{Header=text,IsEnabled=action is not null};AutomationProperties.SetAutomationId(item,id);
-         item.Icon=LegacyUiIcons.Create(id);
+         item.Icon=CommandIcons.Create(id);
          if(capability is not null)item.SetBinding(IsEnabledProperty,new Binding(nameof(Button.IsEnabled)){Source=capability});
          if(action is not null)item.Click+=async(_,_)=>await RunAsync(action);owner.Items.Add(item);}
         void Separator(MenuItem owner)=>owner.Items.Add(new Separator());
@@ -128,6 +128,7 @@ internal sealed partial class MainWindow
         Item(doc,"Завершить работу с документом","Archive.EndWork",()=>OpenWorkBatchAsync(true),endWork);Separator(doc);
         Item(doc,"Свойства…","Menu.Properties",null);Separator(doc);Item(doc,"Выход из программы","Menu.Exit",()=>{Close();return Task.CompletedTask;});
         var view=Group("Вид","Menu.View");Item(view,"Обновить","Menu.Refresh",workspace.RefreshAsync,refresh);
+        Item(view,"Очистить выделение","Menu.ClearSelection",()=>{workspace.ClearSelection();return Task.CompletedTask;});
         Item(view,"Группировка…","Menu.Grouping",OpenCatalogGroupingAsync);Item(view,"Фильтр…","Menu.Filter",OpenCatalogFilterAsync);Separator(view);
         Item(view,"Отображать сообщения","Menu.ShowMessages",()=>model.Messages?.SetVisibleAsync(!model.Messages.IsVisible)??Task.CompletedTask);
         var page=new MenuItem{Header="Страница"};view.Items.Add(page);

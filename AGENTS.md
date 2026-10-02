@@ -78,14 +78,17 @@ older branch/publication instructions below:
   messages). Keep manual splitter resizing. The user's final 25% supersedes 30%.
   Dialogs retain their own sizes. This overrides source fixed-width defaults;
   see DIV-052 in the single divergence register.
-  UI command icons (user requirement 2026-10-02): use the corresponding icons
-  from pinned legacy sources as local WPF resources. Verify source command/index,
-  image format, dimensions, transparency and provenance. Never deserialize legacy
-  RESX object payloads with BinaryFormatter/ResourceReader or load old assemblies
-  to obtain images. Extract only reviewed bounded pixel data offline; runtime
-  uses a fixed resource allowlist, disposed streams and cached frozen image
-  sources. Create a separate Image visual for each button, retain captions/tooltips
-  and accessible names. See [Legacy icon resources](docs/legacy-ui-icons.md).
+  UI command images (latest user requirement 2026-10-02): do not transfer legacy
+  resources or artwork. This supersedes the earlier request for original icons.
+  Use ordinary WPF Image controls with ImageSource; prefer scalable DrawingImage
+  for command icons, authored programmatically in C# without XAML. Share frozen
+  sources, never Image visuals; keep a fixed bounded command catalog. Preserve
+  captions/tooltips, accessible names and command AutomationIds. If raster images
+  are needed, include reviewed new assets as WPF Resource and load fixed pack URIs
+  with BitmapCacheOption.OnLoad, dispose streams and Freeze; never resolve arbitrary
+  user paths/remote URIs as command resources. Do not use WinForms ImageList, RESX
+  object deserialization, old resource assemblies or legacy extraction tooling.
+  See [WPF command images](docs/wpf-command-images.md) and DIV-056.
   Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
   for the source layout map, current gaps and the form-by-form validation procedure.
   B09 picker call paths and implementation assignments are detailed in

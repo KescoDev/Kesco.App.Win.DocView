@@ -31,6 +31,8 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
 {
     private readonly ArchiveViewModel work;
     private readonly LatestOperation linkCapability=new();
+    private readonly WorkspaceSelection selection=new();
+    private string selectionError="";
     private long selectionRevision;
     private IReadOnlyList<FoundDocument>? searchPage;
     private IReadOnlyList<SearchNavigationNode>? searchRoots;
@@ -74,7 +76,15 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Current navigation progress.</summary>
     public string Status=>IsSearch?Search!.Status:IsCatalog?Catalog.Status:work.Status;
     /// <summary>Sanitized work errors; catalog reports safe errors in Status.</summary>
-    public string Error=>IsSearch?Search!.IntegrityError:IsCatalog?"":work.Error;
+    public string Error=>selectionError.Length>0?selectionError:IsSearch?Search!.IntegrityError:IsCatalog?"":work.Error;
+    /// <summary>Source-verified visible selection, mapped to this generation's current page instances.</summary>
+    public IReadOnlyList<ArchiveDocumentRow> VisibleSelection=>selection.Visible(Documents);
+    /// <summary>Total chosen identities in the active source, including other pages.</summary>
+    public int SelectedCount=>selection.Count;
+    /// <summary>Detached command capture for the active Work source; providers must recheck every supplied identity.</summary>
+    public WorkDocument[] CaptureWorkSelection()=>IsWork?selection.Rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray():[];
+    /// <summary>Explicitly clears all pages of selection and their document surface.</summary>
+    public void ClearSelection(){selection.Clear();selectionError="";selectionRevision++;ClearSurface();work.ClearDocumentSelection();if(IsSearch)Search!.ClearDocumentSelection();else if(IsCatalog)Catalog.ClearDocumentSelection();Publish();}
     /// <summary>Current list operation owns its corresponding request slot.</summary>
     public bool IsBusy=>IsSearch?(Search!.IsBusy||Search.IsWriting):IsCatalog?Catalog.IsBusy:work.IsBusy;
     /// <summary>Current metadata loading state.</summary>
@@ -92,6 +102,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     {
         if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;
         selectionRevision++;ClearSurface();var style=ListStyle;
+        selection.Clear();selectionError="";
         if(IsSearch)await Search!.SetSortAsync(sort);else if(IsCatalog)await Catalog.SetSortAsync(sort);else await work.SetSortAsync(sort);
         if(display is not null)display.SetProfile(display.Profile(style) with{Sort=sort});
         Publish();
@@ -103,6 +114,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     public async Task SelectAsync(object node)
     {
         if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;
+        selection.Clear();selectionError="";
         switch(node)
         {
             case SearchNavigationNode found when Search is not null&&!found.IsPlaceholder:
@@ -138,12 +150,14 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Routes a captured current-page selection; recycled rows cannot redirect reads or mutations.</summary>
     public async Task SelectDocumentsAsync(IReadOnlyList<ArchiveDocumentRow> rows)
     {
-        if(closed||rows.Any(row=>!Documents.Contains(row)))return;
+        if(closed||rows.Any(row=>!Documents.Any(current=>ReferenceEquals(current,row))))return;
+        try{selection.ReplaceVisible(Documents,rows);selectionError="";}
+        catch(ArgumentException){selectionError="Можно выбрать не более 1000 документов одного списка. Снимите прежнее выделение или очистите его.";Publish();return;}
         long revision=++selectionRevision;
         linkCapability.Cancel();HasDocumentLinks=false;Publish();
-        if(IsWork){await work.SelectDocumentsAsync(rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray());await LoadLinkCapabilityAsync(revision);return;}
+        if(IsWork){await work.SelectDocumentsAsync(rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray(),selection.Count==1);await LoadLinkCapabilityAsync(revision);return;}
         ClearSurface();
-        if(rows.Count!=1){if(IsSearch)Search!.ClearDocumentSelection();else Catalog.ClearDocumentSelection();return;}
+        if(rows.Count!=1||selection.Count!=1){if(IsSearch)Search!.ClearDocumentSelection();else Catalog.ClearDocumentSelection();Publish();return;}
         if(IsSearch)await Search!.SelectDocumentAsync(rows[0].DocumentId);else await Catalog.SelectDocumentAsync(rows[0].DocumentId);
         if(closed||revision!=selectionRevision||IsWork||Details is not {} details||ReadContext is not {} context)return;
         await Task.WhenAll(work.Messages?.SelectContextAsync(context,details.DocumentId)??Task.CompletedTask,
@@ -157,6 +171,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         if(IsSearch){await Search!.RefreshAsync();await LoadSurfaceAsync(revision);}
         else if(IsCatalog){await Catalog.RefreshCurrentAsync();await LoadSurfaceAsync(revision);}
         else await work.RefreshAsync();
+        if(revision==selectionRevision){ReconcileSelection();await RestoreSingleSelectionAsync();}
     }
     /// <summary>Returns through the catalog history in the shared workspace, canceling any former Work read context.</summary>
     public async Task BackAsync()
@@ -178,10 +193,11 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     {
         if(closed||IsBusy||IsCardBusy||token.IsCancellationRequested)return;
         long revision=selectionRevision;
-        if(IsWork){await work.ReconcileExternalAsync(batch,token);await LoadLinkCapabilityAsync(revision,token);return;}
+        if(IsWork){await work.ReconcileExternalAsync(batch,token);if(!token.IsCancellationRequested&&revision==selectionRevision)ReconcileSelection();await LoadLinkCapabilityAsync(revision,token);return;}
         var previous=Details;var context=ReadContext;
         if(IsSearch)await Search!.RefreshAsync(token);else await Catalog.RefreshCurrentAsync(token);
         if(closed||revision!=selectionRevision||token.IsCancellationRequested||IsWork)return;
+        ReconcileSelection();
         if(previous?.DocumentId!=Details?.DocumentId||context!=ReadContext){ClearSurface();await LoadSurfaceAsync(revision,token);}
         else if(Details is {} current&&ReadContext is {} currentContext)
         {
@@ -193,7 +209,8 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     }
     /// <summary>Pages the common DocGrid without carrying the previous card or assuming work membership.</summary>
     public async Task PageAsync(int direction)
-    {if(closed)return;selectionRevision++;ClearSurface();if(IsSearch)await Search!.PageAsync(direction);else if(IsCatalog)await Catalog.PageAsync(direction);else await work.ChangePageAsync(direction);}
+    {if(closed)return;long version=++selectionRevision;ClearSurface();if(IsSearch)await Search!.PageAsync(direction);else if(IsCatalog)await Catalog.PageAsync(direction);else await work.ChangePageAsync(direction);if(!closed&&version==selectionRevision&&!IsBusy)await RestoreSingleSelectionAsync();}
+    private Task RestoreSingleSelectionAsync()=>selection.Count==1&&VisibleSelection.Count==1?SelectDocumentsAsync(VisibleSelection):Task.CompletedTask;
     /// <summary>Cancels current owned reads; an uncertain catalog write remains quarantined.</summary>
     public void Cancel(){if(IsSearch)Search!.Cancel();else if(IsCatalog)Catalog.Cancel();else work.Cancel();}
     /// <summary>Switches to the catalog and resolves an authorized document under unchanged preferences.</summary>
@@ -235,8 +252,10 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     public async Task RemoveFoundAsync(int documentId)
     {
         if(closed||!IsSearch||Search?.CanRemove!=true||Documents.All(x=>x.DocumentId!=documentId))return;
-        selectionRevision++;ClearSurface();await Search.RemoveAsync(documentId);
+        selectionRevision++;ClearSurface();await Search.RemoveAsync(documentId);ReconcileSelection();
     }
+    /// <summary>Reconciles a completed authoritative refresh; never issues bypass reads for retained off-page IDs.</summary>
+    public void ReconcileSelection(){selection.Reconcile(Documents);selectionError="";Publish();}
     /// <summary>Publishes neutral state; page reference checks avoid resetting selection on unrelated busy/progress notifications.</summary>
     private void Publish()
     {
@@ -251,6 +270,7 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         if(IsSearch&&!ReferenceEquals(searchPage,Search!.Documents)){searchPage=Search.Documents;Documents=Search.Documents.Select(ArchiveDocumentRow.From).ToArray();}
         else if(IsCatalog&&!ReferenceEquals(catalogPage,Catalog.Documents)){catalogPage=Catalog.Documents;Documents=Catalog.Documents.Select(ArchiveDocumentRow.From).ToArray();}
         else if(IsWork&&!ReferenceEquals(workPage,work.Documents)){workPage=work.Documents;Documents=work.Documents.Select(ArchiveDocumentRow.From).ToArray();}
+        selection.SetContext(ReadContext,Sort);selection.ObservePage(Documents);
         PropertyChanged?.Invoke(this,new(null));
         }
         finally{IsApplyingState=false;}

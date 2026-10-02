@@ -25,11 +25,11 @@ uses the user's approximate 80% target; no numerical similarity is measured.
 MainWindow starts maximized with 25/75 proportional navigation/document columns
 and a movable splitter (DIV-052). Test-DocViewCatalog verifies these proportions
 at restored and maximized sizes. Exact legacy screenshots remain B19 evidence.
-LegacyUiIcons supplies reviewed original command PNGs from Assets/Legacy, using
-fixed mappings, frozen shared bitmap sources and independent Image visuals.
+CommandIcons supplies newly authored vector DrawingImage sources through ordinary
+WPF Image controls, using fixed mappings, frozen sources and independent visuals.
 Toolbar/menu/preview captions, tooltips, AutomationIds and accessible names remain
-available. No legacy assemblies or object-resource deserialization are used.
-Provenance/import/GUI evidence: [Legacy UI icons](../../docs/legacy-ui-icons.md).
+available. No legacy artwork, resource files or extraction tooling are used.
+Implementation/GUI evidence: [WPF command images](../../docs/wpf-command-images.md).
 Workspace display profiles and global provider sorting are B02.02 work in progress;
 their stage coverage follows completion of the remaining selection/lifetime logic.
 FoundSearchWindow is an unused earlier prototype, not the Main entry.

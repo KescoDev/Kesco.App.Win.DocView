@@ -8,7 +8,6 @@
     <AppendTargetFrameworkToOutputPath Condition="'$(DocViewStandOutputPath)' != ''">false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Assets/Legacy/*.png" />
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
     <ProjectReference Include="../DocView.Presentation.Core/DocView.Presentation.Core.csproj" />
     <ProjectReference Include="../DocView.Persistence.SqlServer/DocView.Persistence.SqlServer.csproj" />
