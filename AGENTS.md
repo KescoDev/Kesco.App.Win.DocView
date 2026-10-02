@@ -94,6 +94,9 @@ older branch/publication instructions below:
   [Catalog lookup layouts](docs/features/catalog-lookup-layouts.md).
   B02.02 source call paths, ordering/display-profile contracts and acceptance
   are detailed in [Workspace list assignment](docs/features/workspace-list-assignment.md).
+  B05.03 verified source paths, rule fields and implementation sequence are in
+  [Folder rule assignment](docs/features/folder-rules-assignment.md); complete its
+  remaining authorization/automatic-routing audit before provider implementation.
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

@@ -304,6 +304,9 @@ GUI: второй запуск открывает/активирует прав�
 
 **Основа:** L05/L09/L11, текущий authorization SQL и substitution tests.
 B05.01/.02 не расширять по предположению; B05.03/.04 обязательны.
+Уточнение active rule моделей, таблиц/процедуры и порядка реализации:
+[Folder rule assignment](features/folder-rules-assignment.md). Его pre-implementation
+audit gates входят в задание; RulesListDialog относится к штампам, не этим правилам.
 
 **Логика:**
 

@@ -30,8 +30,9 @@ using fixed pack URIs, frozen sources and independent Image visuals.
 Toolbar/menu/preview captions, tooltips, AutomationIds and accessible names remain
 available. No legacy resource containers, assemblies or extraction tooling are used.
 Implementation/GUI evidence: [WPF command images](../../docs/wpf-command-images.md).
-Workspace display profiles and global provider sorting are B02.02 work in progress;
-their stage coverage follows completion of the remaining selection/lifetime logic.
+Workspace profiles, global sorting, InfoGrid placement and cross-page selection
+are validated on the local B02 stand; coverage and production limits are in
+[Workspace assignment](../../docs/features/workspace-list-assignment.md).
 FoundSearchWindow is an unused earlier prototype, not the Main entry.
 
 The .NET 10 Windows entry point is `Program.Main`; it owns `MainWindow` and the
