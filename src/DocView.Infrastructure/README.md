@@ -1,5 +1,13 @@
 # DocView.Infrastructure
 
+B10 in progress: LoopbackWebSelectionListener owns bounded HTTP routes/capabilities;
+its WebSelectionEndpoint also validates embedded-channel proposals through the same
+Application session. OwnedBrowserProcess owns private bounded stdio, Chromium job,
+deadlines and observed queues; no DB credentials enter its OS environment.
+ElectronicFormNavigationPolicy replaces global query substitution with allowed
+typed URI parameters. Browser controls live in separate Browser.Wpf/Host assemblies.
+Actual runtime/production URLs and new tests pending: [B10 progress](../../docs/features/document-content-progress.md).
+
 LegacySearchXmlAdapter normalizes ten old image-distribution XML families from
 RepairOldSearchOptions using bounded, DTD-free node parsing. Preserves unknown
 criteria and ambiguous families; no DB writes or query execution. Tested by

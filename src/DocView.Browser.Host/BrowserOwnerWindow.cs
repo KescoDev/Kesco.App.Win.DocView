@@ -1,0 +1,177 @@
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Interop;
+using CefSharp;
+using CefSharp.Wpf.HwndHost;
+using DocView.Browser.Contracts;
+
+namespace DocView.Browser.Host;
+
+/// <summary>Native child window for one parent-owned form. CEF callbacks publish safe protocol state, never touch DocView UI.</summary>
+/// <remarks>Created by host startup on its STA. Main DocView does not perform cross-process SetParent/resize waits.
+/// Navigation is serialized by the parent; this window stores only one pending load and its exact bootstrap.</remarks>
+internal sealed class BrowserOwnerWindow:Window
+{
+    private readonly ChromiumWebBrowser browser;
+    private readonly Action<BrowserNotice> publish;
+    private readonly HashSet<string> origins;
+    private readonly BrowserCommand open;
+    // Protects the pending load identity/bootstrap shared between STA commands and CEF callback threads.
+    private readonly object navigationLock=new();
+    private BrowserCommand? navigation;
+    private BrowserBootstrap? bootstrap;
+    private readonly HashSet<Guid> pendingSelections=[];
+    private bool disposed;
+
+    internal BrowserOwnerWindow(BrowserCommand open,Action<BrowserNotice> publish)
+    {
+        this.open=open;this.publish=publish;origins=new(open.Origins!,StringComparer.Ordinal);
+        ShowInTaskbar=false;ShowActivated=false;WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
+        Width=open.Width;Height=open.Height;
+        browser=new ChromiumWebBrowser("about:blank")
+        {
+            RequestHandler=new RestrictedRequestHandler(origins,GetBootstrap,NoticeBlocked),
+            LifeSpanHandler=new RestrictedLifeSpanHandler(NoticeBlocked),
+            DownloadHandler=new RestrictedDownloadHandler(),
+            BrowserSettings=new BrowserSettings{Javascript=CefState.Enabled}
+        };
+        Content=browser;
+        browser.IsBrowserInitializedChanged+=(_,_)=>
+        {if(browser.IsBrowserInitialized)publish(new(BrowserProtocol.Version,open.Id,BrowserState.Ready));};
+        browser.FrameLoadEnd+=OnFrameLoadEnd;
+        browser.LoadError+=OnLoadError;
+        browser.JavascriptMessageReceived+=OnJavascriptMessage;
+        SourceInitialized+=(_,_)=>Embed();
+    }
+
+    /// <summary>Checks that the supplied native parent belongs to the exact process owning the desktop view.</summary>
+    internal static void ValidateOwner(BrowserCommand command)
+    {
+        if(!IsWindow((IntPtr)command.ParentHandle)||GetWindowThreadProcessId((IntPtr)command.ParentHandle,out uint process)==0||
+            process!=command.ParentProcessId)throw new InvalidDataException("Invalid browser parent.");
+    }
+
+    /// <summary>Only the host STA performs native attachment, containing any native stall inside the owned host.</summary>
+    private void Embed()
+    {
+        ValidateOwner(open);IntPtr handle=new WindowInteropHelper(this).Handle;
+        int style=GetWindowLongW(handle,-16);SetWindowLongW(handle,-16,(style|0x40000000|0x04000000)&~unchecked((int)0x80000000));
+        Marshal.SetLastPInvokeError(0);
+        if(SetParent(handle,(IntPtr)open.ParentHandle)==IntPtr.Zero&&Marshal.GetLastPInvokeError()!=0)
+            throw new InvalidOperationException("Cannot attach browser child.");
+        Resize(open.Width,open.Height);
+    }
+
+    /// <summary>Consumes one already-bounded command; navigation acknowledgement is emitted only after main-frame load/error.</summary>
+    internal void Apply(BrowserCommand command)
+    {
+        switch(command.Kind)
+        {
+            case BrowserCommandKind.Navigate:
+                if(!BrowserOrigins.Allows(command.Address!,origins)||command.Bootstrap is not null&&
+                    (!origins.Contains(command.Bootstrap.Origin)||
+                     BrowserOrigins.Origin(new Uri(command.Address!))!=command.Bootstrap.Origin))
+                {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"OriginDenied"));return;}
+                lock(navigationLock){navigation=command;bootstrap=command.Bootstrap;pendingSelections.Clear();}
+                browser.Address=command.Address;break;
+            case BrowserCommandKind.Resize:
+                Resize(command.Width,command.Height);publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
+            case BrowserCommandKind.Focus:
+                browser.Focus();publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
+            case BrowserCommandKind.SelectionReply:
+                DeliverSelectionReply(command.SelectionReply!);break;
+            default:throw new InvalidDataException("Unexpected browser command.");
+        }
+    }
+
+    /// <summary>Changes the child HWND extent in physical pixels without invoking a native method from DocView's Dispatcher.</summary>
+    private void Resize(int width,int height)
+    {
+        if(!SetWindowPos(new WindowInteropHelper(this).Handle,IntPtr.Zero,0,0,width,height,0x0004|0x0010))
+            throw new InvalidOperationException("Cannot resize browser child.");
+    }
+    private BrowserBootstrap? GetBootstrap(){lock(navigationLock)return bootstrap;}
+    private void NoticeBlocked(string code)=>publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Blocked,code));
+
+    /// <summary>Bootstraps only the exact main-frame origin; fixed postMessage script contains no executable page input.</summary>
+    private void OnFrameLoadEnd(object? sender,FrameLoadEndEventArgs args)
+    {
+        if(!args.Frame.IsMain||args.Frame.Url=="about:blank")return;
+        BrowserCommand? command;lock(navigationLock){command=navigation;navigation=null;}
+        if(command is null)return;
+        if(!BrowserOrigins.Allows(args.Frame.Url,origins)||args.HttpStatusCode>=400)
+        {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Failed,"NavigationFailed"));return;}
+        if(command.Bootstrap is { } selected)
+        {
+            if(BrowserOrigins.Origin(new Uri(args.Frame.Url))!=selected.Origin)
+            {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"BootstrapOriginDenied"));return;}
+            string payload=JsonSerializer.Serialize(new{type="docview-bootstrap",version=1,sessionId=selected.SessionId,
+                callbackUrl=selected.CallbackUri,capability=selected.Capability,transports=new[]{"http","embedded-stdio"}});
+            args.Frame.ExecuteJavaScriptAsync($"window.postMessage({payload},{JsonSerializer.Serialize(selected.Origin)});");
+        }
+        publish(new(BrowserProtocol.Version,command.Id,BrowserState.Loaded));
+    }
+    private void OnLoadError(object? sender,LoadErrorEventArgs args)
+    {
+        if(!args.Frame.IsMain||args.ErrorCode==CefErrorCode.Aborted)return;
+        BrowserCommand? command;lock(navigationLock){command=navigation;navigation=null;}
+        publish(new(BrowserProtocol.Version,command?.Id??Guid.Empty,BrowserState.Failed,"NavigationFailed"));
+    }
+
+    /// <summary>Accepts only bounded JSON from the actual trusted main frame; routes both channels to the same desktop session.</summary>
+    private void OnJavascriptMessage(object? sender,JavascriptMessageReceivedEventArgs args)
+    {
+        if(!args.Frame.IsMain||args.Message is not string json||!Uri.TryCreate(args.Frame.Url,UriKind.Absolute,out var frame))return;
+        try
+        {
+            var proposal=EmbeddedSelectionProposal.Parse(json,BrowserOrigins.Origin(frame));
+            lock(navigationLock)
+            {
+                if(bootstrap is null||proposal.SessionId!=bootstrap.SessionId||proposal.Origin!=bootstrap.Origin||
+                    !CryptographicOperations.FixedTimeEquals(Convert.FromHexString(proposal.Capability),Convert.FromHexString(bootstrap.Capability)))
+                {NoticeBlocked("SelectionDenied");return;}
+                if(pendingSelections.Count>=16||!pendingSelections.Add(proposal.MessageId))
+                {NoticeBlocked("SelectionBusy");return;}
+            }
+            publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Ready,Selection:proposal));
+        }
+        catch(Exception error)when(error is JsonException or InvalidDataException or FormatException or InvalidOperationException or OverflowException)
+        {NoticeBlocked("InvalidSelection");}
+    }
+
+    /// <summary>Posts an Application reply only to the still-current session/main frame; late replies cannot change a new draft.</summary>
+    private void DeliverSelectionReply(EmbeddedSelectionReply reply)
+    {
+        BrowserBootstrap? target;
+        lock(navigationLock)
+        {
+            target=bootstrap;if(target is null||reply.SessionId!=target.SessionId||!pendingSelections.Remove(reply.MessageId))return;
+        }
+        using var frame=browser.GetMainFrame();
+        if(frame is null||!Uri.TryCreate(frame.Url,UriKind.Absolute,out var uri)||BrowserOrigins.Origin(uri)!=target.Origin)return;
+        string payload=JsonSerializer.Serialize(new{type="docview-selection-reply",version=1,messageId=reply.MessageId,
+            state=reply.State,code=reply.Code});
+        frame.ExecuteJavaScriptAsync($"window.postMessage({payload},{JsonSerializer.Serialize(target.Origin)});");
+    }
+
+    /// <summary>Releases CEF callbacks/native browser on its owning STA before Cef.Shutdown.</summary>
+    internal void DisposeBrowser()
+    {
+        if(disposed)return;disposed=true;
+        browser.FrameLoadEnd-=OnFrameLoadEnd;browser.LoadError-=OnLoadError;
+        browser.JavascriptMessageReceived-=OnJavascriptMessage;
+        lock(navigationLock){navigation=null;bootstrap=null;pendingSelections.Clear();}
+        browser.Dispose();Content=null;
+    }
+
+    [DllImport("user32.dll")]private static extern bool IsWindow(IntPtr handle);
+    [DllImport("user32.dll")]private static extern uint GetWindowThreadProcessId(IntPtr handle,out uint process);
+    [DllImport("user32.dll",SetLastError=true)]private static extern IntPtr SetParent(IntPtr child,IntPtr parent);
+    [DllImport("user32.dll",SetLastError=true)]private static extern int GetWindowLongW(IntPtr handle,int index);
+    [DllImport("user32.dll",SetLastError=true)]private static extern int SetWindowLongW(IntPtr handle,int index,int value);
+    [DllImport("user32.dll",SetLastError=true)]private static extern bool SetWindowPos(IntPtr handle,IntPtr after,
+        int x,int y,int width,int height,uint flags);
+}

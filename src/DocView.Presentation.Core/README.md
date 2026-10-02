@@ -1,5 +1,12 @@
 # DocView.Presentation.Core
 
+B10 in progress: PreviewViewModel.Content owns typed variants and window-local
+viewport restoration; ViewportThumbnailController loads only bounded visible pages,
+with explicit small prefetch/cache and fresh authorization. WebSelectionController
+owns current-draft session/view lifetime and ignores superseded terminal replies.
+All remain UI-framework neutral; native browser is a separate View adapter.
+Main/child wiring and new verification pending: [B10 progress](../../docs/features/document-content-progress.md).
+
 SharedFoldersController owns lazy incoming navigation/pages/cards and rejects late
 reads. SharedFolderCommandsController owns one bounded mutation queue, captured
 grant revisions, scoped history and uncertain-write reconciliation. Both are UI

@@ -1,8 +1,11 @@
 namespace DocView.Imaging.Contracts;
 
 /// <summary>Bounded render request passed only between the file adapter and its owned decoder process.</summary>
-/// <remarks>PageIndex is zero-based; rotation is clockwise quarter turns. FilePath is never logged.</remarks>
-public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0);
+/// <remarks>PageIndex is zero-based; rotation is clockwise quarter turns. FilePath is never logged.
+/// Optional expected size/format and positive expected page count revalidate an authorized catalog's file facts.
+/// These checks do not claim a cryptographic content checksum; zero expected pages means unknown.</remarks>
+public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0,
+    long? ExpectedBytes=null,string? ExpectedFormat=null,int ExpectedPages=0);
 
 /// <summary>Response header preceding tightly packed opaque BGRA32 pixels; errors contain a stable code, never codec text.</summary>
 public sealed record PageReply(int PageCount, int Width, int Height, int ByteCount, string? Error, long DecodeMilliseconds);
@@ -25,7 +28,8 @@ public static class PageProtocol
     {
         if (string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 || request.PageIndex < 0 ||
             request.MaxWidth is < 1 or > MaxDimension || request.MaxHeight is < 1 or > MaxDimension ||
-            request.QuarterTurns is < 0 or > 3) throw new ArgumentException("Invalid render request.");
+            request.QuarterTurns is < 0 or > 3||request.ExpectedBytes is <=0||request.ExpectedPages<0||
+            request.ExpectedFormat is not(null or "TIF" or "PDF")) throw new ArgumentException("Invalid render request.");
     }
 
     /// <summary>Fits a display rendition without exceeding dimensions or pixel capacity; source aspect ratio is preserved.</summary>

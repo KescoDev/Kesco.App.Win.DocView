@@ -24,6 +24,7 @@ public sealed class PageDecoder : IDisposable
         PageProtocol.Validate(request);
         // File access stays inside the disposable worker and reports missing/access-denied separately.
         using var sourceLease = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        ValidateMetadata(sourceLease,request);
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
@@ -31,7 +32,22 @@ public sealed class PageDecoder : IDisposable
             ".TIF" or ".TIFF" => TiffPageDecoder.Render(request),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
+        if(request.ExpectedPages>0&&result.PageCount!=request.ExpectedPages)throw new FileMetadataMismatchException();
         return result with { DecodeMilliseconds = watch.ElapsedMilliseconds };
+    }
+
+    /// <summary>Checks bounded file identity evidence before decoding; the read lease prevents concurrent Windows writers/deleters.</summary>
+    /// <remarks>Reads at most 1024 bytes. This validates declared size/format/page count, not a cryptographic content
+    /// checksum. A mismatch never silently falls through to another archive copy. Native decoding remains the format parser.</remarks>
+    private static void ValidateMetadata(FileStream source,PageRequest request)
+    {
+        if(request.ExpectedBytes is {} bytes&&source.Length!=bytes)throw new FileMetadataMismatchException();
+        if(request.ExpectedFormat is null)return;
+        Span<byte> header=stackalloc byte[1024];int count=source.Read(header);header=header[..count];
+        bool matches=request.ExpectedFormat=="PDF"?header.IndexOf("%PDF-"u8)>=0:
+            count>=4&&(header[0]==(byte)'I'&&header[1]==(byte)'I'&&(header[2] is 42 or 43)&&header[3]==0||
+                header[0]==(byte)'M'&&header[1]==(byte)'M'&&header[2]==0&&(header[3] is 42 or 43));
+        if(!matches)throw new FileMetadataMismatchException();
     }
 
     /// <summary>Releases PDFium after all per-request resources have been closed.</summary>

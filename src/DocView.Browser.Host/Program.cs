@@ -1,0 +1,97 @@
+using System.IO;
+using System.Threading.Channels;
+using System.Windows;
+using CefSharp;
+using CefSharp.Wpf.HwndHost;
+using DocView.Browser.Contracts;
+
+namespace DocView.Browser.Host;
+
+/// <summary>Owned native browser entry point; no database, production URL or arbitrary script is accepted.</summary>
+/// <remarks>Only this isolated STA initializes/shuts down CEF. Parent deadlines/job terminate native stalls.
+/// RunAsync owns input/output tasks and observes failures before stopping the dispatcher. No UI error dialogs.</remarks>
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if(args.Length!=1||args[0]!="--stdio")return 2;
+        CefSharpSettings.ShutdownOnExit=false;
+        var app=new System.Windows.Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+        var state=new HostLifetime();
+        app.Startup+=(_,_)=>state.Run=RunAsync(app,state);
+        try{app.Run();return state.ExitCode;}
+        catch{return 1;}
+        finally{if(Cef.IsInitialized==true)Cef.Shutdown();}
+    }
+
+    /// <summary>Processes at most one command at a time; queue pressure or malformed IPC ends this host.</summary>
+    private static async Task RunAsync(System.Windows.Application app,HostLifetime state)
+    {
+        using var lifetime=new CancellationTokenSource();
+        using var input=Console.OpenStandardInput();using var output=Console.OpenStandardOutput();
+        var notices=Channel.CreateBounded<BrowserNotice>(new BoundedChannelOptions(32)
+            {SingleReader=true,SingleWriter=false,FullMode=BoundedChannelFullMode.Wait});
+        Task writer=WriteAsync(output,notices.Reader,lifetime);
+        BrowserOwnerWindow? window=null;
+        void Publish(BrowserNotice notice)
+        {
+            if(!notices.Writer.TryWrite(notice))lifetime.Cancel();
+        }
+        try
+        {
+            using var startup=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            startup.CancelAfter(TimeSpan.FromSeconds(20));
+            var open=await BrowserProtocol.ReadAsync<BrowserCommand>(input,startup.Token)
+                ??throw new InvalidDataException("Missing browser owner.");
+            open.Validate();if(open.Kind!=BrowserCommandKind.Open)throw new InvalidDataException("Missing browser owner.");
+            BrowserOwnerWindow.ValidateOwner(open);
+            string profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "DocView","Browser",$"host-{open.Id:N}");
+            var settings=new CefSettings{RootCachePath=profile,LogSeverity=LogSeverity.Disable,
+                PersistSessionCookies=false};
+            settings.CefCommandLineArgs.Add("renderer-process-limit","4");
+            settings.CefCommandLineArgs.Add("disable-background-networking");
+            if(!Cef.Initialize(settings,performDependencyCheck:true,browserProcessHandler:null))
+                throw new InvalidOperationException("Browser initialization failed.");
+            window=new BrowserOwnerWindow(open,Publish);window.Show();
+            while(!lifetime.IsCancellationRequested)
+            {
+                var command=await BrowserProtocol.ReadAsync<BrowserCommand>(input,lifetime.Token);
+                if(command is null)break;
+                command.Validate();
+                if(command.Kind==BrowserCommandKind.Close)
+                {Publish(new(BrowserProtocol.Version,command.Id,BrowserState.Closed));break;}
+                window.Apply(command);
+            }
+            state.ExitCode=0;
+        }
+        catch(Exception error) when(error is not StackOverflowException and not OutOfMemoryException)
+        {state.ExitCode=1;Publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Failed,"HostFailure"));}
+        finally
+        {
+            // Native disposal may stall, but only the parent-owned process can be affected.
+            window?.DisposeBrowser();window?.Close();notices.Writer.TryComplete();
+            try{await writer;}catch{state.ExitCode=1;}
+            lifetime.Cancel();app.Shutdown(state.ExitCode);
+        }
+    }
+
+    /// <summary>Single stdout owner with five-second writes; producer overload aborts the host rather than dropping acknowledgements.</summary>
+    private static async Task WriteAsync(Stream output,ChannelReader<BrowserNotice> notices,CancellationTokenSource lifetime)
+    {
+        try
+        {
+            await foreach(var notice in notices.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
+            {
+                using var deadline=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(5));
+                await BrowserProtocol.WriteAsync(output,notice,deadline.Token).ConfigureAwait(false);
+            }
+        }
+        catch{lifetime.Cancel();throw;}
+    }
+
+    /// <summary>Owns the asynchronous command loop until the WPF dispatcher stops; no task escapes the host.</summary>
+    private sealed class HostLifetime {internal Task? Run;internal int ExitCode=1;}
+}

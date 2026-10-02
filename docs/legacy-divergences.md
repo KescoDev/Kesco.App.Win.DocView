@@ -1254,7 +1254,8 @@ typed variant identity и его viewport, пока он существует и
 очистить прежний frame и применить main → Data → first из актуального snapshot.
 Причина: external updates не должны неожиданно переключать просматриваемую версию.
 Последствие: refresh сохраняет намерение пользователя; права всегда recheck,
-main pointer/данные БД не меняются. Статус: source analysis; implementation/tests pending.
+main pointer/данные БД не меняются. Статус: portable selection/viewport logic реализована;
+build verified only. WPF/session wiring и stage tests/GUI ещё pending.
 
 ## DIV-063 — Детерминированное чтение копий без скрытого запуска репликации
 
@@ -1267,4 +1268,19 @@ GetFileNameFromData сначала выбирает random local copy; local dis
 Причина: предсказуемое быстрое чтение, исключение side effects обычного открытия,
 наблюдаемая асинхронная репликация. Production adapter не включается на стенде
 без зависимостей; simulator явный. Schema/procs не меняются. Статус: source analysis,
-implementation/production validation pending.
+read-only ordering, separate disabled production queue adapter и explicit simulator
+реализованы; build verified only. Native production validation и stage tests pending.
+
+## DIV-064 — Структурированные параметры и разрешённые origin электронных форм
+
+Решение Codex по делегированию до реализации B10, 02.10.2026.
+DocControl.ShowHTMLDoc делает глобальный Replace("id=", ...) и добавляет параметры
+строкой; это может изменить другие query keys или оставить неоднозначные дубликаты.
+Рекомендуем разбирать URI/query, заменять только точные id/docview, сохранять прочие
+параметры и исходный смысл NoSign. Разрешать только настроенные HTTP(S) origin,
+без credentials/file/executable schemes и скрытого подключения production на стенде.
+Причина: однозначная передача document/subscription и безопасное подключение CEF.
+Последствие: некорректный/неразрешённый URL даёт явную capability error, не навигацию
+по произвольному адресу. DB URL/schema не переписываются. Статус: source/решение,
+typed URI policy и bounded native browser origin guards реализованы; build verified
+only. Browser runtime, production URL validation и stage tests pending.

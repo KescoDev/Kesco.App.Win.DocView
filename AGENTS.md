@@ -60,6 +60,17 @@ older branch/publication instructions below:
   do not introduce WinForms hosting. Track bundled Chromium servicing, runtime
   ownership and third-party notices. This decision does not validate production
   form URLs or authorize a silent fallback to the legacy WebControl.
+  The user reaffirmed CefSharp on 2026-10-02 after allowing comparison with
+  Microsoft WebView2: retain CefSharp unless a material advantage is established.
+  Do not describe WebView2 as a more completely open-source product, or the whole
+  bundled Chromium distribution as covered solely by CefSharp's BSD license.
+  Browser lifetime/isolation and the comparison are recorded in
+  [ADR 0004: Chromium adapter](docs/adr/0004-chromium-adapter.md).
+  Support both return channels requested on 2026-10-02: HTTP for ordinary external
+  browsers and CefSharp main-frame JS messages through private host stdio for the
+  embedded browser. Stdio is private process IPC, not a browser standard or direct
+  web-page access. Both channels use the same captured Application session, ID
+  validation, permission checks and terminal/idempotency rules.
 - **Current visual target: approximately 80% legacy similarity (user decision
   2026-10-02).** This supersedes earlier strict/near-identical visual acceptance
   requirements, including older statements in this file and migration documents.
@@ -1965,8 +1976,10 @@ stage. Keep UI commands, contexts, hidden event/timer behavior and database side
 effects in the coverage inventory. Do not equate a locally tested subset with
 complete legacy parity or silently pick unrelated features without updating the plan.
 
-Execute each assigned stage in two phases: first complete that stage's planned
-logic with architecture and behavior documentation; then cover it with automated
+Execute each assigned stage according to `docs/migration-agent-plan.md` in three
+ordered phases: first complete that stage's planned logic with architecture and
+behavior documentation; then align its visual composition with legacy at the
+current approximately 80% target; only then cover it with automated
 tests, integration/simulator scenarios, simulator GUI and performance validation
 as applicable, and debug failures before starting the next stage. Retain existing
 coverage and keep the solution buildable throughout. New coverage work must not
@@ -1984,7 +1997,7 @@ For a substantial feature or subsystem:
 6. propose architectural alternatives if there is more than one serious option;
 7. obtain user decision where required;
 8. implement modern async code and complete the selected stage's detailed logic assignments;
-9. after that stage's logic is complete, create tests/fixtures/simulator GUI scenarios
+9. after that stage's logic and legacy visual alignment are complete, create tests/fixtures/simulator GUI scenarios
    for behavioral parity across its migrated features;
 10. in that testing phase, validate on Windows;
 11. validate performance where relevant;

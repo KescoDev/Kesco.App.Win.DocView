@@ -8,6 +8,10 @@ This specification authorizes bridge/simulator work without inventing production
 HTML. On 02.10.2026 the user selected CefSharp/CEF (BSD), with a separate WPF
 browser adapter and application-owned Chromium distribution/update responsibility.
 No package/version/runtime or production-page compatibility is yet verified.
+The user subsequently allowed Microsoft WebView2 comparison and reaffirmed keeping
+CefSharp if no material advantage is established. The retained engine, honest
+license distinction and owned-process contract are recorded in
+[ADR 0004](../adr/0004-chromium-adapter.md). Fault isolation is not a Chromium sandbox.
 
 ## Wire contract
 
@@ -33,6 +37,7 @@ or unauthenticated callback.
   are not authoritative and are not accepted in v1. Accepting selection returns
   200 `{version:1,state:"completed"}`. Same-result retry is idempotent;
   a different completed result is conflict, never a second mutation.
+  Preserve supplied ID order: an idempotent retry repeats the same ordered list.
 - POST `sessions/{id}/cancel`: `{version:1}`; cancelled acknowledgement.
   Cancellation cannot replace completed selection.
 
@@ -40,7 +45,9 @@ Errors: bounded `{version:1,code}`. 400 invalid payload/version/IDs, 401 wrong
 capability, 403 origin/authorization refusal, 404 unknown route/session, 409
 conflicting completion, 410 expired/cancelled, 413 oversized body, 415 content
 type, 500 sanitized adapter failure. No SQL, credentials, exception stack or page
-content returned. Unknown protocol versions fail explicitly.
+content returned. 503 signals the bounded transport queue is full; the caller may
+retry reading session state, but must not infer selection completion from overload.
+Unknown protocol versions fail explicitly.
 
 ## Implementation and acceptance
 
@@ -56,4 +63,37 @@ wrong token/origin, OPTIONS, oversized/malformed JSON, wrong version, duplicate/
 conflicting result, expiry, late response and actual listener shutdown. Supervised
 GUI: selector return/cancel/close and finite failure for unexpected web state.
 Simulator success does not establish compatibility with production pages.
-Current status: protocol specified; transport/browser/production validation pending.
+
+## Два канала результата
+
+Пользователь 02.10.2026 потребовал оба варианта. Обычный внешний браузер не имеет
+доступа к stdio процесса DocView. Он использует описанный HTTP listener, с exact
+Origin, capability, CORS и проверкой ID. HTTPS/mixed-content/local-network policy
+конкретного браузера проверяется при интеграции; не обходить её отключением защиты.
+
+Встроенная CefSharp-страница может использовать `CefSharp.PostMessage` с JSON
+строкой. Это сообщение в browser adapter, а не непосредственный доступ к stdio.
+Host проверяет actual main-frame origin/capability и передаёт ограниченный proposal
+по private stdio в DocView. Оба канала вызывают тот же WebSelectionSession/broker,
+с тем же захваченным context, сроком жизни, ID-validation и единственным terminal
+result. HTTP остаётся доступным встроенной странице, никакого DB/desktop API в JS.
+
+Bootstrap: `window.postMessage` от адаптера содержит `type:"docview-bootstrap"`,
+`version:1`, `sessionId`, `callbackUrl`, `capability`, `transports:["http","embedded-stdio"]`.
+Передаётся только в exact origin текущего main frame; ни в URL query, ни в logs.
+Production HTML должен поддержать этот контракт; его внедрение пока не проверено.
+
+Embedded JSON: `{type:"docview-selection",version:1,messageId:"<guid>",
+sessionId:"<guid>",capability:"<64 hex>",action:"result"|"cancel",
+kind:"person"|"employee",ids:[42,57]}`. Размер до 16 KiB, максимум 100 unique positive
+ID; cancel требует пустой ids. Host принимает только actual main frame,
+не доверяет origin из JSON и не принимает неизвестные/дублированные fields.
+До 16 pending messages, serial bounded parent consumer. Reply через exact-origin
+postMessage: `{type:"docview-selection-reply",version:1,messageId,state,code}`.
+Те же terminal/idempotent/conflict правила, что в HTTP. Late owner-close reply не
+применяется к изменённому draft. Page-owned response deadline обязателен; пример
+симулятора добавляется в фазе тестирования B10, а не вместо production страниц.
+Current status: application sessions/validation broker, loopback transport and
+SQL/simulation validation ports implemented in B10's logic phase; build verified
+only. Browser wiring, visual alignment, new contract tests/GUI and production
+validation remain pending under the mandatory stage sequence.

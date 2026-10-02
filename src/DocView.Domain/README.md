@@ -1,5 +1,10 @@
 # DocView.Domain
 
+B10 in progress: DocumentContentKey/Variant/Snapshot preserve image versus electronic
+data identity, source ordering, paper-original/printed/main meaning and retained
+selection/fallback independently of DB/UI/files. New stage tests are deferred until
+all logic and visual alignment: [B10 progress](../../docs/features/document-content-progress.md).
+
 SharedFolderKey/SharedDocumentContext keep incoming folder authority separate from
 normal Work and substitution. SharedFolderGrant carries captured audit CAS;
 access 0/1 never implies global document rights. SharedFolderTests covers these

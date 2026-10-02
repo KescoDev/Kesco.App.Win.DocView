@@ -1,5 +1,12 @@
 # DocView.Application
 
+B10 ports in progress: DocumentContentCatalog revalidates exact image/rotation/
+copies, DocumentSessionRegistry owns bounded shared renderers and per-view leases,
+DocumentRenditionCache owns a managed byte LRU. WebSelectionBroker/Session serialize
+authorized person/employee proposals independently of HTTP/browser implementation.
+Both callback channels share one terminal result. None depends on WPF/CefSharp.
+Build-only status and remaining integration/tests: [B10 progress](../../docs/features/document-content-progress.md).
+
 SharedFolderService owns scoped reads, membership writes and actual-owner grant
 edits through ISharedFolderStore/ISharedGrantStore. It validates bounded receipts,
 propagates cancellation/deadlines and preserves confirmed late commits without

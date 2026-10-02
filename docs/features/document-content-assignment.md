@@ -4,6 +4,8 @@
 Статус 02.10.2026: исходные перечисленные пути исследованы; реализация новой
 логики и её проверка ещё не завершены. Baseline cda8bc4. B10.01 worker/preview
 сохраняется; full editor/signature writes относятся к B11/B12/B13.
+Текущие реализованные ports и обязательные gaps:
+[implementation progress](document-content-progress.md), без заявления stage completion.
 
 ## Проверенные исходные пути
 
@@ -111,12 +113,22 @@ Items/VarListItem/VarListItem.cs,Items/VarListItem/VariantType.cs}; DALC/Documen
     WPF assembly, без WinForms/XAML; bounded browser/environment lifetime, navigation
     allowlist/cancel/error, no arbitrary local file or executable scheme, portable
     electronic-form contracts. Distribution/Chromium servicing/notices описать.
+    Пользователь повторно оставил CefSharp после сравнения с Microsoft WebView2.
+    Реализовать owned browser host и native WPF HwndHost согласно
+    [ADR 0004](../adr/0004-chromium-adapter.md): конечные startup/command/shutdown
+    deadlines, bounded IPC и job, отсутствие DB credentials в окружении host.
+    Это изоляция сбоев, не Chromium sandbox. Не включать production URLs автоматически.
     Production URLs deferred: HTML simulator только для wire contract, не replacement
     production form и не доказательство полного form-save workflow.
 11. Desktop HTTP listener по [протоколу](../integrations/desktop-web-selection.md):
     loopback/session capability/exact origin, bounded JSON/session count/callback
     queue, authorized IDs, idempotent completion, finite expiry/shutdown.
     Application валидирует IDs; listener не исполняет SQL/deskop commands.
+    Требование пользователя 02.10.2026: поддержать оба канала возврата — HTTP для
+    внешнего/встроенного браузера и CefSharp JS message → private stdio host → тот
+    же Application broker для встроенного. Обычная web page не получает stdio.
+    Native adapter проверяет actual main-frame origin, capability, bounded IDs;
+    обе реализации имеют одинаковые terminal/permission/idempotency contracts.
     Owner close/edited draft invalidates session; capture tokens/page data не логируются.
 12. Вся логика выше → приведение визуала к legacy → tests/simulator GUI →
     debug/validation/local commit → следующий этап. Не считать

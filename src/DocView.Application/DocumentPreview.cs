@@ -6,9 +6,10 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Application;
 
 /// <summary>Authorized main-image metadata and read locations, resolved anew for each preview operation.</summary>
-/// <remarks>Archive roots are adapter configuration, not user input. No stream or native handle crosses this boundary.</remarks>
+/// <remarks>Archive roots are adapter configuration, not user input. No stream or native handle crosses this boundary.
+/// DeclaredBytes is null for unavailable size metadata; a positive size is checked in the isolated decoder.</remarks>
 public sealed record DocumentImage(int ImageId, int DocumentId, string Format, int DeclaredPages,
-    IReadOnlyList<string> ArchiveRoots, int StoredQuarterTurns);
+    IReadOnlyList<string> ArchiveRoots, int StoredQuarterTurns,long? DeclaredBytes=null);
 
 /// <summary>Looks up the main image while preserving document/folder visibility and stored page rotation.</summary>
 public interface IDocumentImageCatalog

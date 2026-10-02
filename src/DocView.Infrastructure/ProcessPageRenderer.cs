@@ -35,7 +35,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             ObjectDisposedException.ThrowIf(disposed, this);
             foreach (string root in image.ArchiveRoots.Take(16))
             {
-                var request = new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format), pageIndex, maxWidth, maxHeight, quarterTurns);
+                var request = new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format), pageIndex, maxWidth, maxHeight,
+                    quarterTurns,image.DeclaredBytes,image.Format,image.DeclaredPages);
                 PageProtocol.Validate(request);
                 EnsureStarted();
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
@@ -54,7 +55,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 {
                     if (reply.ByteCount != 0) throw new InvalidDataException("Invalid error frame.");
                     if (reply.Error == "MissingFile") continue;
-                    throw new PreviewException(reply.Error switch { "UnsupportedContent" => "Изображение содержит аннотации TIFF или формы PDF, просмотр которых ещё не реализован. Используйте исходный DocView.",
+                    throw new PreviewException(reply.Error switch { "IntegrityViolation" => "Файл изображения не соответствует его данным в БД. Обновите документ и проверьте архивную копию.",
+                        "UnsupportedContent" => "Изображение содержит аннотации TIFF или формы PDF, просмотр которых ещё не реализован. Используйте исходный DocView.",
                         "Unsupported" => "Формат или размер блока изображения пока не поддерживается.",
                         "PageRange" => "Страница больше недоступна. Откройте документ заново.", "AccessDenied" => "Нет доступа к файлу изображения.",
                         _ => "Не удалось прочитать страницу: файл повреждён, защищён паролем или имеет неподдерживаемые данные." });

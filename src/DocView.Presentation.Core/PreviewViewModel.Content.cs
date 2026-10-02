@@ -1,0 +1,76 @@
+using DocView.Domain;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Portable B10 variant selection extension; main-only browsing remains available without a content catalog.</summary>
+public sealed partial class PreviewViewModel
+{
+    private readonly LatestOperation contentLoading=new();
+    private IReadOnlyList<DocumentContentVariant> variants=[];
+    private DocumentContentKey? selectedVariant;
+    private DocumentImageMetadata? selectedMetadata;
+    private DocumentContentSnapshot? contentSnapshot;
+    private bool contentBusy;
+    private string contentStatus="";
+    // Window-local bounded state protects independent navigation in different views of the same document.
+    private readonly Dictionary<(DocumentReadContext Context,int Document,DocumentContentKey Key),VariantViewport> viewports=[];
+
+    /// <summary>Metadata-only variants for the source strip; no file bytes or eagerly created page visuals.</summary>
+    public IReadOnlyList<DocumentContentVariant> Variants {get=>variants;private set=>Set(ref variants,value);}
+    /// <summary>Typed currently selected image or electronic-data identity.</summary>
+    public DocumentContentKey? SelectedVariant {get=>selectedVariant;private set=>Set(ref selectedVariant,value);}
+    /// <summary>True while this view owns a cancellable catalog read.</summary>
+    public bool IsContentBusy {get=>contentBusy;private set=>Set(ref contentBusy,value);}
+    /// <summary>Missing-main/integrity diagnostics, separate from decoding errors.</summary>
+    public string ContentStatus {get=>contentStatus;private set=>Set(ref contentStatus,value);}
+    /// <summary>Current image revision for viewport requests; this is never an authorization token.</summary>
+    public DocumentImageMetadata? SelectedImage=>selectedMetadata;
+    /// <summary>Captured read origin for viewport children, which must revalidate it through their ports.</summary>
+    public DocumentReadContext? ContentContext=>folder;
+
+    /// <summary>Selects an existing variant and restores its window-local viewport; electronic data never invokes an image decoder.</summary>
+    /// <remarks>View calls and awaits on its context. Switching cancels old rendering. Every subsequent image page
+    /// rechecks catalog authority; no file/save/database write occurs.</remarks>
+    public Task SelectVariantAsync(DocumentContentKey key,CancellationToken token=default)
+    {
+        if(content is null||contentSnapshot is null||IsContentBusy||folder is null)return Task.CompletedTask;
+        var variant=Variants.FirstOrDefault(x=>x.Key==key);
+        if(variant is null)throw new ArgumentException("Variant is not in the current catalog.",nameof(key));
+        RememberVariantViewport();loading.Cancel();Frame=null;SelectedVariant=key;selectedMetadata=variant.Image;
+        PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
+        if(variant.Image is null){PageIndex=0;Status="Электронная форма: требуется браузерный адаптер.";return Task.CompletedTask;}
+        var viewport=viewports.GetValueOrDefault((folder,documentId,key),new(0,0,1600));
+        int page=variant.Image.Pages>0?Math.Clamp(viewport.Page,0,variant.Image.Pages-1):Math.Max(0,viewport.Page);
+        return LoadAsync(page,viewport.Rotation,viewport.Resolution,token);
+    }
+
+    /// <summary>Refreshes metadata and clears revoked pixels while retaining accessible selection according to DIV-062.</summary>
+    private async Task LoadContentAsync(DocumentContentKey? previous,CancellationToken token)
+    {
+        if(content is null||folder is null)return;
+        RememberVariantViewport();loading.Cancel();Frame=null;
+        var context=folder;int id=documentId;DocumentContentKey? next=null;
+        await contentLoading.RunAsync(ct=>content.ReadAsync(context,id,ct),snapshot=>
+        {
+            contentSnapshot=snapshot;Variants=snapshot?.Variants()??[];next=snapshot?.Select(previous);
+            ContentStatus=snapshot is null?"Содержимое больше недоступно в выбранном контексте.":
+                snapshot.Images.Count==0&&!snapshot.HasElectronicData?"Нарушение целостности: документ не содержит данных или изображений.":
+                snapshot.MainImageId is {} main&&!snapshot.Images.Any(x=>x.ImageId==main)?"Основное изображение не найдено среди доступных вариантов.":"";
+            SelectedVariant=null;selectedMetadata=null;PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
+            if(next is null)Status=ContentStatus.Length>0?ContentStatus:"Документ не содержит доступного изображения.";
+        },error=>{ClearContent();Status="Не удалось загрузить варианты документа. Обновите документ.";},value=>IsContentBusy=value,token);
+        if(folder==context&&documentId==id&&!token.IsCancellationRequested&&next is {} key)await SelectVariantAsync(key,token);
+    }
+
+    /// <summary>Stores bounded navigation facts only; no image pixels, SQL or external resources.</summary>
+    private void RememberVariantViewport()
+    {
+        if(folder is null||SelectedVariant is not {} key||selectedMetadata is null)return;
+        var identity=(folder,documentId,key);
+        if(!viewports.ContainsKey(identity)&&viewports.Count>=256)viewports.Remove(viewports.Keys.First());
+        viewports[identity]=new(requestedPage,requestedRotation,requestedResolution);
+    }
+    private void ClearContent()
+    {contentSnapshot=null;Variants=[];SelectedVariant=null;selectedMetadata=null;ContentStatus="";PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));}
+    private sealed record VariantViewport(int Page,int Rotation,int Resolution);
+}

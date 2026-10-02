@@ -8,7 +8,7 @@ namespace DocView.Presentation.Core;
 
 /// <summary>MVC preview controller and observable state: current page, view rotation, resolution and cancellable loading.</summary>
 /// <remarks>Window-owned, called on the presentation context. Each action owns its returned Task; stale completions are rejected.</remarks>
-public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class PreviewViewModel(DocumentPreview preview,DocumentContentCatalog? content=null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation loading = new();
     private DocumentReadContext? folder;
@@ -34,7 +34,7 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     public int Resolution => resolution;
 
     /// <summary>Invalidates the previous preview immediately on document/folder changes.</summary>
-    public void Clear() { loading.Cancel(); folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; Frame = null; Status = "Выберите документ с изображением."; }
+    public void Clear() { RememberVariantViewport();contentLoading.Cancel();loading.Cancel();ClearContent();folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; Frame = null; Status = "Выберите документ с изображением."; }
     /// <summary>Loads page one after metadata has established the current selection.</summary>
     public Task SelectDocumentAsync(WorkFolderKey key, DocumentDetails details)
         => SelectContextAsync(new WorkDocumentContext(key), details);
@@ -43,6 +43,7 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     public Task SelectContextAsync(DocumentReadContext context, DocumentDetails details,CancellationToken cancellationToken=default)
     {
         Clear(); folder = context; documentId = details.DocumentId;
+        if(content is not null)return LoadContentAsync(null,cancellationToken);
         if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }
         return LoadAsync(0, 0, 1600,cancellationToken);
     }
@@ -54,6 +55,7 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     public Task RefreshContextAsync(DocumentReadContext context,DocumentDetails details,CancellationToken cancellationToken=default)
     {
         if (folder != context || documentId != details.DocumentId) return Task.CompletedTask;
+        if(content is not null)return LoadContentAsync(SelectedVariant,cancellationToken);
         if (details.MainImageId is null) { Clear(); return Task.CompletedTask; }
         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
     }
@@ -78,9 +80,9 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
     /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
     public Task ZoomAsync(int delta) => Frame is not null ? LoadAsync(PageIndex, quarterTurns, Math.Clamp(resolution + delta * 400, 800, 3200)) : Task.CompletedTask;
     /// <summary>Cancels the decoder operation and clears its potentially outdated page.</summary>
-    public void Cancel() { loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
+    public void Cancel() { contentLoading.Cancel();loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
     /// <summary>Cancels and awaits owned requests before the renderer process is disposed.</summary>
-    public ValueTask DisposeAsync() => loading.DisposeAsync();
+    public async ValueTask DisposeAsync() {await contentLoading.DisposeAsync();await loading.DisposeAsync();viewports.Clear();}
 
     /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
     private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default)
@@ -89,11 +91,14 @@ public sealed class PreviewViewModel(DocumentPreview preview) : INotifyPropertyC
         requestedPage = page; requestedRotation = rotation; requestedResolution = detail;
         var key = folder; int id = documentId;
         Frame = null; Status = "Загрузка страницы…";
-        return loading.RunAsync(token => preview.LoadInContextAsync(key, id, page, detail, detail, rotation, token), result =>
+        var selectedImage=selectedMetadata;
+        return loading.RunAsync(async token => content is not null&&selectedImage is not null
+            ?await content.RenderAsync(key,selectedImage,page,detail,detail,rotation,token)
+            :await preview.LoadInContextAsync(key,id,page,detail,detail,rotation,token), result =>
         {
             PageIndex = page; quarterTurns = rotation; resolution = detail; Frame = result;
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
-        }, error => { Frame = null; Status = error is PreviewException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
+        }, error => { Frame = null; Status = error is PreviewException or DocumentContentException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
     }
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     { if (EqualityComparer<T>.Default.Equals(field, value)) return; field = value; PropertyChanged?.Invoke(this, new(name)); }

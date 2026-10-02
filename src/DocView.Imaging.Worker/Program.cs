@@ -38,7 +38,7 @@ internal static class Program
             {
                 string code = error switch { FileNotFoundException or DirectoryNotFoundException => "MissingFile",
                     UnauthorizedAccessException => "AccessDenied", UnsupportedDocumentFeaturesException => "UnsupportedContent", NotSupportedException => "Unsupported",
-                    ArgumentOutOfRangeException => "PageRange", _ => "DecodeFailed" };
+                    ArgumentOutOfRangeException => "PageRange", FileMetadataMismatchException => "IntegrityViolation", _ => "DecodeFailed" };
                 reply = new(0, 0, 0, 0, code, 0);
             }
             json = JsonSerializer.SerializeToUtf8Bytes(reply);

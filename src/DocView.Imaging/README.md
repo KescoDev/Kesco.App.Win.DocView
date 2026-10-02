@@ -1,5 +1,10 @@
 # DocView.Imaging
 
+B10 adds bounded file header/declared size/page-count validation under a read lease.
+FileMetadataMismatchException becomes a safe worker IntegrityViolation; callers
+must not mask it by trying another copy. This is not a full checksum/DB schema
+check. New stage tests/real metadata integration remain pending.
+
 Read-only PDFiumCore/LibTiff.NET decoding, referenced by Imaging.Worker and the
 development corpus tool/tests, never by WPF or business implementations. One
 PageDecoder owns lazy PDFium initialization on the first PDF; TIFF-only sessions

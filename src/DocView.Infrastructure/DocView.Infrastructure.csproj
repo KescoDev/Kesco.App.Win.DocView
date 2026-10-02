@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
+    <ProjectReference Include="../DocView.Browser.Contracts/DocView.Browser.Contracts.csproj" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,13 @@
 # DocView.Persistence.SqlServer
 
+B10 in progress: SqlDocumentContentReader reads complete authorized metadata,
+exact-page rotation, read-only copy roots and electronic form URL via DataAccess.
+SqlArchiveCopyRequester is disabled by default; only explicitly enabled production
+native capability queues Wait=0 in a serializable transaction, with no uncertain
+retry. SqlWebSelectionValidator validates every submitted ID/captured document
+context for both HTTP and embedded callbacks. No DDL/trigger changes; SQL2008R2
+runtime and these new mappings/tests are unverified. [B10 progress](../../docs/features/document-content-progress.md).
+
 SqlSharedFolderStore uses DataAccess for incoming shared-grant plus independent
 document authorization, inherited MAX rights and post-trigger atomic membership
 receipts. Actual SID owner grants use full captured CAS, including guarded DELETE.

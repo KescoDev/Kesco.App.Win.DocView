@@ -1,0 +1,13 @@
+# DocView.Browser.Wpf
+
+C# WPF presentation adapter for electronic forms and embedded selectors. Creates
+a native placeholder and owns `OwnedBrowserProcess`; no CEF/native decoder is
+loaded into main DocView. Domain/Application remain UI-neutral. Requires its owner
+to attach before ShowAsync and await DisposeAsync on the Dispatcher before close.
+Viewport/focus use a coalescing capacity-one queue. Selection endpoint is borrowed;
+its draft owner invalidates it on edit/close. HTTP and embedded stdio proposals call
+the same Application session, not different permission logic. Uses Infrastructure
+and Browser.Contracts, no direct SQL or production-page configuration. Native
+airspace/DPI/focus and actual GUI remain pending B10's verification phase.
+See [protocol](../../docs/integrations/desktop-web-selection.md) and
+[ADR 0004](../../docs/adr/0004-chromium-adapter.md).
