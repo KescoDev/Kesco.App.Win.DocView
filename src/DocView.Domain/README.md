@@ -1,9 +1,9 @@
 # DocView.Domain
 
-B10 in progress: DocumentContentKey/Variant/Snapshot preserve image versus electronic
+B10 stand verified: DocumentContentKey/Variant/Snapshot preserve image versus electronic
 data identity, source ordering, paper-original/printed/main meaning and retained
-selection/fallback independently of DB/UI/files. New stage tests are deferred until
-all logic and visual alignment: [B10 progress](../../docs/features/document-content-progress.md).
+selection/fallback independently of DB/UI/files. Tests, supervised GUI and native
+measurements: [B10 progress](../../docs/features/document-content-progress.md).
 
 SharedFolderKey/SharedDocumentContext keep incoming folder authority separate from
 normal Work and substitution. SharedFolderGrant carries captured audit CAS;
@@ -164,4 +164,10 @@ belongs to Presentation.Core rather than Domain or provider SQL.
 DocumentTypeLookupSection and DocumentTypeLookupChoice carry source directory
 sections and explicit detached S/C intent. They neither resolve catalogs nor
 authorize documents; Application/providers own those operations.
+
+B11 DocumentPropertyRules reviews detached values with explicit type/person/country
+facts and a captured local date. Full snapshots retain raw nullable SQL date,
+creator/editor audit, person row revisions and all signature revisions for CAS.
+Readonly values and derived/signature-protected people survive editing; no-number
+is presentation intent, not a new database column. Complete stage validation is pending.
 

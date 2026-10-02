@@ -666,6 +666,10 @@ production archive discovery отдельно от stand adapter.
 DocLinksDALC, DocSignatureDALC, BuhParamDocDalc и соответствующие triggers.
 Зависимости: B05, B09, B10 content identities.
 
+До реализации выполнять [Document properties assignment](features/document-properties-assignment.md):
+source a/b analysis, person/confirmation contracts, CAS/atomic-write boundary,
+link/signature/server side effects и именованные оставшиеся исследовательские задачи.
+
 **Логика B11.01:**
 
 1. a: спецификация полей по типу документа: тип/название/номер/дата/без номера,

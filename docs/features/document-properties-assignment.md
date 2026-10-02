@@ -1,0 +1,198 @@
+# B11.01 — реквизиты, связи, подписи и защита
+
+Обязательное дополнение [migration-agent-plan](../migration-agent-plan.md#16-b11--свойства-формы-связи-подписи-и-защита).
+Baseline: `docView_old` cda8bc4; исходники CP1251 читать с явной encoding.
+Статус 03.10.2026: B10 принят на стенде, B11 в реализации. Property a/b call path
+и перечисленные SQL objects прочитаны; это не заявление полной проверки всех
+веток EForm/бухгалтерии/подписей. Непроверенные ветки ниже остаются заданиями,
+а не автоматически выбранными правилами. Исходная схема неизменна.
+Domain/Application, SQL atomic store и portable properties ViewModel добавлены;
+WPF/composition, остальные a–f и stage tests/GUI ещё не приняты.
+Проверка этого increment: Release build 0 warnings/errors, focused dotnet format
+и verify-no-changes; plan consistency 21 areas / 42 scenarios. SQL runtime нового
+store ещё не проверен; это не stage acceptance и не parity evidence.
+
+## Источники и границы
+
+| Задание | Полная цепочка, которую необходимо сохранить |
+|---|---|
+| a/b: реквизиты | MainFormDialog.On_DocProperties → PropertiesDBDocDialog.DocProperties_Load / UpdateControls / buttonOK_Click / CheckAndSave / SaveDoc / SavePerson → DocumentDALC.GetDocProperties / GetDocPersons / SetDocProperties / SetDocPersons → vwДокументы, ЛицаДокументов и triggers |
+| f: похожие | buttonOK_Click → GetSimilarDocs → sp_ПохожиеДокументы → SimilarDocsDialog.FillLV / Search / buttonLeave / buttonMerge; merge передаётся B13, не выполняется автоматически |
+| c: форма | MainFormDialog.On_AddDocData / SelectTypeDialog_DialogEvent и On_AddEForm → DocControl.CreateEForm / ShowHTMLDoc → type URL, DocDataDALC.IsDataPresent; metadata и actual external editor — разные контракты |
+| d: связи | MainFormDialog.On_LinkDoc → XmlSearchForm → SelectDocUniversalDialog → selected direction → AppEnvironment.CheckLinkDoc → DocLinksDALC.CheckDocLink / AddDocLink; MenuList.LinkTypeDialog_DialogEvent / menuDel_Click и source order actions, SubFormDialog также являются entry points |
+| e: подписи | SignDocumentPanel.LoadDocInfo / AddSign / RemoveControl_Click / DeleteSignItem → SelectSignEmployeeDialog → DocSignatureDALC / sp_ПодписиДокумента → tПодписиДокументов_InsteadOfInsDel / _Upd; после receipt: read marks, message и optional end-work |
+| f: учёт | BuhParamDocDalc и TransactionDALC, исходные типы/права/receipt; не подменять бухгалтерскую операцию boolean в свойствах |
+
+Main source directories: `Kesco.App.Win.DocView/{Forms,PropertiesDialogs,Dialogs}`,
+`Kesco.Lib.Win.Document/{Controls,Select,UndoRedoCommands.cs,DocumentEnvironment.cs}`,
+`Kesco.Lib.Win.Data/DALC/{Documents,Directory}`. Properties SQL находится в
+**DocumentDALC**, а не в DocDataDALC: последний адаптирует electronic data.
+SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime проверять только
+на local synthetic stand, не менять objects/columns/triggers и не включать build guards.
+
+## a/b — подтверждённая семантика реквизитов
+
+1. Диалог сначала read-only, кнопка Edit включает draft; Cancel не пишет.
+   Type/name/number/date/no-number/protection/description, persons и creator/editor
+   audit — отдельные visual sections. Creator/modified timestamps показываются
+   в local time, provider хранит server UTC; audit не редактируется пользователем.
+2. Persisted custom name отличается от вычисленного caption типа. Legacy trim
+   применяется к custom name; number передаётся исходной строкой, окончательная
+   нормализация производится исходным trigger. NoNumber — UI flag, отдельной
+   колонки нет: persisted number пустой. Nullable date, не DateTime.MinValue в port.
+   Schema limits: name nvarchar(100), number nvarchar(50), description nvarchar(500).
+3. IsSigns считает все types кроме 101, включая обычный штамп 100. В таком случае
+   legacy блокирует type/custom-name/number/date/protection, оставляет description
+   и personBlock. Наличие EForm без этой подписи блокирует type. HasName type flag
+   управляет custom-name checkbox. Дополнительно server trigger блокирует
+   type/number/date при **любой** подписи, включая 101; type при EForm, number
+   при auto-number mode 2 + EForm. UI availability не заменяет эти ограничения.
+4. Save требует selected type и хотя бы одно лицо. Invalid date — error; empty
+   date допускает NULL. Future date требует confirmation, кроме прежней той же
+   даты, когда прежний editor — текущий actor. Clock передаётся как captured fact,
+   не читается из Domain static clock.
+5. Пустой custom-name при HasName требует confirmation, кроме прежнего type,
+   если last editor — actor. Empty changed number без NoNumber предлагает выбор;
+   letter-only changed number (Regex \d+) имеет отдельный NumberConfirmDialog:
+   Yes возвращает к редактированию, No устанавливает NoNumber, Cancel в legacy
+   ошибочно может продолжить save. В новой реализации Cancel всегда отменяет
+   операцию; решения и исправления — DIV-068.
+6. Single person warning: в ветке изменённых реквизитов passport type исключён,
+   в ветке только persons/no property change предупреждение unconditional.
+   Не унифицировать эти ветки без отдельного DIV. Country mismatch — confirmation,
+   не error: счёт/счёт-фактура с известным non-Russian person и invoice/proforma
+   без найденного non-Russian person. PersonDALC.CheckPersonsCountry(checkin=true)
+   читает current person territory, не историческую карту. Unknown territory не
+   интерпретируется как доказанная резидентность. Проверить числовые type constants
+   перед provider mapping; проверены: счёт 2283, счёт-фактура 2070, invoice 2071,
+   proforma 2284, passport 2167, Russian territory 188. Не брать их из captions.
+7. GetDocPersons(doc,date): сохраняет positions, min position для одного person;
+   historical validity определяется интервалом card From <= date < To, NULL date
+   считает valid. SavePerson меняет **только position=0** selections; role/derived
+   persons нельзя удалить обычным editor. Signed person rows дополнительно защищены
+   по timestamp. Повторное добавление уже существующего person не меняет его role.
+8. Legacy SaveDoc сначала перечитывает ModifiedAt, при более новой дате предлагает
+   overwrite; между этим read и UPDATE нет CAS. SetDocProperties и SetDocPersons
+   выполняются раздельно. Новая запись: один conditional transaction, сравнение
+   full captured values/audit/person facts и текущих capability facts под locks;
+   при conflict draft сохраняется, explicit reload не делает save. DIV-067.
+   Ограничения signed fields сохраняют исходные значения даже при UI rebuild;
+   legacy UpdateControls мог очистить readonly custom name — DIV-069.
+9. Server tДокументы_InsUpd: railway types 2140/2144 имеют special number rules,
+   2070/2343 требуют цифру, passport 2167 — цифру и дату не позже SavedAt minus
+   two days. Для 2144 также duplicate number. Dates зависят от stock/services
+   relations; bank-client matching может очищаться при смене type/number/date.
+   Country check реализуется детерминированным EXISTS по всем доступным выбранным
+   лицам с известной non-Russian territory, вместо TOP 1 без ORDER BY; DIV-071.
+   Неизвестная территория не доказывает резидентность.
+   Нормализация/derived RusLat/number-int и audit/rights/UDP остаются в исходном
+   trigger. Не воспроизводить эти side effects вторым client pipeline.
+
+## d/e/f — источники серверных правил
+
+- sp_CheckDocsLink: direct duplicate=1, reverse=2, indirect reverse path=3;
+  field ID влияет на duplicate. Return code читать после закрытия reader;
+  legacy DALC читает output до завершения reader, это не новый контракт.
+- sp_MakeDocsLink: оба endpoints видимы; field принадлежит нужному type, signed
+  electronic target не меняется; СвязиТиповДокументов задаёт cardinality и ancestor
+  matching. Процедура распространяет rights через unprotected chains, вычисляет
+  order и может изменять autodate. Link receipt возвращает фактически сохранённую
+  relation, не просто true от Exec. Её inner transaction не заменяет outer guard.
+- Link trigger очищает redundant general link при field link, снимает field при
+  отсутствии data, обновляет child autodate и accounting/stock correction relations.
+  Удаление/order идут через vwСвязиДокументовПорядок, где signed EForm закрывает
+  field links. Не делать raw DELETE по любому введённому ID.
+- Signature kinds 0/1/2/100/101: primary/final/annul/stamp/internal-use. Final только
+  electronic scope; annul только image; stamps требуют geometry/page/zoom и stamp
+  permission; одна вставка за раз. Actual employee — SUSER_SID, employee-for —
+  captured valid substitution. Server date, не доверенная дата из UI.
+- Remove: actual/substitute rights, financial transactions, later signatures,
+  signed later derived forms; special server exemptions не переносить в WPF.
+  Internal-use removal только original actor. Stamp move — отдельный B12 geometry
+  workflow с server restrictions; нельзя UPDATE primary/final/annul для undo.
+- TransactionDALC.GetCount считает и основания, и подтверждения, но DeleteTransaction
+  удаляет только rows с КодДокументаПодтверждения=document. Trigger подписи блокирует
+  final removal именно при таких подтверждаемых транзакциях. vwТранзакции имеет
+  отдельные transaction-group роли и альтернативный доступ по подтверждающему
+  документу. Не удалять basis rows и не подменять это операциями внешней бухгалтерии.
+- sp_ПодписиДокумента полностью прочитана: output -1/0/1/2 задаёт sign capability;
+  synthetic rows -1/0 — creator/editor audit, не реальные signatures/undo keys.
+  Только последняя non-101 signature получает обычный remove flag, собственные 101
+  разрешаются отдельно. Special employee-333 accounting exemption остаётся в SQL.
+  Бounded provider должен сохранить эти display/capability rules; raw procedure
+  result и output нельзя ошибочно читать как один обычный signature list.
+- SignDocumentPanel.AddSign: при sendMessage=false вызывает OnAddedDocSign(remove),
+  при true — отмечает read/open message, а его FormClosed вызывает OnAddedDocSign(false).
+  Поэтому captured RemoveFromWork теряется при отправке сообщения. Требуется DIV
+  перед исправлением, а не утверждение source правильности post-commit orchestration.
+- SignDocumentPanel сначала вызывает save/dirty guard, потом выбор employee-for,
+  потом signature. Receipt precedes read marks/message/end-work. Sending message
+  opens explicit recipient editor; cancellation последнего шага не отменяет
+  уже записанную подпись. Финансовые удаления при снятии final — отдельная
+  подтверждаемая операция; нужна проверка TransactionDALC до её реализации.
+- Similar procedure использует type hierarchy, normalized number, configurable
+  person/date similarity. NULL date имеет специальную fallback семантику. Result
+  содержит Rights и HasData. **Legacy FillLV показывает name/number/description
+  даже для Rights=0, только делает строку серой.** Новый hidden-data policy требует
+  отдельного DIV до реализации, не утверждать, что SQL был permission filtered.
+  Merge/use-existing/leave-new/cancel — разные действия, merge executable в B13.
+
+## Архитектура и последовательность всей логики
+
+1. Domain: immutable property values/snapshot/draft, named confirmation/error
+   decisions, original person roles, explicit editable fields. Validation принимает
+   captured type/person/date facts, не WPF/SQL/clock/URL. Реализовать a/b; не писать
+   новые stage tests до полного завершения a–f и visual alignment.
+2. Application: guarded read/review/save ports. Review фиксирует draft + полный
+   snapshot + facts и необходимые confirmation IDs. Правка любого ввода делает
+   approval недействительным. Save повторно читает текущие facts, provider CAS
+   защищает последующее окно гонки. Write/no-op/conflict/denied/uncertain outcomes
+   различаются; uncertain нельзя автоматически повторять.
+3. SQL provider: parameterized SQL2008R2, DataAccess.WriteAsync с одной transaction;
+   captured DocumentReadContext recheck, read-only shared origin не разрешает
+   запись. Locks document/person/signature/data/authorization facts в стабильном
+   порядке, null-safe сравнение всех исходных значений, не только timestamp.
+   Writable views + исходные triggers; max bounds до materialization. Полный
+   committed snapshot receipt должен отражать server normalization/audit.
+4. Similar/links: bounded authorized result, immutable root/target/relation scope,
+   typed direction и field ID, explicit confirm; no implicit Found writes. Не
+   выдумывать flatten cardinality/cycle rule; actual source procedure решает.
+5. Signatures: отдельный read capability + add/remove workflow/receipt. B10 typed
+   image/data identity обязателен. Recheck substitution, dirty guard и scope;
+   post-commit read/message/work steps отдельно наблюдаются и не повторяют sign.
+6. Forms/accounting: разграничить neutral local metadata и внешний web editor.
+   Согласованный Chromium/HTTP/stdio adapter переиспользуется. Production URLs
+   отложены; без server contract показывать capability limitation, не выдавать
+   локальный HTML за форму. Accounting write semantics сначала полностью прочитать
+   в TransactionDALC и relevant triggers; synthetic accounting adapter явный.
+7. Core MVVM: DocumentPropertiesViewModel с detached draft, read/edit/review/
+   confirming/saving/conflict/uncertain states, bound commands и cancellation.
+   Confirmation принимает captured review, не текущие TextBox значения. Один
+   owned async operation/queue, logger, no timers. Close/cancel не теряет uncertain
+   receipt и не оставляет необозреваемую background task.
+8. После всей логики — WPF visual: source grouped requisites/persons/protection/
+   audit/edit/save/cancel, Similar list и signature employee chooser. C# only,
+   примерно 80% recognizable layout, lazy lookup/list, main 25%/maximized intact.
+9. Затем все tests/SQL/simulation/GUI → debug → local commit → B12. До следующего
+   этапа явно сверить a–f coverage с command/context inventory и открытыми gates.
+
+## Приёмка
+
+- Domain/Application: field limits/nulls/type switches/readonly preservation,
+  name/future-date/number/single-person/country confirmations, approval invalidation,
+  original derived persons, no-op, conflict, cancellation/deadline/uncertain receipt.
+- SQL rollback only, original triggers: atomic metadata+persons rollback, same
+  timestamp/different values race, revoked exact context/shared grants, signed
+  type/number/date NULL transitions, auto-number lock, server normalized receipt.
+- Links: same/reverse/indirect/field cardinality, duplicate concurrent write, hidden
+  target, protected rights propagation, ordering/deletion signed target, receipt
+  after trigger effects. Test fixture не обходит triggers ради success.
+- Signatures: form/image kinds, actual/substitute/revoked actor, stamps geometry,
+  future dates and actual original server constraints, later signatures/transactions/
+  derived forms, post-commit failure/cancel без повторной подписи.
+- Supervised GUI: view→edit→cancel; edit→review→save; rejected number/future-date;
+  concurrent edit→conflict→explicit reload; add/remove link; sign/annul/readonly;
+  unexpected dialog/dropdown и owner close terminate within finite supervisor.
+- Production external forms/accounting/runtime SQL2008R2 остаются named gates,
+  не заменяют local Application/server rule validation. Схема и build guards
+  не меняются. Статус только после выполнения, не по этому плану.

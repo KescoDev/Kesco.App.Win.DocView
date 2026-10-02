@@ -1,5 +1,13 @@
 # DocView.Persistence.SqlServer
 
+B11 SqlDocumentPropertyStore reads an exact-origin full snapshot and conditionally
+saves requisites plus editable people in one DataAccess transaction. Serializable
+reads and raw-dependency locks compensate for legacy authorization NOLOCK functions;
+all person/signature revisions and type/country facts are rechecked before DML.
+Original writable views/triggers normalize numbers and own audit/rights/notifications.
+Receipts preserve raw dates and expose reduced capabilities if an intentional edit
+leaves the captured catalog/filter. No schema changes. Runtime/stage coverage is pending.
+
 B10 in progress: SqlDocumentContentReader reads complete authorized metadata,
 exact-page rotation, read-only copy roots and electronic form URL via DataAccess.
 SqlArchiveCopyRequester is disabled by default; only explicitly enabled production

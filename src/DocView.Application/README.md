@@ -194,3 +194,9 @@ resolution and explicit RememberSearchPerson. Cancel of the criterion does not
 undo already committed recent history, matching source. Provider errors/deadlines
 surface independently; there are no implicit writes on opening or loading names.
 
+B11 DocumentPropertyService owns read/review/confirmed-save orchestration through
+IDocumentPropertyStore. Confirmations bind to immutable input and facts; full
+snapshot conflict retains the draft. Provider rechecks/locks through atomic commit.
+Writes never retry, and uncertain cancellation/commit outcomes require reconciliation.
+Remaining B11 logic, View wiring and stage tests/GUI are pending.
+

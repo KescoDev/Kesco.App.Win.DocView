@@ -144,6 +144,9 @@ older branch/publication instructions below:
   [Shared folders](docs/features/shared-folders.md).
   B10.02/.03 source analysis and content/archive/session/viewport/browser tasks
   are mandatory in [Document content assignment](docs/features/document-content-assignment.md).
+  B11.01 property/country/person/signature/link call paths, server side effects,
+  atomic-write contracts and acceptance are mandatory in
+  [Document properties assignment](docs/features/document-properties-assignment.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

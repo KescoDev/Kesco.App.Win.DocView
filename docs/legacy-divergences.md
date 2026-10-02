@@ -1327,3 +1327,74 @@ anchor; существующая 60-second recovery покрывает поте�
 renewal без повторного usage. Это расширение относительно disabled legacy receiver.
 SQL schema/процедуры неизменны. Статус: source audit/решение, implementation и
 stage acceptance pending; настоящие production UDP/usage ещё не проверены.
+
+Дополнение к DIV-062–066, 03.10.2026: B10 implementation/session/window/selector
+wiring, tests и supervised GUI приняты на локальном стенде. 1255 regression tests,
+GUI content/Chromium 8 + SQL/native 7 checks, cache/handles/cancellation measurements;
+см. [B10 progress](features/document-content-progress.md). Это заменяет build-only /
+stage-pending status выше. Production replication/IP, URLs и настоящий UDP/usage
+остаются непроверенными; схема не менялась.
+
+## DIV-067 — Атомарная запись реквизитов и лиц с проверкой исходного снимка
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+PropertiesDBDocDialog.SaveDoc/SavePerson и DocumentDALC.SetDocProperties/
+SetDocPersons сохраняют реквизиты и selection persons раздельно; ModifiedAt
+перечитывается до UPDATE, затем возможен подтверждённый overwrite чужих правок.
+Рекомендуем одну transaction metadata + editable persons и conditional full-snapshot
+comparison под locks; конфликт сохраняет draft и требует explicit reload/review.
+Причина: исключить частично сохранённый документ и потерю concurrent changes.
+Последствие: прежнее подтверждение overwrite не обходит conflict; существующие
+derived/signed persons и server triggers сохраняются. Schema не меняется.
+Статус: source analysis/решение; provider/GUI/test acceptance ещё не выполнены.
+
+## DIV-068 — Cancel проверки номера не продолжает сохранение
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+PropertiesDBDocDialog.CheckAndSave: empty-number YesNoCancel проверяет только No;
+Cancel проходит к установке NoNumber и SaveDoc. Letter-only NumberConfirmDialog
+switch также не имеет cancel branch. Рекомендуем явные choices keep/edit/no-number/
+cancel: Cancel всегда оставляет draft и не вызывает write. Подтверждение пустого
+номера устанавливает NoNumber только явным действием и повторным review.
+Причина: запись не должна следовать отмене пользователя. Остальная number/date/type
+semantics и server normalization сохраняются. Статус: решение; implementation pending.
+
+## DIV-069 — Readonly реквизиты сохраняют исходные значения
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+PropertiesDBDocDialog.UpdateControls при editMode && !typeNameEnable очищает
+custom name, включая подписанный документ; buttonOK_Click получает nameStr=""
+и может записать его при изменении description. Рекомендуем сохранять captured
+original values для всех disabled fields; попытка прямого Application изменения
+даёт validation error. Наличие подписи 101 дополнительно отражает исходный server
+запрет type/number/date, хотя legacy IsSigns исключает 101 из UI lock.
+Причина: readonly control не должен скрыто изменять metadata; UI availability
+должна учитывать реально действующие server restrictions. Description/допустимые
+persons остаются редактируемыми. Schema/triggers не меняются. Статус: решение,
+реализация и покрытие ещё не приняты.
+
+## DIV-070 — Похожие и циклические связи не раскрывают скрытые реквизиты
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+sp_ПохожиеДокументы возвращает raw document name/number/description при Права=0;
+SimilarDocsDialog.FillLV отображает их серым, закрывая только открытие/merge.
+sp_CheckDocsLink также может вернуть cycle rows с denied rights. Рекомендуем
+не передавать скрытые реквизиты/IDs в Presentation: bounded authorized results,
+а conflict/cycle вне доступной области — generic diagnostic без чужих деталей.
+Причина: текущий exact-context/hidden-document policy должен действовать во всех
+lookup paths. Последствие: недоступные совпадения не отображаются как серые карточки;
+server duplicate/cycle validation всё равно запрещает недопустимую запись.
+Schema/procedures неизменны. Статус: source/решение; provider/UI tests pending.
+
+## DIV-071 — Проверка страны учитывает все выбранные лица
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+PersonDALC.CheckPersonsCountry использует TOP 1 без ORDER BY среди территорий,
+отличных от России. При наличии неизвестной территории 0 вместе с известной
+иностранной результат зависит от выбранной сервером строки. Рекомендуем EXISTS
+по доступным выбранным лицам с известной территорией >0 и <>188: для счёта/
+счёта-фактуры такой факт требует подтверждения; для invoice/proforma подтверждение
+требуется при отсутствии такого факта. Неизвестная территория не доказывает
+резидентность. Это детерминированная проверка всех выбранных лиц, текущих, а не
+исторических карточек. Серверные права, схема и triggers не меняются.
+Статус: решение до provider implementation; stage tests/GUI pending.

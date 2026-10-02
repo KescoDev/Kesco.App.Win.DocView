@@ -257,3 +257,9 @@ and preview refresh. ElectronicFormViewModel serializes electronic selection
 through a capacity-one event queue and borrowed IElectronicFormDisplay/dispatch
 ports; no WPF/browser/SQL types enter these contracts. B10 contracts and GUI pass
 on the stand; production limits are recorded in document-content-progress.md.
+
+B11 DocumentPropertiesViewModel owns immutable input, field availability, sequential
+named confirmations and single-write commands. Its portable interaction port returns
+explicit cancel/edit/accept/no-number decisions. Conflict preserves input; uncertain
+writes require successful explicit reload. All commands are observed and drained
+on close. WPF composition and complete B11 acceptance are not yet implemented.
