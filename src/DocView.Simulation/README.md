@@ -201,3 +201,7 @@ PrintedForms and Storages add copied, explicit form/type and storage-parent fact
 for the source search pickers. No relation is inferred from numeric IDs or from
 documents. Their new controller/provider/GUI checks are pending the B08 test phase.
 
+SearchEmployeeDirectory contains explicit name components and state, including a
+former employee. Its prefix-permutation matcher models the source historical
+directory, not the approximate B06 recipient-name simulator.
+

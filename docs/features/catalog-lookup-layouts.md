@@ -95,6 +95,40 @@ HTML composition/reference пока недоступен и не сверён: �
 
 ## Статус
 
+### Уточнённое задание: employee criteria (B08.02)
+
+EmployeeListSearchForm наследует TemplateListSearchForm, client482×184;
+EmployeeBlock8,8,height24, растягивается по ширине; нижняя list-panel100 над footer40.
+Button блока0,0 72×23; input80,2, оставшаяся ширина. TemplateList удаляет одну
+выбранную позицию и добавляет И/ИЛИ к последующим строкам, default OR.
+Inline parser — EmployeeParser(EmpData,true): Состояние<5 (включая уволенных),
+1–3 части имени, 4/5/2 комбинации русских RL и латинских полей; **не** фильтр
+текущих получателей сообщений. Несколько выражений разделены `,`/`;`.
+Восстановление имён выбранных кодов использует GetEmployee без active-only фильтра.
+
+TwoEmployeesListsSearchForm346×288: две независимые list-panel (y0/120), footer40;
+upper block8,8, нижний8,128; lists8,48 242×69 и8,168 248×69;
+Delete274,48/168 64×24. Нет И/ИЛИ; сохраняет value и value2 отдельно (DIV-024).
+Проверка конструктора уточнила: оба блока явно получают EmployeeParser(EmpData,true),
+как обычный employee list (базовый Parser заменяется после InitializeComponent).
+Первый Label="От". Кнопки обоих вариантов открывают Web.UserDialog:
+внешняя HTML composition/точные remote filters остаются непроверенными.
+
+Сначала порт ISearchEmployeeReader: bounded inline candidates и batch names только
+видимых выбранных IDs; SQL-provider с source historical filter, simulator с
+явными русскими/RL/латинскими полями и состоянием. Не переиспользовать active-only
+MailingListService и не менять его контракт. Domain EmployeeSearch добавить opt-in
+literal-punctuation parsing только для нового B08 input (DIV-047), default прежний.
+Detached draft сохраняет исходные CSV/mode и обе стороны, разрешает имена лишь
+для viewport; lookup failure не удаляет отсутствующие IDs. External chooser
+должен подключаться отдельно, без незаметного перехода на другую форму/production URL.
+Tests/GUI — после всей логики: уволенный в history, недоступное имя, stale resolution,
+literal punctuation, cancel, две независимые стороны, bounded candidate reads.
+Inline orchestration по DIV-048: latest bounded подсказки, Enter — явное
+атомарное добавление однозначного ввода, выбор popup — отдельное действие.
+До восьми кандидатов на expression, максимум32 выражения и общий deadline30s.
+External chooser callback отдельный; parent закрывает и дожидается дочернего окна.
+
 ### Уточнённое задание: хранилище (B08/B09.g)
 
 Фактический call path: ХранилищеSearchForm → **SelectArchiveDialog(ArchiveID,true)**

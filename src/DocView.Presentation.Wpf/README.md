@@ -171,3 +171,8 @@ DIV-043 restores selection by identity instead of the legacy object comparisons.
 Printed-form and storage editors now have source-specific owned chooser Views:
 two type/form lists and a lazy storage tree. Their geometry comes from source
 resources; runtime screenshot parity and stage GUI scenarios remain unverified.
+
+SearchEmployeesWindow preserves source one-list/two-list geometry and input
+placement, with virtualized names and an owned cancellable external chooser
+callback. Its HTML source baseline and production adapter are not yet verified;
+the staged window is not a claim that the Main search entry has been replaced.

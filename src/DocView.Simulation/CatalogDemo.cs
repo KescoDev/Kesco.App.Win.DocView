@@ -31,7 +31,10 @@ public static class CatalogDemo
             TypeFacts,lookups,new(1,CatalogGrouping.PersonType),new HashSet<int>{3})
             {Links=[(1001,1002),(1002,1003),(1003,1001),(1001,1006)],WorkSource=work,
              PrintedForms=[new(1,1,"Договор"),new(2,1,"Лист согласования"),new(3,2,"Приложение"),new(4,2,"Лист согласования")],
-             StorageDirectory=[new(1,null,"Тестовый архив",1),new(2,1,"Архив договоров",2),new(3,1,"Архив приложений",4)]};
+             StorageDirectory=[new(1,null,"Тестовый архив",1),new(2,1,"Архив договоров",2),new(3,1,"Архив приложений",4)],
+             SearchEmployeeDirectory=[new(1,"Тестовый оператор",0,"Тестовый","Оператор","","Test","Operator"),
+                new(2,"Тестовый получатель",0,"Тестовый","Получатель","","Test","Recipient"),
+                new(3,"Тестовый бывший сотрудник",4,"Тестовый","Бывший","Сотрудник","Test","Former")]};
     }
 }
 

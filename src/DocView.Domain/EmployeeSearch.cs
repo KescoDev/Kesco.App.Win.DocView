@@ -5,19 +5,22 @@ namespace DocView.Domain;
 /// for the database's RL columns. This is not transliteration. The picker searches one expression at a time.</remarks>
 public sealed class EmployeeSearch
 {
-    /// <summary>Unmodified-language name parts, after legacy punctuation removal.</summary>
+    /// <summary>Name parts after initial splitting; punctuation removal is disabled for B08 literal input.</summary>
     public IReadOnlyList<string> Words { get; }
     /// <summary>Parts with visual Cyrillic/Latin equivalents, matched to RL name columns.</summary>
     public IReadOnlyList<string> Folded { get; }
     /// <summary>Explicit empty-input browsing is paged by the provider.</summary>
     public bool Browse { get; }
     /// <summary>Captures a bounded search expression; unsupported part counts match no employees.</summary>
-    public EmployeeSearch(string query)
+    /// <param name="preserveLiterals">B08 opt-in keeps punctuation in the search copy; existing mailing-list callers retain their contract.</param>
+    /// <param name="query">One expression; the owning editor separates multiple employee expressions.</param>
+    public EmployeeSearch(string query, bool preserveLiterals = false)
     {
+        ArgumentNullException.ThrowIfNull(query);
         if(query.Length>200)throw new ArgumentException("Employee search too long.",nameof(query));
         Browse=string.IsNullOrWhiteSpace(query);
         const string removed="]\\*+?|{[()^$#%'";
-        string cleaned=new(query.Where(c=>!removed.Contains(c)).Select(c=>c=='.'?' ':c).ToArray());
+        string cleaned=new(query.Where(c=>preserveLiterals||!removed.Contains(c)).Select(c=>c=='.'?' ':c).ToArray());
         Words=cleaned.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
         Folded=Words.Select(Fold).ToArray();
     }

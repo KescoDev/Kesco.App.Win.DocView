@@ -213,6 +213,13 @@ read-only provider contracts. Подробные source call paths/размер�
 form/type заданы явными simulator facts. Сборка проходит; новые tests/SQL/GUI
 ещё не запускались, фабрика всех source editors и новый Main entry не завершены.
 
+Добавлены оба staged employee list Views с historical inline directory,
+точным сохранением CSV и lazy viewport names. Для Web.UserDialog выделен
+отдельный отменяемый callback, без автоматического подключения к production или
+выдачи generic picker за source baseline. DIV-047/048 записаны до реализации.
+Оставшиеся редакторы: PersonListNewSearchForm и LinkedDokumentSearchForm;
+далее общая factory/Main wiring, saved-query tree actions и этап проверки.
+
 EmployeeBlock и CatalogNode share используют Web.UserDialog. EmployeeSearchString
 берётся через URLsData/URLsDALC.URLsCode.SearchEmployeeURL, не из встроенного
 Designer. Для HTML visual baseline запрошен доступный URL/стенд; до ответа

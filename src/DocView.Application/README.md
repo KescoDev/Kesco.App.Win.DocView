@@ -145,3 +145,8 @@ editors. CatalogBrowser validates bounded form/type pages and storage routes
 never print, mutate Found, initialize settings or confer document write rights.
 New tests belong to the complete B08 testing phase, still pending.
 
+ISearchEmployeeReader preserves the historical employee directory independently
+of B06 recipients: state <5 for inline candidates, unrestricted selected-ID name
+resolution in bounded batches. CatalogBrowser adds deadline/output validation;
+the external HTML chooser is a separate presentation interaction.
+

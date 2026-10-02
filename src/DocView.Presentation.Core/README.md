@@ -182,3 +182,9 @@ and filter edits follow source directory scope. SearchPrintedFormListDraft remov
 exact positions. StoragePickerController loads direct-child pages and only the
 ancestor pages required to restore a selection; the field controller resolves a
 name without editing its original ID. Closing cancels/drains every owned read.
+
+SearchEmployeeListDraft owns the ordinary AND/OR and two-sided employee values.
+SearchEmployeeInputController provides bounded historical hints; explicit Enter
+confirms only a fully unambiguous multi-expression input (DIV-048). Neither name
+resolution nor typing rewrites original tokens. External chooser intent is typed
+separately, with no production browser dependency in Core.

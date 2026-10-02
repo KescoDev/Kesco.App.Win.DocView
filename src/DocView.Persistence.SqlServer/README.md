@@ -266,3 +266,8 @@ Storages reads direct Parent children and bounded recursive routes, ordered by L
 it does not reproduce DTree.FullLoad. Both use the existing DataAccess boundary and
 2008 R2-compatible SQL. Runtime SQL/GUI validation for these new reads is pending.
 
+SearchEmployees follows EmployeeParser name permutations against Russian RL and
+English columns, with escaped prefix parameters and historical state <5. It does
+not borrow the stricter message-recipient filter. Selected names use integer XML
+batches; new B08 SQL runtime verification remains pending.
+
