@@ -214,3 +214,8 @@ lazy storage sibling pages/routes, historical employee states and explicit
 operator-scoped person history through the original SQL views/triggers. DML
 rolls back; it does not create schema objects or bypass authorization. Person
 fixtures require the legacy-normalized search copies supplied by the stand seed.
+
+SourceLookupLifetimeTests verifies two-phase cancellation before drain for lookup
+and person editors, including providers ignoring cancellation and late publication.
+CatalogSqlStandTests compares every visible nested/unnamed-group path and paged
+document result with original procedures inside rollback transactions.

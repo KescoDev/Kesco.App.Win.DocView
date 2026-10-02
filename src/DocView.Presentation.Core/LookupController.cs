@@ -163,7 +163,13 @@ public sealed class LookupController : INotifyPropertyChanged,IAsyncDisposable
     }
     private void Changed()=>PropertyChanged?.Invoke(this,new(null));
     /// <inheritdoc />
-    public async ValueTask DisposeAsync(){await load.DisposeAsync();await names.DisposeAsync();}
+    public async ValueTask DisposeAsync()
+    {
+        // Cancel both observations before waiting so a slow directory cannot leave viewport-name publication alive.
+        var directory = load.DisposeAsync().AsTask();
+        var captions = names.DisposeAsync().AsTask();
+        await Task.WhenAll(directory, captions);
+    }
 }
 
 /// <summary>Criterion-to-picker metadata; field parsing/execution stays in the existing Application/XML pipeline.</summary>

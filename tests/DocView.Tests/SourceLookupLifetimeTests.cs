@@ -1,5 +1,6 @@
 using DocView.Application;
 using DocView.Domain;
+using DocView.Infrastructure;
 using DocView.Presentation.Core;
 using DocView.Simulation;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,6 +10,58 @@ namespace DocView.Tests;
 /// <summary>Deterministically delayed provider responses must not publish obsolete choices or outlive owned shutdown.</summary>
 public sealed class SourceLookupLifetimeTests
 {
+    [Fact]
+    public async Task ClosingSelectedTypeListCancelsDirectoryAndViewportNamesBeforeWaiting()
+    {
+        using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>());
+        var probe = new Probe();
+        var picker = new LookupController(new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance),
+            LookupKind.DocumentType, "0001C", LookupValueFormat.Types);
+        var directory = picker.SearchAsync("");
+        var names = picker.ResolveTypeNamesAsync(picker.Selected);
+        await Task.WhenAll(probe.Generic.Entered.Task, probe.Names.Entered.Task).WaitAsync(TimeSpan.FromSeconds(3));
+        var close = picker.DisposeAsync().AsTask();
+        try
+        {
+            Assert.True(probe.Generic.Token.IsCancellationRequested);
+            Assert.True(probe.Names.Token.IsCancellationRequested); Assert.False(close.IsCompleted);
+        }
+        finally
+        {
+            probe.Generic.Result.TrySetResult(new([new(1, "Late type")], false));
+            probe.Names.Result.TrySetResult([new(1, "Late caption")]);
+            await Task.WhenAll(directory, names, close).WaitAsync(TimeSpan.FromSeconds(3));
+        }
+        Assert.Empty(picker.Items); Assert.False(Assert.Single(picker.Selected).Observed);
+        Assert.Equal("0001C", picker.BuildValue());
+    }
+
+    [Fact]
+    public async Task ClosingPersonListInvalidatesBothSuggestionsAndVisibleNamePublication()
+    {
+        using var store = new SimulatedCatalogStore([], [], new Dictionary<LookupKind, IReadOnlyList<LookupEntry>>());
+        var probe = new Probe();
+        var option = new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())
+            .Apply("<Options/>", null, "ЛицаКонтрагенты", new Dictionary<string, string> { ["value"] = "0001,bad" }).Options.Single();
+        var editor = new SearchPersonEditorController(option, new(store, probe, store, store, NullLogger<CatalogBrowser>.Instance));
+        var hints = editor.InputAsync("A"); var names = editor.ResolveNamesAsync(editor.Items);
+        await Task.WhenAll(probe.Generic.Entered.Task, probe.Names.Entered.Task).WaitAsync(TimeSpan.FromSeconds(3));
+        var close = editor.DisposeAsync().AsTask();
+        try
+        {
+            Assert.True(probe.Generic.Token.IsCancellationRequested);
+            Assert.True(probe.Names.Token.IsCancellationRequested); Assert.False(close.IsCompleted);
+        }
+        finally
+        {
+            probe.Generic.Result.TrySetResult(new([new(1, "Late hint")], false));
+            probe.Names.Result.TrySetResult([new(1, "Late caption")]);
+            await Task.WhenAll(hints, names, close).WaitAsync(TimeSpan.FromSeconds(3));
+        }
+        Assert.Empty(editor.Candidates); Assert.All(editor.Items, x => Assert.False(x.NameResolved));
+        Assert.Equal("0001,bad", editor.Attributes()["value"]);
+    }
+
     [Fact]
     public async Task ClosingPrintedChooserCancelsBothDirectoriesBeforeDrainingEither()
     {
@@ -77,14 +130,24 @@ public sealed class SourceLookupLifetimeTests
         internal Task<T> Read(CancellationToken token) { Token = token; Entered.TrySetResult(); return Result.Task; }
     }
 
-    private sealed class Probe : ILookupReader, IPrintedFormLookupReader, IStorageLookupReader, ISearchEmployeeReader
+    private sealed class Probe : ILookupReader, IPrintedFormLookupReader, IStorageLookupReader, ISearchEmployeeReader,
+        ITypeLookupReader, ISearchPersonDirectory
     {
         internal Pending<LookupPage> Types { get; } = new();
         internal Pending<LookupPage> Forms { get; } = new();
         internal Pending<LookupPage> Employees { get; } = new();
         internal Pending<StorageDirectoryPage> Storages { get; } = new();
+        internal Pending<LookupPage> Generic { get; } = new();
+        internal Pending<IReadOnlyList<LookupEntry>> Names { get; } = new();
         internal int EmployeeReads { get; private set; }
-        public Task<LookupPage> ReadLookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token) => throw new NotSupportedException();
+        public Task<LookupPage> ReadLookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token) => Generic.Read(token);
+        public Task<LookupPage> ReadTypeLookupAsync(DocumentTypeLookupSection section, int? parent, string text, PageRequest page, CancellationToken token) => throw new NotSupportedException();
+        public Task<bool> HasTypeChildrenAsync(int typeId, CancellationToken token) => throw new NotSupportedException();
+        public Task<int?> LocateTypeLookupAsync(int typeId, CancellationToken token) => throw new NotSupportedException();
+        public Task<IReadOnlyList<LookupEntry>> ReadTypeNamesAsync(IReadOnlyList<int> ids, CancellationToken token) => Names.Read(token);
+        public Task<LookupPage> ReadRecentPersonsAsync(RecentPersonSearch search, PageRequest page, CancellationToken token) => Generic.Read(token);
+        public Task<IReadOnlyList<LookupEntry>> ReadSearchPersonNamesAsync(IReadOnlyList<int> ids, CancellationToken token) => Names.Read(token);
+        public Task<bool> RememberSearchPersonAsync(int id, CancellationToken token) => throw new NotSupportedException();
         public Task<LookupPage> ReadPrintableTypesAsync(string text, PageRequest page, CancellationToken token) => Types.Read(token);
         public Task<LookupPage> ReadPrintedFormsAsync(int? type, string text, PageRequest page, CancellationToken token) => Forms.Read(token);
         public Task<StorageDirectoryPage> ReadStorageChildrenAsync(int? parent, PageRequest page, CancellationToken token) => Storages.Read(token);

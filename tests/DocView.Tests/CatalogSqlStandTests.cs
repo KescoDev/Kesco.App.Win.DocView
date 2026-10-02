@@ -116,6 +116,51 @@ public sealed class CatalogSqlStandTests
         }
     }
 
+    [SqlStandFact]
+    public Task Nested_type_groups_match_original_tree_and_document_procedures()=>CheckDeepHierarchy(false);
+
+    [SqlStandFact]
+    public Task Unnamed_type_groups_match_original_tree_and_document_procedures()=>CheckDeepHierarchy(true);
+
+    private async Task CheckDeepHierarchy(bool unnamedGroup)
+    {
+        await using var db=await Fixture.CreateAsync();var store=new SqlCatalogStore(db);var previous=await Initialize(db,store);
+        await db.ExecuteAsync("""
+            UPDATE dbo.ТипыДокументов SET Parent=1 WHERE КодТипаДокумента IN(2,3);
+            INSERT dbo.ТипыДокументов(ТипДокумента,TypeDoc,Parent) VALUES('DV-Catalog-deep','DV-Catalog-deep',2);
+            UPDATE dbo.Документы SET КодТипаДокумента=2 WHERE КодДокумента BETWEEN 1 AND 125;
+            UPDATE dbo.Документы SET КодТипаДокумента=(SELECT КодТипаДокумента FROM dbo.ТипыДокументов WHERE TypeDoc='DV-Catalog-deep') WHERE КодДокумента=123;
+            UPDATE dbo.Документы SET КодТипаДокумента=3 WHERE КодДокумента=124;
+            INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица,Положение) VALUES(123,1,0),(123,2,0),(124,2,0),(125,3,0);
+            """);
+        if(unnamedGroup)await db.ExecuteAsync("UPDATE dbo.ТипыДокументов SET ТипДокумента=NULL,TypeDoc=NULL WHERE КодТипаДокумента=1;");
+        foreach(var grouping in new[]{CatalogGrouping.Type,CatalogGrouping.PersonType,CatalogGrouping.TypePerson})
+        foreach(bool sublevels in new[]{false,true})
+        {
+            var prefs=new CatalogPreferences(null,grouping,sublevels);
+            Assert.Equal(CatalogWriteOutcome.Completed,(await store.SavePreferencesAsync(prefs,previous,default)).Outcome);previous=prefs;
+            var pending=new Queue<CatalogPath>();pending.Enqueue(CatalogPath.Root);var visited=new HashSet<string>();
+            while(pending.TryDequeue(out var path))
+            {
+                Assert.True(visited.Add(path.Value),$"Repeated catalog path {path.Value}");Assert.True(visited.Count<=128);
+                var expectedNodes=await db.QueryAsync<LegacyNode>("Test.LegacyDeepTree","EXEC dbo.sp_TreeSubNodes @Path;",new{Path=path.Value},default);
+                var actualNodes=await store.ReadChildrenAsync(path,prefs,new(),default);
+                Assert.False(actualNodes.HasMore);
+                Assert.Equal(expectedNodes.Select(x=>x.Key).Order(),actualNodes.Items.Select(x=>x.Path.Value).Order());
+                foreach(var node in actualNodes.Items)pending.Enqueue(node.Path);
+                var expectedDocs=await db.QueryAsync<int>("Test.LegacyDeepDocuments","EXEC dbo.sp_DocsList @Path,@CodesOnly=1;",new{Path=path.Value},default);
+                var actualDocs=new List<int>();
+                for(int offset=0;;offset+=100)
+                {
+                    var page=await store.ReadDocumentsAsync(path,prefs,new(offset),default);
+                    actualDocs.AddRange(page.Items.Select(x=>x.DocumentId));if(!page.HasMore)break;Assert.True(offset<1000);
+                }
+                Assert.Equal(expectedDocs.Order(),actualDocs.Order());
+            }
+            Assert.True(visited.Count>3);
+        }
+    }
+
     private sealed class LegacyNode {public string Key {get;set;}="";}
     private static Task GrantAllOrganizationRole(Fixture db)=>db.ExecuteAsync("INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(11,'DV-Catalog-fixture'); INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(11,1);");
     private static async Task<CatalogPreferences> Initialize(Fixture db,SqlCatalogStore store)

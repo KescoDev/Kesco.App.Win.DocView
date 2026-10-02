@@ -1,6 +1,6 @@
 # B09 — проверочная фаза
 
-Этап остаётся InProgress. Основа — B09.01 в [детализированном задании](../migration-agent-plan.md),
+Локальная проверка B09.01 завершена: StandVerified. Основа — B09.01 в [детализированном задании](../migration-agent-plan.md),
 [контракты каталога](catalog.md) и [обязательная legacy-композиция](../legacy-ui-composition.md).
 
 ## Текущий GUI checkpoint — 02.10.2026
@@ -30,8 +30,9 @@ GUI теперь проверяет завершение принятого де
 Release solution: 0 warnings/errors; plan checker согласован.
 Последняя полная логическая регрессия: 1060 PASS/0 FAIL/0 SKIP (до этих View changes).
 
-Остаток B09: audit оставшихся lookup/отмены и production corpus/procedure
-comparison; deferred web selectors не выдаются за проверенные интеграции.
+Итоговый audit lookup lifetime завершён. Проверка production corpus и прав,
+SQL2008R2 runtime и deferred web selectors остаётся в rollout validation;
+эти интеграции не выдаются за проверенные.
 Старые strict-baseline ограничения ниже относятся к прежнему требованию;
 для текущей приёмки применяются новые правила в AGENTS.md.
 
@@ -136,3 +137,30 @@ DIV-038 покрыт ID1/11/21 и независимыми C/plain вариан�
 выраженное S/C намерение до выполнения; это отдельно записанное бизнес-различие,
 не утверждение совпадения legacy-expanded строк. Прочие формы/HTML employee
 picker, native input, source screenshot baseline остаются открыты в B09.
+
+## Итоговая локальная проверка B09 — 02.10.2026
+
+Полная SQL-enabled regression: **1064 PASS, 0 FAIL, 0 SKIP**, 2 min 29 s.
+Release solution: 0 warnings/errors. Проверки SourceLookupLifetime,
+CatalogLookup и SourceSearchDirectory: **33 PASS**. При закрытии общего списка
+и списка лиц все активные read slots сначала получают отмену, затем владелец
+дожидается их завершения. Некооперативный провайдер не задерживает отмену второго
+слота и не публикует ответ в закрытое окно; исходный draft остаётся неизменным.
+
+CatalogSqlStandTests дополнили сравнение с исходными sp_TreeSubNodes/sp_DocsList:
+вложенный тип и безымянная группа, Type/PersonType/TypePerson × IncludeSublevels
+false/true, обход всех видимых уровней и всех страниц документов. Оба SQL cases
+PASS. DML откатывается; исходные триггеры работают, схема не меняется.
+
+Повторные supervised GUI: TypeLookup **5 PASS**, SourceEditors **15 PASS**;
+unexpected dialogs = 0, owned windows/processes закрылись. Артефакты только TEMP:
+`docview-type-lookup-ui-b95b2eb2fa4343a3aa4d89b11ddc648c` и
+`docview-source-editors-e2b55fd8614d4555a7510bfec0f0244d`.
+Вместе с Catalog 11 checks закрыты локальные B09 acceptance criteria при текущем
+приближённом visual target. Старые перечни открытого local GUI выше — история,
+а не текущие блокеры. Измеренного процента визуального сходства нет.
+
+Дальше B02.02: display profiles, сортировка и согласованное состояние списка.
+Отдельный полный просмотрщик — B10. Не проверены production corpus/permissions,
+SQL Server 2008 R2 execution и отложенные Web.UserDialog/PersonDialog; точный
+matched baseline и polish относятся к B19.

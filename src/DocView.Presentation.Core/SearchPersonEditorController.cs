@@ -169,6 +169,11 @@ public sealed class SearchPersonEditorController : INotifyPropertyChanged, IAsyn
     private async Task DisposeCoreAsync()
     {
         disposed = true; lifetime.Cancel(); choices.Writer.TryComplete();
-        await hints.DisposeAsync(); await names.DisposeAsync(); if (consumer is not null) await consumer; lifetime.Dispose();
+        // All read slots become closed immediately; a slow hint provider must not leave name resolution active.
+        var hintShutdown = hints.DisposeAsync().AsTask();
+        var nameShutdown = names.DisposeAsync().AsTask();
+        await Task.WhenAll(hintShutdown, nameShutdown);
+        if (consumer is not null) await consumer;
+        lifetime.Dispose();
     }
 }
