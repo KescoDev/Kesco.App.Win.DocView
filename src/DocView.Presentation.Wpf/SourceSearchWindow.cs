@@ -21,6 +21,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     private readonly Func<Window, FoundSearchController, Task<bool>> save;
     private readonly string initialXml;
     private readonly bool reviewOnly;
+    private readonly bool savedEdit;
     private readonly TabControl categories;
     private readonly ListBox options, summary;
     private readonly CheckBox inFound, addFound;
@@ -37,12 +38,16 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     internal int? SavedQueryId { get; private set; }
     /// <summary>Original/current draft retained for the next search and the source zero-results retry flow.</summary>
     internal string DraftXml => controller.CriteriaDocument?.Xml ?? initialXml;
+    /// <summary>Bounded displayed summary retained by a nested chooser after this window and controller close.</summary>
+    internal string SummaryText => string.Join(Environment.NewLine, summary.Items.Cast<SummaryRow>().Select(x => x.Caption));
+    /// <summary>Owns the modeless lifetime; completion follows child/controller drain and actual Closed.</summary>
+    internal Task ShowAsync() { Show(); return completion.Task; }
 
     internal SourceSearchWindow(FoundSearchController controller, string initialXml,
         Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit,
-        Func<Window, FoundSearchController, Task<bool>> save, bool reviewOnly = false)
+        Func<Window, FoundSearchController, Task<bool>> save, bool reviewOnly = false, bool savedEdit = false)
     {
-        this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly;
+        this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly; this.savedEdit = savedEdit;
         Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -53,7 +58,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         root.RowDefinitions.Add(new() { Height = new GridLength(232), MinHeight = 60 });
         root.RowDefinitions.Add(new() { Height = new GridLength(3) });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
-        root.RowDefinitions.Add(new() { Height = new GridLength(reviewOnly ? 0 : 24) });
+        root.RowDefinitions.Add(new() { Height = new GridLength(reviewOnly || savedEdit ? 0 : 24) });
         root.RowDefinitions.Add(new() { Height = new GridLength(40) });
         categories = new TabControl { BorderThickness = new Thickness(0), Padding = new Thickness(0) };
         AutomationProperties.SetAutomationId(categories, "Found.Categories"); root.Children.Add(categories);
@@ -99,7 +104,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         inFound = new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 };
         addFound = new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 };
         Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 176); modes.Children.Add(inFound); modes.Children.Add(addFound);
-        if (reviewOnly) modes.Visibility = Visibility.Collapsed;
+        if (reviewOnly || savedEdit) modes.Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(inFound, "Found.InFound"); AutomationProperties.SetAutomationId(addFound, "Found.AddFound");
         inFound.Checked += (_, _) => { addFound.IsChecked = false; controller.InvalidateXmlReview(); };
         addFound.Checked += (_, _) => { inFound.IsChecked = false; controller.InvalidateXmlReview(); };
@@ -107,16 +112,23 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         var footer = new Grid(); Grid.SetRow(footer, 5); root.Children.Add(footer);
         clear = Action("Очистить", "Found.ClearCriteria", async () => { await controller.ClearCriteriaAsync(); Render(); });
         clear.Width = 75; clear.HorizontalAlignment = HorizontalAlignment.Left; clear.Margin = new Thickness(8, 0, 0, 0); footer.Children.Add(clear);
-        var actions = new Canvas { Width = 302, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
-        saveAs = Action("Сохранить запрос", "Found.SaveAs", SaveAsync); Place(saveAs, 174, 120);
+        var actions = new Canvas { Width = savedEdit ? 174 : 302, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
+        saveAs = Action("Сохранить запрос", savedEdit ? "Found.Save" : "Found.SaveAs", SaveAsync); Place(saveAs, savedEdit ? 91 : 174, savedEdit ? 75 : 120);
         search = Action("Искать", "Found.Search", SearchAsync); search.IsDefault = true; Place(search, 8, 75);
-        var cancel = Action("Отмена", "Found.Close", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; Place(cancel, 91, 75);
+        var cancel = Action("Отмена", "Found.Close", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; Place(cancel, savedEdit ? 8 : 91, 75);
+        if (savedEdit) { search.Visibility = Visibility.Collapsed; search.IsDefault = false; saveAs.IsDefault = true; }
         void Place(Button button, int x, int width) { button.Width = width; Canvas.SetLeft(button, x); Canvas.SetTop(button, 8); actions.Children.Add(button); }
         controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult();
         Loaded += async (_, _) =>
         {
             await controller.LoadCriteriaAsync(initialXml); Render(true);
-            if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Attributes.GetValueOrDefault("open") == "true") is {} opened) await EditAsync(opened);
+            if (controller.CriteriaDocument is null) status.Text = controller.CriteriaStatus;
+            else if (controller.CriteriaDocument.RootAttributes.GetValueOrDefault("title") is { Length: > 0 } title) Title = title;
+            if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Attributes.GetValueOrDefault("open") == "true") is {} opened)
+            {
+                await controller.ApplyCriterionAsync(opened.Index, opened.Name, new Dictionary<string, string> { ["open"] = "false" });
+                if (!closing && controller.CriteriaDocument?.Options.FirstOrDefault(x => x.Index == opened.Index) is {} current) await EditAsync(current);
+            }
         };
     }
 
@@ -141,9 +153,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         clear.IsEnabled = enabled && controller.CriteriaDocument is not null;
         search.IsEnabled = enabled && (controller.CanSearch || controller.RequiresReconciliation) && controller.CriteriaDocument is not null;
         search.Content = controller.RequiresReconciliation ? "Проверить" : "Искать";
-        saveAs.IsEnabled = enabled && controller.SupportsSavedQueries && !controller.SavedRequiresReconciliation;
+        saveAs.IsEnabled = enabled && controller.SupportsSavedQueries;
         inFound.IsEnabled = addFound.IsEnabled = enabled;
-        saveAs.Content = controller.OpenedQuery is null ? "Сохранить запрос" : "Сохранить как ...";
+        saveAs.Content = controller.SavedRequiresReconciliation ? "Проверить" : savedEdit ? "Сохранить" : controller.OpenedQuery is null ? "Сохранить запрос" : "Сохранить как ...";
         if (!force && ReferenceEquals(rendered, controller.CriteriaDocument)) return;
         rendered = controller.CriteriaDocument;
         synchronizing = true;
@@ -207,10 +219,22 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     }
     private async Task SaveAsync()
     {
+        if (controller.SavedRequiresReconciliation) { await controller.RefreshSavedAsync(); status.Text = controller.SavedStatus; Render(); return; }
         childOpen = true; Render();
         try
         {
-            if (await save(this, controller) && !closing && controller.OpenedQuery is {} query)
+            bool saved;
+            if (savedEdit)
+            {
+                long version = controller.SavedWriteVersion;
+                if (controller.OpenedQuery is not { } source) { status.Text = "Запрос изменён или удалён. Откройте его заново."; return; }
+                await controller.SaveQueryAsync(source.Name, DraftXml);
+                if (!closing && controller.CanConfirmSavedChange && await new SearchDecisionWindow(controller.SavedStatus) { Owner = this }.AskAsync())
+                    await controller.ConfirmSavedChangeAsync();
+                saved = controller.SavedWriteVersion > version && !controller.SavedRequiresReconciliation;
+            }
+            else saved = await save(this, controller);
+            if (saved && !closing && controller.OpenedQuery is {} query)
             { SavedQueryId = query.Id; Close(); }
         }
         finally { childOpen = false; if (!closing) { status.Text = controller.SavedStatus; Render(); } }

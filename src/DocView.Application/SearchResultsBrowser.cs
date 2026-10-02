@@ -17,6 +17,9 @@ public interface ISearchResultsReader
     Task<SavedQueryPage> ReadQueriesAsync(int employeeId, PageRequest page, CancellationToken token);
     /// <summary>Fetches original XML for one authorized saved-query node, without executing it.</summary>
     Task<SavedQuerySnapshot?> ReadQueryAsync(int employeeId, int queryId, CancellationToken token);
+    /// <summary>Locates one authorized name's hundred-row page without returning/scanning the full directory.</summary>
+    Task<int?> LocateQueryAsync(int employeeId, int queryId, CancellationToken token)
+        => throw new NotSupportedException("Saved query location is unavailable.");
 }
 
 /// <summary>Validates read-only search navigation, leaving parsing/confirmation and latest-revision publication to MVC.</summary>
@@ -25,6 +28,15 @@ public interface ISearchResultsReader
 /// owned/awaited by the caller, no retries or background tasks are created. Logs contain no query names/XML/content.</remarks>
 public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<SearchResultsBrowser> logger, TimeSpan? timeout = null)
 {
+    /// <summary>Restores a newly saved node by identity with a bounded provider read; null means revoked/deleted.</summary>
+    public Task<int?> LocateQueryAsync(int employeeId, int id, CancellationToken token = default) => RunAsync("SearchResults.LocateQuery", async ct =>
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        var result = await reader.LocateQueryAsync(employeeId, id, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (result is { } offset && (offset < 0 || offset % 100 != 0)) throw new InvalidDataException("Invalid query offset.");
+        return result;
+    }, token);
     /// <summary>Reads a bounded page and rejects stale-cancelled, oversized or duplicate results.</summary>
     public Task<FoundDocumentPage> DocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token) => RunAsync("SearchResults.List", async ct =>
     {

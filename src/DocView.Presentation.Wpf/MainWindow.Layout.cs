@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
         void Separator(MenuItem owner)=>owner.Items.Add(new Separator());
         var doc=Group("Документ","Menu.Document");
         Item(doc,"Создать новый документ по эл. форме…","Menu.NewForm",null);Item(doc,"Сканировать новый документ…","Menu.Scan",null);Separator(doc);
-        Item(doc,"Найти…","Menu.Search",OpenSearchAsync,searchDocuments);Item(doc,"Найти по коду…","Archive.FindDocument",()=>OpenDocumentWorkAsync(null),findDocument);Separator(doc);
+        Item(doc,"Найти…","Menu.Search",OpenSearchAsync,searchDocuments);Item(doc,"Найти по коду…","Archive.FindDocument",OpenIdSearchAsync,findDocument);Separator(doc);
         Item(doc,"Сохранить…","Menu.Save",null);Item(doc,"Добавить эл. форму текущему документу…","Menu.AddForm",null);Separator(doc);
         Item(doc,"Размещение в рабочих папках…","Archive.WorkPlaces",()=>OpenDocumentWorkAsync(workspace.Details?.DocumentId),workPlaces);
         Item(doc,"Изменить расположения…","Archive.EditWork",()=>OpenWorkBatchAsync(false),editWork);
@@ -136,7 +136,7 @@ internal sealed partial class MainWindow
         string[] names=["Под каталогом","Слева от документа","Под документом"];
         for(int i=0;i<names.Length;i++){int value=i;Item(placement,names[i],$"Messages.Placement.{i}",()=>{messagePlacement=value;ApplyMessagePlacement();return Task.CompletedTask;});}
         var go=Group("Перейти…","Menu.Goto");Item(go,"в рабочую папку","Menu.GotoWork",()=>model.SelectedFolder is {} folder?workspace.SelectAsync(folder):Task.CompletedTask);
-        Item(go,"к найденным документам","Menu.GotoFound",OpenSearchAsync,searchDocuments);
+        Item(go,"к найденным документам","Menu.GotoFound",()=>OwnEmployeeId is {} employee?workspace.ShowFoundAsync(employee):Task.CompletedTask);
         Item(go,"в архив документов","Menu.GotoCatalog",()=>workspace.GoToCatalogAsync(workspace.Details?.DocumentId));
         Item(go,"Назад","Catalog.Back",workspace.BackAsync);
         Item(go,"к входящим факсам","Menu.GotoFax",null);Item(go,"к сканированным документам","Menu.GotoScan",null);

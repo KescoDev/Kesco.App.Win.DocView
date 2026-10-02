@@ -54,6 +54,13 @@ public sealed class SimulatedSearchResultsReader : ISearchResultsReader
         token.ThrowIfCancellationRequested();
         return queries.TryGetValue(employeeId, out var source) ? source.ReadAsync(queryId, token) : Task.FromResult<SavedQuerySnapshot?>(null);
     }
+    /// <inheritdoc />
+    public Task<int?> LocateQueryAsync(int employeeId, int queryId, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return queries.TryGetValue(employeeId, out var store) && store is SimulatedSavedQueryStore simulated
+            ? simulated.LocateAsync(queryId, token) : Task.FromResult<int?>(null);
+    }
 
     /// <summary>Owner identity is insufficient: saved XML must still equal the exact reviewed source.</summary>
     private async Task<bool> IsCurrentAsync(SearchResultsContext context, CancellationToken token)

@@ -112,7 +112,8 @@ internal static class Program
                     $"Тестовый договор {i:000}","Договор",$"Т-{i:000}",new DateTime(2026,9,30).AddDays(-i),"",
                     i==125?(byte)1:(byte)0,null,new(2026,9,30),new(2026,10,1))));
         if(simulatedCatalog is not null)simulatedCatalog.SearchSource=searchReader;
-        var searchResults = new SearchResultsController(new SearchResultsBrowser(searchReader,logging.CreateLogger<SearchResultsBrowser>()),
+        var searchBrowser = new SearchResultsBrowser(searchReader,logging.CreateLogger<SearchResultsBrowser>());
+        var searchResults = new SearchResultsController(searchBrowser,
             new SearchXmlAnalyzer(new LegacySearchXmlAdapter()),mutations:new FoundSearchController(foundService));
         IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader) : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
@@ -162,14 +163,19 @@ internal static class Program
             subscriptionFactory = publish => new NotificationSubscriptionSession(subscriptions, receivers, publish,
                 logging.CreateLogger<NotificationSubscriptionSession>(), logging.CreateLogger<NotificationQueue>());
         }
+        FoundSearchController CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
+            criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()));
+        PreviewViewModel? CreateSearchPreview() => renderer is null ? null : new(new DocumentPreview(
+            new SqlStandImageCatalog(database!, Environment.MachineName), renderer, logging.CreateLogger<DocumentPreview>()));
+        var searchWorkflow = new SourceSearchWorkflow(CreateSearch, new(new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),
+            catalogBrowser, searchBrowser, CreateSearchPreview);
         return new System.Windows.Application().Run(new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), renderer, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
             (source,ids,ending)=>new WorkBatchController(source.EmployeeId,ids,ending,batch,browser,creator,history),history,
             ()=>new MailingListController(mailingService),
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
-            () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
-                criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),catalog,
-            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults));
+            CreateSearch,catalog,
+            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow));
     }
 }

@@ -8,6 +8,15 @@ and the read-only picker Core are staged; SelectDocUniversal View, Main wiring a
 new stage GUI validation remain outstanding. Factory coverage alone is not end-to-end
 workflow or visual-parity evidence.
 
+The source search entry is now wired from Main through SourceSearchWorkflow.
+F3 opens its general draft; FindID opens the source code child once. Found rows
+remain in the main grid. Saved tree actions edit with Clear/Save, rename through
+SearchQueryNameWindow or explicitly confirm delete. SearchDocumentPickerWindow
+owns a scoped read-only chooser/surface, preserving the query on zero/retry.
+External web selectors and separate B10 document opening remain deferred/unavailable.
+The earlier paragraph describes the preceding staged checkpoint; new unit/SQL/GUI
+verification and matched legacy screenshots remain pending at this wiring checkpoint.
+
 FoundSearchWindow is the first B08 ID-search slice: a passive modeless editor,
 three found-set actions and virtualized results. FoundSearchController owns its
 workflow and bounded queue; the window only forwards input, renders state and

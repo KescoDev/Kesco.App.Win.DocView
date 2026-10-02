@@ -151,6 +151,11 @@ any required omission/unrestricted-search confirmation; reads never invoke the
 Found mutation service. List, metadata and dependent media/person/link adapters
 revalidate the same scope and actual operator.
 
+SearchEntryDrafts creates the separate source FindID/open=true and literal DocBlock
+entry using the pure editor port. SearchResultsBrowser.LocateQueryAsync restores
+one saved name's hundred-row page by identity; providers return its offset without
+transferring preceding name pages. These methods have no persistence side effects.
+
 ISearchEmployeeReader preserves the historical employee directory independently
 of B06 recipients: state <5 for inline candidates, unrestricted selected-ID name
 resolution in bounded batches. CatalogBrowser adds deadline/output validation;

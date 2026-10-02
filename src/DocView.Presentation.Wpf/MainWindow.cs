@@ -72,7 +72,8 @@ internal sealed partial class MainWindow : Window
     internal MainWindow(ArchiveViewModel model, bool demo, IAsyncDisposable logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null,
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
-        CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null)
+        CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null,
+        SourceSearchWorkflow? searchWorkflow = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults);
@@ -81,6 +82,7 @@ internal sealed partial class MainWindow : Window
         this.previewResources = previewResources;
         this.documentWorkFactory = documentWorkFactory;
         this.searchFactory = searchFactory;
+        this.searchWorkflow = searchWorkflow;
         this.workBatchFactory = workBatchFactory;
         this.history=history;
         this.mailingFactory=mailingFactory;
@@ -105,9 +107,9 @@ internal sealed partial class MainWindow : Window
         createFolder = ActionButton("Создать папку", "Archive.CreateFolder", OpenCreateAsync);
         deleteFolder = ActionButton("Удалить папку", "Archive.DeleteFolder", OpenDeleteAsync);
         moveFolder = ActionButton("Переместить папку…", "Archive.MoveFolder", OpenMoveAsync);
-        findDocument = ActionButton("Документ по коду…", "Archive.FindDocument", () => OpenDocumentWorkAsync(null));
+        findDocument = ActionButton("Найти по коду…", "Archive.FindDocument", OpenIdSearchAsync);
         workPlaces = ActionButton("Расположения документа…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(workspace.Details?.DocumentId));
-        searchDocuments = ActionButton("Поиск по кодам / Найденные…", "Archive.SearchFound", OpenSearchAsync);
+        searchDocuments = ActionButton("Найти документ…", "Archive.SearchFound", OpenSearchAsync);
         editWork=ActionButton("Изменить расположения…","Archive.EditWork",()=>OpenWorkBatchAsync(false));
         endWork=ActionButton("Завершить работу…","Archive.EndWork",()=>OpenWorkBatchAsync(true));
         undoWork=ActionButton("Отменить","Archive.UndoWork",()=>ReplayHistoryAsync(false));
@@ -165,6 +167,7 @@ internal sealed partial class MainWindow : Window
                     if(found.Offset>0)Page("Предыдущие запросы",Math.Max(0,found.Offset-100));
                     if(found.HasMore)Page("Следующие запросы",checked(found.Offset+100));
                 }
+                AddSearchNodeActions(tree.ContextMenu, found);
                 e.Handled=tree.ContextMenu.Items.Count==0;return;
             }
             if(tree.SelectedItem is CatalogNavigationNode node)
@@ -347,7 +350,7 @@ internal sealed partial class MainWindow : Window
         createFolder.IsEnabled = CanCreateFolder();
         deleteFolder.IsEnabled = !closing && workspace.IsWork && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanDelete;
         moveFolder.IsEnabled = !closing && workspace.IsWork && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanMove;
-        findDocument.IsEnabled = CanOpenDocumentWork;
+        findDocument.IsEnabled = CanOpenSearch;
         searchDocuments.IsEnabled = CanOpenSearch;
         workPlaces.IsEnabled = CanOpenDocumentWork && workspace.Details is not null;
         editWork.IsEnabled=endWork.IsEnabled=CanOpenDocumentWork && workBatchFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length>0;
@@ -556,23 +559,8 @@ internal sealed partial class MainWindow : Window
     }
 
     private int? OwnEmployeeId => model.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
-    private bool CanOpenMailingLists=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && mailingFactory is not null;
-    private bool CanOpenSearch=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && searchFactory is not null;
-    /// <summary>Owns the search View lifetime; all search/set/paging behavior belongs to the shared controller.</summary>
-    private Task OpenSearchAsync()
-    {
-        if (!CanOpenSearch) return Task.CompletedTask;
-        var operation = searchFactory!(); int? employeeId = OwnEmployeeId; operation.SetEditorOperator(employeeId); workController = operation;
-        var search = new FoundSearchWindow(operation, documentWorkFactory is not null && employeeId.HasValue
-            ? () => documentWorkFactory(employeeId.Value) : null,lookupFactory) { Owner = this }; workWindow = search;
-        workWindow.Closed += async (_, _) =>
-        {
-            await operation.DisposeAsync(); workWindow = null; workController = null;
-            if (!closing && search.RequiresOwnerRefresh) await RunAsync(model.RefreshAsync);
-            UpdateState();
-        };
-        workWindow.Show(); UpdateState(); return Task.CompletedTask;
-    }
+    private bool CanOpenMailingLists=>!closing && !searchActionBusy && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && mailingFactory is not null;
+    private bool CanOpenSearch=>!closing && !searchActionBusy && !model.IsBusy && workWindow is null && catalogDialog is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && searchWorkflow is not null && OwnEmployeeId.HasValue;
     private bool CanOpenSend=>CanOpenMailingLists && sendFactory is not null && model.SelectedFolder?.CanManageWork==true && CapturedDocumentIds().Length is >0 and <=100;
     /// <summary>Forwards captured selection to the shared controller and owns the asynchronous composer window lifetime.</summary>
     private async Task OpenSendAsync()
@@ -596,7 +584,7 @@ internal sealed partial class MainWindow : Window
     }
     /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
     private int[] CapturedDocumentIds()=>CapturedDocuments().Select(x=>x.DocumentId).Distinct().ToArray();
-    private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
+    private bool CanOpenDocumentWork => !closing && !searchActionBusy && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
     private WorkDocument[] CapturedDocuments()=>workspace.IsWork?documents?.SelectedItems.OfType<ArchiveDocumentRow>().Where(row=>row.Work is not null).Select(row=>row.Work!).Where(d=>model.Documents.Contains(d)).ToArray()??[]:[];
     private bool CanMarkMessages=>!closing && !model.IsBusy && model.ReadMarks is {IsBusy:false,RequiresRefresh:false} &&
         workWindow is null && folderController.ActiveEditor is null && history?.IsBusy!=true && CapturedDocuments().Length>0;
@@ -694,7 +682,7 @@ internal sealed partial class MainWindow : Window
             else catalogDialog?.Close();
             logger.LogDebug("Main window notification shutdown completed");
             if(workWindow is MessageSendWindow composer)await composer.CloseOwnedAsync();
-            else if(workWindow is FoundSearchWindow search)await search.CloseOwnedAsync();
+            else if(workWindow is IOwnedLookupWindow ownedSearch)await ownedSearch.CloseOwnedAsync();
             else if (workController is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             logger.LogDebug("Main window child workflow shutdown completed");
             if(model.ReadMarks is {} reads){await reads.DisposeAsync();reads.PropertyChanged-=ModelChanged;}

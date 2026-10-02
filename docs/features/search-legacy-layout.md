@@ -245,6 +245,24 @@ Checkpoint после f89483a: SourceSearchEditorFactory теперь покры
 вложенного search→zero/retry→pick, затем Main entry/FindID/saved-tree действия.
 Сборка проверена; новые unit/SQL/GUI ещё не запускались, B08 остаётся InProgress.
 
+Уточнение перед wiring: SearchOptionsDialog.EditNode выставляет open="false"
+до открытия child. Однократный open нужно потреблять в detached draft, включая
+Cancel child, чтобы повторный поиск не открывал его снова. Source Window получает
+awaitable completion и summary snapshot до disposal. Main Search хранит последний
+draft; FindID создаёт отдельный Options/КодДокумента/open=true. После подтверждённого
+search выбирать свой Found root; при count=0 — Yes/No возврат к тому же draft.
+SaveAs выбирает найденный по ID saved node через отдельное bounded locate чтение,
+без сканирования всех страниц имен. Rename/delete/editor — команды saved-node
+context menu, доступные только владельцу и с повторной provider проверкой.
+FoundNode.editItem_Click для saved ID открывает SearchOptions с Clear|Save:
+без Search/SaveAs и Found modes; footer width174, Cancel x8, Save x91.
+Rename использует EnterStringDialog client282×95: label8,11/264×16,
+text8,32/264×20, OK120,64 и Cancel200,64 по75×23. Сохранение выполняет
+существующий optimistic/atomic saved-query use case; конфликт требует явного
+подтверждения. При uncertain write дать явное обновление, не блокировать форму
+навсегда и не повторять mutation автоматически. Delete — source confirmation,
+только snapshot ID/XML, после успеха обновить свой root; Found не менять.
+
 Следующий Core/provider checkpoint реализует SearchLinkedPreviewContext:
 один immutable origin AdHoc, source ID, target ID и направление. SQL проверяет
 исходный predicate на source и текущую directed связь в том же чтении, target
@@ -319,3 +337,23 @@ Designer. Для HTML visual baseline запрошен доступный URL/с
 отложены. Их integration/HTML baseline acceptance остаётся открытой; локальные
 редакторы, historical/recent hints и внутренние chooser продолжаются. До настройки
 адаптера внешняя кнопка сообщает о недоступности; не подменять её generic окном.
+
+## Текущий checkpoint подключения (2026-10-02)
+
+Реализована локальная последовательность B08: SourceSearchWorkflow и все 18
+editor families подключены из Main; F3/general и FindID разделены. Результаты
+поступают в основной Found grid, сохранение выбирает saved node по bounded locate.
+Saved-node edit/rename/delete используют исходные режимы/формы и общий optimistic
+write controller. SearchDocumentPickerWindow подключён к read-only nested search,
+с one-page grid, lower people/links/preview, zero/retry и проверкой перед OK.
+open=true потребляется один раз; ошибка чтения/unknown outcome имеет явный путь
+обновления. Прежняя FoundSearchWindow остаётся в исходниках как неиспользуемый
+прототип, не является GUI entry.
+
+Локальная логика этого задания готова к общей фазе tests/SQL/simulator GUI и
+отладке; наличие успешной сборки не устанавливает PASS. Внешние web windows
+отложены пользователем. Separate-document opening и полная DocControl toolbar/
+thumbnail/editing поверхность относятся к B10: capability выделена, остаётся
+недоступной до реализации. Source parent composition перенесена; matched legacy
+screenshots и полнота вложенного DocControl visual baseline остаются открытыми.
+Не закрывать mandatory visual acceptance этими implementation checkpoints.

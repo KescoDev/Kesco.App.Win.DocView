@@ -123,6 +123,23 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
             page => { if (Roots.Contains(root)) root.Apply(page, offset); Changed(); },
             _ => { Status = "Не удалось прочитать сохранённые запросы."; Changed(); }, _ => { });
     }
+    /// <summary>Restores one saved node by ID after a confirmed save; only its located name page is retained.</summary>
+    public async Task<SearchNavigationNode?> LocateSavedNodeAsync(int employeeId, int id)
+    {
+        if (closed || Roots.FirstOrDefault(x => x.EmployeeId == employeeId) is not { } root) return null;
+        SearchNavigationNode? found = null;
+        await tree.RunAsync(async token =>
+        {
+            var offset = await browser.LocateQueryAsync(employeeId, id, token);
+            return offset is null ? ((int Offset, SavedQueryPage Page)?)null : (Offset: offset.Value, Page: await browser.QueriesAsync(employeeId, new(offset.Value), token));
+        }, result =>
+        {
+            if (result is null || !Roots.Contains(root)) return;
+            root.Apply(result.Value.Page, result.Value.Offset); root.IsExpanded = true;
+            found = root.Children.FirstOrDefault(x => x.QueryId == id); Changed();
+        }, _ => { Status = "Не удалось найти сохранённый запрос. Обновите ветку Найденные."; Changed(); }, _ => { });
+        return found;
+    }
 
     /// <summary>Captures original XML, reviews it once with today's date, and reads without replacing persisted Found.</summary>
     public Task SelectAsync(SearchNavigationNode node, int? organizationId = null)

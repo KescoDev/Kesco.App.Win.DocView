@@ -10,6 +10,13 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlSearchResultsReader(ITransactionalDatabaseExecutor database) : ISearchResultsReader
 {
     /// <inheritdoc />
+    public Task<int?> LocateQueryAsync(int employeeId, int queryId, CancellationToken token) => Translate(async () =>
+        (await database.QueryAsync<int?>("SearchResults.LocateQuery", """
+            ;WITH Ordered AS(SELECT КодЗапроса,ROW_NUMBER() OVER(ORDER BY Запрос,КодЗапроса) AS RowNumber
+              FROM dbo.vwЗапросы WHERE КодСотрудника=@Owner)
+            SELECT CONVERT(int,((RowNumber-1)/100)*100) FROM Ordered WHERE КодЗапроса=@Id;
+            """, new { Owner = employeeId, Id = queryId }, token).ConfigureAwait(false)).SingleOrDefault());
+    /// <inheritdoc />
     public Task<FoundDocumentPage> ReadDocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token) => Translate(async () =>
     {
         var query = context switch { SavedQueryDocumentContext saved => saved.Query, AdHocQueryDocumentContext direct => direct.Query,

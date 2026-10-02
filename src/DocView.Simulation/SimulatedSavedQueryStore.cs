@@ -29,6 +29,14 @@ public sealed class SimulatedSavedQueryStore : ISavedQueryStore, IDisposable
             .Skip(page.Offset).Take(page.Size + 1).Select(x => new SavedQuerySummary(x.Id, x.Name)).ToArray();
         return new SavedQueryPage(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
     }, token);
+    /// <summary>Simulator-side identity location using the same ordering as ListAsync, without transferring preceding pages.</summary>
+    public Task<int?> LocateAsync(int id, CancellationToken token) => Locked(() =>
+    {
+        int index = 0;
+        foreach (var query in queries.Values.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Id))
+        { if (query.Id == id) return (int?)(index / 100 * 100); index++; }
+        return null;
+    }, token);
     /// <inheritdoc />
     public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token) => Locked(() => queries.GetValueOrDefault(id), token);
     /// <inheritdoc />
