@@ -1302,3 +1302,28 @@ direct relation через DocumentNodeContext, без создания work mem
 иметь несколько отдельных окон в разных контекстах. Schema не меняется.
 Статус: owned windows/context key, shared registry, bounded additional document
 subscriptions реализованы; пока build verified only, tests/GUI ещё не выполнены.
+
+Дополнение 02.10.2026 перед wiring nested pickers: общий лимит семь включает
+отдельные document windows и вложенные document pickers. Каждый view может
+зависеть от выбранного документа и одного direct-link anchor: максимум 14
+additional IDs + два main source/target IDs, employee registration, итого 17 сокетов. Контексты
+по-прежнему раздельны; notification hint общий. Это bounded configuration,
+не измеренная оптимальная величина; превышение даёт явное предложение закрыть окно.
+
+## DIV-066 — Вложенный просмотр получает события изменения метаданных
+
+Решение Codex по общему делегированию, до реализации 02.10.2026.
+Legacy Select/SelectDocUniversalDialog.cs:OpenDoc создаёт DocumentModel/Tune,
+но StartDataBaseDocumentReceiverAsync оставлен закомментированным с TODO.
+DocumentModel.SetupFileWatcher сообщает изменения физического файла. Новый picker
+рекомендуем включить в единую event queue главного окна: UDP и локальные file
+hints перечитывают metadata под точным read scope, включая текущий direct-link
+anchor; существующая 60-second recovery покрывает потерю hint. Выбор исходной
+строки не меняется, доступная variant/page/zoom сохраняется, revoke очищает pixels.
+Нет второго таймера, параллельного refresh pipeline, implicit save/read marks.
+Последствие: вложенное окно больше не сохраняет устаревшее изображение до нового
+клика. Production notification registration может впервые записать usage для
+открытого nested document; как в остальных view, одна вставка на distinct ID,
+renewal без повторного usage. Это расширение относительно disabled legacy receiver.
+SQL schema/процедуры неизменны. Статус: source audit/решение, implementation и
+stage acceptance pending; настоящие production UDP/usage ещё не проверены.

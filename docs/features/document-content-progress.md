@@ -31,9 +31,13 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   Ctrl+W, DocGrid menu, linked leaf и nested picker открывают owned content window.
 - Local fixed-drive file events направляются в существующую notification queue,
   без remote watchers/таймера. Единый subscription session регистрирует employee
-  и до восьми уникальных main/child document IDs; один ID не получает повторный
+  и до шестнадцати уникальных main/child/picker source/target IDs; один ID не получает повторный
   usage insertion из-за другого view context. Main queue/60-second recovery
-  обслуживает активные child views, root editing по-прежнему откладывает root refresh.
+  обслуживает активные child/picker views, root editing по-прежнему откладывает root refresh.
+  Общий лимит семь дополнительных views; nested picker сохраняет anchor choice,
+  обновляет точный intended preview target в latest slot и очищает revoked pixels.
+  File observers/window registrations дренируются до preview leases. DIV-066
+  фиксирует новое UDP-обновление относительно закомментированного legacy receiver.
 - CefSharp.Wpf.HwndHost 152.0.100: отдельный x64 WPF host, bounded private IPC,
   origin/resource guards, owned process/job/commands/queue and coalesced native
   viewport adapter. Main/child content surface подключает browser только при
@@ -48,18 +52,34 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
 - Application-owned DesktopWebSelectionRuntime создан в composition: общий broker
   и optional listener по явному DOCVIEW_WEB_SELECTION_PORT, configured origins,
   owned startup вне Dispatcher и shutdown. Selector View/current draft wiring
-  и реальный external bootstrap ещё не завершены. Поздние native/transport failure
+  подключены к employee/person search editors с явными configured URLs;
+  реальный external production bootstrap ранее отложен. Поздние native/transport failure
   и blocked navigation передаются через portable display state в UI без retry.
   Private IPC rejects duplicate JSON members на всех уровнях.
 - Явные simulation ports: несколько versions/printed/data и selected IDs,
   independent authorized scope, explicit copy completion, deterministic bounded
   generated page. Они не являются production file/archive discovery.
+- Copy command: exact-image revalidation → одна explicit request → bounded event
+  wait → guarded membership reread; no polling/retry. Demo notification action
+  завершает pending virtual copy и посылает настоящий loopback packet 14|IDl.
+  SQL destination требует явной DOCVIEW_ARCHIVE_COPY_DESTINATION, native adapter
+  остаётся disabled на стенде. Membership не доказывает доступность physical bytes.
+- Portable variant transition guard сохраняет предыдущий variant до разрешения;
+  stale/cancel не заменяет его. B10 read-only policy, real edits/save/close guards —
+  B12/B13. Browser surface не отсоединяется при перестройке child InfoGrid.
 
 ## Обязательное оставшееся до завершения B10
 
-1. Завершить shared viewer wiring для nested picker и source InfoGrid child
-   composition; затем review legacy composition ~80%.
-2. Wire selection endpoint к current draft/owned selector View.
+1. Logic wiring shared viewer/nested picker/InfoGrid/selector/copy/variant guard
+   реализовано. Source composition reviewed: Main split/tree/DocGrid и source
+   SubForm InfoGrid placements сохраняются; общий viewer variants/toolbar/thumbnails
+   используется также в SelectDocUniversal lower-right, people/links остаются слева,
+   query/results сверху. Responsive query header сохраняет обе actions видимыми
+   при minimum width вместо offscreen absolute coordinates; height bounded с
+   scrollbar для длинного summary. Exact pixel/font/icon polish не является
+   текущим blocker; процент не измерялся. Перехожу к stage tests/GUI checkpoints
+   и проверке ownership/races. Текущая сборка не устанавливает приёмку.
+2. Production selection endpoint подключён к current draft/owned selector View.
    Bootstrap внешних production pages ещё требует их реального согласованного
    контракта; URL ранее отложены пользователем. Не выдавать API за эту интеграцию.
 3. Проверить все relevant file/metadata/copy events и owner close, preserve
@@ -73,4 +93,9 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
 Последняя Release solution build: 0 errors/0 warnings (8.68 s; наблюдались 3.7–15 s
 при разном объёме пересборки, это не benchmark).
 Schema/column checks в сборке отключены. Новая логика ещё не StandVerified;
-последняя полная suite 1136 PASS относится к завершённому B05.04, не к B10.
+Промежуточные B10 content/copy/HTTP/stdio tests: 36 PASS/0 SKIP; SQL mapping,
+authorization and substitution checks: 4 PASS/0 SKIP on rollback-only stand data.
+Это не завершение GUI/performance validation. Перед продолжением тестового цикла
+пользователь назначил промежуточный MVVM-аудит всего перенесённого кода.
+Последняя полная suite 1166 PASS/0 SKIP была logging regression checkpoint,
+не приёмкой новой логики B10. Logging GUI lifecycle также не проверяет B10.

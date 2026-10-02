@@ -120,12 +120,12 @@ internal sealed class DocumentContentSurface:DockPanel,IAsyncDisposable
             if(!ReferenceEquals(displayedVariants,preview.Variants))
             {displayedVariants=preview.Variants;variants.ItemsSource=displayedVariants.Select(x=>new VariantCaption(x)).ToArray();}
             variants.SelectedItem=variants.Items.Cast<VariantCaption>().FirstOrDefault(x=>x.Variant.Key==preview.SelectedVariant);
-            variants.IsEnabled=!preview.IsContentBusy;
+            variants.IsEnabled=!preview.IsContentBusy&&!preview.IsTransitionBusy;
             bool isWeb=preview.SelectedVariant is {Kind:ContentVariantKind.ElectronicData}&&!preview.IsContentBusy;
             web.Visibility=isWeb?Visibility.Visible:Visibility.Collapsed;imageArea.Visibility=isWeb?Visibility.Collapsed:Visibility.Visible;
             status.Text=string.Join(" · ",new[]{preview.ContentStatus,preview.CopyStatus,isWeb?(electronic?.Status??"Браузерный адаптер недоступен."):preview.Status}.Where(x=>!string.IsNullOrWhiteSpace(x)));
-            if(requestCopy is not null)requestCopy.IsEnabled=!preview.IsCopyBusy&&!preview.IsContentBusy&&preview.SelectedImage is not null;
-            var frame=preview.Frame;bool ready=!preview.IsBusy&&!preview.IsContentBusy&&frame is not null;
+            if(requestCopy is not null)requestCopy.IsEnabled=!preview.IsCopyBusy&&!preview.IsContentBusy&&!preview.IsTransitionBusy&&preview.SelectedImage is not null;
+            var frame=preview.Frame;bool ready=!preview.IsBusy&&!preview.IsContentBusy&&!preview.IsTransitionBusy&&frame is not null;
             foreach(var command in commands)command.IsEnabled=ready;number.IsEnabled=ready;
             commands[0].IsEnabled=commands[1].IsEnabled=ready&&preview.PageIndex>0;
             commands[3].IsEnabled=commands[4].IsEnabled=ready&&preview.PageIndex+1<frame!.PageCount;

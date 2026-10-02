@@ -225,8 +225,11 @@ internal static class Program
         Func<Task>? simulateNotification = notificationSource is null ? null : async () =>
         {
             await simulated!.RenameAsync(new(1, 11), "Изменено извне", default);
+            var completed=simulatedContent?.CompletePendingCopies()??[];
             await UdpNotificationSimulator.ReplayAsync(notificationSource.LocalEndpoint,
                 [new(System.Text.Encoding.ASCII.GetBytes("11|1|11|0|f"))], default);
+            foreach(int id in completed)await UdpNotificationSimulator.ReplayAsync(notificationSource.LocalEndpoint,
+                [new(System.Text.Encoding.ASCII.GetBytes($"14|{id}l"))],default);
         };
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null;
         if (sqlNotifications)
@@ -252,7 +255,8 @@ internal static class Program
         var searchWorkflow = new SourceSearchWorkflow(CreateSearch, new(new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),
             catalogBrowser, searchBrowser, CreateSearchPreview,(context,id,token)=>main!.OpenDocumentAsync(context,id,token),
             preview=>new DocumentContentSurface(preview,logging.CreateLogger<DocumentContentSurface>(),electronicForms,webForms.AllowedOrigins,webForms.Fallback),
-            logging.CreateLogger<SourceSearchWorkflow>(),webLookup.ChooseEmployeesAsync,webLookup.ChoosePersonsAsync);
+            logging.CreateLogger<SourceSearchWorkflow>(),webLookup.ChooseEmployeesAsync,webLookup.ChoosePersonsAsync,
+            (view,surface)=>main!.RegisterDocumentPicker(view,surface));
         var application=new System.Windows.Application();
         main=new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),

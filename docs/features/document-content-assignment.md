@@ -29,6 +29,12 @@
 5. DocControl.variant selection → PromptToSaveCurrentImage → cancel/reselect или
    ImageEditor.LoadImageModelUsingCacheAsync; Data → ShowHTMLDoc; IC/Scala → отдельный
    exportBrowser URL. Dirty guard проектируется теперь, активные writes — B12/B13.
+   Portable IContentTransitionGuard получает captured origin/ID/from/to/revision,
+   owner awaits одну latest transition до удаления старых pixels; Cancel/stale
+   не заменяет variant. B10 policy read-only. B12 обязан подключить real editor
+   save/discard/cancel и guard document navigation/owner close до вызова Clear;
+   external revoke очищает опубликованные pixels немедленно, detached edits
+   сохраняет/разрешает editor owner отдельно, без обхода авторизации.
 6. DocumentEnvironment.GetFileNameFromData: configured local servers, metadata
    format, ID-derived directory/file; сначала random copy, затем remaining local.
    Нет загрузки произвольного filename из UI. ReloadDBImageFile при отсутствии
@@ -118,6 +124,11 @@ Items/VarListItem/VarListItem.cs,Items/VarListItem/VariantType.cs}; DALC/Documen
    current row/search opening сохраняет исходный точный контекст. Ctrl+W/new-window
    action, source variant strip/page toolbar и independent viewport обязательны.
    Main notification queue обновляет children; close дренирует их до registry.
+   Также включить read-only nested picker в эту же очередь (DIV-066): exact anchor
+   и linked target revalidation, сохранение viewport, очистка при revoke, scoped
+   local file observer и owned registration. Общий максимум семь child/picker
+   views, 14 дополнительных source/target IDs + два main source/target, 17 registration sockets
+   вместе с employee. Subscriber не даёт доступ и не меняет Found/selection.
 10. Browser adapter **CefSharp/CEF выбран пользователем 02.10.2026**: отдельная
     WPF assembly, без WinForms/XAML; bounded browser/environment lifetime, navigation
     allowlist/cancel/error, no arbitrary local file or executable scheme, portable

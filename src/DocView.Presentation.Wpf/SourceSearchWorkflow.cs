@@ -15,7 +15,8 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
     Func<DocumentReadContext,int,CancellationToken,Task>? openDocument=null,
     Func<PreviewViewModel,DocumentContentSurface>? contentFactory=null,ILogger? logger=null,
     Func<Window,SearchEmployeeChooserRequest,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? chooseEmployees=null,
-    Func<Window,string,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? choosePersons=null)
+    Func<Window,string,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? choosePersons=null,
+    Func<SearchDocumentPickerWindow,SearchDocumentPickerSurface,IAsyncDisposable>? registerPicker=null)
 {
     /// <summary>Creates the main or nested source editor with every audited condition family and its owned callbacks.</summary>
     internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchController? controller = null, bool savedEdit = false)
@@ -50,7 +51,11 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
                 }
                 var surface = new SearchDocumentPickerSurface(catalog, results, previewFactory());
                 var view = new SearchDocumentPickerWindow(picker, surface, editor.SummaryText,openDocument,contentFactory,logger) { Owner = owner };
-                try { await view.ShowAsync(); token.ThrowIfCancellationRequested(); if (view.Retry) continue; return view.SelectedDocument; }
+                try
+                {
+                    if(registerPicker is not null)view.AttachNotifications(registerPicker(view,surface));
+                    await view.ShowAsync(); token.ThrowIfCancellationRequested(); if (view.Retry) continue; return view.SelectedDocument;
+                }
                 finally { await view.CloseOwnedAsync(); }
             }
             finally { await picker.DisposeAsync(); }

@@ -5,7 +5,13 @@ viewport restoration; ViewportThumbnailController loads only bounded visible pag
 with explicit small prefetch/cache and fresh authorization. WebSelectionController
 owns current-draft session/view lifetime and ignores superseded terminal replies.
 All remain UI-framework neutral; native browser is a separate View adapter.
-Main/child wiring and new verification pending: [B10 progress](../../docs/features/document-content-progress.md).
+Main/child/nested viewer wiring is implemented; new stage verification pending:
+[B10 progress](../../docs/features/document-content-progress.md). SearchDocumentPickerSurface
+refreshes intended anchor/linked target through one latest slot; revoked content
+clears pixels while the grid choice stays unchanged. ContentTransitionGuard is
+the portable variant save/discard/cancel seam: B10 read-only policy permits it,
+B12 must supply the real edit owner and guard document navigation/close before
+forced Clear. Clear remains immediate for authorization invalidation, never a save.
 
 SharedFoldersController owns lazy incoming navigation/pages/cards and rejects late
 reads. SharedFolderCommandsController owns one bounded mutation queue, captured

@@ -26,6 +26,15 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext,int,Cancel
     {if(imageId<=0||page<0||quarterTurns is <0 or >3)throw new ArgumentOutOfRangeException(nameof(imageId));lock(sync)rotations[(imageId,page)]=quarterTurns;}
     /// <summary>Completes only a previously queued synthetic copy; no filesystem or imported database side effect.</summary>
     public bool CompleteCopy(int imageId){lock(sync){if(!pendingCopies.Remove(imageId))return false;completedCopies.Add(imageId);return true;}}
+    /// <summary>Explicit stand action completes pending virtual copies and returns affected document IDs for real notification replay.</summary>
+    public IReadOnlyList<int> CompletePendingCopies()
+    {
+        lock(sync)
+        {
+            var affected=documents.Values.Where(x=>x.Images.Any(image=>pendingCopies.Contains(image.ImageId))).Select(x=>x.DocumentId).Distinct().ToArray();
+            completedCopies.UnionWith(pendingCopies);pendingCopies.Clear();return affected;
+        }
+    }
 
     /// <summary>Returns explicit synthetic electronic-data presence, with no production URL; only configured simulator fallback may navigate.</summary>
     public async Task<ElectronicFormMetadata?> ReadFormAsync(DocumentReadContext context,int documentId,CancellationToken token)

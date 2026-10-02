@@ -38,6 +38,8 @@ public sealed class ArchiveCopyWorkflow(IDocumentContentReader reader,IArchiveLo
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,limit.Token);
         using var subscription=events.Subscribe(context,expected.DocumentId,expected.ImageId);
         var started=Stopwatch.StartNew();var operation=Guid.NewGuid();string outcome="Failed";
+        using var scope=logger.BeginScope(new Dictionary<string,object>{{"OperationId",operation},{"Operation","Archive.Copy"},
+            {"DocumentId",expected.DocumentId},{"ImageId",expected.ImageId},{"Provider",requester.GetType().Name}});
         logger.LogInformation("Archive copy {OperationId} started for document {DocumentId} image {ImageId}",operation,expected.DocumentId,expected.ImageId);
         try
         {
@@ -59,8 +61,12 @@ public sealed class ArchiveCopyWorkflow(IDocumentContentReader reader,IArchiveLo
         }
         catch(OperationCanceledException)when(token.IsCancellationRequested){outcome="Cancelled";throw;}
         catch(OperationCanceledException)when(limit.IsCancellationRequested){return Finish(ArchiveCopyWaitOutcome.TimedOut);}
+        catch(Exception error){logger.LogError(error,"Archive copy operation failed");throw;}
         finally{logger.LogInformation("Archive copy {OperationId} ended: {Outcome} in {ElapsedMs} ms",operation,outcome,started.ElapsedMilliseconds);}
-        ArchiveCopyWaitOutcome Finish(ArchiveCopyWaitOutcome value){outcome=value.ToString();return value;}
+        ArchiveCopyWaitOutcome Finish(ArchiveCopyWaitOutcome value)
+        {
+            outcome=value.ToString();if(value!=ArchiveCopyWaitOutcome.Available)logger.LogWarning("Archive copy unavailable: {Outcome}",value);return value;
+        }
         async Task RevalidateAsync(CancellationToken ct)
         {
             var current=await reader.ReadPageAsync(context,expected.DocumentId,expected.ImageId,0,ct).ConfigureAwait(false);

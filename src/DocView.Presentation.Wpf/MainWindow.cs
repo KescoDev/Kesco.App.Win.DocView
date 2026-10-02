@@ -108,7 +108,7 @@ internal sealed partial class MainWindow : Window
             await (await Dispatcher.InvokeAsync(() => ReconcileDocumentViewsAsync(batch,token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
         subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
-        imageFiles=imageFileObserverFactory?.Invoke(hint=>notifications.Publish(hint));
+        documentFileObserverFactory=imageFileObserverFactory;imageFiles=imageFileObserverFactory?.Invoke(hint=>notifications.Publish(hint));
         folderController = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 350;
@@ -367,6 +367,7 @@ internal sealed partial class MainWindow : Window
             if(documentPeople is {} people&&(people.Context!=workspace.ReadContext||workspace.Details?.DocumentId!=people.DocumentId))
             {people.Cancel();if(documents.ContextMenu is {} menu)menu.IsOpen=false;}
             subscriptions?.SelectDocument(workspace.Details?.DocumentId);
+            UpdateDocumentSubscriptions();
             if(!workspace.IsWork&&!ReferenceEquals(lastGridPage,workspace.Documents))
             {
                 lastGridPage=workspace.Documents;restoringGridSelection=true;
@@ -698,6 +699,8 @@ internal sealed partial class MainWindow : Window
                 if (notificationReceiver is not null) await notificationReceiver;
             }
             await notifications.DisposeAsync();
+            foreach(var picker in documentPickers.Keys.ToArray())
+                try{await picker.CloseOwnedAsync();}catch(Exception error){logger.LogWarning(error,"Owned document picker close failed");}
             foreach(var child in documentWindows.Values.ToArray())
                 try{await child.CloseOwnedAsync();}catch(Exception error){logger.LogWarning("Owned child close failed: {ExceptionType}",error.GetType().Name);}
             if(documentPeople is {} people){await people.DisposeAsync();documentPeople=null;}

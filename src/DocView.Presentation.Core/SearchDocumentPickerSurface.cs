@@ -18,6 +18,15 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
     private int documentId;
     private long revision;
     private bool closed;
+    private SearchResultsContext? targetContext;
+    private int targetDocumentId;
+    private bool pendingRefresh;
+    /// <summary>Grid-selected anchor, independent of the document currently displayed in the linked preview.</summary>
+    public int AnchorDocumentId=>documentId;
+    /// <summary>Captured intended preview scope, including a direct-link anchor while metadata/decoding is still pending.</summary>
+    public SearchResultsContext? PreviewContext=>targetContext;
+    /// <summary>Intended displayed document ID; notification subscriptions use it only as an invalidation hint.</summary>
+    public int PreviewDocumentId=>targetDocumentId;
     /// <summary>Owned page-wise decoder state, absent when the stand has no renderer adapter.</summary>
     public PreviewViewModel? Preview => preview;
     /// <summary>Name of the actual preview target; it never replaces the grid's selected anchor.</summary>
@@ -37,14 +46,15 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Invalidates old content immediately; null selection clears the surface and still drains prior work.</summary>
-    public Task SelectAsync(AdHocQueryDocumentContext scope, DocumentDetails? details)
+    public async Task SelectAsync(AdHocQueryDocumentContext scope, DocumentDetails? details)
     {
-        if (closed) return Task.CompletedTask;
+        if (closed) return;
         long version = ++revision; cardLifetime?.Cancel(); people.Cancel(); previewTarget.Cancel(); preview?.Clear();
         People = []; PeopleOffset = 0; HasMorePeople = false; Links = null; Status = "";
         PreviewCaption = details is null ? "" : SearchLinkedDocumentDraft.CaptionFor(details);
-        context = details is null ? null : scope; documentId = details?.DocumentId ?? 0; Changed();
-        return selection.RunAsync(async token =>
+        context = details is null ? null : scope; documentId = details?.DocumentId ?? 0;
+        targetContext=context;targetDocumentId=documentId;pendingRefresh=false;Changed();
+        await selection.RunAsync(async token =>
         {
             if (ownedLinks is { } previous) { ownedLinks = null; await previous.DisposeAsync(); }
             cardLifetime?.Dispose(); cardLifetime = null; token.ThrowIfCancellationRequested();
@@ -66,6 +76,7 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
             if (version != revision) return;
             People = value.Page.Items; HasMorePeople = value.Page.HasMore; Status = value.Problem; Links = ownedLinks; Changed();
         }, _ => { Status = "Не удалось загрузить сведения документа."; Changed(); }, busy => { IsLoading = busy; Changed(); });
+        if(version==revision&&pendingRefresh&&!closed){pendingRefresh=false;await RefreshPreviewAsync();}
     }
     /// <summary>Rechecks the captured document scope for one explicit person page; stale selection cannot publish.</summary>
     public Task PeoplePageAsync(int offset)
@@ -89,7 +100,7 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
     /// <summary>One latest slot owns target metadata and decoding; changing selection cancels both and clears old pixels first.</summary>
     private Task PreviewTargetAsync(SearchResultsContext scope, int targetId)
     {
-        long version = revision; preview?.Clear(); PreviewCaption = ""; Status = ""; Changed();
+        long version = revision;targetContext=scope;targetDocumentId=targetId;preview?.Clear(); PreviewCaption = ""; Status = ""; Changed();
         return previewTarget.RunAsync(async token =>
         {
             var details = await results.DetailsAsync(scope, targetId, token); token.ThrowIfCancellationRequested();
@@ -101,6 +112,33 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
             PreviewCaption = details is null ? "" : SearchLinkedDocumentDraft.CaptionFor(details);
             Status = details is null ? "Документ или связь больше не доступны. Выбор в списке сохранён." : ""; Changed();
         }, _ => { Status = "Не удалось открыть документ для просмотра. Выбор в списке сохранён."; Changed(); }, _ => { });
+    }
+    /// <summary>Rechecks intended anchor/target through the same latest slot as explicit linked navigation.</summary>
+    /// <remarks>Main's sole notification consumer awaits this on the presentation context. Initial selection
+    /// defers one coalesced refresh to its owned Task. A new user target cancels stale reads; available variant
+    /// viewport survives refresh. Null/failed authorization clears preview pixels without altering the result-grid selection.</remarks>
+    public Task RefreshPreviewAsync(CancellationToken token=default)
+    {
+        if(closed||targetContext is not {} scope||targetDocumentId<=0)return Task.CompletedTask;
+        if(IsLoading){pendingRefresh=true;return Task.CompletedTask;}
+        int id=targetDocumentId;long version=revision;
+        return previewTarget.RunAsync(async ct=>
+        {
+            var details=await results.DetailsAsync(scope,id,ct);ct.ThrowIfCancellationRequested();
+            if(details is not null&&details.DocumentId!=id)throw new InvalidDataException("Wrong nested preview target.");
+            if(details is null){preview?.Clear();return null;}
+            if(preview is not null)
+            {
+                if(preview.ContentContext==scope&&preview.ContentDocumentId==id)await preview.RefreshContextAsync(scope,details,ct);
+                else await preview.SelectContextAsync(scope,details,ct);
+            }
+            return details;
+        },details=>
+        {
+            if(version!=revision||targetContext!=scope||targetDocumentId!=id)return;
+            PreviewCaption=details is null?"":SearchLinkedDocumentDraft.CaptionFor(details);
+            Status=details is null?"Документ или связь больше не доступны. Выбор в списке сохранён.":"";Changed();
+        },_=>{preview?.Clear();PreviewCaption="";Status="Не удалось обновить просмотр. Выбор в списке сохранён.";Changed();},_=>{},token);
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
     /// <summary>Cancels all displayed and pending content, then disposes owned controllers before their adapters.</summary>

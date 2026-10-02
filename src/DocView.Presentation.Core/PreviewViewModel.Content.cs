@@ -6,6 +6,14 @@ namespace DocView.Presentation.Core;
 public sealed partial class PreviewViewModel
 {
     private readonly LatestOperation contentLoading=new();
+    private readonly LatestOperation variantTransition=new();
+    private IContentTransitionGuard transitionGuard=new ReadOnlyContentTransitionGuard();
+    private bool guardConfigured,transitionBusy;
+    /// <summary>True while this view is awaiting a save/discard/cancel guard; no old pixels are destroyed yet.</summary>
+    public bool IsTransitionBusy=>transitionBusy;
+    /// <summary>Composition may replace the read-only policy once with the future B12 editor's portable guard.</summary>
+    public void ConfigureTransitionGuard(IContentTransitionGuard guard)
+    {ArgumentNullException.ThrowIfNull(guard);if(guardConfigured)throw new InvalidOperationException("Transition guard already configured.");guardConfigured=true;transitionGuard=guard;}
     private IReadOnlyList<DocumentContentVariant> variants=[];
     private DocumentContentKey? selectedVariant;
     private DocumentImageMetadata? selectedMetadata;
@@ -32,24 +40,34 @@ public sealed partial class PreviewViewModel
     public DocumentImageMetadata? SelectedImage=>selectedMetadata;
     /// <summary>Captured read origin for viewport children, which must revalidate it through their ports.</summary>
     public DocumentReadContext? ContentContext=>folder;
+    /// <summary>Current displayed document ID; notification routing is a hint and never an authorization decision.</summary>
+    public int ContentDocumentId=>documentId;
 
     /// <summary>Selects an existing variant and restores its window-local viewport; electronic data never invokes an image decoder.</summary>
     /// <remarks>View calls and awaits on its context. Switching cancels old rendering. Every subsequent image page
     /// rechecks catalog authority; no file/save/database write occurs.</remarks>
-    public Task SelectVariantAsync(DocumentContentKey key,CancellationToken token=default)
+    public async Task SelectVariantAsync(DocumentContentKey key,CancellationToken token=default)
     {
-        if(content is null||contentSnapshot is null||IsContentBusy||folder is null)return Task.CompletedTask;
+        if(content is null||contentSnapshot is null||IsContentBusy||folder is null)return;
         var variant=Variants.FirstOrDefault(x=>x.Key==key);
         if(variant is null)throw new ArgumentException("Variant is not in the current catalog.",nameof(key));
+        if(SelectedVariant is {} previous&&previous!=key)
+        {
+            var request=new ContentVariantTransition(folder,documentId,previous,key,selectedMetadata);bool permitted=false;
+            await variantTransition.RunAsync(ct=>transitionGuard.CanLeaveAsync(request,ct),value=>permitted=value,
+                _=>Status="Не удалось завершить редактирование текущего варианта.",value=>{transitionBusy=value;PropertyChanged?.Invoke(this,new(nameof(IsTransitionBusy)));},token);
+            if(!permitted||token.IsCancellationRequested||folder!=request.Context||documentId!=request.DocumentId||SelectedVariant!=request.Current||selectedMetadata!=request.CurrentRevision||
+                !Variants.Any(x=>x==variant))return;
+        }
         KeepOnlyCurrentCopy(key);
         if(copying is null&&SelectedVariant!=key)CopyStatus="";
         RememberVariantViewport();loading.Cancel();Frame=null;SelectedVariant=key;selectedMetadata=variant.Image;
         PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
-        if(variant.Image is null){PageIndex=0;Status="Электронная форма: требуется браузерный адаптер.";return Task.CompletedTask;}
+        if(variant.Image is null){PageIndex=0;Status="Электронная форма: требуется браузерный адаптер.";return;}
         var viewport=viewports.GetValueOrDefault((folder,documentId,key),new(0,0,1600,ViewportScrollPosition.Start));
         scroll=viewport.Scroll;
         int page=variant.Image.Pages>0?Math.Clamp(viewport.Page,0,variant.Image.Pages-1):Math.Max(0,viewport.Page);
-        return LoadAsync(page,viewport.Rotation,viewport.Resolution,token,preserveScroll:true);
+        await LoadAsync(page,viewport.Rotation,viewport.Resolution,token,preserveScroll:true);
     }
 
     /// <summary>Refreshes metadata and clears revoked pixels while retaining accessible selection according to DIV-062.</summary>

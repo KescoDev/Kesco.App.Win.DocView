@@ -5,8 +5,8 @@ namespace DocView.Application;
 /// <summary>Owns employee/document subscriptions and their receivers for one application window.</summary>
 /// <remarks>
 /// One bounded event queue serializes all database lifecycle calls. Selection, valid packets and the existing
-/// client recovery check are producers; there is no second timer. At most nine sockets/receive tasks are owned:
-/// one real-operator registration and eight distinct main/child document registrations. Same document in different
+/// client recovery check are producers; there is no second timer. At most seventeen sockets/receive tasks are owned:
+/// one real-operator registration and sixteen distinct main/child/picker source/target registrations. Same document in different
 /// view contexts shares only the notification hint, never authorization or viewport state.
 /// The session checks native capability before binding/registering on a real provider; an explicit simulator can
 /// supply the same port. New-session insertion happens once; recovery uses idempotent renewal/recreation, preserving
@@ -53,12 +53,12 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         if (Interlocked.Exchange(ref selectedDocument, value) != value) RequestReconciliation();
     }
 
-    /// <summary>Captures the bounded distinct documents in owned child windows; main selection remains independent.</summary>
+    /// <summary>Captures fourteen child/picker dependencies plus at most one main anchor; main selection remains independent.</summary>
     /// <remarks>UI owner calls after child open/close. One registration per document preserves usage insertion once
     /// while any View remains open. All registration/receiver changes occur on the existing lifecycle queue.</remarks>
     public void SelectAdditionalDocuments(IReadOnlyCollection<int> documentIds)
     {
-        if(documentIds.Count>7||documentIds.Any(x=>x<=0))throw new ArgumentException("Invalid owned document set.",nameof(documentIds));
+        if(documentIds.Count>15||documentIds.Any(x=>x<=0))throw new ArgumentException("Invalid owned document set.",nameof(documentIds));
         if(Volatile.Read(ref stopped)!=0)return;
         var next=documentIds.Distinct().Order().ToArray();var previous=Interlocked.Exchange(ref additionalDocuments,next);
         if(!previous.SequenceEqual(next))RequestReconciliation();

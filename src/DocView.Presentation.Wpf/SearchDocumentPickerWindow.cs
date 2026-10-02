@@ -36,6 +36,8 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private bool closing, allowClose, rendering;
     private long selectionRevision;
     private Task externalTask = Task.CompletedTask;
+    private IAsyncDisposable? notifications;
+    private Task initial=Task.CompletedTask;
     /// <summary>Freshly revalidated single choice; null on Cancel/retry.</summary>
     internal DocumentDetails? SelectedDocument { get; private set; }
     /// <summary>Only an explicit Edit button returns to the exact original query draft.</summary>
@@ -51,23 +53,25 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Found.DocumentPicker.Window");
         var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
         int lines = summary.Count(x => x == '\n') + 1;
-        root.RowDefinitions.Add(new() { Height = new GridLength(Math.Max(38, lines * 15 + 20)) });
+        root.RowDefinitions.Add(new() { Height = new GridLength(Math.Clamp(lines * 15 + 20,38,120)) });
         root.RowDefinitions.Add(new() { Height = new GridLength(184), MinHeight = 70 });
         root.RowDefinitions.Add(new() { Height = new GridLength(1) });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 100 });
         root.RowDefinitions.Add(new() { Height = new GridLength(48) });
-        var header = new Canvas(); root.Children.Add(header);
-        var text = new TextBlock { Text = summary }; text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double summaryWidth = Math.Min(504, text.DesiredSize.Width + SystemParameters.VerticalScrollBarWidth);
-        var scroll = new ScrollViewer { Content = text, Width = summaryWidth, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Height = Math.Max(18, lines * 15 + 4) };
-        Canvas.SetLeft(scroll, 8); Canvas.SetTop(scroll, 8); header.Children.Add(scroll);
+        // Keeps source query/actions above DocGrid while making both commands visible at the legacy minimum width.
+        var header = new Grid{Margin=new Thickness(8)};root.Children.Add(header);
+        header.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});
+        header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        var text = new TextBlock { Text = summary };
+        var scroll = new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+        header.Children.Add(scroll);
         AutomationProperties.SetAutomationId(scroll, "Found.DocumentPicker.Summary");
-        var edit = new Button { Content = "Изменить", Width = 75, Height = 23 };
-        Canvas.SetLeft(edit, summaryWidth + 16); Canvas.SetTop(edit, 8); header.Children.Add(edit);
+        var edit = new Button { Content = "Изменить", Width = 75, Height = 23,Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Top };
+        Grid.SetColumn(edit,1);header.Children.Add(edit);
         AutomationProperties.SetAutomationId(edit, "Found.DocumentPicker.Edit"); edit.Click += (_, _) => { Retry = true; Close(); };
-        open = new Button { Content = "Открыть в новом окне", Width = 155, Height = 23 };
-        Canvas.SetLeft(open, summaryWidth + 91 + SystemParameters.VerticalScrollBarWidth); Canvas.SetTop(open, 8); header.Children.Add(open);
+        open = new Button { Content = "Открыть в новом окне", Width = 155, Height = 23,Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Top };
+        Grid.SetColumn(open,2);header.Children.Add(open);
         AutomationProperties.SetAutomationId(open, "Found.DocumentPicker.Open");
         open.ToolTip = openDocument is null ? "Отдельное окно документа относится к этапу B10." : null;
         open.Click += (_, _) => { if (openDocument is not null && controller.Details is { } card) { open.IsEnabled = false; externalTask = OpenAsync(card.DocumentId); } };
@@ -126,9 +130,13 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         AttachPaging(people, () => surface.PeopleOffset, () => surface.HasMorePeople, surface.PeoplePageAsync);
         controller.PropertyChanged += Changed; surface.PropertyChanged += Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged += Changed;
-        Loaded += async (_, _) => { if (!controller.Loaded) await controller.LoadPageAsync(token: lifetime.Token); Update(); };
+        Loaded += async (_, _) => {initial=InitializeAsync();await initial;};
         Closed += (_, _) => completion.TrySetResult(); Update();
     }
+    private async Task InitializeAsync(){if(!controller.Loaded)await controller.LoadPageAsync(token:lifetime.Token);if(!closing)Update();}
+    /// <summary>Attaches the main owner's bounded notification/file registration before Show; this View owns its drain.</summary>
+    internal void AttachNotifications(IAsyncDisposable registration)
+    {if(notifications is not null||closing)throw new InvalidOperationException("Picker registration is already attached or closed.");notifications=registration;}
     private void ConfigureLinks()
     {
         var style = new Style(typeof(TreeViewItem));
@@ -210,9 +218,10 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         var failures=new List<Exception>();
         try
         {
+            if(notifications is not null)try{await notifications.DisposeAsync();}catch(Exception error){failures.Add(error);}
             // Native browser and thumbnail bindings must drain before the borrowed preview lease is released.
             if(contentSurface is not null)try{await contentSurface.DisposeAsync();}catch(Exception error){failures.Add(error);}
-            try{await Task.WhenAll(controller.DisposeAsync().AsTask(),surface.DisposeAsync().AsTask(),externalTask);}
+            try{await Task.WhenAll(controller.DisposeAsync().AsTask(),surface.DisposeAsync().AsTask(),externalTask,initial);}
             catch(Exception error){failures.Add(error);}
         }
         finally
