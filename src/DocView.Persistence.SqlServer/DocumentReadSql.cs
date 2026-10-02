@@ -22,6 +22,8 @@ internal static class DocumentReadSql
                 return(CatalogSql.ReadGuard+CatalogSql.Dates,CatalogSql.DocumentFilter);
             case DocumentNodeContext node:
                 DocumentNodeSql.Parameters(node,values);return("",DocumentNodeSql.Filter);
+            case SearchResultsContext search:
+                return SearchResultsSql.For(search,values);
             default:throw new ArgumentException("Unknown document read context.");
         }
     }

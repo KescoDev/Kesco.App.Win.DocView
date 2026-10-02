@@ -1,4 +1,4 @@
-using DocView.Application;
+﻿using DocView.Application;
 using DocView.DataAccess;
 using DocView.Infrastructure;
 using DocView.Persistence.SqlServer;
@@ -104,7 +104,16 @@ internal static class Program
         using var simulatedQueries = database is null ? new SimulatedSavedQueryStore() : null;
         ISavedQueryStore queryStore = database is null ? simulatedQueries! : new SqlSavedQueryStore(database);
         var savedQueries = new SavedQueryService(queryStore, new LegacySearchXmlAdapter(), logging.CreateLogger<SavedQueryService>());
-        IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader) : new SqlMessageReader(database);
+        ISearchResultsReader searchReader = database is not null ? new SqlSearchResultsReader(database) :
+            new SimulatedSearchResultsReader((SimulatedFoundSearchStore)foundStore,
+                new Dictionary<int,ISavedQueryStore>{{1,queryStore}},
+                Enumerable.Range(1,125).Select(i=>new DocView.Domain.DocumentDetails(1000+i,
+                    $"Тестовый договор {i:000}","Договор",$"Т-{i:000}",new DateTime(2026,9,30).AddDays(-i),"",
+                    i==125?(byte)1:(byte)0,null,new(2026,9,30),new(2026,10,1))));
+        if(simulatedCatalog is not null)simulatedCatalog.SearchSource=searchReader;
+        var searchResults = new SearchResultsController(new SearchResultsBrowser(searchReader,logging.CreateLogger<SearchResultsBrowser>()),
+            new SearchXmlAnalyzer(new LegacySearchXmlAdapter()));
+        IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader) : new SqlMessageReader(database);
         var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
@@ -160,6 +169,6 @@ internal static class Program
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
             () => new FoundSearchController(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
                 criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),catalog,
-            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple)));
+            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults));
     }
 }

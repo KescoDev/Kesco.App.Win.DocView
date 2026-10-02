@@ -69,7 +69,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <summary>Checks only requested legacy hierarchy dependencies before writing; missing views cannot broaden the query.</summary>
     /// <remarks>The imported stand lacks these two views. Do not invent a replacement hierarchy, alter schema,
     /// or silently drop the filter. Ordinary searches make no capability query.</remarks>
-    private async Task EnsureHierarchyAsync(FoundCriteriaSearch request, CancellationToken token)
+    internal async Task EnsureHierarchyAsync(FoundCriteriaSearch request, CancellationToken token)
     {
         var messages = request.Criteria.OfType<MessageSearchCriterion>();
         bool managers = messages.Any(x => x.ManagersExcluding.HasValue), subordinates = messages.Any(x => x.SubordinatesExcluding.HasValue);
@@ -84,7 +84,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <summary>Compiles only the closed typed predicate set; parameter values never become SQL text or identifiers.</summary>
     /// <remarks>XML ID parameters avoid SQL2008R2's scalar-parameter limit. Date bounds retain legacy half-open days.
     /// All matches remain server-side within the same transaction as result replacement; SQL authorization stays in vwДокументы.</remarks>
-    private static (string Declarations, string Predicate, Dictionary<string, object?> Parameters) Compile(FoundCriteriaSearch request)
+    internal static (string Declarations, string Predicate, Dictionary<string, object?> Parameters) Compile(FoundCriteriaSearch request)
     {
         var declarations = new List<string>(); var predicates = new List<string>();
         var parameters = new Dictionary<string, object?> { ["Mode"] = (int)request.Mode };
@@ -194,7 +194,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <summary>Checks physical content existence only for IDs already selected by an authorized document view.</summary>
     /// <remarks>Base-table EXISTS avoids confusing content-view filtering with corruption; no contents are returned.
     /// Never call for unverified input IDs. A missing main-image pointer or file is a different failure.</remarks>
-    private static string MissingContent(string authorizedId) => $"""
+    internal static string MissingContent(string authorizedId) => $"""
         NOT EXISTS(SELECT 1 FROM dbo.ДокументыДанные e WHERE e.КодДокумента={authorizedId})
         AND NOT EXISTS(SELECT 1 FROM dbo.ИзображенияДокументов i WHERE i.КодДокумента={authorizedId})
         """;
@@ -202,7 +202,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <summary>DIV-014 physical existence check, scoped to authorized IDs just like MissingContent.</summary>
     /// <remarks>Only a document-level type-1 completion signature refers to the electronic form here.
     /// Image annulment, ordinary signatures and stamps do not satisfy this diagnostic.</remarks>
-    private static string SignatureWithoutForm(string authorizedId) => $"""
+    internal static string SignatureWithoutForm(string authorizedId) => $"""
         NOT EXISTS(SELECT 1 FROM dbo.ДокументыДанные e WHERE e.КодДокумента={authorizedId})
         AND EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s WHERE s.КодДокумента={authorizedId}
             AND s.ТипПодписи=1 AND s.КодИзображенияДокумента IS NULL)

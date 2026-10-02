@@ -30,6 +30,9 @@ public sealed class SqlMessageReader(IDatabaseExecutor database) : IMessageReade
                 guard=CatalogSql.ReadGuard+CatalogSql.Dates+$"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND {CatalogSql.DocumentFilter}) RETURN;";break;
             case DocumentNodeContext node:
                 DocumentNodeSql.Parameters(node,parameters);guard=$"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND {DocumentNodeSql.Filter}) RETURN;";break;
+            case SearchResultsContext search:
+                var scope=SearchResultsSql.For(search,parameters);
+                guard=scope.Prelude+$"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND {scope.Predicate}) RETURN;";break;
             default:throw new ArgumentException("Unknown document context.",nameof(context));
         }
         try

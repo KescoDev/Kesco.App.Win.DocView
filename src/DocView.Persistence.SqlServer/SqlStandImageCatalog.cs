@@ -35,6 +35,8 @@ public sealed class SqlStandImageCatalog(IDatabaseExecutor database, string mach
                 guard=CatalogSql.ReadGuard+CatalogSql.Dates;filter=CatalogSql.DocumentFilter;break;
             case DocumentNodeContext node:
                 DocumentNodeSql.Parameters(node,parameters);guard="";filter=DocumentNodeSql.Filter;break;
+            case SearchResultsContext search:
+                (guard,filter)=SearchResultsSql.For(search,parameters);break;
             default:throw new ArgumentException("Unknown document context.",nameof(context));
         }
         string sql = guard+$"""

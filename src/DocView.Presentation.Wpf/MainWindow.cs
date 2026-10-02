@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -72,10 +72,10 @@ internal sealed partial class MainWindow : Window
     internal MainWindow(ArchiveViewModel model, bool demo, IAsyncDisposable logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkController>? documentWorkFactory = null, Func<WorkFolderKey,int[],bool,WorkBatchController>? workBatchFactory = null, WorkHistoryController? history=null, Func<MailingListController>? mailingFactory=null,Func<WorkFolderKey,int[],MessageSendController>? sendFactory=null,
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
-        CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null)
+        CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
-        workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)));
+        workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults);
         this.lookupFactory=lookupFactory??throw new ArgumentNullException(nameof(lookupFactory));
         interactions = new(model);
         this.previewResources = previewResources;
@@ -142,16 +142,31 @@ internal sealed partial class MainWindow : Window
         tree.SelectedItemChanged += async (_, e) =>
         {
             if(model.IsReconcilingSelection||workspace.IsApplyingState)return;
-            if(e.NewValue is FolderNode folder && (workspace.IsCatalog||!ReferenceEquals(folder,model.SelectedFolder)))await RunAsync(()=>workspace.SelectAsync(folder));
+            if(e.NewValue is SearchNavigationNode found&&!found.IsPlaceholder&&(!workspace.IsSearch||!ReferenceEquals(workspace.Search?.Selected,found)))
+            {await RunAsync(()=>SelectSearchNodeAsync(found));return;}
+            if(e.NewValue is FolderNode folder && (!workspace.IsWork||!ReferenceEquals(folder,model.SelectedFolder)))await RunAsync(()=>workspace.SelectAsync(folder));
             else if(e.NewValue is CatalogNavigationNode catalogNode&&!catalogNode.IsPlaceholder&&(!workspace.IsCatalog||workspace.Catalog.Path!=catalogNode.Item.Path||workspace.Catalog.Preferences is null))await RunAsync(()=>workspace.SelectAsync(catalogNode));
             else if(e.NewValue is CatalogDocumentNode pinned&&!pinned.IsPlaceholder&&(!workspace.IsCatalog||workspace.Catalog.ReadContext!=new DocumentNodeContext(pinned.DocumentId,pinned.Direction)))await RunAsync(()=>workspace.SelectAsync(pinned));
         };
         tree.AddHandler(TreeViewItem.ExpandedEvent,new RoutedEventHandler(async(_,e)=>
         {if(e.OriginalSource is TreeViewItem {DataContext:CatalogNavigationNode node})await RunAsync(()=>workspace.ExpandAsync(node));
+         else if(e.OriginalSource is TreeViewItem {DataContext:SearchNavigationNode found}&&workspace.Search is {} search&&!found.Loaded)await RunAsync(()=>search.ChildrenAsync(found));
          else if(e.OriginalSource is TreeViewItem {DataContext:CatalogDocumentNode pinned})await RunAsync(()=>workspace.Catalog.ExpandPinnedAsync(pinned));}));
         tree.AddHandler(TreeViewItem.SelectedEvent, new RoutedEventHandler((_, e) => { if (e.OriginalSource is TreeViewItem item) item.BringIntoView(); }));
         tree.ContextMenuOpening += (_, e) =>
         {
+            if(tree.SelectedItem is SearchNavigationNode found&&workspace.Search is {} search)
+            {
+                tree.ContextMenu.Items.Clear();
+                if(found.QueryId is null&&!found.IsPlaceholder)
+                {
+                    void Page(string caption,int offset){var item=new MenuItem{Header=caption};item.Click+=async(_,_)=>await RunAsync(()=>search.ChildrenAsync(found,offset));tree.ContextMenu.Items.Add(item);}
+                    Page("Обновить запросы",found.Offset);
+                    if(found.Offset>0)Page("Предыдущие запросы",Math.Max(0,found.Offset-100));
+                    if(found.HasMore)Page("Следующие запросы",checked(found.Offset+100));
+                }
+                e.Handled=tree.ContextMenu.Items.Count==0;return;
+            }
             if(tree.SelectedItem is CatalogNavigationNode node)
             {PrepareCatalogContextMenu(tree.ContextMenu,node);e.Handled=tree.ContextMenu.Items.Count==0;return;}
             if(tree.SelectedItem is CatalogDocumentNode pinned)
@@ -297,7 +312,7 @@ internal sealed partial class MainWindow : Window
             if(documentPeople is {} people&&(people.Context!=workspace.ReadContext||workspace.Details?.DocumentId!=people.DocumentId))
             {people.Cancel();if(documents.ContextMenu is {} menu)menu.IsOpen=false;}
             subscriptions?.SelectDocument(workspace.Details?.DocumentId);
-            if(workspace.IsCatalog&&!ReferenceEquals(lastGridPage,workspace.Documents))
+            if(!workspace.IsWork&&!ReferenceEquals(lastGridPage,workspace.Documents))
             {
                 lastGridPage=workspace.Documents;restoringGridSelection=true;
                 try{documents.SelectedItems.Clear();if(workspace.Details is {} details&&workspace.Documents.FirstOrDefault(x=>x.DocumentId==details.DocumentId) is {} row)documents.SelectedItem=row;}
@@ -318,7 +333,7 @@ internal sealed partial class MainWindow : Window
         notifications.SetAvailability(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
             && folderController.ActiveEditor is null && catalogDialog is null && workWindow is null
             && history?.IsBusy != true && model.ReadMarks?.IsBusy != true,workspace.IsBusy||workspace.IsCardBusy);
-        model.ReadMarks?.SetSuspended(closing || workspace.IsCatalog || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy==true);
+        model.ReadMarks?.SetSuspended(closing || !workspace.IsWork || folderController.ActiveEditor is not null || workWindow is not null || history?.IsBusy==true);
         refresh.IsEnabled = !closing && !workspace.IsBusy && folderController.ActiveEditor is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true;
         if(markRead is not null)
         {
@@ -330,8 +345,8 @@ internal sealed partial class MainWindow : Window
         if(mailingLists is not null)mailingLists.IsEnabled=CanOpenMailingLists;
         if(sendMessage is not null)sendMessage.IsEnabled=CanOpenSend;
         createFolder.IsEnabled = CanCreateFolder();
-        deleteFolder.IsEnabled = !closing && !workspace.IsCatalog && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanDelete;
-        moveFolder.IsEnabled = !closing && !workspace.IsCatalog && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanMove;
+        deleteFolder.IsEnabled = !closing && workspace.IsWork && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanDelete;
+        moveFolder.IsEnabled = !closing && workspace.IsWork && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanMove;
         findDocument.IsEnabled = CanOpenDocumentWork;
         searchDocuments.IsEnabled = CanOpenSearch;
         workPlaces.IsEnabled = CanOpenDocumentWork && workspace.Details is not null;
@@ -418,7 +433,7 @@ internal sealed partial class MainWindow : Window
             pageImage.Width = Math.Min(frame.Width, Math.Max(100, imageScroll.ActualWidth - 24)) * preview.Resolution / 1600d;
     }
 
-    private bool CanRenameFolder() => !closing && !workspace.IsCatalog && catalogDialog is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanRename;
+    private bool CanRenameFolder() => !closing && workspace.IsWork && catalogDialog is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanRename;
 
     /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
     private Task OpenRenameAsync()
@@ -436,7 +451,7 @@ internal sealed partial class MainWindow : Window
         return Task.CompletedTask;
     }
 
-    private bool CanCreateFolder() => !closing && !workspace.IsCatalog && catalogDialog is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanCreate;
+    private bool CanCreateFolder() => !closing && workspace.IsWork && catalogDialog is null && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.CanCreate;
 
     /// <summary>Maps native ordinary/Ctrl drag gestures to the same captured controller used by the destination dialog.</summary>
     /// <remarks>DragDrop only tracks the user's gesture; database work starts asynchronously after it returns. Foreign/process data is rejected.</remarks>
@@ -455,7 +470,7 @@ internal sealed partial class MainWindow : Window
             var delta = e.GetPosition(tree) - start;
             if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             origin = null;
-            if (workspace.IsCatalog || catalogDialog is not null || workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
+            if (!workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanMove || source?.Key != model.SelectedFolder?.Key) return;
             await RunAsync(async () =>
             {
                 var operation = folderController.BeginMove(); drag = operation; destination = null; UpdateState();
@@ -497,7 +512,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
     private Task OpenMoveAsync()
     {
-        if (closing || workspace.IsCatalog || catalogDialog is not null || workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanMove) return Task.CompletedTask;
+        if (closing || !workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanMove) return Task.CompletedTask;
         var operation = folderController.BeginMove();
         folderEditor = new FolderMoveWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -512,7 +527,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
     private Task OpenDeleteAsync()
     {
-        if (closing || workspace.IsCatalog || workWindow is not null || catalogDialog is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanDelete) return Task.CompletedTask;
+        if (closing || !workspace.IsWork || workWindow is not null || catalogDialog is not null || history?.IsBusy==true || model.ReadMarks?.IsBusy==true || !folderController.CanDelete) return Task.CompletedTask;
         var operation = folderController.BeginDelete();
         folderEditor = new FolderDeleteWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -582,7 +597,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Captures only selected rows of the current page; stale UI containers cannot redirect a batch after navigation.</summary>
     private int[] CapturedDocumentIds()=>CapturedDocuments().Select(x=>x.DocumentId).Distinct().ToArray();
     private bool CanOpenDocumentWork => !closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null && documentWorkFactory is not null && OwnEmployeeId.HasValue;
-    private WorkDocument[] CapturedDocuments()=>!workspace.IsCatalog?documents?.SelectedItems.OfType<ArchiveDocumentRow>().Where(row=>row.Work is not null).Select(row=>row.Work!).Where(d=>model.Documents.Contains(d)).ToArray()??[]:[];
+    private WorkDocument[] CapturedDocuments()=>workspace.IsWork?documents?.SelectedItems.OfType<ArchiveDocumentRow>().Where(row=>row.Work is not null).Select(row=>row.Work!).Where(d=>model.Documents.Contains(d)).ToArray()??[]:[];
     private bool CanMarkMessages=>!closing && !model.IsBusy && model.ReadMarks is {IsBusy:false,RequiresRefresh:false} &&
         workWindow is null && folderController.ActiveEditor is null && history?.IsBusy!=true && CapturedDocuments().Length>0;
     /// <summary>Captures the current selection for the controller; Space only reads, the toolbar toggles based on any unread row.</summary>
@@ -608,7 +623,7 @@ internal sealed partial class MainWindow : Window
     private Task OpenDocumentWorkAsync(int? documentId)
     {
         if (!CanOpenDocumentWork) return Task.CompletedTask;
-        var operation = documentWorkFactory!(!workspace.IsCatalog&&model.SelectedFolder?.CanManageWork == true ? model.SelectedFolder.Key.EmployeeId : OwnEmployeeId!.Value); workController = operation;
+        var operation = documentWorkFactory!(workspace.IsWork&&model.SelectedFolder?.CanManageWork == true ? model.SelectedFolder.Key.EmployeeId : OwnEmployeeId!.Value); workController = operation;
         workWindow = new DocumentWorkWindow(operation, documentId) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {

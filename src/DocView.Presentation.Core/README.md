@@ -161,3 +161,9 @@ whole ID/flag triples (DIV-018/038), preserves original drafts, and resolves onl
 realized selected-name chunks. A rapid accept observes the owned selection task
 and the View rechecks its captured identity. These contracts remain UI-neutral;
 DocumentTypeLookupTests cover latest completion, deadlines, disposal and exact edits.
+
+SearchResultsController owns read-only Found/saved-query navigation, lazy query
+names, explicit XML review and separate bounded metadata reads. ArchiveWorkspaceController
+routes Work, Catalog and Search explicitly; search rows never receive fabricated
+work-placement capabilities. Refresh repeats source membership and invalidates
+changed saved-query XML. Stage-level tests/GUI for this B08 reopening are pending.

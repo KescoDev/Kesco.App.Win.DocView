@@ -3,8 +3,22 @@
 Дополнение обязательного задания B08, baseline docView_old cda8bc4.
 Анализ 2026-10-02 после завершённого B09 type-picker checkpoint 10d478a.
 Эта работа имеет приоритет перед следующими lookup Views: их GUI должен
-запускаться из правильной оболочки поиска. Новая логика ещё не реализована;
+запускаться из правильной оболочки поиска. Реализация продолжается;
 старые 902 B08 checks подтверждают ранее проверенные контракты, не эти пробелы.
+
+Текущий implementation checkpoint 2026-10-02: metadata и atomic checkbox
+policy реализованы; добавлены typed Found/saved-query read contexts, SQL reader
+и симулятор с общим criterion engine без записи Found при чтении запроса.
+Переносимый SearchResultsController и общий workspace различают Work/Catalog/
+Search; lazy query names, paging, cards, сообщения/связи/people и SQL image
+membership используют фактический read context. Сохранённый XML сравнивается
+с подтверждённым snapshot; изменённый запрос требует повторного открытия.
+Root-узлы подтверждены FolderTree.CreateFoundRoot/PrepareAndAddFoundNode:
+это отдельные корни для текущего сотрудника и разрешённых замещений.
+Симулятор даёт доступ только явно переданным owner stores; production grants
+и SQL isolation этим не моделируются. Сборка подтверждена; новые SQL/GUI/tests
+ещё не выполнялись, до завершения логики области. Source editor shell, tree
+saved actions и завершение поиска в главном Found-grid ещё в работе.
 
 ## Проверенные входы и внешний вид
 
@@ -88,6 +102,18 @@ SQL-критериев и атомарного Found от этого не ста
    SQL всегда повторно проверяет authorized documents + настоящий Found scope;
    messages/images/links используют тот же typed scope. Не выдавать root как
    unrestricted catalog и не менять схему. Simulator задаёт те же факты.
+   Call-path подтверждён: DocGrid.loader_FoundDocs → DocumentDALC.GetFoundDocs;
+   loader_QueryDocs → GetSQL → GetQueryDocs. Последний только читает документы,
+   не заменяя persisted Found. vwДокументыНайденные/Список ограничены реальным SID;
+   root чужого сотрудника не расширяет права и возвращает пусто. vwЗапросы использует
+   fn_ТекущийСотрудник и допускает авторизованное чтение запросов замещаемых лиц.
+   Владелец узла определяет read marks; текущий оператор — динамические условия.
+   Организация ограничивает только бухгалтерские отметки, не весь поиск. Чтение
+   saved scope повторно проверяет доступ и точный исходный XML snapshot. Порядок
+   главного Found-grid: дата документа DESC + ID для устойчивых страниц. Прежний
+   служебный IFoundSearchStore.ReadAsync не заменяет этот source-specific read API.
+   NotFoundDialog_DialogEvent при Yes повторно открывает тот же XML; No оставляет
+   пустые «Найденные». Начало нового поиска не должно уничтожать предыдущий XML.
 4. Shared ArchiveWorkspace/MainWindow: источник Found в основном дереве,
    saved-query children lazy, DocGrid paging/selection/cancel, реальный viewer
    context, refresh/notification и remove-membership. Work mutations получают

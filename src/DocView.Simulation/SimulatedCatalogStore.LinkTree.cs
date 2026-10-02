@@ -30,6 +30,7 @@ public sealed partial class SimulatedCatalogStore : IDocumentLinkTreeReader
         DocumentLinkNodeKey? parent,DocumentLinkViewPreferences preferences,PageRequest page,CancellationToken token)
     {
         bool workAllowed=context is WorkDocumentContext work&&WorkSource is {} source&&await source.GetDocumentAsync(work.Folder,documentId,token) is not null;
+        bool searchAllowed=context is SearchResultsContext search&&SearchSource is {} searchSource&&await searchSource.ReadDetailsAsync(search,documentId,token) is not null;
         await gate.WaitAsync(token);try
         {
             if(direction is not(CatalogLinkDirection.Bases or CatalogLinkDirection.Results))throw new ArgumentException("Invalid direction.");
@@ -37,7 +38,7 @@ public sealed partial class SimulatedCatalogStore : IDocumentLinkTreeReader
             {
                 CatalogDocumentContext catalog=>this.preferences==catalog.Preferences&&Eligible(catalog.Path,catalog.Preferences).Any(x=>x.Row.DocumentId==documentId),
                 DocumentNodeContext node=>documents.Any(x=>x.Row.DocumentId==node.RootDocumentId)&&(node.RootDocumentId==documentId||RelatedIds(node.RootDocumentId,node.Direction).Contains(documentId)),
-                WorkDocumentContext=>workAllowed,_=>false
+                WorkDocumentContext=>workAllowed,SearchResultsContext=>searchAllowed,_=>false
             };
             if(!allowed)return new([],false);
             var related=EffectiveLinks.Where(x=>direction==CatalogLinkDirection.Bases?x.Result==documentId:x.Basis==documentId)

@@ -23,6 +23,11 @@ older branch/publication instructions below:
 - Write the new application from scratch in `C:\docView_migration\docView`, on
   local branch `codex/docview-rewrite`. Source folder structure may differ from
   legacy; preserve business behavior and recognizable UI structure/workflows.
+- On 2026-10-02 the user deferred repository/history splitting and asked to resume
+  business migration. Keep the current source layout until splitting is explicitly
+  resumed. Its uncommitted preparation is preserved in the stash named
+  `Deferred repository split preparation by user request 2026-10-02`; do not apply
+  it during B08 work. No GitHub publication is authorized.
 - **Visual legacy parity is mandatory:** reproduce the legacy GUI in the new
   project as visually identically as practical, rather than merely preserving
   its general style. This latest user requirement supersedes the weaker visual

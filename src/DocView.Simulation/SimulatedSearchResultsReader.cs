@@ -1,0 +1,67 @@
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Simulation;
+
+/// <summary>Read-only stand search navigation over the existing criterion engine and explicit owner query stores.</summary>
+/// <remarks>Composition owns all borrowed stores; this adapter copies only metadata fixtures and owner mapping.
+/// A represented query owner must be explicitly supplied. Found remains restricted to the engine's operator.
+/// Calls propagate cancellation without retries or background tasks. Query XML is rechecked before each read;
+/// these separate in-memory snapshots emulate membership, not SQL transaction/isolation or production grants.</remarks>
+public sealed class SimulatedSearchResultsReader : ISearchResultsReader
+{
+    private readonly SimulatedFoundSearchStore found;
+    private readonly IReadOnlyDictionary<int, ISavedQueryStore> queries;
+    private readonly IReadOnlyDictionary<int, DocumentDetails> metadata;
+
+    /// <summary>Copies explicit stand card facts; missing metadata is a fixture error, never an invented document.</summary>
+    public SimulatedSearchResultsReader(SimulatedFoundSearchStore found,
+        IReadOnlyDictionary<int, ISavedQueryStore> queryOwners, IEnumerable<DocumentDetails> metadata)
+    {
+        this.found = found;
+        queries = queryOwners.ToDictionary(x => x.Key, x => x.Value);
+        this.metadata = metadata.ToDictionary(x => x.DocumentId);
+    }
+
+    /// <inheritdoc />
+    public async Task<FoundDocumentPage> ReadDocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token)
+    {
+        if (!await IsCurrentAsync(context, token).ConfigureAwait(false)) return new([], false);
+        return await found.ReadResultsAsync((context as SavedQueryDocumentContext)?.Query, page, token).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<DocumentDetails?> ReadDetailsAsync(SearchResultsContext context, int documentId, CancellationToken token)
+    {
+        if (!await IsCurrentAsync(context, token).ConfigureAwait(false)) return null;
+        var row = await found.ReadResultAsync((context as SavedQueryDocumentContext)?.Query, documentId, token).ConfigureAwait(false);
+        if (row is null) return null;
+        if (!metadata.TryGetValue(documentId, out var card)) throw new InvalidOperationException("Missing synthetic search card metadata.");
+        return card with { Title = row.Title, TypeName = row.TypeName, Number = row.Number,
+            DocumentDate = row.DocumentDate, Description = row.Description, MainImageId = row.MainImageId };
+    }
+
+    /// <inheritdoc />
+    public Task<SavedQueryPage> ReadQueriesAsync(int employeeId, PageRequest page, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return queries.TryGetValue(employeeId, out var source) ? source.ListAsync(page, token) : Task.FromResult(new SavedQueryPage([], false));
+    }
+
+    /// <inheritdoc />
+    public Task<SavedQuerySnapshot?> ReadQueryAsync(int employeeId, int queryId, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return queries.TryGetValue(employeeId, out var source) ? source.ReadAsync(queryId, token) : Task.FromResult<SavedQuerySnapshot?>(null);
+    }
+
+    /// <summary>Owner identity is insufficient: saved XML must still equal the exact reviewed source.</summary>
+    private async Task<bool> IsCurrentAsync(SearchResultsContext context, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (context is FoundDocumentContext) return context.EmployeeId == found.OperatorId;
+        if (context is not SavedQueryDocumentContext saved) throw new ArgumentException("Unknown search context.");
+        var current = await ReadQueryAsync(saved.EmployeeId, saved.Snapshot.Id, token).ConfigureAwait(false);
+        return current is not null && StringComparer.Ordinal.Equals(current.Xml, saved.Snapshot.Xml);
+    }
+}

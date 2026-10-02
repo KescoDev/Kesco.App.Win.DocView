@@ -249,3 +249,10 @@ directory materialization. Read-only calls require a registered principal and
 never initialize settings. Two rollback SQL tests include original predicate
 comparison; SQL2008R2 runtime and production collation/corpus remain unverified.
 
+SqlSearchResultsReader implements the source FoundNode/GetQueryDocs read-only
+contract. SearchResultsSql reuses reviewed typed predicates, authorized views and
+an exact saved-XML comparison for cards/media/messages/links. Owner controls read
+marks; operator resolves dynamic criteria; organization affects accounting marks
+only. Direct saved-query reads never call the found-set mutation. New runtime SQL
+validation is pending the reopened B08 testing phase; no schema changes are made.
+

@@ -23,6 +23,8 @@ public sealed partial class SqlCatalogStore : IDocumentPeopleReader
             case DocumentNodeContext node:
                 DocumentNodeSql.Parameters(node,parameters);
                 filter=DocumentNodeSql.Filter;break;
+            case SearchResultsContext search:
+                (guard,filter)=SearchResultsSql.For(search,parameters);break;
             default:throw new ArgumentException("Unknown document read context.");
         }
         var rows=await database.QueryAsync<LookupEntry>("Catalog.DocumentPeople",guard+$"""

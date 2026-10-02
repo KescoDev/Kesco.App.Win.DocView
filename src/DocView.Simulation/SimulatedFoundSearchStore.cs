@@ -1,4 +1,4 @@
-using DocView.Application;
+﻿using DocView.Application;
 using DocView.Domain;
 
 namespace DocView.Simulation;
@@ -7,7 +7,7 @@ namespace DocView.Simulation;
 /// <remarks>Owns its in-memory document catalog and result set. One semaphore protects read/write snapshots;
 /// a replacement is built separately and published only after the cancellation check. No schema or production
 /// authorization is simulated. Tests may inject a pre-commit failure; callers own and await all tasks.</remarks>
-public sealed class SimulatedFoundSearchStore : IFoundSearchStore, IFoundResultEditor
+public sealed partial class SimulatedFoundSearchStore : IFoundSearchStore, IFoundResultEditor
 {
     /// <inheritdoc />
     public async Task<FoundSearchReceipt?> RemoveAsync(int documentId, CancellationToken token)
@@ -118,115 +118,7 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore, IFoundResultE
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            var matches = documents.Keys.ToHashSet();
-            bool imageGroupApplied = false;
-            static bool IsImageGroup(DocumentCriterion item) => item is ImageRangeCriterion or ImageFormatCriterion or ImageActorCriterion or ImageDateCriterion or ImageStorageCriterion { Excluded: false };
-            foreach (var criterion in request.Criteria)
-            {
-                token.ThrowIfCancellationRequested();
-                if (IsImageGroup(criterion))
-                {
-                    if (imageGroupApplied) continue;
-                    var matcher = SimulatedImageMetadataSearch.Compile(request.Criteria.Where(IsImageGroup).ToArray(),storageCatalog);
-                    matches.RemoveWhere(id => imageMetadata.TryGetValue(id,out var images)
-                        ? !images.Any(row => matcher(row.StorageId,row))
-                        : !imageStorages[id].Any(storageId => matcher(storageId,null)));
-                    imageGroupApplied = true;
-                    continue;
-                }
-                if (criterion is DocumentIdsCriterion ids)
-                {
-                    if (ids.RequireAll && ids.Ids.Count > 1) matches.Clear();
-                    else matches.IntersectWith(ids.Ids);
-                }
-                else if (criterion is MessageSearchCriterion message)
-                {
-                    matches.RemoveWhere(id => !(messages.GetValueOrDefault(id) ?? []).Any(row => row.Matches(message)));
-                }
-                else if (criterion is SignatureSearchCriterion signature)
-                {
-                    matches.RemoveWhere(id => !signatureFacts[id].Matches(signature));
-                }
-                else if (criterion is PersonSearchCriterion person)
-                {
-                    var matcher = people.Compile(person);
-                    matches.RemoveWhere(id => !matcher(id));
-                }
-                else if (criterion is DocumentRelationCriterion relation)
-                {
-                    matches.IntersectWith(links.Resolve(relation));
-                }
-                else if (criterion is LinkedDocumentTypeCriterion linkedType)
-                {
-                    var types = linkedType.Types is null ? null : (typeCatalog ?? throw new InvalidOperationException("Missing synthetic type catalog.")).Resolve(linkedType.Types);
-                    matches.RemoveWhere(id => links.Neighbors(id, linkedType.Basis).Any(linked =>
-                        types is null || types.Contains(documentTypes[linked])) != linkedType.Exists);
-                }
-                else if (criterion is RecordedEditorCriterion or FormAmountCriterion or PaymentDateCriterion or ContractCuratorCriterion or AccountingDocumentCriterion or AccountingPostingCriterion or FinancialOperationCriterion)
-                {
-                    matches.RemoveWhere(id => !formFinancialFacts[id].Matches(criterion));
-                }
-                else if (criterion is DocumentWorkCriterion work)
-                {
-                    if (visibleWork.TryGetValue(work.EmployeeId ?? currentEmployeeId, out var workIds)) matches.IntersectWith(workIds);
-                    else matches.Clear();
-                }
-                else if (criterion is DocumentTextCriterion text)
-                {
-                    string searchCopy = DocumentSearchEquivalence.Normalize(text.Value);
-                    matches.RemoveWhere(id => !MatchesText(documents[id], textCopies[id], text, searchCopy));
-                }
-                else if (criterion is DocumentCompletionCriterion completion)
-                {
-                    matches.RemoveWhere(id => !completionSnapshots[id].Matches(completion));
-                }
-                else if (criterion is FreeSearchCriterion free)
-                {
-                    matches.IntersectWith(freeSearch.Match(free));
-                }
-                else if (criterion is DocumentDescriptionCriterion description)
-                {
-                    matches.RemoveWhere(id =>
-                    {
-                        string value = descriptions.GetValueOrDefault(id) ?? "";
-                        bool Contains(string term) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
-                        return !(description.RequireAll ? description.Terms.All(Contains) : description.Terms.Any(Contains));
-                    });
-                }
-                else if (criterion is DocumentTypeCriterion type)
-                {
-                    var typeIds = (typeCatalog ?? throw new InvalidOperationException("Missing synthetic type catalog.")).Resolve(type);
-                    matches.RemoveWhere(id => !typeIds.Contains(documentTypes[id]));
-                }
-                else if (criterion is PrintedFormCriterion form)
-                {
-                    matches.RemoveWhere(id => !SimulatedPrintedFormSearch.Matches(printedForms.GetValueOrDefault(id) ?? [], form));
-                }
-                else if (criterion is ImageStorageCriterion storage)
-                {
-                    matches.RemoveWhere(id =>
-                    {
-                        var locations = imageStorages[id];
-                        return locations.Length == 0 || locations.Any(x => storage.StorageId == 0 ? x != 0 : x == storage.StorageId);
-                    });
-                }
-                else if (criterion is IncomingFaxCriterion)
-                {
-                    matches.RemoveWhere(id => !(distributionEvents.GetValueOrDefault(id) ?? [])
-                        .Any(e => e.Channel == ImageDistributionChannel.Fax && !e.Outgoing));
-                }
-                else if (criterion is DocumentContentCriterion content)
-                {
-                    matches.RemoveWhere(id => (content.Kind == DocumentContentKind.ElectronicForm
-                        ? completionSnapshots[id].HasElectronicForm : completionSnapshots[id].HasImages) != content.Exists);
-                }
-                else if (criterion is ImageDistributionCriterion distribution)
-                {
-                    var matcher = new SimulatedDistributionMatcher(distribution);
-                    matches.RemoveWhere(id => !matcher.Matches(distributionEvents.TryGetValue(id, out var events) ? events : []));
-                }
-                else matches.RemoveWhere(id => !Matches(documents[id], criterion));
-            }
+            var matches = MatchCriteria(request, token);
             var next = new HashSet<int>(found);
             switch (request.Mode)
             {
@@ -239,6 +131,121 @@ public sealed class SimulatedFoundSearchStore : IFoundSearchStore, IFoundResultE
             return new(found.Count, found.Count(id => documents[id].ContentMissing), found.Count(id => documents[id].SignatureWithoutForm));
         }
         finally { gate.Release(); }
+    }
+    /// <summary>Evaluates the same immutable stand facts for writes and read-only saved queries.</summary>
+    /// <remarks>Called only while gate is held; returns an owned set and never changes Found membership.</remarks>
+    private HashSet<int> MatchCriteria(FoundCriteriaSearch request, CancellationToken token)
+    {
+        var matches = documents.Keys.ToHashSet();
+        bool imageGroupApplied = false;
+        static bool IsImageGroup(DocumentCriterion item) => item is ImageRangeCriterion or ImageFormatCriterion or ImageActorCriterion or ImageDateCriterion or ImageStorageCriterion { Excluded: false };
+        foreach (var criterion in request.Criteria)
+        {
+            token.ThrowIfCancellationRequested();
+            if (IsImageGroup(criterion))
+            {
+                if (imageGroupApplied) continue;
+                var matcher = SimulatedImageMetadataSearch.Compile(request.Criteria.Where(IsImageGroup).ToArray(),storageCatalog);
+                matches.RemoveWhere(id => imageMetadata.TryGetValue(id,out var images)
+                    ? !images.Any(row => matcher(row.StorageId,row))
+                    : !imageStorages[id].Any(storageId => matcher(storageId,null)));
+                imageGroupApplied = true;
+                continue;
+            }
+            if (criterion is DocumentIdsCriterion ids)
+            {
+                if (ids.RequireAll && ids.Ids.Count > 1) matches.Clear();
+                else matches.IntersectWith(ids.Ids);
+            }
+            else if (criterion is MessageSearchCriterion message)
+            {
+                matches.RemoveWhere(id => !(messages.GetValueOrDefault(id) ?? []).Any(row => row.Matches(message)));
+            }
+            else if (criterion is SignatureSearchCriterion signature)
+            {
+                matches.RemoveWhere(id => !signatureFacts[id].Matches(signature));
+            }
+            else if (criterion is PersonSearchCriterion person)
+            {
+                var matcher = people.Compile(person);
+                matches.RemoveWhere(id => !matcher(id));
+            }
+            else if (criterion is DocumentRelationCriterion relation)
+            {
+                matches.IntersectWith(links.Resolve(relation));
+            }
+            else if (criterion is LinkedDocumentTypeCriterion linkedType)
+            {
+                var types = linkedType.Types is null ? null : (typeCatalog ?? throw new InvalidOperationException("Missing synthetic type catalog.")).Resolve(linkedType.Types);
+                matches.RemoveWhere(id => links.Neighbors(id, linkedType.Basis).Any(linked =>
+                    types is null || types.Contains(documentTypes[linked])) != linkedType.Exists);
+            }
+            else if (criterion is RecordedEditorCriterion or FormAmountCriterion or PaymentDateCriterion or ContractCuratorCriterion or AccountingDocumentCriterion or AccountingPostingCriterion or FinancialOperationCriterion)
+            {
+                matches.RemoveWhere(id => !formFinancialFacts[id].Matches(criterion));
+            }
+            else if (criterion is DocumentWorkCriterion work)
+            {
+                if (visibleWork.TryGetValue(work.EmployeeId ?? currentEmployeeId, out var workIds)) matches.IntersectWith(workIds);
+                else matches.Clear();
+            }
+            else if (criterion is DocumentTextCriterion text)
+            {
+                string searchCopy = DocumentSearchEquivalence.Normalize(text.Value);
+                matches.RemoveWhere(id => !MatchesText(documents[id], textCopies[id], text, searchCopy));
+            }
+            else if (criterion is DocumentCompletionCriterion completion)
+            {
+                matches.RemoveWhere(id => !completionSnapshots[id].Matches(completion));
+            }
+            else if (criterion is FreeSearchCriterion free)
+            {
+                matches.IntersectWith(freeSearch.Match(free));
+            }
+            else if (criterion is DocumentDescriptionCriterion description)
+            {
+                matches.RemoveWhere(id =>
+                {
+                    string value = descriptions.GetValueOrDefault(id) ?? "";
+                    bool Contains(string term) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
+                    return !(description.RequireAll ? description.Terms.All(Contains) : description.Terms.Any(Contains));
+                });
+            }
+            else if (criterion is DocumentTypeCriterion type)
+            {
+                var typeIds = (typeCatalog ?? throw new InvalidOperationException("Missing synthetic type catalog.")).Resolve(type);
+                matches.RemoveWhere(id => !typeIds.Contains(documentTypes[id]));
+            }
+            else if (criterion is PrintedFormCriterion form)
+            {
+                matches.RemoveWhere(id => !SimulatedPrintedFormSearch.Matches(printedForms.GetValueOrDefault(id) ?? [], form));
+            }
+            else if (criterion is ImageStorageCriterion storage)
+            {
+                matches.RemoveWhere(id =>
+                {
+                    var locations = imageStorages[id];
+                    return locations.Length == 0 || locations.Any(x => storage.StorageId == 0 ? x != 0 : x == storage.StorageId);
+                });
+            }
+            else if (criterion is IncomingFaxCriterion)
+            {
+                matches.RemoveWhere(id => !(distributionEvents.GetValueOrDefault(id) ?? [])
+                    .Any(e => e.Channel == ImageDistributionChannel.Fax && !e.Outgoing));
+            }
+            else if (criterion is DocumentContentCriterion content)
+            {
+                matches.RemoveWhere(id => (content.Kind == DocumentContentKind.ElectronicForm
+                    ? completionSnapshots[id].HasElectronicForm : completionSnapshots[id].HasImages) != content.Exists);
+            }
+            else if (criterion is ImageDistributionCriterion distribution)
+            {
+                var matcher = new SimulatedDistributionMatcher(distribution);
+                matches.RemoveWhere(id => !matcher.Matches(distributionEvents.TryGetValue(id, out var events) ? events : []));
+            }
+            else matches.RemoveWhere(id => !Matches(documents[id], criterion));
+        }
+        return matches;
     }
     /// <summary>Uses prepared search copies for explicit metadata and unconverted names for legacy empty-title fallback.</summary>
     private static bool MatchesText(FoundDocument document, (string Title, string Number, string EnglishType) copies,

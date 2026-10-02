@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using DocView.Domain;
 using DocView.Application;
@@ -6,7 +6,7 @@ using DocView.Application;
 namespace DocView.Presentation.Core;
 
 /// <summary>One row in the legacy shared DocGrid, retaining its source identity without inventing work placements.</summary>
-/// <remarks>Only Work is eligible for existing work/read-mark actions. Catalog rows have their own selectors;
+/// <remarks>Only Work is eligible for existing work/read-mark actions. Catalog/search rows have their own selectors;
 /// mapping is bounded by the current server page and creates no visual containers.</remarks>
 public sealed record ArchiveDocumentRow(int DocumentId,string Title,string TypeName,string Number,DateTime? DocumentDate,
     string Description,bool IsRead,string AccountingMarks,DateTime? MessageAt,string AutomationId,WorkDocument? Work)
@@ -17,18 +17,23 @@ public sealed record ArchiveDocumentRow(int DocumentId,string Title,string TypeN
     /// <summary>Projects an archive row; a document code does not become a WorkItemId.</summary>
     public static ArchiveDocumentRow From(CatalogDocument row)=>new(row.DocumentId,row.Title,row.TypeName,row.Number,row.DocumentDate,
         row.Description,row.IsRead,row.AccountingMarks,null,$"Catalog.Document.{row.DocumentId}",null);
+    /// <summary>Projects a search row with no synthetic Work placement or mutation capability.</summary>
+    public static ArchiveDocumentRow From(FoundDocument row)=>new(row.DocumentId,row.Title,row.TypeName,row.Number,row.DocumentDate,
+        row.Description,row.IsRead,row.AccountingMarks,null,$"Found.Document.{row.DocumentId}",null);
 }
 
 /// <summary>Portable MVC coordinator for the legacy shared navigation tree, DocGrid and document surface.</summary>
 /// <remarks>The View calls and awaits methods on its context. Catalog owns a bounded queue; work owns its existing
 /// request slots. Context switches cancel old reads and invalidate selection continuations. Preview/messages
-/// remain owned by ArchiveViewModel; this coordinator owns/drains only Catalog and its subscriptions.
+/// remain owned by ArchiveViewModel; this coordinator owns/drains Catalog, Search and their subscriptions.
 /// It performs no SQL, decoding, read marks or work mutations.</remarks>
 public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDisposable
 {
     private readonly ArchiveViewModel work;
     private readonly LatestOperation linkCapability=new();
     private long selectionRevision;
+    private IReadOnlyList<FoundDocument>? searchPage;
+    private IReadOnlyList<SearchNavigationNode>? searchRoots;
     private IReadOnlyList<WorkDocument>? workPage;
     private IReadOnlyList<CatalogDocument>? catalogPage;
     private IReadOnlyList<FolderNode>? workRoots;
@@ -37,10 +42,16 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     private bool closed;
     private readonly HashSet<CatalogPath> expansions=[];
     /// <summary>Creates one coordinator for one main window; does not eagerly read the catalog.</summary>
-    public ArchiveWorkspaceController(ArchiveViewModel work,CatalogController catalog)
-    {this.work=work;Catalog=catalog;work.PropertyChanged+=Changed;catalog.PropertyChanged+=Changed;Publish();}
+    public ArchiveWorkspaceController(ArchiveViewModel work,CatalogController catalog,SearchResultsController? search=null)
+    {this.work=work;Catalog=catalog;Search=search;work.PropertyChanged+=Changed;catalog.PropertyChanged+=Changed;if(search is not null)search.PropertyChanged+=Changed;Publish();}
     /// <summary>Independent archive navigation/settings/grant controller; never controls work-folder rights.</summary>
     public CatalogController Catalog {get;}
+    /// <summary>Read-only Found/saved-query source, owned and drained by this coordinator.</summary>
+    public SearchResultsController? Search {get;}
+    /// <summary>True only for Work; absence of Catalog is not a Work capability.</summary>
+    public bool IsWork=>!IsCatalog&&!IsSearch;
+    /// <summary>Shared grid currently displays Found or a saved query.</summary>
+    public bool IsSearch {get;private set;}
     /// <summary>Catalog and work roots share the same legacy TreeView; collections are replaced only when identities change.</summary>
     public ObservableCollection<object> Folders {get;}=[];
     /// <summary>Current bounded shared-list projection, with explicit row capabilities.</summary>
@@ -52,21 +63,21 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Source Links toolbar is available only after a rechecked direct-link presence read for the current single card.</summary>
     public bool HasDocumentLinks {get;private set;}
     /// <summary>Current authorized metadata for the common document surface.</summary>
-    public DocumentDetails? Details=>IsCatalog?Catalog.Details:work.Details;
+    public DocumentDetails? Details=>IsSearch?Search!.Details:IsCatalog?Catalog.Details:work.Details;
     /// <summary>Actual source context for an authorized shared-grid card, with no fabricated work membership.</summary>
-    public DocumentReadContext? ReadContext=>IsCatalog?Catalog.ReadContext:work.SelectedFolder is {} folder?new WorkDocumentContext(folder.Key):null;
+    public DocumentReadContext? ReadContext=>IsSearch?Search!.ReadContext:IsCatalog?Catalog.ReadContext:work.SelectedFolder is {} folder?new WorkDocumentContext(folder.Key):null;
     /// <summary>Current navigation progress.</summary>
-    public string Status=>IsCatalog?Catalog.Status:work.Status;
+    public string Status=>IsSearch?Search!.Status:IsCatalog?Catalog.Status:work.Status;
     /// <summary>Sanitized work errors; catalog reports safe errors in Status.</summary>
-    public string Error=>IsCatalog?"":work.Error;
+    public string Error=>IsSearch?Search!.IntegrityError:IsCatalog?"":work.Error;
     /// <summary>Current list operation owns its corresponding request slot.</summary>
-    public bool IsBusy=>IsCatalog?Catalog.IsBusy:work.IsBusy;
+    public bool IsBusy=>IsSearch?Search!.IsBusy:IsCatalog?Catalog.IsBusy:work.IsBusy;
     /// <summary>Current metadata loading state.</summary>
-    public bool IsCardBusy=>IsCatalog?Catalog.IsBusy:work.IsCardBusy;
+    public bool IsCardBusy=>IsSearch?Search!.IsCardBusy:IsCatalog?Catalog.IsBusy:work.IsCardBusy;
     /// <summary>Current bounded list offset.</summary>
-    public int Offset=>IsCatalog?Catalog.Offset:work.Offset;
+    public int Offset=>IsSearch?Search!.Offset:IsCatalog?Catalog.Offset:work.Offset;
     /// <summary>Current list look-ahead capability.</summary>
-    public bool HasMore=>IsCatalog?Catalog.HasMore:work.HasMore;
+    public bool HasMore=>IsSearch?Search!.HasMore:IsCatalog?Catalog.HasMore:work.HasMore;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -76,6 +87,9 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         if(closed||Catalog.IsWriting)return;
         switch(node)
         {
+            case SearchNavigationNode found when Search is not null&&!found.IsPlaceholder:
+                Switch(false,true);Catalog.Cancel();work.DeactivateReadContext();
+                await Search.SelectAsync(found,Catalog.Preferences?.CurrentOrganizationId);break;
             case FolderNode folder:
                 Switch(false);Catalog.Cancel();await work.SelectFolderAsync(folder);break;
             case CatalogNavigationNode catalog when !catalog.IsPlaceholder:
@@ -105,11 +119,11 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         if(closed||rows.Any(row=>!Documents.Contains(row)))return;
         long revision=++selectionRevision;
         linkCapability.Cancel();HasDocumentLinks=false;Publish();
-        if(!IsCatalog){await work.SelectDocumentsAsync(rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray());await LoadLinkCapabilityAsync(revision);return;}
+        if(IsWork){await work.SelectDocumentsAsync(rows.Where(x=>x.Work is not null).Select(x=>x.Work!).ToArray());await LoadLinkCapabilityAsync(revision);return;}
         ClearSurface();
-        if(rows.Count!=1){Catalog.ClearDocumentSelection();return;}
-        await Catalog.SelectDocumentAsync(rows[0].DocumentId);
-        if(closed||revision!=selectionRevision||!IsCatalog||Catalog.Details is not {} details||Catalog.ReadContext is not {} context)return;
+        if(rows.Count!=1){if(IsSearch)Search!.ClearDocumentSelection();else Catalog.ClearDocumentSelection();return;}
+        if(IsSearch)await Search!.SelectDocumentAsync(rows[0].DocumentId);else await Catalog.SelectDocumentAsync(rows[0].DocumentId);
+        if(closed||revision!=selectionRevision||IsWork||Details is not {} details||ReadContext is not {} context)return;
         await Task.WhenAll(work.Messages?.SelectContextAsync(context,details.DocumentId)??Task.CompletedTask,
             work.Preview?.SelectContextAsync(context,details)??Task.CompletedTask,LoadLinkCapabilityAsync(revision));
     }
@@ -118,7 +132,8 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     {
         if(closed||Catalog.IsWriting)return;
         long revision=++selectionRevision;ClearSurface();
-        if(IsCatalog){await Catalog.RefreshCurrentAsync();await LoadSurfaceAsync(revision);}
+        if(IsSearch){await Search!.RefreshAsync();await LoadSurfaceAsync(revision);}
+        else if(IsCatalog){await Catalog.RefreshCurrentAsync();await LoadSurfaceAsync(revision);}
         else await work.RefreshAsync();
     }
     /// <summary>Returns through the catalog history in the shared workspace, canceling any former Work read context.</summary>
@@ -141,10 +156,10 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     {
         if(closed||IsBusy||IsCardBusy||token.IsCancellationRequested)return;
         long revision=selectionRevision;
-        if(!IsCatalog){await work.ReconcileExternalAsync(batch,token);await LoadLinkCapabilityAsync(revision,token);return;}
+        if(IsWork){await work.ReconcileExternalAsync(batch,token);await LoadLinkCapabilityAsync(revision,token);return;}
         var previous=Details;var context=ReadContext;
-        await Catalog.RefreshCurrentAsync(token);
-        if(closed||revision!=selectionRevision||token.IsCancellationRequested||!IsCatalog)return;
+        if(IsSearch)await Search!.RefreshAsync(token);else await Catalog.RefreshCurrentAsync(token);
+        if(closed||revision!=selectionRevision||token.IsCancellationRequested||IsWork)return;
         if(previous?.DocumentId!=Details?.DocumentId||context!=ReadContext){ClearSurface();await LoadSurfaceAsync(revision,token);}
         else if(Details is {} current&&ReadContext is {} currentContext)
         {
@@ -156,9 +171,9 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     }
     /// <summary>Pages the common DocGrid without carrying the previous card or assuming work membership.</summary>
     public async Task PageAsync(int direction)
-    {if(closed)return;selectionRevision++;ClearSurface();if(IsCatalog)await Catalog.PageAsync(direction);else await work.ChangePageAsync(direction);}
+    {if(closed)return;selectionRevision++;ClearSurface();if(IsSearch)await Search!.PageAsync(direction);else if(IsCatalog)await Catalog.PageAsync(direction);else await work.ChangePageAsync(direction);}
     /// <summary>Cancels current owned reads; an uncertain catalog write remains quarantined.</summary>
-    public void Cancel(){if(IsCatalog)Catalog.Cancel();else work.Cancel();}
+    public void Cancel(){if(IsSearch)Search!.Cancel();else if(IsCatalog)Catalog.Cancel();else work.Cancel();}
     /// <summary>Switches to the catalog and resolves an authorized document under unchanged preferences.</summary>
     public async Task GoToCatalogAsync(int? documentId=null,int? personId=null)
     {
@@ -173,13 +188,13 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     /// <summary>Starts media only for the current confirmed typed metadata context; each provider rechecks access.</summary>
     private async Task LoadSurfaceAsync(long revision,CancellationToken cancellationToken=default)
     {
-        if(!closed&&!cancellationToken.IsCancellationRequested&&revision==selectionRevision&&IsCatalog&&Catalog.Details is {} details&&Catalog.ReadContext is {} context)
+        if(!closed&&!cancellationToken.IsCancellationRequested&&revision==selectionRevision&&!IsWork&&Details is {} details&&ReadContext is {} context)
         {
             await Task.WhenAll(work.Messages?.SelectContextAsync(context,details.DocumentId,cancellationToken)??Task.CompletedTask,
                 work.Preview?.SelectContextAsync(context,details,cancellationToken)??Task.CompletedTask,LoadLinkCapabilityAsync(revision,cancellationToken));
         }
     }
-    private void Switch(bool catalog){selectionRevision++;ClearSurface();IsCatalog=catalog;workPage=null;catalogPage=null;Publish();}
+    private void Switch(bool catalog,bool search=false){selectionRevision++;ClearSurface();if(!search)Search?.Cancel();IsCatalog=catalog;IsSearch=search;workPage=null;catalogPage=null;searchPage=null;Publish();}
     private void ClearSurface(){linkCapability.Cancel();HasDocumentLinks=false;work.ReadMarks?.CancelAutomatic();work.Preview?.Clear();work.Messages?.Clear();}
     /// <summary>A small presence read runs independently of media; cancellation and revision checks reject recycled-card results.</summary>
     private Task LoadLinkCapabilityAsync(long revision,CancellationToken cancellationToken=default)
@@ -190,21 +205,28 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
             _=>{HasDocumentLinks=false;Publish();},_=>{},cancellationToken);
     }
     private void Changed(object? sender,PropertyChangedEventArgs args)=>Publish();
+    /// <summary>Completes an explicitly confirmed saved-query review and refreshes the selected document surface.</summary>
+    public async Task ConfirmSearchAsync(){if(closed||!IsSearch||Search is null)return;long version=++selectionRevision;ClearSurface();await Search.ConfirmAsync();await LoadSurfaceAsync(version);}
+    /// <summary>Successful search navigates to the operator's persisted Found root in the common grid.</summary>
+    public Task ShowFoundAsync(int employeeId)=>Search?.Roots.FirstOrDefault(x=>x.EmployeeId==employeeId) is {} root?SelectAsync(root):Task.CompletedTask;
     /// <summary>Publishes neutral state; page reference checks avoid resetting selection on unrelated busy/progress notifications.</summary>
     private void Publish()
     {
+        if(IsApplyingState)return;
         IsApplyingState=true;
         try
         {
-        if(!ReferenceEquals(workRoots,work.Folders)||!ReferenceEquals(catalogRoots,Catalog.Roots)||!ReferenceEquals(pinnedRoots,Catalog.PinnedNodes))
-        {workRoots=work.Folders;catalogRoots=Catalog.Roots;pinnedRoots=Catalog.PinnedNodes;Folders.Clear();
-         foreach(var node in work.Folders)Folders.Add(node);foreach(var node in Catalog.PinnedNodes)Folders.Add(node);foreach(var node in Catalog.Roots)Folders.Add(node);}
-        if(IsCatalog&&!ReferenceEquals(catalogPage,Catalog.Documents)){catalogPage=Catalog.Documents;Documents=Catalog.Documents.Select(ArchiveDocumentRow.From).ToArray();}
-        else if(!IsCatalog&&!ReferenceEquals(workPage,work.Documents)){workPage=work.Documents;Documents=work.Documents.Select(ArchiveDocumentRow.From).ToArray();}
+        Search?.SetOwners(work.Folders);
+        if(!ReferenceEquals(searchRoots,Search?.Roots)||!ReferenceEquals(workRoots,work.Folders)||!ReferenceEquals(catalogRoots,Catalog.Roots)||!ReferenceEquals(pinnedRoots,Catalog.PinnedNodes))
+        {searchRoots=Search?.Roots;workRoots=work.Folders;catalogRoots=Catalog.Roots;pinnedRoots=Catalog.PinnedNodes;Folders.Clear();
+         foreach(var node in work.Folders)Folders.Add(node);if(Search is not null)foreach(var node in Search.Roots)Folders.Add(node);foreach(var node in Catalog.PinnedNodes)Folders.Add(node);foreach(var node in Catalog.Roots)Folders.Add(node);}
+        if(IsSearch&&!ReferenceEquals(searchPage,Search!.Documents)){searchPage=Search.Documents;Documents=Search.Documents.Select(ArchiveDocumentRow.From).ToArray();}
+        else if(IsCatalog&&!ReferenceEquals(catalogPage,Catalog.Documents)){catalogPage=Catalog.Documents;Documents=Catalog.Documents.Select(ArchiveDocumentRow.From).ToArray();}
+        else if(IsWork&&!ReferenceEquals(workPage,work.Documents)){workPage=work.Documents;Documents=work.Documents.Select(ArchiveDocumentRow.From).ToArray();}
         PropertyChanged?.Invoke(this,new(null));
         }
         finally{IsApplyingState=false;}
     }
     /// <summary>Drains the catalog queue before its stand store is disposed; work/media lifetime remains with ArchiveViewModel.</summary>
-    public async ValueTask DisposeAsync(){if(closed)return;closed=true;selectionRevision++;work.PropertyChanged-=Changed;Catalog.PropertyChanged-=Changed;await linkCapability.DisposeAsync();await Catalog.DisposeAsync();}
+    public async ValueTask DisposeAsync(){if(closed)return;closed=true;selectionRevision++;work.PropertyChanged-=Changed;Catalog.PropertyChanged-=Changed;if(Search is not null){Search.PropertyChanged-=Changed;await Search.DisposeAsync();}await linkCapability.DisposeAsync();await Catalog.DisposeAsync();}
 }

@@ -39,6 +39,14 @@ public sealed record FoundSearchReceipt(int Count, int MissingContentCount = 0, 
 /// <summary>Authorized metadata row in the persisted found list; does not imply work membership or mark messages read.</summary>
 public sealed record FoundDocument(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate)
 {
+    /// <summary>Source-grid description with the provider's legacy newline formatting.</summary>
+    public string Description { get; init; } = "";
+    /// <summary>Observed read state for the selected node's owner; does not authorize a read-mark mutation.</summary>
+    public bool IsRead { get; init; } = true;
+    /// <summary>Authorized main-image identity, rechecked before opening its content.</summary>
+    public int? MainImageId { get; init; }
+    /// <summary>Accounting marks scoped to the chosen organization; not a filter on result membership.</summary>
+    public string AccountingMarks { get; init; } = "";
     /// <summary>Positive diagnosis of missing both electronic form and image; does not remove this legacy result row.</summary>
     /// <remarks>Checked by persistence for an authorized document. False means no reported violation,
     /// not proof of accessible files or a completed business status. Simulators supply this explicitly.</remarks>
@@ -48,5 +56,5 @@ public sealed record FoundDocument(int DocumentId, string Title, string TypeName
     public bool SignatureWithoutForm { get; init; }
 }
 
-/// <summary>Bounded found-result page in stable document-ID order, with one server-side look-ahead row.</summary>
+/// <summary>Bounded result page with one server-side look-ahead row; the reader defines its stable source order.</summary>
 public sealed record FoundDocumentPage(IReadOnlyList<FoundDocument> Items, bool HasMore);
