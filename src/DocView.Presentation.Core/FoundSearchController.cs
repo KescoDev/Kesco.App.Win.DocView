@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVC owner of the ID-search editor and paged persisted found results, reusable by any UI framework.</summary>
+/// <summary>MVVM owner of the ID-search editor and paged persisted found results, reusable by any UI framework.</summary>
 /// <remarks>One capacity-one queue/consumer, started on the owning presentation context; caller awaits every
 /// command. Duplicate actions share the accepted task. Mutation errors require explicit read reconciliation before
 /// another search. Close cancels/drains I/O. A confirmed receipt is retained across late cancellation; no auto retry.</remarks>
@@ -209,7 +209,7 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
                 ImageRangeCriterion range => (range.Measurement == ImageMeasurement.SizeBytes ? "размер изображения, байт: " : "страниц в изображении: ") +
                     $"{range.Minimum?.ToString() ?? "без нижней границы"} — {range.Maximum?.ToString() ?? "без верхней границы"} (включительно)",
                 ImageFormatCriterion format => "формат изображения: " + (format.Selection switch
-                    { StoredImageFormatSelection.Tiff => "TIFF", StoredImageFormatSelection.Pdf => "PDF", _ => "TIFF или PDF (оба допустимых формата БД)" }),
+                { StoredImageFormatSelection.Tiff => "TIFF", StoredImageFormatSelection.Pdf => "PDF", _ => "TIFF или PDF (оба допустимых формата БД)" }),
                 ImageStorageCriterion storage => (storage.Excluded ? "нет изображений в хранилище: " : "есть изображение в хранилище: ") +
                     (storage.StorageId == 0 ? "любом" : storage.StorageId.ToString()) + (storage.Descendants ? " (включая вложенные)" : ""),
                 IncomingFaxCriterion => "получено по факсу (статус передачи не ограничен)",

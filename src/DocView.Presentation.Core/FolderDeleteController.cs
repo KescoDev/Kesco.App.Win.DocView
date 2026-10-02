@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVC controller/state for one explicit subtree-deletion confirmation, independent of WPF and SQL.</summary>
+/// <summary>MVVM controller/state for one explicit subtree-deletion confirmation, independent of WPF and SQL.</summary>
 /// <remarks>
 /// FolderController captures the target before showing the passive confirmation view. Only ConfirmAsync starts a write;
 /// opening, declining or closing without confirmation has no side effects. At most one task runs on the calling presentation

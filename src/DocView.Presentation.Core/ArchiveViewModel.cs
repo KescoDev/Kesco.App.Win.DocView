@@ -46,7 +46,7 @@ public sealed class FolderNode : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     internal void ApplyName(string value) { name = value; Changed(nameof(Name)); Changed(nameof(Caption)); }
     internal void Append(FolderNode child) => children.Add(child);
-    internal void ApplyCounter(FolderCounter? counter) { Counter=counter;Changed(nameof(Counter));Changed(nameof(Caption));Changed(nameof(HasUnread)); }
+    internal void ApplyCounter(FolderCounter? counter) { Counter = counter; Changed(nameof(Counter)); Changed(nameof(Caption)); Changed(nameof(HasUnread)); }
     private void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
     /// <summary>Stable selector for the scoped Windows UI test driver.</summary>
     public string AutomationId => $"Folder.{Key.EmployeeId}.{Key.FolderId ?? 0}";
@@ -54,7 +54,7 @@ public sealed class FolderNode : INotifyPropertyChanged
     public bool IsRoot => Key.FolderId is null;
 }
 
-/// <summary>MVC read controller and observable state for the archive tree, paged work list and metadata card.</summary>
+/// <summary>MVVM read controller and observable state for the archive tree, paged work list and metadata card.</summary>
 /// <remarks>
 /// The View owns this framework-neutral controller and calls/awaits its methods on the presentation context. It owns bounded
 /// request slots; shutdown also drains the optional message queue and disposes the image preview.
@@ -93,8 +93,8 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     {
         navigation.Cancel(); selection.Cancel(); external.Cancel(); selectionVersion++;
         ReadMarks?.CancelAutomatic(); Preview?.Clear(); Messages?.Clear();
-        SelectedWorkItemIds=[]; SelectedDocument=null; Details=null;
-        if(SelectedFolder is {} folder)folder.IsSelected=false;
+        SelectedWorkItemIds = []; SelectedDocument = null; Details = null;
+        if (SelectedFolder is { } folder) folder.IsSelected = false;
     }
 
     /// <summary>Notifies the owning presentation context after a current request updates visible state.</summary>
@@ -124,18 +124,18 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
 
     /// <summary>Loads authorized navigation and the first root list. An unregistered login produces an explicit empty-workspace state.</summary>
     public async Task RefreshAsync()
-    { await RefreshCoreAsync(SelectedFolder?.Key);if(Error.Length==0)ReadMarks?.Reconciled(); }
+    { await RefreshCoreAsync(SelectedFolder?.Key); if (Error.Length == 0) ReadMarks?.Reconciled(); }
 
     /// <summary>Reconciles a workspace action while keeping the current bounded page when its folder survives.</summary>
     /// <remarks>Uses authoritative direct-folder counters to clamp a vanished last page before the list read.
     /// Unlike initial RefreshAsync, this does not force page zero after each write. No hidden card is probed.</remarks>
     public async Task RefreshCurrentAsync()
-    {await RefreshCoreAsync(SelectedFolder?.Key,Offset);if(Error.Length==0)ReadMarks?.Reconciled();}
+    { await RefreshCoreAsync(SelectedFolder?.Key, Offset); if (Error.Length == 0) ReadMarks?.Reconciled(); }
 
-    private async Task RefreshCoreAsync(WorkFolderKey? previous,int requestedOffset=0)
+    private async Task RefreshCoreAsync(WorkFolderKey? previous, int requestedOffset = 0)
     {
         external.Cancel();
-        ReadMarks?.CancelAutomatic();SelectedWorkItemIds=[];
+        ReadMarks?.CancelAutomatic(); SelectedWorkItemIds = [];
         selectionVersion++; Preview?.Clear(); Messages?.Clear(); selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; Error = ""; HasMore = false;
         bool applied = false;
         await navigation.RunAsync(browser.LoadWorkspaceAsync, snapshot =>
@@ -147,16 +147,16 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         }, ReportError, value => IsBusy = value);
         if (applied && SelectedFolder is { } folder)
         {
-            int restoredOffset=folder.Key==previous?requestedOffset:0;
-            if(folder.Counter is {} count)restoredOffset=Math.Min(restoredOffset,Math.Max(0,(count.Total-1)/100)*100);
-            await SelectFolderPageAsync(folder,restoredOffset);
+            int restoredOffset = folder.Key == previous ? requestedOffset : 0;
+            if (folder.Counter is { } count) restoredOffset = Math.Min(restoredOffset, Math.Max(0, (count.Total - 1) / 100) * 100);
+            await SelectFolderPageAsync(folder, restoredOffset);
         }
     }
 
     /// <summary>Switches the visible folder and resets paging, invalidating the previous card before loading.</summary>
     public Task SelectFolderAsync(FolderNode folder)
-        =>SelectFolderPageAsync(folder,0);
-    private Task SelectFolderPageAsync(FolderNode folder,int pageOffset)
+        => SelectFolderPageAsync(folder, 0);
+    private Task SelectFolderPageAsync(FolderNode folder, int pageOffset)
     {
         folder = Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key) ?? throw new ArgumentException("Folder is not in the visible workspace.");
         if (SelectedFolder is { } previous) previous.IsSelected = false;
@@ -180,7 +180,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Current whole-work-list ordering; empty retains the source message-time default.</summary>
     public DocumentSort Sort { get; private set; } = DocumentSort.Default;
     /// <summary>Prepares a source-style order before navigation, avoiding a read of the previously selected folder.</summary>
-    public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort=sort; }
+    public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort = sort; }
 
     /// <summary>Invalidates the old page/card and awaits a new first page through the owned navigation slot.</summary>
     public Task SetSortAsync(DocumentSort sort)
@@ -191,20 +191,20 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     }
 
     /// <summary>Captures single/multiple UI selection by stable work identity before loading the optional single-document card.</summary>
-    public Task SelectDocumentsAsync(IReadOnlyList<WorkDocument> selected,bool allowSingleCard=true)
+    public Task SelectDocumentsAsync(IReadOnlyList<WorkDocument> selected, bool allowSingleCard = true)
     {
-        if(selected.Any(d=>!Documents.Contains(d)))throw new ArgumentException("Selection is not in the current page.");
-        SelectedWorkItemIds=selected.Select(d=>d.WorkItemId).Distinct().ToArray();
-        return SelectDocumentAsync(allowSingleCard&&selected.Count==1 ? selected[0] : null);
+        if (selected.Any(d => !Documents.Contains(d))) throw new ArgumentException("Selection is not in the current page.");
+        SelectedWorkItemIds = selected.Select(d => d.WorkItemId).Distinct().ToArray();
+        return SelectDocumentAsync(allowSingleCard && selected.Count == 1 ? selected[0] : null);
     }
     /// <summary>Clears the visible Work selection/card without changing folder or paging state.</summary>
-    public void ClearDocumentSelection(){SelectedWorkItemIds=[];SelectedDocument=null;Details=null;selection.Cancel();ReadMarks?.CancelAutomatic();Preview?.Clear();Messages?.Clear();}
+    public void ClearDocumentSelection() { SelectedWorkItemIds = []; SelectedDocument = null; Details = null; selection.Cancel(); ReadMarks?.CancelAutomatic(); Preview?.Clear(); Messages?.Clear(); }
 
     /// <summary>Loads a visible row's metadata and optional preview, rejecting stale completions at each stage.</summary>
     public async Task SelectDocumentAsync(WorkDocument? document)
     {
         external.Cancel();
-        ReadMarks?.CancelAutomatic();long version = ++selectionVersion; Preview?.Clear(); Messages?.Clear();
+        ReadMarks?.CancelAutomatic(); long version = ++selectionVersion; Preview?.Clear(); Messages?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = document; Error = "";
         if (document is null || SelectedFolder is null) return;
         if (!Documents.Contains(document)) throw new ArgumentException("Document is not in the current page.");
@@ -216,7 +216,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         }, ReportError, value => IsCardBusy = value);
         if (version == selectionVersion && Details is { } selected)
         {
-            ReadMarks?.ArmAutomatic(selected.DocumentId,!document.IsRead);
+            ReadMarks?.ArmAutomatic(selected.DocumentId, !document.IsRead);
             await Task.WhenAll(Messages?.SelectAsync(folder, selected.DocumentId) ?? Task.CompletedTask,
                 Preview?.SelectDocumentAsync(folder, selected) ?? Task.CompletedTask);
         }
@@ -228,57 +228,57 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public async Task ReconcileReadAsync()
     {
         external.Cancel();
-        if(SelectedFolder is not {} folder)return;
-        int pageOffset=Offset;bool applied=false,reloadWorkspace=false;Exception? failure=null;
+        if (SelectedFolder is not { } folder) return;
+        int pageOffset = Offset; bool applied = false, reloadWorkspace = false; Exception? failure = null;
         await navigation.RunAsync(async token =>
         {
-            var workspace=await browser.LoadWorkspaceAsync(token);
-            var page=await browser.LoadDocumentsAsync(folder.Key,new(pageOffset,sort:Sort),token);
-            return (workspace,page);
-        },result=>
+            var workspace = await browser.LoadWorkspaceAsync(token);
+            var page = await browser.LoadDocumentsAsync(folder.Key, new(pageOffset, sort: Sort), token);
+            return (workspace, page);
+        }, result =>
         {
-            var currentKeys=Flatten(Folders).Select(n=>n.Key).ToHashSet();
-            var returnedKeys=result.workspace.Employees.Select(e=>new WorkFolderKey(e.Id)).Concat(result.workspace.Folders.Select(f=>f.Key)).ToHashSet();
-            if(!currentKeys.SetEquals(returnedKeys)){reloadWorkspace=true;return;}
-            var counts=result.workspace.Counters.ToDictionary(c=>c.Key);
-            foreach(var node in Flatten(Folders))node.ApplyCounter(counts.GetValueOrDefault(node.Key));
-            IsReconcilingSelection=true;
+            var currentKeys = Flatten(Folders).Select(n => n.Key).ToHashSet();
+            var returnedKeys = result.workspace.Employees.Select(e => new WorkFolderKey(e.Id)).Concat(result.workspace.Folders.Select(f => f.Key)).ToHashSet();
+            if (!currentKeys.SetEquals(returnedKeys)) { reloadWorkspace = true; return; }
+            var counts = result.workspace.Counters.ToDictionary(c => c.Key);
+            foreach (var node in Flatten(Folders)) node.ApplyCounter(counts.GetValueOrDefault(node.Key));
+            IsReconcilingSelection = true;
             try
             {
-                var ids=SelectedWorkItemIds.ToHashSet();int? selected=SelectedDocument?.WorkItemId;
-                SelectedWorkItemIds=result.page.Items.Where(d=>ids.Contains(d.WorkItemId)).Select(d=>d.WorkItemId).ToArray();
-                SelectedDocument=result.page.Items.FirstOrDefault(d=>d.WorkItemId==selected);
-                Documents=result.page.Items;HasMore=result.page.HasMore;applied=true;
-                Status=Documents.Count==0 ? "В папке нет документов." : $"Документы {pageOffset+1}–{pageOffset+Documents.Count}";
-                if(SelectedDocument is null){Details=null;Preview?.Clear();}
+                var ids = SelectedWorkItemIds.ToHashSet(); int? selected = SelectedDocument?.WorkItemId;
+                SelectedWorkItemIds = result.page.Items.Where(d => ids.Contains(d.WorkItemId)).Select(d => d.WorkItemId).ToArray();
+                SelectedDocument = result.page.Items.FirstOrDefault(d => d.WorkItemId == selected);
+                Documents = result.page.Items; HasMore = result.page.HasMore; applied = true;
+                Status = Documents.Count == 0 ? "В папке нет документов." : $"Документы {pageOffset + 1}–{pageOffset + Documents.Count}";
+                if (SelectedDocument is null) { Details = null; Preview?.Clear(); }
             }
-            finally {IsReconcilingSelection=false;}
-        },error=>{failure=error;ReportError(error);},value=>IsBusy=value);
-        if(failure is not null)throw failure;
-        if(reloadWorkspace){await RefreshCoreAsync(SelectedFolder?.Key);return;}
-        if(applied && SelectedDocument is {} current && SelectedFolder is {} currentFolder && Messages is not null)
-            await Messages.SelectAsync(currentFolder.Key,current.DocumentId);
-        else if(applied)Messages?.Clear();
+            finally { IsReconcilingSelection = false; }
+        }, error => { failure = error; ReportError(error); }, value => IsBusy = value);
+        if (failure is not null) throw failure;
+        if (reloadWorkspace) { await RefreshCoreAsync(SelectedFolder?.Key); return; }
+        if (applied && SelectedDocument is { } current && SelectedFolder is { } currentFolder && Messages is not null)
+            await Messages.SelectAsync(currentFolder.Key, current.DocumentId);
+        else if (applied) Messages?.Clear();
     }
 
     /// <summary>Refreshes sent-message/work effects, then selects the captured next identity only if navigation still refers to the send source.</summary>
     /// <remarks>Used after composer close. Stable IDs survive resorting; an unavailable successor clears selection.
     /// Caller owns this task; normal navigation cancellation/error handling remains in the existing read slots.</remarks>
-    public async Task ReconcileSendAsync(WorkFolderKey source,int? sentDocumentId,int? nextDocumentId,bool advance)
+    public async Task ReconcileSendAsync(WorkFolderKey source, int? sentDocumentId, int? nextDocumentId, bool advance)
     {
-        bool same=SelectedFolder?.Key==source && SelectedDocument?.DocumentId==sentDocumentId;
-        long version=selectionVersion;
+        bool same = SelectedFolder?.Key == source && SelectedDocument?.DocumentId == sentDocumentId;
+        long version = selectionVersion;
         await ReconcileReadAsync();
-        if(!advance || !same || version!=selectionVersion || SelectedFolder?.Key!=source || nextDocumentId is null)return;
-        var next=Documents.FirstOrDefault(d=>d.DocumentId==nextDocumentId);
-        IsReconcilingSelection=true;
-        try{SelectedWorkItemIds=next is null?[]:[next.WorkItemId];PropertyChanged?.Invoke(this,new(nameof(Documents)));}
-        finally{IsReconcilingSelection=false;}
-        await SelectDocumentsAsync(next is null?[]:[next]);
+        if (!advance || !same || version != selectionVersion || SelectedFolder?.Key != source || nextDocumentId is null) return;
+        var next = Documents.FirstOrDefault(d => d.DocumentId == nextDocumentId);
+        IsReconcilingSelection = true;
+        try { SelectedWorkItemIds = next is null ? [] : [next.WorkItemId]; PropertyChanged?.Invoke(this, new(nameof(Documents))); }
+        finally { IsReconcilingSelection = false; }
+        await SelectDocumentsAsync(next is null ? [] : [next]);
     }
 
     /// <summary>Cancels outstanding reads; previously selected document contents stay cleared.</summary>
-    public void Cancel() { external.Cancel();ReadMarks?.Cancel();selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
+    public void Cancel() { external.Cancel(); ReadMarks?.Cancel(); selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
 
     /// <summary>Requeries the authorized workspace/current page/card after notifications without resetting unchanged navigation or images.</summary>
     /// <remarks>
@@ -303,7 +303,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
             var tree = BuildTree(workspace);
             var target = Flatten(tree).FirstOrDefault(n => n.Key == key) ?? tree.FirstOrDefault();
             int newOffset = target?.Key == key ? pageOffset : 0;
-            var page = target is null ? new DocumentPage([], false) : await browser.LoadDocumentsAsync(target.Key, new(newOffset,sort:Sort), linked.Token);
+            var page = target is null ? new DocumentPage([], false) : await browser.LoadDocumentsAsync(target.Key, new(newOffset, sort: Sort), linked.Token);
             var details = target is not null && target.Key == key && selectedId is { } id && page.Items.Any(d => d.DocumentId == id)
                 ? await browser.LoadDocumentAsync(target.Key, id, linked.Token) : null;
             return (tree, target, page, details, newOffset);
@@ -388,13 +388,13 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     public void ShowFolderOperationError(string message) => Error = message;
 
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
-    public async ValueTask DisposeAsync() { await external.DisposeAsync();if(ReadMarks is not null)await ReadMarks.DisposeAsync();selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
+    public async ValueTask DisposeAsync() { await external.DisposeAsync(); if (ReadMarks is not null) await ReadMarks.DisposeAsync(); selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
 
     private Task LoadPageAsync(int newOffset)
     {
         external.Cancel();
         if (SelectedFolder is null) return Task.CompletedTask;
-        ReadMarks?.CancelAutomatic();SelectedWorkItemIds=[];
+        ReadMarks?.CancelAutomatic(); SelectedWorkItemIds = [];
         selectionVersion++; Preview?.Clear(); Messages?.Clear();
         selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; HasMore = false; Error = "";
         Offset = newOffset; Status = "Загрузка документов…";

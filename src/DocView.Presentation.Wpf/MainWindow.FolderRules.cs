@@ -7,9 +7,7 @@ internal sealed partial class MainWindow
 {
     private readonly Func<WorkFolderKey, string, FolderRulesController>? folderRulesFactory;
     private readonly System.Windows.Controls.Button folderRulesCommand;
-    private bool CanOpenFolderRules => !closing && workspace.IsWork && workWindow is null && catalogDialog is null &&
-        folderController.ActiveEditor is null && history?.IsBusy != true && model.ReadMarks?.IsBusy != true &&
-        folderRulesFactory is not null && model.SelectedFolder is { CanManageWork: true, Key.FolderId: not null };
+    private bool CanOpenFolderRules => shell.CanOpenFolderRules;
 
     /// <summary>Captures the selected authorized destination and owns rule windows until queue/children drain.</summary>
     private async Task OpenFolderRulesAsync()
@@ -19,7 +17,8 @@ internal sealed partial class MainWindow
         var view = new FolderRulesWindow(controller,
             (kind, value) => lookupFactory(kind, value, LookupValueFormat.Ids, false),
             (owner, text, token) => searchWorkflow is null ? Task.FromException<DocumentDetails?>(new NotSupportedException("Document chooser unavailable.")) :
-                searchWorkflow.ChooseFolderRuleDocumentAsync(owner, OwnEmployeeId ?? selected.Key.EmployeeId, text, token)) { Owner = this };
+                searchWorkflow.ChooseFolderRuleDocumentAsync(owner, OwnEmployeeId ?? selected.Key.EmployeeId, text, token))
+        { Owner = this };
         workWindow = view; UpdateState();
         try { await view.ShowAsync(); }
         finally

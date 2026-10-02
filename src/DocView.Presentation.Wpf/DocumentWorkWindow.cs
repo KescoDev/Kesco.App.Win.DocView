@@ -5,14 +5,17 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive modeless document lookup/placement view; calls the MVC controller without database or business logic.</summary>
+/// <summary>Passive modeless document lookup/placement view; calls the MVVM controller without database or business logic.</summary>
 /// <remarks>Owns an optional folder-name child window. Closing asynchronously cancels/drains controller and child before unsubscribing.</remarks>
 internal sealed class DocumentWorkWindow : Window
 {
     private readonly DocumentWorkController controller;
+    private readonly ILogger logger;
     private readonly TextBox code;
     private readonly TextBlock title, status;
     private readonly ListBox targets, locations;
@@ -21,9 +24,9 @@ internal sealed class DocumentWorkWindow : Window
     private bool closing, allowClose;
 
     /// <summary>Builds code lookup, read-only current locations and destination/add controls entirely in C#.</summary>
-    internal DocumentWorkWindow(DocumentWorkController controller, int? documentId)
+    internal DocumentWorkWindow(DocumentWorkController controller, int? documentId, ILogger? logger = null)
     {
-        this.controller = controller;
+        this.controller = controller; this.logger = logger ?? NullLogger<DocumentWorkController>.Instance; DataContext = controller;
         Title = "Документ в работе"; Width = 650; Height = 590; MinWidth = 500; MinHeight = 430;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "DocumentWork.Window");
@@ -79,13 +82,13 @@ internal sealed class DocumentWorkWindow : Window
         load.IsEnabled = code.IsEnabled = available;
         targets.IsEnabled = available && !controller.RequiresRefresh;
         add.IsEnabled = available && targets.SelectedItem is FolderDestination target && controller.CanAddTo(target.Key);
-        create.IsEnabled = available && controller.CanManageFolders && !controller.RequiresRefresh && controller.State is not null && targets.SelectedItem is FolderDestination;
+        create.IsEnabled = !closing && controller.CanCreateFolderAt((targets.SelectedItem as FolderDestination)?.Key);
     }
-    /// <summary>Delegates creation to the established MVC folder editor, then observes its result and reloads destination state.</summary>
+    /// <summary>Delegates creation to the established MVVM folder editor, then observes its result and reloads destination state.</summary>
     private void OpenCreate()
     {
         if (targets.SelectedItem is not FolderDestination target) return;
-        var editor = controller.BeginCreateFolder(target.Key); child = new(editor, create: true) { Owner = this };
+        var editor = controller.BeginCreateFolder(target.Key); child = new(editor, create: true, logger: logger) { Owner = this };
         child.Closed += async (_, _) =>
         {
             child = null; await controller.CompleteCreateFolderAsync(editor);

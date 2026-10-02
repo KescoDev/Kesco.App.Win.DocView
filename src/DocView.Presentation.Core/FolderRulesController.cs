@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVC owner of rule list/editor/application state and its single asynchronous command queue.</summary>
+/// <summary>MVVM owner of rule list/editor/application state and its single asynchronous command queue.</summary>
 /// <remarks>The owning View invokes on its presentation context and awaits commands. Capacity one, single
 /// consumer; duplicate commands observe the active task. Child windows own detached drafts, not provider state.
 /// Closing cancels active I/O and drains all accepted jobs. Confirmed changes enter shared history before
@@ -187,11 +187,16 @@ public sealed class FolderRulesController(WorkFolderKey destination, string capt
     /// <summary>Safe translated outcomes retain drafts for conflict resolution and never silently broaden a rule.</summary>
     public static string Outcome(FolderRuleOutcome outcome) => outcome switch
     {
-        FolderRuleOutcome.Completed => "Операция выполнена.", FolderRuleOutcome.Unchanged => "Правило не изменилось.",
-        FolderRuleOutcome.Unavailable => "Правило или папка недоступны. Обновите список.", FolderRuleOutcome.Stale => "Правило изменено другим пользователем. Сохранение отклонено; перечитайте правило.",
-        FolderRuleOutcome.DuplicateName => "Другое правило в этой папке уже имеет такое название.", FolderRuleOutcome.DuplicateConditions => "Правило с такими условиями уже существует в этой папке.",
-        FolderRuleOutcome.InvalidEncoding => "Текст нельзя сохранить в исходной кодировке БД без потери символов.", FolderRuleOutcome.InvalidReference => "Один из выбранных объектов удалён или недоступен.",
-        FolderRuleOutcome.CapacityExceeded => "Область содержит слишком много совпадений. Выберите более узкую исходную папку.", _ => "Неизвестный результат операции."
+        FolderRuleOutcome.Completed => "Операция выполнена.",
+        FolderRuleOutcome.Unchanged => "Правило не изменилось.",
+        FolderRuleOutcome.Unavailable => "Правило или папка недоступны. Обновите список.",
+        FolderRuleOutcome.Stale => "Правило изменено другим пользователем. Сохранение отклонено; перечитайте правило.",
+        FolderRuleOutcome.DuplicateName => "Другое правило в этой папке уже имеет такое название.",
+        FolderRuleOutcome.DuplicateConditions => "Правило с такими условиями уже существует в этой папке.",
+        FolderRuleOutcome.InvalidEncoding => "Текст нельзя сохранить в исходной кодировке БД без потери символов.",
+        FolderRuleOutcome.InvalidReference => "Один из выбранных объектов удалён или недоступен.",
+        FolderRuleOutcome.CapacityExceeded => "Область содержит слишком много совпадений. Выберите более узкую исходную папку.",
+        _ => "Неизвестный результат операции."
     };
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
     /// <summary>Completes producers, cancels active I/O and awaits the consumer before releasing its cancellation source.</summary>

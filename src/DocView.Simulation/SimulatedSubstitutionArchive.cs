@@ -4,7 +4,7 @@ using DocView.Domain;
 namespace DocView.Simulation;
 
 /// <summary>Opt-in stand adapter with independent own and substituted work placements for the same synthetic archive.</summary>
-/// <remarks>Used by --demo-substitution and MVC tests. The owner handles folder administration;
+/// <remarks>Used by --demo-substitution and MVVM tests. The owner handles folder administration;
 /// employee 2 only has work permissions. Each underlying simulator owns its bounded in-memory state.
 /// Revocation is explicit, without polling/timers. SQL date, audit and locking semantics require integration tests.</remarks>
 public sealed partial class SimulatedSubstitutionArchive(SimulatedArchiveReader owner) : IArchiveReader, IMessageReader, IMessageReadStore, IDocumentWorkStore, IWorkBatchStore
@@ -35,19 +35,19 @@ public sealed partial class SimulatedSubstitutionArchive(SimulatedArchiveReader 
         Store(folder.EmployeeId) is { } store ? await store.ReadAsync(Local(folder), id, page, token).ConfigureAwait(false) : null;
     /// <inheritdoc />
     public Task<IReadOnlyList<int>> GetEmployeesAsync(CancellationToken token)
-    { token.ThrowIfCancellationRequested(); return Task.FromResult<IReadOnlyList<int>>(Granted ? [1,2] : [1]); }
+    { token.ThrowIfCancellationRequested(); return Task.FromResult<IReadOnlyList<int>>(Granted ? [1, 2] : [1]); }
     /// <inheritdoc />
     public Task<MessageReadOptions> GetOptionsAsync(CancellationToken token) => owner.GetOptionsAsync(token);
     /// <inheritdoc />
-    public async Task<MessageReadReceipt?> MarkAsync(int employeeId,int documentId,bool read,CancellationToken token)
+    public async Task<MessageReadReceipt?> MarkAsync(int employeeId, int documentId, bool read, CancellationToken token)
     {
-        if(Store(employeeId) is not {} store)return null;
-        var result=await store.MarkAsync(1,documentId,read,token).ConfigureAwait(false);
-        return result is null ? null : result with { EmployeeId=employeeId };
+        if (Store(employeeId) is not { } store) return null;
+        var result = await store.MarkAsync(1, documentId, read, token).ConfigureAwait(false);
+        return result is null ? null : result with { EmployeeId = employeeId };
     }
     /// <inheritdoc />
-    public async Task<bool> ReplayAsync(MessageReadReceipt receipt,bool read,CancellationToken token) =>
-        Store(receipt.EmployeeId) is {} store && await store.ReplayAsync(receipt with {EmployeeId=1},read,token).ConfigureAwait(false);
+    public async Task<bool> ReplayAsync(MessageReadReceipt receipt, bool read, CancellationToken token) =>
+        Store(receipt.EmployeeId) is { } store && await store.ReplayAsync(receipt with { EmployeeId = 1 }, read, token).ConfigureAwait(false);
     /// <inheritdoc />
     public async Task<DocumentPage> GetDocumentsAsync(WorkFolderKey folder, PageRequest page, CancellationToken token)
     {
@@ -84,16 +84,16 @@ public sealed partial class SimulatedSubstitutionArchive(SimulatedArchiveReader 
     public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token)
     {
         var result = Store(request.EmployeeId) is { } store ? await store.ApplyBatchAsync(request with
-            { EmployeeId = 1, Changes = request.Changes.Select(c => new WorkFolderChange(Local(c.Folder), c.Present)).ToArray() }, token).ConfigureAwait(false) : null;
+        { EmployeeId = 1, Changes = request.Changes.Select(c => new WorkFolderChange(Local(c.Folder), c.Present)).ToArray() }, token).ConfigureAwait(false) : null;
         return ExternalReceipt(result, request.EmployeeId);
     }
     /// <inheritdoc />
     public async Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
     {
         int employee = changes[0].Folder.EmployeeId;
-        var result = Store(employee) is { } store ? await store.ReplayBatchAsync(changes.Select(c=>c with { Folder=Local(c.Folder) }).ToArray(),token).ConfigureAwait(false) : null;
+        var result = Store(employee) is { } store ? await store.ReplayBatchAsync(changes.Select(c => c with { Folder = Local(c.Folder) }).ToArray(), token).ConfigureAwait(false) : null;
         return ExternalReceipt(result, employee);
     }
     private static WorkBatchReceipt? ExternalReceipt(WorkBatchReceipt? receipt, int employee) => employee == 1 || receipt is null ? receipt :
-        receipt with { Changes = receipt.Changes.Select(c=>c with { Folder=External(c.Folder) }).ToArray() };
+        receipt with { Changes = receipt.Changes.Select(c => c with { Folder = External(c.Folder) }).ToArray() };
 }

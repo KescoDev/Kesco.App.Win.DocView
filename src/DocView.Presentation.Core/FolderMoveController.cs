@@ -11,7 +11,7 @@ public sealed record FolderDestination(WorkFolderKey Key, string Caption)
     public string AutomationId => $"MoveTarget.{Key.EmployeeId}.{Key.FolderId ?? 0}";
 }
 
-/// <summary>MVC move controller shared by ordinary/Ctrl drag and the passive destination dialog.</summary>
+/// <summary>MVVM move controller shared by ordinary/Ctrl drag and the passive destination dialog.</summary>
 /// <remarks>
 /// Captures the source and candidate targets, excluding its whole subtree and read-only owners. Provider rechecks current state.
 /// Presentation context owns all calls. One task at a time; duplicate submissions share it. Dispose cancels/drains the write.

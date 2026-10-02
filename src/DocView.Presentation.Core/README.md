@@ -49,10 +49,19 @@ Review распределения изображений показывает т
 дату и назначение единым условием; неисправный подфильтр требует подтверждения
 пропуска всей группы. DistributionSearchTests проверяет это через controller.
 
-Сборка MVC-контроллеров и наблюдаемого состояния на обычном net10.0.
+Сборка переносимых MVVM-моделей представления, команд и их сервисов на обычном net10.0.
 Ни WPF, ни Avalonia не входят в контракты; UI предоставляет свой context/dispatch.
-ArchiveViewModel и PreviewViewModel сохраняют исторические имена, но выполняют
-роль контроллеров чтения, используя нейтральные Domain-модели.
+ArchiveViewModel и PreviewViewModel публикуют наблюдаемое состояние и вызывают
+Application через нейтральные Domain-модели. Исторические имена остальных
+observable Controllers не требуют переименования: они выполняют роль ViewModels.
+ArchiveShellViewModel содержит правила доступности основных команд;
+AsyncUiCommand владеет задачей/ошибкой/отменой, явным CanExecuteChanged и запретом
+повторного выполнения, без CommandManager/Dispatcher. PreviewViewModel.Commands
+содержит toolbar commands и bound page input. FolderNameEditorViewModel и
+SharedFolderMembershipViewModel связывают detached input с проверенными операциями.
+[Промежуточный аудит](../../docs/audits/mvvm-intermediate.md) описывает границы.
+SourceDocumentSelectionViewModel владеет read-only zero/retry/retained XML;
+DocumentSelectionViews — neutral navigation ports, которые заменяет другой UI.
 ArchiveInteractionController владеет подготовкой отправки (прочтение выбранных
 документов и захват следующего ID), решением о переходе после отправки и выбором
 сверки после истории. View владеет окнами и передаёт действия/выбор.
@@ -86,7 +95,7 @@ FolderRenameViewModel принадлежит одному немодальном
 применяет подтверждённое имя без замены узла, выделения, реквизитов или preview.
 Проверки: FolderRenameTests; обращения к WPF/SQL в модели нет.
 
-MVC-контроллер FolderController координирует создание, переименование и удаление, фиксирует
+Наблюдаемый сервис FolderController координирует создание, переименование и удаление, фиксирует
 цель и разрешает один редактор. После записи обновляет Model; при неопределённом
 исходе перечитывает дерево без повторной записи. IFolderNameEditor — контракт
 состояния/действий общего пассивного окна. FolderCreateViewModel хранит состояние
@@ -107,7 +116,7 @@ FolderMoveController обслуживает drag и диалог назначе�
 при неопределённом ответе выполняется только чтение. FolderMoveTests проверяет
 правила, отмену/повторы/потерянный commit и навигацию во время операции без WPF.
 
-DocumentWorkController — MVC-контроллер немодального окна B04.01. Захватывает код
+DocumentWorkController — переносимая модель немодального окна B04.01. Захватывает код
 и назначение, владеет одной задачей и дочерним FolderCreateViewModel; загружает
 назначения захваченного сотрудника, очищает старый документ при новом поиске. Неопределённая
 запись запрещает повтор до явного чтения. Владелец обновляет рабочий список после

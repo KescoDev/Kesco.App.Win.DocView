@@ -23,7 +23,7 @@ public interface IFolderDeleter
     Task<FolderDeletion?> DeleteAsync(WorkFolderKey folder, CancellationToken cancellationToken);
 }
 
-/// <summary>Application use case behind MVC folder deletion; enforces root protection, deadline and returned-result invariants.</summary>
+/// <summary>Application use case behind MVVM folder deletion; enforces root protection, deadline and returned-result invariants.</summary>
 /// <remarks>
 /// Called after confirmation by FolderDeleteController. Captures no UI context; caller owns/awaits the task.
 /// Defaults to 30 seconds. Cancellation before commit rolls back; an uncertain response requires refresh, while a confirmed
@@ -37,9 +37,14 @@ public sealed class FolderDeleter(IFolderDeleter provider, ILogger<FolderDeleter
         if (folder.FolderId is null) throw new ArgumentException("An employee root cannot be deleted.", nameof(folder));
         using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(),
-            ["Operation"] = "Folder.Delete", ["EmployeeId"] = folder.EmployeeId, ["FolderId"] = folder.FolderId.Value,
-            ["Provider"] = provider.GetType().Name });
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = Guid.NewGuid(),
+            ["Operation"] = "Folder.Delete",
+            ["EmployeeId"] = folder.EmployeeId,
+            ["FolderId"] = folder.FolderId.Value,
+            ["Provider"] = provider.GetType().Name
+        });
         var watch = Stopwatch.StartNew(); string outcome = "Failed";
         logger.LogInformation("Folder deletion started");
         try
@@ -55,7 +60,7 @@ public sealed class FolderDeleter(IFolderDeleter provider, ILogger<FolderDeleter
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "CancelledReconcile"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         { outcome = "TimedOutReconcile"; throw new TimeoutException("Folder deletion deadline exceeded; reconcile state."); }
-        catch (Exception error) { logger.LogError(error,"Folder deletion failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error, "Folder deletion failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder deletion ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

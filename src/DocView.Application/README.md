@@ -66,7 +66,7 @@ checks cancellation, invalid receipts and uncertainty without automatic retries.
 FolderMover validates FolderMove intent and the committed source receipt through
 IFolderMover. It bounds the write to 30 seconds and logs IDs/outcome/duration.
 The provider serializes hierarchy changes and preserves work/document identities;
-the MVC controller owns the task and reconciles unknown results without retry.
+the MVVM controller owns the task and reconciles unknown results without retry.
 FolderMoveTests and FolderMoveSqlStandTests cover these contracts.
 
 DocumentWorkService обслуживает точечное чтение по коду, чтение расположений и
@@ -143,7 +143,7 @@ ElectronicFormNavigationService rechecks electronic-data existence before pure
 URI resolution; browser lifecycle belongs to Presentation adapters, not Application.
 See docs/features/document-content-assignment.md and document-content-progress.md.
 
-SavedQueryService owns B08 saved-query validation, deadlines and safe timing logs through ISavedQueryStore. Original XML is retained; malformed envelopes cannot be saved. Explicit overwrite/delete confirmation belongs to the MVC controller.
+SavedQueryService owns B08 saved-query validation, deadlines and safe timing logs through ISavedQueryStore. Original XML is retained; malformed envelopes cannot be saved. Explicit overwrite/delete confirmation belongs to the MVVM controller.
 
 IFoundResultEditor is an optional port for legacy single-row remove-from-found, with confirmed receipts/deadlines through FoundSearchService. It never deletes documents or saved queries.
 

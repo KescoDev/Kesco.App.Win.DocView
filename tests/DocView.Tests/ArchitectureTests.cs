@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Tests;
 
-/// <summary>Compiled dependency guards for reusable MVC code; no concrete UI or database runtime is needed.</summary>
+/// <summary>Compiled dependency guards for reusable MVVM code; no concrete UI or database runtime is needed.</summary>
 public sealed class ArchitectureTests
 {
     [Theory]
@@ -25,5 +25,15 @@ public sealed class ArchitectureTests
             Assert.DoesNotContain(name, new[] { "PresentationCore", "PresentationFramework", "WindowsBase", "System.Windows.Forms", "System.Drawing.Common", "Microsoft.Data.SqlClient", "System.Data.SqlClient", "Dapper" });
             Assert.False(name.StartsWith("Avalonia", StringComparison.Ordinal));
         }
+    }
+    [Fact]
+    public void MvvmCommandsUseThePortableBclContractWithoutAUiRequeryDependency()
+    {
+        Assert.True(typeof(System.Windows.Input.ICommand).IsAssignableFrom(typeof(AsyncUiCommand)));
+        Assert.Equal("System.ObjectModel", typeof(System.Windows.Input.ICommand).Assembly.GetName().Name);
+        var core = typeof(ArchiveShellViewModel).Assembly;
+        Assert.DoesNotContain(core.GetReferencedAssemblies(), x => x.Name is "PresentationCore" or "PresentationFramework" or "WindowsBase");
+        foreach (var type in new[] { typeof(ArchiveShellViewModel), typeof(FolderNameEditorViewModel), typeof(SharedFolderMembershipViewModel), typeof(PreviewViewModel) })
+            Assert.True(typeof(System.ComponentModel.INotifyPropertyChanged).IsAssignableFrom(type));
     }
 }

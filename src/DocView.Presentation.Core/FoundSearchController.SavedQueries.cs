@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Saved-query lifecycle on the same owned command queue as search; portable MVC state without WPF.</summary>
+/// <summary>Saved-query lifecycle on the same owned command queue as search; portable MVVM state without WPF.</summary>
 public sealed partial class FoundSearchController
 {
     private SavedQueryWrite? pendingOverwrite;

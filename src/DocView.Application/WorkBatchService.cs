@@ -16,7 +16,7 @@ public interface IWorkBatchStore
     Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token);
 }
 
-/// <summary>Application boundary for multiple-selection placements and end-work, called by the queued MVC controller.</summary>
+/// <summary>Application boundary for multiple-selection placements and end-work, called by the queued MVVM controller.</summary>
 /// <remarks>Copies inputs before asynchronous work. Caller owns tasks; no UI context. Default deadline 30 seconds.
 /// Reads reject stale cancellation; confirmed writes survive late cancellation. Logs counts and duration, never titles/messages.</remarks>
 public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchService> logger, TimeSpan? timeout = null)
@@ -107,13 +107,18 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
     {
         using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation,
-            ["DocumentCount"] = count, ["Provider"] = store.GetType().Name });
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = Guid.NewGuid(),
+            ["Operation"] = operation,
+            ["DocumentCount"] = count,
+            ["Provider"] = store.GetType().Name
+        });
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; logger.LogInformation("Work batch started");
         try { linked.Token.ThrowIfCancellationRequested(); var value = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return value; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Work batch deadline exceeded."); }
-        catch (Exception error) { logger.LogError(error,"Work batch failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error, "Work batch failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Work batch ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

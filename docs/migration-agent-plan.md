@@ -18,6 +18,10 @@
 - [Общий движок логирования](logging.md) — сквозное требование к каждой новой
   области; приоритетное задание пользователя 02.10.2026 выполняется перед
   продолжением текущего B10 по [детальному заданию](features/logging-assignment.md).
+- [Промежуточный MVVM-аудит и задание](audits/mvvm-intermediate.md) — требование
+  пользователя 02.10.2026: MVVM вместо прежней формулировки MVC; исправить текущие
+  границы до продолжения B10. Далее каждый этап сохраняет переносимые ViewModels,
+  команды и состояние без зависимости от WPF/Avalonia.
 - [Обязательная legacy-компоновка](legacy-ui-composition.md) — текущий критерий
   визуальной приёмки каждой формы и исходная карта главного окна.
 - [Результат импорта](database-import-result.md), [пропуски](database-import-omissions.md),
@@ -141,7 +145,7 @@ lookup и навигацию, но не выпускать запись с не�
 | --- | --- | --- |
 | Domain | Инварианты, значения ID, критерии, permissions, state transitions | WPF, SQL, filesystem, устройства |
 | Application | Use cases, транзакционные intentions, deadline/cancellation, workflow receipts | SQL-синтаксис, DbConnection, Dispatcher, конкретный драйвер |
-| Presentation.Core | MVC Controller, переносимое состояние, очередь пользовательских действий, подтверждения | WPF/WinForms/Avalonia controls, SQL, файловые операции |
+| Presentation.Core | MVVM ViewModels/commands и сервисы, переносимое состояние, очередь пользовательских действий, подтверждения | WPF/WinForms/Avalonia controls, SQL, файловые операции |
 | Presentation.Wpf | Дерево C#, bindings, input, UIA, отображение state | Бизнес-решения, самостоятельный запрос БД или декодирование |
 | Persistence.SqlServer | Явный параметризованный SQL и mapping, исходные процедуры/права | Новая схема, SQL 2022-only поведение без согласованной стратегии |
 | DataAccess | Соединение, Dapper/ADO.NET execution, transaction, безопасные DB errors | UI, знание конкретного окна |
@@ -191,6 +195,14 @@ DbSchemas, отчёты импорта и аудита. B00.01/.03 остают�
 6. B00.04: при изменении архитектуры повторять затронутую часть аудита;
    сверять UI portability, DataAccess boundary, отсутствие таймеров/блокировок,
    документацию и выполнение текущих решений пользователя.
+7. B00.05: промежуточный MVVM-аудит уже перенесённого проекта по требованию
+   02.10.2026, строго по [заданию/отчёту](audits/mvvm-intermediate.md) и
+   [ADR 0006](adr/0006-portable-mvvm.md). Проверить все группы B01–B10 и общие
+   зависимости; вынести WPF command policy/input/zero-retry workflow в Core;
+   сохранить бизнес-правила, очереди, lazy visual и приблизительный legacy layout;
+   headless tests + supervised GUI + regression + dotnet format перед commit.
+   После исправлений продолжить текущий B10 tests/GUI/performance, не считать
+   этот аудит приёмкой B10, production parity или переносом Windows adapters.
 
 **Выход:** каждая найденная функция имеет владельца Bxx и состояние; неизвестные
 контракты перечислены. Скрипт проверки плана подтверждает ссылки/ID/зависимости,
@@ -531,7 +543,7 @@ adapter для electronic forms согласовать с B10/B13, не ввод
    документ — в правом docControl surface. Не вводить отдельную outer tab
    «Каталог» вместо этого размещения. Учесть InfoGrid placements 0/1/2 по
    SetInfoPlace. Подробная source map — legacy-ui-composition.md.
-   Общий MVC workspace в Presentation.Core объединяет только визуальную
+   Общий MVVM workspace в Presentation.Core объединяет только визуальную
    проекцию work/catalog rows: рабочий WorkItemId остаётся nullable и не
    подменяется кодом документа. Каталожная selection отменяет прежние work
    reads/automatic marks. Preview и сообщения получают отдельный typed

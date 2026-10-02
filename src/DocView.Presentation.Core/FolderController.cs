@@ -1,20 +1,25 @@
 using DocView.Application;
+using System.ComponentModel;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVC controller for folder commands: captures a destination, owns one editor and reconciles its result with the archive model.</summary>
+/// <summary>MVVM controller for folder commands: captures a destination, owns one editor and reconciles its result with the archive model.</summary>
 /// <remarks>
 /// WPF creates/closes views but delegates workflow decisions here. Called on the presentation context; no WPF types
 /// or concrete providers are referenced. MainWindow awaits completion and disposal; shutdown cancels/observes the write.
 /// Refresh and additional editors stay disabled until reconciliation completes. There are no automatic write retries.
 /// </remarks>
-public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? renamer, FolderCreator? creator, FolderDeleter? deleter = null, FolderMover? mover = null) : IAsyncDisposable
+public sealed class FolderController(ArchiveViewModel archive, FolderRenamer? renamer, FolderCreator? creator, FolderDeleter? deleter = null, FolderMover? mover = null) : INotifyPropertyChanged, IAsyncDisposable
 {
+    private IFolderOperation? activeEditor;
     private Task completion = Task.CompletedTask;
     private Task? disposal;
     private bool stopping;
     /// <summary>Current edit state, shared with its passive dialog until reconciliation finishes.</summary>
-    public IFolderOperation? ActiveEditor { get; private set; }
+    public IFolderOperation? ActiveEditor
+    { get => activeEditor; private set { if (ReferenceEquals(activeEditor, value)) return; activeEditor = value; PropertyChanged?.Invoke(this, new(null)); } }
+    /// <summary>Publishes editor lifetime transitions so shell commands update without a concrete View callback.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Creation is available only for an own root/folder while no folder operation is active.</summary>
     public bool CanCreate => !stopping && !archive.IsBusy && ActiveEditor is null && creator is not null && archive.SelectedFolder?.CanCreate == true;
     /// <summary>Rename additionally excludes employee roots.</summary>

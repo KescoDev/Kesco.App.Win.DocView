@@ -5,6 +5,26 @@
 These user decisions govern this development checkout and take precedence over
 older branch/publication instructions below:
 
+- **MVVM throughout the project (user requirement 2026-10-02):** the presentation
+  architecture is Model–View–ViewModel. This supersedes earlier MVC wording in
+  this file and companion documents. Keep observable presentation state,
+  validation, command availability, user-action orchestration, cancellation and
+  command error state in framework-neutral `DocView.Presentation.Core` so a
+  future Avalonia UI can reuse them. Views own only layout, bindings, input
+  translation and framework-specific window/image/browser lifetime. Use portable
+  commands with observed asynchronous execution; never depend on WPF CommandManager
+  or Dispatcher in ViewModels. Domain/Application remain independent of UI.
+  Existing `*Controller` names may remain where the class already fulfils the
+  ViewModel role or is a service behind a ViewModel; renaming alone is not migration.
+  No WPF/Avalonia controls or concrete providers may enter shared presentation APIs.
+  Review these boundaries at every stage and maintain the
+  [intermediate MVVM audit and assignment](docs/audits/mvvm-intermediate.md).
+- **Periodic formatting (user requirement 2026-10-02):** run `dotnet format`
+  after coherent implementation increments and before local commits, then verify
+  the result. Prefer `--no-restore --include` for changed C# files to keep routine
+  formatting focused and avoid unrelated repository-wide churn. Formatting does
+  not replace builds/tests; revalidate semantic changes and keep generated files,
+  legacy reference code and transient artifacts out of this workflow.
 - **Mandatory execution source for every agent:** perform migration stages only
   according to the detailed assignments in
   [Full migration assignments B00–B20](docs/migration-agent-plan.md), supported by
@@ -78,7 +98,7 @@ older branch/publication instructions below:
   placement, command grouping, navigation and dialog sequence. Build GUI scenarios
   against those source workflows from the outset. Exact pixels, spacing, fonts,
   icons and control rendering are not current stage blockers. Modern WPF controls,
-  C#-only visual trees, MVC/layer boundaries, asynchronous work, lazy loading and
+  C#-only visual trees, MVVM/layer boundaries, asynchronous work, lazy loading and
   virtualization remain mandatory. Record remaining visual differences and their
   validation status; do not claim a measured similarity percentage without an
   explicit measurement method. Source layout analysis plus inspected modern GUI
@@ -281,7 +301,7 @@ older branch/publication instructions below:
 - The user subsequently renewed this authorization beyond the earlier ten-hour
   window: complete B07, audit all implemented work from the first plan stage through
   the current one against this current AGENTS.md, fix findings, then immediately
-  continue the next planned stage. Include replaceable UI/MVC boundaries in the
+  continue the next planned stage. Include replaceable UI/MVVM boundaries in the
   audit. Record evidence and unresolved limitations; pause only at a new substantive
   decision, not to request routine permission to continue after the audit.
 - B07.01 recovery policy is conditionally approved in DIV-005 of
@@ -521,7 +541,7 @@ unexplained business rules, authorization checks, audit effects, error semantics
 or document content. Record which behavior is retained and which obsolete
 implementation mechanism is intentionally replaced. Verify the clean replacement
 through business tests, parity scenarios and relevant performance measurements.
-MVC, assembly boundaries and the prohibition on unauthorized schema changes remain
+MVVM, assembly boundaries and the prohibition on unauthorized schema changes remain
 mandatory; optimization must not silently change business behavior or image fidelity.
 
 Legacy constructs such as:
@@ -545,28 +565,32 @@ behavior it implements.
 
 The new application must have explicit architectural boundaries.
 
-### MVC throughout development
+### MVVM throughout development
 
-The user requires the **Model–View–Controller (MVC)** pattern to be maintained
-throughout development, including new features and changes to existing features.
+Maintain **Model–View–ViewModel (MVVM)** in every migrated feature and subsequent
+change. The latest user requirement supersedes the historical MVC requirement.
 
-- **Model**: business entities/rules in Domain, Application use cases, and
-  presentation state independent of WPF controls. A presentation state class
-  may keep a `ViewModel` name; its name does not replace the MVC boundaries.
-- **View**: programmatic WPF windows, dialogs and controls that render state,
-  expose user input and delegate actions to controllers. Bindings and view-only
-  formatting/layout are allowed. Do not implement business workflows in event handlers.
-- **Controller**: explicit, testable classes that handle user actions, invoke
-  Application services, coordinate asynchronous operations/cancellation and
-  update presentation state. Keep controllers independent of concrete WPF
-  controls and database/provider implementations.
+- **Model**: Domain entities/rules and Application use cases/ports, independent
+  of any presentation framework.
+- **ViewModel**: framework-neutral observable state, detached edit drafts,
+  validation, command availability and commands, asynchronous orchestration,
+  cancellation, progress/errors and navigation intent. Test without launching a
+  UI runtime. Existing portable Controllers may keep their public names where
+  they already serve this role, or remain services owned by a ViewModel.
+- **View**: programmatic WPF windows/controls that bind state and commands.
+  Event handlers may translate framework events, preserve focus/scroll/selection,
+  and manage framework resources; business decisions and use cases belong to
+  the ViewModel/Application. Window creation and ownership are UI adapters for
+  neutral navigation requests, not a reason to put business policy in code-behind.
 
-MVC complements the assembly/layer boundaries below; it does not permit direct
-SQL or infrastructure access from Views or Controllers. Keep database execution
-in its dedicated assembly. Document the Model/View/Controller responsibilities
-for each migrated workflow and test controller behavior without launching WPF.
-Review MVC boundaries as part of every substantial change; do not gradually move
-  workflow logic back into windows, dialogs or UI event handlers.
+Commands must own and observe their asynchronous tasks, expose running/error
+state, invalidate CanExecute through explicit state changes, and prevent accidental
+duplicate writes. Do not use WPF CommandManager, Dispatcher, Window, BitmapSource,
+RoutedEventArgs or controls in shared ViewModels. Pure Model code does not need
+commands or property notifications. Keep database execution in its dedicated
+assembly and platform integrations behind ports. Use the
+[MVVM audit](docs/audits/mvvm-intermediate.md) for the current responsibilities,
+required corrections and verification limits; audit these boundaries at every stage.
 
 ### Replaceable UI framework
 
@@ -576,7 +600,7 @@ current target; this requirement does not authorize a framework migration now.
 
 - Keep business rules and use cases in Domain/Application, independent of any
   UI framework, dispatcher, control, window, binding or platform-specific event type.
-- Keep presentation state and MVC controllers in the framework-neutral
+- Keep presentation state, ViewModels and supporting services in the framework-neutral
   Presentation.Core assembly, targeting plain .NET. They must not reference WPF,
   Avalonia, WinForms or a Windows-only UI assembly. Test them without a UI runtime.
 - Confine visual trees, styles, framework bindings, input/event translation,
@@ -596,7 +620,7 @@ current target; this requirement does not authorize a framework migration now.
   with Domain/Application and framework-neutral presentation logic reused.
 
 Do not add Avalonia dependencies, duplicate Views or speculative portability layers
-now. Maintain the existing MVC and assembly boundaries and introduce abstractions
+now. Maintain the MVVM and assembly boundaries and introduce abstractions
 where actual framework/platform dependencies need isolation.
 
 At minimum separate the following responsibilities conceptually and normally

@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVC controller for the passive message panel; selection is captured after the archive validates a metadata card.</summary>
+/// <summary>MVVM controller for the passive message panel; selection is captured after the archive validates a metadata card.</summary>
 /// <remarks>All entry points and notifications belong to the owning presentation context. One consumer starts lazily there.
 /// The bounded channel holds only the latest pending read; producers drop/complete superseded jobs and cancel the active read.
 /// No polling or retry. Every returned task completes, including dropped jobs; Dispose cancels and drains the consumer.
@@ -13,7 +13,7 @@ namespace DocView.Presentation.Core;
 public sealed class MessageController(MessageBrowser browser) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(1)
-        { SingleReader = false, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
+    { SingleReader = false, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
     private Task? consumer, disposal;
     private Job? active;
     private DocumentReadContext? folder;
@@ -25,7 +25,7 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
     /// <summary>Hidden panels retain selection identity but do not issue reads.</summary>
     public bool IsVisible { get; private set; } = true;
     /// <summary>A captured document identity is bound; this presentation fact never proves current authorization.</summary>
-    public bool HasContext=>folder is not null&&documentId>0;
+    public bool HasContext => folder is not null && documentId > 0;
     /// <summary>The latest requested page has not completed yet.</summary>
     public bool IsBusy { get; private set; }
     /// <summary>Start of the requested page in server order.</summary>
@@ -42,11 +42,11 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
         => SelectContextAsync(new WorkDocumentContext(key), id);
 
     /// <summary>Captures a work/catalog context; every queued page revalidates it without marking messages read.</summary>
-    public Task SelectContextAsync(DocumentReadContext context, int id,CancellationToken cancellationToken=default)
+    public Task SelectContextAsync(DocumentReadContext context, int id, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
-        folder = context; documentId = id; return LoadAsync(0,cancellationToken);
+        folder = context; documentId = id; return LoadAsync(0, cancellationToken);
     }
 
     /// <summary>Refreshes the visible message page without moving paging; the notification owner's phase token cancels and invalidates late reads.</summary>

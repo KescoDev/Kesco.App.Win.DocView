@@ -20,7 +20,7 @@ public sealed record SearchEditorDocument(string Xml, IReadOnlyList<SearchEditor
 /// <summary>Selection outcome with the exact unchanged source on conflict/no-op; contains no persistence side effects.</summary>
 public sealed record SearchEditorSelection(SearchEditorDocument Document, SearchSelectionProblem Problem, string? ProblemCondition);
 
-/// <summary>Pure XML editing boundary used by the queued MVC editor, with no persistence or UI dependency.</summary>
+/// <summary>Pure XML editing boundary used by the queued MVVM editor, with no persistence or UI dependency.</summary>
 /// <remarks>Each call owns its temporary XML tree. Preserve unknown options/attributes and fixed restrictions.
 /// Parsing/serialization is bounded; the caller schedules CPU work and awaits it. Returned XML is a draft,
 /// never permission to skip invalid criteria or execute an unrestricted search.</remarks>

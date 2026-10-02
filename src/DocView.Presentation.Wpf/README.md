@@ -1,5 +1,14 @@
 # DocView.Presentation.Wpf
 
+Views build C# visual trees and bind portable MVVM state/commands from
+Presentation.Core. ArchiveShellViewModel owns command policy; menus, toolbar and
+keys share commands. FolderNameEditorViewModel and SharedFolderMembershipViewModel
+own detached input, validation and confirmed action. DocumentContentSurface binds
+PreviewViewModel commands/page input and only converts frames/owns native browser
+visuals. SourceSearchWorkflow is a window adapter for the portable read-only
+selection/retry workflow, with OwnedWindowRequest closing cancelled navigation.
+Audit and validation: [MVVM](../../docs/audits/mvvm-intermediate.md).
+
 SharedFolderAccessWindow preserves the immediate owner employee/right list and
 full checkbox. SharedFolderMembershipWindow provides rechecked recipient properties
 or one-folder FullAccess mutations. C#-only Views own/drain lookup/confirmation
@@ -22,7 +31,8 @@ F3 opens its general draft; FindID opens the source code child once. Found rows
 remain in the main grid. Saved tree actions edit with Clear/Save, rename through
 SearchQueryNameWindow or explicitly confirm delete. SearchDocumentPickerWindow
 owns a scoped read-only chooser/surface, preserving the query on zero/retry.
-External web selectors and separate B10 document opening remain deferred/unavailable.
+Production selector URLs remain deferred; their adapters and separate B10 document
+windows are implemented, with remaining acceptance in the B10 progress document.
 SourceSearchWindow consumes the requested child-editor flag once, owns child windows,
 and drains its controller before reporting Closed. Checkbox/radio state events support
 mouse, keyboard and UI Automation consistently. Tab changes let the UIA selection
@@ -94,14 +104,14 @@ for legacy references, documented differences and unverified parity.
 DocumentWorkWindow — пассивное C# окно точечного поиска по коду, чтения доступных
 расположений и добавления документа, ещё не находящегося в работе. MainWindow
 предоставляет отдельную строку команд «Документ по коду…» / «Расположения документа…».
-MVC-контроллер создаётся composition root; View не обращается к provider.
+MVVM-контроллер создаётся composition root; View не обращается к provider.
 Дочернее создание папки использует FolderNameWindow. Закрытие отменяет/дожидается
 задач до освобождения окон. UIA: tools/Test-DocViewDocumentWork.ps1.
 
 WorkBatchWindow — пакетный редактор расположений или подтверждение end-work.
 Главная таблица допускает Ctrl/Shift multiple selection текущей страницы;
 preview отображается только для одиночного выбора. Кнопки EditWork/EndWork
-передают копию ID queued MVC controller. Tri-state Checkbox сохраняет смешанные
+передают копию ID queued MVVM controller. Tri-state Checkbox сохраняет смешанные
 принадлежности; ReadMessages использует TwoWay binding, включая UIA Toggle.
 tools/Test-DocViewWorkBatch.ps1 проверяет полный путь и закрытие дочерних окон.
 
@@ -168,7 +178,7 @@ MainWindow forwards the authorized current card's ID; lifecycle logic stays in
 Application and remains reusable by an Avalonia UI adapter.
 
 Saved-query name pages and exact XML snapshots are read independently. Main tree
-actions forward save/rename/delete plus explicit confirmation to portable MVC state;
+actions forward save/rename/delete plus explicit confirmation to portable MVVM state;
 loading a saved node does not replace the persisted Found set.
 
 Program connects CatalogBrowser/Controller and the detached lookup factory.

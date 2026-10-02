@@ -7,14 +7,17 @@
 
 ## Границы сборок
 
-В разработке обязателен MVC: Domain/Application и независимое состояние образуют
-Model; WPF-окна — View; контроллеры в Presentation.Core обрабатывают команды и
-координируют Application. Для [создания/переименования папок](features/folder-create.md)
-это FolderController, FolderNameWindow и состояние дерева/редактора. MVC дополняет
-границы сборок, не переносит SQL в Controller. ArchiveViewModel и PreviewViewModel,
-несмотря на исторические имена, выполняют роль контроллеров чтения и публикуют
-независимое наблюдаемое состояние. Они управляют Application-вызовами, отменой и
-применением результата; WPF только отображает состояние и передаёт действия.
+В разработке обязателен MVVM по требованию пользователя 02.10.2026; прежняя
+формулировка MVC заменена. Domain/Application образуют Model, Presentation.Core —
+переносимые ViewModels и их сервисы, WPF-окна/controls — View. Observable классы
+с историческим суффиксом Controller сохраняют имена, если уже исполняют роль
+ViewModel; чистые координаторы остаются её сервисами. SQL в них не переносится.
+ArchiveShellViewModel владеет правилами доступности общих команд, AsyncUiCommand
+наблюдает выполнение/ошибку/отмену без WPF CommandManager. PreviewViewModel
+владеет командами и вводом страницы; FolderNameEditorViewModel и
+SharedFolderMembershipViewModel — detached input и подтверждённым действием.
+View связывает эти свойства/команды и переводит события focus/selection/scroll.
+Результат и пределы промежуточной проверки: [MVVM-аудит](audits/mvvm-intermediate.md).
 ArchiveInteractionController координирует прочтение перед открытием отправки,
 выбор следующего документа и обновление после общей истории.
 
@@ -29,7 +32,7 @@ ArchitectureTests проверяют зависимости скомпилиро
 | --- | --- | --- |
 | DocView.Domain | Идентичности, иерархия, страницы, рабочие изменения/история, планы сообщений и правила валидации | Базовая библиотека .NET |
 | DocView.Application | Чтение/запись архива, папки/расположения/сообщения, история, preview и notification lifecycle; нейтральные порты, deadline и диагностика | Domain, Imaging.Contracts, Logging.Abstractions |
-| DocView.Presentation.Core | MVC-контроллеры и наблюдаемое состояние, навигация, очереди действий и защита от устаревших результатов | Application; без UI framework |
+| DocView.Presentation.Core | MVVM: наблюдаемое состояние, переносимые команды/навигация, сервисы очередей и защита от устаревших результатов | Application; без UI framework |
 | DocView.Presentation.Wpf | Главное окно, дерево, таблица, карточка, UI actions и composition root | Presentation.Core и сборки, подключаемые только в Program |
 | DocView.DataAccess | Единственная точка соединений, ADO.NET/Dapper, выполнения и классификации ошибок БД | SqlClient, Dapper, Logging.Abstractions; без бизнес-слоёв |
 | DocView.Persistence.SqlServer | SQL авторизованных legacy views, параметры, mapping и перевод ошибки в контракт Application | Application, DataAccess |

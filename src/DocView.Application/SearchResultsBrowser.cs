@@ -22,7 +22,7 @@ public interface ISearchResultsReader
         => throw new NotSupportedException("Saved query location is unavailable.");
 }
 
-/// <summary>Validates read-only search navigation, leaving parsing/confirmation and latest-revision publication to MVC.</summary>
+/// <summary>Validates read-only search navigation, leaving parsing/confirmation and latest-revision publication to MVVM.</summary>
 /// <remarks>Used by the main workspace's search-results controller. No UI context is required; cancellation and a
 /// 30-second deadline propagate to providers. Calls may overlap; controller request slots bound them. Tasks are
 /// owned/awaited by the caller, no retries or background tasks are created. Logs contain no query names/XML/content.</remarks>
@@ -83,7 +83,7 @@ public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<Se
         try { linked.Token.ThrowIfCancellationRequested(); var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Search result read deadline exceeded."); }
-        catch (Exception error) { logger.LogError(error,"Search result read failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error, "Search result read failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Search result read ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

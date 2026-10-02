@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVC state/controller for one modeless document-work window; current main-window selection cannot redirect its write.</summary>
+/// <summary>MVVM state/controller for one modeless document-work window; current main-window selection cannot redirect its write.</summary>
 /// <remarks>
 /// Owns one read/write task and optional folder-name editor on the presentation context. Caller awaits every action.
 /// Close cancels and drains both. A successful write or uncertain response requires owner-list refresh on close.
@@ -44,7 +44,7 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
     public bool RequiresOwnerRefresh { get; private set; }
     /// <summary>Disables writes until an explicit successful read reconciles an uncertain outcome.</summary>
     public bool RequiresRefresh { get; private set; }
-    /// <summary>Owned create-folder editor; existing MVC name view can use it without routing through main-window selection.</summary>
+    /// <summary>Owned create-folder editor; existing MVVM name view can use it without routing through main-window selection.</summary>
     public IFolderNameEditor? FolderEditor { get; private set; }
     /// <summary>Last confirmed add receipt, retained if subsequent reading or closing fails.</summary>
     public WorkPlacementReceipt? Receipt { get; private set; }
@@ -96,9 +96,11 @@ public sealed class DocumentWorkController(int employeeId, DocumentWorkService s
     public IFolderNameEditor BeginCreateFolder(WorkFolderKey parent)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (!CanManageFolders || IsBusy || FolderEditor is not null || RequiresRefresh || !Destinations.Any(x => x.Key == parent)) throw new InvalidOperationException("Folder creation unavailable.");
+        if (!CanCreateFolderAt(parent)) throw new InvalidOperationException("Folder creation unavailable.");
         return FolderEditor = new FolderCreateViewModel(new(parent, "", [], true), creator);
     }
+    /// <summary>Owner-only folder creation capability reused by the View and actual begin operation.</summary>
+    public bool CanCreateFolderAt(WorkFolderKey? parent) => !disposed && parent is { } key && CanManageFolders && !IsBusy && FolderEditor is null && !RequiresRefresh && State is not null && Destinations.Any(x => x.Key == key);
 
     /// <summary>Observes child editor disposal and rereads destinations; creation or uncertainty requires owner refresh too.</summary>
     public async Task CompleteCreateFolderAsync(IFolderNameEditor editor)

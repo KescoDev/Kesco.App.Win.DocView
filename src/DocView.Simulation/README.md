@@ -122,7 +122,7 @@ SimulatedSubstitutionArchive включается только --demo-substituti
 SimulatedArchiveReader представляют собственные рабочие записи и замещаемого
 сотрудника 2 для того же архива. У второго folder IDs смещены на 1000, work IDs
 на 100000; Granted моделирует явный отзыв. Администрирование папок остаётся у
-первого адаптера. SubstitutionTests и Test-DocViewSubstitution.ps1 проверяют MVC/UI;
+первого адаптера. SubstitutionTests и Test-DocViewSubstitution.ps1 проверяют MVVM/UI;
 SQL-авторизация, календарные границы и аудит этим симулятором не доказываются.
 
 IMessageReader возвращает 125 сообщений для документа 1001 и по 3 для остальных;

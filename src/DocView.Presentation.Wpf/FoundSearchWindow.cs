@@ -14,10 +14,10 @@ namespace DocView.Presentation.Wpf;
 /// catalog pickers and complete document content belong to B09/B10 rather than WPF search event handlers.</remarks>
 internal sealed partial class FoundSearchWindow : Window
 {
-    private readonly TaskCompletionSource closedCompletion=new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource closedCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly FoundSearchController controller;
     private readonly Func<DocumentWorkController>? documentWorkFactory;
-    private readonly Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory;
+    private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupController>? lookupFactory;
     private DocumentWorkWindow? documentWindow;
     private DocumentWorkController? documentOperation;
     /// <summary>Propagates confirmed/uncertain child work mutations to the owning archive's refresh on close.</summary>
@@ -45,7 +45,7 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly Button openFound;
     private bool closing, allowClose;
     internal FoundSearchWindow(FoundSearchController controller, Func<DocumentWorkController>? documentWorkFactory = null,
-        Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null)
+        Func<LookupKind, string, LookupValueFormat, bool, LookupController>? lookupFactory = null)
     {
         this.controller = controller;
         this.documentWorkFactory = documentWorkFactory;
@@ -102,7 +102,7 @@ internal sealed partial class FoundSearchWindow : Window
             results.Columns.Add(new DataGridTextColumn { Header = header, Binding = new Binding(property), Width = property == nameof(FoundDocument.Title) ? new DataGridLength(1, DataGridLengthUnitType.Star) : DataGridLength.Auto });
         layout.Children.Add(results); Content = layout;
         controller.PropertyChanged += Changed;
-        Closed+=(_,_)=>closedCompletion.TrySetResult();
+        Closed += (_, _) => closedCompletion.TrySetResult();
         inputTabs.SelectionChanged += async (_, e) =>
         {
             if (!ReferenceEquals(e.Source, inputTabs)) return;
@@ -133,8 +133,15 @@ internal sealed partial class FoundSearchWindow : Window
         if (xmlInput is not null) return;
         var panel = new StackPanel { Margin = new Thickness(4) };
         panel.Children.Add(new TextBlock { Text = "Условия поиска: документы, контрагенты, формы, изображения, подписи, сообщения, финансовые операции и связи. Невалидные или неизвестные условия требуют явного подтверждения пропуска.", TextWrapping = TextWrapping.Wrap });
-        xmlInput = new TextBox { AcceptsReturn = true, Height = 100, MaxLength = 262144, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Text = draftXml };
+        xmlInput = new TextBox
+        {
+            AcceptsReturn = true,
+            Height = 100,
+            MaxLength = 262144,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Text = draftXml
+        };
         AutomationProperties.SetAutomationId(xmlInput, "Found.Xml"); panel.Children.Add(xmlInput);
         xmlInput.TextChanged += (_, _) =>
         {
@@ -161,7 +168,7 @@ internal sealed partial class FoundSearchWindow : Window
     /// <summary>Captures the selected row identity; controller revalidates its current-page membership before the write.</summary>
     private Task RemoveSelectedAsync() => results.SelectedItem is FoundDocument row
         ? controller.RemoveFromFoundAsync(row.DocumentId) : Task.CompletedTask;
-    /// <summary>Creates name-only saved-query controls on demand; lifecycle commands stay in portable MVC/Application.</summary>
+    /// <summary>Creates name-only saved-query controls on demand; lifecycle commands stay in portable MVVM/Application.</summary>
     private void EnsureSavedEditor()
     {
         if (savedList is not null) return;
@@ -219,7 +226,7 @@ internal sealed partial class FoundSearchWindow : Window
         // its header while that operation finishes; only mutable content/actions
         // become busy. The controller owns read replacement and write exclusion.
         inputTabs.IsEnabled = !closing && documentWindow is null;
-        if(xmlInput is not null)xmlInput.IsEnabled=!controller.IsBusy;
+        if (xmlInput is not null) xmlInput.IsEnabled = !controller.IsBusy;
         if (controller.XmlReview.Length > 0 || controller.CanConfirmXml) EnsureXmlReview();
         reviewHost.Visibility = controller.XmlReview.Length > 0 || controller.CanConfirmXml ? Visibility.Visible : Visibility.Collapsed;
         if (xmlReview is not null) xmlReview.Text = controller.XmlReview;
@@ -261,7 +268,7 @@ internal sealed partial class FoundSearchWindow : Window
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
         closing = true; IsEnabled = false;
-        foreach(var picker in OwnedWindows.Cast<Window>().OfType<IOwnedLookupWindow>().ToArray())await picker.CloseOwnedAsync();
+        foreach (var picker in OwnedWindows.Cast<Window>().OfType<IOwnedLookupWindow>().ToArray()) await picker.CloseOwnedAsync();
         if (documentOperation is { } child)
         {
             await child.DisposeAsync(); RequiresOwnerRefresh |= child.RequiresOwnerRefresh; documentWindow?.Close();
@@ -271,7 +278,7 @@ internal sealed partial class FoundSearchWindow : Window
         await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
     }
     /// <summary>Awaited by MainWindow before closing its owner; includes child/controller drain and the actual Closed event.</summary>
-    internal Task CloseOwnedAsync(){if(!closing)Close();return closedCompletion.Task;}
+    internal Task CloseOwnedAsync() { if (!closing) Close(); return closedCompletion.Task; }
     /// <summary>Captures an authorized current-page identity and owns one established document-work child workflow.</summary>
     private Task OpenSelectedDocumentAsync()
     {

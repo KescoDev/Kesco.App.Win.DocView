@@ -12,18 +12,18 @@ namespace DocView.Presentation.Wpf;
 /// detached XML, without dropping confirmation requirements. Caller owns and awaits each modeless workflow Task.</remarks>
 internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controllers, SearchEntryDrafts drafts,
     CatalogBrowser catalog, SearchResultsBrowser results, Func<PreviewViewModel?> previewFactory,
-    Func<DocumentReadContext,int,CancellationToken,Task>? openDocument=null,
-    Func<PreviewViewModel,DocumentContentSurface>? contentFactory=null,ILogger? logger=null,
-    Func<Window,SearchEmployeeChooserRequest,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? chooseEmployees=null,
-    Func<Window,string,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? choosePersons=null,
-    Func<SearchDocumentPickerWindow,SearchDocumentPickerSurface,IAsyncDisposable>? registerPicker=null)
+    Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null,
+    Func<PreviewViewModel, DocumentContentSurface>? contentFactory = null, ILogger? logger = null,
+    Func<Window, SearchEmployeeChooserRequest, CancellationToken, Task<IReadOnlyList<LookupEntry>?>>? chooseEmployees = null,
+    Func<Window, string, CancellationToken, Task<IReadOnlyList<LookupEntry>?>>? choosePersons = null,
+    Func<SearchDocumentPickerWindow, SearchDocumentPickerSurface, IAsyncDisposable>? registerPicker = null)
 {
     /// <summary>Creates the main or nested source editor with every audited condition family and its owned callbacks.</summary>
     internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchController? controller = null, bool savedEdit = false)
     {
         controller ??= controllers(); controller.SetEditorOperator(employeeId);
         var editors = new SourceSearchEditorFactory(catalog, results, employeeId,
-            (window, text, token) => ChooseAsync(window, employeeId, text, token),chooseEmployees,choosePersons);
+            (window, text, token) => ChooseAsync(window, employeeId, text, token), chooseEmployees, choosePersons);
         return new(controller, xml, editors.EditAsync, SourceSearchEditorFactory.SaveAsync, reviewOnly, savedEdit) { Owner = owner };
     }
     /// <summary>Generates the separate FindID entry through the pure XML port, leaving any previous general-search draft intact.</summary>
@@ -34,32 +34,28 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
     /// <summary>Runs DocBlock's read-only search, explicit zero/retry decisions and one revalidated choice.</summary>
     private async Task<DocumentDetails?> ChooseAsync(Window owner, int employeeId, string text, CancellationToken token)
     {
-        string xml = await drafts.FromTextAsync(text, token);
-        while (!token.IsCancellationRequested)
+        var views = new DocumentSelectionViews(async (employee, xml, cancellation) =>
         {
-            var editor = CreateEditor(owner, employeeId, xml, reviewOnly: true);
-            await editor.ShowAsync(); token.ThrowIfCancellationRequested(); xml = editor.DraftXml;
-            if (editor.ReadQuery is not { } query) return null;
-            var picker = new SearchDocumentPickerController(results, employeeId, query);
+            var editor = CreateEditor(owner, employee, xml, reviewOnly: true);
+            try { await OwnedWindowRequest.ObserveAsync(editor, editor.ShowAsync(), cancellation); return editor.ReadQuery is { } query ? new ReviewedDocumentSelection(editor.DraftXml, query, editor.SummaryText) : null; }
+            finally { await editor.CloseOwnedAsync(); }
+        }, async cancellation =>
+        {
+            var decision = new SearchDecisionWindow("Документы не найдены. Изменить запрос и повторить поиск?") { Owner = owner };
+            try { var choice = decision.AskAsync(); await OwnedWindowRequest.ObserveAsync(decision, choice, cancellation); return await choice; }
+            finally { await decision.CloseOwnedAsync(); }
+        }, async (picker, summary, cancellation) =>
+        {
+            var surface = new SearchDocumentPickerSurface(catalog, results, previewFactory());
+            var view = new SearchDocumentPickerWindow(picker, surface, summary, openDocument, contentFactory, logger) { Owner = owner };
             try
             {
-                await picker.LoadPageAsync(token: token); token.ThrowIfCancellationRequested();
-                if (picker.Loaded && picker.Documents.Count == 0)
-                {
-                    if (await new SearchDecisionWindow("Документы не найдены. Изменить запрос и повторить поиск?") { Owner = owner }.AskAsync()) continue;
-                    return null;
-                }
-                var surface = new SearchDocumentPickerSurface(catalog, results, previewFactory());
-                var view = new SearchDocumentPickerWindow(picker, surface, editor.SummaryText,openDocument,contentFactory,logger) { Owner = owner };
-                try
-                {
-                    if(registerPicker is not null)view.AttachNotifications(registerPicker(view,surface));
-                    await view.ShowAsync(); token.ThrowIfCancellationRequested(); if (view.Retry) continue; return view.SelectedDocument;
-                }
-                finally { await view.CloseOwnedAsync(); }
+                if (registerPicker is not null) view.AttachNotifications(registerPicker(view, surface));
+                await OwnedWindowRequest.ObserveAsync(view, view.ShowAsync(), cancellation); return new DocumentSelectionDecision(view.Retry, view.SelectedDocument);
             }
-            finally { await picker.DisposeAsync(); }
-        }
-        token.ThrowIfCancellationRequested(); return null;
+            finally { await view.CloseOwnedAsync(); }
+        });
+        var model = new SourceDocumentSelectionViewModel(drafts, results, views, logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+        return await model.ChooseAsync(employeeId, text, token);
     }
 }
