@@ -245,6 +245,16 @@ Checkpoint после f89483a: SourceSearchEditorFactory теперь покры
 вложенного search→zero/retry→pick, затем Main entry/FindID/saved-tree действия.
 Сборка проверена; новые unit/SQL/GUI ещё не запускались, B08 остаётся InProgress.
 
+Следующий Core/provider checkpoint реализует SearchLinkedPreviewContext:
+один immutable origin AdHoc, source ID, target ID и направление. SQL проверяет
+исходный predicate на source и текущую directed связь в том же чтении, target
+всегда проходит authorized document view. Simulator отдельно проверяет source
+membership и direct relation facts. Surface разделяет selected anchor и preview
+target, отменяет предыдущие metadata/decode и умеет вернуть просмотр к anchor.
+Это реализация контракта DIV-051; сама View/coordinator и runtime acceptance
+по-прежнему впереди. В GUI сценарии обязательно удалить связь/отозвать источник
+между выбором и загрузкой target, убедиться в отсутствии устаревших pixels/ID.
+
 ### Дополнение задания: два одиночных справочника
 
 БухгалтерииSearchForm: client 290×176, single-selection list 8,8 размером

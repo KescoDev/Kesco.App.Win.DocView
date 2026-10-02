@@ -205,3 +205,6 @@ SearchDocumentPickerSurface owns the lower source people/links/preview region.
 Selection replacement clears stale visuals, cancels the old card lifetime and
 drains its link controller before starting a new bounded read. Its PreviewViewModel
 is exclusive to this surface; the imaging renderer remains composition-owned.
+Its separate preview-target slot implements DIV-051: following a relation changes
+preview/caption only, and a typed source-and-target scope rechecks access before
+metadata/decoding. Returning to the anchor repeats the original reviewed query.

@@ -40,6 +40,30 @@ public sealed record AdHocQueryDocumentContext : SearchResultsContext
     }
 }
 
+/// <summary>Read-only preview of one direct relation from a still-authorized nested-search result.</summary>
+/// <remarks>DIV-051 separates the preview target from the selected anchor. Providers must check the origin query,
+/// source document, current directed relation and target visibility on each read; target need not match the origin
+/// predicates. A nested origin is deliberately impossible, bounding the scope to one direct relation.</remarks>
+public sealed record SearchLinkedPreviewContext : SearchResultsContext
+{
+    /// <summary>Reviewed source query, including its actual operator identity.</summary>
+    public AdHocQueryDocumentContext Origin { get; }
+    /// <summary>Selected result whose current query membership is required.</summary>
+    public int SourceDocumentId { get; }
+    /// <summary>Only this linked target may be read through this scope.</summary>
+    public int TargetDocumentId { get; }
+    /// <summary>Direction of the clicked source link; a Both/unrestricted relation is not accepted.</summary>
+    public CatalogLinkDirection Direction { get; }
+    /// <summary>Captures one direct navigation without granting access or changing the selected result.</summary>
+    public SearchLinkedPreviewContext(AdHocQueryDocumentContext origin, int sourceDocumentId, int targetDocumentId, CatalogLinkDirection direction)
+        : base((origin ?? throw new ArgumentNullException(nameof(origin))).EmployeeId, origin.OrganizationId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sourceDocumentId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(targetDocumentId);
+        if (direction is not (CatalogLinkDirection.Bases or CatalogLinkDirection.Results)) throw new ArgumentOutOfRangeException(nameof(direction));
+        Origin = origin; SourceDocumentId = sourceDocumentId; TargetDocumentId = targetDocumentId; Direction = direction;
+    }
+}
+
 /// <summary>Read-only execution of a reviewed saved-query snapshot, independent of persisted found-set mutations.</summary>
 /// <remarks>Legacy FoundNode.LoadDocs/GetQueryDocs reads this query directly. Providers require the query to
 /// remain authorized and its original XML unchanged, then evaluate the captured predicates against visible documents.

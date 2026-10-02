@@ -59,11 +59,20 @@ public sealed class SimulatedSearchResultsReader : ISearchResultsReader
     private async Task<bool> IsCurrentAsync(SearchResultsContext context, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (context is SearchLinkedPreviewContext related)
+            return related.EmployeeId == found.OperatorId &&
+                await found.ReadResultAsync(related.Origin.Query, related.SourceDocumentId, token).ConfigureAwait(false) is not null;
         if (context is FoundDocumentContext or AdHocQueryDocumentContext) return context.EmployeeId == found.OperatorId;
         if (context is not SavedQueryDocumentContext saved) throw new ArgumentException("Unknown search context.");
         var current = await ReadQueryAsync(saved.EmployeeId, saved.Snapshot.Id, token).ConfigureAwait(false);
         return current is not null && StringComparer.Ordinal.Equals(current.Xml, saved.Snapshot.Xml);
     }
     private static FoundCriteriaSearch? Query(SearchResultsContext context) => context switch
-    { FoundDocumentContext => null, SavedQueryDocumentContext saved => saved.Query, AdHocQueryDocumentContext direct => direct.Query, _ => throw new ArgumentException("Unknown search context.") };
+    {
+        FoundDocumentContext => null, SavedQueryDocumentContext saved => saved.Query, AdHocQueryDocumentContext direct => direct.Query,
+        SearchLinkedPreviewContext related => new([new DocumentIdsCriterion([related.TargetDocumentId]),
+            new DocumentRelationCriterion(related.SourceDocumentId, bases: related.Direction == CatalogLinkDirection.Bases,
+                results: related.Direction == CatalogLinkDirection.Results)], FoundSearchMode.Replace),
+        _ => throw new ArgumentException("Unknown search context.")
+    };
 }

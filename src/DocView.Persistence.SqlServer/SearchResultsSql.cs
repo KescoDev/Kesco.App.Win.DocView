@@ -10,6 +10,20 @@ internal static class SearchResultsSql
     /// <summary>Builds one read context against authorized document alias d; caller adds any requested document ID.</summary>
     internal static (string Prelude, string Predicate) For(SearchResultsContext context, Dictionary<string, object?> parameters)
     {
+        if (context is SearchLinkedPreviewContext related)
+        {
+            var origin = For(related.Origin, parameters);
+            parameters["PreviewSource"] = related.SourceDocumentId; parameters["PreviewTarget"] = related.TargetDocumentId;
+            parameters["PreviewDirection"] = (int)related.Direction;
+            // The inner d intentionally scopes the original predicate to the source; no SQL alias/text rewriting is needed.
+            return (origin.Prelude, $"""
+                d.КодДокумента=@PreviewTarget AND EXISTS(SELECT 1 FROM dbo.vwДокументы d
+                  WHERE d.КодДокумента=@PreviewSource AND ({origin.Predicate}))
+                AND EXISTS(SELECT 1 FROM dbo.vwСвязиДокументов previewLink WHERE
+                  (@PreviewDirection=0 AND previewLink.КодДокументаВытекающего=@PreviewSource AND previewLink.КодДокументаОснования=d.КодДокумента)
+                  OR (@PreviewDirection=1 AND previewLink.КодДокументаОснования=@PreviewSource AND previewLink.КодДокументаВытекающего=d.КодДокумента))
+                """);
+        }
         parameters["SearchOwner"] = context.EmployeeId;
         parameters["SearchOrganization"] = context.OrganizationId;
         const string identity = """

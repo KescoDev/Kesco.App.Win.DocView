@@ -262,6 +262,12 @@ document read evaluates the reviewed predicate without touching persisted Found.
 No saved-query identity is required for this transient read scope. Metadata-only
 acceptance rechecks membership; runtime SQL tests remain in the B08 testing phase.
 
+SearchLinkedPreviewContext permits one preview target outside the original query
+only through a current authorized direct relation from a still-matching source.
+SearchResultsSql nests the original source predicate with its own alias scope,
+then checks direction and target ID; values remain parameters. The same scope
+flows through metadata and image reads without changing the chosen result.
+
 Accounting lookup uses a separately supplied IDatabaseExecutor for BuhDALC's
 vwБазы1s contract. Missing configuration is an unavailable directory, not a list
 invented from document posting history. docs/accounting-simulator.md describes
