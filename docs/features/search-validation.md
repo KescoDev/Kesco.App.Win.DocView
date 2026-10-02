@@ -6,10 +6,16 @@ Main использует SourceSearchWindow, source condition editors и общ
 Проверено после wiring и отладки:
 
 - Release solution: 0 ошибок/предупреждений, без DB guards.
-- Полный SQL-enabled набор: **1053 PASS, 0 FAIL, 0 SKIP**, 1 мин 27 с.
+- Полный SQL-enabled набор: **1057 PASS, 0 FAIL, 0 SKIP**, 1 мин 21 с.
   Новые 48 случаев: SourceSearchLocalWorkflowTests, SourceSearchEditorDraftTests,
   SourceSearchDirectoryTests и SourceSearchSqlStandTests. SQL DML выполнялся
   в откатываемых fixtures; accounting simulator читался отдельно без DDL.
+- Дополнительно SourceLookupSqlStandTests: **4 PASS** — binary exact names,
+  literal LIKE, storage lazy route/pages, historical employee states и recent
+  persons through original views/triggers. Последняя проверка обнаружила пустую
+  `КличкаRL` в начальном synthetic seed. Исправлен seed и заполнены только пустые
+  копии помеченных synthetic persons штатными функциями БД; повтор и полный
+  набор прошли. См. [данные стенда](../test-stand-data.md).
 - Test-DocViewSourceSearch: **8 checks PASS** — три режима Found, zero/No,
   SaveAs с выбором узла, nested unrestricted confirmation, одиночный read-only
   выбор и закрытие владельца с открытым child. Артефакты:
@@ -22,6 +28,12 @@ Main использует SourceSearchWindow, source condition editors и общ
   `%TEMP%/docview-source-editors-ed0aeaba84934f91a0edf90fdc72be0d`.
 - Test-DocViewTypeLookup: **5 checks PASS** через новый source entry и summary;
   артефакты `%TEMP%/docview-type-lookup-ui-2159101d0ca44d1d86ed176ea7b47b7a`.
+- Test-DocViewSavedQueryTree: **7 checks PASS** — edit/cancel/save, rename,
+  отказ от перезаписи, изменение имени сбрасывает подтверждение, подтверждённая
+  перезапись, delete/No/Yes и закрытие владельца с открытым rename. Контекстное
+  меню открывается Shift+F10 на выбранном узле. Native-input self-test прошёл.
+  Артефакты `%TEMP%/docview-saved-tree-f269d7b2dc4d4550ae26c9db3e8fc7e9`;
+  снимки редактора и конфликта просмотрены, matched legacy baseline пока нет.
 
 Исправлено обнаруженное GUI-проверками: TogglePattern менял флажок без обработки
 старого Click handler; synchronous busy state прерывал завершающий UIA выбор
@@ -34,14 +46,15 @@ employee editor и printed-form chooser просмотрен, чёрных об�
 Первый общий прогон: 1051 PASS/1 FAIL; прежний CatalogSqlStandTests ожидал чтение
 бухгалтерий без отдельного подключения. Тест исправлен под уже реализованный
 контракт, добавлена проверка отдельного маркированного accounting simulator.
-Повтор: указанные выше 1053 PASS. Это не изменение production-схемы.
+Повтор: 1053 PASS; после четырёх новых lookup-тестов — 1057 PASS.
+Это не изменение production-схемы.
 
 Test-DocViewFoundSearch/Test-DocViewSearchEditor теперь совместимые entry scripts
 к новым supervised сценариям. Старые raw-XML/tab сценарии относятся к удалённому
 из Main прототипу, доступны в Git history и не выдаются за актуальное GUI-покрытие.
 Их predicate/repair/CAS coverage сохраняется в unit/SQL tests.
 
-**Открыто:** GUI edit/rename/delete/overwrite сохранённых узлов, точные lifecycle
+**Открыто:** точные SQL/lifecycle
 проверки остальных новых lookup-портов, matched legacy screenshots при одинаковых
 DPI/данных/состоянии, GUI revocation во время linked preview. Внешние web selectors
 отложены пользователем; отдельное content window и полная DocControl поверхность —

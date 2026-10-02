@@ -19,6 +19,11 @@ BEGIN
         OR (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE Примечания=N'DOCVIEW-TEST-v1') <> 3
         OR NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE Login='docview.test.operator' AND SID=SUSER_SID())
         BEGIN RAISERROR('Stand contains non-fixture or incomplete data; automatic reseeding is refused.',16,1); RETURN; END;
+    -- Source person procedures populate this search copy explicitly; direct fixture inserts did not.
+    -- Repair only marked synthetic rows, using the same existing normalization functions (no DDL).
+    UPDATE Справочники.dbo.Лица
+        SET КличкаRL=Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceRusLat(Кличка))
+        WHERE Примечание LIKE N'DOCVIEW-TEST-v1:%' AND КличкаRL='';
     RETURN;
 END;
 IF EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники)
@@ -33,8 +38,8 @@ IF EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники)
 IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Языки WHERE Язык='ru')
     INSERT Инвентаризация.dbo.Языки(Язык,Описание) VALUES('ru','Русский');
 
-INSERT Справочники.dbo.Лица(ТипЛица,Кличка,Примечание)
-VALUES(1,N'Тестовая организация DocView',N'DOCVIEW-TEST-v1: синтетическая организация');
+INSERT Справочники.dbo.Лица(ТипЛица,Кличка,КличкаRL,Примечание)
+VALUES(1,N'Тестовая организация DocView',Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceRusLat(N'Тестовая организация DocView')),N'DOCVIEW-TEST-v1: синтетическая организация');
 DECLARE @company int = CONVERT(int,SCOPE_IDENTITY());
 INSERT Инвентаризация.dbo.ЛицаЗаказчики(КодЛица,Кличка,КраткоеНазваниеРус,КраткоеНазваниеЛат,ЕстьДолжности)
 VALUES(@company,'Тестовая организация DocView','Тестовая организация DocView','DocView test organization',0);
@@ -48,8 +53,8 @@ DECLARE @n int=1, @last nvarchar(50), @first nvarchar(50), @login varchar(32), @
 WHILE @n<=3
 BEGIN
     SELECT @last=LastName,@first=FirstName,@login=Login FROM @people WHERE N=@n;
-    INSERT Справочники.dbo.Лица(ТипЛица,Кличка,Примечание)
-    VALUES(2,@last+N' '+@first,N'DOCVIEW-TEST-v1: вымышленный сотрудник');
+    INSERT Справочники.dbo.Лица(ТипЛица,Кличка,КличкаRL,Примечание)
+    VALUES(2,@last+N' '+@first,Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceRusLat(@last+N' '+@first)),N'DOCVIEW-TEST-v1: вымышленный сотрудник');
     SET @person=CONVERT(int,SCOPE_IDENTITY());
     -- GUID preserves the test Windows SID through the existing employee trigger.
     -- Other employees have no SID: their workspaces must remain invisible to this login.

@@ -234,7 +234,7 @@ internal static class WindowDriver
             "CTRL" => 0x11, "SHIFT" => 0x10, "ALT" => 0x12, "ENTER" => 0x0D, "TAB" => 9,
             "ESC" => 0x1B, "SPACE" => 0x20, "BACKSPACE" => 8, "DELETE" => 0x2E,
             "LEFT" => 0x25, "UP" => 0x26, "RIGHT" => 0x27, "DOWN" => 0x28,
-            "HOME" => 0x24, "END" => 0x23, "F4" => 0x73,
+            "HOME" => 0x24, "END" => 0x23, "F4" => 0x73, "F10" => 0x79,
             _ when key.Length == 1 && char.IsAsciiLetterOrDigit(key[0]) => char.ToUpperInvariant(key[0]),
             _ => throw new ArgumentException("Unsupported key chord.")
         };

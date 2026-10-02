@@ -4,7 +4,9 @@ Creates the explicitly authorized synthetic employees/documents in the dedicated
 .DESCRIPTION
 Keeps existing triggers/constraints enabled. One transaction spans the three databases;
 any failure rolls back all inserts. Refuses populated non-fixture tables and active UDP
-subscriptions. No schema/login/role changes. A repeat run inspects the known fixture.
+subscriptions. No schema/login/role changes. A repeat run inspects the known fixture
+and fills missing search-name copies only on marked synthetic persons, using the
+same existing normalization functions as legacy person procedures.
 Writes a data manifest outside Git for later replacement by a real database restore.
 #>
 [CmdletBinding()]

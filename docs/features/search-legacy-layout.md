@@ -6,54 +6,24 @@
 запускаться из правильной оболочки поиска. Реализация продолжается;
 старые 902 B08 checks подтверждают ранее проверенные контракты, не эти пробелы.
 
-Текущий implementation checkpoint 2026-10-02: metadata и atomic checkbox
-policy реализованы; добавлены typed Found/saved-query read contexts, SQL reader
-и симулятор с общим criterion engine без записи Found при чтении запроса.
-Переносимый SearchResultsController и общий workspace различают Work/Catalog/
-Search; lazy query names, paging, cards, сообщения/связи/people и SQL image
-membership используют фактический read context. Сохранённый XML сравнивается
-с подтверждённым snapshot; изменённый запрос требует повторного открытия.
-Root-узлы подтверждены FolderTree.CreateFoundRoot/PrepareAndAddFoundNode:
-это отдельные корни для текущего сотрудника и разрешённых замещений.
-Симулятор даёт доступ только явно переданным owner stores; production grants
-и SQL isolation этим не моделируются. Сборка подтверждена; новые SQL/GUI/tests
-ещё не выполнялись, до завершения логики области. Source editor shell, tree
-saved actions и завершение поиска в главном Found-grid ещё в работе.
+Текущее состояние 2026-10-02: SourceSearchWindow включён в MainWindow;
+18 семейств редакторов открываются из исходных категорий/флажков и summary.
+Отдельный FindID, SaveAs, действия сохранённых узлов и три режима поиска
+связаны с общим Found-grid. Typed Found/saved/ad-hoc read contexts проверяют
+фактического оператора и snapshot XML; read-only chooser не записывает Found.
+Переносимый MVC Core управляет очередями, отменой и detached editor sessions.
 
-Следующий implementation increment: groupIndex читается без нормализации;
-явная смена категории меняет только этот root attribute. Новые MyOption/ВРаботе
-получают текущего оператора только при активации, существующие value сохраняются.
-Дочерний редактор привязан к точному XML/index; stale OK не переносится на другой
-узел. Общий DocGrid получил single-row DeleteFromFound через прежнюю bounded
-mutation queue с повторной проверкой typed membership и quarantine неопределённой
-записи. Источник: MainFormDialog.On_DeleteFromFound/UpdateCommand_DeleteFromFound.
+Проверки и ограничения ведутся в [search-validation.md](search-validation.md).
+Полный SQL-enabled набор: 1057 PASS; source workflow/editor/type GUI: 8/15/5
+проверок. Дополнительно saved-tree GUI: 7 PASS, включая overwrite и закрытие
+владельца с открытым rename. Это не закрывает visual acceptance: совпадающие
+runtime-снимки legacy при одинаковых DPI/данных ещё не сопоставлены.
+Внешние web selectors отложены пользователем; полная DocControl поверхность
+и отдельное content window относятся к B10. Четыре дополнительных SQL lookup-контракта проверены; lifecycle/revocation coverage продолжается.
 
-SourceSearchWindow реализует исходную оболочку, но **пока не включён в MainWindow**:
-его owned-editor/save factories должны быть полностью готовы до переключения.
-SearchIntervalEditorState/SearchIntervalWindow реализуют numeric/date radio modes
-из FillForm/FillElement и resx: client 330×207 / 330×256, значения справа x=184,
-нижняя inherited панель 40. HasEmpty подтверждён только для Дата и двух
-SpreadOutWhen; Today сохраняется символически только в одиночных режимах.
-WPF DatePicker заменяет legacy date editor; exact matched screenshots пока нет.
-Build проходит, tests/GUI остаются в общей фазе проверки B08 после всей логики.
-
-Также подготовлены source Views: SearchDocumentIdsWindow (256×136, entry/list/
-Add/Delete), SearchTextWindow (250×119 и 306×183), SearchChoiceWindow (измеряемый
-вертикальный TIFF/PDF либо transport flow) и SearchSaveAsWindow (224×237,
-список имён/поле имени/Save/Cancel). Они возвращают detached patch либо подтверждённый
-save receipt; редактор применяет patch только к прежнему XML session. View не
-переопределяет SQL, режим интервала или bit flags. Save различает новое подтверждённое
-сохранение и ранее открытый snapshot по SavedWriteVersion, не по тексту статуса.
-Список имён ограничен страницей; следующие страницы доступны через контекстное меню.
-Размеры и control replacements пока подтверждены исходниками, не runtime screenshots.
-DIV-041 устраняет потерю десятизначных/невалидных imported ID tokens; DIV-042 вводит
-явный title prefix, не меняя прежний contains при отсутствии нового position.
-
-До включения SourceSearchWindow остаются source adapters для Number/TextList/
-LinkedDocument, Employee/TwoEmployees/Person и специализированных справочников
-Storage/PrintedForm/Accounting/FinancialType; TypeSelectionWindow уже существует.
-Затем связать SaveAs/дерево saved actions, отдельный FindID, успешный поиск и
-нулевой результат с общим Found-grid, обновить GUI сценарии и перейти к проверкам.
+Ниже сохранено обязательное задание и source evidence, а не список
+неподключённых прототипов. Реализованные DIV и их ограничения см. в едином
+[реестре расхождений](../legacy-divergences.md).
 
 ## Проверенные входы и внешний вид
 

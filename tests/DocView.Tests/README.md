@@ -208,3 +208,9 @@ contracts: unfiltered named directory, direct children/synonyms, invisible-child
 default C, exact ID/flag edits, unchanged missing/invalid input, latest/cancel/
 deadline/drain, rapid accept and original SQL predicate comparison with rollback.
 The corresponding supervised GUI is tools/Test-DocViewTypeLookup.ps1.
+
+SourceLookupSqlStandTests covers exact printed-form names and literal filters,
+lazy storage sibling pages/routes, historical employee states and explicit
+operator-scoped person history through the original SQL views/triggers. DML
+rolls back; it does not create schema objects or bypass authorization. Person
+fixtures require the legacy-normalized search copies supplied by the stand seed.

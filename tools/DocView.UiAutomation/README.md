@@ -30,7 +30,9 @@ Mouse coordinates are physical pixels relative to the outer window's upper-left
 corner. The tool is DPI-aware and rejects coordinates outside the window or
 covered by another process. Coordinate actions report `CoordinateFallback=true`;
 record that weaker selector in the scenario log. Key chords support Ctrl/Shift/Alt,
-letters/digits, Enter/Tab/Esc/Space/Backspace/Delete, arrows, Home/End and F4.
+letters/digits, Enter/Tab/Esc/Space/Backspace/Delete, arrows, Home/End, F4 and F10.
+The saved-query tree scenario uses Shift+F10 on the selected, owned tree node
+to exercise its actual context menu; foreground ownership is still required.
 `drag -Key CTRL` holds Ctrl for the gesture and releases it in finally, including
 failed mouse operations; other drag modifiers are rejected. For the modern app,
 default window resolution prefers the stable DocView.MainWindow UIA identity:
