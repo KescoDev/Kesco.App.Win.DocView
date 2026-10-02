@@ -74,7 +74,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         catch(OperationCanceledException) when(token.IsCancellationRequested){status=MessageSendStatus.Cancelled;return Result();}
         catch(TimeoutException){status=MessageSendStatus.TimedOut;return Result();}
         catch(Exception error) when(error is MessageSendException or DocumentWorkException or InvalidDataException)
-        {logger.LogError("Message send failed: {ExceptionType}",error.GetType().Name);status=MessageSendStatus.Failed;return Result();}
+        {logger.LogError(error,"Message send failed: {ExceptionType}",error.GetType().Name);status=MessageSendStatus.Failed;return Result();}
         finally{logger.LogInformation("Message send ended: {Status}; prepared {Prepared}; dispatched {Dispatched}; elapsed {ElapsedMs} ms",status,prepared.Count,dispatched,watch.ElapsedMilliseconds);}
         MessageSendResult Result()=>new(status,prepared.AsReadOnly(),dispatched,removal,operationId);
     }

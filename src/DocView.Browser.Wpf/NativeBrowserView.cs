@@ -49,9 +49,13 @@ public sealed class NativeBrowserView:HwndHost,IAsyncDisposable
     /// <summary>Opens one allowed form using a new owned host; serialized calls cancel/drain through their owning controller.</summary>
     /// <remarks>Must run on the Dispatcher after attachment. Caller owns the returned task/token. A new navigation
     /// replaces the previous host/profile/bootstrap; no stale JavaScript retains the new selection capability.</remarks>
-    public async Task ShowAsync(Uri address,IReadOnlySet<string> origins,WebSelectionEndpoint? selectionEndpoint,CancellationToken token)
+    public async Task ShowAsync(Uri address,IReadOnlySet<string> origins,WebSelectionEndpoint? selectionEndpoint,CancellationToken token,
+        BrowserLookupIntent? intent=null)
     {
         Dispatcher.VerifyAccess();ObjectDisposedException.ThrowIf(disposed,this);
+        intent?.Validate();
+        if(intent is not null&&(selectionEndpoint is null||intent.Kind!=selectionEndpoint.Session.Context.Kind.ToString().ToLowerInvariant()||
+            intent.Multiple!=selectionEndpoint.Session.Context.Multiple))throw new ArgumentException("Selector intent does not match its captured session.",nameof(intent));
         if(!BrowserOrigins.Allows(address.AbsoluteUri,origins))throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,lifetime.Token);
         linked.CancelAfter(TimeSpan.FromSeconds(40));
@@ -67,7 +71,7 @@ public sealed class NativeBrowserView:HwndHost,IAsyncDisposable
             int width,height;lock(sync){width=wantedWidth;height=wantedHeight;process=created;endpoint=selectionEndpoint;}
             await created.StartAsync(handle,width,height,origins,linked.Token);
             BrowserBootstrap? bootstrap=selectionEndpoint is null?null:new(selectionEndpoint.Session.Id,
-                selectionEndpoint.CallbackUri.AbsoluteUri,selectionEndpoint.Capability,selectionEndpoint.Origin);
+                selectionEndpoint.CallbackUri.AbsoluteUri,selectionEndpoint.Capability,selectionEndpoint.Origin,intent);
             await created.NavigateAsync(address,bootstrap,linked.Token);
             lock(sync){if(ReferenceEquals(process,created))browserReady=true;}
             updates.Writer.TryWrite(true);

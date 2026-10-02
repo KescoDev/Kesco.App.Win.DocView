@@ -117,7 +117,7 @@ public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSea
         try { linked.Token.ThrowIfCancellationRequested(); var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Found search deadline exceeded."); }
-        catch (Exception error) { logger.LogError("Found operation failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Found operation failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Found operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

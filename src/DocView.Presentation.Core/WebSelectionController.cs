@@ -13,7 +13,8 @@ public sealed class WebSelectionController(WebSelectionBroker broker):INotifyPro
 {
     private readonly LatestOperation operation=new();
     private WebSelectionSession? current;
-    private bool busy,closed;
+    private bool busy,closed,hasError;
+    private WebSelectionState? outcome;
     private string status="";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -21,6 +22,10 @@ public sealed class WebSelectionController(WebSelectionBroker broker):INotifyPro
     public bool IsBusy {get=>busy;private set=>Set(ref busy,value);}
     /// <summary>Safe visible pending/cancel/expiry/error state, without page/transport diagnostics.</summary>
     public string Status {get=>status;private set=>Set(ref status,value);}
+    /// <summary>True after an adapter/validation failure, so the owning draft can report it instead of treating it as Cancel.</summary>
+    public bool HasError {get=>hasError;private set=>Set(ref hasError,value);}
+    /// <summary>Last terminal Application outcome, or null before completion/after an adapter failure.</summary>
+    public WebSelectionState? Outcome {get=>outcome;private set=>Set(ref outcome,value);}
     /// <summary>Opens an adapter-owned selector then applies an authorized terminal selection to the captured current draft.</summary>
     /// <param name="context">Trusted draft revision/lookup/document authority captured by the desktop owner.</param>
     /// <param name="open">Creates and returns an owned view/endpoint lease. It must clean partial creation on failure.</param>
@@ -30,6 +35,7 @@ public sealed class WebSelectionController(WebSelectionBroker broker):INotifyPro
         Action<IReadOnlyList<int>> apply,CancellationToken token=default)
     {
         ObjectDisposedException.ThrowIf(closed,this);
+        HasError=false;Outcome=null;
         return operation.RunAsync(async ct=>
         {
             await using var session=broker.Create(context);current=session;
@@ -42,9 +48,10 @@ public sealed class WebSelectionController(WebSelectionBroker broker):INotifyPro
             finally{if(ReferenceEquals(current,session))current=null;}
         },result=>
         {
+            Outcome=result.State;
             if(result.State==WebSelectionState.Completed){apply(result.Ids.ToArray());Status="Выбор принят.";}
             else Status=result.State==WebSelectionState.Expired?"Время ожидания выбора истекло.":"Выбор отменён.";
-        },_=>Status="Не удалось получить выбор с веб-страницы.",value=>IsBusy=value,token);
+        },_=>{HasError=true;Status="Не удалось получить выбор с веб-страницы.";},value=>IsBusy=value,token);
     }
     /// <summary>Invalidates the current draft/session immediately; no callback channel may keep the old intent alive.</summary>
     public void Invalidate(){operation.Cancel();current?.Cancel();Status="Выбор отменён.";}

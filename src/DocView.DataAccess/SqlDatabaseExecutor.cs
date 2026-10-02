@@ -85,8 +85,8 @@ public sealed class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTr
         {
             var kind = Classify(error.Number);
             outcome = kind.ToString();
-            // Do not pass raw exception.Message, SQL, parameters or connection strings to a sink/UI.
-            logger.LogError("SQL operation failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
+            // The common engine captures safe frames/chain, excluding SQL error messages, parameters and connection strings.
+            logger.LogError(error,"SQL operation failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
                 kind, error.Number, error.Class, error.State, error.ClientConnectionId);
             throw new DatabaseFailureException(kind, id, committing);
         }

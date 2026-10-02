@@ -1,0 +1,75 @@
+using System.Collections;
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Bounds/redacts Microsoft structured state before Serilog formatting, destructuring or disk collection.</summary>
+/// <remarks>Callers still need constant safe templates: arbitrary personal data embedded in a literal message
+/// cannot be identified here. Sensitive property names/raw exception text are excluded. Unknown complex objects
+/// become type names, never ToString()/reflection serialization of documents, credentials or SQL objects.</remarks>
+internal sealed class SafeLogState:IReadOnlyList<KeyValuePair<string,object?>>
+{
+    private static readonly string[] SensitiveNames=["password","passwd","secret","token","authorization","connectionstring","sql","email","body","content","pixels","xml","caption","filename","filepath","url","uri","searchtext","querytext"];
+    private static readonly Regex OperationName=new(@"\A[A-Za-z0-9_.-]{1,160}\z",RegexOptions.CultureInvariant|RegexOptions.NonBacktracking);
+    private readonly KeyValuePair<string,object?>[] fields;
+    private SafeLogState(Dictionary<string,object?> fields)=>this.fields=fields.ToArray();
+    /// <summary>Snapshots caller-owned scopes/state on the producing thread before async sinks can retain them.</summary>
+    internal static SafeLogState Create<T>(T state,IExternalScopeProvider scopes,Exception? error)
+    {
+        var fields=new Dictionary<string,object?>(StringComparer.Ordinal);int characters=0;
+        scopes.ForEachScope((scope,_)=>Add(scope,false),0);Add(state,true);
+        if(!fields.ContainsKey("{OriginalFormat}"))fields["{OriginalFormat}"]="Unstructured diagnostic event.";
+        fields["ThreadId"]=Environment.CurrentManagedThreadId;
+        if(Activity.Current is {} activity){fields["TraceId"]=activity.TraceId.ToString();fields["SpanId"]=activity.SpanId.ToString();}
+        if(error is not null)
+        {
+            fields["ExceptionType"]=error.GetType().FullName;
+            var pending=new Queue<Exception>();pending.Enqueue(error);var types=new List<string>();
+            while(pending.Count>0&&types.Count<16)
+            {
+                var current=pending.Dequeue();types.Add(current.GetType().FullName??"Exception");
+                if(current is AggregateException aggregate)foreach(var inner in aggregate.InnerExceptions.Take(16-pending.Count))pending.Enqueue(inner);
+                else if(current.InnerException is {} inner)pending.Enqueue(inner);
+            }
+            fields["ExceptionChain"]=Limit(string.Join(" -> ",types),2048);fields["ExceptionHResult"]=error.HResult;
+            fields["StackFrames"]=Limit(string.Join(" -> ",new StackTrace(error,false).GetFrames().Take(16)
+                .Select(frame=>frame.GetMethod()).Where(method=>method is not null).Select(method=>$"{method!.DeclaringType?.FullName}.{method.Name}")),2048);
+        }
+        return new(fields);
+        void Add(object? value,bool message)
+        {
+            if(value is not IEnumerable<KeyValuePair<string,object?>> pairs)return;
+            foreach(var pair in pairs.Take(64))
+            {
+                if(pair.Key.Length>160)continue;
+                if(pair.Key=="{OriginalFormat}")
+                {if(message&&pair.Value is string template)fields[pair.Key]=Limit(template,1024);continue;}
+                if(fields.Count>=32&&!fields.ContainsKey(pair.Key))continue;
+                object? safe=Value(pair.Key,pair.Value);
+                if(safe is string text){int room=Math.Max(0,8192-characters);safe=Limit(text,Math.Min(1024,room));characters+=((string)safe).Length;}
+                fields[pair.Key]=safe;
+            }
+        }
+    }
+    private static object? Value(string key,object? value)
+    {
+        string name=key.TrimStart('@','$').Replace("_","").Replace("-","");
+        if(SensitiveNames.Any(word=>name.Contains(word,StringComparison.OrdinalIgnoreCase)))return "[REDACTED]";
+        if(name.Equals("Query",StringComparison.OrdinalIgnoreCase)&&value is string query&&
+           (query.Length>160||!OperationName.IsMatch(query)))return "[REDACTED]";
+        return value switch
+        {
+            null=>null,string text=>text,bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal=>value,
+            Guid or DateTime or DateTimeOffset or TimeSpan or Enum=>value,
+            _=>$"[{value.GetType().FullName}]"
+        };
+    }
+    private static string Limit(string text,int maximum)=>text.Length<=maximum?text:text[..maximum];
+    public int Count=>fields.Length;
+    public KeyValuePair<string,object?> this[int index]=>fields[index];
+    public IEnumerator<KeyValuePair<string,object?>> GetEnumerator()=>((IEnumerable<KeyValuePair<string,object?>>)fields).GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator()=>GetEnumerator();
+    public override string ToString()=>fields.First(x=>x.Key=="{OriginalFormat}").Value?.ToString()??"Diagnostic event.";
+}

@@ -68,7 +68,7 @@ public sealed class DocumentWorkService(IDocumentWorkStore store, ILogger<Docume
         try { linked.Token.ThrowIfCancellationRequested(); var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Document work deadline exceeded."); }
-        catch (Exception error) { logger.LogError("Document work failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Document work failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Document work ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

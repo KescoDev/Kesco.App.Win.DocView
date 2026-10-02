@@ -65,7 +65,7 @@ public sealed class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRen
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new PreviewException("Время ожидания страницы истекло."); }
-        catch (Exception error) { logger.LogError("Preview failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Preview failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Preview ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

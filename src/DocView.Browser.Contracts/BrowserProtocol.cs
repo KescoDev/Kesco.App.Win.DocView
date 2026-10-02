@@ -8,6 +8,9 @@ namespace DocView.Browser.Contracts;
 /// Cancellation terminates a partial frame's transport; it must not be reused for a subsequent command.</remarks>
 public static class BrowserProtocol
 {
+    // Private IPC JSON is never HTML or executable script. UTF-8 avoids inflating Cyrillic search input
+    // sixfold; the same strict byte/depth limits still apply. Browser JavaScript uses a separate safe serializer.
+    private static readonly JsonSerializerOptions WriteOptions=new(){Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
     /// <summary>Wire version independent of the public desktop/web callback version.</summary>
     public const int Version=1;
     /// <summary>Maximum serialized bootstrap/command/event, excluding its four-byte little-endian prefix.</summary>
@@ -23,14 +26,29 @@ public static class BrowserProtocol
         if(count is <1 or >MaxBytes)throw new InvalidDataException("Invalid browser frame size.");
         byte[] payload=new byte[count];
         await stream.ReadExactlyAsync(payload,cancellationToken).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<T>(payload,new JsonSerializerOptions{MaxDepth=8,
+        using var document=JsonDocument.Parse(payload,new JsonDocumentOptions{MaxDepth=8});
+        if(document.RootElement.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid browser envelope.");
+        RejectDuplicateMembers(document.RootElement);
+        return document.RootElement.Deserialize<T>(new JsonSerializerOptions{MaxDepth=8,
             UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow})
             ??throw new InvalidDataException("Invalid browser frame.");
+    }
+    /// <summary>Private envelopes remain unambiguous even for nested bootstrap/proposal objects; JSON depth/bytes are already bounded.</summary>
+    private static void RejectDuplicateMembers(JsonElement element)
+    {
+        if(element.ValueKind==JsonValueKind.Object)
+        {
+            var seen=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var property in element.EnumerateObject())
+            {if(!seen.Add(property.Name))throw new InvalidDataException("Duplicate browser member.");RejectDuplicateMembers(property.Value);}
+        }
+        else if(element.ValueKind==JsonValueKind.Array)
+            foreach(var item in element.EnumerateArray())RejectDuplicateMembers(item);
     }
     /// <summary>Serializes one bounded frame. A canceled write invalidates the caller-owned transport.</summary>
     public static async Task WriteAsync<T>(Stream stream,T value,CancellationToken cancellationToken)
     {
-        byte[] payload=JsonSerializer.SerializeToUtf8Bytes(value);
+        byte[] payload=JsonSerializer.SerializeToUtf8Bytes(value,WriteOptions);
         if(payload.Length is <1 or >MaxBytes)throw new InvalidDataException("Browser frame exceeds its bound.");
         byte[] header=new byte[4];BinaryPrimitives.WriteInt32LittleEndian(header,payload.Length);
         await stream.WriteAsync(header,cancellationToken).ConfigureAwait(false);
@@ -71,7 +89,7 @@ public enum BrowserState
 }
 
 /// <summary>Capability bootstrap delivered only to the exact authorized main-frame origin.</summary>
-public sealed record BrowserBootstrap(Guid SessionId,string CallbackUri,string Capability,string Origin)
+public sealed record BrowserBootstrap(Guid SessionId,string CallbackUri,string Capability,string Origin,BrowserLookupIntent? Intent=null)
 {
     /// <summary>Prevents accidental diagnostic disclosure by generated record formatting.</summary>
     public override string ToString()=>$"BrowserBootstrap({SessionId})";
@@ -84,7 +102,24 @@ public sealed record BrowserBootstrap(Guid SessionId,string CallbackUri,string C
            callback.Query.Length!=0||callback.Fragment.Length!=0||
            callback.AbsolutePath!=$"/docview/v1/sessions/{SessionId:D}"||!BrowserOrigins.IsOrigin(Origin))
             throw new InvalidDataException("Invalid browser bootstrap.");
+        Intent?.Validate();
     }
+}
+
+/// <summary>Desktop-captured selector presentation hints; these never authorize IDs or change the Application session.</summary>
+/// <remarks>Query is original user input, not SQL or executable JavaScript. Employee message-party/list purpose
+/// preserves the source chooser intent. Real production pages must adopt this explicit bootstrap contract.</remarks>
+public sealed record BrowserLookupIntent(string Kind,bool Multiple,string Query,bool MessageParties=false,bool SecondList=false)
+{
+    /// <summary>Rejects unsupported kinds, oversized input and contradictory selector hints.</summary>
+    public void Validate()
+    {
+        if(Kind is not ("person" or "employee")||Query is null||Query.Length>4000||
+           Kind=="person"&&(MessageParties||SecondList)||SecondList&&!MessageParties)
+            throw new InvalidDataException("Invalid browser lookup intent.");
+    }
+    /// <summary>Omits the user's search text from diagnostics.</summary>
+    public override string ToString()=>$"BrowserLookupIntent({Kind}, multiple={Multiple})";
 }
 
 /// <summary>Transport request captured by the WPF adapter, never supplied by a web page.</summary>

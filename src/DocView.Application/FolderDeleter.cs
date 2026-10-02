@@ -55,7 +55,7 @@ public sealed class FolderDeleter(IFolderDeleter provider, ILogger<FolderDeleter
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "CancelledReconcile"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         { outcome = "TimedOutReconcile"; throw new TimeoutException("Folder deletion deadline exceeded; reconcile state."); }
-        catch (Exception error) { logger.LogError("Folder deletion failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Folder deletion failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder deletion ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

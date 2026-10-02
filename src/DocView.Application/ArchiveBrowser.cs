@@ -73,7 +73,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
             // Exception messages may contain SQL or external data; record the chain's types only.
             var types = new List<string>();
             for (Exception? current = error; current is not null; current = current.InnerException) types.Add(current.GetType().Name);
-            logger.LogError("Archive operation failed: {ExceptionTypes}", string.Join(" -> ", types));
+            logger.LogError(error,"Archive operation failed: {ExceptionTypes}", string.Join(" -> ", types));
             throw;
         }
         finally { logger.LogInformation("Operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }

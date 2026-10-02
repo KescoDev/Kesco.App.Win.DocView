@@ -48,7 +48,7 @@ public sealed class FolderCreator(IFolderCreator provider, ILogger<FolderCreator
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "CancelledReconcile"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         { outcome = "TimedOutReconcile"; throw new TimeoutException("Folder creation deadline exceeded; reconcile state."); }
-        catch (Exception error) { logger.LogError("Folder creation failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Folder creation failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder creation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

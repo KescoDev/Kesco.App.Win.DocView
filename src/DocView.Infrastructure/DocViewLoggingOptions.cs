@@ -1,0 +1,124 @@
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Immutable startup policy shared by the sole DocView collection pipeline.</summary>
+/// <remarks>Composition loads the bounded Logging section before WPF. No reload timer or dynamic sink activation.
+/// Invalid settings yield safe defaults plus issue codes; raw configuration is never logged.</remarks>
+public sealed record DocViewLoggingOptions
+{
+    /// <summary>Default level and longest category-prefix overrides using standard Microsoft level names.</summary>
+    public IReadOnlyDictionary<string,LogLevel> Levels{get;init;}=new Dictionary<string,LogLevel>{{"Default",LogLevel.Information}};
+    /// <summary>Local directory containing the common daily/size-rolled files across application runs.</summary>
+    public string Directory{get;init;}=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","Logs");
+    /// <summary>Rotation threshold; one bounded event can extend the final file slightly beyond it.</summary>
+    public long FileSizeLimitBytes{get;init;}=16*1024*1024;
+    /// <summary>Maximum retained rolled files across runs, independently of age.</summary>
+    public int RetainedFileCount{get;init;}=14;
+    /// <summary>Age limit on rolled daily files; active-file retention follows the file sink contract.</summary>
+    public int RetentionDays{get;init;}=14;
+    /// <summary>Pending event capacity; overflow drops/counts events rather than blocking producers.</summary>
+    public int QueueCapacity{get;init;}=1024;
+    /// <summary>Maximum awaited off-UI drain time; remaining drain errors stay observed after timeout.</summary>
+    public int ShutdownTimeoutSeconds{get;init;}=5;
+    /// <summary>Safe issue codes, excluding paths, values and parser messages.</summary>
+    public IReadOnlyList<string> Issues{get;init;}=[];
+    /// <summary>Optional explicitly enabled production notification policy; stand/default configurations never send.</summary>
+    public ProductionErrorMailOptions? ErrorMail{get;init;}
+
+    /// <summary>Loads appsettings.json/Logging and two explicit env overrides, without enumerating credentials.</summary>
+    public static DocViewLoggingOptions Load(string file,Func<string,string?>? environment=null)
+    {
+        environment??=Environment.GetEnvironmentVariable;var options=new DocViewLoggingOptions();var issues=new List<string>();ErrorMailSettings? mail=null;
+        try
+        {
+            if(File.Exists(file))
+            {
+                using var stream=File.OpenRead(file);if(stream.Length>64*1024)throw new InvalidDataException();
+                using var document=JsonDocument.Parse(stream,new(){MaxDepth=8});var root=document.RootElement;
+                RejectDuplicates(root);
+                if(root.TryGetProperty("Logging",out var section))
+                {
+                    var settings=section.Deserialize<Settings>(new JsonSerializerOptions{UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow})
+                        ??throw new InvalidDataException();
+                    if(settings.LogLevel is null)throw new InvalidDataException();
+                    var levels=new Dictionary<string,LogLevel>(StringComparer.OrdinalIgnoreCase);
+                    foreach(var pair in settings.LogLevel)
+                    {
+                        if(pair.Key.Length is <1 or >160||levels.Count>=32||!TryLevel(pair.Value,out var level))throw new InvalidDataException();
+                        levels.Add(pair.Key,level);
+                    }
+                    if(!levels.ContainsKey("Default"))levels["Default"]=LogLevel.Information;
+                    options=options with{Levels=levels,FileSizeLimitBytes=settings.FileSizeLimitBytes,RetainedFileCount=settings.RetainedFileCount,
+                        RetentionDays=settings.RetentionDays,QueueCapacity=settings.QueueCapacity,ShutdownTimeoutSeconds=settings.ShutdownTimeoutSeconds};
+                    options.Validate();
+                    mail=settings.ErrorMail;
+                }
+            }
+        }
+        catch(Exception error)when(error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
+        {options=new();mail=null;issues.Add("LoggingConfigurationInvalid");}
+        string? levelOverride=environment("DOCVIEW_LOG_LEVEL");
+        if(!string.IsNullOrWhiteSpace(levelOverride))
+        {
+            if(TryLevel(levelOverride,out var level))
+            {var levels=new Dictionary<string,LogLevel>(options.Levels,StringComparer.OrdinalIgnoreCase){["Default"]=level};options=options with{Levels=levels};}
+            else issues.Add("LoggingLevelOverrideInvalid");
+        }
+        string? directoryOverride=environment("DOCVIEW_LOG_DIRECTORY");
+        if(!string.IsNullOrWhiteSpace(directoryOverride))
+        {
+            try{ValidateDirectory(directoryOverride);options=options with{Directory=Path.GetFullPath(directoryOverride)};}
+            catch(ArgumentException){issues.Add("LoggingDirectoryOverrideInvalid");}
+        }
+        var resolved=ProductionErrorMailOptions.Resolve(mail,environment,out string? mailIssue);
+        if(mailIssue is not null)issues.Add(mailIssue);
+        return options with{Issues=issues.ToArray(),ErrorMail=resolved};
+    }
+    internal LogLevel MinimumFor(string category)
+    {
+        var minimum=Levels.GetValueOrDefault("Default",LogLevel.Information);int longest=-1;
+        foreach(var pair in Levels)if(!pair.Key.Equals("Default",StringComparison.OrdinalIgnoreCase)&&pair.Key.Length>longest&&category.StartsWith(pair.Key,StringComparison.OrdinalIgnoreCase))
+        {longest=pair.Key.Length;minimum=pair.Value;}
+        return minimum;
+    }
+    /// <summary>Rejects unbounded retention/events/deadlines and network destinations before collector creation.</summary>
+    public void Validate()
+    {
+        ValidateDirectory(Directory);
+        if(Levels is null||FileSizeLimitBytes is <4096 or >128*1024*1024||RetainedFileCount is <1 or >64||RetentionDays is <1 or >90||
+           QueueCapacity is <1 or >8192||ShutdownTimeoutSeconds is <1 or >10||Levels.Count is <1 or >32||
+           Levels.Any(x=>x.Key.Length is <1 or >160||!Enum.IsDefined(x.Value)))throw new ArgumentException("Invalid bounded logging policy.");
+    }
+    private static void ValidateDirectory(string directory)
+    {
+        if(directory is null||directory.Length is <1 or >1024||!Path.IsPathFullyQualified(directory)||directory.StartsWith("\\\\",StringComparison.Ordinal)||
+            directory.StartsWith("//",StringComparison.Ordinal))throw new ArgumentException("Logging requires an absolute local directory.");
+        _=Path.GetFullPath(directory);
+    }
+    private static bool TryLevel(string? value,out LogLevel level)
+    {
+        level=default;return value is not null&&value.Length<=16&&!value.Any(char.IsDigit)&&Enum.TryParse(value,true,out level)&&Enum.IsDefined(level);
+    }
+    private static void RejectDuplicates(JsonElement value)
+    {
+        if(value.ValueKind==JsonValueKind.Object)
+        {
+            var names=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var property in value.EnumerateObject())
+            {if(!names.Add(property.Name))throw new InvalidDataException();RejectDuplicates(property.Value);}
+        }
+        else if(value.ValueKind==JsonValueKind.Array)foreach(var item in value.EnumerateArray())RejectDuplicates(item);
+    }
+    private sealed record Settings
+    {
+        public Dictionary<string,string> LogLevel{get;init;}=new(){{"Default","Information"}};
+        public long FileSizeLimitBytes{get;init;}=16*1024*1024;
+        public int RetainedFileCount{get;init;}=14;
+        public int RetentionDays{get;init;}=14;
+        public int QueueCapacity{get;init;}=1024;
+        public int ShutdownTimeoutSeconds{get;init;}=5;
+        public ErrorMailSettings? ErrorMail{get;init;}
+    }
+}

@@ -47,7 +47,7 @@ public sealed class FolderMover(IFolderMover provider, ILogger<FolderMover> logg
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "CancelledReconcile"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         { outcome = "TimedOutReconcile"; throw new TimeoutException("Folder move deadline exceeded; reconcile state."); }
-        catch (Exception error) { logger.LogError("Folder move failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Folder move failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder move ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

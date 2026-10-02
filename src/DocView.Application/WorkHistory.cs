@@ -103,7 +103,7 @@ public sealed class WorkHistory(WorkBatchService service,ILogger<WorkHistory>? l
             return completed;
         }
         catch(OperationCanceledException){logger?.LogInformation("Work history cancelled");throw;}
-        catch(Exception error){logger?.LogError("Work history failed: {ExceptionType}",error.GetType().Name);throw;}
+        catch(Exception error){logger?.LogError(error,"Work history failed: {ExceptionType}",error.GetType().Name);throw;}
         finally{logger?.LogInformation("Work history ended: {CompletedCount}; elapsed {ElapsedMs} ms",completed,watch.ElapsedMilliseconds);}
     }
     /// <summary>Clears only in-memory history, including after an uncertain response; never changes documents or memberships.</summary>

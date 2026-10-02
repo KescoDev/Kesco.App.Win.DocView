@@ -215,7 +215,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader,ILookupReader l
         try{linked.Token.ThrowIfCancellationRequested();var result=await action(linked.Token).ConfigureAwait(false);outcome="Completed";return result;}
         catch(OperationCanceledException)when(token.IsCancellationRequested){outcome="Cancelled";throw;}
         catch(OperationCanceledException)when(timer.IsCancellationRequested){outcome="TimedOut";throw new TimeoutException("Catalog deadline exceeded.");}
-        catch(Exception error){logger.LogError("Catalog operation failed: {ExceptionType}",error.GetType().Name);throw;}
+        catch(Exception error){logger.LogError(error,"Catalog operation failed: {ExceptionType}",error.GetType().Name);throw;}
         finally{logger.LogInformation("Catalog operation ended: {Outcome}; elapsed {ElapsedMs} ms",outcome,watch.ElapsedMilliseconds);}
     }
 }

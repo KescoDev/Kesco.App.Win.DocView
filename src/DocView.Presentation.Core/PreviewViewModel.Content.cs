@@ -41,6 +41,8 @@ public sealed partial class PreviewViewModel
         if(content is null||contentSnapshot is null||IsContentBusy||folder is null)return Task.CompletedTask;
         var variant=Variants.FirstOrDefault(x=>x.Key==key);
         if(variant is null)throw new ArgumentException("Variant is not in the current catalog.",nameof(key));
+        KeepOnlyCurrentCopy(key);
+        if(copying is null&&SelectedVariant!=key)CopyStatus="";
         RememberVariantViewport();loading.Cancel();Frame=null;SelectedVariant=key;selectedMetadata=variant.Image;
         PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
         if(variant.Image is null){PageIndex=0;Status="Электронная форма: требуется браузерный адаптер.";return Task.CompletedTask;}
@@ -63,12 +65,13 @@ public sealed partial class PreviewViewModel
         {
             adopted=true;AdoptContent(loaded);var snapshot=loaded.Snapshot;
             contentSnapshot=snapshot;Variants=snapshot?.Variants()??[];next=snapshot?.Select(previous);
+            KeepOnlyCurrentCopy(next);
             ContentStatus=snapshot is null?"Содержимое больше недоступно в выбранном контексте.":
                 snapshot.Images.Count==0&&!snapshot.HasElectronicData?"Нарушение целостности: документ не содержит данных или изображений.":
                 snapshot.MainImageId is {} main&&!snapshot.Images.Any(x=>x.ImageId==main)?"Основное изображение не найдено среди доступных вариантов.":"";
             SelectedVariant=null;selectedMetadata=null;PropertyChanged?.Invoke(this,new(nameof(SelectedImage)));
             if(next is null)Status=ContentStatus.Length>0?ContentStatus:"Документ не содержит доступного изображения.";
-        },error=>{RetireCurrent();ClearContent();Status="Не удалось загрузить варианты документа. Обновите документ.";},value=>IsContentBusy=value,token);
+        },error=>{CancelCopy();RetireCurrent();ClearContent();Status="Не удалось загрузить варианты документа. Обновите документ.";},value=>IsContentBusy=value,token);
         }
         finally{if(!adopted&&completed is {NewlyAcquired:true,Resources:{} abandoned})await abandoned.DisposeAsync();}
         if(folder==context&&documentId==id&&!token.IsCancellationRequested&&next is {} key)await SelectVariantAsync(key,token);

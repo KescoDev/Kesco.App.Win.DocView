@@ -35,6 +35,7 @@ internal sealed class DocumentContentSurface:DockPanel,IAsyncDisposable
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea=new();
     private readonly ContentControl web=new();
+    private readonly Button? requestCopy;
     private readonly ElectronicFormController? electronic;
     private PageFrame? displayed;
     private IReadOnlyList<DocumentContentVariant>? displayedVariants;
@@ -53,6 +54,8 @@ internal sealed class DocumentContentSurface:DockPanel,IAsyncDisposable
         VirtualizingPanel.SetCacheLength(variants,new VirtualizationCacheLength(0));
         var factory=new FrameworkElementFactory(typeof(VirtualizingStackPanel));factory.SetValue(VirtualizingStackPanel.OrientationProperty,Orientation.Horizontal);
         variants.ItemsPanel=new ItemsPanelTemplate(factory);variants.DisplayMemberPath=nameof(VariantCaption.Caption);
+        var variantStyle=new Style(typeof(ListBoxItem));variantStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,new System.Windows.Data.Binding(nameof(VariantCaption.AutomationId))));
+        variants.ItemContainerStyle=variantStyle;
         variants.SelectionChanged+=async(_,_)=>
         {
             if(updating||closing||variants.SelectedItem is not VariantCaption selected)return;
@@ -74,6 +77,12 @@ internal sealed class DocumentContentSurface:DockPanel,IAsyncDisposable
         Add("Следующая страница","Preview.Next",()=>preview.ChangePageAsync(1));
         Add("Последняя страница","Preview.Last",()=>preview.GoToBoundaryAsync(true));
         Add("Повернуть","Preview.Rotate",preview.RotateAsync);Add("−","Preview.ZoomOut",()=>preview.ZoomAsync(-1));Add("+","Preview.ZoomIn",()=>preview.ZoomAsync(1));
+        if(preview.CanRequestCopy)
+        {
+            requestCopy=new(){Content="Запросить копию",Margin=new Thickness(2),ToolTip="Явный запрос копии в настроенный архив; ожидание по событиям."};
+            AutomationProperties.SetAutomationId(requestCopy,"Preview.RequestCopy");toolbar.Children.Add(requestCopy);
+            requestCopy.Click+=async(_,_)=>await RunAsync(()=>preview.RequestArchiveCopyAsync());
+        }
         SetDock(toolbar,Dock.Top);Children.Add(toolbar);
         AutomationProperties.SetAutomationId(status,"Preview.Status");SetDock(status,Dock.Bottom);Children.Add(status);
         imageArea.ColumnDefinitions.Add(new(){Width=new GridLength(124)});imageArea.ColumnDefinitions.Add(new(){Width=new GridLength(5)});
@@ -114,7 +123,8 @@ internal sealed class DocumentContentSurface:DockPanel,IAsyncDisposable
             variants.IsEnabled=!preview.IsContentBusy;
             bool isWeb=preview.SelectedVariant is {Kind:ContentVariantKind.ElectronicData}&&!preview.IsContentBusy;
             web.Visibility=isWeb?Visibility.Visible:Visibility.Collapsed;imageArea.Visibility=isWeb?Visibility.Collapsed:Visibility.Visible;
-            status.Text=string.Join(" · ",new[]{preview.ContentStatus,isWeb?(electronic?.Status??"Браузерный адаптер недоступен."):preview.Status}.Where(x=>!string.IsNullOrWhiteSpace(x)));
+            status.Text=string.Join(" · ",new[]{preview.ContentStatus,preview.CopyStatus,isWeb?(electronic?.Status??"Браузерный адаптер недоступен."):preview.Status}.Where(x=>!string.IsNullOrWhiteSpace(x)));
+            if(requestCopy is not null)requestCopy.IsEnabled=!preview.IsCopyBusy&&!preview.IsContentBusy&&preview.SelectedImage is not null;
             var frame=preview.Frame;bool ready=!preview.IsBusy&&!preview.IsContentBusy&&frame is not null;
             foreach(var command in commands)command.IsEnabled=ready;number.IsEnabled=ready;
             commands[0].IsEnabled=commands[1].IsEnabled=ready&&preview.PageIndex>0;
@@ -171,5 +181,5 @@ internal sealed class DocumentContentSurface:DockPanel,IAsyncDisposable
     private async Task CloseAsync(){try{if(electronic is not null)await electronic.DisposeAsync();}finally{await thumbnails.DisposeAsync();page.Source=null;variants.ItemsSource=null;}}
     /// <summary>Cheap bounded metadata wrapper; caption formatting occurs only when a realized item requests it.</summary>
     private sealed record VariantCaption(DocumentContentVariant Variant)
-    {public string Caption=>DocumentContentSurface.Caption(Variant);}
+    {public string Caption=>DocumentContentSurface.Caption(Variant);public string AutomationId=>$"Preview.Variant.{Variant.Key.Kind}.{Variant.Key.Value}";}
 }

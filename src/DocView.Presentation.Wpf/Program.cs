@@ -16,6 +16,23 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        var options=DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory,"appsettings.json"));
+        var sink=new JsonFileLoggerProvider(options);
+        using var logging=LoggerFactory.Create(builder=>builder.SetMinimumLevel(LogLevel.Trace).AddProvider(sink));
+        var logger=logging.CreateLogger("DocView.ApplicationLifetime");
+        logger.LogInformation(new EventId(1000,"ApplicationStarting"),"DocView application starting; version {Version}",typeof(Program).Assembly.GetName().Version?.ToString());
+        foreach(string issue in options.Issues)logger.LogWarning(new EventId(1001,"LoggingConfigurationFallback"),"Logging defaults retained: {IssueCode}",issue);
+        try{return Run(args,sink,logging);}
+        catch(Exception error){logger.LogCritical(new EventId(1002,"StartupFailure"),error,"DocView startup or message loop failed");return 1;}
+        finally
+        {
+            // MainWindow normally awaits this before closing. This final bounded wait runs only before WPF
+            // starts or after its message loop has returned/failed; no active UI operation waits on a sink.
+            sink.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        }
+    }
+    private static int Run(string[] args,JsonFileLoggerProvider sink,ILoggerFactory logging)
+    {
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
         bool notificationDemo = args.Contains("--demo-notifications", StringComparer.OrdinalIgnoreCase);
@@ -33,8 +50,6 @@ internal static class Program
             string temporaryRoot=Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
             if(!demoProfile.StartsWith(temporaryRoot,StringComparison.OrdinalIgnoreCase))throw new ArgumentException("Display fixture must be inside TEMP.");
         }
-        var sink = new JsonFileLoggerProvider(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Logs"));
-        using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(sink));
         var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
         var simulated = demo ? new SimulatedArchiveReader() : null;
         if(autoReadDemo)simulated!.ReadDelayMilliseconds=5000;
@@ -146,18 +161,40 @@ internal static class Program
         var sqlContent=database is null?null:new SqlDocumentContentReader(database,Environment.MachineName);
         IDocumentContentReader contentReader=sqlContent is not null?sqlContent:simulatedContent!;
         IArchiveLocationProvider copyReader=sqlContent is not null?sqlContent:simulatedContent!;
+        var copyEvents=new ArchiveCopyEvents();
+        IArchiveCopyRequester copyRequester=sqlContent is not null?new SqlArchiveCopyRequester(database!):simulatedContent!;
+        var copyWorkflow=new ArchiveCopyWorkflow(contentReader,copyReader,copyRequester,copyEvents,logging.CreateLogger<ArchiveCopyWorkflow>());
+        int? copyDestination=demo?2:null;
+        string? configuredDestination=Environment.GetEnvironmentVariable("DOCVIEW_ARCHIVE_COPY_DESTINATION");
+        if(!string.IsNullOrWhiteSpace(configuredDestination))
+        {
+            if(configuredDestination.Length>10||!int.TryParse(configuredDestination,System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture,out int parsed)||parsed<=0)throw new InvalidOperationException("Invalid archive copy destination.");
+            copyDestination=parsed;
+        }
         var documentSessions=new DocumentSessionRegistry(contentReader,copyReader,()=>demo?new SimulatedContentRenderer():
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory,"ImagingWorker","DocView.Imaging.Worker.exe"),
                 logging.CreateLogger<ProcessPageRenderer>()),logging.CreateLogger<DocumentContentCatalog>());
-        var preview=new PreviewViewModel(documentSessions);
+        PreviewViewModel CreateContentPreview()
+        {
+            var view=new PreviewViewModel(documentSessions);
+            if(copyDestination is {} destination)view.ConfigureArchiveCopies(copyWorkflow,destination);
+            return view;
+        }
+        var preview=CreateContentPreview();
         var webForms=WebFormConfiguration.FromEnvironment();
         IElectronicFormReader electronicReader=sqlContent is not null?sqlContent:simulatedContent!;
         var electronicForms=new ElectronicFormNavigationService(electronicReader,new ElectronicFormNavigationPolicy(),
             logging.CreateLogger<ElectronicFormNavigationService>());
+        IWebSelectionValidator webValidator=database is null?new SimulatedWebSelectionValidator([1,2,3],[1,2,3],async(context,token)=>
+            context.DocumentContext is null||await AuthorizeContent(context.DocumentContext,context.DocumentId!.Value,token)):
+            new SqlWebSelectionValidator(database);
+        var webSelections=new DesktopWebSelectionRuntime(webForms,webValidator,logging);
         var searchResults = new SearchResultsController(searchBrowser,
             new SearchXmlAnalyzer(new LegacySearchXmlAdapter()),mutations:new FoundSearchController(foundService));
         IMessageReader messageReader = database is null ? new SimulatedCatalogMessageReader((IMessageReader)reader,catalogReader,searchReader,sharedStore) : new SqlMessageReader(database);
-        var messages = new MessageController(new MessageBrowser(messageReader, logging.CreateLogger<MessageBrowser>()));
+        var messageBrowser=new MessageBrowser(messageReader,logging.CreateLogger<MessageBrowser>());
+        var messages = new MessageController(messageBrowser);
         IFolderWriter folderWriter = database is null ? simulated! : new SqlFolderWriter(database);
         var renamer = new FolderRenamer(folderWriter, logging.CreateLogger<FolderRenamer>());
         var creator = new FolderCreator((IFolderCreator)folderWriter, logging.CreateLogger<FolderCreator>());
@@ -209,10 +246,13 @@ internal static class Program
         }
         FoundSearchController CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
             criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()));
-        PreviewViewModel CreateSearchPreview() => new(documentSessions);
+        PreviewViewModel CreateSearchPreview() => CreateContentPreview();
         MainWindow? main=null;
+        var webLookup=new WebSelectionWorkflow(webSelections,webForms,catalogBrowser,logging.CreateLogger<WebSelectionWorkflow>());
         var searchWorkflow = new SourceSearchWorkflow(CreateSearch, new(new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),
-            catalogBrowser, searchBrowser, CreateSearchPreview,(context,id,token)=>main!.OpenDocumentAsync(context,id,token));
+            catalogBrowser, searchBrowser, CreateSearchPreview,(context,id,token)=>main!.OpenDocumentAsync(context,id,token),
+            preview=>new DocumentContentSurface(preview,logging.CreateLogger<DocumentContentSurface>(),electronicForms,webForms.AllowedOrigins,webForms.Fallback),
+            logging.CreateLogger<SourceSearchWorkflow>(),webLookup.ChooseEmployeesAsync,webLookup.ChoosePersonsAsync);
         var application=new System.Windows.Application();
         main=new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkController(employee, work, browser, creator,history),
@@ -226,8 +266,9 @@ internal static class Program
                 new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json")),
             (destination, caption) => new FolderRulesController(destination, caption, ruleService, browser, history),sharedService,
             demo?null:publish=>new SelectedImageFileObserver(copyReader,publish,logging.CreateLogger<SelectedImageFileObserver>()),
-            electronicForms,webForms,(context,id,publish)=>new DocumentWindow(new(context,id,new PreviewViewModel(documentSessions),ReadContentDetails),
-                electronicForms,webForms,logging.CreateLogger<DocumentWindow>(),demo?null:new SelectedImageFileObserver(copyReader,publish,logging.CreateLogger<SelectedImageFileObserver>())));
-        return application.Run(main);
+            electronicForms,webForms,(context,id,publish)=>new DocumentWindow(new(context,id,CreateContentPreview(),ReadContentDetails,()=>new MessageController(messageBrowser)),
+                electronicForms,webForms,logging.CreateLogger<DocumentWindow>(),demo?null:new SelectedImageFileObserver(copyReader,publish,logging.CreateLogger<SelectedImageFileObserver>())),webSelections,copyEvents);
+        using var errors=new DesktopExceptionObserver(application,main,logging.CreateLogger<DesktopExceptionObserver>());
+        int result=application.Run(main);return errors.ExitCode!=0?errors.ExitCode:main.ShutdownExitCode!=0?main.ShutdownExitCode:result;
     }
 }

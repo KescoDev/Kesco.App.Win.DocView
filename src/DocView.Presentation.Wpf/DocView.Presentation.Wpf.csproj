@@ -8,6 +8,9 @@
     <AppendTargetFrameworkToOutputPath Condition="'$(DocViewStandOutputPath)' != ''">false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../licenses/Serilog-Apache-2.0.txt" Link="licenses/Serilog-Apache-2.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../licenses/MailKit-4.18.1.txt;../../licenses/MimeKit-4.18.1.txt;../../licenses/BouncyCastle-2.7.0.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="Assets/Icons/*.png" />
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
     <ProjectReference Include="../DocView.Presentation.Core/DocView.Presentation.Core.csproj" />

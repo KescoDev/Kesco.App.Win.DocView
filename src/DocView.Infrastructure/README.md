@@ -24,11 +24,16 @@ Title/number XML becomes DocumentTextCriterion. The audited title override uses
 contains in both legacy modes; number uses prefix-or-suffix regardless of intext,
 and an empty number requires mode=no. New typed conditions default to contains.
 
-JsonFileLoggerProvider is the current concrete logging sink, injected by Program.
-It owns a bounded 256-entry queue and one asynchronous JSONL writer task. TryWrite
-never waits on the UI thread; dropped records and writer failure type are exposed.
-One run's file is capped at 16 MiB; DisposeAsync completes and drains the queue.
-Raw external exception messages are omitted. No old-file retention policy yet.
+JsonFileLoggerProvider is the sole Microsoft ILogger provider injected by Program.
+Serilog's bounded non-blocking async sink writes common daily/size-rolled JSONL
+files, with cross-run retention and standard level/category configuration.
+SafeLogState bounds/redacts structured fields and exception metadata before sinks.
+ProductionErrorEmailQueue sends admitted Error/Critical HTML reports through
+MailKit/TLS only with explicit valid production configuration. Complete method
+stacks/inner chains omit raw messages/Data, SQL, credentials and document contents.
+One owned off-UI shutdown drains mail/files with finite deadlines; safe counters
+expose overload and sink/SMTP failure. See [logging](../../docs/logging.md) and
+[ADR 0005](../../docs/adr/0005-common-logging.md); no per-feature/static logger.
 
 The project references Application and its logging abstractions; Domain and
 Application must not reference it. Persistence execution has its own DataAccess
@@ -69,3 +74,9 @@ notification queue. Remote paths, file-byte reads, replication and additional po
 timers are excluded. WebFormConfiguration reads bounded explicit trusted HTTP(S)
 origins/fallback; empty configuration leaves production pages disabled on the stand.
 B10 runtime/contract tests remain pending; see document-content-progress.md.
+
+DesktopWebSelectionRuntime owns one broker and optional configured loopback
+listener for the application lifetime. It starts local prefix registration off
+the Dispatcher, refuses unconfigured origins, observes startup on close and
+drains endpoints/listener before the broker. Missing port leaves external
+selectors unavailable; it does not auto-connect or change machine URL ACLs.

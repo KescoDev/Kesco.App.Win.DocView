@@ -86,7 +86,7 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
         try { linked.Token.ThrowIfCancellationRequested(); var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Saved-query deadline exceeded."); }
-        catch (Exception error) { logger.LogError("Saved-query operation failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Saved-query operation failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Saved-query operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

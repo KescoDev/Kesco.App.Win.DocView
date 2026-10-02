@@ -156,7 +156,7 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader,IArchiv
         try{var result=await action(linked.Token).ConfigureAwait(false);linked.Token.ThrowIfCancellationRequested();outcome="Completed";return result;}
         catch(OperationCanceledException)when(token.IsCancellationRequested){outcome="Cancelled";throw;}
         catch(OperationCanceledException)when(deadline.IsCancellationRequested){outcome="TimedOut";throw new DocumentContentException("Время ожидания содержимого истекло.");}
-        catch(Exception error){logger.LogError("Content operation failed: {ExceptionType}",error.GetType().Name);throw;}
+        catch(Exception error){logger.LogError(error,"Content operation failed: {ExceptionType}",error.GetType().Name);throw;}
         finally{logger.LogInformation("Content operation ended: {Outcome}; elapsed {ElapsedMs} ms",outcome,elapsed.ElapsedMilliseconds);}
     }
 }

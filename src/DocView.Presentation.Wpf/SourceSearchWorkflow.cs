@@ -2,6 +2,7 @@ using System.Windows;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -11,14 +12,17 @@ namespace DocView.Presentation.Wpf;
 /// detached XML, without dropping confirmation requirements. Caller owns and awaits each modeless workflow Task.</remarks>
 internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controllers, SearchEntryDrafts drafts,
     CatalogBrowser catalog, SearchResultsBrowser results, Func<PreviewViewModel?> previewFactory,
-    Func<DocumentReadContext,int,CancellationToken,Task>? openDocument=null)
+    Func<DocumentReadContext,int,CancellationToken,Task>? openDocument=null,
+    Func<PreviewViewModel,DocumentContentSurface>? contentFactory=null,ILogger? logger=null,
+    Func<Window,SearchEmployeeChooserRequest,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? chooseEmployees=null,
+    Func<Window,string,CancellationToken,Task<IReadOnlyList<LookupEntry>?>>? choosePersons=null)
 {
     /// <summary>Creates the main or nested source editor with every audited condition family and its owned callbacks.</summary>
     internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchController? controller = null, bool savedEdit = false)
     {
         controller ??= controllers(); controller.SetEditorOperator(employeeId);
         var editors = new SourceSearchEditorFactory(catalog, results, employeeId,
-            (window, text, token) => ChooseAsync(window, employeeId, text, token));
+            (window, text, token) => ChooseAsync(window, employeeId, text, token),chooseEmployees,choosePersons);
         return new(controller, xml, editors.EditAsync, SourceSearchEditorFactory.SaveAsync, reviewOnly, savedEdit) { Owner = owner };
     }
     /// <summary>Generates the separate FindID entry through the pure XML port, leaving any previous general-search draft intact.</summary>
@@ -45,7 +49,7 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchController> controlle
                     return null;
                 }
                 var surface = new SearchDocumentPickerSurface(catalog, results, previewFactory());
-                var view = new SearchDocumentPickerWindow(picker, surface, editor.SummaryText,openDocument) { Owner = owner };
+                var view = new SearchDocumentPickerWindow(picker, surface, editor.SummaryText,openDocument,contentFactory,logger) { Owner = owner };
                 try { await view.ShowAsync(); token.ThrowIfCancellationRequested(); if (view.Retry) continue; return view.SelectedDocument; }
                 finally { await view.CloseOwnedAsync(); }
             }

@@ -44,6 +44,13 @@ handlers вызывают presentation model; SQL, драйверы и файл�
 отсутствуют. Подключение конкретного провайдера в composition root не разрешает
 обходить Application. Инструмент UI Automation не является зависимостью продукта.
 
+Все мигрируемые use cases/адаптеры используют единый Microsoft ILogger provider:
+Serilog bounded async JSONL, ротация/retention, безопасный structured context.
+Production Error/Critical дополнительно могут отправлять HTML с полным стеком через
+owned MailKit/TLS queue; defaults Information/system Warning, стенд не отправляет.
+Domain остаётся чистым, ошибки его правил наблюдает Application. Контракт,
+ограничения и privacy: [логирование](logging.md), [ADR 0005](adr/0005-common-logging.md).
+
 Для PostgreSQL потребуется новый IArchiveReader и соответствующий механизм
 исполнения в границе DataAccess. Domain/Application/Presentation не получают
 SQL, SqlConnection, DataTable или исключения драйвера. PostgreSQL-провайдер

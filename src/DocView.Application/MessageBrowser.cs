@@ -41,7 +41,7 @@ public sealed class MessageBrowser(IMessageReader reader, ILogger<MessageBrowser
         {
             var types = new List<string>();
             for (Exception? current = error; current is not null; current = current.InnerException) types.Add(current.GetType().Name);
-            logger.LogError("Message read failed: {ExceptionTypes}", string.Join(" -> ", types)); throw;
+            logger.LogError(error,"Message read failed: {ExceptionTypes}", string.Join(" -> ", types)); throw;
         }
         finally { logger.LogInformation("Message read ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }

@@ -6,9 +6,22 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
+/// <summary>Portable late browser outcome; contains neither navigation addresses nor page/native diagnostics.</summary>
+public enum ElectronicFormDisplayState
+{
+    /// <summary>An allowed page has completed initial navigation.</summary>
+    Loaded,
+    /// <summary>An attempted navigation was refused by the configured browser policy.</summary>
+    Blocked,
+    /// <summary>The owned browser/transport failed after it was opened.</summary>
+    Failed
+}
+
 /// <summary>UI adapter capability for an authorized form; implementations own their browser resources and finite native deadlines.</summary>
 public interface IElectronicFormDisplay
 {
+    /// <summary>Reports safe late state on the presentation context; owner detaches before display teardown.</summary>
+    event Action<ElectronicFormDisplayState>? StateChanged;
     /// <summary>Displays the resolved allowed address; caller owns cancellation and awaits completion.</summary>
     Task ShowAsync(Uri address,CancellationToken token);
     /// <summary>Clears page pixels/capabilities and observes owned browser shutdown.</summary>
@@ -52,7 +65,7 @@ public sealed class ElectronicFormController:INotifyPropertyChanged,IAsyncDispos
     {
         this.preview=preview;this.navigation=navigation;this.display=display;this.dispatch=dispatch;
         this.origins=new HashSet<string>(origins,StringComparer.Ordinal);this.fallback=fallback;this.mainWindow=mainWindow;this.logger=logger;
-        preview.PropertyChanged+=Changed;consumer=ConsumeAsync();QueueSelection();
+        preview.PropertyChanged+=Changed;display.StateChanged+=DisplayChanged;consumer=ConsumeAsync();QueueSelection();
     }
     private void Changed(object? sender,PropertyChangedEventArgs args)
     {
@@ -105,11 +118,22 @@ public sealed class ElectronicFormController:INotifyPropertyChanged,IAsyncDispos
         finally{if(ReferenceEquals(request,source))request=null;}
     }
     private void SetStatus(string value){status=value;PropertyChanged?.Invoke(this,new(nameof(Status)));}
+    /// <summary>Reports late Chromium failure without retrying navigation or launching work from an IPC callback.</summary>
+    private void DisplayChanged(ElectronicFormDisplayState state)
+    {
+        if(closed||wanted?.Key is null)return;
+        SetStatus(state switch
+        {
+            ElectronicFormDisplayState.Loaded=>"Электронная форма",
+            ElectronicFormDisplayState.Blocked=>"Переход веб-формы запрещён настройками.",
+            _=>"Процесс просмотра электронной формы завершился с ошибкой. Обновите документ."
+        });
+    }
     /// <summary>Invalidates navigation, drains its owned consumer and clears the borrowed display; never disposes another window's preview.</summary>
     public ValueTask DisposeAsync()
     {
         if(disposal is not null)return new(disposal);
-        closed=true;generation++;preview.PropertyChanged-=Changed;request?.Cancel();changes.Writer.TryComplete();
+        closed=true;generation++;preview.PropertyChanged-=Changed;display.StateChanged-=DisplayChanged;request?.Cancel();changes.Writer.TryComplete();
         return new(disposal=CloseAsync());
     }
     private async Task CloseAsync()

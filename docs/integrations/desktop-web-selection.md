@@ -95,5 +95,21 @@ postMessage: `{type:"docview-selection-reply",version:1,messageId,state,code}`.
 симулятора добавляется в фазе тестирования B10, а не вместо production страниц.
 Current status: application sessions/validation broker, loopback transport and
 SQL/simulation validation ports implemented in B10's logic phase; build verified
-only. Browser wiring, visual alignment, new contract tests/GUI and production
-validation remain pending under the mandatory stage sequence.
+only. DesktopWebSelectionRuntime owns the broker/listener at application lifetime.
+`DOCVIEW_WEB_SELECTION_PORT` explicitly enables a high loopback port (1024–65535);
+missing configuration leaves selectors unavailable, binding failure is reported
+without URL ACL/firewall changes or a silent retry. Trusted origins come from
+`DOCVIEW_WEB_ALLOWED_ORIGINS`; form fallback is `DOCVIEW_WEB_FORM_FALLBACK`.
+Listener startup occurs off the Dispatcher on one owned Task, drained on close.
+Ordinary browser bootstrap/production page URLs remain deferred; no capability
+is put in query/history and no replacement production HTML is invented.
+Owned selector-View/draft wiring, new tests/GUI and production validation remain
+pending under the mandatory stage sequence.
+
+Private stdio is this application's choice for a directly owned parent/child host,
+not a browser default. Named pipes would also be suitable for process IPC; they
+would add endpoint discovery/access/lifetime contracts that this single owned host
+does not need. Page → CefSharp JS bridge and host → DocView stdio are separate
+steps. External pages always use the HTTP contract. Neither transport bypasses
+the common captured Application session/ID validation. Private envelopes reject
+duplicate members at every level in addition to unknown members, size/depth bounds.

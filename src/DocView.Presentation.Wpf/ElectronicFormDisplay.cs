@@ -1,5 +1,6 @@
 using System.Windows.Controls;
 using DocView.Browser.Wpf;
+using DocView.Browser.Contracts;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging;
 
@@ -13,11 +14,12 @@ namespace DocView.Presentation.Wpf;
 internal sealed class ElectronicFormDisplay(ContentControl surface,string executable,IReadOnlySet<string> origins,ILogger logger):IElectronicFormDisplay
 {
     private NativeBrowserView? current;
+    public event Action<ElectronicFormDisplayState>? StateChanged;
     public async Task ShowAsync(Uri address,CancellationToken token)
     {
         surface.Dispatcher.VerifyAccess();token.ThrowIfCancellationRequested();
         await ClearAsync(token);token.ThrowIfCancellationRequested();
-        var browser=new NativeBrowserView(executable,logger);current=browser;surface.Content=browser;
+        var browser=new NativeBrowserView(executable,logger);current=browser;browser.StateChanged+=Changed;surface.Content=browser;
         try{await browser.ShowAsync(address,origins,null,token);}
         catch{await ClearAsync(CancellationToken.None);throw;}
     }
@@ -27,6 +29,14 @@ internal sealed class ElectronicFormDisplay(ContentControl surface,string execut
         // Shutdown observes owned native resources even if the superseding navigation token is already canceled.
         var browser=current;current=null;
         if(browser is null)return;
+        browser.StateChanged-=Changed;
         try{await browser.DisposeAsync();}finally{if(ReferenceEquals(surface.Content,browser))surface.Content=null;}
+    }
+    private void Changed(object? sender,BrowserNotice notice)
+    {
+        if(!ReferenceEquals(sender,current))return;
+        if(notice.State==BrowserState.Loaded)StateChanged?.Invoke(ElectronicFormDisplayState.Loaded);
+        else if(notice.State==BrowserState.Blocked)StateChanged?.Invoke(ElectronicFormDisplayState.Blocked);
+        else if(notice.State is BrowserState.Failed or BrowserState.Closed)StateChanged?.Invoke(ElectronicFormDisplayState.Failed);
     }
 }

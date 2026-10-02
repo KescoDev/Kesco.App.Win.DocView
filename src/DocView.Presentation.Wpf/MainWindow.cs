@@ -25,6 +25,8 @@ namespace DocView.Presentation.Wpf;
 /// </remarks>
 internal sealed partial class MainWindow : Window
 {
+    /// <summary>Nonzero when owned resource cleanup failed; Program preserves it after the message loop exits.</summary>
+    internal int ShutdownExitCode{get;private set;}
     private readonly ArchiveViewModel model;
     private readonly ArchiveWorkspaceController workspace;
     private readonly Func<LookupKind,string,LookupValueFormat,bool,LookupController> lookupFactory;
@@ -37,6 +39,8 @@ internal sealed partial class MainWindow : Window
     private DocumentContentSurface? contentSurface;
     private readonly ElectronicFormNavigationService? electronicForms;
     private readonly WebFormConfiguration? webForms;
+    private readonly DesktopWebSelectionRuntime? webSelections;
+    private readonly ArchiveCopyEvents? copyEvents;
     private bool closing, allowClose;
     private readonly FolderController folderController;
     private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
@@ -75,11 +79,14 @@ internal sealed partial class MainWindow : Window
         Func<WorkFolderKey,string,FolderRulesController>? folderRulesFactory = null,SharedFolderService? sharedFolderService=null,
         Func<Action<DatabaseNotification>,SelectedImageFileObserver>? imageFileObserverFactory=null,
         ElectronicFormNavigationService? electronicForms=null,WebFormConfiguration? webForms=null,
-        Func<DocumentReadContext,int,Action<DatabaseNotification>,DocumentWindow>? documentWindowFactory=null)
+        Func<DocumentReadContext,int,Action<DatabaseNotification>,DocumentWindow>? documentWindowFactory=null,
+        DesktopWebSelectionRuntime? webSelections=null,ArchiveCopyEvents? copyEvents=null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms=electronicForms;this.webForms=webForms;
         this.documentWindowFactory=documentWindowFactory;
+        this.webSelections=webSelections;
+        this.copyEvents=copyEvents;
         display=new(displayStore,logger);
         this.sharedFolderService=sharedFolderService;
         workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults,display,sharedFolderService is null?null:new SharedFoldersController(sharedFolderService));
@@ -270,6 +277,8 @@ internal sealed partial class MainWindow : Window
             await workspace.Catalog.LoadPinnedAsync();
             if (closing) return;
             archiveLoaded = true;
+            if(webSelections is not null)await webSelections.StartAsync();
+            if(closing)return;
             subscriptions?.RequestReconciliation();
             if (notificationSource is not null) notificationReceiver = ReceiveNotificationsAsync();
             UpdateState();
@@ -638,7 +647,7 @@ internal sealed partial class MainWindow : Window
     {
         if (closing) return;
         try { await action(); }
-        catch (Exception error) { logger.LogError("Presentation action failed: {ExceptionType}", error.GetType().Name); model.ShowInteractionFailure(); }
+        catch (Exception error) { logger.LogError(error,"Presentation action failed: {ExceptionType}", error.GetType().Name); model.ShowInteractionFailure(); }
     }
 
     private bool CanUseHistory=>!closing && !model.IsBusy && workWindow is null && history?.IsBusy!=true && model.ReadMarks?.IsBusy!=true && folderController.ActiveEditor is null;
@@ -675,7 +684,8 @@ internal sealed partial class MainWindow : Window
         e.Cancel = true;
         if (closing) return;
         closing = true; IsEnabled = false;
-        logger.LogDebug("Main window shutdown started");
+        var shutdownWatch=System.Diagnostics.Stopwatch.StartNew();
+        logger.LogInformation(new EventId(1010,"ApplicationShutdownStarted"),"Main window shutdown started");
         try
         {
             notifications.SetEnabled(false);
@@ -714,9 +724,17 @@ internal sealed partial class MainWindow : Window
             messagePane?.Dispose();
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();
-            await logs.DisposeAsync();
+            copyEvents?.Dispose();
+            if(webSelections is not null)await webSelections.DisposeAsync();
+            logger.LogInformation(new EventId(1011,"ApplicationResourcesDrained"),
+                "Application resources drained in {ElapsedMs} ms",shutdownWatch.ElapsedMilliseconds);
         }
-        finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
+        catch(Exception error){ShutdownExitCode=1;logger.LogCritical(new EventId(1012,"ApplicationShutdownFailure"),error,"Application resource shutdown failed");}
+        finally
+        {
+            await logs.DisposeAsync();
+            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        }
     }
 
     /// <summary>Owns the optional stand receive task; transport failure leaves periodic authoritative reads available.</summary>

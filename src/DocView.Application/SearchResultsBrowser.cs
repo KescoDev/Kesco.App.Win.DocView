@@ -83,7 +83,7 @@ public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<Se
         try { linked.Token.ThrowIfCancellationRequested(); var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Search result read deadline exceeded."); }
-        catch (Exception error) { logger.LogError("Search result read failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Search result read failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Search result read ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

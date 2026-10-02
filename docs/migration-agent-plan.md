@@ -15,6 +15,9 @@
 - [Команды](migration-command-map.csv), [контексты](migration-context-map.csv),
   [parity](parity-plan.md), [архитектура](architecture.md).
 - [Единый реестр DIV](legacy-divergences.md) — все изменения поведения.
+- [Общий движок логирования](logging.md) — сквозное требование к каждой новой
+  области; приоритетное задание пользователя 02.10.2026 выполняется перед
+  продолжением текущего B10 по [детальному заданию](features/logging-assignment.md).
 - [Обязательная legacy-компоновка](legacy-ui-composition.md) — текущий критерий
   визуальной приёмки каждой формы и исходная карта главного окна.
 - [Результат импорта](database-import-result.md), [пропуски](database-import-omissions.md),

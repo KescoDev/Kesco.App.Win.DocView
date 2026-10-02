@@ -113,7 +113,7 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
         try { linked.Token.ThrowIfCancellationRequested(); var value = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return value; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Work batch deadline exceeded."); }
-        catch (Exception error) { logger.LogError("Work batch failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Work batch failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Work batch ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

@@ -45,16 +45,21 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   Application broker limits 16 sessions/proposals, serial consumer, finite session
   wait и cooperative validation deadline. Ни один из новых wire paths ещё не
   проверялся runtime tests; реализация не доказывает browser/production parity.
+- Application-owned DesktopWebSelectionRuntime создан в composition: общий broker
+  и optional listener по явному DOCVIEW_WEB_SELECTION_PORT, configured origins,
+  owned startup вне Dispatcher и shutdown. Selector View/current draft wiring
+  и реальный external bootstrap ещё не завершены. Поздние native/transport failure
+  и blocked navigation передаются через portable display state в UI без retry.
+  Private IPC rejects duplicate JSON members на всех уровнях.
 - Явные simulation ports: несколько versions/printed/data и selected IDs,
   independent authorized scope, explicit copy completion, deterministic bounded
   generated page. Они не являются production file/archive discovery.
 
 ## Обязательное оставшееся до завершения B10
 
-1. Завершить shared viewer wiring для nested picker, source InfoGrid child
-   composition и browser late-failure UI state; затем review legacy composition ~80%.
-2. Подключить Application broker/HTTP listener к application lifetime и
-   wire selection endpoint к current draft/owned selector View.
+1. Завершить shared viewer wiring для nested picker и source InfoGrid child
+   composition; затем review legacy composition ~80%.
+2. Wire selection endpoint к current draft/owned selector View.
    Bootstrap внешних production pages ещё требует их реального согласованного
    контракта; URL ранее отложены пользователем. Не выдавать API за эту интеграцию.
 3. Проверить все relevant file/metadata/copy events и owner close, preserve
@@ -65,7 +70,7 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
    dependencies, airspace/DPI/input and process exit. BSD CefSharp/CEF не заменяет
    аудит лицензий всех Chromium components; packaging остаётся незавершённым.
 
-Последняя Release solution build: 0 errors/0 warnings (3.72 s; наблюдались 3.7–15 s
+Последняя Release solution build: 0 errors/0 warnings (8.68 s; наблюдались 3.7–15 s
 при разном объёме пересборки, это не benchmark).
 Schema/column checks в сборке отключены. Новая логика ещё не StandVerified;
 последняя полная suite 1136 PASS относится к завершённому B05.04, не к B10.

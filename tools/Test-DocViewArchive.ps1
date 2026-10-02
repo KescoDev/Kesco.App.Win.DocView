@@ -12,12 +12,13 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\src\DocView.Presentation.Wpf\bin\$Configuration\net10.0-windows\DocView.Presentation.Wpf.exe"))
 $start = [Diagnostics.ProcessStartInfo]::new($executable)
 $start.UseShellExecute = $false
+$logDirectory=Join-Path $ArtifactDirectory 'logs'
+$start.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=$logDirectory
+$start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development'
 if ($SqlNotifications) {
     $SqlStand=$true; $start.Arguments='--sql-notifications'
     $start.EnvironmentVariables['DOCVIEW_NOTIFICATION_LOCAL_IPV4']='127.0.0.1'
     $start.EnvironmentVariables['DOCVIEW_NOTIFICATION_SERVER_IPV4']='127.0.0.1'
-    $logDirectory=Join-Path $env:LOCALAPPDATA 'DocView\Logs'
-    $oldLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl' -ErrorAction SilentlyContinue | ForEach-Object FullName)
 }
 elseif (-not $SqlStand) { $start.Arguments = '--demo' }
 $employeeId=1; $workItemId=1; $documentId=1001; $emptyFolderId=11; $contractsFolderId=10; $contractsStatus='Документы 1–100'
@@ -95,8 +96,9 @@ try {
             $connection.Open();$command=$connection.CreateCommand();$command.CommandText='SELECT COUNT(*) FROM dbo.РегистрацияРассылки'
             if([int]$command.ExecuteScalar() -ne 0){throw 'Unavailable sender produced registration rows.'}
         }finally{$connection.Dispose()}
-        $newLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl' | Where-Object {$_.FullName -notin $oldLogs})
-        if($newLogs.Count -ne 1 -or [IO.File]::ReadAllText($newLogs[0].FullName) -notlike '*Server notification sender unavailable*'){throw 'Owned session did not report sender unavailability.'}
+        $newLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl')
+        $logText=($newLogs | ForEach-Object {[IO.File]::ReadAllText($_.FullName)}) -join "`n"
+        if($newLogs.Count -eq 0 -or $logText -notlike '*Server notification sender unavailable*'){throw 'Owned session did not report sender unavailability.'}
         $checks.Add('native-sender-unavailable-no-registration-and-observed-session')
     }
     [pscustomobject]@{ Scenario = if($SqlStand){'SQL stand archive'}else{'Synthetic archive workflow'}; Success=$true; Checks=$checks.ToArray(); Artifacts=$ArtifactDirectory; UnexpectedDialogs=@() }

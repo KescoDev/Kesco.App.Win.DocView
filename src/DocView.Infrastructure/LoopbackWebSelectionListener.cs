@@ -117,7 +117,7 @@ public sealed class LoopbackWebSelectionListener:IAsyncDisposable
             }
         }
         catch(Exception error)when(lifetime.IsCancellationRequested||error is HttpListenerException or ObjectDisposedException)
-        {if(!lifetime.IsCancellationRequested)logger.LogError("Web listener stopped: {ExceptionType}",error.GetType().Name);}
+        {if(!lifetime.IsCancellationRequested)logger.LogError(error,"Web listener stopped: {ExceptionType}",error.GetType().Name);}
         finally{requests.Writer.TryComplete();}
     }
     private async Task ConsumeAsync()

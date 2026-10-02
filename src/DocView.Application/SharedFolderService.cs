@@ -126,7 +126,7 @@ public sealed class SharedFolderService(ISharedFolderStore folders,ISharedGrantS
         catch(OperationCanceledException) when(deadline.IsCancellationRequested&&!token.IsCancellationRequested)
         {logger.LogWarning("Shared folder dependency deadline exceeded");throw new TimeoutException("Превышено время операции общего доступа.");}
         catch(OperationCanceledException){logger.LogInformation("Shared folder operation cancelled");throw;}
-        catch(Exception error){logger.LogError("Shared folder operation failed: {ExceptionType}",error.GetType().Name);throw;}
+        catch(Exception error){logger.LogError(error,"Shared folder operation failed: {ExceptionType}",error.GetType().Name);throw;}
         finally{logger.LogInformation("Shared folder operation ended; elapsed {ElapsedMs} ms",watch.ElapsedMilliseconds);}
     }
 }

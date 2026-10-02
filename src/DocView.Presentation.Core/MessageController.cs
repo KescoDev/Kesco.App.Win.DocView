@@ -24,6 +24,8 @@ public sealed class MessageController(MessageBrowser browser) : INotifyPropertyC
     public IReadOnlyList<DocumentMessage> Items { get; private set; } = [];
     /// <summary>Hidden panels retain selection identity but do not issue reads.</summary>
     public bool IsVisible { get; private set; } = true;
+    /// <summary>A captured document identity is bound; this presentation fact never proves current authorization.</summary>
+    public bool HasContext=>folder is not null&&documentId>0;
     /// <summary>The latest requested page has not completed yet.</summary>
     public bool IsBusy { get; private set; }
     /// <summary>Start of the requested page in server order.</summary>

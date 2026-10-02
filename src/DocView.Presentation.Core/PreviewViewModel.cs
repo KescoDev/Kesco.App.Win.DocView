@@ -49,7 +49,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     public int Resolution => resolution;
 
     /// <summary>Invalidates the previous preview immediately on document/folder changes.</summary>
-    public void Clear() { RememberVariantViewport();contentLoading.Cancel();loading.Cancel();RetireCurrent();ClearContent();folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; scroll=ViewportScrollPosition.Start; Frame = null; Status = "Выберите документ с изображением."; }
+    public void Clear() { RememberVariantViewport();CancelCopy();contentLoading.Cancel();loading.Cancel();RetireCurrent();ClearContent();folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; scroll=ViewportScrollPosition.Start; Frame = null; Status = "Выберите документ с изображением."; }
     /// <summary>Loads page one after metadata has established the current selection.</summary>
     public Task SelectDocumentAsync(WorkFolderKey key, DocumentDetails details)
         => SelectContextAsync(new WorkDocumentContext(key), details);
@@ -97,7 +97,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     /// <summary>Cancels the decoder operation and clears its potentially outdated page.</summary>
     public void Cancel() { contentLoading.Cancel();loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
     /// <summary>Cancels and awaits owned requests before the renderer process is disposed.</summary>
-    public async ValueTask DisposeAsync() {Clear();await contentLoading.DisposeAsync();await loading.DisposeAsync();await CloseSessionsAsync();viewports.Clear();}
+    public async ValueTask DisposeAsync() {Clear();await copyLoading.DisposeAsync();await contentLoading.DisposeAsync();await loading.DisposeAsync();await CloseSessionsAsync();viewports.Clear();}
 
     /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
     private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default,bool preserveScroll=false)

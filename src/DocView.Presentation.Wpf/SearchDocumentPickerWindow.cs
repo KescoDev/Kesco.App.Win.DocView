@@ -5,10 +5,10 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using DocView.Domain;
-using DocView.Imaging.Contracts;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
@@ -25,14 +25,13 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private readonly TreeView links;
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock previewCaption = new() { TextTrimming = TextTrimming.CharacterEllipsis };
-    private readonly TextBlock previewStatus = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly Image image = new() { Stretch = Stretch.Uniform };
+    private readonly DocumentContentSurface? contentSurface;
+    private readonly ILogger logger;
     private readonly Button ok, open;
     private readonly Func<DocumentReadContext, int, CancellationToken, Task>? openDocument;
     private readonly CancellationTokenSource lifetime = new();
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IReadOnlyList<FoundDocument>? rows;
-    private PageFrame? frame;
     private DocumentLinkPopupController? observedLinks;
     private bool closing, allowClose, rendering;
     private long selectionRevision;
@@ -42,9 +41,11 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     /// <summary>Only an explicit Edit button returns to the exact original query draft.</summary>
     internal bool Retry { get; private set; }
     internal SearchDocumentPickerWindow(SearchDocumentPickerController controller, SearchDocumentPickerSurface surface,
-        string summary, Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null)
+        string summary, Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null,
+        Func<PreviewViewModel, DocumentContentSurface>? contentFactory = null, ILogger? logger = null)
     {
         this.controller = controller; this.surface = surface; this.openDocument = openDocument;
+        this.logger = logger ?? NullLogger.Instance;
         Title = "Выбор документа"; Width = 616; Height = 588; MinWidth = 606; MinHeight = 574;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Found.DocumentPicker.Window");
@@ -103,15 +104,14 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             ResizeBehavior = GridResizeBehavior.PreviousAndNext }; Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
         var viewer = new DockPanel(); Grid.SetColumn(viewer, 2); lower.Children.Add(viewer);
         DockPanel.SetDock(previewCaption, Dock.Top); viewer.Children.Add(previewCaption);
-        var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Height = 24 }; DockPanel.SetDock(toolbar, Dock.Top); viewer.Children.Add(toolbar);
-        ViewAction("◀", "Previous", () => surface.Preview?.ChangePageAsync(-1) ?? Task.CompletedTask);
-        ViewAction("▶", "Next", () => surface.Preview?.ChangePageAsync(1) ?? Task.CompletedTask);
-        ViewAction("↻", "Rotate", () => surface.Preview?.RotateAsync() ?? Task.CompletedTask);
-        void ViewAction(string caption, string id, Func<Task> action)
-        { var button = new Button { Content = caption, Width = 30, Height = 23 }; AutomationProperties.SetAutomationId(button, "Found.DocumentPicker.Preview." + id);
-            button.Click += async (_, _) => { if (!closing) await action(); }; toolbar.Children.Add(button); }
-        DockPanel.SetDock(previewStatus, Dock.Bottom); viewer.Children.Add(previewStatus);
-        viewer.Children.Add(new ScrollViewer { Content = image, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        // The read-only nested picker borrows the same viewer composition as main/standalone windows.
+        // Its exact query/relation scope remains owned by the portable picker surface.
+        if(surface.Preview is { } previewModel)
+        {
+            contentSurface=contentFactory?.Invoke(previewModel)??new DocumentContentSurface(previewModel,this.logger);
+            viewer.Children.Add(contentSurface);
+        }
+        else viewer.Children.Add(new TextBlock{Text="Просмотр изображения недоступен на этом стенде.",TextWrapping=TextWrapping.Wrap});
         var footer = new Grid(); Grid.SetRow(footer, 4); root.Children.Add(footer);
         status.Margin = new Thickness(8, 5, 178, 0); status.VerticalAlignment = VerticalAlignment.Top; footer.Children.Add(status);
         AutomationProperties.SetAutomationId(status, "Found.DocumentPicker.Status");
@@ -195,10 +195,6 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             { if (observedLinks is not null) observedLinks.PropertyChanged -= Changed; observedLinks = surface.Links; if (observedLinks is not null) observedLinks.PropertyChanged += Changed; links.ItemsSource = observedLinks?.Roots; }
             status.Text = controller.Status.Length > 0 ? controller.Status : surface.Status.Length > 0 ? surface.Status : surface.Links?.Status ?? ""; status.ToolTip = status.Text;
             previewCaption.Text = surface.PreviewCaption; previewCaption.ToolTip = surface.PreviewCaption;
-            previewStatus.Text = surface.Preview?.Status ?? "Просмотр изображения недоступен на этом стенде.";
-            var next = surface.Preview?.Frame;
-            if (!ReferenceEquals(frame, next)) { frame = next; if (next is null) image.Source = null;
-                else { var bitmap = BitmapSource.Create(next.Width, next.Height, 96, 96, PixelFormats.Bgra32, null, next.Pixels, next.Width * 4); bitmap.Freeze(); image.Source = bitmap; } }
         }
         finally { rendering = false; }
     }
@@ -211,7 +207,23 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         closing = true; IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;
         if (observedLinks is not null) observedLinks.PropertyChanged -= Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged -= Changed;
-        await Task.WhenAll(controller.DisposeAsync().AsTask(), surface.DisposeAsync().AsTask(), externalTask); lifetime.Dispose();
-        await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        var failures=new List<Exception>();
+        try
+        {
+            // Native browser and thumbnail bindings must drain before the borrowed preview lease is released.
+            if(contentSurface is not null)try{await contentSurface.DisposeAsync();}catch(Exception error){failures.Add(error);}
+            try{await Task.WhenAll(controller.DisposeAsync().AsTask(),surface.DisposeAsync().AsTask(),externalTask);}
+            catch(Exception error){failures.Add(error);}
+        }
+        finally
+        {
+            lifetime.Dispose();
+            if(failures.Count>0)
+            {
+                logger.LogWarning("Nested document picker cleanup failed in {Count} owned operations",failures.Count);
+                completion.TrySetException(new AggregateException(failures));
+            }
+            allowClose=true;Close();
+        }
     }
 }

@@ -54,7 +54,7 @@ public sealed class FolderRenamer(IFolderWriter writer, ILogger<FolderRenamer> l
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "CancelledReconcile"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         { outcome = "TimedOutReconcile"; throw new TimeoutException("Folder rename deadline exceeded; reconcile state."); }
-        catch (Exception error) { logger.LogError("Folder rename failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error,"Folder rename failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder rename ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

@@ -1375,6 +1375,32 @@ documentation explanation.
 
 Detailed operational logging is a design requirement.
 
+User requirement (2026-10-02): all newly migrated logic must participate in the
+common DocView logging engine. Inject standard `ILogger<T>`/`ILogger` through
+composition into migrated use cases, controllers, persistence and integration
+adapters. Record meaningful operation boundaries, outcomes, elapsed time,
+cancellation and errors; propagate correlation through scopes across layers.
+Do not create independent log files, static/global loggers or a separate logging
+pipeline for each feature. Isolated worker processes report safe diagnostics to
+their owning adapter, which uses the same engine. Pure Domain rules remain free
+of logging dependencies; their owning Application workflow records the operation.
+Logging integration and relevant failure/privacy validation are part of the
+feature's migration acceptance. Configuration, lifecycle and collection contract:
+[Common logging engine](docs/logging.md).
+
+Production requirement (2026-10-02): the common engine must optionally send
+formatted HTML error reports with the complete call stack/exception chain to
+configured support mailboxes. Use standard SMTP/TLS and an asynchronous bounded
+notification queue with duplicate suppression and rate limits. Default mail
+threshold is Error/Critical; application production default is Information,
+with Warning for noisy system categories. Enable mail only in an explicitly
+configured Production environment; keep it disabled on the stand. SMTP passwords
+belong only in environment/secret configuration. Email failures must remain in
+the local common journal, without blocking UI or recursively sending errors.
+HTML-encode all report data and preserve the privacy rules: stack frames are
+authorized, credentials, document bodies and raw SQL/connection strings are not.
+Do not send real test mail without an explicitly authorized destination.
+
 Use structured logging with at least:
 
 - Debug;
@@ -1419,44 +1445,18 @@ Do not log:
 Logging itself must not be allowed to block critical application paths
 indefinitely or replace the original exception.
 
-## Codex operational logging
+## Codex progress reporting
 
-During autonomous Codex work, provide detailed progress reporting.
+User clarification (2026-10-02): standard logging levels belong to the DocView
+application loggers, not to Codex's conversational messages. Do not prefix progress
+updates with INFO, DEBUG, WARNING or similar logging labels. The structured
+application logging requirements in the preceding section remain mandatory.
 
-Use the following semantic levels in task output:
-
-### INFO
-
-Use for:
-
-- task phases;
-- files/projects being changed;
-- commands/builds/tests executed;
-- important architectural decisions already established by instructions;
-- completed validation.
-
-### WARNING
-
-Use for:
-
-- incomplete validation;
-- environmental limitations;
-- fallback or simulation use;
-- compatibility uncertainty;
-- potential regression risk;
-- unavailable external dependency;
-- behavior that could not be compared to legacy.
-
-### DEBUG
-
-Use for:
-
-- detailed investigation steps;
-- exact call paths;
-- timing/benchmark details;
-- relevant command output summaries;
-- dependency resolution details;
-- intermediate technical reasoning that is useful for review.
+During autonomous work, report progress in plain language: meaningful findings,
+implementation decisions, completed builds/tests and what remains to validate.
+Clearly explain relevant environmental limitations, simulator use, compatibility
+uncertainty and unavailable integrations. Include investigation details or timing
+evidence when they help the user assess a finding; avoid transient execution noise.
 
 Do not commit transient Codex execution logs unless the user explicitly asks.
 

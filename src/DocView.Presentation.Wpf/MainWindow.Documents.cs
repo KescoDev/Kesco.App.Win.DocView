@@ -43,6 +43,8 @@ internal sealed partial class MainWindow
     private async Task ReconcileDocumentViewsAsync(NotificationBatch batch,CancellationToken token)
     {
         if(closing)return;
+        if(batch.RequiresReconciliation)copyEvents?.Publish(0);
+        else foreach(int id in batch.Notifications.Select(x=>x.DocumentId).Distinct())copyEvents?.Publish(id);
         if(RootCanReconcile&&!workspace.IsBusy&&!workspace.IsCardBusy)
         {deferredRootRefresh=false;await workspace.ReconcileExternalAsync(batch,token);}
         else deferredRootRefresh=true;

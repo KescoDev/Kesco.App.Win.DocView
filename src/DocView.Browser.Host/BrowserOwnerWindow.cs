@@ -94,7 +94,8 @@ internal sealed class BrowserOwnerWindow:Window
             throw new InvalidOperationException("Cannot resize browser child.");
     }
     private BrowserBootstrap? GetBootstrap(){lock(navigationLock)return bootstrap;}
-    private void NoticeBlocked(string code)=>publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Blocked,code));
+    private void NoticeBlocked(string code)=>publish(new(BrowserProtocol.Version,Guid.Empty,
+        code=="RendererTerminated"?BrowserState.Failed:BrowserState.Blocked,code));
 
     /// <summary>Bootstraps only the exact main-frame origin; fixed postMessage script contains no executable page input.</summary>
     private void OnFrameLoadEnd(object? sender,FrameLoadEndEventArgs args)
@@ -109,7 +110,9 @@ internal sealed class BrowserOwnerWindow:Window
             if(BrowserOrigins.Origin(new Uri(args.Frame.Url))!=selected.Origin)
             {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"BootstrapOriginDenied"));return;}
             string payload=JsonSerializer.Serialize(new{type="docview-bootstrap",version=1,sessionId=selected.SessionId,
-                callbackUrl=selected.CallbackUri,capability=selected.Capability,transports=new[]{"http","embedded-stdio"}});
+                callbackUrl=selected.CallbackUri,capability=selected.Capability,intent=selected.Intent is {} intent?
+                    new{kind=intent.Kind,multiple=intent.Multiple,query=intent.Query,messageParties=intent.MessageParties,secondList=intent.SecondList}:null,
+                transports=new[]{"http","embedded-stdio"}});
             args.Frame.ExecuteJavaScriptAsync($"window.postMessage({payload},{JsonSerializer.Serialize(selected.Origin)});");
         }
         publish(new(BrowserProtocol.Version,command.Id,BrowserState.Loaded));

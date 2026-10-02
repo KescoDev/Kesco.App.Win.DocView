@@ -82,7 +82,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         catch (Exception error)
         {
             if (acquired) await StopAsync().ConfigureAwait(false);
-            logger.LogError("Decoder transport failed: {ExceptionType}", error.GetType().Name);
+            logger.LogError(error,"Decoder transport failed: {ExceptionType}", error.GetType().Name);
             throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
         }
         finally { if (acquired) gate.Release(); }
