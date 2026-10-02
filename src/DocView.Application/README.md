@@ -139,3 +139,9 @@ and publishes child/synonym pages plus any-child existence under one deadline.
 Reads never change settings or criterion XML. DocumentTypeLookupTests and
 DocumentTypeLookupSqlStandTests cover source relationships and failure handling.
 
+IPrintedFormLookupReader and IStorageLookupReader support the reopened B08 source
+editors. CatalogBrowser validates bounded form/type pages and storage routes
+(identity, parent chain, depth and offsets) under read deadlines. These contracts
+never print, mutate Found, initialize settings or confer document write rights.
+New tests belong to the complete B08 testing phase, still pending.
+

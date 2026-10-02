@@ -167,3 +167,7 @@ verification is pending. Track remaining wiring in docs/features/search-legacy-l
 Staged number/description/single-catalog Views also follow their source geometry.
 Single-catalog pages preserve unknown original IDs and own cancellation on close;
 DIV-043 restores selection by identity instead of the legacy object comparisons.
+
+Printed-form and storage editors now have source-specific owned chooser Views:
+two type/form lists and a lazy storage tree. Their geometry comes from source
+resources; runtime screenshot parity and stage GUI scenarios remain unverified.

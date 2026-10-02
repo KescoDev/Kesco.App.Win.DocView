@@ -206,6 +206,13 @@ CSV описаний и неизвестные коды; отмена не пр�
 редакторов не готова, MainWindow остаётся на прежнем search entry; ни source shell,
 ни эти Views не заявляются как завершённые GUI-сценарии.
 
+Следующий checkpoint добавляет staged SearchPrintedFormsWindow/PrintedFormPickerWindow
+и SearchStorageWindow/StoragePickerWindow, portable controllers/drafts и специальные
+read-only provider contracts. Подробные source call paths/размеры/acceptance:
+[catalog-lookup-layouts.md](catalog-lookup-layouts.md). Структура хранилищ и связи
+form/type заданы явными simulator facts. Сборка проходит; новые tests/SQL/GUI
+ещё не запускались, фабрика всех source editors и новый Main entry не завершены.
+
 EmployeeBlock и CatalogNode share используют Web.UserDialog. EmployeeSearchString
 берётся через URLsData/URLsDALC.URLsCode.SearchEmployeeURL, не из встроенного
 Designer. Для HTML visual baseline запрошен доступный URL/стенд; до ответа

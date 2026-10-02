@@ -261,3 +261,8 @@ vwБазы1s contract. Missing configuration is an unavailable directory, not a 
 invented from document posting history. docs/accounting-simulator.md describes
 the explicitly authorized separate fixture database; it changes no imported schema.
 
+PrintedForms uses the source localized vwПечатныеФормы and exact form/type links.
+Storages reads direct Parent children and bounded recursive routes, ordered by L/ID;
+it does not reproduce DTree.FullLoad. Both use the existing DataAccess boundary and
+2008 R2-compatible SQL. Runtime SQL/GUI validation for these new reads is pending.
+

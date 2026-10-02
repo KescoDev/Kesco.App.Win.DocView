@@ -29,7 +29,9 @@ public static class CatalogDemo
                 new DateTime(2026,9,30).AddDays(-i),"Синтетический документ для проверки каталога.",i%3!=1,null,i%5==0?"Б":""),
             (i%3) switch {0=>new[]{1},1=>new[]{1,2},_=>new[]{1,3}},[new DateTime(2026,10,1)],i==125?(byte)1:(byte)0)).ToArray(),
             TypeFacts,lookups,new(1,CatalogGrouping.PersonType),new HashSet<int>{3})
-            {Links=[(1001,1002),(1002,1003),(1003,1001),(1001,1006)],WorkSource=work};
+            {Links=[(1001,1002),(1002,1003),(1003,1001),(1001,1006)],WorkSource=work,
+             PrintedForms=[new(1,1,"Договор"),new(2,1,"Лист согласования"),new(3,2,"Приложение"),new(4,2,"Лист согласования")],
+             StorageDirectory=[new(1,null,"Тестовый архив",1),new(2,1,"Архив договоров",2),new(3,1,"Архив приложений",4)]};
     }
 }
 

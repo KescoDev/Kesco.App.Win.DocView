@@ -176,3 +176,9 @@ imported IDs and old title behavior while exposing explicit new prefix search.
 
 SearchNumberEditorState and SearchDescriptionListDraft preserve literal input and
 separate explicit list edits from merely opening a legacy condition.
+
+PrintedFormPickerController owns two bounded latest-read slots; type selection
+and filter edits follow source directory scope. SearchPrintedFormListDraft removes
+exact positions. StoragePickerController loads direct-child pages and only the
+ancestor pages required to restore a selection; the field controller resolves a
+name without editing its original ID. Closing cancels/drains every owned read.

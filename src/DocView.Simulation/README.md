@@ -197,3 +197,7 @@ an unnamed synonym group and two named siblings for the source chooser GUI.
 Any-child existence includes invisible groups. These copied facts are explicit
 simulation; they do not establish SQL localization or production directory parity.
 
+PrintedForms and Storages add copied, explicit form/type and storage-parent facts
+for the source search pickers. No relation is inferred from numeric IDs or from
+documents. Their new controller/provider/GUI checks are pending the B08 test phase.
+

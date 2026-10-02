@@ -55,7 +55,7 @@ public sealed class CatalogAccessException(Guid operationId,bool commitOutcomeUn
 /// <remarks>Presentation owns/awaits tasks; no UI dispatcher is captured. Operations propagate cancellation
 /// and a deadline, never retry automatically. Share/preferences use provider-owned transactions.
 /// Read pages are independently consistent; context changes are reported rather than rebasing writes.</remarks>
-public sealed class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,ICatalogSettingsStore settings,
+public sealed partial class CatalogBrowser(ICatalogReader reader,ILookupReader lookups,ICatalogSettingsStore settings,
     ICatalogShareStore shares,ILogger<CatalogBrowser> logger,TimeSpan? timeout=null)
 {
     private readonly TimeSpan deadline=timeout??TimeSpan.FromSeconds(30);

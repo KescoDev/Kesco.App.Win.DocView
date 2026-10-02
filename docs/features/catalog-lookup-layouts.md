@@ -95,6 +95,53 @@ HTML composition/reference пока недоступен и не сверён: �
 
 ## Статус
 
+### Уточнённое задание: хранилище (B08/B09.g)
+
+Фактический call path: ХранилищеSearchForm → **SelectArchiveDialog(ArchiveID,true)**
+(не ArchiveChooseDialog). Parent client346×143: название16,16 208×20,
+Выбрать232,16 75×23; subnodes16,48 136×24; footer40. Data.Search.Image.Хранилище
+конструктор всегда устанавливает usesubnodes=true, это производная видимость
+для обоих storage conditions, не повод переписывать XML при Read.
+Child client292×273: DTree0,0 292×232; OK120,243 75×23, Cancel205,243 75×23.
+FixedDialog; выбор родительского узла разрешён; double-click принимает выбранный.
+DTree Parent IS NULL roots, код0 исключён, таблица dbo.Хранилища(Parent,L,R).
+
+Добавить IStorageLookupReader: bounded children, route со sibling-page offsets
+для восстановления выбора, точный name/HasChildren. SQL2008R2-compatible
+read-only provider; отдельные явные parent facts simulator (не выводить структуру
+из кодов или документов). Cycle/orphan/depth guards обязательны. Core owns
+latest queued reads, lazy children, detached selection, close/cancellation;
+загружаемые списки и selected code не являются write-capability.
+DIV-046 разрешает восстановить выбор и не терять 10-digit/невалидный импорт.
+При ошибке/удалении исходный draft сохраняется, нет первого узла по умолчанию.
+Tests/GUI после всей логики B08: >100 siblings, restored path, lazy expansion,
+cancel/stale read, cycle, vanished ID, descendants flag before child expansion.
+
+### Уточнённое задание: печатные формы поиска (B08/B09.g)
+
+Call path подтверждён целиком: ТипПечатнойФормыSearchForm.SelectPrintFormDialog
+действительно открывает SelectPrintingFormDialog. Это тот же source chooser,
+но здесь он возвращает названия условий поиска, не инициирует печать B16.
+Родитель client 402×166: список 8,8 305×108; Выбрать 322,8, Удалить 322,37,
+ИЛИ 322,66, И 322,90; footer40. Пустой список автоматически открывает chooser.
+Chooser client407×442: верх48 (Фильтр x63,y6,w128 и два checkbox y28),
+splitter194/4/209, две группы типов/форм высотой360, footer34. Список форм
+multiselect, OK включён только при выборе. Ввод фильтра снимает ограничение типа
+и обновляет список форм; выбор типа показывает его формы независимо от фильтра.
+
+GetDocPrintTypes использует EXISTS vwПечатныеФормы; PrintDataDALC.GetPrintForms
+читает именно view (КодПечатнойФормы,КодТипаДокумента,ПечатнаяФорма), не сырую
+таблицу с альтернативной локализацией. Общий список устраняет повторные названия;
+выбор типа ограничивает view. Добавить отдельный IPrintedFormLookupReader,
+bounded pages/валидацию/deadline в CatalogBrowser, provider и simulator с явными
+form/type facts. Не придумывать связь по совпадению кодов. Core owns latest reads,
+фильтр/type scope, multiselection и detached exact-name draft. WPF только отображает.
+Никакого сканирования всех страниц при открытии, таймеров или синхронного ожидания.
+Страничные действия в контекстных меню сохраняют исходную визуальную композицию.
+DIV-044/045 фиксируют исправления фильтра/удаления до реализации.
+Проверки после всей логики: scope/reset, duplicate names, paging, cancellation,
+raw-name preservation, Cancel, автоматически открытый child и shutdown supervisor.
+
 План типов записан до дополнительной реализации. Реализованы ITypeLookupReader,
 read-only SQL/simulator adapters, portable DocumentTypePickerController и два
 source-specific WPF окна. Fixed SelectTypeDialog сохраняет client 538×471 и
