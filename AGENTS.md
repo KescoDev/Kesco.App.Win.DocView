@@ -78,16 +78,15 @@ older branch/publication instructions below:
   messages). Keep manual splitter resizing. The user's final 25% supersedes 30%.
   Dialogs retain their own sizes. This overrides source fixed-width defaults;
   see DIV-052 in the single divergence register.
-  UI command images (latest user requirement 2026-10-02): do not transfer legacy
-  resources or artwork. This supersedes the earlier request for original icons.
-  Use ordinary WPF Image controls with ImageSource; prefer scalable DrawingImage
-  for command icons, authored programmatically in C# without XAML. Share frozen
-  sources, never Image visuals; keep a fixed bounded command catalog. Preserve
-  captions/tooltips, accessible names and command AutomationIds. If raster images
-  are needed, include reviewed new assets as WPF Resource and load fixed pack URIs
-  with BitmapCacheOption.OnLoad, dispose streams and Freeze; never resolve arbitrary
-  user paths/remote URIs as command resources. Do not use WinForms ImageList, RESX
-  object deserialization, old resource assemblies or legacy extraction tooling.
+  UI command images (user clarification 2026-10-02): preserve the original icon
+  artwork as separate PNG files, but do not transfer legacy resource mechanisms.
+  Package only used PNGs as ordinary WPF Resource and connect Image.Source through
+  fixed pack URIs, with BitmapCacheOption.OnLoad, disposed streams and Freeze.
+  Share frozen ImageSource instances, never Image visuals; use a fixed bounded
+  command catalog. Preserve captions/tooltips, accessible names and AutomationIds.
+  Never resolve arbitrary user paths/remote URIs as command resources. Do not use
+  WinForms ImageList, RESX object deserialization, old resource assemblies or legacy
+  extraction tooling in the new project. Image layout and wiring remain C#-only.
   See [WPF command images](docs/wpf-command-images.md) and DIV-056.
   Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
   for the source layout map, current gaps and the form-by-form validation procedure.

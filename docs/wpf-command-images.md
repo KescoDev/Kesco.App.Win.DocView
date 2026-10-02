@@ -1,41 +1,52 @@
 # Изображения команд в WPF
 
-Последнее требование пользователя 02.10.2026: ресурсы из legacy не переносить.
-Оно заменяет предыдущую просьбу использовать исходные рисунки; решение DIV-056
-записано в [едином реестре](legacy-divergences.md). PNG, manifest и инструменты
-извлечения удалены из активного дерева. История прежнего checkpoint остаётся в Git.
+Уточнение пользователя 02.10.2026: **сохранить рисунки, убрать legacy-механизмы
+ресурсов**. Используем WPF Image/ImageSource, не RESX, WinForms ImageList или
+старые ресурсные сборки. Решение DIV-056 — в [едином реестре](legacy-divergences.md).
+Векторные замены сняты.
 
-## Подключение
+## Подключение и владение
 
-`CommandIcons` в Presentation.Wpf задаёт новый небольшой набор векторных иконок
-в C#. Кнопки и меню получают обычный `Image`, чей `Source` — `DrawingImage` с
-`GeometryDrawing`. Это штатный [механизм WPF Drawing](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/drawing-objects-overview)
-и [Image](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/how-to-use-the-image-element).
-XAML, шрифты с глифами, сторонние библиотеки и внешние файлы не требуются.
+24 используемых оригинальных PNG находятся в `Assets/Icons` в WPF-проекте.
+В csproj они включены как `Resource`, а не `EmbeddedResource`/Content.
+`CommandIcons` сопоставляет известные command AutomationIds с фиксированными
+именами. Каждый контрол получает собственный Image; его Source — общий immutable
+BitmapSource из pack URI `/DocView.Presentation.Wpf;component/Assets/Icons/...`.
+Неизвестная команда сохраняет текст. Это штатный механизм
+[WPF pack URI](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/app-development/pack-uris-in-wpf)
+и [Image](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/how-to-use-the-image-element),
+использованный из C# без XAML.
 
-Каталог сопоставляет только известные command IDs; неизвестные команды остаются
-текстовыми. Исходные геометрии написаны здесь, не восстановлены из legacy.
-Каждый источник создаётся один раз и замораживается через Freeze, включая вложенные
-геометрии/перо. Общие immutable ImageSource безопасно переиспользуются; каждый
-контрол владеет отдельным Image. Кэш не растёт от пользовательского ввода.
-Вектор масштабируется под DPI, viewport фиксирован 16×16 DIP. Неактивная кнопка
-приглушает иконку. Декоративный Image не получает focus и не перехватывает мышь.
+OnLoad полностью декодирует маленький PNG до закрытия stream; loader проверяет
+размер до 64 KiB, единственную frame и 16×16 pixels. BitmapSource заморожен Freeze;
+источники можно разделять между контролами. Кэш ограничен набором packaged файлов;
+пользовательские paths, URI и данные не участвуют. Loader вызывается при создании
+WPF UI на Dispatcher. Нет старых DLL, десериализации объектов или сетевых запросов.
 
-Кнопки сохраняют captions/tooltips, русские Automation.Name и прежние AutomationId.
-Изображения отличаются от legacy; общая компоновка команд сохранена. Нет доступа
-к БД/Domain/Application и загрузки старых сборок, RESX или сериализованных объектов.
-Для будущих raster-изображений правило AGENTS требует новых проверенных WPF Resource,
-фиксированного pack URI, OnLoad/Dispose/Freeze; текущим векторам URI не нужны.
+Рисунки и alpha сохранены без изменений. Размер 16 DIP и NearestNeighbor сохраняют
+читаемость исходного pixel artwork. Disabled иконки приглушаются; Image не получает
+focus и не перехватывает input. Кнопки сохраняют captions/tooltips, русские
+Automation.Name, прежние AutomationId и команды.
+
+## Происхождение
+
+`Assets/Icons/manifest.json` содержит справочные исходные пути/индексы и SHA256 PNG,
+baseline `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Это provenance, не runtime
+resource container. Команды MainFormDialog проверены по Designer Tag/ImageIndex:
+Search 15, Refresh 1, Grouping 22, Filter 24, Messages 42, Send 14, Links 31,
+GotoWork 18, GotoCatalog 17, Previous/Next 9/10, Zoom 2/3, Rotate 7.
+Undo/Redo — отдельные оригинальные рисунки. PNG восстановлены из уже проверенного
+локального checkpoint `97bcaec`; старые resource containers и extraction tools
+в активное дерево не возвращаются. Неиспользуемые PNG не поставляются.
 
 ## Проверка
 
-`tools/Test-DocViewUiIcons.ps1` — supervised GUI: видимые Image для 11 команд,
-accessible names, Refresh через UIA Invoke, screenshot checkpoint и фактическое
-закрытие owned процесса. Действия и весь сценарий имеют конечные deadlines.
-Это отдельная проверка изменения изображений, не завершение текущего этапа B02.02.
-Проверено 02.10.2026: Release build — 0 ошибок и предупреждений; supervised GUI —
-13 проверок PASS, unexpected dialogs = 0. Main-icons checkpoint осмотрен:
-TEMP/docview-icons-ui-95c305ee060b41458396e0413e4434a7. Native mouse click в этом
-прогоне не проверялся; Refresh вызван UIA Invoke. Старые bitmap/hash результаты
-к новой реализации не относятся. Большой DPI и matched legacy screenshot пока
-не проверены (B19).
+Проверены SHA256 всех 24 PNG — исходные байты сохранены.
+`tools/Test-DocViewUiIcons.ps1` — supervised GUI: 11 toolbar Image/accessible names,
+Refresh через UIA Invoke, screenshot checkpoint и фактический выход owned процесса.
+Каждое действие и весь сценарий ограничены deadline. Это проверка картинок, не
+завершение текущего B02.02. После восстановления PNG Release build прошёл без
+ошибок/предупреждений; GUI — 13 PASS, unexpected dialogs = 0. Checkpoint осмотрен:
+TEMP/docview-icons-ui-8be3655b644b41609d3089c2c9a59069. Refresh проверен UIA Invoke,
+native mouse click в этом прогоне не проверялся.
+Большой DPI и matched legacy screenshot пока не проверены (B19).

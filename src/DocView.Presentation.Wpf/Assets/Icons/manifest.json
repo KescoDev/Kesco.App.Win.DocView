@@ -1,0 +1,250 @@
+{
+    "Version":  1,
+    "LegacyCommit":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "ImageListSourceSha256":  "B4F2E85A3A35F30C029065004938B7071A2E9E68BB67AF63B5DD9FDFD514D7D8",
+    "Width":  16,
+    "Height":  16,
+    "Method":  "Closed bounded literal record reader; palette plus transparency mask; no type instantiation",
+    "Icons":  [
+                  {
+                      "File":  "toolbar-01.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  1,
+                      "Commands":  [
+                                       "refreshButton.ImageIndex"
+                                   ],
+                      "Sha256":  "53AAB33295F15C0AE8F3E558EBCBF5B6EFC4E566C12568B80724F38E0B4AAC3F"
+                  },
+                  {
+                      "File":  "toolbar-02.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  2,
+                      "Commands":  [
+                                       "zoomInButton.ImageIndex"
+                                   ],
+                      "Sha256":  "22BD3314EEB3DF924019AE72B4F7D175647161D904464A65F0896C81ED09E2A1"
+                  },
+                  {
+                      "File":  "toolbar-03.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  3,
+                      "Commands":  [
+                                       "zoomOutButton.ImageIndex"
+                                   ],
+                      "Sha256":  "6B0AF8F2A357848AF88DAAD81C3183A2181A9607DB49E6F79EECB000F19044A3"
+                  },
+                  {
+                      "File":  "toolbar-07.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  7,
+                      "Commands":  [
+                                       "rotateCWButton.ImageIndex"
+                                   ],
+                      "Sha256":  "A2CD152F2FD6E2AE63DDE73C33006574507A6F62B869658370B807EC66E07168"
+                  },
+                  {
+                      "File":  "toolbar-08.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  8,
+                      "Commands":  [
+                                       "openFolderButton.ImageIndex"
+                                   ],
+                      "Sha256":  "BECC19E82DEF287C5B75736E593C4D5156985F28EFD5CC4429CB37A84836292E"
+                  },
+                  {
+                      "File":  "toolbar-09.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  9,
+                      "Commands":  [
+                                       "pageBackButton.ImageIndex"
+                                   ],
+                      "Sha256":  "5D4CCB5C5972E17992012041DB1F397B320CCADAC5E842A3BB5E003953AB9737"
+                  },
+                  {
+                      "File":  "toolbar-10.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  10,
+                      "Commands":  [
+                                       "pageForwardButton.ImageIndex"
+                                   ],
+                      "Sha256":  "EFC998081BBB99594C1AE069A7367D6BAE5C323BDD1E09BAC39D6F15271192E5"
+                  },
+                  {
+                      "File":  "toolbar-11.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  11,
+                      "Commands":  [
+                                       "scanButton.ImageIndex"
+                                   ],
+                      "Sha256":  "BC50673517D9A25B0057EF8B09FB1BA932EF3CD64328F4EC03AB0BAEA44E0719"
+                  },
+                  {
+                      "File":  "toolbar-12.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  12,
+                      "Commands":  [
+                                       "saveButton.ImageIndex"
+                                   ],
+                      "Sha256":  "8611046177078CCABE00B6CA04652D68D3A46345B223C6601F29470279F3C5D7"
+                  },
+                  {
+                      "File":  "toolbar-13.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  13,
+                      "Commands":  [
+                                       "printButton.ImageIndex"
+                                   ],
+                      "Sha256":  "88A29E5B2520974FEB800195203A42277AE91CC2473F2AA688ED5F635BC5E73A"
+                  },
+                  {
+                      "File":  "toolbar-14.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  14,
+                      "Commands":  [
+                                       "sendMessageButton.ImageIndex"
+                                   ],
+                      "Sha256":  "517B20D4728256ECEEC357578C807E0310F3F84F8A927F70C8FA24EFF6801C73"
+                  },
+                  {
+                      "File":  "toolbar-15.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  15,
+                      "Commands":  [
+                                       "buttonSearch.ImageIndex"
+                                   ],
+                      "Sha256":  "54C48153E5534136DE2F91C43771BBB14327320ABF24CA3B41459A5C2847FE4E"
+                  },
+                  {
+                      "File":  "toolbar-16.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  16,
+                      "Commands":  [
+
+                                   ],
+                      "Sha256":  "ADE4D5A33504AD21F0247917DA294EAB48D38DBEC3880D52C60262452300D50A"
+                  },
+                  {
+                      "File":  "toolbar-17.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  17,
+                      "Commands":  [
+                                       "gotoFoloderButton.ImageIndex"
+                                   ],
+                      "Sha256":  "D9D78F21CBE4CB71FAA7E3B0A4691913BFAACCB234626DA464752C3EC798B644"
+                  },
+                  {
+                      "File":  "toolbar-18.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  18,
+                      "Commands":  [
+                                       "gotoWorkFolderButton.ImageIndex"
+                                   ],
+                      "Sha256":  "AEB53B287F61BAA6BD5B1DD9F4D9E7348D630A7BC66F699E355935A4CACAD1B3"
+                  },
+                  {
+                      "File":  "toolbar-19.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  19,
+                      "Commands":  [
+                                       "gotoScanerButton.ImageIndex"
+                                   ],
+                      "Sha256":  "50B6FF0D1031A1B4B79047F04B8062B9636B246D4D85384CAFAEF16EB61A11B5"
+                  },
+                  {
+                      "File":  "toolbar-20.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  20,
+                      "Commands":  [
+                                       "gotoFaxInButton.ImageIndex"
+                                   ],
+                      "Sha256":  "0E152E35E25FC55B2B4C0EF0752013070EF870E07ACA9716FA90940E633D4F7E"
+                  },
+                  {
+                      "File":  "toolbar-22.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  22,
+                      "Commands":  [
+                                       "settingsGroupOrderButton.ImageIndex"
+                                   ],
+                      "Sha256":  "1FD4901885911D9C21728A91D0A615A603EE3A6F213D99D2EFBA4417BB94C041"
+                  },
+                  {
+                      "File":  "toolbar-24.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  24,
+                      "Commands":  [
+                                       "settingsFilterButton.ImageIndex"
+                                   ],
+                      "Sha256":  "DD8D3A8302E9A850910A0F8C9595196BDCA6F4AC37E4A066FE9CEA69E1BA5C67"
+                  },
+                  {
+                      "File":  "toolbar-31.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  31,
+                      "Commands":  [
+                                       "linksButton.ImageIndex"
+                                   ],
+                      "Sha256":  "C7D5B6DCC3A4EA169602857DBC74275506B35F90E2FE0E02216A9CE6523F30C8"
+                  },
+                  {
+                      "File":  "toolbar-39.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  39,
+                      "Commands":  [
+                                       "propertiesButton.ImageIndex"
+                                   ],
+                      "Sha256":  "97BF35A6B7962F0A430810E0B856C01D527A79335EBEAE6B11CA2C1DD98CA6E7"
+                  },
+                  {
+                      "File":  "toolbar-42.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  42,
+                      "Commands":  [
+                                       "tBBShowMessage.ImageIndex"
+                                   ],
+                      "Sha256":  "A827BD47034796891C724A5DFE985CA7C192349912F3072CE953868B561CDB7B"
+                  },
+                  {
+                      "File":  "undo.png",
+                      "Source":  "Kesco.App.Win.DocView/Resources/Images/ImageUndo.bmp",
+                      "Resource":  "ImageUndo",
+                      "Index":  null,
+                      "Commands":  [
+                                       "undoButton.Image"
+                                   ],
+                      "Sha256":  "12F63BAD85129E417558DC05268D8B5462A4CA3E893CE28ACA39CE309A5E9A09"
+                  },
+                  {
+                      "File":  "redo.png",
+                      "Source":  "Kesco.App.Win.DocView/Resources/Images/ImageRedo.bmp",
+                      "Resource":  "ImageRedo",
+                      "Index":  null,
+                      "Commands":  [
+                                       "redoButton.Image"
+                                   ],
+                      "Sha256":  "7AD5C5B1A5E036A3F38464C317AD1B24F05200A4673665990C2D251561AB85F4"
+                  }
+              ]
+}
