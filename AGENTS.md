@@ -38,6 +38,23 @@ older branch/publication instructions below:
   integration/baseline work. Continue local migration; keep their adapter seams
   and report unavailable external actions explicitly. Do not invent replacement
   HTML, auto-connect to production, or count these deferred windows as validated.
+- **Web rendering and desktop/web bridge (user requirement 2026-10-02):**
+  replace legacy WebControl-based electronic web forms with a modern browser
+  implementation, for example a Chromium-based engine. Browser controls/runtime
+  belong to separate adapters; business logic must not depend on WPF, WinForms,
+  COM browser objects or the chosen engine. Preserve form navigation, validation,
+  saving and error behavior in B10/B13, not merely page preview.
+  Implement an HTTP listener hosted by DocView for exchange with web pages that
+  select persons and employees. Provide a versioned, documented selection/result/
+  cancellation/error protocol with correlation, bounded payloads, finite session
+  lifetime, asynchronous processing and observed shutdown. Default binding is
+  loopback only; require a session capability, explicit origin policy and ID
+  validation against the captured authorized lookup context. A callback proposes
+  values, never grants permissions or executes arbitrary desktop/database commands.
+  Keep credentials and page contents out of responses/logs. Implement simulator
+  and contract tests without production URLs. Previously deferred production URLs
+  remain deferred; this does not block bridge implementation. Assignment and wire
+  contract: [Desktop/web selection protocol](docs/integrations/desktop-web-selection.md).
 - **Current visual target: approximately 80% legacy similarity (user decision
   2026-10-02).** This supersedes earlier strict/near-identical visual acceptance
   requirements, including older statements in this file and migration documents.
@@ -61,10 +78,20 @@ older branch/publication instructions below:
   messages). Keep manual splitter resizing. The user's final 25% supersedes 30%.
   Dialogs retain their own sizes. This overrides source fixed-width defaults;
   see DIV-052 in the single divergence register.
+  UI command icons (user requirement 2026-10-02): use the corresponding icons
+  from pinned legacy sources as local WPF resources. Verify source command/index,
+  image format, dimensions, transparency and provenance. Never deserialize legacy
+  RESX object payloads with BinaryFormatter/ResourceReader or load old assemblies
+  to obtain images. Extract only reviewed bounded pixel data offline; runtime
+  uses a fixed resource allowlist, disposed streams and cached frozen image
+  sources. Create a separate Image visual for each button, retain captions/tooltips
+  and accessible names. See [Legacy icon resources](docs/legacy-ui-icons.md).
   Use [Mandatory legacy composition and GUI acceptance](docs/legacy-ui-composition.md)
   for the source layout map, current gaps and the form-by-form validation procedure.
   B09 picker call paths and implementation assignments are detailed in
   [Catalog lookup layouts](docs/features/catalog-lookup-layouts.md).
+  B02.02 source call paths, ordering/display-profile contracts and acceptance
+  are detailed in [Workspace list assignment](docs/features/workspace-list-assignment.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

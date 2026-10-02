@@ -227,6 +227,8 @@ GUI: второй запуск открывает/активирует прав�
 
 **Основа:** L02; DocGrid/InfoGrid/Styles, MainForm selection, текущие
 `ArchiveBrowser/IArchiveReader/ArchiveViewModel`. B02.01 сохранить; B02.02 завершить.
+Точные source paths, порядок реализации и проверки B02.02:
+[Workspace list assignment](features/workspace-list-assignment.md).
 
 **Логика:**
 
@@ -463,6 +465,12 @@ remove-found без удаления архива, открытие child/зак
 
 ## 14. B09 — каталог, текущая организация и lookup
 
+Новый integration increment после локальной B09 проверки (требование 02.10.2026):
+[Desktop/web selection protocol](integrations/desktop-web-selection.md).
+Реализовать DocView HTTP listener, person/employee callback sessions и local
+simulator/contract tests; production URL/baseline остаются отложенными. Browser
+adapter для electronic forms согласовать с B10/B13, не вводить WinForms WebControl.
+
 **Основа:** L09; CatalogNode family, PropertiesCurrentPersonDialog
 (PropertesCurrentPersonDialog.cs), DocTreeSPDALC,
 `sp_TreeSubNodes/sp_DocsList/sp_DocFullPath/sp_ПередатьАрхивнуюПапку`.
@@ -567,6 +575,10 @@ GotoCatalog/SelectPersonFolder; обратная навигация; picker с �
 lookup не изменяет критерий до Apply, grant имеет отдельный безопасный workflow.
 
 ## 15. B10 — полный просмотр, варианты, копии и thumbnails
+
+Electronic web forms: заменить legacy WebControl современным browser adapter
+(например Chromium), сохранив navigation/interaction и границы слоёв; интеграция
+с web selectors использует [HTTP protocol](integrations/desktop-web-selection.md).
 
 **Основа:** L10; DocumentModel/VariantType, DocumentEnvironment,
 DocImageDALC/ArchiveDALC, текущий ProcessPageRenderer. B10.01 не переписывать.
@@ -689,6 +701,10 @@ page order, tags, PDF text и ресурсы. GUI: серия операций�
 read-only preview не называется editor parity.
 
 ## 18. B13 — протокол сохранения, импорт, merge и delete
+
+Сохранение/validation electronic web forms должно работать с современным browser
+adapter B10; desktop/web selection exchange использует B09 HTTP session protocol,
+а не прямой вызов desktop/DB команд из страницы.
 
 **Основа:** L13; Save*Component, AddDBDocDialog, DocImageDALC,
 `sp_ИзображенияДокументов_InsUpd`, MergeDocsDialog, delete procedures.

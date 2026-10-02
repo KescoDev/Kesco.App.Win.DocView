@@ -1,0 +1,57 @@
+# Desktop/web selection protocol v1
+
+User requirement 02.10.2026. B09 owns external person/employee lookup adapters;
+B10/B13 own electronic web forms. Rendering replaces legacy WebControl with a
+modern browser adapter, for example Chromium. Engine controls and resources stay
+outside Application/Domain. Production selector URLs remain deferred by the user.
+This specification authorizes bridge/simulator work without inventing production
+HTML. It does not declare the browser engine/package already selected or verified.
+
+## Wire contract
+
+DocView hosts `http://127.0.0.1:{port}/docview/v1/` for a short-lived session.
+Controller captures lookup kind (person/employee), single/multiple mode, source
+authorization context and exact allowed page origin. Session ID is opaque; a
+cryptographically random capability is required in `X-DocView-Session` on requests.
+The configured browser adapter delivers callback URL, session ID and capability
+to the page; never log the capability or put it in a remote URL query string.
+Production bootstrap must be negotiated with the real selector, not guessed.
+Lifetime defaults to two minutes; owner close/cancel ends the session.
+
+JSON UTF-8, maximum body 16 KiB. CORS permits only the configured origin, GET/POST,
+Content-Type and X-DocView-Session. OPTIONS handles preflight. Capability validation
+is independent of CORS. No network-wide binding, wildcard origins, directory dump
+or unauthenticated callback.
+
+- GET `sessions/{id}` returns `{version:1,sessionId,kind,multiple,state}`.
+  States: pending/completed/cancelled/expired. No document or directory contents.
+- POST `sessions/{id}/result`: `{version:1,kind:"person"|"employee",ids:[42,57]}`.
+  IDs must be positive, unique and bounded; single mode permits at most one.
+  Application resolves/rechecks every ID in the captured context. Web captions
+  are not authoritative and are not accepted in v1. Accepting selection returns
+  200 `{version:1,state:"completed"}`. Same-result retry is idempotent;
+  a different completed result is conflict, never a second mutation.
+- POST `sessions/{id}/cancel`: `{version:1}`; cancelled acknowledgement.
+  Cancellation cannot replace completed selection.
+
+Errors: bounded `{version:1,code}`. 400 invalid payload/version/IDs, 401 wrong
+capability, 403 origin/authorization refusal, 404 unknown route/session, 409
+conflicting completion, 410 expired/cancelled, 413 oversized body, 415 content
+type, 500 sanitized adapter failure. No SQL, credentials, exception stack or page
+content returned. Unknown protocol versions fail explicitly.
+
+## Implementation and acceptance
+
+Application owns neutral models and authorized-ID validation port. Infrastructure
+owns HttpListener, loopback routes, protocol bounds and capability/origin checks.
+A bounded single consumer serializes callbacks; handlers await validation, apply
+deadlines and observe errors. Listener shutdown aborts reads and drains its task.
+Presentation applies selection only to a still-current draft/session; closing or
+editing invalidates the old session. No database access in HTTP handlers.
+
+Contract tests: person/employee single/multiple, cancellation, denied/invalid IDs,
+wrong token/origin, OPTIONS, oversized/malformed JSON, wrong version, duplicate/
+conflicting result, expiry, late response and actual listener shutdown. Supervised
+GUI: selector return/cancel/close and finite failure for unexpected web state.
+Simulator success does not establish compatibility with production pages.
+Current status: protocol specified; transport/browser/production validation pending.

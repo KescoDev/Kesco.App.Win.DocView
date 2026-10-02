@@ -27,10 +27,11 @@ internal static class ArchiveSql
         """;
 
     // ROW_NUMBER works on SQL Server 2008 R2. Work-item ID makes ties stable across pages.
-    internal const string Documents = """
-        SELECT WorkItemId, DocumentId, TypeName, Title, Number, DocumentDate, Description,
-            MessageAt, IsRead, MainImageId, AccountingMarks
-        FROM (
+    internal static string Documents => DocumentsFor(DocView.Domain.DocumentSort.Default);
+
+    /// <summary>Orders the full authorized projection before bounded SQL2008R2 paging.</summary>
+    internal static string DocumentsFor(DocView.Domain.DocumentSort sort) => $"""
+        ;WITH Visible AS (
             SELECT w.КодДокументаВРаботе AS WorkItemId, w.КодДокумента AS DocumentId,
                 w.ТипДокумента AS TypeName,
                 CASE WHEN w.НазваниеДокумента <> '' THEN w.НазваниеДокумента ELSE w.ТипДокумента END AS Title,
@@ -43,14 +44,14 @@ internal static class ArchiveSql
                      THEN N'Б' ELSE N'' END +
                 CASE WHEN EXISTS(SELECT 1 FROM dbo.БухПараметрыДокумента b WHERE b.КодДокумента=w.КодДокумента AND b.ТипБазы=1)
                        OR EXISTS(SELECT 1 FROM dbo.БухПараметрыДоговоров b WHERE b.КодДокумента=w.КодДокумента AND b.ТипБазы=1)
-                     THEN N'Р' ELSE N'' END AS AccountingMarks,
-                ROW_NUMBER() OVER(ORDER BY w.Сообщение DESC, w.КодДокументаВРаботе DESC) AS RowNumber
+                     THEN N'Р' ELSE N'' END AS AccountingMarks
             FROM dbo.vwДокументыВРаботеСообщения w
             WHERE w.КодСотрудника=@EmployeeId AND
                 ((@FolderId IS NULL AND w.КодПапкиДокументов IS NULL) OR w.КодПапкиДокументов=@FolderId)
-        ) p WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
+        ), Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY {DocumentOrderSql.For(sort,"MessageAt DESC,WorkItemId DESC",true)}) AS RowNumber FROM Visible)
+        SELECT WorkItemId,DocumentId,TypeName,Title,Number,DocumentDate,Description,MessageAt,IsRead,MainImageId,AccountingMarks
+          FROM Ordered WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
         """;
-
     internal const string Details = """
         SELECT d.КодДокумента AS DocumentId,
             CASE WHEN d.НазваниеДокумента<>'' THEN d.НазваниеДокумента ELSE t.ТипДокумента END AS Title,

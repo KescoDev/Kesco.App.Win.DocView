@@ -187,7 +187,7 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader,ILookupReader
         var month=new DateTime(now.Year,now.Month,1);return filter switch{1=>month.AddMonths(-((now.Month-1)%3)),2=>month.AddMonths(-3-((now.Month-1)%3)),3=>month,4=>month.AddMonths(-1),5=>new(now.Year,1,1),6=>new(now.Year-1,1,1),_=>DateTime.MinValue};
     }
     private static CatalogDocumentPage Page(IEnumerable<CatalogDocument> rows,PageRequest page)
-    {var items=rows.OrderBy(x=>x.DocumentId).Skip(page.Offset).Take(page.Size+1).ToArray();return new(items.Take(page.Size).ToArray(),items.Length>page.Size);}
+    {var items=SimulatedDocumentOrder.Catalog(rows,page.Sort).Skip(page.Offset).Take(page.Size+1).ToArray();return new(items.Take(page.Size).ToArray(),items.Length>page.Size);}
     /// <inheritdoc />
     public void Dispose()=>gate.Dispose();
 }

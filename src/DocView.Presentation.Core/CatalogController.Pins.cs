@@ -55,7 +55,7 @@ public sealed partial class CatalogController
     private async Task LoadNodePageAsync(DocumentNodeContext context,int offset,CancellationToken token)
     {
         var root=await browser.NodeDetailsAsync(context,context.RootDocumentId,token);token.ThrowIfCancellationRequested();
-        var page=root is null?new CatalogDocumentPage([],false):await browser.LinkedAsync(context.RootDocumentId,context.Direction,new(offset),token);token.ThrowIfCancellationRequested();
+        var page=root is null?new CatalogDocumentPage([],false):await browser.LinkedAsync(context.RootDocumentId,context.Direction,new(offset,sort:Sort),token);token.ThrowIfCancellationRequested();
         nodeContext=context;Documents=page.Items;Offset=offset;HasMore=page.HasMore;Details=null;LinkedDocuments=[];confirmation=null;
         foreach(var item in PinnedNodes.SelectMany(x=>x.Children.Prepend(x)))item.IsSelected=!item.IsPlaceholder&&item.DocumentId==context.RootDocumentId&&item.Direction==context.Direction;
         foreach(var item in Flatten(Roots))item.IsSelected=false;

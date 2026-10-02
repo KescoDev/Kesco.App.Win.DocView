@@ -164,6 +164,19 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         _ => Task.CompletedTask
     };
 
+    /// <summary>Current whole-work-list ordering; empty retains the source message-time default.</summary>
+    public DocumentSort Sort { get; private set; } = DocumentSort.Default;
+    /// <summary>Prepares a source-style order before navigation, avoiding a read of the previously selected folder.</summary>
+    public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort=sort; }
+
+    /// <summary>Invalidates the old page/card and awaits a new first page through the owned navigation slot.</summary>
+    public Task SetSortAsync(DocumentSort sort)
+    {
+        ArgumentNullException.ThrowIfNull(sort);
+        if (Sort.Equals(sort)) return Task.CompletedTask;
+        Sort = sort; return LoadPageAsync(0);
+    }
+
     /// <summary>Captures single/multiple UI selection by stable work identity before loading the optional single-document card.</summary>
     public Task SelectDocumentsAsync(IReadOnlyList<WorkDocument> selected)
     {
@@ -205,7 +218,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         await navigation.RunAsync(async token =>
         {
             var workspace=await browser.LoadWorkspaceAsync(token);
-            var page=await browser.LoadDocumentsAsync(folder.Key,new(pageOffset),token);
+            var page=await browser.LoadDocumentsAsync(folder.Key,new(pageOffset,sort:Sort),token);
             return (workspace,page);
         },result=>
         {
@@ -275,7 +288,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
             var tree = BuildTree(workspace);
             var target = Flatten(tree).FirstOrDefault(n => n.Key == key) ?? tree.FirstOrDefault();
             int newOffset = target?.Key == key ? pageOffset : 0;
-            var page = target is null ? new DocumentPage([], false) : await browser.LoadDocumentsAsync(target.Key, new(newOffset), linked.Token);
+            var page = target is null ? new DocumentPage([], false) : await browser.LoadDocumentsAsync(target.Key, new(newOffset,sort:Sort), linked.Token);
             var details = target is not null && target.Key == key && selectedId is { } id && page.Items.Any(d => d.DocumentId == id)
                 ? await browser.LoadDocumentAsync(target.Key, id, linked.Token) : null;
             return (tree, target, page, details, newOffset);
@@ -371,7 +384,8 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         selection.Cancel(); Details = null; SelectedDocument = null; Documents = []; HasMore = false; Error = "";
         Offset = newOffset; Status = "Загрузка документов…";
         var key = SelectedFolder.Key;
-        return navigation.RunAsync(token => browser.LoadDocumentsAsync(key, new PageRequest(newOffset), token), page =>
+        var request = new PageRequest(newOffset, sort: Sort);
+        return navigation.RunAsync(token => browser.LoadDocumentsAsync(key, request, token), page =>
         {
             Documents = page.Items; HasMore = page.HasMore;
             Status = page.Items.Count == 0 ? "В папке нет документов." : $"Документы {newOffset + 1}–{newOffset + page.Items.Count}";

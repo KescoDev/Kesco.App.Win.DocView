@@ -26,12 +26,12 @@ public sealed class SqlSearchResultsReader(ITransactionalDatabaseExecutor databa
         var parameters = new Dictionary<string, object?> { ["SearchOffset"] = page.Offset, ["SearchEnd"] = checked(page.Offset + page.Size + 1) };
         var scope = SearchResultsSql.For(context, parameters);
         var rows = await database.QueryAsync<Row>("SearchResults.List", scope.Prelude + $"""
-            ;WITH Ordered AS (SELECT {SearchResultsSql.Columns},
+            ;WITH Visible AS (SELECT {SearchResultsSql.Columns},
                 CAST(CASE WHEN {SqlFoundSearchStore.MissingContent("d.КодДокумента")} THEN 1 ELSE 0 END AS bit) AS ContentMissing,
-                CAST(CASE WHEN {SqlFoundSearchStore.SignatureWithoutForm("d.КодДокумента")} THEN 1 ELSE 0 END AS bit) AS SignatureWithoutForm,
-                ROW_NUMBER() OVER(ORDER BY d.ДатаДокумента DESC,d.КодДокумента DESC) AS RowNumber
+                CAST(CASE WHEN {SqlFoundSearchStore.SignatureWithoutForm("d.КодДокумента")} THEN 1 ELSE 0 END AS bit) AS SignatureWithoutForm
               FROM dbo.vwДокументы d JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента
-              WHERE {scope.Predicate})
+              WHERE {scope.Predicate}),
+            Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY {DocumentOrderSql.For(page.Sort,"DocumentDate DESC,DocumentId DESC")}) AS RowNumber FROM Visible)
             SELECT DocumentId,Title,TypeName,Number,DocumentDate,Description,IsRead,MainImageId,AccountingMarks,ContentMissing,SignatureWithoutForm
               FROM Ordered WHERE RowNumber>@SearchOffset AND RowNumber<=@SearchEnd ORDER BY RowNumber;
             """, parameters, token).ConfigureAwait(false);

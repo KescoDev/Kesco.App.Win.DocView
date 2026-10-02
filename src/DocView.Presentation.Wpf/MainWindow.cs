@@ -73,10 +73,11 @@ internal sealed partial class MainWindow : Window
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchController>? searchFactory = null,
         CatalogController? catalog = null, Func<LookupKind,string,LookupValueFormat,bool,LookupController>? lookupFactory = null, SearchResultsController? searchResults = null,
-        SourceSearchWorkflow? searchWorkflow = null)
+        SourceSearchWorkflow? searchWorkflow = null, IWorkspaceDisplayStore? displayStore = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
-        workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults);
+        display=new(displayStore,logger);
+        workspace=new(model,catalog??throw new ArgumentNullException(nameof(catalog)),searchResults,display);
         this.lookupFactory=lookupFactory??throw new ArgumentNullException(nameof(lookupFactory));
         interactions = new(model);
         this.previewResources = previewResources;
@@ -242,6 +243,7 @@ internal sealed partial class MainWindow : Window
         if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
         Loaded += async (_, _) => await RunAsync(async()=>
         {
+            await InitializeDisplayAsync();
             if(model.ReadMarks is {} reads)await reads.InitializeAsync();await model.RefreshAsync();
             await workspace.Catalog.LoadPinnedAsync();
             if (closing) return;
@@ -271,7 +273,7 @@ internal sealed partial class MainWindow : Window
     private DataGrid CreateDocumentGrid()
     {
         var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false,
-            CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Extended,
+            CanUserDeleteRows = false, CanUserSortColumns = true, SelectionMode = DataGridSelectionMode.Extended,
             SelectionUnit = DataGridSelectionUnit.FullRow, EnableRowVirtualization = true, EnableColumnVirtualization = true,
             HeadersVisibility = DataGridHeadersVisibility.Column, RowHeaderWidth = 0, GridLinesVisibility = DataGridGridLinesVisibility.Horizontal };
         AutomationProperties.SetAutomationId(grid, "Archive.Documents");
@@ -282,14 +284,17 @@ internal sealed partial class MainWindow : Window
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(grid, new VirtualizationCacheLength(0));
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Documents)));
-        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Прочитан", Binding = new Binding(nameof(WorkDocument.IsRead)) { Mode = BindingMode.OneWay }, Width = 65 });
+        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Прочитан", SortMemberPath=nameof(DocumentSortField.IsRead), Binding = new Binding(nameof(WorkDocument.IsRead)) { Mode = BindingMode.OneWay }, Width = 65 });
         void Column(string header, string property, int width, string? format = null) => grid.Columns.Add(new DataGridTextColumn
-        { Header = header, Binding = new Binding(property) { StringFormat = format }, Width = width });
+        { Header = header, SortMemberPath=property, Binding = new Binding(property) { StringFormat = format }, Width = width });
         Column("Название", nameof(WorkDocument.Title), 210); Column("Тип", nameof(WorkDocument.TypeName), 110);
         Column("Номер", nameof(WorkDocument.Number), 90); Column("Дата", nameof(WorkDocument.DocumentDate), 95, "dd.MM.yyyy");
         Column("Сообщение", nameof(WorkDocument.MessageAt), 135, "dd.MM.yyyy HH:mm");
         Column("Проведено", nameof(WorkDocument.AccountingMarks), 70); Column("Описание", nameof(WorkDocument.Description), 220);
         Column("Код", nameof(WorkDocument.DocumentId), 80);
+        grid.Sorting+=async(_,e)=>{e.Handled=true;if(Enum.TryParse<DocumentSortField>(e.Column.SortMemberPath,out var field))await RunAsync(()=>workspace.SortByAsync(field));};
+        grid.ColumnReordered+=(_,_)=>CaptureColumns();
+        grid.PreviewMouseLeftButtonUp+=(_,_)=>CaptureColumns();
         var rows = new Style(typeof(DataGridRow));
         rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(ArchiveDocumentRow.AutomationId))));
         var unread = new DataTrigger { Binding = new Binding(nameof(WorkDocument.IsRead)), Value = false };
@@ -299,8 +304,17 @@ internal sealed partial class MainWindow : Window
 
     private Button ActionButton(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 5, 0) };
+        string name=id switch
+        {
+            "Archive.PreviousPage"=>"Предыдущая страница списка", "Archive.NextPage"=>"Следующая страница списка",
+            "Preview.Previous"=>"Предыдущая страница документа", "Preview.Next"=>"Следующая страница документа",
+            "Preview.First"=>"Первая страница документа", "Preview.Last"=>"Последняя страница документа",
+            "Preview.ZoomIn"=>"Увеличить масштаб", "Preview.ZoomOut"=>"Уменьшить масштаб", _=>caption
+        };
+        bool iconOnly=caption is "◀" or "▶" or "+" or "−";
+        var button = new Button { Content = LegacyUiIcons.Content(id,caption,iconOnly), ToolTip=name, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 5, 0) };
         AutomationProperties.SetAutomationId(button, id);
+        AutomationProperties.SetName(button,name);
         button.Click += async (_, _) => await RunAsync(action);
         return button;
     }
@@ -334,6 +348,7 @@ internal sealed partial class MainWindow : Window
     }
     private void UpdateState()
     {
+        ApplyDisplayProfile();
         notifications.SetAvailability(archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
             && folderController.ActiveEditor is null && catalogDialog is null && workWindow is null
             && history?.IsBusy != true && model.ReadMarks?.IsBusy != true,workspace.IsBusy||workspace.IsCardBusy);
@@ -690,6 +705,8 @@ internal sealed partial class MainWindow : Window
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderController.DisposeAsync(); editor.Close(); }
             else await folderController.DisposeAsync();
             if(history is not null){await history.DisposeAsync();history.PropertyChanged-=ModelChanged;}
+            if(columnsWindow is {} columns)await columns.CloseOwnedAsync();
+            await display.DisposeAsync();
             await workspace.DisposeAsync();workspace.PropertyChanged-=ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;

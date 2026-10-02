@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using DocView.Domain;
 using DocView.Application;
@@ -42,8 +42,13 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     private bool closed;
     private readonly HashSet<CatalogPath> expansions=[];
     /// <summary>Creates one coordinator for one main window; does not eagerly read the catalog.</summary>
-    public ArchiveWorkspaceController(ArchiveViewModel work,CatalogController catalog,SearchResultsController? search=null)
-    {this.work=work;Catalog=catalog;Search=search;work.PropertyChanged+=Changed;catalog.PropertyChanged+=Changed;if(search is not null)search.PropertyChanged+=Changed;Publish();}
+    public ArchiveWorkspaceController(ArchiveViewModel work,CatalogController catalog,SearchResultsController? search=null,WorkspaceDisplayController? display=null)
+    {this.work=work;Catalog=catalog;Search=search;this.display=display;work.PropertyChanged+=Changed;catalog.PropertyChanged+=Changed;if(search is not null)search.PropertyChanged+=Changed;Publish();}
+    private readonly WorkspaceDisplayController? display;
+    /// <summary>Active source style for column preferences; never substitutes for ReadContext authorization.</summary>
+    public DocumentListStyle ListStyle=>IsSearch?Search!.ReadContext is SavedQueryDocumentContext?DocumentListStyle.SavedQuery:DocumentListStyle.Found:
+        IsCatalog?Catalog.ReadContext is DocumentNodeContext?DocumentListStyle.Document:DocumentListStyle.Catalog:
+        work.SelectedFolder is {CanCreate:false}?DocumentListStyle.SharedWork:DocumentListStyle.Work;
     /// <summary>Independent archive navigation/settings/grant controller; never controls work-folder rights.</summary>
     public CatalogController Catalog {get;}
     /// <summary>Read-only Found/saved-query source, owned and drained by this coordinator.</summary>
@@ -78,6 +83,19 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
     public int Offset=>IsSearch?Search!.Offset:IsCatalog?Catalog.Offset:work.Offset;
     /// <summary>Current list look-ahead capability.</summary>
     public bool HasMore=>IsSearch?Search!.HasMore:IsCatalog?Catalog.HasMore:work.HasMore;
+    /// <summary>Current provider ordering, shared by header commands and display profiles.</summary>
+    public DocumentSort Sort=>IsSearch?Search!.Sort:IsCatalog?Catalog.Sort:work.Sort;
+    /// <summary>Preserves the source header cycle, invalidates media and awaits server-side first-page ordering.</summary>
+    public Task SortByAsync(DocumentSortField field)=>SetSortAsync(Sort.Click(field));
+    /// <summary>Applies an already validated style profile without sorting only the current page.</summary>
+    public async Task SetSortAsync(DocumentSort sort)
+    {
+        if(closed||Catalog.IsWriting||Search?.IsWriting==true)return;
+        selectionRevision++;ClearSurface();var style=ListStyle;
+        if(IsSearch)await Search!.SetSortAsync(sort);else if(IsCatalog)await Catalog.SetSortAsync(sort);else await work.SetSortAsync(sort);
+        if(display is not null)display.SetProfile(display.Profile(style) with{Sort=sort});
+        Publish();
+    }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -89,15 +107,19 @@ public sealed class ArchiveWorkspaceController : INotifyPropertyChanged,IAsyncDi
         {
             case SearchNavigationNode found when Search is not null&&!found.IsPlaceholder:
                 Switch(false,true);Catalog.Cancel();work.DeactivateReadContext();
+                if(display is not null)Search.ConfigureSort(display.Profile(found.QueryId is null?DocumentListStyle.Found:DocumentListStyle.SavedQuery).Sort);
                 await Search.SelectAsync(found,Catalog.Preferences?.CurrentOrganizationId);break;
             case FolderNode folder:
-                Switch(false);Catalog.Cancel();await work.SelectFolderAsync(folder);break;
+                Switch(false);Catalog.Cancel();if(display is not null)work.ConfigureSort(display.Profile(folder.CanCreate?DocumentListStyle.Work:DocumentListStyle.SharedWork).Sort);
+                await work.SelectFolderAsync(folder);break;
             case CatalogNavigationNode catalog when !catalog.IsPlaceholder:
                 Switch(true);work.DeactivateReadContext();
+                if(display is not null)Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
                 if(Catalog.Preferences is null)await Catalog.RefreshAsync();
                 if(!closed&&Catalog.CanNavigate)await Catalog.NavigateAsync(catalog.Item.Path);break;
             case CatalogDocumentNode pinned when !pinned.IsPlaceholder:
-                Switch(true);work.DeactivateReadContext();await Catalog.SelectPinnedAsync(pinned);break;
+                Switch(true);work.DeactivateReadContext();if(display is not null)Catalog.ConfigureSort(display.Profile(DocumentListStyle.Document).Sort);
+                await Catalog.SelectPinnedAsync(pinned);break;
         }
         Publish();
     }

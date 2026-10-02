@@ -52,8 +52,9 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     {
         if(!preferences.ShowsDocuments(path))return new CatalogDocumentPage([],false);
         string sql=CatalogSql.ReadGuard+CatalogSql.Dates+CatalogSql.DocumentPrelude+$"""
-            ;WITH Ordered AS (SELECT {CatalogSql.DocumentColumns},ROW_NUMBER() OVER(ORDER BY d.КодДокумента) AS RowNumber
-              FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента WHERE {CatalogSql.DocumentFilter})
+            ;WITH Visible AS (SELECT {CatalogSql.DocumentColumns}
+              FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента WHERE {CatalogSql.DocumentFilter}),
+            Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY {DocumentOrderSql.For(page.Sort,"DocumentId ASC")}) AS RowNumber FROM Visible)
             SELECT DocumentId,TypeId,TypeName,Title,Number,DocumentDate,Description,IsRead,MainImageId,AccountingMarks FROM Ordered
             WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
             """;
@@ -96,12 +97,13 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         var parameters=CatalogSql.Parameters(CatalogPath.Root,new(null,CatalogGrouping.None,true),page);parameters["Id"]=documentId;
         parameters["Direction"]=(int)direction;
         var rows=await database.QueryAsync<CatalogDocument>("Catalog.Linked",CatalogSql.DocumentPrelude+$"""
-            ;WITH Ordered AS (SELECT {CatalogSql.DocumentColumns},ROW_NUMBER() OVER(ORDER BY d.КодДокумента) AS RowNumber
+            ;WITH Visible AS (SELECT {CatalogSql.DocumentColumns}
               FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента
               WHERE EXISTS(SELECT 1 FROM dbo.vwДокументы owner WHERE owner.КодДокумента=@Id)
                 AND EXISTS(SELECT 1 FROM dbo.vwСвязиДокументов link WHERE
                   ((@Direction=0 OR @Direction=2) AND link.КодДокументаВытекающего=@Id AND link.КодДокументаОснования=d.КодДокумента)
-                  OR ((@Direction=1 OR @Direction=2) AND link.КодДокументаОснования=@Id AND link.КодДокументаВытекающего=d.КодДокумента)))
+                  OR ((@Direction=1 OR @Direction=2) AND link.КодДокументаОснования=@Id AND link.КодДокументаВытекающего=d.КодДокумента))),
+            Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY {DocumentOrderSql.For(page.Sort,"DocumentId ASC")}) AS RowNumber FROM Visible)
             SELECT DocumentId,TypeId,TypeName,Title,Number,DocumentDate,Description,IsRead,MainImageId,AccountingMarks FROM Ordered
               WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
             """,parameters,token).ConfigureAwait(false);return new CatalogDocumentPage(rows.Take(page.Size).ToArray(),rows.Count>page.Size);

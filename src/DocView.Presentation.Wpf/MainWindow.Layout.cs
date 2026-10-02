@@ -31,19 +31,20 @@ internal sealed partial class MainWindow
         var root=new DockPanel {Background=SystemColors.ControlBrush};
         var menu=CreateLegacyMenu();DockPanel.SetDock(menu,Dock.Top);root.Children.Add(menu);
         var tools=new ToolBar {Padding=new Thickness(0),Height=30};
-        void Add(Button button,string glyph,string tip)
-        {button.Content=glyph;button.ToolTip=tip;button.Padding=new Thickness(4,1,4,1);button.Margin=new Thickness(0);button.MinWidth=25;tools.Items.Add(button);}
-        Add(searchDocuments,"⌕","Найти документ в архиве (F3)");tools.Items.Add(new Separator());
-        Add(refresh,"⟳","Обновить список документов (F5)");
+        void Add(Button button,string tip)
+        {string id=AutomationProperties.GetAutomationId(button);button.Content=LegacyUiIcons.Content(id,id=="Catalog.Goto"?"Архив":AutomationProperties.GetName(button),true);
+         button.ToolTip=tip;button.Padding=new Thickness(4,1,4,1);button.Margin=new Thickness(0);button.MinWidth=25;tools.Items.Add(button);}
+        Add(searchDocuments,"Найти документ в архиве (F3)");tools.Items.Add(new Separator());
+        Add(refresh,"Обновить список документов (F5)");
         groupingButton=ActionButton("Группировка…","Catalog.Grouping",OpenCatalogGroupingAsync);
         filterButton=ActionButton("Фильтр…","Catalog.Filter",OpenCatalogFilterAsync);
-        Add(groupingButton,"≡","Группировка документов (F4)");Add(filterButton,"▽","Фильтр (Ctrl+F)");tools.Items.Add(new Separator());
-        if(model.Messages is {} messages)Add(ActionButton("Сообщения","Archive.ToggleMessages",()=>messages.SetVisibleAsync(!messages.IsVisible)),"✉","Отображать сообщения");
-        if(sendMessage is not null)Add(sendMessage,"➤","Отправить сообщение (F7)");tools.Items.Add(new Separator());
-        linksButton=ActionButton("Связи документа","Archive.Links",OpenLinksAsync);Add(linksButton,"↔","Связи документа");tools.Items.Add(new Separator());
-        Add(ActionButton("В архив документов","Catalog.Goto",()=>workspace.GoToCatalogAsync(workspace.Details?.DocumentId)),"▤","Перейти в архив документов");
-        Add(ActionButton("В рабочую папку","Archive.GotoWork",()=>(model.SelectedFolder??model.Folders.FirstOrDefault()) is {} folder?workspace.SelectAsync(folder):Task.CompletedTask),"▣","Перейти к документам в работе");
-        tools.Items.Add(new Separator());Add(undoWork,"↶","Отменить последнее действие");Add(redoWork,"↷","Повторить действие");
+        Add(groupingButton,"Группировка документов (F4)");Add(filterButton,"Фильтр (Ctrl+F)");tools.Items.Add(new Separator());
+        if(model.Messages is {} messages)Add(ActionButton("Сообщения","Archive.ToggleMessages",()=>messages.SetVisibleAsync(!messages.IsVisible)),"Отображать сообщения");
+        if(sendMessage is not null)Add(sendMessage,"Отправить сообщение (F7)");tools.Items.Add(new Separator());
+        linksButton=ActionButton("Связи документа","Archive.Links",OpenLinksAsync);Add(linksButton,"Связи документа");tools.Items.Add(new Separator());
+        Add(ActionButton("В архив документов","Catalog.Goto",()=>workspace.GoToCatalogAsync(workspace.Details?.DocumentId)),"Перейти в архив документов");
+        Add(ActionButton("В рабочую папку","Archive.GotoWork",()=>(model.SelectedFolder??model.Folders.FirstOrDefault()) is {} folder?workspace.SelectAsync(folder):Task.CompletedTask),"Перейти к документам в работе");
+        tools.Items.Add(new Separator());Add(undoWork,"Отменить последнее действие");Add(redoWork,"Повторить действие");
         DockPanel.SetDock(tools,Dock.Top);root.Children.Add(tools);
         var bottom=new DockPanel {Height=22,LastChildFill=true};
         cancel.Padding=new Thickness(3,0,3,0);cancel.Margin=new Thickness(0);cancel.Content="Отмена";DockPanel.SetDock(cancel,Dock.Right);bottom.Children.Add(cancel);
@@ -76,12 +77,13 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>Keeps each splitter between the same source areas; zero-sized tracks hide unused message placements.</summary>
-    private static void AddSplitter(Grid owner,bool vertical,int track,string id)
+    private void AddSplitter(Grid owner,bool vertical,int track,string id)
     {
         var splitter=new GridSplitter {Background=SystemColors.ControlBrush,HorizontalAlignment=HorizontalAlignment.Stretch,
             VerticalAlignment=VerticalAlignment.Stretch,ResizeDirection=vertical?GridResizeDirection.Columns:GridResizeDirection.Rows,
             ResizeBehavior=GridResizeBehavior.PreviousAndNext,ShowsPreview=true};
         AutomationProperties.SetAutomationId(splitter,id);if(vertical)Grid.SetColumn(splitter,track);else Grid.SetRow(splitter,track);owner.Children.Add(splitter);
+        splitter.DragCompleted+=(_,_)=>CaptureLayout();
     }
 
     /// <summary>Moves the existing message View into source placements 0/1/2; hiding releases its allocated track.</summary>
@@ -90,12 +92,14 @@ internal sealed partial class MainWindow
         if(legacyBody is null||legacyLeft is null||legacyRight is null||messagePane is null)return;
         if(messagePane.Parent is Panel previousOwner)previousOwner.Children.Remove(messagePane);
         bool visible=model.Messages?.IsVisible==true;
-        legacyLeft.RowDefinitions[2].Height=new GridLength(visible&&messagePlacement==0?48:0);
+        var layout=display.Current.Layout;
+        if(displayReady&&layout.MessagesVisible!=visible)display.SetLayout(layout with{MessagesVisible=visible});
+        legacyLeft.RowDefinitions[2].Height=new GridLength(visible&&messagePlacement==0?layout.ListMessageHeight:0);
         legacyLeft.RowDefinitions[3].Height=new GridLength(visible&&messagePlacement==0?8:0);
-        legacyBody.ColumnDefinitions[2].Width=new GridLength(visible&&messagePlacement==1?160:0);
+        legacyBody.ColumnDefinitions[2].Width=new GridLength(visible&&messagePlacement==1?layout.SideMessageWidth:0);
         legacyBody.ColumnDefinitions[3].Width=new GridLength(visible&&messagePlacement==1?8:0);
         legacyRight.RowDefinitions[1].Height=new GridLength(visible&&messagePlacement==2?8:0);
-        legacyRight.RowDefinitions[2].Height=new GridLength(visible&&messagePlacement==2?120:0);
+        legacyRight.RowDefinitions[2].Height=new GridLength(visible&&messagePlacement==2?layout.BottomMessageHeight:0);
         messagePane.Margin=new Thickness(0);messagePane.Height=double.NaN;Grid.SetRow(messagePane,0);Grid.SetColumn(messagePane,0);
         switch(messagePlacement)
         {case 0:Grid.SetRow(messagePane,2);legacyLeft.Children.Add(messagePane);break;
@@ -111,6 +115,7 @@ internal sealed partial class MainWindow
         MenuItem Group(string title,string id){var item=new MenuItem{Header=title};AutomationProperties.SetAutomationId(item,id);menu.Items.Add(item);return item;}
         void Item(MenuItem owner,string text,string id,Func<Task>? action,Button? capability=null)
         {var item=new MenuItem{Header=text,IsEnabled=action is not null};AutomationProperties.SetAutomationId(item,id);
+         item.Icon=LegacyUiIcons.Create(id);
          if(capability is not null)item.SetBinding(IsEnabledProperty,new Binding(nameof(Button.IsEnabled)){Source=capability});
          if(action is not null)item.Click+=async(_,_)=>await RunAsync(action);owner.Items.Add(item);}
         void Separator(MenuItem owner)=>owner.Items.Add(new Separator());
@@ -133,9 +138,10 @@ internal sealed partial class MainWindow
         Group("Заметки","Menu.Notes");var settings=Group("Настройки","Menu.Settings");
         Item(settings,"Сообщения и подтверждения…","Menu.MessageSettings",null);
         Item(settings,"Списки рассылки…","Archive.MailingLists",OpenMailingListsAsync,mailingLists);
+        Item(settings,"Настройка колонок…","Menu.Columns",OpenColumnsAsync);
         var placement=new MenuItem{Header="Отображение сообщений…"};settings.Items.Add(placement);
         string[] names=["Под каталогом","Слева от документа","Под документом"];
-        for(int i=0;i<names.Length;i++){int value=i;Item(placement,names[i],$"Messages.Placement.{i}",()=>{messagePlacement=value;ApplyMessagePlacement();return Task.CompletedTask;});}
+        for(int i=0;i<names.Length;i++){int value=i;Item(placement,names[i],$"Messages.Placement.{i}",()=>ChangeMessagePlacementAsync(value));}
         var go=Group("Перейти…","Menu.Goto");Item(go,"в рабочую папку","Menu.GotoWork",()=>model.SelectedFolder is {} folder?workspace.SelectAsync(folder):Task.CompletedTask);
         Item(go,"к найденным документам","Menu.GotoFound",()=>OwnEmployeeId is {} employee?workspace.ShowFoundAsync(employee):Task.CompletedTask);
         Item(go,"в архив документов","Menu.GotoCatalog",()=>workspace.GoToCatalogAsync(workspace.Details?.DocumentId));

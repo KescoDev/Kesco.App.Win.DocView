@@ -38,6 +38,7 @@ public sealed class CatalogNavigationNode(CatalogNode item) : INotifyPropertyCha
     {Children.Clear();foreach(var child in page.Items)Children.Add(new(child));Loaded=true;Offset=offset;HasMore=page.HasMore;PropertyChanged?.Invoke(this,new(null));}
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
+
 }
 
 /// <summary>B09 MVC controller with one bounded asynchronous queue for context, navigation and mutations.</summary>
@@ -59,6 +60,18 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
     private readonly Stack<DocumentReadContext> back=[];
     private string? organizationCaption;
     private string RootCaption=>"Архив"+(Preferences?.CurrentOrganizationId is >0&&!string.IsNullOrEmpty(organizationCaption)?" "+organizationCaption:"");
+    /// <summary>Whole document-list ordering; tree directories retain their own source order.</summary>
+    public DocumentSort Sort { get; private set; } = DocumentSort.Default;
+    /// <summary>Prepares target Catalog/Document style before navigation; the queue invalidates former reads.</summary>
+    public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort=sort; }
+    /// <summary>Invalidates selection and serializes the new first-page read through the owned catalog queue.</summary>
+    public Task SetSortAsync(DocumentSort sort)
+    {
+        ArgumentNullException.ThrowIfNull(sort);
+        if (closed || writing || Sort.Equals(sort)) return Task.CompletedTask;
+        Sort = sort; Details=null; LinkedDocuments=[]; Documents=[]; Changed();
+        return Submit(false,token=>nodeContext is {} context?LoadNodePageAsync(context,0,token):LoadPathAsync(Path,0,false,token));
+    }
     /// <summary>Existing server preferences, not implicitly replaced by a default.</summary>
     public CatalogPreferences? Preferences { get; private set; }
     /// <summary>Executing operator, distinct from current organization/path person.</summary>
@@ -110,7 +123,7 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
         nodeContext=null;ClearPinnedSelection();await ReloadPinsAsync(token);
         Roots=session is null?[]:[new(new(CatalogPath.Root,RootCaption,CatalogNodeKind.Type,session.Preferences is not null&&session.Preferences.Order.Length>0)){IsSelected=true}];
         Status=session is null?"Текущий сотрудник не определён.":Preferences is null?"Выберите доступную организацию и сохраните настройки каталога.":"Выберите ветку архива.";
-        if(Preferences is {} prefs){var page=await browser.DocumentsAsync(Path,prefs,new(),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;}
+        if(Preferences is {} prefs){var page=await browser.DocumentsAsync(Path,prefs,new(sort:Sort),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;}
     });
     /// <summary>Loads one direct child viewport; expanding a node never loads its descendants.</summary>
     public Task ChildrenAsync(CatalogNavigationNode node,int offset=0)=>Submit(false,async token=>
@@ -131,7 +144,7 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
     private async Task LoadPathAsync(CatalogPath path,int offset,bool remember,CancellationToken token)
     {
         if(Preferences is not {} prefs)return;
-        var page=await browser.DocumentsAsync(path,prefs,new(offset),token);token.ThrowIfCancellationRequested();
+        var page=await browser.DocumentsAsync(path,prefs,new(offset,sort:Sort),token);token.ThrowIfCancellationRequested();
         if(remember&&(nodeContext is not null||Path!=path)&&ReadContext is {} previous)Remember(previous);
         Path=path;Documents=page.Items;Offset=offset;HasMore=page.HasMore;Details=null;LinkedDocuments=[];confirmation=null;
         nodeContext=null;foreach(var pinned in PinnedNodes.SelectMany(x=>x.Children.Prepend(x)))pinned.IsSelected=false;
@@ -219,7 +232,7 @@ public sealed partial class CatalogController(CatalogBrowser browser) : INotifyP
         organizationCaption=session.CurrentOrganizationCaption;
         await ReloadPinsAsync(token);
         Roots=[new(new(CatalogPath.Root,RootCaption,CatalogNodeKind.Type,value.Order.Length>0)){IsSelected=true}];
-        var page=await browser.DocumentsAsync(Path,value,new(),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;Offset=0;
+        var page=await browser.DocumentsAsync(Path,value,new(sort:Sort),token);token.ThrowIfCancellationRequested();Documents=page.Items;HasMore=page.HasMore;Offset=0;
         RequiresReconciliation=false;Status="Настройки каталога сохранены.";
     });
     /// <summary>Captures a separate folder-grant confirmation; editing/context navigation invalidates it.</summary>

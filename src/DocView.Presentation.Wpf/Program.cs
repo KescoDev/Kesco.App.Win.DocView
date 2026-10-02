@@ -1,5 +1,6 @@
 ﻿using DocView.Application;
 using DocView.DataAccess;
+using System.IO;
 using DocView.Infrastructure;
 using DocView.Persistence.SqlServer;
 using DocView.Presentation.Core;
@@ -176,6 +177,7 @@ internal static class Program
             (source,ids)=>new MessageSendController(source,ids,composeService,sendService,mailingService),
             logging.CreateLogger<NotificationQueue>(), notificationSource, simulateNotification, subscriptionFactory,
             CreateSearch,catalog,
-            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow));
+            (kind,value,format,multiple)=>new LookupController(catalogBrowser,kind,value,format,multiple),searchResults,searchWorkflow,
+            demo?null:new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DocView","display-profiles.json"))));
     }
 }

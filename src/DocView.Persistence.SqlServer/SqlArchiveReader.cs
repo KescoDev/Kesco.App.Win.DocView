@@ -29,7 +29,7 @@ public sealed class SqlArchiveReader(IDatabaseExecutor database) : IArchiveReade
     {
         // Preserves legacy LocalObject.GetTimeDiff().Hours, including its current-offset semantics.
         int offset = TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).Hours;
-        var rows = await database.QueryAsync<WorkDocument>("Workspace.Documents", ArchiveSql.Documents,
+        var rows = await database.QueryAsync<WorkDocument>("Workspace.Documents", ArchiveSql.DocumentsFor(page.Sort),
             new { folder.EmployeeId, folder.FolderId, page.Offset, EndRow = page.Offset + page.Size + 1, TimeOffsetHours = offset }, cancellationToken).ConfigureAwait(false);
         return new DocumentPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
     });

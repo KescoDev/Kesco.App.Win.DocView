@@ -162,7 +162,7 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
                 context = new SavedQueryDocumentContext(node.EmployeeId, snapshot, new(analysis.Criteria, FoundSearchMode.Replace), organizationId);
             }
             else context = new FoundDocumentContext(node.EmployeeId, organizationId);
-            return new NavigationResult(node, context, await browser.DocumentsAsync(context, new(0), token), null, null);
+            return new NavigationResult(node, context, await browser.DocumentsAsync(context, new(0,sort:Sort), token), null, null);
         }, ApplyNavigation, Failed, Busy);
     }
 
@@ -177,7 +177,7 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
         {
             var current = await browser.QueryAsync(context.EmployeeId, request.Snapshot.Id, token);
             if (current?.Xml != request.Snapshot.Xml) return new NavigationResult(request.Node, null, null, null, "Запрос изменился. Откройте его и подтвердите заново.");
-            return new NavigationResult(request.Node, context, await browser.DocumentsAsync(context, new(0), token), null, null);
+            return new NavigationResult(request.Node, context, await browser.DocumentsAsync(context, new(0,sort:Sort), token), null, null);
         }, ApplyNavigation, Failed, Busy);
     }
 
@@ -216,6 +216,18 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
         return LoadPageAsync(direction < 0 ? Math.Max(0, Offset - 100) : checked(Offset + 100), false, default);
     }
 
+    /// <summary>Whole-source ordering used for Found and direct/saved queries before provider paging.</summary>
+    public DocumentSort Sort { get; private set; } = DocumentSort.Default;
+    /// <summary>Prepares the captured target style before selecting its Found/query source; caller cancels former reads.</summary>
+    public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort=sort; }
+    /// <summary>Cancels stale navigation/card through the existing slot and reloads offset zero.</summary>
+    public Task SetSortAsync(DocumentSort sort)
+    {
+        ArgumentNullException.ThrowIfNull(sort);
+        if (closed || writing || Sort.Equals(sort)) return Task.CompletedTask;
+        Sort = sort; return LoadPageAsync(0, false, default);
+    }
+
     private Task LoadPageAsync(int offset, bool preserveCard, CancellationToken cancellationToken)
     {
         if (closed || ReadContext is not {} context) return Task.CompletedTask;
@@ -229,7 +241,7 @@ public sealed class SearchResultsController(SearchResultsBrowser browser, ISearc
                 var current = await browser.QueryAsync(saved.EmployeeId, saved.Snapshot.Id, token);
                 if (current?.Xml != saved.Snapshot.Xml) return (Page: new FoundDocumentPage([], false), Card: (DocumentDetails?)null, Changed: true);
             }
-            var page = await browser.DocumentsAsync(context, new(offset), token);
+            var page = await browser.DocumentsAsync(context, new(offset,sort:Sort), token);
             var details = selected is {} id && page.Items.Any(x => x.DocumentId == id) ? await browser.DetailsAsync(context, id, token) : null;
             return (Page: page, Card: details, Changed: false);
         }, value =>

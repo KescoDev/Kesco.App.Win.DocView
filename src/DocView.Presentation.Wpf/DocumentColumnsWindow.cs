@@ -1,0 +1,53 @@
+using System.Windows;
+using System.IO;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Application;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Source SettingsColumnsDialog replacement: detached visibility/width/order editor with apply/cancel/reset.</summary>
+/// <remarks>Main owns this modeless child. No storage, SQL or business logic in its visual tree; acceptance is
+/// validated by the portable controller and awaited by Main. Closing/cancel performs no writes.</remarks>
+internal sealed class DocumentColumnsWindow : Window
+{
+    private bool saving;
+    private Task? acceptance;
+    /// <summary>Builds the fixed bounded settings rows; callback owns profile persistence and optional list reload.</summary>
+    internal DocumentColumnsWindow(DocumentColumnsController model,Func<DocumentListProfile,Task> accepted)
+    {
+        Title="Настройка колонок";Width=510;Height=390;MinWidth=430;MinHeight=320;WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        AutomationProperties.SetAutomationId(this,"Columns.Window");
+        var root=new DockPanel{Margin=new Thickness(8)};var footer=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
+        var error=new TextBlock{Foreground=System.Windows.Media.Brushes.DarkRed,TextWrapping=TextWrapping.Wrap};
+        AutomationProperties.SetAutomationId(error,"Columns.Error");DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
+        DockPanel.SetDock(error,Dock.Bottom);root.Children.Add(error);
+        var grid=new DataGrid{AutoGenerateColumns=false,CanUserAddRows=false,CanUserDeleteRows=false,CanUserSortColumns=false,SelectionMode=DataGridSelectionMode.Single,ItemsSource=model.Columns};
+        AutomationProperties.SetAutomationId(grid,"Columns.List");
+        grid.Columns.Add(new DataGridCheckBoxColumn{Header="Показать",Binding=new Binding(nameof(DocumentColumnDraft.Visible)){Mode=BindingMode.TwoWay,UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=75});
+        grid.Columns.Add(new DataGridTextColumn{Header="Колонка",Binding=new Binding(nameof(DocumentColumnDraft.Caption)),IsReadOnly=true,Width=new(1,DataGridLengthUnitType.Star)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Ширина",Binding=new Binding(nameof(DocumentColumnDraft.Width)){Mode=BindingMode.TwoWay,UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=90});
+        var rows=new Style(typeof(DataGridRow));rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,new Binding(nameof(DocumentColumnDraft.Field)){StringFormat="Columns.Row.{0}"}));grid.RowStyle=rows;
+        void Button(string text,string id,Action action){var button=new Button{Content=text,Margin=new(3),Padding=new(8,3,8,3)};AutomationProperties.SetAutomationId(button,id);button.Click+=(_,_)=>action();footer.Children.Add(button);}
+        Button("↑","Columns.Up",()=>{if(grid.SelectedItem is DocumentColumnDraft row)model.Move(row,-1);});
+        Button("↓","Columns.Down",()=>{if(grid.SelectedItem is DocumentColumnDraft row)model.Move(row,1);});
+        Button("По умолчанию","Columns.Reset",model.Reset);
+        var apply=new Button{Content="OK",IsDefault=true,Margin=new(3),Padding=new(12,3,12,3)};AutomationProperties.SetAutomationId(apply,"Columns.Apply");footer.Children.Add(apply);
+        apply.Click+=async(_,_)=>
+        {
+            if(saving)return;grid.CommitEdit(DataGridEditingUnit.Cell,true);grid.CommitEdit(DataGridEditingUnit.Row,true);
+            if(System.Windows.Controls.Validation.GetHasError(grid)){error.Text="Исправьте значения ширины.";return;}
+            DocumentListProfile profile;
+            try{profile=model.Accept();}catch(Exception failure)when(failure is InvalidDataException or ArgumentException){error.Text="Оставьте хотя бы одну колонку; ширина должна быть от 35 до 2000.";return;}
+            saving=true;IsEnabled=false;
+            try{acceptance=accepted(profile);await acceptance;saving=false;Close();}catch{error.Text="Не удалось применить настройки.";}
+            finally{saving=false;IsEnabled=true;}
+        };
+        Button("Отмена","Columns.Cancel",Close);root.Children.Add(grid);Content=root;
+        Closing+=(_,e)=>{if(saving)e.Cancel=true;};
+    }
+    /// <summary>Owner shutdown observes the profile callback before closing this owned window.</summary>
+    internal async Task CloseOwnedAsync(){IsEnabled=false;if(acceptance is not null)await acceptance;saving=false;Close();}
+}

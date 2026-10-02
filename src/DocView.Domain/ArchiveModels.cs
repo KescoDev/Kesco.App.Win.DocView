@@ -50,13 +50,17 @@ public sealed record PageRequest
     /// <summary>Maximum visible rows, excluding the look-ahead row.</summary>
     public int Size { get; }
 
+    /// <summary>Full-list document ordering. Directory/tree callers leave this at Default.</summary>
+    public DocumentSort Sort { get; }
+
     /// <summary>Creates a page of at most 200 rows; offset arithmetic reserves one look-ahead row.</summary>
-    public PageRequest(int offset = 0, int size = 100)
+    public PageRequest(int offset = 0, int size = 100, DocumentSort? sort = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         if (size is < 1 or > 200 || offset > int.MaxValue - size - 1) throw new ArgumentOutOfRangeException(nameof(size));
         Offset = offset;
         Size = size;
+        Sort = sort ?? DocumentSort.Default;
     }
 }
 

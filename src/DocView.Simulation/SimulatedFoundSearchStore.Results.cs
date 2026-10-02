@@ -16,9 +16,8 @@ public sealed partial class SimulatedFoundSearchStore
         try
         {
             var matches = criteria is null ? found : MatchCriteria(criteria, token);
-            var rows = matches.Select(id => documents[id]).OrderByDescending(x => x.DocumentDate)
-                .ThenByDescending(x => x.DocumentId).Skip(page.Offset).Take(page.Size + 1)
-                .Select(DisplayRow).ToArray();
+            var rows = SimulatedDocumentOrder.Found(matches.Select(id => DisplayRow(documents[id])),page.Sort)
+                .Skip(page.Offset).Take(page.Size + 1).ToArray();
             token.ThrowIfCancellationRequested();
             return new(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
         }

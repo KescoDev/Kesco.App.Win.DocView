@@ -288,7 +288,7 @@ public sealed class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMe
         await Task.Delay(120, cancellationToken).ConfigureAwait(false);
         IReadOnlyList<WorkDocument> visible;
         lock (folderLock) visible = VisibleDocuments(folder);
-        return new(visible.Skip(page.Offset).Take(page.Size).ToArray(), visible.Count > page.Offset + page.Size);
+        return new(SimulatedDocumentOrder.Work(visible,page.Sort).Skip(page.Offset).Take(page.Size).ToArray(), visible.Count > page.Offset + page.Size);
     }
 
     /// <inheritdoc />
