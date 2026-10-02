@@ -271,3 +271,8 @@ English columns, with escaped prefix parameters and historical state <5. It does
 not borrow the stricter message-recipient filter. Selected names use integer XML
 batches; new B08 SQL runtime verification remains pending.
 
+SearchPersons joins SID-scoped vwЛицаИспользуемые to authorized vwЛица for
+source word-prefix hints. Each explicit choice inserts one row through the
+original recent-use view/trigger in an owned transaction. The existing trigger
+retains UTC timestamps and its 200-person cap; no schema object is created or changed.
+

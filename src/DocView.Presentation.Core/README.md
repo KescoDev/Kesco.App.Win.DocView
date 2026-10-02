@@ -188,3 +188,8 @@ SearchEmployeeInputController provides bounded historical hints; explicit Enter
 confirms only a fully unambiguous multi-expression input (DIV-048). Neither name
 resolution nor typing rewrites original tokens. External chooser intent is typed
 separately, with no production browser dependency in Core.
+
+SearchPersonEditorController preserves hidden Person* attributes and the source
+simple-list enablement rule. Names/hints are bounded latest reads; explicit
+selection and recent-use writes run through one owned capacity-one queue.
+History failures preserve the detached choice and never trigger automatic retries.

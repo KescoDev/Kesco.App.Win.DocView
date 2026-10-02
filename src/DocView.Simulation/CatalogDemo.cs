@@ -34,7 +34,10 @@ public static class CatalogDemo
              StorageDirectory=[new(1,null,"Тестовый архив",1),new(2,1,"Архив договоров",2),new(3,1,"Архив приложений",4)],
              SearchEmployeeDirectory=[new(1,"Тестовый оператор",0,"Тестовый","Оператор","","Test","Operator"),
                 new(2,"Тестовый получатель",0,"Тестовый","Получатель","","Test","Recipient"),
-                new(3,"Тестовый бывший сотрудник",4,"Тестовый","Бывший","Сотрудник","Test","Former")]};
+                new(3,"Тестовый бывший сотрудник",4,"Тестовый","Бывший","Сотрудник","Test","Former")],
+             SearchPersonDirectory=[new(1,"Тестовая организация",EmployeeSearch.Fold("Тестовая организация")),
+                new(2,"Тестовый контрагент",EmployeeSearch.Fold("Тестовый контрагент")),new(3,"Тестовое физическое лицо",EmployeeSearch.Fold("Тестовое физическое лицо"))],
+             InitialRecentPersons=[1,2]};
     }
 }
 

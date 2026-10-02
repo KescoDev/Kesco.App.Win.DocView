@@ -150,3 +150,8 @@ of B06 recipients: state <5 for inline candidates, unrestricted selected-ID name
 resolution in bounded batches. CatalogBrowser adds deadline/output validation;
 the external HTML chooser is a separate presentation interaction.
 
+ISearchPersonDirectory separates recent-only PersonBlock suggestions, visible-name
+resolution and explicit RememberSearchPerson. Cancel of the criterion does not
+undo already committed recent history, matching source. Provider errors/deadlines
+surface independently; there are no implicit writes on opening or loading names.
+

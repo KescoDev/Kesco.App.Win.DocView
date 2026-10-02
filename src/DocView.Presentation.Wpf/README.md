@@ -176,3 +176,8 @@ SearchEmployeesWindow preserves source one-list/two-list geometry and input
 placement, with virtualized names and an owned cancellable external chooser
 callback. Its HTML source baseline and production adapter are not yet verified;
 the staged window is not a claim that the Main search entry has been replaced.
+
+SearchPersonsWindow reproduces the visible PersonBlock, OR/AND and footer; all
+seven advanced source groups remain hidden. Copy-name and person-card actions
+follow source interaction, with separate injected external chooser/card adapters.
+New tests/GUI are pending, including external HTML baseline and owner shutdown.

@@ -95,6 +95,41 @@ HTML composition/reference пока недоступен и не сверён: �
 
 ## Статус
 
+### Уточнённое задание: контрагенты (B08.02)
+
+PersonListNewSearchForm client282×336, PersonBlock8,8 264×280, ИЛИ208,104,
+И208,128; footer40. **Все семь advanced GroupBox имеют Visible=False в neutral
+resx**, ru не меняет это. Не рисовать эти панели из одних только их координат.
+Имеющиеся advanced Person* XML-ограничения должны сохраняться; при них source
+ChangeStateControl отключает PersonBlock/AND/OR. Нельзя превращать скрытые поля
+в новую визуальную форму или стирать их при OK. В самом PersonBlock controls
+anchored: input0,2 width=blockWidth-88; list0,26 width=blockWidth-88,
+height=blockHeight-30; справа кнопки width80 на y0/31/64 (Поиск/Найти все/Удалить).
+Выбранные лица поддерживают multiselect удаления, контекстное копирование имени.
+Ctrl+C копирует единственную выбранную строку; double-click открывает её PersonURL
+через отдельный adapter, не строить URL в View и не открывать production при тестах.
+
+Call path: PersonBlock.ParseQuery работает **только с недавно использованными
+лицами**, PersonsUsedDALC.GetPersons → vwЛицаИспользуемые JOIN Справочники.dbo.vwЛица.
+Fold из Replacer; каждое слово должно начинаться после пробела, первое также
+допускается в начале КличкаRL. Поиск в полном каталоге — отдельный PersonDialog
+с внешним URL; не подменять recent suggestions общим ILookupReader.Person.
+Один найденный выбирается, 2–10 показываются в dropdown, >10/нет результата
+открывают внешний selector; «Найти все» всегда вызывает его.
+
+AddPersonToList после явного выбора обновляет recent history независимо от
+последующего Cancel редактора. PersonsUsedDALC.UsePerson INSERT vwЛицаИспользуемые;
+исходный tЛицаИспользуемые_InsteadOfIns вычисляет сотрудника по SID, проверяет
+vwКодыЛиц, обновляет UTC timestamp и удерживает максимум200 последних лиц.
+Перенести через отдельные read/recent-write ports, без DDL и без копирования
+trigger-rule в Presentation. Записывать по одному лицу внутри owned transaction;
+несколько выборов сериализованы. Ошибка history не удаляет уже выбранное лицо,
+но показывается и не вызывает автоматический повтор при неизвестном commit.
+Симулятор задаёт recent membership явно и моделирует его обновление отдельно
+от поиска документов. Проверки после всей логики: recent-only matching, raw XML
+и скрытые attrs, неизвестные IDs, names только viewport, context copy,
+повторный выбор/Cancel и side effects, write cancellation/unknown result.
+
 ### Уточнённое задание: employee criteria (B08.02)
 
 EmployeeListSearchForm наследует TemplateListSearchForm, client482×184;

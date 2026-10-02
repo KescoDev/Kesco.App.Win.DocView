@@ -220,6 +220,14 @@ form/type заданы явными simulator facts. Сборка проходи
 Оставшиеся редакторы: PersonListNewSearchForm и LinkedDokumentSearchForm;
 далее общая factory/Main wiring, saved-query tree actions и этап проверки.
 
+Staged PersonListNewSearchForm теперь перенесён как SearchPersonsWindow с реально
+видимыми source controls; скрытые advanced groups не добавлены на экран, их XML
+сохраняется. Добавлены recent-only suggestions и отдельная сериализованная запись
+истории по существующему trigger contract, viewport names, копирование имени и
+отдельные callbacks внешнего chooser/card. Реальные URL/HTML baseline запрошены,
+никакие production страницы автоматически не открывались. Остался LinkedDokument
+с read-only document selection, затем общий wiring и тестовая фаза.
+
 EmployeeBlock и CatalogNode share используют Web.UserDialog. EmployeeSearchString
 берётся через URLsData/URLsDALC.URLsCode.SearchEmployeeURL, не из встроенного
 Designer. Для HTML visual baseline запрошен доступный URL/стенд; до ответа

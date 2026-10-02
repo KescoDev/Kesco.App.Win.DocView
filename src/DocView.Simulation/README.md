@@ -205,3 +205,7 @@ SearchEmployeeDirectory contains explicit name components and state, including a
 former employee. Its prefix-permutation matcher models the source historical
 directory, not the approximate B06 recipient-name simulator.
 
+SearchPersonDirectory and InitialRecentPersons keep exact synthetic name/RL facts
+separate from operator recent membership. Explicit Remember updates a serialized
+200-entry LRU substitute; this does not validate production trigger permissions.
+
