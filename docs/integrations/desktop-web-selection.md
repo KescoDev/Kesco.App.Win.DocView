@@ -5,7 +5,9 @@ B10/B13 own electronic web forms. Rendering replaces legacy WebControl with a
 modern browser adapter, for example Chromium. Engine controls and resources stay
 outside Application/Domain. Production selector URLs remain deferred by the user.
 This specification authorizes bridge/simulator work without inventing production
-HTML. It does not declare the browser engine/package already selected or verified.
+HTML. On 02.10.2026 the user selected CefSharp/CEF (BSD), with a separate WPF
+browser adapter and application-owned Chromium distribution/update responsibility.
+No package/version/runtime or production-page compatibility is yet verified.
 
 ## Wire contract
 

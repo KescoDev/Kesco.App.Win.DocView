@@ -597,6 +597,9 @@ Electronic web forms: заменить legacy WebControl современным 
 
 **Основа:** L10; DocumentModel/VariantType, DocumentEnvironment,
 DocImageDALC/ArchiveDALC, текущий ProcessPageRenderer. B10.01 не переписывать.
+Перед реализацией выполнять [Document content assignment](features/document-content-assignment.md):
+полные source paths, SQL side effects, layer/viewport/session/browser/HTTP scope
+и обязательные критерии общей приёмки B10.02/.03.
 
 **Логика B10.02:**
 

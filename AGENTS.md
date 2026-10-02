@@ -55,6 +55,11 @@ older branch/publication instructions below:
   and contract tests without production URLs. Previously deferred production URLs
   remain deferred; this does not block bridge implementation. Assignment and wire
   contract: [Desktop/web selection protocol](docs/integrations/desktop-web-selection.md).
+  Browser engine decision 2026-10-02: the user selected **CefSharp/CEF** with its
+  open BSD license. Use its WPF adapter, isolated from portable business contracts;
+  do not introduce WinForms hosting. Track bundled Chromium servicing, runtime
+  ownership and third-party notices. This decision does not validate production
+  form URLs or authorize a silent fallback to the legacy WebControl.
 - **Current visual target: approximately 80% legacy similarity (user decision
   2026-10-02).** This supersedes earlier strict/near-identical visual acceptance
   requirements, including older statements in this file and migration documents.
@@ -102,6 +107,8 @@ older branch/publication instructions below:
   acceptance are mandatory in [Shared-folder assignment](docs/features/shared-folders-assignment.md).
   Implemented shared scope, atomic grants/history, GUI and validation limits are in
   [Shared folders](docs/features/shared-folders.md).
+  B10.02/.03 source analysis and content/archive/session/viewport/browser tasks
+  are mandatory in [Document content assignment](docs/features/document-content-assignment.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

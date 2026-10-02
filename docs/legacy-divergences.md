@@ -1243,3 +1243,28 @@ rollback второй записи и recipient properties проверены SQ
 GUI подтверждает FullAccess после reload, scoped history и фактический owned exit.
 Общий прогон 1136 PASS; потерянный сетевой ответ COMMIT и production права
 здесь не имитировались. [Подробности](features/shared-folders.md).
+
+## DIV-062 — Сохранение выбранного варианта при внешнем обновлении
+
+Решение Codex по делегированию до реализации B10, 02.10.2026.
+DocumentEnvironment.PutImageItemsToDocumentModel выставляет IsSelected=isMain;
+BuildVariantListItems умеет selected → main → Data → first, но refresh модели
+может предварительно вернуть пользователя к main. Рекомендуем сохранять выбранный
+typed variant identity и его viewport, пока он существует и доступен. Если исчез —
+очистить прежний frame и применить main → Data → first из актуального snapshot.
+Причина: external updates не должны неожиданно переключать просматриваемую версию.
+Последствие: refresh сохраняет намерение пользователя; права всегда recheck,
+main pointer/данные БД не меняются. Статус: source analysis; implementation/tests pending.
+
+## DIV-063 — Детерминированное чтение копий без скрытого запуска репликации
+
+Решение Codex по делегированию до реализации B10, 02.10.2026.
+GetFileNameFromData сначала выбирает random local copy; local discovery запускает
+предварительную репликацию, Copy @Wait=1 может блокировать/перейти к очереди.
+Рекомендуем separate read-only copy enumeration с устойчивым local-first порядком
+и отдельный explicit copy request с capability check/event deadline. Отсутствующая
+копия допускает fallback; ошибка целостности не заменяется молча другим содержимым.
+Причина: предсказуемое быстрое чтение, исключение side effects обычного открытия,
+наблюдаемая асинхронная репликация. Production adapter не включается на стенде
+без зависимостей; simulator явный. Schema/procs не меняются. Статус: source analysis,
+implementation/production validation pending.
