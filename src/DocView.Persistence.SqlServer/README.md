@@ -256,6 +256,12 @@ marks; operator resolves dynamic criteria; organization affects accounting marks
 only. Direct saved-query reads never call the found-set mutation. New runtime SQL
 validation is pending the reopened B08 testing phase; no schema changes are made.
 
+AdHocQueryDocumentContext extends this contract for nested DocBlock selection.
+The supplied owner must match the unique actual SID operator, and every authorized
+document read evaluates the reviewed predicate without touching persisted Found.
+No saved-query identity is required for this transient read scope. Metadata-only
+acceptance rechecks membership; runtime SQL tests remain in the B08 testing phase.
+
 Accounting lookup uses a separately supplied IDatabaseExecutor for BuhDALC's
 vwБазы1s contract. Missing configuration is an unavailable directory, not a list
 invented from document posting history. docs/accounting-simulator.md describes

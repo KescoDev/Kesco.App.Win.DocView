@@ -193,3 +193,10 @@ SearchPersonEditorController preserves hidden Person* attributes and the source
 simple-list enablement rule. Names/hints are bounded latest reads; explicit
 selection and recent-use writes run through one owned capacity-one queue.
 History failures preserve the detached choice and never trigger automatic retries.
+
+SearchLinkedDocumentDraft/Controller implement the one-anchor source search editor:
+an authorized read-only ID context resolves its caption, without rewriting XML.
+SearchDocumentPickerController owns bounded result/card/acceptance reads for a
+reviewed AdHocQueryDocumentContext. Acceptance rechecks the complete predicate and
+current access (DIV-050); page/selection changes invalidate old receipts. Neither
+workflow touches persisted Found or creates work placements. Stage tests remain pending.

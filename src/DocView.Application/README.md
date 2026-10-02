@@ -145,6 +145,12 @@ editors. CatalogBrowser validates bounded form/type pages and storage routes
 never print, mutate Found, initialize settings or confer document write rights.
 New tests belong to the complete B08 testing phase, still pending.
 
+SearchResultsBrowser also serves nested document selection through the typed
+AdHocQueryDocumentContext. Its predicates must already have passed XML review and
+any required omission/unrestricted-search confirmation; reads never invoke the
+Found mutation service. List, metadata and dependent media/person/link adapters
+revalidate the same scope and actual operator.
+
 ISearchEmployeeReader preserves the historical employee directory independently
 of B06 recipients: state <5 for inline candidates, unrestricted selected-ID name
 resolution in bounded batches. CatalogBrowser adds deadline/output validation;

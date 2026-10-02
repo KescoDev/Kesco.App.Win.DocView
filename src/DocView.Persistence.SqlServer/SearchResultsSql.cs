@@ -22,12 +22,15 @@ internal static class SearchResultsSql
                 @SearchOperator IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.vwДокументыНайденные found
                   WHERE found.КодСотрудника=@SearchOwner AND found.КодДокумента=d.КодДокумента)
                 """);
-        if (context is not SavedQueryDocumentContext saved) throw new ArgumentException("Unknown search context.");
-        var compiled = SqlFoundSearchStore.Compile(saved.Query);
+        var query = context switch { SavedQueryDocumentContext savedContext => savedContext.Query, AdHocQueryDocumentContext direct => direct.Query, _ => throw new ArgumentException("Unknown search context.") };
+        var compiled = SqlFoundSearchStore.Compile(query);
         foreach (var item in compiled.Parameters) parameters[item.Key] = item.Value;
-        parameters["SearchQueryId"] = saved.Snapshot.Id; parameters["SearchQueryXml"] = saved.Snapshot.Xml;
         // Only generated SQL uses this fixed identity token; all user values are already separate parameters.
         string predicate = compiled.Predicate.Replace("@Employee", "@SearchOperator", StringComparison.Ordinal);
+        if (context is AdHocQueryDocumentContext)
+            return (identity + compiled.Declarations, "@SearchOperator=@SearchOwner AND (" + predicate + ")");
+        var saved = (SavedQueryDocumentContext)context;
+        parameters["SearchQueryId"] = saved.Snapshot.Id; parameters["SearchQueryXml"] = saved.Snapshot.Xml;
         return (identity + compiled.Declarations, $"""
             @SearchOperator IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.vwЗапросы query
               WHERE query.КодЗапроса=@SearchQueryId AND query.КодСотрудника=@SearchOwner

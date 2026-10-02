@@ -21,6 +21,9 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
     private bool disposed;
     private SearchXmlAnalysis? pendingXml;
     private FoundSearchMode pendingMode;
+    private bool pendingReadOnly;
+    /// <summary>Completed review-only predicates for a nested document chooser; never materialized into persisted Found.</summary>
+    public FoundCriteriaSearch? ReviewedReadQuery { get; private set; }
     private int xmlRevision;
     /// <summary>Whether composition supplies the implemented XML criterion analyzer.</summary>
     public bool SupportsXml => xmlAnalyzer is not null;
@@ -118,6 +121,14 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
     /// No overlapping analysis or writes. Cancellation/editing invalidates its result before publication.
     /// Today is captured once; confirmation executes that same reviewed calendar snapshot, even after midnight.</remarks>
     public Task SearchXmlAsync(string xml, FoundSearchMode mode)
+        => ReviewXmlAsync(xml, mode, readOnly: false);
+
+    /// <summary>Reviews a nested document-picker query using the same warning/confirmation rules without executing any Found mutation.</summary>
+    /// <remarks>Caller awaits the existing owned queue, then consumes ReviewedReadQuery. Editing XML invalidates
+    /// both the result and pending confirmation. Today is captured once for review, including deferred confirmation.</remarks>
+    public Task ReviewXmlForSelectionAsync(string xml) => ReviewXmlAsync(xml, FoundSearchMode.Replace, readOnly: true);
+
+    private Task ReviewXmlAsync(string xml, FoundSearchMode mode, bool readOnly)
     {
         if (IsBusy) return active;
         if (!CanSearch) return Task.CompletedTask;
@@ -137,14 +148,15 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
             bool onlyNegativeDistribution = analysis.Criteria.Count > 0 && analysis.Criteria.All(x => x is ImageDistributionCriterion { Negated: true });
             if (hasProblems || analysis.Criteria.Count == 0 || onlyNegativeDistribution)
             {
-                pendingXml = analysis; pendingMode = mode;
+                pendingXml = analysis; pendingMode = mode; pendingReadOnly = readOnly;
                 Status = analysis.Criteria.Count == 0
                     ? "Рабочих условий нет. Подтверждение запустит поиск БЕЗ ОГРАНИЧЕНИЙ среди доступных документов."
                     : hasProblems ? "Есть нерабочие условия. Пропуск возможен только после явного подтверждения показанного списка."
                     : "Поиск содержит только условия отсутствия обработки. Он может вернуть очень много документов. Подтвердите выполнение.";
                 return;
             }
-            await ExecuteCriteriaAsync(new(analysis.Criteria, mode), token);
+            if (readOnly) { ReviewedReadQuery = new(analysis.Criteria, FoundSearchMode.Replace); Status = "Условия проверены для выбора документа."; }
+            else await ExecuteCriteriaAsync(new(analysis.Criteria, mode), token);
         });
     }
 
@@ -153,17 +165,19 @@ public sealed partial class FoundSearchController(FoundSearchService service, IS
     {
         if (IsBusy) return active;
         if (!CanConfirmXml) return Task.CompletedTask;
-        var snapshot = pendingXml!; var mode = pendingMode; pendingXml = null;
+        var snapshot = pendingXml!; var mode = pendingMode; bool readOnly = pendingReadOnly; pendingXml = null;
         return Submit(async token =>
         {
-            await ExecuteCriteriaAsync(new(snapshot.Criteria, mode, allowUnrestricted: snapshot.Criteria.Count == 0), token);
+            if (readOnly)
+            { token.ThrowIfCancellationRequested(); ReviewedReadQuery = new(snapshot.Criteria, FoundSearchMode.Replace, allowUnrestricted: snapshot.Criteria.Count == 0); Status = "Условия подтверждены для выбора документа."; }
+            else await ExecuteCriteriaAsync(new(snapshot.Criteria, mode, allowUnrestricted: snapshot.Criteria.Count == 0), token);
             Status += $" Пропущено условий по подтверждению: {snapshot.Review.Count(x => x.Problem is not null)}.";
         });
     }
 
     /// <summary>Called on XML edits, input-mode changes or review cancellation; no stale confirmation may authorize a write.</summary>
     public void InvalidateXmlReview()
-    { xmlRevision++; pendingXml = null; XmlReview = ""; Changed(); }
+    { xmlRevision++; pendingXml = null; pendingReadOnly = false; ReviewedReadQuery = null; XmlReview = ""; Changed(); }
 
     /// <summary>Uses the existing mutation quarantine and post-commit authoritative read for all typed XML searches.</summary>
     private async Task ExecuteCriteriaAsync(FoundCriteriaSearch request, CancellationToken token)

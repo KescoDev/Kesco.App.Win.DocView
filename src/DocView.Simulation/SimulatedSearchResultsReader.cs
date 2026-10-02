@@ -27,14 +27,14 @@ public sealed class SimulatedSearchResultsReader : ISearchResultsReader
     public async Task<FoundDocumentPage> ReadDocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token)
     {
         if (!await IsCurrentAsync(context, token).ConfigureAwait(false)) return new([], false);
-        return await found.ReadResultsAsync((context as SavedQueryDocumentContext)?.Query, page, token).ConfigureAwait(false);
+        return await found.ReadResultsAsync(Query(context), page, token).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public async Task<DocumentDetails?> ReadDetailsAsync(SearchResultsContext context, int documentId, CancellationToken token)
     {
         if (!await IsCurrentAsync(context, token).ConfigureAwait(false)) return null;
-        var row = await found.ReadResultAsync((context as SavedQueryDocumentContext)?.Query, documentId, token).ConfigureAwait(false);
+        var row = await found.ReadResultAsync(Query(context), documentId, token).ConfigureAwait(false);
         if (row is null) return null;
         if (!metadata.TryGetValue(documentId, out var card)) throw new InvalidOperationException("Missing synthetic search card metadata.");
         return card with { Title = row.Title, TypeName = row.TypeName, Number = row.Number,
@@ -59,9 +59,11 @@ public sealed class SimulatedSearchResultsReader : ISearchResultsReader
     private async Task<bool> IsCurrentAsync(SearchResultsContext context, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (context is FoundDocumentContext) return context.EmployeeId == found.OperatorId;
+        if (context is FoundDocumentContext or AdHocQueryDocumentContext) return context.EmployeeId == found.OperatorId;
         if (context is not SavedQueryDocumentContext saved) throw new ArgumentException("Unknown search context.");
         var current = await ReadQueryAsync(saved.EmployeeId, saved.Snapshot.Id, token).ConfigureAwait(false);
         return current is not null && StringComparer.Ordinal.Equals(current.Xml, saved.Snapshot.Xml);
     }
+    private static FoundCriteriaSearch? Query(SearchResultsContext context) => context switch
+    { FoundDocumentContext => null, SavedQueryDocumentContext saved => saved.Query, AdHocQueryDocumentContext direct => direct.Query, _ => throw new ArgumentException("Unknown search context.") };
 }

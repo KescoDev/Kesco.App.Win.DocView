@@ -20,6 +20,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     private readonly Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit;
     private readonly Func<Window, FoundSearchController, Task<bool>> save;
     private readonly string initialXml;
+    private readonly bool reviewOnly;
     private readonly TabControl categories;
     private readonly ListBox options, summary;
     private readonly CheckBox inFound, addFound;
@@ -30,6 +31,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     private bool synchronizing, childOpen, closing, allowClose;
     /// <summary>Only a confirmed successful search closes with this receipt; main selects its own Found root.</summary>
     internal FoundSearchReceipt? SearchReceipt { get; private set; }
+    /// <summary>Reviewed nested-picker query; this completion never updates the persisted Found set.</summary>
+    internal FoundCriteriaSearch? ReadQuery { get; private set; }
     /// <summary>Confirmed save completion returns to the tree query identity, without writing Found.</summary>
     internal int? SavedQueryId { get; private set; }
     /// <summary>Original/current draft retained for the next search and the source zero-results retry flow.</summary>
@@ -37,10 +40,10 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
 
     internal SourceSearchWindow(FoundSearchController controller, string initialXml,
         Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit,
-        Func<Window, FoundSearchController, Task<bool>> save)
+        Func<Window, FoundSearchController, Task<bool>> save, bool reviewOnly = false)
     {
-        this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save;
-        Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 576; MinHeight = 390;
+        this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly;
+        Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
@@ -50,7 +53,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         root.RowDefinitions.Add(new() { Height = new GridLength(232), MinHeight = 60 });
         root.RowDefinitions.Add(new() { Height = new GridLength(3) });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
-        root.RowDefinitions.Add(new() { Height = new GridLength(24) });
+        root.RowDefinitions.Add(new() { Height = new GridLength(reviewOnly ? 0 : 24) });
         root.RowDefinitions.Add(new() { Height = new GridLength(40) });
         categories = new TabControl { BorderThickness = new Thickness(0), Padding = new Thickness(0) };
         AutomationProperties.SetAutomationId(categories, "Found.Categories"); root.Children.Add(categories);
@@ -94,8 +97,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         { if (args.OriginalSource is Button { DataContext: SummaryRow row }) await EditAsync(row.Option); }));
         var modes = new Canvas(); Grid.SetRow(modes, 4); root.Children.Add(modes);
         inFound = new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 };
-        addFound = new CheckBox { Content = "Добавить к найденному", Width = 180, Height = 24 };
-        Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 152); modes.Children.Add(inFound); modes.Children.Add(addFound);
+        addFound = new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 };
+        Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 176); modes.Children.Add(inFound); modes.Children.Add(addFound);
+        if (reviewOnly) modes.Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(inFound, "Found.InFound"); AutomationProperties.SetAutomationId(addFound, "Found.AddFound");
         inFound.Checked += (_, _) => { addFound.IsChecked = false; controller.InvalidateXmlReview(); };
         addFound.Checked += (_, _) => { inFound.IsChecked = false; controller.InvalidateXmlReview(); };
@@ -103,10 +107,10 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         var footer = new Grid(); Grid.SetRow(footer, 5); root.Children.Add(footer);
         clear = Action("Очистить", "Found.ClearCriteria", async () => { await controller.ClearCriteriaAsync(); Render(); });
         clear.Width = 75; clear.HorizontalAlignment = HorizontalAlignment.Left; clear.Margin = new Thickness(8, 0, 0, 0); footer.Children.Add(clear);
-        var actions = new Canvas { Width = 408, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
-        saveAs = Action("Сохранить запрос", "Found.SaveAs", SaveAsync); Place(saveAs, 8, 120);
-        search = Action("Искать", "Found.Search", SearchAsync); search.IsDefault = true; Place(search, 216, 75);
-        var cancel = Action("Отмена", "Found.Close", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; Place(cancel, 304, 75);
+        var actions = new Canvas { Width = 302, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
+        saveAs = Action("Сохранить запрос", "Found.SaveAs", SaveAsync); Place(saveAs, 174, 120);
+        search = Action("Искать", "Found.Search", SearchAsync); search.IsDefault = true; Place(search, 8, 75);
+        var cancel = Action("Отмена", "Found.Close", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; Place(cancel, 91, 75);
         void Place(Button button, int x, int width) { button.Width = width; Canvas.SetLeft(button, x); Canvas.SetTop(button, 8); actions.Children.Add(button); }
         controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult();
         Loaded += async (_, _) =>
@@ -183,7 +187,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         { await controller.RefreshAsync(); if (!closing) { status.Text = controller.Status; Render(); } return; }
         if (!controller.CanSearch) return;
         var mode = inFound.IsChecked == true ? FoundSearchMode.Intersect : addFound.IsChecked == true ? FoundSearchMode.Add : FoundSearchMode.Replace;
-        await controller.SearchXmlAsync(DraftXml, mode);
+        if (reviewOnly) await controller.ReviewXmlForSelectionAsync(DraftXml);
+        else await controller.SearchXmlAsync(DraftXml, mode);
         if (closing) return;
         if (controller.CanConfirmXml)
         {
@@ -194,7 +199,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
             if (closing) return;
             if (answer) await controller.ConfirmXmlSearchAsync(); else controller.InvalidateXmlReview();
         }
-        if (!closing && controller.Receipt is {} receipt && !controller.RequiresReconciliation)
+        if (!closing && reviewOnly && controller.ReviewedReadQuery is { } query)
+        { ReadQuery = query; Close(); }
+        else if (!closing && !reviewOnly && controller.Receipt is {} receipt && !controller.RequiresReconciliation)
         { SearchReceipt = receipt; Close(); }
         else if (!closing) status.Text = controller.Status;
     }

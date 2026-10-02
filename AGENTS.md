@@ -34,6 +34,10 @@ older branch/publication instructions below:
   see [Accounting simulator](docs/accounting-simulator.md). This authorization
   does not permit DDL in the three imported legacy databases, production access,
   or enabling schema/column checks during builds.
+- On 2026-10-02 the user deferred external Web.UserDialog and PersonDialog
+  integration/baseline work. Continue local migration; keep their adapter seams
+  and report unavailable external actions explicitly. Do not invent replacement
+  HTML, auto-connect to production, or count these deferred windows as validated.
 - **Visual legacy parity is mandatory:** reproduce the legacy GUI in the new
   project as visually identically as practical, rather than merely preserving
   its general style. This latest user requirement supersedes the weaker visual

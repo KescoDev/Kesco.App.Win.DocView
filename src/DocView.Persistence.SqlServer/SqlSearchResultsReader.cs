@@ -12,8 +12,9 @@ public sealed class SqlSearchResultsReader(ITransactionalDatabaseExecutor databa
     /// <inheritdoc />
     public Task<FoundDocumentPage> ReadDocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token) => Translate(async () =>
     {
-        if (context is SavedQueryDocumentContext saved)
-            await new SqlFoundSearchStore(database).EnsureHierarchyAsync(saved.Query, token).ConfigureAwait(false);
+        var query = context switch { SavedQueryDocumentContext saved => saved.Query, AdHocQueryDocumentContext direct => direct.Query, _ => null };
+        if (query is not null)
+            await new SqlFoundSearchStore(database).EnsureHierarchyAsync(query, token).ConfigureAwait(false);
         var parameters = new Dictionary<string, object?> { ["SearchOffset"] = page.Offset, ["SearchEnd"] = checked(page.Offset + page.Size + 1) };
         var scope = SearchResultsSql.For(context, parameters);
         var rows = await database.QueryAsync<Row>("SearchResults.List", scope.Prelude + $"""

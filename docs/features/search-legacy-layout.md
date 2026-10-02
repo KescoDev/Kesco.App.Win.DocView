@@ -174,6 +174,57 @@ SQL-критериев и атомарного Found от этого не ста
 
 ## Внешний baseline
 
+### Дополнение задания: вложенный поиск связанного документа
+
+DocBlock в этом редакторе не получает PersonIDs: кнопка и Enter всегда открывают
+SearchOptions с единственным СтрокаПоиска из введённого текста либо пустым Options.
+Не переносить сюда оптимизацию другого caller с поиском по PersonIDs/maxResult21.
+DocBlock height32; текст x0,y6, ширина clientWidth−80; Select справа72,y5.
+SelectDocUniversal.Load динамически сдвигает Изменить/Открыть вслед за шириной
+summary; исходный resx x520 не является окончательной позицией. Grid имеет
+колонки ID, тип, дата, номер, описание; начальная CurrentCell=null. Изменить
+возвращает Retry с тем же XML. В linked-condition curDocID=0, needSend=false:
+прав отправки/исключения текущего документа здесь не добавлять.
+
+DocBlock.SelectDialog вызывает SearchOptionsDialog(xml) → GetSQL/GetDocCount →
+SelectDocUniversalDialog(GetFoundDocsIDQuery(sql,true),0,xml,true).
+Это **read-only поиск**, не запись в основные «Найденные». Добавить typed
+AdHocQueryDocumentContext с reviewed criteria и actual operator; SQL/simulator
+повторно проверяют тот же scope в list/card/media/people/links. Никаких fake
+WorkItemId или вызовов IFoundSearchStore.Execute в этом потоке.
+Общий source editor получает отдельный review-only результат, сохраняя явные
+DIV-008 confirmations, Today snapshot и invalidation при изменении XML.
+Вложенный SearchOptionsDialog(xml) скрывает оба Found mode checkbox, а panel
+становится height0; высота самого окна не уменьшается. SaveAs остаётся видимым.
+
+Уточнение runtime layout для **обоих** source search окон: MyInitializeComponent
+переставляет footer после Designer. При Search/Cancel/SaveAs visible панель имеет
+width302, right-docked; Search x8, Cancel x91, SaveAs x174 (120 wide). Clear x8
+слева. AddToFound при видимости находится x176 (width160), а не resx x152.
+Предыдущая staged раскладка по Designer исправляется до Main wiring.
+
+LinkedDokumentSearchForm client292×151: DocBlock DockTop, basis/descendant флажки
+x8,y32/72, их direct/all панели x104,y32/72; footer40. Пустой/nonpositive docID
+или отсутствие обоих направлений не принимается. Название исходного документа
+читается через authorized scope, Cancel сохраняет прежний XML.
+SelectDocUniversal client600×549: top query summary+Изменить (runtime height по
+числу строк), grid panel184, splitter1; ниже persons/links left296 со splitter1,
+viewer right301 после splitter3; footer48, OK430,13, Cancel515,13.
+Header summary visible в используемом constructor. При смене запроса сохранять
+reviewed XML, при нулевом результате предлагать возврат к тому же запросу.
+Проверять разрешение/состав результата ещё раз перед OK; контексты отмены/latest
+общие для detail/preview, side effects работы/прочтения не добавлять.
+DIV-049 фиксирует однозначный выбор одного документа вместо потери multiselect.
+DIV-050 уточняет проверку всего текущего запроса перед OK вместо только fixed.
+Tests/SQL/GUI после всей логики: Found неизменен, права/отзыв, direct criteria,
+warning confirmation, zero/retry, unchanged editor cancel, child shutdown.
+
+Staged SearchLinkedDocumentWindow воспроизводит parent composition; detached
+draft и async caption controller реализованы. SearchDocumentPickerController
+читает страницы/карточку и повторно проверяет OK; SourceSearchWindow поддерживает
+review-only completion. Пока не завершены сама SelectDocUniversal View и wiring,
+этот workflow не считается доступным из Main или визуально проверенным.
+
 ### Дополнение задания: два одиночных справочника
 
 БухгалтерииSearchForm: client 290×176, single-selection list 8,8 размером
@@ -233,3 +284,8 @@ EmployeeBlock и CatalogNode share используют Web.UserDialog. Employee
 Designer. Для HTML visual baseline запрошен доступный URL/стенд; до ответа
 продолжать local-source задачи. Это не авторизация нового browser dependency
 и не утверждение визуального совпадения generic picker.
+
+**Решение пользователя 2026-10-02:** внешние Web.UserDialog и PersonDialog пока
+отложены. Их integration/HTML baseline acceptance остаётся открытой; локальные
+редакторы, historical/recent hints и внутренние chooser продолжаются. До настройки
+адаптера внешняя кнопка сообщает о недоступности; не подменять её generic окном.

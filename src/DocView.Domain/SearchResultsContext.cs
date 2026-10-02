@@ -24,6 +24,22 @@ public sealed record FoundDocumentContext : SearchResultsContext
     public FoundDocumentContext(int employeeId, int? organizationId = null) : base(employeeId, organizationId) { }
 }
 
+/// <summary>Reviewed read-only query for an owned document chooser, independent of both saved queries and persisted Found.</summary>
+/// <remarks>Used by DocBlock's nested search. EmployeeId must be the actual operator; it is rechecked by providers,
+/// not trusted as an access grant. Replace describes the predicate compiler mode and never authorizes a write.</remarks>
+public sealed record AdHocQueryDocumentContext : SearchResultsContext
+{
+    /// <summary>Immutable predicates after XML review and any explicit omission/unrestricted-search confirmation.</summary>
+    public FoundCriteriaSearch Query { get; }
+    /// <summary>Captures only a read query; Add/Intersect mutations are invalid for this chooser.</summary>
+    public AdHocQueryDocumentContext(int employeeId, FoundCriteriaSearch query, int? organizationId = null) : base(employeeId, organizationId)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (query.Mode != FoundSearchMode.Replace) throw new ArgumentException("A document chooser requires a read-only query.", nameof(query));
+        Query = query;
+    }
+}
+
 /// <summary>Read-only execution of a reviewed saved-query snapshot, independent of persisted found-set mutations.</summary>
 /// <remarks>Legacy FoundNode.LoadDocs/GetQueryDocs reads this query directly. Providers require the query to
 /// remain authorized and its original XML unchanged, then evaluate the captured predicates against visible documents.
