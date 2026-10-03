@@ -158,3 +158,9 @@ Private bytes stream once without base64/files; header, pixels, EOF and actual e
 are verified. A 30-second deadline/cancellation owns work through teardown, and
 shutdown explicitly drains render work without an artifact lease. Bitmap permission,
 placement, source revision checks and final database mutation remain in Application.
+
+The same provider now implements IStampPageCompositor. A caller-owned cancellable
+async producer streams one encoded layer at a time after admission; the transport
+checks count/individual/total byte limits, framed reply and actual worker completion.
+The base frame is borrowed immutable, the result is a new frame without base-only
+cache evidence. Application authority/final-review and WPF composition remain pending.

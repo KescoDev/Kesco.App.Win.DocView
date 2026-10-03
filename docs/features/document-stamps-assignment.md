@@ -181,8 +181,33 @@ composition, placement/move/output и приёмка незавершены. Э�
    Implemented pure `StampGeometry.BitmapToPage` and portable `SkiaStampRasterizer`
    with borrowed buffers, scoped native ownership and source/destination alias rejection.
    Layout preserves integer legacy centers and explicitly ignores persisted Zoom for
-   this verified editor path. No compositor IPC, WPF composition or fidelity claim
-   yet. Release build/format pass; new geometry/pixel coverage follows all stage logic.
+   this verified editor path. No WPF composition or fidelity claim yet. Release
+   build/format pass; new geometry/pixel coverage follows all stage logic.
+   Composition transport assignment before code: distinct one-shot
+   `--stamp-compose-v1-stdio`; bounded header followed by one opaque base BGRA frame,
+   then exactly the declared number of per-layer headers/encoded payloads. Application
+   supplies an owned cancellable asynchronous producer so only one encoded appearance
+   is borrowed at a time; worker decodes/draws one layer before reading the next.
+   <=4096 layers, <=8 MiB each, <=64 MiB total encoded transfer, <=4M base/source pixels,
+   existing 512 MiB job and one-active/eight-wait admission. EOF is checked before
+   any success output; partial frame is never published. Parent validates reply
+   dimensions/length, output EOF and zero exit. Return a new frame without base-file
+   cache evidence: DB overlay revision is not represented by the base file stamp.
+   Input frame stays immutable/caller-owned through completion; new frame belongs
+   to caller. Producer must honor cancellation and retain each yielded memory until
+   enumeration advances; no DB work is performed in the worker. Existing source
+   authority and final page-review comparison belong to the Application composition
+   workflow, not this technical port. Streamed bytes/geometry never enter logs.
+   Implemented `StampCompositionProtocol`, `StampCompositionHost`, strict private
+   parent transport and `IStampPageCompositor` on the existing process artifact
+   provider. Decode/composition now share one lifecycle/admission helper. No
+   source clone on the parent write path; worker returns a new privately composed
+   frame only after consuming exact input EOF. Release build and focused format
+   pass. Application producer authority/final review, DSP artwork and WPF wiring
+   remain unfinished, as does new compositor protocol/pixel/fault acceptance.
+   Existing imaging/renderer/architecture regression suite: 33 PASS; focused
+   format/verify and Release build: 0 warnings/errors. These do not constitute
+   coverage of the newly introduced composition mode.
 4. **Placement/commit:** portable captured intent и предварительный слой без
    выдуманного DB ID. Dirty guard ведёт к реальному B13 receipt; пока его нет,
    исходный dirty draft не объявлять saved и stamp mutation не разрешать.

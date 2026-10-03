@@ -63,5 +63,11 @@ still fail; native corpus/GUI/performance acceptance remains pending (DIV-097).
 --stamp-bitmap-v1-stdio accepts a versioned <=4 KiB header, at most 8 MiB raw encoded
 bytes and exact stdin EOF before processing. It returns actual DPI and bounded
 straight-alpha pixels, or a fixed safe failure code/nonzero exit. No paths, DB,
-signature mutation or content diagnostics. Initial engine admits BMP BI_RGB only;
+signature mutation or content diagnostics. Engine admits BMP BI_RGB and bounded PNG;
 dedicated protocol/pixel/fault tests remain in the final B12 acceptance phase.
+
+--stamp-compose-v1-stdio receives one opaque base frame and a declared sequential
+set of bounded encoded stamp layers. It decodes/draws each layer before advancing,
+checks total input budget and EOF, then emits one complete result. No collection
+of all decoded stamps, bitmap rotation copies, DB reads or private content logs.
+The parent verifies actual exit and excludes base-file-only cache evidence.

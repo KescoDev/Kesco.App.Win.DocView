@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Selected stamp decoding under the same global preview admission and worker lifetime as draft pages.</summary>
+/// <summary>Stamp decoding/composition under the same global preview admission and worker lifetime as draft pages.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />
@@ -15,12 +15,33 @@ public sealed partial class ProcessEditingArtifactProvider
     public Task<StampBitmap> DecodeStampAsync(ReadOnlyMemory<byte> encoded, bool internalMark, CancellationToken token)
     {
         StampBitmapProtocol.Validate(new(StampBitmapProtocol.Version, encoded.Length, internalMark));
+        return RunStampWorkAsync("Stamp.Decode", ct => worker.DecodeStampAsync(encoded, internalMark, ct), token);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>Producer enumeration begins only after queue admission; no collection of all page bitmaps is retained.
+    /// Caller owns immutable base pixels through completion. The new frame never receives base-only cache evidence.</remarks>
+    public Task<PageFrame> ComposeStampsAsync(PageFrame frame, StampPageSpace page, AnnotationRasterTransform pageToFrame,
+        int layerCount, IAsyncEnumerable<EncodedStampLayer> layers, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(frame); ArgumentNullException.ThrowIfNull(layers);
+        var request = new StampCompositionRequest(StampCompositionProtocol.Version, frame.Width, frame.Height, frame.PageCount,
+            layerCount, page, pageToFrame);
+        StampCompositionProtocol.Validate(request);
+        if (frame.Pixels is null || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4 || frame.DecodeMilliseconds < 0)
+            throw new ArgumentException("Invalid immutable stamp base frame.", nameof(frame));
+        return RunStampWorkAsync("Stamp.Compose", ct => worker.ComposeStampsAsync(frame, request, layers, ct), token);
+    }
+
+    /// <summary>One shared bounded producer/worker lifetime; shutdown/caller/timeout cancel queue, lazy reads and private process.</summary>
+    private Task<T> RunStampWorkAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
+    {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
         token.ThrowIfCancellationRequested();
         if (Interlocked.Increment(ref admittedRenders) > 9)
         {
             Interlocked.Decrement(ref admittedRenders);
-            return Task.FromException<StampBitmap>(new DocumentContentException("Очередь обработки изображений заполнена. Повторите загрузку штампа."));
+            return Task.FromException<T>(new DocumentContentException("Очередь обработки изображений заполнена. Повторите загрузку штампа."));
         }
         return Task.Run(async () =>
         {
@@ -28,12 +49,12 @@ public sealed partial class ProcessEditingArtifactProvider
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, limit.Token);
             using var scope = logger.BeginScope(new Dictionary<string, object>
-            { ["OperationId"] = Guid.NewGuid(), ["Operation"] = "Stamp.Decode" });
+            { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation });
             try
             {
                 await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
-                var result = await worker.DecodeStampAsync(encoded, internalMark, linked.Token).ConfigureAwait(false);
+                var result = await action(linked.Token).ConfigureAwait(false);
                 linked.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return result;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested || lifetimeToken.IsCancellationRequested)
@@ -45,18 +66,18 @@ public sealed partial class ProcessEditingArtifactProvider
             catch (EditingPageRenderFailureException error)
             {
                 outcome = error.Code; throw new DocumentContentException(error.Code == "UnsupportedContent"
-                    ? "Формат или физическое разрешение рисунка штампа пока не поддерживаются."
-                    : "Не удалось прочитать рисунок штампа.");
+                    ? "Формат или геометрия штампа пока не поддерживаются."
+                    : "Не удалось обработать изображение штампа.");
             }
             catch (Exception error)
             {
-                logger.LogWarning("Stamp decoding failed with {ExceptionType}", error.GetType().Name);
+                logger.LogWarning("Stamp processing failed with {ExceptionType}", error.GetType().Name);
                 throw new DocumentContentException("Не удалось обработать рисунок штампа.");
             }
             finally
             {
                 if (acquired) renderingGate.Release(); Interlocked.Decrement(ref admittedRenders);
-                logger.LogInformation("Stamp decoding ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds);
+                logger.LogInformation("Stamp processing ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds);
             }
         });
     }

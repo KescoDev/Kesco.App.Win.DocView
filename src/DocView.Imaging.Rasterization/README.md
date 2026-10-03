@@ -31,4 +31,5 @@ opaque frame using independent bitmap-to-page and page-to-frame affine maps.
 No rotated bitmap or page-sized intermediate is created; straight-alpha sources
 are pinned only through each draw. Producer owns layer ordering, lazy decoding,
 and authority. Caller discards partial destination pixels on error/cancellation.
-Composition transport and complete viewer/save wiring remain pending B12.
+Composition transport is owned by the worker/infrastructure; complete viewer/save
+wiring and fidelity acceptance remain pending B12.
