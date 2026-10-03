@@ -279,6 +279,30 @@ composition, placement/move/output и приёмка незавершены. Э�
    One owned cumulative deadline/cancellation and common safe logs. Release build/
    focused format pass; commit, dirty-save adapter, pointer/chooser UI and new
    native/service/GUI acceptance remain pending.
+   Guarded write adapter assignment before code: separate `IDocumentStampPlacementStore`
+   on the existing B11 SQL signature store; ordinary B11 Add must no longer provide
+   an unguarded stamp insertion route. Reuse its single DataAccess transaction,
+   serializable full source/signature/authority review and actual-row receipt.
+   Inside that same transaction lock/read the page rotation and actual page count;
+   reject a changed stored rotation or out-of-range page. For regular stamps hold
+   the definition row while comparing exact varbinary content plus DATALENGTH (no
+   truncated SQL2008 HASHBYTES), then re-evaluate the existing rights TVF and exact
+   localized caption. DSP has no definition bytes, must still be unique per image.
+   Only actual actor, Zoom100 and requested angle0 are admitted for initial placement;
+   actual server-chosen rotation is read back, not overwritten. Preserve ordinary
+   signed X/Y and current source triggers. No DDL, retry, image-file save or silent
+   dirty confirmation. The eventual Application commit/GUI guard must require a
+   clean/current source or real B13 save receipt before calling this port.
+   Implemented the dedicated placement port and guarded SQL batch, retaining the
+   existing actual-row receipt. Unguarded `SqlDocumentSignatureStore.AddAsync`
+   denies kinds100/101; ordinary B11 signatures/removal use their existing paths.
+   Whole immutable arrays are reused as binary parameters; sliced/custom memory
+   has one bounded ADO-compatible copy. Build/format pass; this new SQL has not yet
+   been executed on the stand. New transactional/fault tests follow all stage logic.
+   Existing signature rules/service and architecture regression suite: 40 PASS.
+   Static move audit also found `DocSignatureDALC.StampReplace/UpdateStampDSP`
+   definitions but no C# callsites in this checkout. Do not invent a new move UI
+   merely to expose those adapters; finish the actual editor undo/output route audit.
 5. **Move/remove/output:** закончить source audit; CAS по реальным строкам и
    authority, одна транзакция для выбранного действия, штатные server restrictions.
    Внешний DB overlay и выбранный Burn/Remove при экспорте — разные действия;

@@ -11,7 +11,7 @@ namespace DocView.Persistence.SqlServer;
 /// New identity is resolved by locked before/after set difference, avoiding legacy @@IDENTITY's trigger ambiguity.
 /// Confirmation-transaction deletion and final removal roll back together (DIV-073). No DDL or automatic retry.
 /// SQL2008R2 syntax; stand/production runtime and complete stage validation remain pending.</remarks>
-public sealed class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor database) : IDocumentSignatureStore
+public sealed partial class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor database) : IDocumentSignatureStore, IDocumentStampPlacementStore
 {
     /// <inheritdoc />
     public async Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token)
@@ -40,7 +40,9 @@ public sealed class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor dat
     /// <inheritdoc />
     public Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token)
     {
-        if (!DocumentSignatureRules.CanAdd(expected, intent)) return Task.FromResult(new DocumentSignatureReceipt(DocumentSignatureOutcome.Denied));
+        // Stamps require exact chosen artwork/page guards through the dedicated placement port.
+        if (intent.Kind is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal || !DocumentSignatureRules.CanAdd(expected, intent))
+            return Task.FromResult(new DocumentSignatureReceipt(DocumentSignatureOutcome.Denied));
         return Mutate(expected, intent, null, false, token);
     }
 
@@ -68,7 +70,7 @@ public sealed class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor dat
 
     /// <summary>Locks full review facts, recomputes capability and returns one confirmed row; all rejected guards produce no mutation.</summary>
     private async Task<DocumentSignatureReceipt> Mutate(DocumentSignatureSnapshot expected, DocumentSignatureIntent? intent,
-        int? removedId, bool removeFinancial, CancellationToken token)
+        int? removedId, bool removeFinancial, CancellationToken token, DocumentStampWriteGuard? stampGuard = null)
     {
         var target = expected.Scope; var values = Values(target, out var prelude, out var filter);
         SqlDocumentPropertyStore.AddExpected(values, expected.Properties);
@@ -79,9 +81,11 @@ public sealed class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor dat
         values["StampId"] = intent?.Geometry?.StampId; values["Page"] = intent?.Geometry?.Page; values["X"] = intent?.Geometry?.X;
         values["Y"] = intent?.Geometry?.Y; values["Zoom"] = intent?.Geometry?.Zoom; values["Rotation"] = intent?.Geometry?.Rotation;
         values["RemovedId"] = removedId; values["RemoveFinancial"] = removeFinancial;
+        if (stampGuard is not null) AddStampGuardValues(values, stampGuard);
         var sql = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;" + DocumentPropertySql.Actor + DocumentPropertySql.WriteLocks + DocumentPropertySql.AuthorityLocks(target.Origin) + ExtraLocks +
             prelude + Guard(target, filter) + $"IF ({DocumentPropertySql.Allowed(target.Origin)})<>127 RETURN; DECLARE @PropertyOutcome int=0;" +
             DocumentPropertySql.Compare + "IF @PropertyOutcome=2 BEGIN SELECT 1 AS Outcome; RETURN; END;" + Revisions + Display + Compare +
+            (stampGuard is null ? "" : StampPlacementGuardSql) +
             "DECLARE @ActualSignature xml,@RemovedFinancial int=0;" + (intent is null ? Remove : Add) +
             RevisionValues + "DELETE @Display; SET @Capability=NULL;" + DisplayRows +
             DocumentPropertySql.Snapshot(target.Origin, filter, receipt: true, extraColumns: Columns +

@@ -371,3 +371,11 @@ page rotation. The selected appearance query is bounded by signature ID and 8 Mi
 Application cross-checks signature revisions; the TVF's existing NOLOCK is not
 presented as transactional consistency. SQL2008R2 syntax, no schema changes.
 
+SqlDocumentSignatureStore.Stamps implements the dedicated IDocumentStampPlacementStore
+route. The one existing signature transaction additionally locks page rotation and
+stamp definition, compares exact bounded bytes/length and localized caption, checks
+current stamp ACL/page range/DSP uniqueness and returns the actual server row.
+Ordinary AddAsync denies stamp kinds so they cannot bypass the new guards. No hash
+truncation, DDL or file-save fiction. New SQL stand/transaction tests remain pending;
+Application must still reserve a clean source or consume a real dirty-save receipt.
+
