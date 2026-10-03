@@ -34,3 +34,12 @@ parent shares preview admission (one active, eight waits), a 30-second deadline
 and a 512 MiB job, and rejects incomplete messages or a nonzero process exit.
 Inspection alone does not enable annotation rendering/writing; new stage tests
 and GUI follow completion of the whole B12 logic and visual assignment.
+
+B12 `--prepare-output-stdio` receives Begin/ordered Source/ordered Pages/Finish
+and mandatory EOF, with at most 128 KiB per input frame. Page batches adapt to
+explicit-removal metadata; aggregate counts are bounded before retention. The
+PDF-only writer emits reopened native facts and Ready only after closing its
+output, and the parent requires EOF and actual zero exit. It never writes archive
+files or DB rows, nor deletes arbitrary paths. The enclosing provider must reserve
+and retain ownership of every failed partial target before dispatch. Modified AP,
+burn, stamps, TIFF/mixed sources and full fidelity acceptance remain pending.

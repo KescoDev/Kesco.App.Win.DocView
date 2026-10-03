@@ -37,4 +37,5 @@ public sealed record PdfOutputPlan(ImmutableArray<PdfOutputSource> Sources, Immu
 /// <summary>Physical private preparation evidence after closed-stream reopen, not a server/persistence receipt.</summary>
 /// <remarks>The caller owns the prepared file and must retain cleanup ownership. Structural checks do not
 /// establish every text/AP/resource fidelity property; stage tests and later accepted inspection do that.</remarks>
-public sealed record PreparedPdfOutput(long Bytes, string Sha256, int PageCount, bool OriginalPassthrough);
+public sealed record PreparedPdfOutput(long Bytes, string Sha256, int PageCount, bool OriginalPassthrough,
+    ImmutableArray<NativeEditingPage> Pages);

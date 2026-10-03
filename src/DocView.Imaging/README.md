@@ -80,3 +80,8 @@ must be byte-identical. Crypto/container rewriting is gated (DIV-088), with no s
 flattening, source overwrite or DB IDs. IPC/provider/Application/stamp hookup, full
 AP/color/raster fidelity and new stage tests/GUI remain pending; these native
 preparation primitives alone do not expose production saving.
+
+The isolated worker now frames this PDF preparation through bounded versioned
+stdio batches and returns the reopened native page geometry. Current authority,
+registered output cleanup and Application publication still belong to the next
+provider/owner slice; IPC construction is not stage fidelity validation.

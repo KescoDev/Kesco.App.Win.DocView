@@ -296,6 +296,27 @@ predicate, но source client image-edit lock всё равно запрещае
    size budgets, no full-file buffer, included-page copy and structural output reopen.
    IPC/provider/current-authority/stamp/AP/color/mixed-format integration and B13
    publication remain pending; build alone is not native-save fidelity.
+   Next output IPC slice before implementation: `--prepare-output-stdio` one-shot
+   version-1 Begin/ordered Source/ordered page batches/Finish/EOF request. Each
+   framed JSON <=128 KiB; <=16 sources, <=100000 included pages, <=128 pages/batch.
+   Total explicit removed-ordinal metadata <=65536 per plan, matching the owner
+   layer-identity bound; validate cumulative charge before retaining each batch.
+   Sender reduces a batch when explicit removal lists make it larger, never sends
+   whole-graph JSON. Initial IPC output budget <=1 GiB matches the sealed artifact
+   reader; the native primitive's higher explicit budget is not exposed implicitly.
+   Host validates positions/counts and EOF before any output creation, then emits
+   ordered native metadata batches and Ready only after complete closed-stream
+   reopen. Parent accepts Ready/EOF plus actual zero exit, with one owned 512 MiB
+   job and a five-minute preparation deadline. Failed/partial output remains
+   registered with its enclosing provider for separate finite cleanup. Shared
+   transport supports a bounded asynchronous input producer and contains no UI/
+   Domain/document JSON logging. Native metadata includes exact effective/direct
+   PDF facts; no permission or DB receipt crosses this private protocol. Output
+   provider/Application/stamp hookup and stage fault/GUI coverage remain subsequent.
+   Output host/transport now build, including cumulative removal admission before
+   retaining/serializing batches, source/page position checks, closed input/output,
+   actual zero exit and reopened native metadata. Provider/owner integration below
+   remains pending; no save command or full-stage acceptance is claimed.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

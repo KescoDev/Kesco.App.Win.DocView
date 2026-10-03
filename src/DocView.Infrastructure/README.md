@@ -125,3 +125,11 @@ Start/Mark/Ready/EOF before returning bounded portable state. Explicit nullable 
 source-codepage profile never guesses an unknown encoding. Text/labels/native bytes
 are excluded from typed diagnostic events. Full layer renderer/output and B12 GUI
 remain pending; successful inspection is not a persistence or fidelity receipt.
+
+EditingWorkerTransport.Output sends versioned bounded PDF preparation frames,
+adapting page batches to the 128 KiB byte cap and validating aggregate removal
+metadata before serialization. The one-shot worker requires input Finish/EOF and
+returns reopened native page metadata followed by Ready/EOF and actual zero exit.
+One owned five-minute, 512 MiB job bounds native execution. Provider ownership,
+current authority and stamp integration remain the next slice; this private IPC
+does not expose a save command or a server receipt.

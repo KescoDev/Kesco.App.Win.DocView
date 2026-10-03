@@ -72,7 +72,12 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     }
 
     /// <summary>Owns the process/job through one request, including failed start, pipe failure and terminal exit validation.</summary>
-    private async Task<T> RunAsync<T>(string mode, object request, Func<Stream, CancellationToken, Task<T>> read,
+    private Task<T> RunAsync<T>(string mode, object request, Func<Stream, CancellationToken, Task<T>> read,
+        TimeSpan timeout, CancellationToken token) => RunAsync(mode, (input, ct) =>
+            WriteRequestAsync(input, request, SourcePreparationProtocol.MaximumRequestBytes, ct), read, timeout, token);
+
+    /// <summary>Owns one bounded asynchronous producer/response consumer; EOF and actual zero exit confirm the result.</summary>
+    private async Task<T> RunAsync<T>(string mode, Func<Stream, CancellationToken, Task> write, Func<Stream, CancellationToken, Task<T>> read,
         TimeSpan timeout, CancellationToken token)
     {
         using var limit = new CancellationTokenSource(timeout); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
@@ -93,13 +98,13 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             linked.Token.ThrowIfCancellationRequested(); started = process.Start();
             if (!started) throw new InvalidOperationException("Editing worker did not start.");
             job = new(process);
-            byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
-            if (json.Length is < 1 or > SourcePreparationProtocol.MaximumRequestBytes) throw new InvalidDataException("Oversized editing request.");
-            byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
-            await process.StandardInput.BaseStream.WriteAsync(prefix, linked.Token).ConfigureAwait(false);
-            await process.StandardInput.BaseStream.WriteAsync(json, linked.Token).ConfigureAwait(false);
+            await write(process.StandardInput.BaseStream, linked.Token).ConfigureAwait(false);
             await process.StandardInput.BaseStream.FlushAsync(linked.Token).ConfigureAwait(false);
+            process.StandardInput.Close();
             var result = await read(process.StandardOutput.BaseStream, linked.Token).ConfigureAwait(false);
+            byte[] trailing = new byte[1];
+            if (await process.StandardOutput.BaseStream.ReadAsync(trailing, linked.Token).ConfigureAwait(false) != 0)
+                throw new InvalidDataException("Unexpected trailing editing response.");
             await process.WaitForExitAsync(linked.Token).ConfigureAwait(false);
             if (process.ExitCode != 0) throw new InvalidDataException("Editing worker exited without a confirmed result.");
             outcome = "Completed"; return result;
@@ -125,6 +130,21 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             }
             logger.LogInformation("Editing worker {Mode} ended {Outcome} in {ElapsedMs} ms", mode, outcome, watch.ElapsedMilliseconds);
         }
+    }
+
+    /// <summary>Writes one private bounded JSON frame; object contents/paths never enter diagnostics.</summary>
+    private static Task WriteRequestAsync(Stream input, object request, int maximum, CancellationToken token)
+    {
+        byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
+        return WriteRequestBytesAsync(input, json, maximum, token);
+    }
+
+    /// <summary>Frames a caller-owned bounded buffer; completion is observed before reusing/releasing its bytes.</summary>
+    private static async Task WriteRequestBytesAsync(Stream input, byte[] json, int maximum, CancellationToken token)
+    {
+        if (json.Length is < 1 || json.Length > maximum) throw new InvalidDataException("Oversized editing request.");
+        byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
+        await input.WriteAsync(prefix, token).ConfigureAwait(false); await input.WriteAsync(json, token).ConfigureAwait(false);
     }
 
     /// <summary>Validates sequential bounded page metadata and rejects partial/oversized/contradictory receipts before ownership transfer.</summary>

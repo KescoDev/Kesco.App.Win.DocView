@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Collections.Immutable;
 using DocView.Imaging.Contracts;
 using PDFiumCore;
 
@@ -66,6 +67,7 @@ public static class PdfDocumentOutputWriter
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid private PDF output ownership.");
+        long removedOrdinals = 0;
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is null || page.Page.Tiff is not null ||
@@ -78,6 +80,8 @@ public static class PdfDocumentOutputWriter
             if (!page.RemovedOrdinals.IsDefault && (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||
                 page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||
                 page.RemovedOrdinals.Distinct().Count() != page.RemovedOrdinals.Length)) throw new ArgumentException("Invalid explicit PDF layer removal.");
+            removedOrdinals += page.RemovedOrdinals.IsDefault ? 0 : page.RemovedOrdinals.Length;
+            if (removedOrdinals > PdfOutputProtocol.MaximumRemovedOrdinals) throw new UnsupportedDocumentFeaturesException();
         }
     }
 
@@ -166,6 +170,7 @@ public static class PdfDocumentOutputWriter
         string sha256 = Hash(guard, buffer, token);
         if (passthrough && !StringComparer.OrdinalIgnoreCase.Equals(sha256, plan.Sources[0].Sha256)) throw new FileMetadataMismatchException();
         var document = fpdfview.FPDF_LoadDocument(plan.OutputPath, null) ?? throw new IOException("Prepared PDF cannot be reopened.");
+        var metadata = ImmutableArray.CreateBuilder<NativeEditingPage>(plan.Pages.Length);
         try
         {
             if (fpdfview.FPDF_GetPageCount(document) != plan.Pages.Length) throw new IOException("Prepared PDF page count disagrees.");
@@ -179,12 +184,14 @@ public static class PdfDocumentOutputWriter
                     if (intent.QuarterTurns % 2 != 0) (width, height) = (height, width);
                     if (!PdfSourceGeometry.NearlyEqual(width, fpdfview.FPDF_GetPageWidthF(page)) || !PdfSourceGeometry.NearlyEqual(height, fpdfview.FPDF_GetPageHeightF(page)) ||
                         !passthrough && fpdf_annot.FPDFPageGetAnnotCount(page) != counts[index]) throw new IOException("Prepared PDF page facts disagree.");
+                    metadata.Add(new(index, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page), 72, 72,
+                        Pdf: PdfNativeGeometry.Read(page)));
                 }
                 finally { fpdfview.FPDF_ClosePage(page); }
             }
         }
         finally { fpdfview.FPDF_CloseDocument(document); }
-        token.ThrowIfCancellationRequested(); return new(guard.Length, sha256, plan.Pages.Length, passthrough);
+        token.ThrowIfCancellationRequested(); return new(guard.Length, sha256, plan.Pages.Length, passthrough, metadata.MoveToImmutable());
     }
 
     /// <summary>Computes physical evidence with the one reused bounded buffer, never storing/logging document bytes.</summary>
