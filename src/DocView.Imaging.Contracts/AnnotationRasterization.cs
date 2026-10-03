@@ -42,7 +42,9 @@ public sealed record AnnotationRasterViewport(AnnotationRasterTransform Transfor
 /// off the UI thread in a deadline/job-limited worker. The backend borrows inputs and disposes every native
 /// resource before returning, retaining no fonts/pins/images or source data. Cancellation is checked per
 /// layer; the parent process deadline bounds an uninterruptible native draw. Any failure discards the entire
-/// private frame; partial pixels must not be published. This is preview, not proof of native Burn/save fidelity.</remarks>
+/// private frame; partial pixels must not be published. The TIFF Burn adapter may also supply one admitted
+/// opaque RGB8 output tile; its precision admission, encoding and closed-output verification stay outside
+/// this backend. Drawing alone is not proof of native Burn/save fidelity.</remarks>
 public interface IAnnotationRasterizer
 {
     /// <summary>Draws all explicitly visible layers; throws on unsupported content instead of returning a silently incomplete frame.</summary>

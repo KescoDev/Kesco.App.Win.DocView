@@ -139,25 +139,11 @@ internal static class TiffPageDecoder
                 double? value = file.GetField(tag)?[0].ToDouble();
                 return unit switch { 2 => value, 3 => value * 2.54, _ => null };
             }
-            var viewport = new AnnotationRasterViewport(ViewportMap(region, request.QuarterTurns, frame.Width, frame.Height), visible,
+            var viewport = new AnnotationRasterViewport(AnnotationPageGeometry.Map(region, request.QuarterTurns, frame.Width, frame.Height), visible,
                 Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
             annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, preview, width, height, CancellationToken.None), CancellationToken.None);
         }
         return frame;
-    }
-
-    /// <summary>Composes crop, original-axis flips and editor rotation once for source-space overlays on the final bounded base frame.</summary>
-    private static AnnotationRasterTransform ViewportMap(PageRenderRegion region, int turns, int width, int height)
-    {
-        (double X, double Y) Map(double x, double y)
-        {
-            x -= region.X; y -= region.Y;
-            if (region.FlipX) x = region.Width - x; if (region.FlipY) y = region.Height - y;
-            (x, y) = turns switch { 1 => (region.Height - y, x), 2 => (region.Width - x, region.Height - y), 3 => (y, region.Width - x), _ => (x, y) };
-            return (x * width / (turns % 2 == 0 ? region.Width : region.Height), y * height / (turns % 2 == 0 ? region.Height : region.Width));
-        }
-        var origin = Map(0, 0); var xAxis = Map(1, 0); var yAxis = Map(0, 1);
-        return new(xAxis.X - origin.X, xAxis.Y - origin.Y, yAxis.X - origin.X, yAxis.Y - origin.Y, origin.X, origin.Y);
     }
 
     /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>

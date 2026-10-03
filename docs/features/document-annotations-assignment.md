@@ -345,6 +345,31 @@
    tag reopen and output cleanup, after full B12 logic/visual.
    This physical Wang transform/preflight/tag-hash path now builds. Native D4,
    crop/clip/DPI/text/image/source-preservation and finite GUI acceptance are pending.
+   TIFF Burn slice before code (DIV-096): use the same portable rasterizer and
+   effective ordered original/edited/new layers, independent of viewer filtering.
+   Source reference: ReadWriteDrawExtensions 1205–1214, 1860–1900, 2180–2205:
+   explicit Burn draws overlays into an RGB raster after base colour conversion.
+   Admit original Orientation=1, unsigned gray 1/2/4/8 or RGB8 and exact RGB8
+   palettes, without alpha/ICC/transfer colour management. Explicit Gray/BW may
+   use its already authorized source precision reduction; Preserve must reject
+   16-bit or inexact palette conversion. Unsupported is not silent quantization.
+   Decode source blocks under existing 64 MiB LRU; compose 256x256 opaque BGRA
+   tiles through crop/flips/rotation once, then lossless RGB8 Deflate output.
+   One selected Wang envelope, one transient DIB, one BGRA and one RGB tile;
+   no page-sized allocation. Preflight all retained visible primitives/font/DIB
+   capability before private file creation; repeated tile drawing remains under
+   cancellation and the parent's finite native-worker deadline. Remove tag 32932
+   only from successful explicit Burn output and verify its absence on reopen,
+   together with RGB8 layout, dimensions/DPI/page count/hash. Any failure leaves
+   source/draft intact and owned partial output subject to existing cleanup.
+   Original opaque unsupported visible marks must refuse Burn rather than vanish.
+   Alpha/ICC/16-bit colour preservation, PDF Burn and DB stamp layers remain
+   separate unfinished capabilities. Whole-stage tests cover tile seams, packed
+   gray/palettes, all transforms, mark order/filter independence, color-before-
+   overlays, exact sample admission, source preservation and failed-output cleanup.
+   This initial TIFF Burn admission/compositor/tiled encoder/worker composition now
+   builds. Pixel/seam/native-reopen/fault/GUI acceptance remains pending; the build
+   does not establish fidelity or completion of B12.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
@@ -386,8 +411,8 @@ one-shot metadata host/transport/provider подключены через Applic
 PDF возвращает bounded strict Unicode labels/text, normalized fractional rectangles
 и source identities, но AP/fonts/forms remain opaque/readonly; orientation!=1 non-editable.
 Portable `DocumentEditorViewModel.Annotations` содержит captured intents/observed
-commands и local selection/filter. Renderer получает modified metadata marker
-и сейчас явно отказывает changed-layer preview, вместо выдачи старых source pixels.
+commands и local selection/filter. TIFF renderer использует modified metadata;
+PDF сохраняет native AP и фильтрует исходные ordinals, новые AP ещё не поддержаны.
 Нет eager document-wide tag/frame loading. Полный renderer/writer/coordinate
 normalization, stamp policy, raster import, portable visual hookup и WPF UI ещё
 не завершены. Новые B12 tests/GUI ожидают всей logic/visual согласно stage cycle;

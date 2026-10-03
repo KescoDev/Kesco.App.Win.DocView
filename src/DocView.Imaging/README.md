@@ -121,8 +121,8 @@ Palette/gray packed bits and 8/16-bit RGB(A) remain in their native representati
 16-bit samples restore output endian, packed samples use MSB. Output uses lossless
 Deflate without intermediate page/document buffers, normalized geometry and correct
 DPI axis interchange. This operation cache is not the configurable full-page UI
-reopening cache and is always released at page completion. Spatially changed Wang/Burn layers,
-Keep Wang under native spatial changes, mixed/raster conversion and unsupported
+reopening cache and is always released at page completion. Unsupported Wang geometry,
+mixed/raster conversion and unsupported
 sample representations remain explicit capability gates. Structural checks/build
 do not establish pixel/alpha/ICC/codec/performance parity; whole B12 testing remains.
 
@@ -149,7 +149,7 @@ current TIFF edits/new/removals and view-group choices. Core filter revision can
 and rejects late older-filter pixels independently of shared graph changes. Native
 PDF group filters and original removals now act on the ephemeral native page;
 actual `/T` values are read strictly for filtering, and retained AP is drawn once
-by PDFium. No source save occurs. New/changed PDF AP and full bidi/Burn remain
+by PDFium. No source save occurs. New/changed PDF AP and full bidi/PDF Burn remain
 subsequent slices. See ADR 0009/DIV-094/DIV-095 and the annotation assignment for current
 format/text limits and pending native/GUI/performance acceptance.
 
@@ -162,3 +162,16 @@ frame-attached DIB rotation and odd turns of text with unknown/asymmetric DPI fa
 before output creation. The sample encoder admits Keep only after writer preflight;
 closed output still verifies the rewritten tag fingerprint. Native pixel/roundtrip/
 fault/GUI proof remains pending; a build is not full physical-layer fidelity.
+
+TiffBurnAnnotations composes all retained source/edited/new layers independently
+of viewer filters into 256x256 tiles using the worker's portable rasterizer.
+AnnotationPageGeometry shares the preview/output affine convention. Exact RGB8,
+packed gray and exact palettes are admitted; explicit Gray/BW converts the base
+before colored layers. Preserve refuses 16-bit precision loss, alpha or ICC/transfer
+management (DIV-096). One selected tag, one transient DIB and bounded BGRA/RGB
+tiles complement the existing decoded-block LRU. Capability preflight precedes
+file creation; successful output is lossless Deflate RGB8 without Wang tag 32932,
+verified after close/reopen along with geometry/layout/hash. The provider retains
+ownership of failed partials. Native tile-seam/pixel/fidelity/performance and GUI
+acceptance remain pending; PDF Burn, DB stamp layers and broader color support
+are not enabled by this slice.

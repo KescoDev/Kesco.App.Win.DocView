@@ -48,8 +48,10 @@ native preparation and TIFF raw copy/bounded sample-preserving physical edits
 build; TIFF has a 32767-page limit. TIFF Gray/BW use the shared native unsigned
 sampler, with sample-layout revalidation after output reopen. Colour preview uses
 `--render-color-v2-stdio` so an older worker refuses the unsupported mode. New/edited
-PDF AP/Burn, native Wang geometry changes, alpha/ICC/PDF/mixed-raster conversion,
+PDF AP/Burn, unsupported Wang geometry, alpha/ICC/PDF/mixed-raster conversion,
 DB stamps, actual fidelity/performance stage coverage and GUI remain pending.
 Wang patches/new markers/frame/text/note/explicit ordinal removals are connected
-for unchanged native geometry. The writer validates before output creation, retains
+for known original-orientation geometry. Explicit TIFF Burn composes admitted RGB8
+tiles through Skia/HarfBuzz, independent of viewer filters; precision loss is refused
+and tag removal/layout are verified on reopen (DIV-096). The writer validates before output creation, retains
 unrelated records and rechecks written tag hashes after closing/reopening output.

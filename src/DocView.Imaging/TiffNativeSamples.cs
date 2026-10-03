@@ -144,6 +144,36 @@ internal sealed class TiffNativeSamples : IDisposable
     /// <summary>Converts one original raw sample before any spatial display resampling; no full-page RGB intermediate.</summary>
     internal byte MonochromePixel(int x, int y, NativePixelColor color, CancellationToken token)
     {
+        uint rgb = ColorPixel(x, y, token);
+        return NativePixelColorConversion.Convert((byte)rgb, (byte)(rgb >> 8), (byte)(rgb >> 16), color);
+    }
+
+    /// <summary>Admits RGB8 Burn only when source samples can be represented exactly; explicit Gray/BW owns its separate precision reduction.</summary>
+    internal void ValidateBurn(NativePixelColor color)
+    {
+        ValidateMonochrome();
+        if (NativePixelColorConversion.IsMonochrome(color)) return;
+        if (Bits == 16) throw new UnsupportedDocumentFeaturesException();
+        if (Layout.Photometric != 3) return;
+        var map = file.GetField(TiffTag.COLORMAP)!;
+        var channels = map.Take(3).Select(value => value.ToUShortArray()).ToArray();
+        bool historicalEightBit = channels.All(channel => channel.All(value => value <= 255));
+        if (!historicalEightBit && channels.Any(channel => channel.Any(value => value % 257 != 0)))
+            throw new UnsupportedDocumentFeaturesException();
+    }
+
+    /// <summary>Writes one admitted opaque base pixel; monochrome conversion precedes overlay drawing as in the source workflow.</summary>
+    internal void BurnPixel(int x, int y, Span<byte> bgra, NativePixelColor color, CancellationToken token)
+    {
+        uint rgb = ColorPixel(x, y, token);
+        byte red = (byte)rgb, green = (byte)(rgb >> 8), blue = (byte)(rgb >> 16);
+        if (NativePixelColorConversion.IsMonochrome(color)) red = green = blue = NativePixelColorConversion.Convert(red, green, blue, color);
+        bgra[0] = blue; bgra[1] = green; bgra[2] = red; bgra[3] = 255;
+    }
+
+    /// <summary>Reads an admitted RGB8 sample from the shared block cache; callers decide whether precision reduction is authorized.</summary>
+    private uint ColorPixel(int x, int y, CancellationToken token)
+    {
         if (!colorValidated) throw new InvalidOperationException("Monochrome samples were not admitted.");
         var block = PixelBlock(x, y, token); int row = (y % blockHeight) * stride;
         int offset = row + (x % blockWidth) * Bits / 8 * Channels;
@@ -176,7 +206,7 @@ internal sealed class TiffNativeSamples : IDisposable
             }
             red = green = blue = Layout.Photometric == 0 ? (byte)(255 - gray) : gray;
         }
-        return NativePixelColorConversion.Convert(red, green, blue, color);
+        return (uint)(red | green << 8 | blue << 16);
     }
 
     private int PackedSample(Block block, int row, int x)
