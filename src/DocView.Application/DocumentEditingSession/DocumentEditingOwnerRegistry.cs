@@ -33,7 +33,7 @@ public sealed record DocumentEditingOwnerOpenResult(DocumentEditingAvailability 
 /// a second owner for the same image. Creation/retirement tasks are stored/observed, never detached; no IO holds the
 /// registration gate. Canceled unpublished opening is retired when its last waiter leaves. Default disposal refuses
 /// dirty/unknown state, allowing a later retry after explicit user decisions. No WPF/timers/provider code here.</remarks>
-public sealed class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory factory, ILogger<DocumentEditingOwnerRegistry> logger) : IAsyncDisposable
+public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory factory, ILogger<DocumentEditingOwnerRegistry> logger) : IAsyncDisposable
 {
     /// <summary>Opening and retiring owners still occupy a resource slot until their cleanup is observed.</summary>
     public const int MaximumOwners = 8;
@@ -60,6 +60,8 @@ public sealed class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory f
             try
             {
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0 || disposed, this);
+                if (stampReservations.ContainsKey(key.Image.ImageId) || uncertainStamps.ContainsKey(key.Image.ImageId))
+                    throw new DocumentContentException("Установка штампа ещё выполняется или требует проверки результата. Редактор пока недоступен.");
                 if (owners.TryGetValue(key.Image.ImageId, out var existing))
                 {
                     if (existing.Key != key) throw new DocumentContentException("Изображение уже открыто в редакторе для другой версии или области доступа. Разрешите существующий черновик.");
@@ -116,6 +118,7 @@ public sealed class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory f
             await gate.WaitAsync(token).ConfigureAwait(false);
             try
             {
+                if (stampReservations.ContainsKey(key.Image.ImageId)) return new(EditingRequestOutcome.Busy);
                 if (!owners.TryGetValue(key.Image.ImageId, out entry)) return new(EditingRequestOutcome.Closed);
                 if (entry.Key != key) throw new DocumentContentException("Редактор принадлежит другой версии или области доступа.");
                 retiring = entry.Retiring?.Task;
@@ -211,6 +214,11 @@ public sealed class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory f
         Interlocked.Exchange(ref closing, 1);
         try
         {
+            Task[] stampTasks;
+            await gate.WaitAsync().ConfigureAwait(false);
+            try { stampTasks = stampReservations.Values.Select(value => value.Task).ToArray(); }
+            finally { gate.Release(); }
+            await Task.WhenAll(stampTasks).ConfigureAwait(false);
             while (true)
             {
                 Entry? entry; Task? retiring;

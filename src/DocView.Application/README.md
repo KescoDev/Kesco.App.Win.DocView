@@ -342,3 +342,12 @@ definition verification and returns no provisional DB ID or saved state. Duplica
 DSP is rejected before/after preparation. Actual placement commit and force-save
 receipt remain separate workflows; caller owns cancellation and stale-preview guards.
 
+DocumentStampCommitService now executes a captured proposal through the shared
+DocumentEditingOwnerRegistry reservation. Existing owners hold the actual write
+inside their typed mutation queue after checking clean state; signed images without
+an owner do not require physical editing permission. Dirty drafts stay unchanged.
+Fresh page review and guarded SQL produce a validated real receipt. Unknown outcomes
+freeze the old owner and block repeat placement/new editing until an explicitly
+reviewed fresh signature snapshot is acknowledged. Shutdown drains reservations;
+no implicit retry or saved flag. B13 dirty-save, WPF wiring and new stage tests remain.
+

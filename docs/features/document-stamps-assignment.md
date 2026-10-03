@@ -327,6 +327,36 @@ composition, placement/move/output и приёмка незавершены. Э�
    path does not implement dirty crop/flip saving, actual commit or WPF wiring.
    Focused format/verify and Release build pass without warnings/errors; 33 existing
    imaging/renderer/architecture regressions pass. No new pointer/GUI acceptance yet.
+   Clean-source commit assignment before code: Application's public commit workflow
+   uses the shared image-owner registry, not a momentary Presentation IsDirty check.
+   Reserve one image ID before deciding whether an editor exists. Reject competing
+   openings/close/placement while the finite owned operation runs. An existing
+   owner's typed queue executes the actual stamp operation after earlier edits and
+   only if its graph is clean and captured origin/property baseline still matches;
+   keep the queue until the DB outcome is observed. No editing owner is opened just
+   to stamp a signed image. Registry retains opening waiter ownership during review.
+   Fresh page/signature review precedes the dedicated guarded provider call. Validate
+   actual receipt, including server-selected angle rather than requested zero.
+   Confirmed receipts survive late cancellation/cleanup. Unknown outcome freezes
+   the old editor and blocks repeat placement/new editing for that image until an
+   explicit fresh signing review is acknowledged; no auto retry. Dirty refusal
+   retains the graph and requires real B13 save, never a boolean saved flag.
+   Bound active registry reservations to eight, include queue/DB waits in 30 seconds,
+   drain them during registry shutdown, and log only safe IDs/outcome/duration.
+   No callbacks/UI objects enter public editing requests; the internal typed stamp
+   request holds its known Application executor and captured proposal only.
+   Implemented `DocumentStampCommitService` and registry/session stamp partials:
+   bounded image reservations, queue-owned clean check through actual guarded write,
+   explicit dirty refusal, verified server receipt and uncertainty quarantine with
+   fresh-review acknowledgement. Ordinary B11 Add now denies stamp kinds at both
+   Application and SQL boundaries. Queue cancellation drains accepted work: the
+   30-second cancellation deadline is not a hard process-return deadline when an
+   earlier finite editing request or owned artifact cleanup is still completing.
+   Build/format and existing regressions are validation of integration only; new
+   transactional, queue/open/close races and finite GUI tests follow stage logic.
+   Release build: 0 warnings/errors; focused format/verify and plan consistency
+   pass; 40 existing signature rules/service and architecture tests pass. New stamp
+   SQL has not been run, and reservation race/fault acceptance remains pending.
 5. **Move/remove/output:** закончить source audit; CAS по реальным строкам и
    authority, одна транзакция для выбранного действия, штатные server restrictions.
    Внешний DB overlay и выбранный Burn/Remove при экспорте — разные действия;

@@ -9,7 +9,7 @@ public interface IDocumentSignatureStore
 {
     /// <summary>Reads bounded original display/capability rows and current substitutions for the exact authorized content.</summary>
     Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token);
-    /// <summary>Adds one signature, preserving server actual actor/date; never retries a write or fabricates an identity.</summary>
+    /// <summary>Adds an ordinary signature, preserving server actual actor/date; stamps use IDocumentStampPlacementStore instead.</summary>
     Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token);
     /// <summary>Conditionally removes one real signature and optionally its confirmed financial rows in the same transaction.</summary>
     Task<DocumentSignatureReceipt> RemoveAsync(DocumentSignatureSnapshot expected, int signatureId, bool removeConfirmationTransactions, CancellationToken token);
@@ -61,6 +61,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
         Run("Signature.Add", expected.Scope, true, async ct =>
         {
             Validate(expected, expected.Scope);
+            if (intent.Kind is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal) return new(DocumentSignatureOutcome.Denied);
             if (!DocumentSignatureRules.CanAdd(expected, intent)) return new(DocumentSignatureOutcome.Denied);
             var current = Validate(await store.ReadAsync(expected.Scope, ct).ConfigureAwait(false), expected.Scope);
             if (current is null) return new(DocumentSignatureOutcome.Denied);
@@ -128,7 +129,8 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
             throw new InvalidDataException("Signature display and revision records disagree.");
         return value;
     }
-    private static void ValidateReceipt(DocumentSignatureReceipt receipt, DocumentSignatureScope scope)
+    /// <summary>Shared B11/B12 receipt boundary; malformed committed state is an uncertain outcome, never retry permission.</summary>
+    internal static void ValidateReceipt(DocumentSignatureReceipt receipt, DocumentSignatureScope scope)
     {
         if (!Enum.IsDefined(receipt.Outcome) || receipt.RemovedConfirmationTransactions < 0 ||
             receipt.Outcome == DocumentSignatureOutcome.Committed && (receipt.Scope != scope || receipt.Signature is not { Id: > 0 } row || row.ImageId != scope.ImageId) ||

@@ -144,7 +144,11 @@ public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, 
 /// <param name="Rendered">Borrowed immutable display buffer only for a successful authorized render; never included in view-state broadcasts.</param>
 /// <param name="Prepared">Opaque native preparation descriptor; the session retains the file lease and dirty state.</param>
 public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null,
-    long StateVersion = 0, EditingRenderedPage? Rendered = null, EditingPreparedOutput? Prepared = null);
+    long StateVersion = 0, EditingRenderedPage? Rendered = null, EditingPreparedOutput? Prepared = null)
+{
+    /// <summary>Private registry-to-session completion; never part of a view notification or a general UI request.</summary>
+    internal DocumentStampCommitResult? StampCommit { get; init; }
+}
 
 /// <summary>One authorized draft preview, bound to stable page identity and exact local graph revision.</summary>
 /// <remarks>Caller borrows immutable pixels; an enabled bounded cache may retain the same buffer. Frame.PageCount describes its source artifact, while IncludedPages describes

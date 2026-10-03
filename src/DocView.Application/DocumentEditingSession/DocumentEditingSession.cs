@@ -164,6 +164,11 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 catch (Exception error) { logger.LogWarning("Editing close cancellation failed with {ExceptionType}", error.GetType().Name); }
                 outcome = "Closed"; return new(EditingRequestOutcome.Closed, current);
             }
+            if (pending.Request is CommitEditingStamp stamp)
+            {
+                var stamped = await CommitStampAsync(stamp, pending.Token).ConfigureAwait(false);
+                outcome = stamped.StampCommit?.Outcome.ToString() ?? stamped.Outcome.ToString(); return stamped;
+            }
             if (availability != DocumentEditingAvailability.Available)
             { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
             var check = await authorization.RecheckAsync(access, pending.Token).ConfigureAwait(false);
@@ -232,7 +237,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
             return new(EditingRequestOutcome.Failed, Capture(), "Не удалось подготовить или выполнить действие. Черновик сохранён.");
         }
-        finally { logger.LogInformation("Editing action ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+        finally { try { logger.LogInformation("Editing action ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); } catch { } }
     }
 
     /// <summary>Renders the exact included page while the queue owns its lease, then rechecks permission before returning pixels.</summary>
