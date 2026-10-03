@@ -15,8 +15,11 @@ public sealed record NativePdfBox(double Left, double Bottom, double Right, doub
 public sealed record NativeTiffPage(int RawWidth, int RawHeight, int Orientation, double? XResolution, double? YResolution, int Unit);
 
 /// <summary>Original PDF geometry required to reverse top-left normalization exactly once during preparation.</summary>
-/// <remarks>CropBox null means the native API found no explicit/inherited CropBox. Writer must retain that absence.</remarks>
-public sealed record NativePdfPage(int QuarterTurns, NativePdfBox MediaBox, NativePdfBox? CropBox);
+/// <remarks>Null MediaBox/CropBox mean no direct page-dictionary entry, not absence of an inherited box.
+/// EffectiveBox is the native inherited/default media/crop intersection before rotation. A writer must keep
+/// direct-box absence separate from effective geometry and never synthesize a source entry during inspection.
+/// Direct finite values may be reversed/empty; retain them raw, while EffectiveBox must have positive extents.</remarks>
+public sealed record NativePdfPage(int QuarterTurns, NativePdfBox? MediaBox, NativePdfBox? CropBox, NativePdfBox EffectiveBox);
 
 /// <summary>One inspected source page without raster bytes or live native handles.</summary>
 /// <remarks>Width/Height are normalized top-left TIFF pixel or PDF point extents; density may be absent for TIFF.

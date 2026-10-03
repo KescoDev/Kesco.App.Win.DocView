@@ -16,7 +16,9 @@ B12 SourcePreparationProtocol is separate from display PageRequest: bounded
 metadata batches plus a final immutable-copy SHA-256 receipt, no document/raster
 payload. NativeEditingPage retains original TIFF orientation/resolution/unit and
 PDF boxes/rotation separately from normalized editing extents. Paths stay private
-between adapter and worker. PrivateArtifactCleanupProtocol derives one GUID-named
+to the adapters. Native PDF facts retain direct MediaBox/CropBox absence separately
+from effective inherited/default bounds; normalization must not invent page entries.
+PrivateArtifactCleanupProtocol derives one GUID-named
 target inside the owned per-instance workspace; no arbitrary/recursive deletion.
 These B12 contracts build; new stage coverage follows all editor logic and visual.
 
@@ -27,3 +29,10 @@ and original ordinal identities, never DIB/native handles or authorization. A
 nullable TIFF source codepage means unknown, not an inferred process default.
 The owning adapter requires EOF and an actual zero worker exit before accepting
 metadata; unsupported layers stay explicitly opaque in the private artifact.
+
+B12 PdfOutputPlan is immutable worker-only included-page/source metadata, without
+native/UI/Domain dependencies; it is not itself a single IPC frame or a save request.
+It separates explicit output/removal policy from view visibility and unknown appearance
+support. PreparedPdfOutput carries closed-stream physical evidence only, never DB IDs
+or permission. Enclosing provider/job/cleanup and Application/stamp integration are
+subsequent work; new stage coverage follows all B12 logic/visual.

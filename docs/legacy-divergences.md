@@ -1683,3 +1683,39 @@ annotation state. При лимите — явный unsupported до mutation, 
 unmodified original passthrough остаётся возможен. Статус: lazy Domain store,
 общая history/reservations и bounded native inspection/transport добавлены и
 собираются. Native full renderer/writer, GUI и stage tests ещё pending.
+
+## DIV-087 — корректное время первого сохранения новой TIFF-отметки
+
+- Дата: 03.10.2026. Решение Codex по делегированному пользователем правилу для любого DIV.
+- Источник: `Kesco.Lib.Win.DocumentImageEditor/Models/TiffAnnotations/TiffAnnotationItem.cs`,
+  свойство `Time`: документировано как Unix seconds первого сохранения, но initial
+  value всегда `1235563376`; create marker/frame/text/note не меняет его.
+- Решение: при подготовке новых native records передавать одно явно захваченное
+  время первого сохранения для данной подготовки. Не читать часы внутри codec,
+  не менять timestamp исходной отметки при style/move/повторной сериализации.
+  Signed 32-bit формат остаётся; непредставимое время отклоняется до публикации.
+- Причина: фиксированная историческая дата не описывает новое действие и противоречит
+  собственному контракту исходника. Отдельный output preparation timestamp не
+  создаёт UI/таймер/глобальное состояние и не превращает temp output в save receipt.
+- Проверка: stage regression и actual output/reopen следуют завершению всей B12
+  logic/visual. Добавление записи само по себе не означает завершённого save pipeline.
+
+## DIV-088 — не снимать криптографические свойства PDF при переписывании страниц
+
+- Дата: 03.10.2026. Решение Codex по делегированному правилу для любого DIV.
+- Источник: `ReadWriteDrawExtensions.GetImageModelPdfBytes/AddPdfSimplePageToPdf`,
+  строки 1525–1645: modified PDF собирается в новом PdfCopy/PdfStamper или
+  растеризуется; прочитанная ветка не проверяет внутренние PDF signatures/encryption
+  и не задаёт их сохранение. Это source analysis этой ветки, не runtime доказательство
+  поведения всех legacy integrations. B11 image/form signatures в БД — отдельные факты.
+- Решение: native writer отклоняет rewrite internally signed/encrypted PDF до
+  отдельного подтверждённого контракта обработки таких контейнеров. Не удалять
+  encryption/signature автоматически, не считать подпись сохранённой после page copy.
+  Разрешён только действительно byte-identical unchanged whole-source passthrough
+  с проверкой SHA-256. Он не расширяет права, не обходит DB signature lock и не
+  подтверждает server save. Interactive forms остаются отдельной ограниченной capability.
+- Причина: результат не должен незаметно терять защиту либо содержать подпись,
+  которая больше не подтверждает изменённый документ. Исходник/draft сохраняются.
+- Статус: решение относится к native preparation primitive; подключение provider/
+  Application/UI и stage fault/fidelity tests ещё pending. Runtime production parity
+  этим ограничением не объявлена.

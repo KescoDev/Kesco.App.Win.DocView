@@ -64,6 +64,23 @@
    allocating/publishing output. New text is encoded once, length counts bytes,
    one terminal NUL is generated without changing any source string/model. No
    authorization or viewer-filter-based removal is implemented by this codec.
+   Structural writer slice before implementation: an explicit set of original
+   mark ordinals removes only their own attribute/named records after complete
+   framing; unknown untouched records and document records remain byte-identical
+   in order. No edit/removal collision or unknown ordinal is accepted. Appending
+   new marker/frame/text/note records is separate from patches: verified 164-byte
+   attributes, per-mark group/index, byte-counted text with explicit OiAnoDat
+   orientation/density for text/note, exact explicit
+   codepage. Reject unsupported new kinds, missing text/font or geometry, ambiguous
+   reserved values and total record/16 MiB budgets before output publication.
+   Empty source uses only the supported 8-byte prefix; no invented author/document
+   labels or unrelated image/link blocks. New marks use caller-supplied first-save
+   Unix seconds, fixed once per output preparation; existing timestamps stay exact.
+   This corrects the source's constant 1235563376 for every new mark (DIV-087),
+   while retaining signed 32-bit format limits and the documented first-save meaning.
+   Assemble one final bounded output from borrowed untouched records and changed/
+   appended records, avoiding a full intermediate rewritten tag. The file writer,
+   current authorization and Keep/Burn/Remove policy remain separate responsibilities.
 3. **Domain overlay intents:** stable page/overlay IDs, geometry/source units,
    author/group label, selected/visible отдельно от keep/burn/remove. Group string
    не является authorization token. Edit/add/remove — whole-action metadata delta;
@@ -107,7 +124,9 @@
    or a UI/browser string. Source Employee.ShortName/GetEmployee(false) uses Russian
    `ФИО`; SQL provider reads this for `SID=SUSER_SID()` (no new schema/function).
    Create/style edits assign a nonempty current label; move/resize leaves the old
-   group unchanged. Labels never grant edit rights. All layer/dialog actions bind
+   group unchanged. If the authenticated actor's label is empty, a new TIFF mark
+   retains the source constructor's `[Без имени]` default; a style edit keeps the
+   existing label, including an opaque absent label. Labels never grant edit rights. All layer/dialog actions bind
    to a captured graph revision; a stale dialog returns StateChanged without
    overwriting a concurrent edit. Inspection/author reads run through the same
    bounded owner queue and recheck the image baseline after dependency IO. Newly
@@ -134,6 +153,26 @@
    layer identities/forms without invented styles or empty-success claims; complete
    Unicode/AP/geometry interpretation and rendering remain the next logic slice.
    This inspection capability alone does not enable a lossy renderer/writer fallback.
+   Next PDF metadata slice, before implementation: retain each original `/Annots`
+   ordinal and map supported subtype names without claiming edit capability.
+   Read `/T` and `/Contents` through PDFium's UTF-16LE string API: probe required
+   byte count before allocation, require an even bounded length including terminal
+   NUL, validate the second read and strict Unicode; no ANSI conversion or content
+   logging. Missing strings stay absent; wrong types/malformed Unicode are opaque,
+   never a truncated successful value. Enforce the remaining per-page character
+   budget while reading, not only after allocating all marks. Preserve original
+   AP/Matrix/resources in the sealed artifact; do not parse `/DA` as a Windows font
+   or substitute a guessed style. Existing marks stay readonly until complete
+   native appearance editing is available. Normalize `/Rect` from PDF bottom-left
+   coordinates through the captured effective native MediaBox∩CropBox (including
+   inherited boxes) and captured native rotation exactly once;
+   retain fractional points and off-page rectangles. Verify current native page
+   dimensions/rotation/boxes against the prepared facts. Unsupported coordinate
+   semantics return opaque bounds; never infer a scaling factor. Empty/native
+   unreadable annotation handles keep their ordinal identity. All handles close
+   per mark/page/document and no JavaScript/form actions execute. References:
+   [PDFium annotation API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_annot.h),
+   [PDFium page normalization](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/core/fpdfapi/page/cpdf_page.cpp).
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
@@ -164,21 +203,23 @@
    revocation/close or overwrite a newer owner state. Private draft data stays owned
    for reconciliation/discard, but is not automatically authorized display content.
 
-Статус 03.10.2026: bounded envelope + explicit-codepage typed reader/targeted
-writer добавлены. Original passthrough и untouched records сохраняются; codec
-не создаёт new marks и не выдаёт output/save receipt. Domain lazy per-page
+Статус 03.10.2026: bounded envelope + explicit-codepage typed reader/targeted и
+structural writer добавлены. Original passthrough и untouched records сохраняются;
+codec добавляет marker/frame/text/note с explicit first-save timestamp и удаляет
+только явно выбранные original ordinals. File output/save receipt он не выдаёт. Domain lazy per-page
 metadata store, shared page/annotation delta history, output intents и Application
 revision/current-author/current-access orchestration добавлены. SQL current-author
 read использует исходный ФИО/SID, без DDL. Native selected-IFD tag reader,
 one-shot metadata host/transport/provider подключены через Application port;
-PDF пока возвращает opaque source identities/forms, orientation!=1 non-editable.
+PDF возвращает bounded strict Unicode labels/text, normalized fractional rectangles
+и source identities, но AP/fonts/forms remain opaque/readonly; orientation!=1 non-editable.
 Portable `DocumentEditorViewModel.Annotations` содержит captured intents/observed
 commands и local selection/filter. Renderer получает modified metadata marker
 и сейчас явно отказывает changed-layer preview, вместо выдачи старых source pixels.
 Нет eager document-wide tag/frame loading. Полный renderer/writer/coordinate
 normalization, stamp policy, raster import, portable visual hookup и WPF UI ещё
 не завершены. Новые B12 tests/GUI ожидают всей logic/visual согласно stage cycle;
-build/format foundation не являются functional/production parity. DIV-083–086 —
+build/format foundation не являются functional/production parity. DIV-083–087 —
 делегированные решения Codex, не отдельное подтверждение пользователя.
 
 Промежуточная validation foundation (не stage acceptance): Release build без

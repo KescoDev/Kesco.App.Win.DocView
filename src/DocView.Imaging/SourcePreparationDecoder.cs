@@ -129,16 +129,9 @@ public sealed class SourcePreparationDecoder : IDisposable
                 try
                 {
                     double width = fpdfview.FPDF_GetPageWidthF(page), height = fpdfview.FPDF_GetPageHeightF(page);
-                    int turns = fpdf_edit.FPDFPageGetRotation(page);
-                    if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0 || turns is < 0 or > 3)
+                    if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0)
                         throw new InvalidDataException("Invalid native PDF geometry.");
-                    float left = 0, bottom = 0, right = 0, top = 0;
-                    if (fpdf_transformpage.FPDFPageGetMediaBox(page, ref left, ref bottom, ref right, ref top) == 0)
-                        throw new InvalidDataException("Missing PDF media box.");
-                    var media = Box(left, bottom, right, top);
-                    NativePdfBox? crop = fpdf_transformpage.FPDFPageGetCropBox(page, ref left, ref bottom, ref right, ref top) != 0
-                        ? Box(left, bottom, right, top) : null;
-                    batch.Add(new(index, width, height, 72, 72, Pdf: new(turns, media, crop)));
+                    batch.Add(new(index, width, height, 72, 72, Pdf: PdfNativeGeometry.Read(page)));
                 }
                 finally { fpdfview.FPDF_ClosePage(page); }
                 if (batch.Count == SourcePreparationProtocol.BatchPages || index == count - 1)
@@ -147,13 +140,6 @@ public sealed class SourcePreparationDecoder : IDisposable
             return count;
         }
         finally { fpdfview.FPDF_CloseDocument(document); }
-    }
-    /// <summary>Validates native boxes before publishing inverse-normalization metadata to a future writer.</summary>
-    private static NativePdfBox Box(float left, float bottom, float right, float top)
-    {
-        if (!float.IsFinite(left) || !float.IsFinite(bottom) || !float.IsFinite(right) || !float.IsFinite(top) || right <= left || top <= bottom)
-            throw new InvalidDataException("Invalid native PDF box.");
-        return new(left, bottom, right, top);
     }
     /// <summary>Rejects empty/unbounded/mismatched sources before retaining any page graph.</summary>
     private static void ValidateCount(int count, SourcePreparationRequest request)

@@ -35,7 +35,11 @@ public sealed partial class DocumentEditingSession
         if (actor is null || actor.EmployeeId <= 0 || actor.Group?.Length > DocumentEditingState.MaximumAnnotationLabelCharacters || actor.Group?.Contains('\0') == true)
             throw new DocumentContentException("Не удалось определить текущего автора аннотации.");
         await ConfirmAnnotationAccessAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
-        var attributed = mark with { Group = string.IsNullOrEmpty(actor.Group) ? previous?.Group : actor.Group };
+        var attributed = mark with
+        {
+            Group = string.IsNullOrEmpty(actor.Group)
+            ? request is AddEditingAnnotation ? "[Без имени]" : previous?.Group : actor.Group
+        };
         return request is AddEditingAnnotation ? graph.AddAnnotation(page.Id, attributed) : graph.EditAnnotation(page.Id, attributed);
     }
 

@@ -47,6 +47,36 @@ DIB/link/filename records remain inert source resources. WangTiffTagReader reads
 checked classic-TIFF IFD tag, enforcing its byte budget before allocation, without
 global tag extenders. AnnotationInspectionDecoder projects one page into bounded
 versioned metadata through a one-shot worker: complete decoding precedes publication.
-Unknown framing/encoding/orientation and native PDF layers/forms stay explicitly
-opaque. This is lazy source inspection, not full annotation rendering/native file
+Unknown framing/encoding/orientation and native PDF appearance/forms stay explicitly
+opaque. PDF inspection now reads bounded strict Unicode `/T`/`Contents` and source
+rectangles, retaining ordinal identity while native AP/fonts/resources stay in the
+sealed artifact. Direct MediaBox/CropBox presence is separate from effective native
+inherited bounds; top-left point normalization retains fractions and original rotation.
+Wang writer additionally supports explicit original-ordinal removals and supported
+new marker/frame/text/note records, assembled in one final tag without an intermediate
+whole-tag rewrite. New-record time is supplied by output preparation (DIV-087),
+never a codec clock or mutation of existing timestamps.
+This is lazy source inspection/record writing, not full annotation rendering/native file
 output or a completed editor; new B12 tests/GUI follow the whole logic/visual cycle.
+
+PdfNativeSerializer writes a borrowed native document into an empty caller-owned
+private stream through a rooted PDFium callback, with 128 KiB borrowed-memory
+writes, an explicit output budget and observed cancellation. Managed failures
+are retained and rethrown after native return, never across the ABI. The caller
+owns source/output handles, partial cleanup and independent reopen. Unsafe buffer
+borrowing is confined to this isolated Imaging adapter; no native pointer enters
+Domain/Application/Core. Document orchestration, stamp/AP fidelity and save receipts
+remain pending; this primitive is not a production save implementation.
+
+PdfNativePageEditing works only on an isolated one-page copy: native crop/rotation
+preserve text/AP; annotation-free mirrors use one content matrix/clip, with separate
+original normalization and editor rotation. Shared pattern resources cannot affect
+neighboring source/output pages. Annotated mirror is explicitly unsupported.
+PdfDocumentOutputWriter verifies sealed PDF source hashes/read guards, imports selected
+pages through those isolated copies, validates explicit native layer removals and
+streams an exclusive private output. It closes/reopens that output to check page/
+dimension/layer counts and its fingerprint; an unchanged whole-source passthrough
+must be byte-identical. Crypto/container rewriting is gated (DIV-088), with no silent
+flattening, source overwrite or DB IDs. IPC/provider/Application/stamp hookup, full
+AP/color/raster fidelity and new stage tests/GUI remain pending; these native
+preparation primitives alone do not expose production saving.

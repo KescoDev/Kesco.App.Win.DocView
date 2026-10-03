@@ -63,9 +63,9 @@ public static class AnnotationInspectionDecoder
             kind is "Frame" or "Marker" or "Text" or "Note" && (kind is "Frame" or "Marker" || font is not null && mark.Text?.Value is not null);
         return new(mark.Ordinal, kind, bounds, mark.Group, mark.Index, style, mark.Text?.Value, editable);
     }
-    /// <summary>Retains native PDF layer identities/form presence until complete AP/Unicode editing is implemented.</summary>
-    /// <remarks>Count inspection executes no page JavaScript and never draws a GDI imitation. Handles and library
-    /// belong to this one-shot process. Opaque layers are not claimed to be editable text or removable form rows.</remarks>
+    /// <summary>Reads native PDF identities/Unicode/rectangles while keeping appearance resources in the sealed source.</summary>
+    /// <remarks>Inspection executes no JavaScript/form actions and never draws a GDI imitation. Handles and library
+    /// belong to this one-shot process. Detached metadata does not grant appearance-editing capability.</remarks>
     private static (NativeAnnotationMark[] Marks, bool Opaque) Pdf(FileStream source, AnnotationInspectionRequest request)
     {
         Span<byte> header = stackalloc byte[1024]; int bytes = source.Read(header);
@@ -80,10 +80,8 @@ public static class AnnotationInspectionDecoder
                 var page = fpdfview.FPDF_LoadPage(document, request.Page.SourcePageIndex) ?? throw new InvalidDataException("PDF page missing.");
                 try
                 {
-                    int count = fpdf_annot.FPDFPageGetAnnotCount(page);
-                    if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
-                    return (Enumerable.Range(0, count).Select(index => new NativeAnnotationMark(index, "Opaque")).ToArray(),
-                        count != 0 || fpdf_formfill.FPDF_GetFormType(document) != 0);
+                    var marks = PdfAnnotationMetadataReader.Read(page, request.Page);
+                    return (marks, marks.Length != 0 || fpdf_formfill.FPDF_GetFormType(document) != 0);
                 }
                 finally { fpdfview.FPDF_ClosePage(page); }
             }

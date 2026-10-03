@@ -125,6 +125,22 @@ predicate, но source client image-edit lock всё равно запрещае
    inspector отдельно сохраняет original boxes/rotation. Contract проверен по
    installed PDFiumCore XML и [официальному PDFium API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdfview.h),
    [boxes API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_transformpage.h).
+   Correction before the native writer slice: GetMediaBox/GetCropBox inspect the
+   selected page dictionary, not inherited boxes (verified PDFium implementation).
+   Retain their presence/absence separately and capture the effective intersection
+   through FPDF_GetPageBoundingBox. Its inherited/default native semantics are
+   authoritative for normalized extents; do not reject an otherwise valid page
+   solely because MediaBox is inherited, or synthesize a direct MediaBox. Worker
+   transport requires a valid effective box plus finite positive native dimensions.
+   Annotation normalization uses that effective box and exact captured rotation;
+   reinspection must confirm both effective geometry and direct-box presence.
+   Direct box values may be reversed/empty while the native page has valid effective
+   dimensions (PDFium normalizes/falls back internally). Retain those raw finite
+   dictionary values without normalizing/rejecting them; require positive extents
+   only for the effective box. This preserves unchanged entries and avoids treating
+   a valid native page as corrupt solely because a direct box uses that form.
+   [Effective bounds API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdfview.h),
+   [native direct-box implementation](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/fpdfsdk/fpdf_transformpage.cpp).
    Первичный adapter поддерживает TIFF/PDF sources; client raster imports остаются
    явно pending до WIC/native adapter, без fake successful conversion.
    Worker caps: source до 1 GiB, graph до 100000 pages (TIFF текущий directory API
@@ -213,6 +229,73 @@ predicate, но source client image-edit lock всё равно запрещае
    Application operations и selected-page metadata worker/transport/provider.
    Native inspection не заменяет полной overlay отрисовки/output fidelity; её
    explicit opaque boundaries и оставшиеся задачи перечислены в annotations assignment.
+   Next native PDF output primitive before implementation: retain the approved
+   PDFiumCore adapter, serialize a borrowed native document through FPDF_FILEWRITE
+   into a caller-owned exclusive private stream, not a document MemoryStream.
+   Root the callback for the complete synchronous native save; never allow a
+   managed exception to cross its ABI. Observe cancellation between at most
+   128 KiB borrowed native-memory writes and an explicit output-byte limit before
+   writing; propagate the captured failure after native return. This work runs
+   only inside the externally supervised native worker, never on WPF. No clock,
+   provider access, diagnostic content or archive/source overwrite belongs to
+   the primitive. Caller owns cleanup/closed-stream independent reopen and any
+   later prepared-artifact receipt; native save alone is not server persistence.
+   Page-level orchestration still has to preserve text/resources/AP and validate
+   formats/color/stamps. In particular FPDFPage_TransformAnnots transforms Rect
+   only (AP has a native TODO), so never treat it as complete appearance rotation/
+   mirror support. Keep source annotation resources or explicitly refuse unsupported
+   transforms; no silent flattening/rasterization. Stage tests after logic/visual
+   must cover callback fault/cancel/size limits, actual output reopen and unchanged
+   sources. References:
+   [PDFium save API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_save.h),
+   [annotation transform implementation](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/fpdfsdk/fpdf_editpage.cpp).
+   Native page-edit primitive before implementation: work only on a caller-owned
+   isolated single-page copy, never shared source/native documents. Verify its
+   dimensions/effective bounds/rotation against the prepared source. Crop maps
+   back to original native user space and changes output MediaBox/CropBox to the
+   cropped physical page (source AddPdfSimplePageToPdf changes MediaBox); quarter-turn changes
+   the page rotation, preserving native content/AP/resources without rasterization.
+   For mirror with zero retained annotation layers only, normalize original native
+   rotation/crop to a canonical bottom-left box with one affine content transform
+   and output-space clip, then apply the requested page rotation. Temporary
+   single-page ownership prevents the PDFium pattern-matrix update from affecting
+   another page sharing those resources. Annotated mirror remains explicitly
+   unsupported until complete AP handling; never call Rect-only TransformAnnots as
+   a replacement. Unchanged crop/rotation leave source entry semantics untouched.
+   Accept native single-precision coordinate limits, retaining fractional point
+   semantics in Domain; independently check resulting native dimensions after apply.
+   The primitive owns its loaded page/FS_MATRIX/FS_RECTF only, borrows the temporary
+   document, and provides no file or persistence receipt. Its enclosing writer
+   remains responsible for source hash, rights, stamp/output policy and reopen.
+   PDF-only document preparation slice before implementation: immutable private
+   source descriptors (<=16, exact SHA-256/bytes/page count) and included output
+   pages (<=100000), no Domain/native/UI handles in the worker plan. Reserve the
+   exclusive private output in the enclosing provider before dispatch. Hold source
+   read guards, verify hashes with one 128 KiB buffer, then import each requested
+   PDF page into its isolated one-page copy. Explicit ordinal removal validates
+   identities before descending native deletion; output Remove clears all layers,
+   Keep preserves untouched ones. Modified/new appearance and Burn remain explicit
+   unsupported until their complete adapter is available, except explicit Remove
+   can exclude all modified/new/source layers. Interactive forms and signed/encrypted
+   source rewrites are unsupported, never automatically stripped (DIV-088).
+   A byte-identical single-source unchanged passthrough may preserve those objects;
+   it grants no current permission and is not a server save. Empty output is invalid.
+   Apply native page edits, import into final PDF, close all native output handles,
+   flush/close the exclusive output stream, independently reopen/hash and check
+   count, ordered dimensions and retained-layer counts before a prepared receipt.
+   Output <=1 GiB by default, configurable bounded maximum <=4 GiB; no full-file
+   byte array, no source/archive overwrite, no generated database IDs. A failed
+   private output remains registered for the provider's finite cleanup process;
+   the native primitive must not delete an arbitrary pathname or conceal a partial
+   failure. The later IPC/provider/Application hookup still owns deadlines, source
+   leases, current authority, stamp policies and acceptance; structural reopen
+   alone is not proof of all text/AP/resource fidelity. New stage tests follow all
+   logic/visual and cover every gate/cancel/failure and actual output/source hashes.
+   Serializer/page-edit/PDF document-preparation primitives added and build:
+   caller-owned private stream, rooted callback, contained ABI faults, cancellation/
+   size budgets, no full-file buffer, included-page copy and structural output reopen.
+   IPC/provider/current-authority/stamp/AP/color/mixed-format integration and B13
+   publication remain pending; build alone is not native-save fidelity.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

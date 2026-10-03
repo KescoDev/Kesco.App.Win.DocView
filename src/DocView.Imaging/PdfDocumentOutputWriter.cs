@@ -1,0 +1,225 @@
+using System.Security.Cryptography;
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Worker-only PDF page selection/order/native preparation with exclusive private output and structural reopen.</summary>
+/// <remarks>The future enclosing worker host/provider owns the job/deadline, source leases and registered partial
+/// output cleanup. This synchronous one-shot primitive initializes/destroys PDFium and owns all native/file handles.
+/// Never call alongside another PDFium lifetime or on the UI. It modifies no source/archive file and performs no
+/// database write. A prepared receipt grants no permissions, contains no actual DB IDs and is not a B13 save.
+/// New/style AP, burn, DB stamps, other source formats and production fidelity acceptance remain separate adapters.</remarks>
+public static class PdfDocumentOutputWriter
+{
+    /// <summary>Prepares included PDF pages or an exact unchanged source copy, then closes/reopens/hashes the output.</summary>
+    /// <remarks>A failed exclusive output remains caller-owned for finite cleanup; no arbitrary file deletion or
+    /// automatic retry is attempted here. Source read guards stay alive until independent output inspection ends.</remarks>
+    public static PreparedPdfOutput Prepare(PdfOutputPlan plan, CancellationToken token = default)
+    {
+        Validate(plan); token.ThrowIfCancellationRequested();
+        bool passthrough = OriginalPassthrough(plan);
+        var sources = new Source?[plan.Sources.Length]; var counts = new int[plan.Pages.Length];
+        byte[] buffer = new byte[128 * 1024];
+        fpdfview.FPDF_InitLibrary();
+        try
+        {
+            Source Borrow(int index) => sources[index] ??= Source.Open(plan.Sources[index], buffer, token, passthrough);
+            if (passthrough)
+            {
+                var source = Borrow(0);
+                using var output = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, buffer.Length);
+                source.Guard.Position = 0;
+                long copied = 0;
+                while (true)
+                {
+                    token.ThrowIfCancellationRequested(); int read = source.Guard.Read(buffer); if (read == 0) break;
+                    if (read > plan.MaximumBytes - copied) throw new UnsupportedDocumentFeaturesException();
+                    output.Write(buffer.AsSpan(0, read)); copied += read;
+                }
+                if (copied != source.Guard.Length) throw new FileMetadataMismatchException();
+                output.Flush(flushToDisk: true);
+            }
+            else WritePages(plan, Borrow, counts, token);
+            token.ThrowIfCancellationRequested();
+            return Reopen(plan, counts, passthrough, buffer, token);
+        }
+        finally
+        {
+            foreach (var source in sources) source?.Dispose();
+            fpdfview.FPDF_DestroyLibrary();
+        }
+    }
+
+    /// <summary>Validates the whole immutable intent before private file creation/native source access.</summary>
+    private static void Validate(PdfOutputPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (plan.Sources.IsDefaultOrEmpty || plan.Sources.Length > 16 || plan.Pages.IsDefaultOrEmpty || plan.Pages.Length > SourcePreparationProtocol.MaximumPages ||
+            plan.MaximumBytes is < 1 or > 4L * 1024 * 1024 * 1024 || !PrivatePath(plan.OutputPath)) throw new ArgumentException("Invalid private PDF output plan.");
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase); long total = 0;
+        foreach (var source in plan.Sources)
+        {
+            if (source is null || !PrivatePath(source.FilePath) || !paths.Add(Path.GetFullPath(source.FilePath)) ||
+                source.ExpectedBytes is < 1 or > SourcePreparationProtocol.MaximumSourceBytes || source.ExpectedPages is < 1 or > SourcePreparationProtocol.MaximumPages ||
+                source.Sha256?.Length != 64 || source.Sha256.Any(character => !Uri.IsHexDigit(character))) throw new ArgumentException("Invalid private PDF output source.");
+            total += source.ExpectedBytes;
+        }
+        if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid private PDF output ownership.");
+        foreach (var page in plan.Pages)
+        {
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is null || page.Page.Tiff is not null ||
+                page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
+                page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations)) throw new ArgumentException("Invalid private PDF output page.");
+            if (PdfSourceGeometry.TryCreate(page.Page) is null) throw new UnsupportedDocumentFeaturesException();
+            page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
+            if (page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove || page.Annotations == NativeAnnotationOutput.Burn)
+                throw new UnsupportedDocumentFeaturesException();
+            if (!page.RemovedOrdinals.IsDefault && (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||
+                page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||
+                page.RemovedOrdinals.Distinct().Count() != page.RemovedOrdinals.Length)) throw new ArgumentException("Invalid explicit PDF layer removal.");
+        }
+    }
+
+    private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
+
+    /// <summary>Preserves the exact whole original only when every included output fact requests unchanged content.</summary>
+    private static bool OriginalPassthrough(PdfOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
+        plan.Pages.Select((page, index) => page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
+            !page.Crop.FlipX && !page.Crop.FlipY && page.Crop.X == 0 && page.Crop.Y == 0 && page.Crop.Width == page.Page.Width && page.Crop.Height == page.Page.Height &&
+            page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers).All(value => value);
+
+    /// <summary>Uses per-page temporary ownership to prevent native pattern edits from changing shared source/neighbor resources.</summary>
+    private static void WritePages(PdfOutputPlan plan, Func<int, Source> borrow, int[] counts, CancellationToken token)
+    {
+        var outputDocument = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF output allocation failed.");
+        try
+        {
+            for (int index = 0; index < plan.Pages.Length; index++)
+            {
+                token.ThrowIfCancellationRequested(); var intent = plan.Pages[index]; var source = borrow(intent.Source);
+                int sourceLayers = ConfirmSourcePage(source.Document, intent.Page);
+                var onePage = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF page allocation failed.");
+                try
+                {
+                    int sourceIndex = intent.Page.SourcePageIndex;
+                    if (fpdf_ppo.FPDF_ImportPagesByIndex(onePage, source.Document, ref sourceIndex, 1, 0) == 0)
+                        throw new IOException("Native PDF page import failed.");
+                    counts[index] = ApplyLayers(onePage, intent, sourceLayers, token);
+                    PdfNativePageEditing.Apply(onePage, intent.Page, intent.Crop, intent.QuarterTurns, token);
+                    int first = 0;
+                    if (fpdf_ppo.FPDF_ImportPagesByIndex(outputDocument, onePage, ref first, 1, index) == 0)
+                        throw new IOException("Native prepared page import failed.");
+                }
+                finally { fpdfview.FPDF_CloseDocument(onePage); }
+            }
+            using var destination = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 128 * 1024);
+            _ = PdfNativeSerializer.Write(outputDocument, destination, plan.MaximumBytes, token); destination.Flush(flushToDisk: true);
+        }
+        finally { fpdfview.FPDF_CloseDocument(outputDocument); }
+    }
+
+    /// <summary>Rechecks prepared source semantics/ordinal layer counts before importing or mutating its private copy.</summary>
+    private static int ConfirmSourcePage(FpdfDocumentT document, NativeEditingPage expected)
+    {
+        var page = fpdfview.FPDF_LoadPage(document, expected.SourcePageIndex) ?? throw new FileMetadataMismatchException();
+        try
+        {
+            if (PdfNativeGeometry.Read(page) != expected.Pdf || fpdfview.FPDF_GetPageWidthF(page) != expected.Width ||
+                fpdfview.FPDF_GetPageHeightF(page) != expected.Height) throw new FileMetadataMismatchException();
+            int count = fpdf_annot.FPDFPageGetAnnotCount(page);
+            if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
+            return count;
+        }
+        finally { fpdfview.FPDF_ClosePage(page); }
+    }
+
+    /// <summary>Removes only explicit original ordinals, descending so native index shifts cannot target another layer.</summary>
+    private static int ApplyLayers(FpdfDocumentT onePage, PdfOutputPage intent, int sourceLayers, CancellationToken token)
+    {
+        var page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new IOException("Imported native PDF page missing.");
+        try
+        {
+            int count = fpdf_annot.FPDFPageGetAnnotCount(page);
+            if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
+            if (count != sourceLayers) throw new FileMetadataMismatchException();
+            if (!intent.RemovedOrdinals.IsDefault && intent.RemovedOrdinals.Any(value => value >= count)) throw new FileMetadataMismatchException();
+            int[] removed = intent.Annotations == NativeAnnotationOutput.Remove ? Enumerable.Range(0, count).Reverse().ToArray() :
+                intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.OrderDescending().ToArray();
+            foreach (int ordinal in removed)
+            {
+                token.ThrowIfCancellationRequested();
+                if (fpdf_annot.FPDFPageRemoveAnnot(page, ordinal) == 0) throw new IOException("Native PDF layer removal failed.");
+            }
+            int retained = count - removed.Length;
+            if (fpdf_annot.FPDFPageGetAnnotCount(page) != retained) throw new IOException("Native PDF layer count disagrees.");
+            return retained;
+        }
+        finally { fpdfview.FPDF_ClosePage(page); }
+    }
+
+    /// <summary>Requires independently readable closed output, ordered dimensions/layer counts and its actual fingerprint.</summary>
+    private static PreparedPdfOutput Reopen(PdfOutputPlan plan, int[] counts, bool passthrough, byte[] buffer, CancellationToken token)
+    {
+        using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (guard.Length is <= 0 || guard.Length > plan.MaximumBytes) throw new IOException("Invalid prepared PDF output length.");
+        string sha256 = Hash(guard, buffer, token);
+        if (passthrough && !StringComparer.OrdinalIgnoreCase.Equals(sha256, plan.Sources[0].Sha256)) throw new FileMetadataMismatchException();
+        var document = fpdfview.FPDF_LoadDocument(plan.OutputPath, null) ?? throw new IOException("Prepared PDF cannot be reopened.");
+        try
+        {
+            if (fpdfview.FPDF_GetPageCount(document) != plan.Pages.Length) throw new IOException("Prepared PDF page count disagrees.");
+            for (int index = 0; index < plan.Pages.Length; index++)
+            {
+                token.ThrowIfCancellationRequested(); var intent = plan.Pages[index];
+                var page = fpdfview.FPDF_LoadPage(document, index) ?? throw new IOException("Prepared PDF page missing.");
+                try
+                {
+                    double width = intent.Crop.Width, height = intent.Crop.Height;
+                    if (intent.QuarterTurns % 2 != 0) (width, height) = (height, width);
+                    if (!PdfSourceGeometry.NearlyEqual(width, fpdfview.FPDF_GetPageWidthF(page)) || !PdfSourceGeometry.NearlyEqual(height, fpdfview.FPDF_GetPageHeightF(page)) ||
+                        !passthrough && fpdf_annot.FPDFPageGetAnnotCount(page) != counts[index]) throw new IOException("Prepared PDF page facts disagree.");
+                }
+                finally { fpdfview.FPDF_ClosePage(page); }
+            }
+        }
+        finally { fpdfview.FPDF_CloseDocument(document); }
+        token.ThrowIfCancellationRequested(); return new(guard.Length, sha256, plan.Pages.Length, passthrough);
+    }
+
+    /// <summary>Computes physical evidence with the one reused bounded buffer, never storing/logging document bytes.</summary>
+    private static string Hash(FileStream source, byte[] buffer, CancellationToken token)
+    {
+        source.Position = 0; using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        while (true) { token.ThrowIfCancellationRequested(); int read = source.Read(buffer); if (read == 0) break; hash.AppendData(buffer.AsSpan(0, read)); }
+        token.ThrowIfCancellationRequested(); return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    /// <summary>Owns one native source document and read-share guard, with no ability to overwrite the source.</summary>
+    private sealed class Source(FileStream guard, FpdfDocumentT document) : IDisposable
+    {
+        internal FileStream Guard => guard;
+        internal FpdfDocumentT Document => document;
+        /// <summary>Acquires one source on first use, preserving both native/read ownership until preparation ends.</summary>
+        /// <remarks>All failures release partial ownership. Modified crypto/form containers are refused; an exact
+        /// unchanged whole-source passthrough preserves their bytes but never grants write permission (DIV-088).</remarks>
+        internal static Source Open(PdfOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough)
+        {
+            var guard = File.Open(descriptor.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read); FpdfDocumentT? document = null;
+            try
+            {
+                if (guard.Length != descriptor.ExpectedBytes || !StringComparer.OrdinalIgnoreCase.Equals(Hash(guard, buffer, token), descriptor.Sha256))
+                    throw new FileMetadataMismatchException();
+                document = fpdfview.FPDF_LoadDocument(descriptor.FilePath, null) ?? throw new InvalidDataException("Native PDF source cannot be opened.");
+                if (fpdfview.FPDF_GetPageCount(document) != descriptor.ExpectedPages) throw new FileMetadataMismatchException();
+                if (!passthrough && (fpdf_formfill.FPDF_GetFormType(document) != 0 || fpdf_signature.FPDF_GetSignatureCount(document) != 0 ||
+                    fpdfview.FPDF_GetSecurityHandlerRevision(document) >= 0)) throw new UnsupportedDocumentFeaturesException();
+                token.ThrowIfCancellationRequested();
+                return new(guard, document);
+            }
+            catch { if (document is not null) fpdfview.FPDF_CloseDocument(document); guard.Dispose(); throw; }
+        }
+        /// <summary>Releases the native document before allowing its guarded file to be retired by the caller.</summary>
+        public void Dispose() { fpdfview.FPDF_CloseDocument(document); guard.Dispose(); }
+    }
+}

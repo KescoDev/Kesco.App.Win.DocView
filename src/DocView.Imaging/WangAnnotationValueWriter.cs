@@ -3,33 +3,54 @@ using System.Text;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only targeted rewriting of existing verified Wang records, with byte-identical untouched records.</summary>
+/// <summary>Worker-only targeted and explicit structural writing of Wang records, preserving untouched bytes.</summary>
 /// <remarks>Caller owns patches, cancellation and the returned output buffer. No source string/tag/model mutates;
 /// text is encoded once with one terminal NUL. Unknown descriptors/reserved fields keep their original bytes.
 /// Nontrivial changes require a supported affected mark and unambiguous existing fields; unrelated opaque marks
 /// pass through. Empty patches preserve the whole original, including malformed tags. This is not an author
-/// permission, renderer, new-mark factory or keep/burn/remove decision. Native file publication belongs to its
+/// permission, renderer or keep/burn/remove decision. New records/removals require explicit structural arguments.
+/// Native file publication belongs to its
 /// separately owned adapter; use outside the UI context. Output and temporary changed records are each bounded
 /// by the 16 MiB tag budget, with cancellation at record/point/tail boundaries.</remarks>
-public static class WangAnnotationValueWriter
+public static partial class WangAnnotationValueWriter
 {
     /// <summary>Rewrites only explicitly selected existing fields after validating the complete change set.</summary>
     /// <exception cref="UnsupportedDocumentFeaturesException">An affected mark/profile/field is opaque, ambiguous or outside codec budgets.</exception>
     public static byte[] Rewrite(WangAnnotationValues source, IReadOnlyDictionary<int, WangAnnotationPatch> patches, CancellationToken token = default)
+        => Rewrite(source, patches, [], [], token);
+
+    /// <summary>Applies patches, explicit original-ordinal removals and supported appends in one bounded tag output.</summary>
+    /// <remarks>Untouched original records preserve byte content/order, including opaque marks. Complete framing
+    /// is required for structural changes. Unknown ordinals, duplicate removals, edit/removal collisions and
+    /// unsupported new records fail before output publication; original source metadata is never modified.</remarks>
+    public static byte[] Rewrite(WangAnnotationValues source, IReadOnlyDictionary<int, WangAnnotationPatch> patches,
+        IReadOnlyCollection<int> removedOrdinals, IReadOnlyList<WangNewAnnotationMark> added, CancellationToken token = default)
     {
-        ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(patches); token.ThrowIfCancellationRequested();
-        if (patches.Count > WangAnnotationEnvelope.MaximumRecords) throw new UnsupportedDocumentFeaturesException();
+        ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(patches);
+        ArgumentNullException.ThrowIfNull(removedOrdinals); ArgumentNullException.ThrowIfNull(added); token.ThrowIfCancellationRequested();
+        if (patches.Count > WangAnnotationEnvelope.MaximumRecords || removedOrdinals.Count > WangAnnotationEnvelope.MaximumRecords ||
+            added.Count > WangAnnotationEnvelope.MaximumRecords) throw new UnsupportedDocumentFeaturesException();
         var selected = new Dictionary<int, WangAnnotationPatch>();
         foreach (var pair in patches)
         {
             token.ThrowIfCancellationRequested(); ArgumentNullException.ThrowIfNull(pair.Value);
             if (pair.Value != new WangAnnotationPatch()) selected.Add(pair.Key, pair.Value);
         }
-        if (selected.Count == 0)
+        if (selected.Count == 0 && removedOrdinals.Count == 0 && added.Count == 0)
         { byte[] original = source.Original.CopyOriginal(); token.ThrowIfCancellationRequested(); return original; }
         if (source.Original.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
         var marks = source.Marks.ToDictionary(mark => mark.Ordinal); var changes = new Dictionary<WangAnnotationBlock, byte[]>(ReferenceEqualityComparer.Instance);
-        long total = source.Original.OriginalLength; var encoding = WangAnnotationValueReader.EncodingFor(source.SourceCodePage);
+        var removed = new HashSet<int>();
+        foreach (int ordinal in removedOrdinals)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!marks.ContainsKey(ordinal) || !removed.Add(ordinal) || selected.ContainsKey(ordinal)) throw new UnsupportedDocumentFeaturesException();
+        }
+        long total = source.Original.OriginalLength == 0 ? 8 : source.Original.OriginalLength;
+        int recordCount = source.Original.Blocks.Length;
+        foreach (var block in source.Original.Blocks)
+            if (block.MarkOrdinal is { } ordinal && removed.Contains(ordinal)) { total -= block.Length; recordCount--; }
+        var encoding = WangAnnotationValueReader.EncodingFor(source.SourceCodePage);
         foreach (var pair in selected)
         {
             token.ThrowIfCancellationRequested();
@@ -56,12 +77,20 @@ public static class WangAnnotationValueWriter
             if (patch.Group is { } group) Replace(Named(mark, "OiGroup"), () => EncodeTerminated(group, encoding, WangAnnotationValueReader.MaximumLabelBytes));
             if (patch.Index is { } index) Replace(Named(mark, "OiIndex"), () => EncodeTerminated(index, encoding, WangAnnotationValueReader.MaximumLabelBytes));
         }
-        var output = new byte[checked((int)total)]; source.Original.BorrowPrefix().Span.CopyTo(output); int offset = source.Original.BorrowPrefix().Length;
+        var appended = CompileNewRecords(added, encoding, ref total, ref recordCount, token);
+        var output = new byte[checked((int)total)];
+        if (source.Original.OriginalLength == 0) { U32(output, 0, WangAnnotationEnvelope.SupportedHeader); U32(output, 4, 1); }
+        else source.Original.BorrowPrefix().Span.CopyTo(output);
+        int offset = 8;
         foreach (var block in source.Original.Blocks)
         {
-            token.ThrowIfCancellationRequested(); ReadOnlyMemory<byte> record = changes.TryGetValue(block, out var changed) ? changed : source.Original.BorrowRecord(block);
+            token.ThrowIfCancellationRequested();
+            if (block.MarkOrdinal is { } ordinal && removed.Contains(ordinal)) continue;
+            ReadOnlyMemory<byte> record = changes.TryGetValue(block, out var changed) ? changed : source.Original.BorrowRecord(block);
             record.Span.CopyTo(output.AsSpan(offset)); offset += record.Length;
         }
+        foreach (byte[] record in appended) { token.ThrowIfCancellationRequested(); record.CopyTo(output.AsSpan(offset)); offset += record.Length; }
+        if (offset != output.Length) throw new InvalidDataException("Annotation output length mismatch.");
         token.ThrowIfCancellationRequested(); return output;
 
         // A changed payload is small except verified rotation tails; account for cumulative size before owning each record.
@@ -92,17 +121,23 @@ public static class WangAnnotationValueWriter
             value.Reserved3 != previous.Reserved3 || value.Reserved4 != previous.Reserved4 || value.ReservedTail.IsDefault ||
             !value.ReservedTail.SequenceEqual(previous.ReservedTail)) throw new UnsupportedDocumentFeaturesException();
         byte[] bytes = envelope.BorrowPayload(mark.AttributeRecord).ToArray();
+        WriteAttributes(bytes, value);
+        if (value.Font.Face != previous.Font.Face)
+        {
+            if (value.Font.Face is null) throw new UnsupportedDocumentFeaturesException();
+            byte[] face = EncodeTerminated(value.Font.Face, encoding, 32); bytes.AsSpan(76, 32).Clear(); face.CopyTo(bytes.AsSpan(76));
+        }
+        return bytes;
+    }
+    /// <summary>Writes supported mutable scalars without replacing reserved values or face-name padding.</summary>
+    private static void WriteAttributes(Span<byte> bytes, WangMarkAttributes value)
+    {
         I32(bytes, 4, value.Bounds.Left); I32(bytes, 8, value.Bounds.Top); I32(bytes, 12, value.Bounds.Right); I32(bytes, 16, value.Bounds.Bottom);
         U32(bytes, 20, value.PrimaryColor); U32(bytes, 24, value.SecondaryColor); I32(bytes, 28, value.Highlighting); I32(bytes, 32, value.Transparent); U32(bytes, 36, value.LineWidth);
         var font = value.Font; I32(bytes, 48, font.Height); I32(bytes, 52, font.Width); I32(bytes, 56, font.Escapement); I32(bytes, 60, font.Orientation); I32(bytes, 64, font.Weight);
         bytes[68] = font.Italic; bytes[69] = font.Underline; bytes[70] = font.Strikeout; bytes[71] = font.Charset;
         bytes[72] = font.OutPrecision; bytes[73] = font.ClipPrecision; bytes[74] = font.Quality; bytes[75] = font.PitchAndFamily;
-        if (font.Face != previous.Font.Face)
-        {
-            if (font.Face is null) throw new UnsupportedDocumentFeaturesException();
-            byte[] face = EncodeTerminated(font.Face, encoding, 32); bytes.AsSpan(76, 32).Clear(); face.CopyTo(bytes.AsSpan(76));
-        }
-        I32(bytes, 112, value.UnixSeconds); I32(bytes, 116, value.Visible); return bytes;
+        I32(bytes, 112, value.UnixSeconds); I32(bytes, 116, value.Visible);
     }
     /// <summary>Byte-counted canonical text encoding preserves opaque trailing bytes without changing the source Value.</summary>
     private static byte[] Text(WangMarkText value, Encoding? encoding)

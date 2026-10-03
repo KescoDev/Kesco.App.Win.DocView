@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Only isolated native adapters borrow PDFium callback buffers; no unsafe code enters business/UI layers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj" />
     <PackageReference Include="PDFiumCore" Version="155.0.8044" />

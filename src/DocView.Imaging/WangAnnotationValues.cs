@@ -63,3 +63,11 @@ public sealed record WangAnnotationValues(WangAnnotationEnvelope Original, int S
 /// visibility separate from output/removal. Payload resource replacement belongs to a separately owned adapter.</remarks>
 public sealed record WangAnnotationPatch(WangMarkAttributes? Attributes = null, WangMarkText? Text = null,
     WangMarkPoints? Points = null, WangMarkRotation? Rotation = null, string? Group = null, string? Index = null);
+
+/// <summary>Explicit new supported mark records, independent of any original-record patch or viewer visibility.</summary>
+/// <remarks>Used by the owned TIFF output adapter after Application authorization. Attributes contain the
+/// caller-captured first-save Unix seconds; the codec never reads a clock. Only marker/frame/text/note are
+/// constructible, with strict explicit source encoding. No DIB/link/filename resources are synthesized.
+/// Group/index are private display labels, not permissions, and cannot enter operational logs.</remarks>
+public sealed record WangNewAnnotationMark(WangMarkAttributes Attributes, string Group, string Index,
+    WangMarkText? Text = null, WangMarkRotation? Rotation = null);

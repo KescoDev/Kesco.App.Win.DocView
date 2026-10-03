@@ -186,11 +186,12 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
                 throw new InvalidDataException("Inconsistent normalized TIFF density.");
         }
         else if (page.Tiff is not null || page.Pdf is null || page.Pdf.QuarterTurns is < 0 or > 3 || page.DpiX != 72 || page.DpiY != 72 ||
-            !ValidBox(page.Pdf.MediaBox) || page.Pdf.CropBox is { } crop && !ValidBox(crop)) throw new InvalidDataException("Invalid native PDF facts.");
+            !ValidBox(page.Pdf.EffectiveBox) || page.Pdf.MediaBox is { } media && !ValidBox(media, requirePositive: false) ||
+            page.Pdf.CropBox is { } crop && !ValidBox(crop, requirePositive: false)) throw new InvalidDataException("Invalid native PDF facts.");
     }
     /// <summary>Validates native bottom-left boxes without confusing them with top-left crop coordinates.</summary>
-    private static bool ValidBox(NativePdfBox box) => box is not null && double.IsFinite(box.Left) && double.IsFinite(box.Bottom) &&
-        double.IsFinite(box.Right) && double.IsFinite(box.Top) && box.Right > box.Left && box.Top > box.Bottom;
+    private static bool ValidBox(NativePdfBox box, bool requirePositive = true) => box is not null && double.IsFinite(box.Left) && double.IsFinite(box.Bottom) &&
+        double.IsFinite(box.Right) && double.IsFinite(box.Top) && (!requirePositive || box.Right > box.Left && box.Top > box.Bottom);
 
     /// <summary>Reads one bounded JSON frame; malformed length/EOF never allocates a source-sized buffer.</summary>
     private static async Task<T> ReadAsync<T>(Stream input, int maximumBytes, CancellationToken token)
