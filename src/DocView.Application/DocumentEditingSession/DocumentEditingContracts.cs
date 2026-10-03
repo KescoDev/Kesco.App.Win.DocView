@@ -141,12 +141,12 @@ public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, 
 /// <param name="State">Detached private metadata at this queue position, when available.</param>
 /// <param name="Error">Sanitized user-facing refusal/failure text, without provider/content details.</param>
 /// <param name="StateVersion">Local publication version shared with view notifications; not database/save authority.</param>
-/// <param name="Rendered">Owned display buffer only for a successful authorized render; never included in view-state broadcasts.</param>
+/// <param name="Rendered">Borrowed immutable display buffer only for a successful authorized render; never included in view-state broadcasts.</param>
 /// <param name="Prepared">Opaque native preparation descriptor; the session retains the file lease and dirty state.</param>
 public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null,
     long StateVersion = 0, EditingRenderedPage? Rendered = null, EditingPreparedOutput? Prepared = null);
 
 /// <summary>One authorized draft preview, bound to stable page identity and exact local graph revision.</summary>
-/// <remarks>Caller owns the buffer. Frame.PageCount describes its source artifact, while IncludedPages describes
+/// <remarks>Caller borrows immutable pixels; an enabled bounded cache may retain the same buffer. Frame.PageCount describes its source artifact, while IncludedPages describes
 /// the output draft. Geometry uses the cropped/oriented native units; pixels never constitute saved content.</remarks>
 public sealed record EditingRenderedPage(Guid Page, long GraphRevision, int IncludedPages, EditingPageGeometry Geometry, PageFrame Frame);

@@ -144,7 +144,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
             var result = await view.PrepareLeaveAsync(reason, token); status = result.Error;
-            if (result.Allowed) { closed = true; await view.Subscription.DisposeAsync(); }
+            if (result.Allowed) { closed = true; InvalidateThumbnails(); await view.Subscription.DisposeAsync(); }
             return result.Allowed;
         }
         finally { resolving = false; Changed(); }
@@ -211,7 +211,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             status = "Не удалось обновить редактор. Черновик остаётся у общего владельца.";
             try { logger.LogWarning("Editor view subscription failed with {ExceptionType}", error.GetType().Name); } catch { }
         }
-        finally { closed = true; InvalidateRenderedPage(); Changed(); }
+        finally { closed = true; InvalidateRenderedPage(); InvalidateThumbnails(); Changed(); }
     }
     /// <summary>Projects only a newer shared version; cancelled or delayed indexing cannot replace current state.</summary>
     private Task ApplyAsync(DocumentEditingChange change)
@@ -219,7 +219,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (view.IsReleased || change.Version <= requestedVersion) return Task.CompletedTask;
         requestedVersion = change.Version;
         if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available || change.State.Graph.Revision != State?.Graph.Revision)
-            InvalidateRenderedPage();
+        { InvalidateRenderedPage(); InvalidateThumbnails(); }
         if (change.IsClosed) { closed = true; Changed(); }
         var indexed = projection;
         return projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages
@@ -269,7 +269,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
             await view.DisposeAsync(); closed = true;
             await lifetime.CancelAsync(); await Task.WhenAll(commands.Select(command => command.DisposeAsync().AsTask()));
-            await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync(); lifetime.Dispose();
+            await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync();
+            await thumbnailSlot.DisposeAsync(); lifetime.Dispose();
         }
         finally { resolving = false; Changed(); }
     }

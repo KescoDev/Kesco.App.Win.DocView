@@ -1943,3 +1943,22 @@ unmodified original passthrough остаётся возможен. Статус:
   acceptance следует полной B12 logic/visual. Production parity не объявляется.
   Admission/flatten/reload/rendition sentinel подключены, Release build проходит;
   новый native corpus ещё не выполнялся.
+
+## DIV-098 — миниатюры редактора показывают текущее представление черновика
+
+- Дата: 03.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: `DocumentImageEditorControl.DrawThumbnailListViewItem` (4272 и далее)
+  копирует `PageModel.BitmapThumbnail`, применяет RotateFlip и рисует подпись/
+  отметку наличия annotations. Этот путь не рисует редактируемые overlays и crop
+  тем же способом, что основная страница; создание запускает отдельные Tasks.
+- Решение: видимые миниатюры нового редактора запрашивают тот же captured draft
+  revision, crop/rotation/colour и viewer annotation filter, что большая страница,
+  но с отдельным Thumbnail purpose и ограничением 240×320. Это представление
+  черновика, не обещание результата Keep/Burn/Remove при сохранении. Неподдержанный
+  render показывается как ошибка миниатюры, без скрытой подмены исходной картинкой.
+- Причина: после редактирования пользователь должен узнавать текущую страницу
+  и в списке. Загрузка только видимых строк, последовательная и отменяемая;
+  таймеры и неограниченные Tasks legacy не переносятся. Сохранение не меняется.
+- Проверка после всей B12 logic/visual: rotate/crop/colour/filter, excluded pages,
+  прокрутка и late results, другая View/ревизия/права, close, bounded memory и GUI.
+  Решение агента не является отдельным подтверждением пользователя или parity.

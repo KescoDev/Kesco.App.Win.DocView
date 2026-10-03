@@ -495,6 +495,26 @@ predicate, но source client image-edit lock всё равно запрещае
    session invalidation and safe typed diagnostics. Default-off applies to both
    read-only and draft options. Factory composition must pass the effective startup
    option; editor UI wiring and the new B12 acceptance remain pending.
+   Viewport task before code (DIV-098): portable editor exposes at most 32 visible
+   stable page IDs, in caller order, with metadata-only labels and excluded state.
+   One observed latest-operation slot sequentially requests 240x320 Thumbnail
+   renditions from the shared owner queue; no eager all-page work or prefetch.
+   Caller awaits each task on its serialized presentation context. One 30-second
+   generation deadline bounds cumulative queue/decode time; cancelled incomplete
+   rows get an explicit state rather than staying labelled loading. Offscreen rows
+   lose display references; cache retention remains factory-bounded. Capture graph
+   and annotation view generations, reject late results against both local state
+   and the owner's latest publication. Revision/freeze/filter/close clear rows and
+   cancel work; page selection alone does not invalidate unchanged thumbnails.
+   Per-page failures remain safe visible errors; authority/revision/close abort the
+   generation. Dispose cancels/drains the slot. No codecs/paths/DB/WPF or extra cache
+   live in this ViewModel. GUI composition and whole-stage regressions follow later.
+   UI wiring must request on viewport/graph/filter changes, not on every generic
+   property notification produced while loading, to avoid a self-triggered loop.
+   Implemented portable thumbnail rows/slot, source publication checks, invalidation
+   and teardown. Focused format/verify, Release build (0 warnings/errors), four
+   existing ArchitectureTests and plan consistency check pass. These do not replace
+   the new B12 test/GUI acceptance after complete logic/visual.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

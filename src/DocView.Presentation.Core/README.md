@@ -309,3 +309,11 @@ selection/ordinal group filters. Uninspected does not mean empty; hidden/removed
 layers cannot enable a style command. It calls only the common Application owner,
 never native codecs or author SQL. These are portable command/state foundations;
 full native layer rendering, WPF composition and complete B12 tests/GUI are pending.
+
+DocumentEditorViewModel.Thumbnails owns one cancellable viewport slot and at most
+32 EditingPageThumbnail rows (240x320 each). Stable page IDs and captured graph/view
+generations reject late pixels against the owner's current publication. Requests
+are sequential through Application, with a cumulative 30-second deadline; no
+extra pixel cache, timer polling, prefetch or eager all-page renders. Excluded pages
+remain metadata-only. Close drains owned work. DIV-098 defines preview parity;
+WPF viewport wiring and new whole-stage tests/GUI remain pending.
