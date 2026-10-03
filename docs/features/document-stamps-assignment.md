@@ -424,6 +424,35 @@ WPF, dirty-save, history/output integration и приёмка незаверше
 6. **MVVM/visual → stage tests/GUI:** recognizable chooser/placement/ДСП,
    finite deadlines, unexpected-dialog supervisor; реальные права и trigger receipts
    на стенде, source/SQL2008R2 compatibility отдельно от simulated contracts.
+   Whole-action state assignment before code: a portable owning ViewModel captures
+   one actual image/page/frame and drives read review -> ordinary chooser (or DSP
+   preparation) -> pointer interaction -> guarded commit. Interaction ports own and
+   dismiss their UI on cancellation; no DB/native work in window callbacks. The
+   captured target cannot silently retarget after a view change. No global history
+   lease is held while the user chooses; acquire it immediately before commit, then
+   record a confirmed receipt before notifications/any further await. Unknown outcome
+   marks history uncertain; a dirty refusal requests real B13 save without resetting
+   the draft. A confirmed write survives late cancellation/selection change and
+   requests refresh for the original document. Parent invalidation cancels pending
+   interactions and disposal drains the owned command. No auto retry or fresh visual
+   draft after conflict; no actor override, placeholder ID or save confirmation.
+   Confirmed initial placement enters common history under DIV-100, distinct from
+   the legacy product's button-release-only completion event. Implemented portable
+   `DocumentStampWorkflowViewModel` and cancellable interaction ports: exact target
+   checks, chooser/DSP preparation, pointer proposal, shared-history exclusion only
+   around commit, actual receipt retention and explicit dirty/unknown outcomes.
+   Parent invalidation cancels prompts; late committed results still enter history
+   and refresh the original document. Terminal state releases the borrowed frame.
+   Actual WPF chooser/pointer interaction adapters remain in the visual phase.
+   Before entering pointer mode, reload only the captured visible page through the
+   complete content pipeline, then compare its page review to the chosen baseline.
+   A frame captured before the chooser may contain obsolete DB layers even though
+   image-file metadata is unchanged. Do not overlay fresh stamps onto that already
+   composed frame or silently switch target identity; placement uses the refreshed
+   frame's exact map, preserving the same origin/image/page and stored rotation.
+   Release build: 0 warnings/errors; 33 existing MVVM/history/architecture tests
+   pass. New end-to-end stamp, cancellation/receipt race and GUI cases remain in
+   whole-stage acceptance after the remaining B12 logic and visual adapters.
    Chooser state assignment before code: portable ViewModel loads metadata only
    on explicit activation, retains disabled definitions/required-signature text,
    and decodes only the currently selected allowed definition. One owned latest

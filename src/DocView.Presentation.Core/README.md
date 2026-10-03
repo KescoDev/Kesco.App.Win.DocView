@@ -335,3 +335,11 @@ decodes, writes or copies the page. Capture transfers one proposal, invalidation
 releases borrowed state. The initial complete-page path requires stored rotation
 to match the displayed rotation; dirty-save/commit reservation and WPF wiring are
 separate unfinished work. Shared coordinate math lives in Imaging.Contracts.
+
+DocumentStampWorkflowViewModel owns one captured clean-image action across current
+review, ordinary chooser/DSP preparation, pointer interaction and reserved commit.
+Only final writing holds a shared history lease; confirmed receipts enter history
+(DIV-100) before refresh callbacks. Dirty refusal never resets a draft. Unknown
+outcome marks history uncertain, and late cancellation never hides a confirmed write.
+Parent invalidation/async disposal drain prompts and release the captured frame.
+WPF interaction adapters and whole-stage acceptance remain pending.
