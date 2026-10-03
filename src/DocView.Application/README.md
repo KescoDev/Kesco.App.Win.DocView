@@ -320,5 +320,12 @@ verify exact selected bytes against a changed stamp definition, not just ID/leng
 IStampBitmapDecoder isolates selected-image decoding from permission/placement.
 Its returned straight-alpha pixels and physical DPI are technical preview data,
 never a committed stamp. The process adapter shares bounded admission with editor
-previews; no full-page cache is involved. BMP is the initial admitted format.
+previews; no full-page cache is involved. BMP and a bounded PNG subset are admitted.
+
+DocumentStampOverlayService reads existing layers for one visible page, separately
+from new-stamp chooser permissions. It checks actual persisted signatures against
+B11 reviews and retains saved page rotation; a separate call transfers one regular
+appearance, bounded to 8 MiB. Read-only/signed images remain eligible. No global
+cache, physical editing owner, mutation or implied save receipt is created. Caller
+owns cancellation, result lifetime and decode; WPF composition is still pending B12.
 

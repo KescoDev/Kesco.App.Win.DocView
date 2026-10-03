@@ -364,3 +364,10 @@ to transfer at most 8 MiB for one definition. Unavailable/missing/oversized data
 does not become a placeholder. Private bytes never enter diagnostics; native
 decode and final unchanged-definition checks belong to later stamp workflow steps.
 
+SqlDocumentStampOverlayReader uses fn_ШтампыНаИзображении for existing layers,
+with exact-origin/image read guards independent of CanAdd/write permissions. Page
+metadata retains signature identity/geometry, encoded length and separate stored
+page rotation. The selected appearance query is bounded by signature ID and 8 MiB.
+Application cross-checks signature revisions; the TVF's existing NOLOCK is not
+presented as transactional consistency. SQL2008R2 syntax, no schema changes.
+

@@ -1,7 +1,7 @@
 # B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
 
 Статус: реализованы metadata chooser read, ограниченное чтение выбранного encoded
-bitmap и BMP/PNG decode/worker/adapter foundation; остальные image formats,
+bitmap, BMP/PNG decode/worker/adapter и lazy existing-overlay read; остальные image formats,
 composition, placement/move/output и приёмка незавершены. Это часть
 [B12](document-editing-assignment.md), а не завершение B13 сохранения.
 
@@ -131,6 +131,32 @@ composition, placement/move/output и приёмка незавершены. Э�
    X/Y/Zoom/Rotate и отдельный page rotation. Lazy per-page overlay, revision
    invalidation, source rights checks. Не открывать физический editing owner для
    signed source: текущий запрет переписывания любой подписанной страницы остаётся.
+   Read assignment before code: use `fn_ШтампыНаИзображении` for existing rows,
+   not the chooser's right-to-add function. Exact document origin/image read access
+   is sufficient; do not require editable property fields. Request one one-based
+   page and its `vwИзображенияДокументовСтраницы.УголПоворота`, default zero only
+   when no rotation row exists. Metadata projection excludes image bytes; <=4096
+   rows, real signature IDs, complete nullable DB geometry preserved until validated.
+   Match every row against the exact B11 persisted signature revision before/after
+   reading, including missing rows. Read one regular appearance by signature ID
+   only on demand, <=8 MiB, between equal page reviews. Internal mark uses the
+   separate client artwork, never an ordinary definition fallback. Capture rotation
+   and appearance length in review equality; bytes remain immutable and private.
+   No cache, mutation, full image editing owner or added schema objects. Deadline
+   30 s, caller cancellation, common safe logs. TVF's historical NOLOCK remains a
+   known read limitation, not proof of transactional consistency/commit authority.
+   Source audit found `SetStampsOnImageModel` does not forward StampItem.Zoom to
+   RawStamp. Retain Zoom as persisted data here; decide its display mapping only
+   after completing the geometry/output audit, not by quietly discarding the value.
+   Add tests after all stage logic/visual: read-only access, duplicates/missing rows,
+   null geometry, wrong page/image, source/rotation/signature change, lazy bounded
+   blobs, cancellation and no reuse of chooser permissions for existing overlays.
+   Implemented `DocumentStampOverlayService` and `SqlDocumentStampOverlayReader`:
+   metadata page/rotation and separate bounded regular appearance, with exact B11
+   signature comparison. Existing layers require read access, never CanAdd/All fields.
+   No WPF composition or pixel rendering is claimed. Focused format/verify, Release
+   build (0 warnings/errors), four existing architecture tests and plan consistency
+   pass; new SQL/service/GUI acceptance follows the complete B12 stage.
 4. **Placement/commit:** portable captured intent и предварительный слой без
    выдуманного DB ID. Dirty guard ведёт к реальному B13 receipt; пока его нет,
    исходный dirty draft не объявлять saved и stamp mutation не разрешать.
