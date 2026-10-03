@@ -7,10 +7,18 @@ Baseline: `docView_old` cda8bc4; исходники CP1251 читать с яв�
 веток EForm/бухгалтерии/подписей. Непроверенные ветки ниже остаются заданиями,
 а не автоматически выбранными правилами. Исходная схема неизменна.
 Domain/Application, SQL atomic store и portable properties ViewModel добавлены;
-WPF/composition, остальные a–f и stage tests/GUI ещё не приняты.
+также добавлены signature service/SQL adapter, наблюдаемые post-commit follow-ups
+и bounded SimilarDocs read с source predicates. Links Domain/Application/SQL и
+property/own-sign replay engine добавлены; signature receipt содержит canonical
+post-trigger snapshot из write transaction, history не удерживает web/financial
+content bodies. WPF/composition, Core link/signature commands, registration/lifetime
+общего history, EForm write/handoff и stage tests/GUI ещё не приняты.
 Проверка этого increment: Release build 0 warnings/errors, focused dotnet format
 и verify-no-changes; plan consistency 21 areas / 42 scenarios. SQL runtime нового
-store ещё не проверен; это не stage acceptance и не parity evidence.
+store ещё не проверен; это не stage acceptance и не parity evidence. Read-only
+SearchLinkedPreviewContext не получает B11 write capability. Исправлено разделение
+scalar/table DECLARE: исходный неверный синтаксис воспроизведён на local SQL Server;
+это точечная проверка, не выполнение новых business queries.
 
 ## Источники и границы
 
@@ -125,17 +133,59 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
   при true — отмечает read/open message, а его FormClosed вызывает OnAddedDocSign(false).
   Поэтому captured RemoveFromWork теряется при отправке сообщения. Требуется DIV
   перед исправлением, а не утверждение source правильности post-commit orchestration.
+  Решение DIV-072: confirmed receipt, наблюдаемые read/end-work, потом explicit message
+  editor; failure/cancel позднего шага не повторяет подпись. DIV-073 объединяет
+  удаление confirmation transactions и final signature в один conditional transaction;
+  basis rows не удаляются, новая transaction revision требует нового подтверждения.
 - SignDocumentPanel сначала вызывает save/dirty guard, потом выбор employee-for,
   потом signature. Receipt precedes read marks/message/end-work. Sending message
   opens explicit recipient editor; cancellation последнего шага не отменяет
-  уже записанную подпись. Финансовые удаления при снятии final — отдельная
-  подтверждаемая операция; нужна проверка TransactionDALC до её реализации.
+  уже записанную подпись. Финансовые удаления при снятии final — отдельный явный
+  выбор внутри той же conditional transaction, DIV-073. TransactionDALC read/delete
+  paths проверены; внешние бухгалтерские write branches остаются отдельным заданием.
+  Sign-and-remove предлагается только actual actor, как source chooser; удаляются
+  все placements captured workspace employee (MainFormDialog.curEmpID), не employee-for.
+  Права этого employee повторно проверяет WorkBatchService. Read/work receipts
+  наблюдаются до следующего await/cancellation через SignaturePostCommitService.
 - Similar procedure использует type hierarchy, normalized number, configurable
   person/date similarity. NULL date имеет специальную fallback семантику. Result
   содержит Rights и HasData. **Legacy FillLV показывает name/number/description
   даже для Rights=0, только делает строку серой.** Новый hidden-data policy требует
   отдельного DIV до реализации, не утверждать, что SQL был permission filtered.
+  DIV-070 реализован в новом Similar reader; link/cycle branch ещё pending.
+  DIV-074 заменяет 100-character person CSV/early varchar conversion на bounded
+  XML IDs и Unicode normalization copy. Сохраняется source AND несовпадения
+  наборов (subset/superset подходят), ASCII-digit/НомерInt branch, NULL-date fallback,
+  unnamed parent expansion и type mode 0/1/2. Страницы до 100, ID order стабилен.
   Merge/use-existing/leave-new/cancel — разные действия, merge executable в B13.
+
+## Оставшиеся обязательные задания этого этапа
+
+- Links: typed read/check/add/delete/order ports, полная raw dependency locking
+  вокруг исходных procedures/trigger side effects, authorized receipts и cycle privacy.
+  DIV-075: captured root/target contexts, endpoint property baselines, exact link
+  revisions; transactional bounded ancestor/descendant traversal (4096 documents /
+  16384 relations), direct/reverse/indirect enum без hidden details. General popup
+  deletion запрещает field links; source sp_MakeDocsLink + trigger выполняются
+  внутри outer transaction, receipt читает actual post-trigger relation.
+- Properties: Similar warning до write, явный merge/save handoff в B13; selections
+  с role/historical-validity display и lazy directory names; stage composition.
+- Signatures: dirty/save guard, source employee chooser/options, remove confirmation,
+  shared history registration/replay собственных signature identities (новые даты/IDs
+  при redo), field/capability refresh. Stamp geometry editor/move принадлежит B12.
+- Общий history: реквизиты+editable persons — одно атомарное replay action; recheck
+  current rights и full expected committed revision. Исследовать source policy,
+  когда property edit выводит документ из исходного catalog/query, перед выбором
+  history authority. Не считать наличие service methods завершённым undo workflow.
+  Решения DIV-076/077: целое property action, current visible card для Catalog/Search
+  при сохранении Work/Shared origin; explicit replay confirmations. Own-sign undo
+  сохраняет scope/employee-for/geometry, новый ID/date при redo; financial/foreign
+  remove не записывается в undo и всегда инвалидирует redo. Post-trigger snapshot
+  подписи возвращается из той же transaction для защиты последующего replay.
+- EForm: полностью изучить CreateEForm/child-form/DocData save semantics; actual
+  server editor остаётся deferred URL gate, локальный HTML не подменяет save contract.
+- После всех этих logic tasks: source-based WPF layout → tests/SQL/simulation/GUI
+  → debug/commit. Сейчас build-only; автоматически следующий этап не принимается.
 
 ## Архитектура и последовательность всей логики
 

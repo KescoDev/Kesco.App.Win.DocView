@@ -231,7 +231,11 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
         EditableFields = DocumentPropertyRules.EditableFields(snapshot, new(snapshot.Values.TypeId, snapshot.HasCustomName, false, true));
         State = DocumentPropertyEditorState.Viewing;
     }
-    private void Unavailable() { Original = null; Review = null; EditableFields = DocumentPropertyFields.None; State = DocumentPropertyEditorState.Unavailable; Status = "Документ или права этого источника недоступны. Запись не выполнена."; }
+    private void Unavailable()
+    {
+        Original = null; Draft = null; Review = null; ConflictingSnapshot = null; EditableFields = DocumentPropertyFields.None;
+        State = DocumentPropertyEditorState.Unavailable; Status = "Документ или права этого источника недоступны. Запись не выполнена.";
+    }
     private void ReturnToEdit(string message) { State = DocumentPropertyEditorState.Editing; Status = message; }
     private static string Message(DocumentPropertyIssue issue) => issue switch
     {

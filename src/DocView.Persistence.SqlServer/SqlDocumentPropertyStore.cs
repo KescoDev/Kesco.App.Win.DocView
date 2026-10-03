@@ -50,18 +50,13 @@ public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor data
         if (original.Persons.IsDefault || original.Persons.Length > 1024 || original.Signatures.IsDefault || original.Signatures.Length > 4096)
             throw new ArgumentException("Invalid property baseline.", nameof(review));
         var values = Parameters(context, original.DocumentId, out var prelude, out var filter);
-        Put(values, "Expected", original.Values, original.PersistedDate);
+        AddExpected(values, original);
         var candidate = review.Validation.Candidate;
         DateTime? newDate = candidate.Date == original.Values.Date ? original.PersistedDate : candidate.Date?.ToDateTime(TimeOnly.MinValue);
         Put(values, "New", candidate, newDate);
-        values["ExpectedActor"] = original.ActorId; values["ExpectedSavedBy"] = original.SavedBy; values["ExpectedSavedAt"] = original.SavedAt;
-        values["ExpectedModifiedBy"] = original.ModifiedBy; values["ExpectedModifiedAt"] = original.ModifiedAt;
-        values["ExpectedData"] = original.HasElectronicData; values["ExpectedAutoNumber"] = original.AutoNumberMode;
-        values["ExpectedOriginalHasName"] = original.HasCustomName;
-        values["ExpectedPersonsXml"] = Persons(original.Persons); values["ExpectedSignaturesXml"] = Signatures(original.Signatures);
         values["PersonsXml"] = Selection(review.Draft.EditablePersonIds);
         values["ExpectedHasName"] = review.Facts.HasCustomName; values["ExpectedCountry"] = review.Facts.CountryConfirmationRequired;
-        var sql = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;" + DocumentPropertySql.Actor + DocumentPropertySql.WriteLocks + prelude + $"""
+        var sql = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;" + DocumentPropertySql.Actor + DocumentPropertySql.WriteLocks + DocumentPropertySql.AuthorityLocks(context) + prelude + $"""
             IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
             IF ({DocumentPropertySql.Allowed(context)})<>127 RETURN;
             DECLARE @PropertyOutcome int=0;
@@ -84,11 +79,23 @@ public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor data
         return new((DocumentPropertyWriteOutcome)rows[0].Outcome, snapshot);
     }
 
-    private static Dictionary<string, object?> Parameters(DocumentReadContext context, int documentId, out string prelude, out string filter)
+    /// <summary>Shared B11 provider helper for exact-origin read parameters; returned values contain no connection/transaction.</summary>
+    internal static Dictionary<string, object?> Parameters(DocumentReadContext context, int documentId, out string prelude, out string filter)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
         var values = new Dictionary<string, object?> { ["DocumentId"] = documentId };
         (prelude, filter) = DocumentReadSql.For(context, values); return values;
+    }
+
+    /// <summary>Binds complete original metadata/person/signature revisions for property and signature conditional batches.</summary>
+    internal static void AddExpected(Dictionary<string, object?> values, DocumentPropertySnapshot original)
+    {
+        Put(values, "Expected", original.Values, original.PersistedDate);
+        values["ExpectedActor"] = original.ActorId; values["ExpectedSavedBy"] = original.SavedBy; values["ExpectedSavedAt"] = original.SavedAt;
+        values["ExpectedModifiedBy"] = original.ModifiedBy; values["ExpectedModifiedAt"] = original.ModifiedAt;
+        values["ExpectedData"] = original.HasElectronicData; values["ExpectedAutoNumber"] = original.AutoNumberMode;
+        values["ExpectedOriginalHasName"] = original.HasCustomName;
+        values["ExpectedPersonsXml"] = Persons(original.Persons); values["ExpectedSignaturesXml"] = Signatures(original.Signatures);
     }
 
     private static void Put(Dictionary<string, object?> values, string prefix, DocumentPropertyValues fields, DateTime? date)
@@ -123,7 +130,7 @@ public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor data
     private static string Stamp(DateTime value) => value.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture);
 
     /// <summary>Reads bounded provider-generated XML with prohibited DTDs; rows remain detached from disposed SQL resources.</summary>
-    private static ImmutableArray<T> Parse<T>(string xml, string root, string item, int maximum, Func<XElement, T> map)
+    internal static ImmutableArray<T> Parse<T>(string xml, string root, string item, int maximum, Func<XElement, T> map)
     {
         using var input = new StringReader(xml);
         using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 2_097_152 });
@@ -133,7 +140,8 @@ public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor data
         return elements.Select(map).ToImmutableArray();
     }
 
-    private static DocumentPropertySnapshot? Snapshot(IReadOnlyList<PropertyRow> rows, int documentId)
+    /// <summary>Materializes detached property/signature read rows; complete stage stores share this exact bounded revision mapping.</summary>
+    internal static DocumentPropertySnapshot? Snapshot(IReadOnlyList<PropertyRow> rows, int documentId)
     {
         if (rows.Count == 0) return null;
         if (rows.Count != 1 || rows[0].DocumentId != documentId) throw new InvalidDataException("Invalid property snapshot scope.");
@@ -151,7 +159,8 @@ public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor data
     }
 
     private sealed record FactRow(int TypeId, bool HasCustomName, bool CountryConfirmationRequired, bool PersonsAuthorized);
-    private sealed class PropertyRow
+    /// <summary>SQL projection contract reused by the B11 signature projection; never leaves the provider assembly.</summary>
+    internal class PropertyRow
     {
         public int Outcome { get; set; }
         public int DocumentId { get; set; }

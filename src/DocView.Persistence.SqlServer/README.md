@@ -8,6 +8,15 @@ Original writable views/triggers normalize numbers and own audit/rights/notifica
 Receipts preserve raw dates and expose reduced capabilities if an intentional edit
 leaves the captured catalog/filter. No schema changes. Runtime/stage coverage is pending.
 
+SqlDocumentSignatureStore reuses sp_ПодписиДокумента's display/output contract,
+including creator/editor pseudo-rows. Mutations lock/check full property, content,
+employee and financial facts; deletion of confirmation transactions and final sign
+is one transaction. Before/after row sets identify the inserted signature safely.
+Electronic content/financial opaque revisions are bounded, never presentation fields.
+SqlSimilarDocumentReader preserves sp_ПохожиеДокументы predicates with bounded XML
+IDs, Unicode normalization and authorized page projection (DIV-070/074). These new
+queries are build-checked only; SQL runtime and full B11 acceptance remain pending.
+
 B10 in progress: SqlDocumentContentReader reads complete authorized metadata,
 exact-page rotation, read-only copy roots and electronic form URL via DataAccess.
 SqlArchiveCopyRequester is disabled by default; only explicitly enabled production
@@ -315,4 +324,14 @@ SearchPersons joins SID-scoped vwЛицаИспользуемые to authorized 
 source word-prefix hints. Each explicit choice inserts one row through the
 original recent-use view/trigger in an owned transaction. The existing trigger
 retains UTC timestamps and its 200-person cap; no schema object is created or changed.
+
+B11 property/signature/link stores use DataAccess-owned conditional transactions
+and preserve original writable views/procedures/triggers. Signature receipts include
+canonical post-trigger state before commit. Link checks return only obstruction kinds,
+not hidden path metadata; bounded ancestor/descendant range locking protects source
+NOLOCK reads before sp_MakeDocsLink. Selected order/delete rows compare full revisions.
+ScopedSql namespaces provider-owned variables for independent root/target contexts,
+preserving quoted strings/XML attributes. Read-only linked-search previews cannot write;
+shared membership/grants remain locked. No DDL/build schema checks or write retries.
+SQL2008R2 syntax is targeted; new B11 runtime/production acceptance is still pending.
 

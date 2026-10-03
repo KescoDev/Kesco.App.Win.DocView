@@ -158,6 +158,8 @@ public static class DocumentPropertyRules
             var previous = original.Persons.Where(x => x.Position == 0 && !derived.Contains(x.PersonId)).Select(x => x.PersonId).Distinct().ToHashSet();
             Locked(DocumentPropertyFields.Persons, !previous.SetEquals(draft.EditablePersonIds));
             int personCount = derived.Union(draft.EditablePersonIds).Count();
+            if (original.Persons.Count(x => derived.Contains(x.PersonId)) + draft.EditablePersonIds.Length > 1024)
+                errors.Add(DocumentPropertyIssue.InvalidPersons);
             if (personCount == 0) errors.Add(DocumentPropertyIssue.MissingPersons);
             // Preserve the source passport exception only in the changed-property branch.
             if (personCount == 1 && (candidate == before || candidate.TypeId != 2167)) confirmations.Add(DocumentPropertyIssue.SinglePerson);

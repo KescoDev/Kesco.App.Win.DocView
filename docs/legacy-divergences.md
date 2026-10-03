@@ -1398,3 +1398,105 @@ PersonDALC.CheckPersonsCountry использует TOP 1 без ORDER BY сре
 резидентность. Это детерминированная проверка всех выбранных лиц, текущих, а не
 исторических карточек. Серверные права, схема и triggers не меняются.
 Статус: решение до provider implementation; stage tests/GUI pending.
+
+## DIV-072 — «Убрать из работы» не теряется после отправки сообщения о подписи
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+SignDocumentPanel.AddSign получает RemoveFromWork в SelectSignEmployeeDialog.
+При sendMessage=false вызывает OnAddedDocSign(remove); при true открывает
+SendMessageDialog, а smd_FormClosed вызывает OnAddedDocSign(false). Выбор remove
+в этой ветке теряется. Рекомендуем после confirmed signature receipt отдельно
+наблюдать выбранные post-commit действия: read marks и явное завершение работы,
+затем редактор сообщения. Отмена/ошибка сообщения или рабочего действия не
+маскируется под неудачу подписи и не вызывает повторную подпись. После receipt
+подпись уже существует; отмена дальнейших действий не откатывает её.
+Schema/triggers неизменны. Статус: source/решение; implementation/tests pending.
+
+## DIV-073 — Финансовые операции и снятие завершающей подписи атомарны
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+SignDocumentPanel.RemoveControl_Click сначала вызывает TransactionDALC.GetCount
+для basis И confirmation rows, затем DeleteTransaction удаляет только confirmation
+rows, и DeleteSignItem выполняется отдельно. При отказе server signature trigger
+финансовые строки уже могут быть удалены. Рекомендуем одно явно подтверждаемое
+действие: сравнить полный снимок разрешённых confirmation transactions и подписи,
+удалить только эти transactions и выбранную final signature в одной транзакции
+через исходные writable objects. При отказе подписи удаления откатываются.
+Basis transactions сохраняются; предупреждение сообщает именно число удаляемых
+confirmation rows. Новые/изменённые rows требуют нового review. Права на финансовые
+операции и server signature restrictions не обходятся. Внешняя бухгалтерия не
+участвует в этой локальной операции, пользовательская схема не меняется.
+Статус: source/решение; provider/tests/GUI pending.
+
+## DIV-074 — Похожие документы без усечения лиц и Unicode-номера
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+sp_ПохожиеДокументы принимает список лиц как nvarchar(100) и номер как varchar(50):
+длинный CSV может усечь идентификатор, а Unicode-номер теряет символы до
+fn_ReplaceRusLat. Рекомендуем parameterized provider query с bounded XML IDs
+и Unicode-поисковой копией через ту же существующую функцию БД. Исходный номер
+остаётся в draft. При сравнении номера с цифрами и невозможности представить
+нормализованный ключ в имеющемся varchar-поле результат пустой, а не совпадение
+с потерянными символами. Для номера без ASCII-цифр сохраняется исходная отдельная
+ветка по НомерInt IS NULL и person/date policy, без сравнения буквенного ключа.
+Сохраняем hierarchy, type similarity mode, особую NULL-date ветку и source
+проверку несовпадения лиц (двустороннее отличие через AND, включая subset/superset).
+Авторизация — DIV-070; только доступные результаты, страницы по 100 со стабильным
+порядком document ID. Схема и исходная процедура остаются неизменны.
+Статус: query implemented; tests/GUI pending.
+
+## DIV-075 — Связи: целостная проверка и условная запись
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+DocLinksDALC.CheckDocLink читает return parameter до закрытия reader, source
+sp_CheckDocsLink/sp_MakeDocsLink читают граф с NOLOCK; popup deletion/order не
+сравнивают выбранные rows с текущими. Между preflight и write граф, подписи или
+права могут измениться. Рекомендуем typed preflight, затем одну conditional
+transaction с повторной авторизацией обоих captured contexts, revisions endpoints
+и выбранных relations. Range locks охватывают ancestor/descendant paths и
+cardinality/order ranges; source procedure/trigger сохраняют их бизнес-правила.
+Self-link явно запрещён. Перестановка меняет только две выбранные relations
+одного captured направления/группы; unknown/changed row не заменяется другой.
+Popup не удаляет field link, как source MenuList; отдельные form workflows не
+получают это право автоматически. Промежуточные скрытые documents не передаются
+клиенту: цикл сообщает только категорию (DIV-070).
+Обход ограничен 4096 документами и 16384 relations, с конечным deadline; при
+превышении операция явно отклоняется, а не разрешает непроверенную связь.
+Это технический предел новой реализации; большой production graph требует
+измерения и согласованной настройки. Нет DDL, retry или обхода исходных triggers.
+Статус: решение до implementation; tests/GUI и SQL runtime pending.
+
+## DIV-076 — История реквизитов сохраняет целое действие и повторно проверяет доступ
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+UndoRedoCommands.EditDocProp/RedoEditDocProp и AddPerson/RemovePerson выполняются
+раздельно; undo обращается по ID без исходного catalog/query filter. Рекомендуем
+одну запись history для actual atomic metadata+editable-person receipt. Replay
+сравнивает полную последнюю committed revision, выполняет новое review и одну
+условную transaction; новые предупреждения требуют явного подтверждения.
+Для Work/Shared сохраняются исходные membership/grant constraints. Для Catalog
+и поиска history читает document как самостоятельный visible card, потому что
+собственная правка могла вывести его из навигационного фильтра; текущий доступ
+к самому документу и actual actor проверяются заново. Captured snapshot не
+предоставляет права. Изменение другим действием не перезаписывается. Audit/derived
+persons восстанавливаются только исходными triggers, не поддельными timestamps.
+Статус: решение до implementation; tests/GUI pending.
+
+## DIV-077 — История подписи сохраняет scope, employee-for и безопасные границы
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+SignDocumentPanel.DeleteSignItem передаёт isImage=true и item.Employee в undo
+даже для form signature; UndoRedoCommands.RedoSign получает новую дату/ID, но
+не сохраняет stamp geometry. После удаления финансовых confirmation rows legacy
+undo восстанавливает только подпись и создаёт видимость отмены целого действия.
+Рекомендуем собственные подписи восстанавливать в правильном form/image scope,
+с employee-for и actual geometry, заново проверяя текущие полномочия/содержимое.
+Новый серверный ID/date сохраняются для следующего replay. Post-commit сообщения,
+read marks и work removal не повторяются при redo подписи. Financial remove
+не помещается в undo до отдельного контракта восстановления финансовых rows:
+предупреждение до операции явно сообщает необратимость этого действия в history.
+Foreign-actor removal также не помещается в undo, как source own-sign policy.
+Любая подтверждённая mutation отменяет redo; отсутствие безопасного undo не
+сохраняет устаревшую ветку redo. Canonical post-trigger signing snapshot должен
+быть получен внутри write transaction, а не поздним незащищённым перечитыванием.
+Статус: решение до implementation; tests/GUI pending.

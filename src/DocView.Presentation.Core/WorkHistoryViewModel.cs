@@ -40,6 +40,12 @@ public sealed class WorkHistoryViewModel(WorkHistory history) : INotifyPropertyC
     public void RecordShared(SharedFolderKey folder, WorkBatchReceipt receipt) { EnsureRegistration(); history.RecordShared(folder, receipt); Changed(); }
     /// <summary>Registers a confirmed explicit/automatic message tuple before the next cancellable operation starts.</summary>
     public void RecordRead(MessageReadReceipt receipt) { EnsureRegistration(); history.RecordRead(receipt); Changed(); }
+    /// <summary>Registers an atomic property/person commit before cancellable reloads or owner shutdown.</summary>
+    public void RecordProperties(DocumentReadContext context, DocumentPropertySnapshot before, DocumentPropertyWrite receipt)
+    { EnsureRegistration(); history.RecordProperties(context, before, receipt); Changed(); }
+    /// <summary>Registers a confirmed signature receipt immediately; unsafe financial/foreign undo still invalidates redo.</summary>
+    public void RecordSignature(DocumentSignatureSnapshot before, DocumentSignatureReceipt receipt, bool added)
+    { EnsureRegistration(); history.RecordSignature(before, receipt, added); Changed(); }
     private void EnsureRegistration() { ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) throw new InvalidOperationException("History replay owns state."); }
     /// <summary>Enqueues undo/redo for one or several entries; does not use a timer to discover command completion.</summary>
     public Task ReplayAsync(bool forward, int count = 1)

@@ -1,0 +1,58 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Similarity read port; null means original editor authority was lost, never a successful empty match.</summary>
+public interface ISimilarDocumentReader
+{
+    /// <summary>Reads only visible candidates, excludes the edited document and preserves original type/date/person matching.</summary>
+    Task<SimilarDocumentPage?> ReadAsync(SimilarDocumentQuery query, PageRequest page, CancellationToken token);
+}
+
+/// <summary>B11 duplicate-warning lookup for a captured property review; merge/use-existing remains an explicit B13 handoff.</summary>
+/// <remarks>Caller owns the read task and invalidates it on any draft change. One finite deadline, no UI context,
+/// writes, found-set mutation or retry. Typed/derived/signature-protected people are combined without legacy CSV truncation.
+/// This warning does not guarantee uniqueness against concurrent edits to other documents.</remarks>
+public sealed class SimilarDocumentService(ISimilarDocumentReader reader, ILogger<SimilarDocumentService> logger)
+{
+    /// <summary>Builds a bounded lookup from valid immutable input, preserving original number/date rather than display captions.</summary>
+    public async Task<SimilarDocumentPage?> ReadAsync(DocumentPropertyReview review, SimilarDocumentMode mode, PageRequest page, CancellationToken token)
+    {
+        if (!review.Validation.IsValid || !Enum.IsDefined(mode) || page.Size > 100) throw new ArgumentException("Invalid similarity review/page.");
+        var people = review.Original.Persons.Where(x => x.Position != 0 || x.SignatureProtected).Select(x => x.PersonId)
+            .Union(review.Draft.EditablePersonIds).Order().ToImmutableArray();
+        if (people.Length is < 1 or > 1024 || people.Any(x => x <= 0)) throw new ArgumentException("Invalid similarity person selection.");
+        var values = review.Validation.Candidate;
+        var query = new SimilarDocumentQuery(review.Context, review.Original.DocumentId, values.TypeId, values.Number, values.Date, people, mode);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        var id = Guid.NewGuid().ToString("N"); var watch = Stopwatch.StartNew(); string outcome = "Failed";
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = id,
+            ["Operation"] = "Properties.Similar",
+            ["DocumentId"] = query.CurrentDocumentId,
+            ["TypeId"] = query.TypeId,
+            ["Offset"] = page.Offset,
+            ["Provider"] = reader.GetType().Name
+        });
+        logger.LogInformation("Similarity read started");
+        try
+        {
+            var result = await reader.ReadAsync(query, page, linked.Token).ConfigureAwait(false); linked.Token.ThrowIfCancellationRequested();
+            if (result is not null && (result.Items.IsDefault || result.Items.Length > page.Size ||
+                result.Items.Any(x => x.DocumentId <= 0 || x.DocumentId == query.CurrentDocumentId || x.TypeId <= 0 ||
+                    x.Name is null || x.Name.Length > 100 || x.TypeName is null || x.TypeName.Length > 100 ||
+                    x.Number is null || x.Number.Length > 50 || x.Description is null || x.Description.Length > 500) ||
+                result.Items.Select(x => x.DocumentId).Distinct().Count() != result.Items.Length)) throw new InvalidDataException("Invalid similarity page.");
+            outcome = result is null ? "Unavailable" : "Completed"; return result;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new DocumentPropertyException(id, false); }
+        catch (Exception error) { logger.LogError(error, "Similarity read failed: {ExceptionType}", error.GetType().Name); throw new DocumentPropertyException(id, false); }
+        finally { logger.LogInformation("Similarity read ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+    }
+}

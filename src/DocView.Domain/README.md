@@ -171,3 +171,13 @@ creator/editor audit, person row revisions and all signature revisions for CAS.
 Readonly values and derived/signature-protected people survive editing; no-number
 is presentation intent, not a new database column. Complete stage validation is pending.
 
+DocumentSignatures retains real/audit signature rows, original kind values and
+typed image/form scope. Full review tokens remain opaque and must never be logged.
+SimilarDocuments defines visible bounded match pages and source mode choices;
+its subset/superset matching is intentionally different from strict person-set equality.
+
+DocumentLinks retains captured endpoints, direction, field/type group and exact
+persisted relation revisions. Popup deletion excludes field links; group-aware order
+exchange and self-link rejection are explicit rules. Graph/visibility checks remain
+behind Application ports and never expose hidden intermediate document identities.
+

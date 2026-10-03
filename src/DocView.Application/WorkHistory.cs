@@ -37,7 +37,8 @@ public sealed record SharedWorkHistoryEntry(SharedFolderKey Folder, IReadOnlyLis
 /// End-work restores every removed placement and never reverses its incidental message reading.
 /// Explicit/automatic message marks share these stacks and replay captured ranges through MessageReadService.
 /// One provider transaction per work action; caller serializes calls and owns returned tasks. No retry or UI dependency.</remarks>
-public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? logger = null, MessageReadService? messages = null, SharedFolderService? shared = null)
+public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? logger = null, MessageReadService? messages = null,
+    SharedFolderService? shared = null, DocumentActionHistoryService? documents = null)
 {
     private readonly List<ArchiveHistoryEntry> undo = [];
     private readonly List<ArchiveHistoryEntry> redo = [];
@@ -67,6 +68,19 @@ public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? 
         if (receipt.Changes.Count > 100 || receipt.Changes.Any(x => x.Folder != folder.Membership)) throw new ArgumentException("Invalid shared history scope.");
         Record(new SharedWorkHistoryEntry(folder, Array.AsReadOnly(WorkBatchService.CaptureChanges(receipt.Changes))));
     }
+    /// <summary>Registers metadata and editable persons as one confirmed action; a no-op leaves both history stacks intact.</summary>
+    public void RecordProperties(DocumentReadContext context, DocumentPropertySnapshot before, DocumentPropertyWrite receipt)
+    {
+        if (documents is null) throw new InvalidOperationException("Document history service is not configured.");
+        if (documents.Capture(context, before, receipt) is { } entry) Record(entry);
+    }
+    /// <summary>Registers a safe own signature action; any committed non-undoable removal still clears redo.</summary>
+    public void RecordSignature(DocumentSignatureSnapshot before, DocumentSignatureReceipt receipt, bool added)
+    {
+        if (documents is null) throw new InvalidOperationException("Document history service is not configured.");
+        if (documents.Capture(before, receipt, added) is { } entry) Record(entry);
+        else if (receipt.Outcome == DocumentSignatureOutcome.Committed) redo.Clear();
+    }
     private void RecordChanges(IReadOnlyList<WorkMembershipChange> changes) =>
         Record(new WorkHistoryEntry(Array.AsReadOnly(WorkBatchService.CaptureChanges(changes))));
     private void Record(ArchiveHistoryEntry entry)
@@ -88,7 +102,18 @@ public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? 
             {
                 token.ThrowIfCancellationRequested(); var entry = from[^1];
                 bool applied;
-                if (entry is SharedWorkHistoryEntry sharedWork)
+                ArchiveHistoryEntry replayed = entry;
+                if (entry is DocumentPropertyHistoryEntry property)
+                {
+                    var updated = await documents!.ReplayAsync(property, forward, token);
+                    applied = updated is not null; if (updated is not null) replayed = updated;
+                }
+                else if (entry is DocumentSignatureHistoryEntry signature)
+                {
+                    var updated = await documents!.ReplayAsync(signature, forward, token);
+                    applied = updated is not null; if (updated is not null) replayed = updated;
+                }
+                else if (entry is SharedWorkHistoryEntry sharedWork)
                     applied = await shared!.ChangeAsync(sharedWork.Folder, sharedWork.Changes.Select(x => x with { Present = forward ? x.Present : !x.Present }).ToArray(), token) is not null;
                 else if (entry is MessageHistoryEntry message)
                     applied = await messages!.ReplayAsync(message.Receipt, forward ? message.Receipt.WasRead : !message.Receipt.WasRead, token);
@@ -98,7 +123,7 @@ public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? 
                 }
                 else throw new InvalidOperationException("Unknown history entry.");
                 if (!applied) break;
-                from.RemoveAt(from.Count - 1); if (to.Count == Capacity) to.RemoveAt(0); to.Add(entry); completed++;
+                from.RemoveAt(from.Count - 1); if (to.Count == Capacity) to.RemoveAt(0); to.Add(replayed); completed++;
             }
             return completed;
         }

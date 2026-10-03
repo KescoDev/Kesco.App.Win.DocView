@@ -29,13 +29,16 @@ internal static class DocumentPropertySql
         SELECT @PropertyLock=КодДокумента FROM dbo.ДокументыДанные WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId;
         """;
 
-    internal static string Allowed(DocumentReadContext context) => context is SharedDocumentContext ? """
+    internal static string Allowed(DocumentReadContext context) => context is SearchLinkedPreviewContext ? "0" : context is SharedDocumentContext ? """
         CASE WHEN EXISTS(SELECT 1 FROM dbo.vwПапкиДокументовОбщийДоступ
           WHERE КодСотрудника=@SharedOwner AND КодПапкиДокументов=@SharedFolder AND Права=1) THEN 127 ELSE 0 END
         """ : "127";
 
+    /// <summary>Shared folder ancestry/grants stay locked through a B11 write; read-only linked-search previews never write.</summary>
+    internal static string AuthorityLocks(DocumentReadContext context) => context is SharedDocumentContext ? DocumentLinkSql.SharedAuthorityLocks : "";
+
     /// <summary>Canonical post-trigger receipt can leave the original catalog/filter by intentional edit; read permission never broadens.</summary>
-    internal static string Snapshot(DocumentReadContext context, string filter, bool receipt = false) => $"""
+    internal static string Snapshot(DocumentReadContext context, string filter, bool receipt = false, string extraColumns = "") => $"""
         SELECT TOP(2) @PropertyOutcome AS Outcome,d.КодДокумента AS DocumentId,@PropertyActor AS ActorId,
           d.КодТипаДокумента AS TypeId,d.НазваниеДокумента AS Name,d.НомерДокумента AS Number,d.ДатаДокумента AS PersistedDate,
           CONVERT(bit,d.Защищен) AS Protected,d.Описание AS Description,d.Сохранил AS SavedBy,d.Сохранено AS SavedAt,
@@ -51,13 +54,15 @@ internal static class DocumentPropertySql
             s.КодСотрудника AS ActorId,s.КодСотрудникаЗА AS EmployeeForId,s.Дата AS SignedAt,s.ТипПодписи AS Kind,
             s.КодШтампа AS StampId,s.Page,s.X,s.Y,s.Zoom,s.Rotate AS Rotation
             FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=d.КодДокумента ORDER BY s.КодПодписиДокумента FOR XML RAW('S'),ROOT('Signatures'),TYPE)) AS SignaturesXml
+          {extraColumns}
         FROM dbo.{(receipt ? "Документы" : "vwДокументы")} d JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=d.КодТипаДокумента
         WHERE d.КодДокумента=@DocumentId{(receipt ? "" : $" AND ({filter})")};
         """;
 
     /// <summary>Current selections include immutable derived/signed rows, so a draft cannot conceal them from country policy.</summary>
     internal const string Selections = """
-        DECLARE @Input xml=CONVERT(xml,@PersonsXml),@Selected table(PersonId int PRIMARY KEY);
+        DECLARE @Input xml=CONVERT(xml,@PersonsXml);
+        DECLARE @Selected table(PersonId int PRIMARY KEY);
         INSERT @Selected SELECT p.value('@Id','int') FROM @Input.nodes('/Persons/P') n(p);
         INSERT @Selected SELECT DISTINCT p.КодЛица FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=@DocumentId
           AND (p.Положение<>0 OR EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=p.КодДокумента AND s.Дата=p.Изменено))
@@ -142,5 +147,7 @@ internal static class DocumentPropertySql
           WHERE NOT EXISTS(SELECT 1 FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=@DocumentId AND p.КодЛица=x.value('@Id','int'));
         IF @@ROWCOUNT>0 SET @Changed=1;
         SET @PropertyOutcome=CASE WHEN @Changed=1 THEN 0 ELSE 1 END;
+        IF (SELECT COUNT(*) FROM dbo.ЛицаДокументов WHERE КодДокумента=@DocumentId)>1024
+          BEGIN RAISERROR('Property person receipt capacity exceeded',16,1); RETURN; END;
         """;
 }

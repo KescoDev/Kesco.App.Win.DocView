@@ -117,7 +117,7 @@ public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogge
         DocumentPropertyRules.Review(original, draft, facts, DateOnly.FromDateTime((clock ?? TimeProvider.System).GetLocalNow().DateTime)));
 
     /// <summary>Rejects malformed or cross-document snapshots before they can become an editor's concurrency baseline.</summary>
-    private static DocumentPropertySnapshot? Validate(DocumentPropertySnapshot? snapshot, int documentId)
+    internal static DocumentPropertySnapshot? Validate(DocumentPropertySnapshot? snapshot, int documentId)
     {
         if (snapshot is not null && (snapshot.DocumentId != documentId || snapshot.ActorId <= 0 || snapshot.Values is null || snapshot.Values.TypeId <= 0 ||
             snapshot.Values.Name is null || snapshot.Values.Number is null || snapshot.Values.Description is null ||

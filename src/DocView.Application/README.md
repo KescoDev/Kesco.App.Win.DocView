@@ -200,3 +200,20 @@ snapshot conflict retains the draft. Provider rechecks/locks through atomic comm
 Writes never retry, and uncertain cancellation/commit outcomes require reconciliation.
 Remaining B11 logic, View wiring and stage tests/GUI are pending.
 
+DocumentSignatureService rechecks full scope/content/employee/financial reviews
+and requires actual server add/remove receipts. SignaturePostCommitService yields
+confirmed read/work receipts before subsequent cancellation; failed later steps
+do not repeat the signature. MessageReady only requests an explicit recipient editor.
+SimilarDocumentService builds a bounded visible lookup from a captured property
+review without changing found results or merging documents. Stage wiring/coverage pending.
+
+DocumentLinkService captures both endpoint origins/revisions and safe graph categories;
+add/delete/order receipts describe actual relations after source trigger effects.
+DocumentActionHistoryService replays atomic metadata/person actions and own signatures
+through current rights and conditional providers. WorkHistory shares these LIFO stacks
+with placement/message actions; redo updates actual signature IDs/dates. Financial or
+foreign signature removal has no safe undo and clears redo. Property replay warnings
+require an explicit confirmation port. Same-transaction signature snapshots prevent
+history baselines from accidentally absorbing later edits; opaque bodies are reduced
+to SHA-256 fingerprints in history. Core wiring/stage runtime coverage are pending.
+
