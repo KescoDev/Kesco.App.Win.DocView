@@ -353,3 +353,9 @@ See [B11 validation](../../docs/features/document-properties-validation.md) and
 the five `Document*SqlStandTests`/`SimilarDocumentsSqlStandTests` files. Production
 server/accounting integration and SQL2008R2 runtime acceptance remain open.
 
+SqlDocumentStampCatalogReader implements B12 chooser metadata through the existing
+fn_ПраваНаУстановкуШтампов, with exact-origin/image/write guards and a 4097-row
+overflow sentinel. It preserves disabled choices/required approvals and transfers
+only bitmap length. Server TVF LOB materialization remains legacy behavior. No DDL,
+stamp mutation or durable permission is implied. New stamp runtime/tests/UI are pending.
+

@@ -203,3 +203,7 @@ final stable bucket without overflow and retains it through undo/redo. Existing
 labels are never renumbered. Portable visible projections use that same order;
 native rendition/output tests remain in the whole-stage B12 acceptance phase.
 
+DocumentStampDefinition describes an image-specific chooser option, including a
+captured CanPlace decision and private approval explanation. It owns no bitmap,
+file or SQL state; Application rechecks the review and the server owns final rights.
+

@@ -46,7 +46,10 @@ decode. Сохранение остаётся B13; UI composition/viewport и B1
 `bitmapThumbnail` и `bitmapForView` раздельны и заполняются лениво. `IsSelectedSingle`
 при снятии выбора освобождает `bitmapForView`, сохраняя миниатюру; `Dispose` освобождает
 оба. Поэтому этот путь legacy не сохраняет несколько полных страниц для возврата
-к ним. Текущий displayed frame нужен и при отключённом кэшировании.
+к ним внутри одной модели. На следующем уровне `DocViewImageEditor.imageModelsCache`
+удерживает целые `ImageModel`; поэтому он может удерживать и последнюю выбранную
+полную страницу разных документов. Это отдельный lifetime, а не общий page LRU.
+Текущий displayed frame нужен и при отключённом кэшировании.
 
 После logic/config wiring (UI отсутствует) выполнить cache regression/adapter
 tests: enabled hit без повторного decode, disabled repeats, source evidence mismatch,

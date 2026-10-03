@@ -305,3 +305,9 @@ seal evidence and current authority are required even for a hit; revision/freeze
 close releases owner entries. Typed EditingRenderEvents contain only safe outcomes,
 dimensions and counts. Viewport scheduling and new B12 acceptance remain pending.
 
+DocumentStampCatalogService reads image-specific chooser metadata between matching
+B11 signature reviews. Disabled choices retain their required-approval explanation;
+no bitmap collection, write, editor bypass or substitute actor is produced. Stamp
+ACL remains advisory until the existing commit trigger rechecks it. Chooser
+composition and complete B12 acceptance are tracked in the stamp assignment.
+

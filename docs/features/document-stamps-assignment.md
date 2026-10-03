@@ -1,0 +1,101 @@
+# B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
+
+Статус: анализ исходников и задание; metadata chooser read foundation реализован,
+но composition, выбранный bitmap, placement/move/output и приёмка незавершены. Это часть
+[B12](document-editing-assignment.md), а не завершение B13 сохранения.
+
+## Проверенные источники
+
+- `MainFormDialog.UpdateCommand_SetStamp/SetDSP`, `On_SetStamp/On_SetDSP`:
+  один отображаемый объект и реальный DocumentID; повторный ДСП отключён.
+  `IsDisplayedSingle` проверяет выбор/отображение, не число изображений документа.
+  Не вводить запрет штампа на документ с несколькими вариантами изображения.
+- `SelectStampDialog` и `StampDALC.GetStampsList(imageID,false)`:
+  список из `fn_ПраваНаУстановкуШтампов`, включая запрещённые сейчас варианты
+  с `ТребуютсяПодписи`; общий справочник `Штампы` не является capability.
+- Экспорт `DbSchemas/01-Документы.schema.sql`, `fn_ПраваНаУстановкуШтампов`:
+  actor через SID; аннулированное изображение не получает обычные штампы;
+  права зависят от лица, типа/предков типа, текущего сотрудника/замещений и
+  уже существующих подписей. Подпись ДСП не удовлетворяет обычному stamp approval.
+  Provider вызывает существующую функцию; не заменять её приблизительным клиентским
+  ACL и не менять схему. Функция сама материализует image-колонку на сервере —
+  metadata-only projection ограничивает передачу, но не отменяет эту server cost.
+- `DocViewImageEditor.TryGetStampBytes/SetStampsOnImageModel`,
+  `StampDALC.GetStampImage`, `DocSignatureDALC.GetStampsWithImages`:
+  существующие stamp rows/bitmap берутся из `fn_ШтампыНаИзображении`, которая
+  проверяет `vwИзображенияДокументов`. ДСП использует отдельный клиентский рисунок;
+  это не отсутствующий обычный stamp bitmap и не StampID=0 в SQL.
+- `DocControlImageEditor.RegiserStampInDB/RegisterAndPutSettingStampOnImageAsync`:
+  unsigned dirty image сначала ForceSaving; только затем actual insert. Page —
+  `PageNumberSorted+1`, X/Y относительно cropped+rotated изображения, Zoom=100,
+  запрошенный Rotate=0. Отмена/ошибка save не разрешают регистрацию штампа.
+- `PageModel.GetStampRectangleOnOriginal/SetStamp`, `ImageModel.SetRawStamps`:
+  физический размер рисунка определяется pixel dimensions/DPI, затем DPI страницы;
+  восстановление положения учитывает отдельный сохранённый page rotation. Для PDF
+  legacy `ImageModel.PdfResolutionForView=200`; это не WPF DIP и не PDF points.
+  Сохранить проверяемое преобразование единиц; не подставлять масштаб viewport.
+- `DocSignatureDALC.AddStamp/AddStampDSP/AddSign` и серверный insert trigger:
+  виды 100/101, actual actor/time/identity принадлежат БД. Сервер выбирает угол
+  обычного штампа с учётом `СлучайныйПоворот`, а не возвращает клиентский Rotate.
+  ДСП уникален по ImageID; его удаление допускается только actual actor.
+  Commit receipt должен использовать фактическую строку, не предварительную картинку.
+- `DocSignatureDALC.UpdateStampDSP`/batch coordinate update и update trigger:
+  перемещение — отдельная DB-операция, не переписывание исходного TIFF/PDF.
+  Для обычного штампа более поздняя чужая подпись вида <100 запрещает изменение;
+  исходный trigger исключает ДСП из этой проверки. Полный move call path ещё
+  требуется связать с UI/history перед реализацией мутации.
+
+## Порядок реализации
+
+1. **Выбор определения:** отдельные Domain metadata и Application read use case,
+   без пикселей всего справочника. Принимать exact captured B11 signing review
+   реального ImageID; до/после чтения сверять scope/authority/content/signature
+   revision. SQL-provider повторно проверяет exact origin и существующее изображение.
+   Максимум 4096 определений; переполнение/дубликаты/невалидные IDs отклонять.
+   Сохранить disabled rows и исходный текст требуемых подписей только для UI.
+   Nullable bitmap length не превращать в разрешение на сохранение/подпись.
+   Реализованы `DocumentStampDefinition`, `DocumentStampCatalogService` и
+   `SqlDocumentStampCatalogReader`. Definition ACL остаётся advisory snapshot на
+   момент SQL-чтения, не частью opaque B11 revision и не будущим write permission:
+   commit trigger обязан проверить его заново. Read use case пока не подключён к UI.
+   Focused format/verify и Release build проходят без warnings/errors. SQL stand,
+   новые service tests и GUI следуют завершению полной логики/визуала B12.
+2. **Рисунок выбранного определения:** отдельное чтение только после выбора,
+   повторная capability и revision check; максимум 8 MiB encoded bytes, без выдачи
+   всей коллекции. Декодирование в ограниченном worker; исходный DPI и color-key
+   transparency обычного штампа, непрозрачный ДСП. Неподдержанное содержимое —
+   явная ошибка, без замены на текст/произвольный рисунок. Bytes не попадают в логи.
+3. **Существующие слои:** actual signature row ID, kind/actor/employee-for, page,
+   X/Y/Zoom/Rotate и отдельный page rotation. Lazy per-page overlay, revision
+   invalidation, source rights checks. Не открывать физический editing owner для
+   signed source: текущий запрет переписывания любой подписанной страницы остаётся.
+4. **Placement/commit:** portable captured intent и предварительный слой без
+   выдуманного DB ID. Dirty guard ведёт к реальному B13 receipt; пока его нет,
+   исходный dirty draft не объявлять saved и stamp mutation не разрешать.
+   После clean/current baseline использовать B11 guarded signature transaction,
+   серверный stamp ACL и фактический receipt. Не давать выбрать другого actual actor.
+   Выбранный рисунок должен оставаться тем, который пользователь подтвердил:
+   перед записью проверять его точную версию/содержимое, а не только ID/длину.
+   При изменении определения требуется обновлённое preview/решение; SQL2008R2
+   ограничение HASHBYTES не позволяет считать произвольный image LOB одной функцией.
+   Никакой автоматической повторной записи при неопределённом результате.
+5. **Move/remove/output:** закончить source audit; CAS по реальным строкам и
+   authority, одна транзакция для выбранного действия, штатные server restrictions.
+   Внешний DB overlay и выбранный Burn/Remove при экспорте — разные действия;
+   viewer visibility не удаляет DB stamp. История не подменяет реальную мутацию.
+6. **MVVM/visual → stage tests/GUI:** recognizable chooser/placement/ДСП,
+   finite deadlines, unexpected-dialog supervisor; реальные права и trigger receipts
+   на стенде, source/SQL2008R2 compatibility отдельно от simulated contracts.
+
+## Сквозные ограничения и приёмка
+
+Общий ILogger/redaction, IDs/outcome/duration только; captions, требуемые подписи,
+рисунки и opaque revisions не логировать. Read workflow отменяемый, deadline 30 s,
+задача принадлежит вызывающему UI/Application. Store использует DataAccess, ADO.NET
+и Dapper, параметризованный SQL2008R2; никаких DDL/schema-check/build hooks.
+
+После всей логики/визуала B12 проверить: allowed/disabled choices, истёкшие права,
+пересмотр во время чтения, отмену/timeout, oversized/malformed bitmap, ДСП duplicate,
+server-selected angle/actual row, signed-source placement без physical rewrite,
+crop/rotation/asymmetric DPI/PDF200 mapping, dirty save failure, move conflicts,
+удаление/поздние подписи, отсутствие утечки данных и конечное завершение GUI.

@@ -398,7 +398,8 @@
    This initial native static-AP admission/flatten/reload/rendition sentinel now
    compiles and feeds the existing closed-output page/annotation-count checks.
    Actual native pixel/text/resource/fault/GUI evidence remains pending.
-6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
+6. **Stamp/DSP port:** выполнять [детальное задание штампов](document-stamps-assignment.md).
+   Сохранить actual DB row IDs/kind/geometry/owner, exact selected-image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
 7. **Portable MVVM + source visual**, затем **stage tests/finite GUI**: Unicode,
