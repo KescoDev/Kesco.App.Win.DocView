@@ -14,12 +14,12 @@ internal static class TiffPhysicalPageEncoder
     private const long MaximumPagePixels = 128000000;
     internal sealed record Chunks(uint[] Offsets, uint[] Bytes, int Width, int Height);
 
-    /// <summary>Checks CPU/sample/layer compatibility before creating output; no source is modified or implicit layer removed.</summary>
+    /// <summary>Checks CPU/sample/source-orientation compatibility; the owning writer separately preflights all Wang geometry before output creation.</summary>
     internal static TiffSampleLayout Validate(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
     {
         var size = Size(page);
         if ((long)size.Width * size.Height > MaximumPagePixels ||
-            (GeometryChanged(page) || page.Page.Tiff!.Orientation != 1) &&
+            page.Page.Tiff!.Orientation != 1 &&
             page.Annotations != NativeAnnotationOutput.Remove && directory.Tags.Any(tag => tag.Number == 32932))
             throw new UnsupportedDocumentFeaturesException();
         using var samples = new TiffNativeSamples(source, page.Page, directory);

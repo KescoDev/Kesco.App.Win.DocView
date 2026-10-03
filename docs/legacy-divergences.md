@@ -1650,7 +1650,9 @@ Keep сохраняет все исходные/unknown blocks и tags; скры
 удалять, заменять Burn или растеризовать текст. Manual Remove — отдельное действие
 с current permission, не побочный эффект фильтра. Source workflow/choices остаются
 узнаваемыми, accidental data-loss semantics меняются. Статус: анализ/assignment;
-output policy/editor/writer/tests/GUI pending.
+output policy/editor commands and bounded writer/preview now exist. Known original-
+orientation=1 Wang geometry composes crop/flips/turns without discarding crossing
+layers; unsupported geometry fails before output. Native fidelity/tests/GUI pending.
 
 ## DIV-085 — Undo восстанавливает полную геометрию и стиль аннотации
 

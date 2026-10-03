@@ -319,6 +319,32 @@
    Native PDF group filtering/original removals and strict bounded author reads
    now compile. New/changed PDF AP remains unsupported. Native appearance/source
    preservation/framing/filter tests and GUI remain in the stage acceptance phase.
+   Physical Wang Keep assignment before code (DIV-084): native Orientation=1
+   pages with known frame/marker/text/note/embedded-image semantics may preserve
+   layers through crop/flips/quarter-turns. Merge authoring patches first, then
+   transform each retained/new layer exactly once in the same bounded tag assembly.
+   Keep off-page/crossing bounds as signed coordinates; page clipping handles
+   visibility, never drop marks because crop/filter hides them. Map all rectangle
+   corners, require exact signed integer representation, compose existing mark
+   RotateFlipType+1 with page flips/rotation, retaining rotation density/reserved
+   fields and source font/text bytes. Shape-only frame/marker needs no rotation
+   record; a DIB attached to one may only translate until its local rotation can
+   be represented. Text/image rotation requires an existing known OiAnoDat record
+   unless the result stays identity; no invented resource block. New text/note
+   already has the explicit source constructor rotation record. Odd page turns
+   with nonempty point-font text require known equal positive X/Y DPI initially;
+   asymmetric/unknown DPI remains unsupported rather than changing font size.
+   Unknown mark/named-block semantics, original native orientation normalization,
+   unsupported point/line/form/OCR transforms or coordinate overflow fail in
+   preflight before output creation. Untouched unrelated records/time/labels
+   stay exact. Only after this independent layer validation may the sample encoder
+   preserve a Wang tag during physical geometry output; rewritten tag hash/count
+   remains part of reopen verification. No implicit Burn/Remove. Stage coverage:
+   all D4 combinations, nonzero crop, crossing/off-page/new/removed/hidden layers,
+   absent rotation, asymmetric DPI, unknown records, unchanged raster samples,
+   tag reopen and output cleanup, after full B12 logic/visual.
+   This physical Wang transform/preflight/tag-hash path now builds. Native D4,
+   crop/clip/DPI/text/image/source-preservation and finite GUI acceptance are pending.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.

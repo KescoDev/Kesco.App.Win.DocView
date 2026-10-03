@@ -11,7 +11,8 @@ namespace DocView.Imaging;
 /// array or excluded-page chunk enters the new container. Caller owns job/deadline/registered partial cleanup.
 /// This native-only preparation does not grant permission, apply DB stamps or confirm B13 persistence. Explicit
 /// Gray/BW use the same raw-sample conversion as preview. Supported Wang patches/new marks/explicit ordinal
-/// removals preserve unrelated records. Alpha/colour-managed conversion, native Wang geometry changes,
+/// removals preserve unrelated records. Known Wang geometry composes into that same bounded tag rewrite.
+/// Alpha/colour-managed conversion, unknown/native-orientation Wang geometry,
 /// Burn, mixed byte order/formats and linked unknown tag graphs remain unsupported.
 /// Pixel/tag/codec fidelity and large-file acceptance require the subsequent complete B12 testing phase.</remarks>
 public static class TiffDocumentOutputWriter
@@ -44,7 +45,7 @@ public static class TiffDocumentOutputWriter
                     layouts[index] = TiffPhysicalPageEncoder.NeedsEncoding(page)
                         ? TiffPhysicalPageEncoder.Validate(source, directory, page)
                         : TiffSampleLayout.ReadSource(source, page.Page.SourcePageIndex);
-                    if (WangNativeOutput.HasChanges(page) && page.Annotations != NativeAnnotationOutput.Remove)
+                    if (WangNativeOutput.NeedsRewrite(page, directory) && page.Annotations != NativeAnnotationOutput.Remove)
                         _ = WangNativeOutput.Prepare(source, directory, page, plan, token);
                 }
                 using var output = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, buffer.Length);
@@ -222,7 +223,7 @@ public static class TiffDocumentOutputWriter
         internal long Page(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage intent,
             int page, int count, long previousPointer, out TagEvidence? tagEvidence)
         {
-            var rewrittenTag = WangNativeOutput.HasChanges(intent) && intent.Annotations != NativeAnnotationOutput.Remove
+            var rewrittenTag = WangNativeOutput.NeedsRewrite(intent, directory) && intent.Annotations != NativeAnnotationOutput.Remove
                 ? WangNativeOutput.Prepare(source, directory, intent, plan, token) : null;
             tagEvidence = rewrittenTag is null ? null : new(rewrittenTag.Length, Convert.ToHexString(SHA256.HashData(rewrittenTag)));
             bool transformed = TiffPhysicalPageEncoder.NeedsEncoding(intent);

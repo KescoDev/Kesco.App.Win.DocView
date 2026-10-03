@@ -5,12 +5,17 @@ namespace DocView.Imaging;
 
 /// <summary>Worker-only bridge from captured authoring metadata to targeted Wang patches/new records, never a renderer or permission source.</summary>
 /// <remarks>Used by the TIFF writer under sealed source ownership. Untouched raster and unrelated records
-/// remain original. Initial Keep edits require unchanged native geometry/orientation; explicit removals can
+/// remain original. Keep edits require original orientation=1; verified physical transforms are composed
+/// into the same bounded patch assembly by WangPhysicalTransform. Explicit removals can
 /// exclude opaque ordinals after complete framing. One selected tag is owned at a time, not a document-wide
 /// DIB/tag cache. Source codepage and first-save time are captured by the provider, never inferred here.</remarks>
 internal static class WangNativeOutput
 {
     internal static bool HasChanges(NativeOutputPage page) => page.HasModifiedLayers || !page.Edits.IsDefaultOrEmpty || !page.RemovedOrdinals.IsDefaultOrEmpty;
+
+    /// <summary>Physical geometry also requires a checked tag rewrite, even if no mark was explicitly edited.</summary>
+    internal static bool NeedsRewrite(NativeOutputPage page, ClassicTiffOutputSource.Directory directory) => HasChanges(page) ||
+        TiffPhysicalPageEncoder.GeometryChanged(page) && directory.Tags.Any(tag => tag.Number == 32932);
 
     /// <summary>Validates/reprojects every targeted original before assembling one bounded output; caller owns the returned tag.</summary>
     internal static byte[] Prepare(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory,
@@ -19,7 +24,7 @@ internal static class WangNativeOutput
         token.ThrowIfCancellationRequested();
         if (page.Annotations != NativeAnnotationOutput.Keep ||
             page.Edits.IsDefaultOrEmpty && page.HasModifiedLayers ||
-            !page.Edits.IsDefaultOrEmpty && (page.Page.Tiff!.Orientation != 1 || TiffPhysicalPageEncoder.GeometryChanged(page)))
+            !page.Edits.IsDefaultOrEmpty && page.Page.Tiff!.Orientation != 1)
             throw new UnsupportedDocumentFeaturesException();
         var originalTag = directory.Tags.SingleOrDefault(tag => tag.Number == 32932);
         var original = originalTag is null ? [] : new byte[checked((int)originalTag.Bytes)];
@@ -70,6 +75,7 @@ internal static class WangNativeOutput
                         textKind ? new(1, 1000, 96, 96, 96, 96, 0, 0, []) : null));
                 }
             }
+        WangPhysicalTransform.Apply(values, patches, added, page, token);
         return WangAnnotationValueWriter.Rewrite(values, patches,
             page.RemovedOrdinals.IsDefault ? [] : page.RemovedOrdinals, added, token);
     }

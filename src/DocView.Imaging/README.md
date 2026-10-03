@@ -152,3 +152,13 @@ actual `/T` values are read strictly for filtering, and retained AP is drawn onc
 by PDFium. No source save occurs. New/changed PDF AP and full bidi/Burn remain
 subsequent slices. See ADR 0009/DIV-094/DIV-095 and the annotation assignment for current
 format/text limits and pending native/GUI/performance acceptance.
+
+WangPhysicalTransform composes verified original-orientation=1 crop/flips/quarter
+turns into existing authoring patches and new marks before one final tag assembly.
+It retains crossing/off-page signed rectangles (DIV-084), exact D4 mark rotation,
+reserved/density/font/text bytes and unchanged unknown resources only where their
+geometry is understood. Unknown kinds/coordinate blocks, absent required rotation,
+frame-attached DIB rotation and odd turns of text with unknown/asymmetric DPI fail
+before output creation. The sample encoder admits Keep only after writer preflight;
+closed output still verifies the rewritten tag fingerprint. Native pixel/roundtrip/
+fault/GUI proof remains pending; a build is not full physical-layer fidelity.
