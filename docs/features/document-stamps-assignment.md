@@ -1,7 +1,8 @@
 # B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
 
 Статус: анализ исходников и задание; metadata chooser read foundation реализован,
-но composition, выбранный bitmap, placement/move/output и приёмка незавершены. Это часть
+и ограниченное чтение выбранного encoded bitmap реализованы; composition, native
+decode, placement/move/output и приёмка незавершены. Это часть
 [B12](document-editing-assignment.md), а не завершение B13 сохранения.
 
 ## Проверенные источники
@@ -65,6 +66,15 @@
    всей коллекции. Декодирование в ограниченном worker; исходный DPI и color-key
    transparency обычного штампа, непрозрачный ДСП. Неподдержанное содержимое —
    явная ошибка, без замены на текст/произвольный рисунок. Bytes не попадают в логи.
+   `ReadAppearanceAsync` реализован: captured allowed choice, current signing review,
+   один SQL blob с CASE/DATALENGTH guard, повторный полный review определений и
+   подписей. ID/metadata/length/дубликаты/8 MiB проверяются до publication. Missing/
+   oversized appearance даёт safe error, без тихого успеха или загрузки всей коллекции.
+   Сервис возвращает owned immutable encoded memory; native decoding ещё pending.
+   Same-length изменение bitmap после чтения не обнаруживается metadata review:
+   поэтому финальный commit ниже обязан сверять exact selected content отдельно.
+   После реализации: focused format/verify, Release build 0 warnings/errors и
+   четыре существующих ArchitectureTests PASS; SQL/native/GUI acceptance pending.
 3. **Существующие слои:** actual signature row ID, kind/actor/employee-for, page,
    X/Y/Zoom/Rotate и отдельный page rotation. Lazy per-page overlay, revision
    invalidation, source rights checks. Не открывать физический editing owner для

@@ -311,3 +311,9 @@ no bitmap collection, write, editor bypass or substitute actor is produced. Stam
 ACL remains advisory until the existing commit trigger rechecks it. Chooser
 composition and complete B12 acceptance are tracked in the stamp assignment.
 
+Its explicit ReadAppearanceAsync transfers only one allowed selected bitmap,
+bounded to 8 MiB encoded, between fresh captured-content/definition reviews.
+Managed bytes are immutable and owned by the placement caller; no native decode
+or signing occurs. Oversized/missing data is a safe error. Final commit must still
+verify exact selected bytes against a changed stamp definition, not just ID/length.
+

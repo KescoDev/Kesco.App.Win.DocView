@@ -359,3 +359,8 @@ overflow sentinel. It preserves disabled choices/required approvals and transfer
 only bitmap length. Server TVF LOB materialization remains legacy behavior. No DDL,
 stamp mutation or durable permission is implied. New stamp runtime/tests/UI are pending.
 
+Selected appearance reads use the same scope/ACL guard and SQL CASE/DATALENGTH
+to transfer at most 8 MiB for one definition. Unavailable/missing/oversized data
+does not become a placeholder. Private bytes never enter diagnostics; native
+decode and final unchanged-definition checks belong to later stamp workflow steps.
+
