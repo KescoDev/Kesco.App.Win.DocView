@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Threading.Channels;
+using DocView.Application.Diagnostics;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
@@ -31,6 +32,9 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private readonly IEditingAnnotationAuthorReader authors;
     private readonly ILogger<DocumentEditingSession> logger;
     private readonly DocumentEditingState graph;
+    private readonly EditingRenditionCache renditionCache;
+    private readonly Guid renditionOwner = Guid.NewGuid();
+    private static readonly EditingAnnotationView AllAnnotations = new();
     private DocumentEditingSnapshot? capturedGraph;
     private readonly Dictionary<Guid, IEditingArtifactLease> artifacts = [];
     private readonly Channel<Pending> queue = Channel.CreateBounded<Pending>(new BoundedChannelOptions(QueueCapacity)
@@ -56,11 +60,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// <summary>Transfers a validated prepared lease into a queue-owned graph; only the factory calls this constructor.</summary>
     internal DocumentEditingSession(DocumentEditingAccess access, IEditingArtifactLease source, DocumentEditingAccessService authorization,
         IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
-        IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout)
+        IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout, EditingRenditionCache renditionCache)
     {
         ValidateArtifact(source);
         this.access = access; this.authorization = authorization; this.provider = provider; this.renderer = renderer;
         this.annotations = annotations; this.authors = authors; this.logger = logger;
+        this.renditionCache = renditionCache;
         this.operationTimeout = operationTimeout;
         lifetimeToken = lifetime.Token;
         graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
@@ -119,6 +124,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         {
             // A fatal loop failure must never strand producers waiting for an unobserved completion.
             Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
+            renditionCache.RemoveOwner(renditionOwner);
             while (queue.Reader.TryRead(out var pending))
             { pending.Completion.TrySetResult(new(EditingRequestOutcome.Closed)); pending.Dispose(); }
             notifications.Complete();
@@ -153,6 +159,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 { outcome = "DraftDecisionRequired"; return new(EditingRequestOutcome.DraftDecisionRequired, current); }
                 // This queue position is the close point. Later queued actions complete Closed rather than mutating a discarded draft.
                 Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
+                renditionCache.RemoveOwner(renditionOwner);
                 try { await lifetime.CancelAsync().ConfigureAwait(false); }
                 catch (Exception error) { logger.LogWarning("Editing close cancellation failed with {ExceptionType}", error.GetType().Name); }
                 outcome = "Closed"; return new(EditingRequestOutcome.Closed, current);
@@ -232,19 +239,33 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private async Task<EditingRenderedPage?> RenderAsync(RenderEditingPage request, CancellationToken token)
     {
         if (request.Page == Guid.Empty || request.ExpectedRevision < 0 || request.MaxWidth is < 1 or > PageProtocol.MaxDimension ||
-            request.MaxHeight is < 1 or > PageProtocol.MaxDimension) throw new ArgumentException("Invalid editing render request.");
+            request.MaxHeight is < 1 or > PageProtocol.MaxDimension || !Enum.IsDefined(request.Purpose)) throw new ArgumentException("Invalid editing render request.");
         var current = Capture().Graph; var page = current.Pages.FirstOrDefault(value => value.Id == request.Page);
         if (page is null || !page.IsIncluded || !artifacts.TryGetValue(page.ArtifactId, out var artifact))
             throw new ArgumentException("Editing page is unavailable.");
-        var annotationView = request.AnnotationView ?? new(); annotationView.Validate();
-        var frame = await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
+        var annotationView = request.AnnotationView ?? AllAnnotations; annotationView.Validate();
+        var key = renditionCache.Capture(renditionOwner, request, annotationView);
+        bool reusable = key is not null && renderer is IEditingArtifactCacheValidator validator &&
+            await validator.IsCacheSourceCurrentAsync(artifact, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        PageFrame? frame = null; string cacheOutcome = key is null ? "Disabled" : reusable ? "Miss" : "UnsupportedEvidence";
+        if (key is { } captured)
+        {
+            if (reusable && renditionCache.TryGet(captured, out frame)) cacheOutcome = "Hit";
+            if (!reusable) renditionCache.Remove(captured);
+        }
+        frame ??= await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
             request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
-        if (confirmed.Availability != DocumentEditingAvailability.Available) { availability = confirmed.Availability; return null; }
+        if (confirmed.Availability != DocumentEditingAvailability.Available)
+        { availability = confirmed.Availability; renditionCache.RemoveOwner(renditionOwner); return null; }
         if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||
             (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels is null || frame.Pixels.Length != (long)frame.Width * frame.Height * 4 ||
             frame.PageCount != artifact.NativePages.Length) throw new InvalidDataException("Invalid editing frame.");
+        if (reusable && key is { } accepted && cacheOutcome != "Hit") renditionCache.Put(accepted, frame);
+        var stats = renditionCache.Stats(request.Purpose);
+        EditingRenderEvents.Cache(logger, cacheOutcome, request.Purpose.ToString(), request.MaxWidth, request.MaxHeight, stats.Count, stats.Bytes);
         return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded), page.Transform.OutputGeometry(page.Geometry, page.Crop), frame);
     }
 
@@ -337,7 +358,9 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// <summary>Materializes metadata only on the consumer, so graph/history cannot race a state reader.</summary>
     private DocumentEditingViewSnapshot Capture()
     {
-        if (capturedGraph is null || capturedGraph.Revision != graph.Revision) capturedGraph = graph.Snapshot();
+        if (capturedGraph is null || capturedGraph.Revision != graph.Revision)
+        { renditionCache.RemoveOwner(renditionOwner); capturedGraph = graph.Snapshot(); }
+        if (availability != DocumentEditingAvailability.Available || Volatile.Read(ref closing) != 0) renditionCache.RemoveOwner(renditionOwner);
         return new(capturedGraph, availability);
     }
     /// <summary>Explains a frozen baseline without exposing paths, signature contents or hidden identities.</summary>

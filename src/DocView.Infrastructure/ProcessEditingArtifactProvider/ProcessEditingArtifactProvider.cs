@@ -32,7 +32,7 @@ public sealed class EditingImportChoice : IDisposable
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
 /// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
 public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader,
-    IEditingArtifactOutputPreparer, IAsyncDisposable
+    IEditingArtifactOutputPreparer, IEditingArtifactCacheValidator, IAsyncDisposable
 {
     /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
@@ -422,6 +422,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             ImmutableArray<EditingPageGeometry> pages)
         { this.owner = owner; Id = id; this.guard = guard; this.nativeSource = nativeSource; NativePages = pages; readerLifetime = readers.Token; }
         internal CancellationToken ReaderLifetime => readerLifetime;
+        /// <summary>Only read under the lease reader gate; the Windows read-share seal has remained open since validated preparation.</summary>
+        internal bool HasReadGuard => guard.CanRead && !guard.SafeFileHandle.IsClosed;
         internal async Task EnterReaderAsync(CancellationToken token)
         {
             lock (releaseSync) { ObjectDisposedException.ThrowIf(releasing, this); }

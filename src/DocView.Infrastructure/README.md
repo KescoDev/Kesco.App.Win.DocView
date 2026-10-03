@@ -144,3 +144,9 @@ complete Start/Mark/Ready/EOF before returning bounded portable selected-page st
 Explicit nullable TIFF codepage never guesses an encoding. Native/DIB/annotation
 contents and author labels stay out of logging. Full annotation rendition/writing,
 WPF composition and new B12 tests/finite GUI follow the assigned stage sequence.
+
+ProcessEditingArtifactProvider.Cache implements optional draft-cache source evidence.
+Only an exact registered Windows lease with its continuously held read-share guard
+can pass, under reader admission and caller/lifetime cancellation. Other platforms
+decline reuse until their seal strategy is validated. This is not authorization;
+Application still rechecks the database. Full-page caching currently defaults off.

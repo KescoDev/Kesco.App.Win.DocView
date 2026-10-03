@@ -45,7 +45,8 @@ public interface IEditingArtifactProvider
 /// <summary>Bounded native preview from an immutable editing source; original archive content remains read-only.</summary>
 /// <remarks>Application revalidates authority before/after this call. Adapter accepts only its own borrowed lease,
 /// resolves opaque identity privately and owns/cancels/drains its process/read registration. One successful result
-/// transfers only a bounded BGRA display buffer; this is not encoded file output or a persistence receipt.</remarks>
+/// transfers only a bounded BGRA display buffer; Application may retain/borrow it as immutable cached pixels.
+/// Consumers must not mutate the returned Pixels. This is not encoded output or a persistence receipt.</remarks>
 public interface IEditingArtifactRenderer
 {
     /// <summary>Renders one original native page with physical crop/flips/rotation, never the entire document.</summary>
@@ -56,6 +57,16 @@ public interface IEditingArtifactRenderer
         int maxWidth, int maxHeight, CancellationToken token);
 }
 
+/// <summary>Optional physical-evidence contract for reuse of private draft pixels; absence means no cache admission.</summary>
+public interface IEditingArtifactCacheValidator
+{
+    /// <summary>Confirms the exact active immutable lease's source seal under adapter-owned reader lifetime and a finite caller deadline.</summary>
+    /// <remarks>Never grants current DB authority. Return false for unknown/platform-unsupported evidence;
+    /// propagate cancellation and errors. Caller owns the lease throughout rendering/publication and rechecks
+    /// authorization independently. Implementations must not infer a seal solely from a filename or old hash.</remarks>
+    Task<bool> IsCacheSourceCurrentAsync(IEditingArtifactLease source, CancellationToken token);
+}
+
 /// <summary>Captured typed request to the single editing consumer; it contains no callbacks or UI objects.</summary>
 public abstract record EditingRequest;
 /// <summary>Reads private graph state without fetching pixels or granting current permissions.</summary>
@@ -63,7 +74,8 @@ public sealed record ReadEditingState : EditingRequest;
 /// <summary>Checks for revocation/external changes without mutating the page graph.</summary>
 public sealed record RevalidateEditing : EditingRequest;
 /// <summary>Exact graph/page preview; a changed revision is rejected before pixels can be published.</summary>
-public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight, EditingAnnotationView? AnnotationView = null) : EditingRequest, IEditingRevisionRequest;
+public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight, EditingAnnotationView? AnnotationView = null,
+    DocumentRenderPurpose Purpose = DocumentRenderPurpose.Page) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
 public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;
 /// <summary>Toggles original horizontal axes for one whole selected-page action.</summary>

@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 namespace DocView.Application;
 
 /// <summary>Internal startup policy for bounded full-page repeat-opening cache; no UI setting is required.</summary>
-public sealed record DocumentFullPageCacheOptions(bool Enabled = true, long MaximumBytes = 128L * 1024 * 1024, int MaximumEntries = 8);
+public sealed record DocumentFullPageCacheOptions(bool Enabled = false, long MaximumBytes = 128L * 1024 * 1024, int MaximumEntries = 8);
 /// <summary>Rendition purpose separates the full-page cache from the visible-thumbnail cache.</summary>
 public enum DocumentRenderPurpose
 {

@@ -1,0 +1,89 @@
+using System.Runtime.CompilerServices;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+
+namespace DocView.Application;
+
+/// <summary>Factory-owned bounded draft pixels shared across owners, with independent full-page and thumbnail budgets.</summary>
+/// <remarks>Session consumers serialize their own actions; the bucket locks coordinate different owners.
+/// Keys retain only opaque identities, never annotation strings/history. View snapshots are immutable and
+/// weakly identified: a newly allocated equivalent snapshot can miss safely. Put transfers an immutable
+/// frame reference; callers borrow and must not modify Pixels. No permissions, IO, prefetch or timer lives
+/// here. Sessions validate their source seal/authority and retire entries on revision/availability/close.</remarks>
+internal sealed class EditingRenditionCache
+{
+    internal readonly record struct Key(Guid Owner, Guid Page, long Revision, Guid View, int Width, int Height, DocumentRenderPurpose Purpose);
+    private sealed class ViewIdentity { internal Guid Id { get; } = Guid.NewGuid(); }
+    private readonly ConditionalWeakTable<EditingAnnotationView, ViewIdentity> views = new();
+    private readonly Bucket pages;
+    private readonly Bucket thumbnails = new(16L * 1024 * 1024, 64);
+    internal bool Enabled { get; }
+
+    internal EditingRenditionCache(DocumentFullPageCacheOptions? options)
+    {
+        options ??= new();
+        if (options.MaximumBytes is < 4 or > 256L * 1024 * 1024 || options.MaximumEntries is < 1 or > 64)
+            throw new ArgumentOutOfRangeException(nameof(options));
+        Enabled = options.Enabled; pages = new(options.MaximumBytes, options.MaximumEntries);
+    }
+
+    /// <summary>Captures only exact immutable view identity; disabled full-page mode does not populate even the weak identity map.</summary>
+    internal Key? Capture(Guid owner, RenderEditingPage request, EditingAnnotationView view) =>
+        request.Purpose == DocumentRenderPurpose.Page && !Enabled ? null :
+            new(owner, request.Page, request.ExpectedRevision, views.GetValue(view, static _ => new()).Id, request.MaxWidth, request.MaxHeight, request.Purpose);
+
+    internal bool TryGet(Key key, out PageFrame? frame) => Select(key.Purpose).TryGet(key, out frame);
+    internal void Put(Key key, PageFrame frame) => Select(key.Purpose).Put(key, frame);
+    internal void Remove(Key key) => Select(key.Purpose).Remove(key);
+    internal (long Bytes, int Count) Stats(DocumentRenderPurpose purpose) => Select(purpose).Stats;
+    /// <summary>Releases only one owner's stale/private frames; independent open documents remain cached.</summary>
+    internal void RemoveOwner(Guid owner) { pages.RemoveOwner(owner); thumbnails.RemoveOwner(owner); }
+    private Bucket Select(DocumentRenderPurpose purpose) => purpose switch
+    {
+        DocumentRenderPurpose.Page => pages,
+        DocumentRenderPurpose.Thumbnail => thumbnails,
+        _ => throw new ArgumentOutOfRangeException(nameof(purpose))
+    };
+
+    /// <summary>One exact byte/entry LRU bound; locks protect dictionary/list/accounting only, never native work or external calls.</summary>
+    private sealed class Bucket(long maximumBytes, int maximumEntries)
+    {
+        private sealed record Entry(Key Key, PageFrame Frame);
+        private readonly object sync = new();
+        private readonly Dictionary<Key, LinkedListNode<Entry>> entries = [];
+        private readonly LinkedList<Entry> order = new();
+        private long bytes;
+        internal (long Bytes, int Count) Stats { get { lock (sync) return (bytes, entries.Count); } }
+        internal bool TryGet(Key key, out PageFrame? frame)
+        {
+            lock (sync)
+            {
+                if (!entries.TryGetValue(key, out var node)) { frame = null; return false; }
+                order.Remove(node); order.AddFirst(node); frame = node.Value.Frame; return true;
+            }
+        }
+        internal void Put(Key key, PageFrame frame)
+        {
+            if (frame.Width < 1 || frame.Height < 1 || (long)frame.Width * frame.Height > PageProtocol.MaxPixels ||
+                frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid draft cache frame.");
+            lock (sync)
+            {
+                RemoveLocked(key);
+                if (frame.Pixels.LongLength > maximumBytes) return;
+                var node = order.AddFirst(new Entry(key, frame)); entries.Add(key, node); bytes += frame.Pixels.LongLength;
+                while (bytes > maximumBytes || entries.Count > maximumEntries) RemoveLocked(order.Last!.Value.Key);
+            }
+        }
+        internal void Remove(Key key) { lock (sync) RemoveLocked(key); }
+        internal void RemoveOwner(Guid owner)
+        {
+            lock (sync)
+                foreach (var key in entries.Keys.Where(key => key.Owner == owner).ToArray()) RemoveLocked(key);
+        }
+        private void RemoveLocked(Key key)
+        {
+            if (!entries.Remove(key, out var node)) return;
+            order.Remove(node); bytes -= node.Value.Frame.Pixels.LongLength;
+        }
+    }
+}

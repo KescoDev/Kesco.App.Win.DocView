@@ -16,9 +16,12 @@ public sealed record DocumentEditingOpenResult(DocumentEditingAvailability Avail
 /// Opening never writes to the database/archive or marks a temporary output as saved.</remarks>
 public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService authorization, IEditingArtifactProvider provider, IEditingArtifactRenderer renderer,
     IEditingArtifactAnnotationReader annotations, IEditingAnnotationAuthorReader authors,
-    ILogger<DocumentEditingSessionFactory> logger, ILogger<DocumentEditingSession> sessionLogger, TimeSpan? operationTimeout = null)
+    ILogger<DocumentEditingSessionFactory> logger, ILogger<DocumentEditingSession> sessionLogger, TimeSpan? operationTimeout = null,
+    DocumentFullPageCacheOptions? fullPageCacheOptions = null)
 {
     private readonly TimeSpan requestTimeout = Valid(operationTimeout ?? TimeSpan.FromSeconds(30));
+    // One shared factory budget prevents each open editor from independently retaining 128 MiB of pages.
+    private readonly EditingRenditionCache renditionCache = new(fullPageCacheOptions);
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));
 
@@ -53,7 +56,7 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
             if (confirmed.Availability != DocumentEditingAvailability.Available)
             { outcome = confirmed.Availability.ToString(); return new(confirmed.Availability); }
             var source = prepared;
-            var owner = await Task.Run(() => new DocumentEditingSession(access, source, authorization, provider, renderer, annotations, authors, sessionLogger, requestTimeout),
+            var owner = await Task.Run(() => new DocumentEditingSession(access, source, authorization, provider, renderer, annotations, authors, sessionLogger, requestTimeout, renditionCache),
                 linked.Token).ConfigureAwait(false);
             // Ownership transfers at construction completion. Late cancellation cannot abandon the running owner.
             prepared = null; outcome = "Available"; return new(DocumentEditingAvailability.Available, owner);

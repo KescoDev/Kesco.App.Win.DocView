@@ -46,7 +46,7 @@ try{
     }finally{$connection.Dispose()}
     $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
     $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.UseShellExecute=$false;$info.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$info.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs';$info.EnvironmentVariables['DOCVIEW_LOG_LEVEL']='Debug'
-    $cacheEnabled=$env:DOCVIEW_FULL_PAGE_CACHE_ENABLED -ne 'false'
+    $cacheEnabled=$env:DOCVIEW_FULL_PAGE_CACHE_ENABLED -eq 'true'
     $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned SQL-backed window created' 60

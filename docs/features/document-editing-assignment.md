@@ -465,6 +465,36 @@ predicate, но source client image-edit lock всё равно запрещае
    Annotation-output input subsequently becomes v3 per the mandatory
    [Wang output hookup assignment](document-annotations-assignment.md), retaining
    v1 metadata replies and the dedicated colour-preview mode.
+   Draft rendition cache assignment before code: one factory/composition-owned
+   cache across editing sessions, separate full-page (same startup enable option,
+   currently disabled by user decision; capacity 128 MiB/8 frames when enabled) and
+   visible-thumbnail (16 MiB/64 frames) buckets.
+   RenderEditingPage explicitly carries Page/Thumbnail purpose; do not infer it
+   from dimensions. Keys include opaque owner/page identity, graph revision,
+   requested dimensions and immutable view snapshot identity. Weak identities
+   avoid retaining old author groups/text through cache keys; semantically equal
+   new snapshots may miss safely. Hydration/annotation/page/history changes advance
+   graph revision and release that owner's older entries. No cross-owner reuse,
+   IO, prefetch, timers or implicit permission in the cache. Frames are immutable
+   borrowed data; UI converts/copies into its own framework image as before.
+   A hit requires an optional adapter's current sealed-source validation plus the
+   usual Application current authority checks before and after rendering. Absent
+   or unknown validation means decode, never cache success. Initial Windows adapter
+   admits only its exact active lease with the uninterrupted read-share file guard
+   established after hash/native preparation; its reader gate prevents guard close
+   during validation. Other platforms require an implemented physical validation
+   strategy and initially decline cache reuse. Failed/stale/cancelled results do
+   not populate. Revocation/conflict/accepted close/drained shutdown release owner
+   entries even when private-file cleanup later fails. Full-page disable never
+   reads/populates that bucket; thumbnail behavior remains separate. Typed common
+   logs include only fixed hit/miss/disabled/unsupported outcomes, purpose, dimensions
+   and bounded counts/bytes. Whole-stage tests: repeat opening, configuration,
+   metadata/view invalidation, authority/seal races, budgets, close and late results;
+   viewport thumbnail scheduling/visual integration remain later stage tasks.
+   Implemented foundation: EditingRenditionCache, optional adapter seal validation,
+   session invalidation and safe typed diagnostics. Default-off applies to both
+   read-only and draft options. Factory composition must pass the effective startup
+   option; editor UI wiring and the new B12 acceptance remain pending.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

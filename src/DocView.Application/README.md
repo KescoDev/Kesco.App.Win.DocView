@@ -298,3 +298,10 @@ freeze or close. Dirty and undo history remain intact. No output lease ownership
 enters view broadcasts. B13 staging/recovery, full TIFF/AP/stamp fidelity, WPF
 composition and complete B12 testing/GUI remain separate required work.
 
+EditingRenditionCache is shared by sessions created through one factory. It keeps
+separate bounded page/thumbnail buckets keyed by owner, graph/page/view identity
+and requested dimensions. Full-page reuse is disabled by default. Optional source
+seal evidence and current authority are required even for a hit; revision/freeze/
+close releases owner entries. Typed EditingRenderEvents contain only safe outcomes,
+dimensions and counts. Viewport scheduling and new B12 acceptance remain pending.
+

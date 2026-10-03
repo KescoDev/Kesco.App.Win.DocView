@@ -113,7 +113,7 @@ public sealed class DocumentFullPageCacheTests
     [Fact]
     public void LruBoundsAndScopeEvictionReleaseOnlyMatchingCacheReferences()
     {
-        var cache = new DocumentFullPageCache(new(MaximumBytes: 8, MaximumEntries: 2));
+        var cache = new DocumentFullPageCache(new(Enabled: true, MaximumBytes: 8, MaximumEntries: 2));
         DocumentRenditionKey Key(int page) => new(Scope, Image, page, 800, 800, 0);
         long generation = cache.Generation; cache.Put(Key(0), Frame(), generation); cache.Put(Key(1), Frame(), generation);
         Assert.True(cache.TryGet(Key(0), generation, out _)); cache.Put(Key(2), Frame(), generation);
@@ -137,7 +137,9 @@ public sealed class DocumentFullPageCacheTests
         string absent = Path.Combine(Path.GetTempPath(), "docview-absent-" + Guid.NewGuid().ToString("N"), "appsettings.json");
         var options = DocumentViewRuntimeOptions.Load(absent, name => name == "DOCVIEW_FULL_PAGE_CACHE_ENABLED" ? flag : null);
         Assert.Equal(expected, options.FullPageCacheEnabled); Assert.Equal(flag == "invalid", options.Issues.Count > 0);
-        Assert.True(DocumentViewRuntimeOptions.Load(absent, _ => null).FullPageCacheEnabled);
+        Assert.False(DocumentViewRuntimeOptions.Load(absent, _ => null).FullPageCacheEnabled);
+        Assert.False(new DocumentFullPageCacheOptions().Enabled);
+        Assert.False(new DocumentFullPageCache().Enabled);
     }
     [Theory]
     [InlineData("{\"DocumentView\":{\"FullPageCacheEnabled\":false}}", false, false)]

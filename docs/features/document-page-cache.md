@@ -1,14 +1,15 @@
 # Кэш полных страниц: внутренний конфиг и повторный просмотр
 
-Решение пользователя 03.10.2026: приоритет отзывчивости, надёжный ограниченный
-кэш разрешён по умолчанию; возможность отключить — **только внутренний конфиг**,
-без переключателя в интерфейсе. Это отменяет промежуточное предложение выключить
-кэш по умолчанию. Кэш thumbnails и текущий displayed frame — отдельные владельцы.
+Последнее решение пользователя 03.10.2026: **для чистоты временно отключить
+полноразмерный кэш по умолчанию**, сохранив его реализацию и возможность явного
+включения конфигом/CLI. Это заменяет предыдущее default-on решение. Применяется
+к обычному просмотру и B12 draft path. В UI переключателя нет. Кэш thumbnails
+и текущий displayed frame — отдельные владельцы и этим флагом не отключаются.
 
 Реализовано: `DocumentView.FullPageCacheEnabled` в appsettings.json,
 optional `DOCVIEW_FULL_PAGE_CACHE_ENABLED` override и основной exe
 `--full-page-cache true|false` (также equals-form); CLI имеет наивысший приоритет.
-Default true; malformed flag
+Default false в appsettings, runtime fallback и Application options; malformed flag
 disable + safe warning. Valid explicit process override имеет приоритет над JSON
 и его fallback; startup log отдельно записывает effective Enabled, не выводит
 это значение из наличия warning. Byte budget 128 MiB, максимум 8 entries на приложение,
@@ -34,10 +35,18 @@ decode не возвращает удалённую generation обратно в
 by contract; eviction не забирает текущий frame у View. Native preview не считается
 original full-resolution file: cache содержит только bounded requested page frame.
 
-B12 private working-copy renderer также должен соблюдать флаг и exact graph/page
-identity; mutation/access freeze инвалидируют pixels. Этот source immutable lease
-имеет отдельный read-share guard, но сохранение остаётся B13. До подключения B12
-cache/viewport не объявлять этот draft path cache-verified.
+B12 private working-copy renderer соблюдает флаг и exact graph/page/view identity;
+mutation/access freeze инвалидируют pixels. Factory-owned draft cache имеет отдельные
+полноразмерный и thumbnail budgets; Windows adapter подтверждает текущий immutable
+lease с непрерывным read-share guard. При отсутствии такого подтверждения требуется
+decode. Сохранение остаётся B13; UI composition/viewport и B12 acceptance ещё pending.
+Наличие реализации не означает, что полноразмерный кэш включён или его польза измерена.
+
+В legacy `Kesco.Lib.Win.DocumentImageEditor/Models/PageModel.cs` поля
+`bitmapThumbnail` и `bitmapForView` раздельны и заполняются лениво. `IsSelectedSingle`
+при снятии выбора освобождает `bitmapForView`, сохраняя миниатюру; `Dispose` освобождает
+оба. Поэтому этот путь legacy не сохраняет несколько полных страниц для возврата
+к ним. Текущий displayed frame нужен и при отключённом кэшировании.
 
 После logic/config wiring (UI отсутствует) выполнить cache regression/adapter
 tests: enabled hit без повторного decode, disabled repeats, source evidence mismatch,
@@ -55,7 +64,8 @@ cancellation. Real worker probe проверен на PDF: та же копия 
 bytes неизменны. Fake contract tests отдельно от real native adapter tests.
 Supervised `tools/Test-DocViewNativeContent.ps1` дополнен реальным переходом по
 thumbnails 3 → 1 → 3 и проверкой structured cache outcomes. Оба запуска PASS:
-default JSON true — 2 подтверждённых hits; process override false — 0 hits.
+тогдашний default JSON true — 2 подтверждённых hits; process override false — 0 hits.
+Это историческая проверка до последующего переключения default на false.
 Real SQL/native PDF + TIFF 116737622 bytes / 200 pages, 9 realized thumbnail
 containers, source hashes unchanged, actual app/worker exit. Checkpoints visual
 просмотрены; UI не получил config toggle. Скриншоты/result/logs только TEMP:
@@ -63,3 +73,8 @@ containers, source hashes unchanged, actual app/worker exit. Checkpoints visual
 `docview-native-content-ui-90f3251c33c64e8daf847ae7f2d52f71` (disabled).
 Это локальная stand acceptance, не production parity или cold-disk benchmark.
 B12 draft cache/render GUI pending.
+
+После переключения default на false: focused format/verify, Release build без
+warnings/errors и 42 существующих DocumentFullPageCacheTests/StartupLoggingTests/
+ArchitectureTests PASS. Это проверяет настройку, прежний cache contract и границы
+проектов; новый B12 draft cache, его viewport и GUI ещё не прошли приёмку.
