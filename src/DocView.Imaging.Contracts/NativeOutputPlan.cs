@@ -2,10 +2,10 @@ using System.Collections.Immutable;
 
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Private immutable PDF source facts; path/hash never enter presentation or operational logging.</summary>
+/// <summary>Private immutable native source facts; path/hash never enter presentation or operational logging.</summary>
 /// <remarks>The enclosing provider lends a sealed artifact. This descriptor grants no access/save permission;
 /// native preparation additionally rechecks bytes/hash/page count while holding a read guard.</remarks>
-public sealed record PdfOutputSource(string FilePath, long ExpectedBytes, int ExpectedPages, string Sha256);
+public sealed record NativeOutputSource(string FilePath, long ExpectedBytes, int ExpectedPages, string Sha256);
 
 /// <summary>Explicit output-layer policy, separate from any viewer selection/group visibility.</summary>
 public enum NativeAnnotationOutput
@@ -18,12 +18,12 @@ public enum NativeAnnotationOutput
     Remove
 }
 
-/// <summary>One included output page referencing a captured private source, with no pixels or native ownership.</summary>
+/// <summary>One included PDF/TIFF output page referencing a captured private source, with no pixels or native ownership.</summary>
 /// <remarks>Source selects the plan descriptor; Page retains original native geometry/index. Removed ordinals
 /// must be explicit original identities. HasModifiedLayers prevents returning an unedited source as an edited
 /// output; the current native preparation rejects unsupported new/style appearance unless explicit Remove
 /// excludes all layers. Output has no view filter.</remarks>
-public sealed record PdfOutputPage(int Source, NativeEditingPage Page, PageRenderRegion Crop, int QuarterTurns,
+public sealed record NativeOutputPage(int Source, NativeEditingPage Page, PageRenderRegion Crop, int QuarterTurns,
     NativeAnnotationOutput Annotations = NativeAnnotationOutput.Keep, ImmutableArray<int> RemovedOrdinals = default,
     bool HasModifiedLayers = false);
 
@@ -31,11 +31,11 @@ public sealed record PdfOutputPage(int Source, NativeEditingPage Page, PageRende
 /// <remarks>Provider owns the parent deadline/job, source leases and every registered partial output. This
 /// immutable plan is not an IPC frame by itself or an Application save request. Native content preservation
 /// is separate from DB-stamp preparation, authority and B13 server publication.</remarks>
-public sealed record PdfOutputPlan(ImmutableArray<PdfOutputSource> Sources, ImmutableArray<PdfOutputPage> Pages,
-    string OutputPath, long MaximumBytes = SourcePreparationProtocol.MaximumSourceBytes);
+public sealed record NativeOutputPlan(ImmutableArray<NativeOutputSource> Sources, ImmutableArray<NativeOutputPage> Pages,
+    string OutputPath, long MaximumBytes = SourcePreparationProtocol.MaximumSourceBytes, string Format = "PDF");
 
 /// <summary>Physical private preparation evidence after closed-stream reopen, not a server/persistence receipt.</summary>
 /// <remarks>The caller owns the prepared file and must retain cleanup ownership. Structural checks do not
 /// establish every text/AP/resource fidelity property; stage tests and later accepted inspection do that.</remarks>
-public sealed record PreparedPdfOutput(long Bytes, string Sha256, int PageCount, bool OriginalPassthrough,
+public sealed record PreparedNativeOutput(long Bytes, string Sha256, int PageCount, bool OriginalPassthrough,
     ImmutableArray<NativeEditingPage> Pages);

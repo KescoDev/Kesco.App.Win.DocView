@@ -35,11 +35,13 @@ and a 512 MiB job, and rejects incomplete messages or a nonzero process exit.
 Inspection alone does not enable annotation rendering/writing; new stage tests
 and GUI follow completion of the whole B12 logic and visual assignment.
 
-B12 `--prepare-output-stdio` receives Begin/ordered Source/ordered Pages/Finish
-and mandatory EOF, with at most 128 KiB per input frame. Page batches adapt to
-explicit-removal metadata; aggregate counts are bounded before retention. The
-PDF-only writer emits reopened native facts and Ready only after closing its
-output, and the parent requires EOF and actual zero exit. It never writes archive
-files or DB rows, nor deletes arbitrary paths. The enclosing provider must reserve
-and retain ownership of every failed partial target before dispatch. Modified AP,
-burn, stamps, TIFF/mixed sources and full fidelity acceptance remain pending.
+B12 `--prepare-output-stdio` receives bounded Begin/ordered Source/ordered Pages/
+Finish/EOF, then chooses its separate PDF/TIFF writer from the validated header.
+Each input is at most 128 KiB and removal identities have an aggregate limit.
+The writer closes/reopens its private output before native metadata/Ready; the
+parent requires EOF and actual zero exit. No archive/DB writes or arbitrary path
+cleanup. The enclosing provider owns source readers and registers every target
+before dispatch, including failed partials. PDF content/resource/layer-preserving
+native preparation and TIFF raw copy/bounded sample-preserving physical edits
+build; TIFF has a 32767-page limit. New/edited AP/Burn, colour/mixed/raster conversion,
+DB stamps, actual fidelity/performance stage coverage and GUI remain pending.

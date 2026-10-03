@@ -1,17 +1,17 @@
 namespace DocView.Imaging.Contracts;
 
 /// <summary>Private bounded output header; enclosing provider reserves the exclusive output before worker dispatch.</summary>
-public sealed record PdfOutputBegin(string OutputPath, int SourceCount, int PageCount, long MaximumBytes);
+public sealed record NativeOutputBegin(string OutputPath, int SourceCount, int PageCount, long MaximumBytes, string Format = "PDF");
 
 /// <summary>Versioned Begin/Source/Pages/Finish input frame, never a whole-document/raster payload.</summary>
 /// <remarks>Only Begin carries header, Source carries one descriptor, Pages carries a bounded ordered batch;
 /// other payload fields must be null. Position is the exact source/page offset or final page count. EOF after
 /// Finish is mandatory before any native output work. Values/paths stay private, never diagnostic state.</remarks>
-public sealed record PdfOutputInput(string Kind, int Position = 0, PdfOutputBegin? Begin = null,
-    PdfOutputSource? Source = null, PdfOutputPage[]? Pages = null, int Version = 1);
+public sealed record NativeOutputInput(string Kind, int Position = 0, NativeOutputBegin? Begin = null,
+    NativeOutputSource? Source = null, NativeOutputPage[]? Pages = null, int Version = 1);
 
-/// <summary>Private framing/admission bounds for native PDF output, separate from Application save authority.</summary>
-public static class PdfOutputProtocol
+/// <summary>Private framing/admission bounds for native PDF/TIFF output, separate from Application save authority.</summary>
+public static class NativeOutputProtocol
 {
     /// <summary>One source/page-batch JSON frame, including escaped paths and explicit bounded removals.</summary>
     public const int MaximumFrameBytes = 128 * 1024;
@@ -23,16 +23,18 @@ public static class PdfOutputProtocol
     public const int MaximumRemovedOrdinals = 65536;
 
     /// <summary>Validates header admission before allocating input graph/native/output resources.</summary>
-    public static void Validate(PdfOutputBegin begin)
+    public static void Validate(NativeOutputBegin begin)
     {
         ArgumentNullException.ThrowIfNull(begin);
         if (string.IsNullOrWhiteSpace(begin.OutputPath) || begin.OutputPath.Length > 2048 || !Path.IsPathFullyQualified(begin.OutputPath) ||
             begin.SourceCount is < 1 or > MaximumSources || begin.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages ||
-            begin.MaximumBytes is < 1 or > SourcePreparationProtocol.MaximumSourceBytes) throw new ArgumentException("Invalid native output header.");
+            begin.Format == "TIF" && begin.PageCount > short.MaxValue ||
+            begin.MaximumBytes is < 1 or > SourcePreparationProtocol.MaximumSourceBytes || begin.Format is not ("PDF" or "TIF"))
+            throw new ArgumentException("Invalid native output header.");
     }
 
     /// <summary>Rejects ambiguous union payloads and unbounded page arrays before retaining an input frame.</summary>
-    public static void Validate(PdfOutputInput frame)
+    public static void Validate(NativeOutputInput frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
         if (frame.Version != 1 || frame.Position < 0 || (frame.Kind switch

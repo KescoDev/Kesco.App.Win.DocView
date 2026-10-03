@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Owned native PDF preparation; sources remain sealed and every partial output remains registered.</summary>
+/// <summary>Owned native PDF/TIFF preparation; sources remain sealed and every partial output remains registered.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />
@@ -29,8 +29,7 @@ public sealed partial class ProcessEditingArtifactProvider
         ImmutableArray<IEditingArtifactLease> supplied, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (graph.Format != EditingOutputFormat.Pdf)
-            throw new DocumentContentException("Подготовка TIFF ещё не подключена. Черновик сохранён.");
+        if (!Enum.IsDefined(graph.Format)) throw new ArgumentException("Invalid native output format.");
         var included = graph.Pages.Where(page => page is { IsIncluded: true }).ToImmutableArray();
         if (included.IsEmpty) throw new DocumentContentException("Для подготовки файла нужна хотя бы одна страница.");
         if (graph.Pages.Any(page => page is null) || graph.Pages.Select(page => page.Id).Distinct().Count() != graph.Pages.Length)
@@ -52,17 +51,17 @@ public sealed partial class ProcessEditingArtifactProvider
         }
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
-        if (ordered.Any(value => value.Lease.PreferredOutput != EditingOutputFormat.Pdf))
-            throw new DocumentContentException("Преобразование смешанных форматов в PDF ещё не подключено. Черновик сохранён.");
+        if (ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
+            throw new DocumentContentException("Преобразование смешанных форматов ещё не подключено. Черновик сохранён.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ordered.Select(value => value.Lease.ReaderLifetime).Prepend(token).ToArray());
         int readers = 0; PrivateArtifactCleanupRequest? outputTarget = null; FileStream? guard = null; bool transferred = false, registered = false;
         try
         {
             foreach (var value in ordered) { await value.Lease.EnterReaderAsync(linked.Token).ConfigureAwait(false); readers++; }
             var indices = ordered.Select((value, index) => (value.Lease.Id, index)).ToDictionary(value => value.Id, value => value.index);
-            var sourceFacts = ordered.Select(value => new PdfOutputSource(PrivateArtifactCleanupProtocol.Resolve(value.Target),
+            var sourceFacts = ordered.Select(value => new NativeOutputSource(PrivateArtifactCleanupProtocol.Resolve(value.Target),
                 value.Lease.Bytes, value.Lease.NativePages.Length, value.Lease.Sha256)).ToImmutableArray();
-            var pages = ImmutableArray.CreateBuilder<PdfOutputPage>(included.Length);
+            var pages = ImmutableArray.CreateBuilder<NativeOutputPage>(included.Length);
             foreach (var page in included)
             {
                 linked.Token.ThrowIfCancellationRequested(); page.Validate();
@@ -70,12 +69,12 @@ public sealed partial class ProcessEditingArtifactProvider
                 if (page.SourcePageIndex >= source.NativePages.Length || page.Geometry != source.NativePages[page.SourcePageIndex])
                     throw new ArgumentException("Invalid native output page geometry.");
                 if (page.Color != EditingColorMode.Preserve)
-                    throw new DocumentContentException("Преобразование цвета при подготовке PDF ещё не подключено. Черновик сохранён.");
+                    throw new DocumentContentException("Преобразование цвета при подготовке файла ещё не подключено. Черновик сохранён.");
                 var marks = graph.Annotations?.GetValueOrDefault(page.Id);
                 if (marks is not null && (marks.Page != page.Id || marks.Marks.IsDefault || marks.Marks.Length > DocumentEditingState.MaximumAnnotationsPerPage))
                     throw new ArgumentException("Invalid native output annotations.");
                 if (marks is not null) foreach (var mark in marks.Marks) { linked.Token.ThrowIfCancellationRequested(); mark.Validate(); }
-                bool changedAppearance = marks is not null && marks.Marks.Any(mark => !mark.IsRemoved && (mark.SourceOrdinal is null || mark.CanEdit));
+                bool changedAppearance = marks is { IsModified: true } && marks.Marks.Any(mark => !mark.IsRemoved && (mark.SourceOrdinal is null || mark.CanEdit));
                 var removed = page.AnnotationOutput == EditingAnnotationOutput.Remove || marks is null ? ImmutableArray<int>.Empty :
                     marks.Marks.Where(mark => mark.IsRemoved && mark.SourceOrdinal is not null).Select(mark => mark.SourceOrdinal!.Value).ToImmutableArray();
                 var crop = page.Crop;
@@ -90,7 +89,8 @@ public sealed partial class ProcessEditingArtifactProvider
                     }, removed, changedAppearance));
             }
             long budget;
-            outputTarget = new(workspace, Guid.NewGuid(), "PDF");
+            string format = graph.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";
+            outputTarget = new(workspace, Guid.NewGuid(), format);
             lock (resourcesSync)
             {
                 linked.Token.ThrowIfCancellationRequested();
@@ -101,12 +101,12 @@ public sealed partial class ProcessEditingArtifactProvider
                 registered = true;
             }
             string outputPath = PrivateArtifactCleanupProtocol.Resolve(outputTarget);
-            var receipt = await worker.PrepareOutputAsync(new(sourceFacts, pages.MoveToImmutable(), outputPath, budget), linked.Token).ConfigureAwait(false);
+            var receipt = await worker.PrepareOutputAsync(new(sourceFacts, pages.MoveToImmutable(), outputPath, budget, format), linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();
-            if (receipt.Format != "PDF" || receipt.Bytes > budget || receipt.Pages.Length != included.Length)
+            if (receipt.Format != format || receipt.Bytes > budget || receipt.Pages.Length != included.Length)
                 throw new InvalidDataException("Invalid prepared output receipt.");
             var nativePages = receipt.Pages.Select(page => new EditingPageGeometry(page.Width, page.Height, page.DpiX, page.DpiY,
-                EditingCoordinateSpace.PdfPoints)).ToImmutableArray();
+                graph.Format == EditingOutputFormat.Pdf ? EditingCoordinateSpace.PdfPoints : EditingCoordinateSpace.Pixels)).ToImmutableArray();
             for (int index = 0; index < included.Length; index++)
             {
                 nativePages[index].Validate(); var expected = included[index].Transform.OutputGeometry(included[index].Geometry, included[index].Crop);

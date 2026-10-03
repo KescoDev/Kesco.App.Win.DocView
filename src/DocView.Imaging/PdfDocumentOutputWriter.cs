@@ -16,7 +16,7 @@ public static class PdfDocumentOutputWriter
     /// <summary>Prepares included PDF pages or an exact unchanged source copy, then closes/reopens/hashes the output.</summary>
     /// <remarks>A failed exclusive output remains caller-owned for finite cleanup; no arbitrary file deletion or
     /// automatic retry is attempted here. Source read guards stay alive until independent output inspection ends.</remarks>
-    public static PreparedPdfOutput Prepare(PdfOutputPlan plan, CancellationToken token = default)
+    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan);
@@ -53,10 +53,10 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Validates the whole immutable intent before private file creation/native source access.</summary>
-    private static void Validate(PdfOutputPlan plan)
+    private static void Validate(NativeOutputPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (plan.Sources.IsDefaultOrEmpty || plan.Sources.Length > 16 || plan.Pages.IsDefaultOrEmpty || plan.Pages.Length > SourcePreparationProtocol.MaximumPages ||
+        if (plan.Format != "PDF" || plan.Sources.IsDefaultOrEmpty || plan.Sources.Length > 16 || plan.Pages.IsDefaultOrEmpty || plan.Pages.Length > SourcePreparationProtocol.MaximumPages ||
             plan.MaximumBytes is < 1 or > 4L * 1024 * 1024 * 1024 || !PrivatePath(plan.OutputPath)) throw new ArgumentException("Invalid private PDF output plan.");
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase); long total = 0;
         foreach (var source in plan.Sources)
@@ -81,20 +81,20 @@ public static class PdfDocumentOutputWriter
                 page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||
                 page.RemovedOrdinals.Distinct().Count() != page.RemovedOrdinals.Length)) throw new ArgumentException("Invalid explicit PDF layer removal.");
             removedOrdinals += page.RemovedOrdinals.IsDefault ? 0 : page.RemovedOrdinals.Length;
-            if (removedOrdinals > PdfOutputProtocol.MaximumRemovedOrdinals) throw new UnsupportedDocumentFeaturesException();
+            if (removedOrdinals > NativeOutputProtocol.MaximumRemovedOrdinals) throw new UnsupportedDocumentFeaturesException();
         }
     }
 
     private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
 
     /// <summary>Preserves the exact whole original only when every included output fact requests unchanged content.</summary>
-    private static bool OriginalPassthrough(PdfOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
+    private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
         plan.Pages.Select((page, index) => page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
             !page.Crop.FlipX && !page.Crop.FlipY && page.Crop.X == 0 && page.Crop.Y == 0 && page.Crop.Width == page.Page.Width && page.Crop.Height == page.Page.Height &&
             page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers).All(value => value);
 
     /// <summary>Uses per-page temporary ownership to prevent native pattern edits from changing shared source/neighbor resources.</summary>
-    private static void WritePages(PdfOutputPlan plan, Func<int, Source> borrow, int[] counts, CancellationToken token)
+    private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts, CancellationToken token)
     {
         var outputDocument = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF output allocation failed.");
         try
@@ -139,7 +139,7 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Removes only explicit original ordinals, descending so native index shifts cannot target another layer.</summary>
-    private static int ApplyLayers(FpdfDocumentT onePage, PdfOutputPage intent, int sourceLayers, CancellationToken token)
+    private static int ApplyLayers(FpdfDocumentT onePage, NativeOutputPage intent, int sourceLayers, CancellationToken token)
     {
         var page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new IOException("Imported native PDF page missing.");
         try
@@ -163,7 +163,7 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Requires independently readable closed output, ordered dimensions/layer counts and its actual fingerprint.</summary>
-    private static PreparedPdfOutput Reopen(PdfOutputPlan plan, int[] counts, bool passthrough, byte[] buffer, CancellationToken token)
+    private static PreparedNativeOutput Reopen(NativeOutputPlan plan, int[] counts, bool passthrough, byte[] buffer, CancellationToken token)
     {
         using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (guard.Length is <= 0 || guard.Length > plan.MaximumBytes) throw new IOException("Invalid prepared PDF output length.");
@@ -210,7 +210,7 @@ public static class PdfDocumentOutputWriter
         /// <summary>Acquires one source on first use, preserving both native/read ownership until preparation ends.</summary>
         /// <remarks>All failures release partial ownership. Modified crypto/form containers are refused; an exact
         /// unchanged whole-source passthrough preserves their bytes but never grants write permission (DIV-088).</remarks>
-        internal static Source Open(PdfOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough)
+        internal static Source Open(NativeOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough)
         {
             var guard = File.Open(descriptor.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read); FpdfDocumentT? document = null;
             try

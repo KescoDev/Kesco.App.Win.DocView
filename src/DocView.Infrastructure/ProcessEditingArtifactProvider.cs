@@ -127,6 +127,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         int maxWidth, int maxHeight, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(page); page.Validate();
+        if (page.Color != EditingColorMode.Preserve)
+            throw new DocumentContentException("Просмотр преобразования цвета пока не подключён. Черновик сохранён.");
         if (annotations is not null && annotations.Page != page.Id) throw new ArgumentException("Annotation state belongs to another page.");
         if (annotations?.IsModified == true)
             throw new DocumentContentException("Просмотр изменений этих аннотаций пока недоступен. Черновик сохранён.");
@@ -225,6 +227,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 linked.Token.ThrowIfCancellationRequested();
                 await preparationGate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+                await DrainPartialTargetsAsync(linked.Token).ConfigureAwait(false);
+                linked.Token.ThrowIfCancellationRequested();
                 var result = await prepare(linked.Token).ConfigureAwait(false); outcome = "Prepared"; return result;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested || lifetimeToken.IsCancellationRequested)
@@ -255,6 +259,30 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 logger.LogInformation("Editing artifact preparation ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds);
             }
         });
+    }
+
+    /// <summary>Confirms prior non-lease partial cleanup before admitting another file outside retained-byte accounting.</summary>
+    /// <remarks>The preparation consumer holds preparationGate, so at most one bounded partial can exist in
+    /// addition to retained leases. Each cleanup has its own five-second worker/job deadline; request cancellation
+    /// waits for that observed cleanup then prevents new dispatch. Failure keeps the target registered and denies
+    /// another preparation instead of accumulating up to 64 unaccounted source-sized files. Shutdown retries only
+    /// these owned identities; this never deletes source files or traverses directory trees.</remarks>
+    private async Task DrainPartialTargetsAsync(CancellationToken token)
+    {
+        PrivateArtifactCleanupRequest[] partial;
+        lock (resourcesSync) partial = targets.Values.Where(target => !leases.ContainsKey(target.ArtifactId)).ToArray();
+        foreach (var target in partial)
+        {
+            token.ThrowIfCancellationRequested();
+            try { await CleanupTargetAsync(target).ConfigureAwait(false); }
+            catch (Exception error)
+            {
+                token.ThrowIfCancellationRequested();
+                try { logger.LogWarning("Editing partial cleanup blocked preparation after {ExceptionType}", error.GetType().Name); } catch { }
+                throw new DocumentContentException("Не удалось удалить незавершённый рабочий файл. Подготовка нового файла пока недоступна.");
+            }
+            token.ThrowIfCancellationRequested();
+        }
     }
 
     /// <summary>Registers private ownership before dispatch; retains a file only after a complete verified worker receipt.</summary>

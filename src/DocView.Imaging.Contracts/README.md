@@ -30,9 +30,12 @@ nullable TIFF source codepage means unknown, not an inferred process default.
 The owning adapter requires EOF and an actual zero worker exit before accepting
 metadata; unsupported layers stay explicitly opaque in the private artifact.
 
-B12 PdfOutputPlan is immutable worker-only included-page/source metadata, without
+B12 NativeOutputPlan is immutable worker-only PDF/TIFF included-page/source metadata, without
 native/UI/Domain dependencies; it is not itself a single IPC frame or a save request.
 It separates explicit output/removal policy from view visibility and unknown appearance
-support. PreparedPdfOutput carries closed-stream physical evidence only, never DB IDs
-or permission. Enclosing provider/job/cleanup and Application/stamp integration are
-subsequent work; new stage coverage follows all B12 logic/visual.
+support. PreparedNativeOutput carries closed-stream physical evidence only, never DB IDs
+or permission. NativeOutputProtocol frames Begin/Source/Pages/Finish with validated
+format/positions/counts and bounded JSON. Enclosing provider owns sealed sources,
+job and partial cleanup; the Application queue rechecks authority and retains dirty.
+Stamp/AP/colour/mixed-format capabilities and new stage coverage remain pending;
+coverage follows all B12 logic/visual.

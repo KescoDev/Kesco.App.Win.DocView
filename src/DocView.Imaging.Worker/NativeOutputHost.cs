@@ -6,11 +6,11 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>One-shot private native PDF output host; full input and closed-output reopen precede metadata publication.</summary>
+/// <summary>One-shot private PDF/TIFF output host; full input and closed-output reopen precede metadata publication.</summary>
 /// <remarks>Parent owns job/deadline/source leases and every registered partial output. This host has no UI/DB
 /// access or file-publication authority. Native error text, paths/hash/content never enter logs/stdout errors.
 /// A responsive native stall is still terminated by the external parent; no UI message loop or hidden timer.</remarks>
-internal static class PdfOutputHost
+internal static class NativeOutputHost
 {
     /// <summary>Reads bounded ordered input through Finish/EOF and emits native metadata/Ready or one safe terminal error.</summary>
     internal static int Run()
@@ -21,15 +21,15 @@ internal static class PdfOutputHost
         {
             var first = Read(input, prefix);
             if (first.Kind != "Begin") throw new InvalidDataException("Missing native output header.");
-            var begin = first.Begin!; PdfOutputProtocol.Validate(begin);
-            var sources = ImmutableArray.CreateBuilder<PdfOutputSource>(begin.SourceCount);
+            var begin = first.Begin!; NativeOutputProtocol.Validate(begin);
+            var sources = ImmutableArray.CreateBuilder<NativeOutputSource>(begin.SourceCount);
             for (int index = 0; index < begin.SourceCount; index++)
             {
                 var frame = Read(input, prefix);
                 if (frame.Kind != "Source" || frame.Position != index) throw new InvalidDataException("Invalid native source ordering.");
                 sources.Add(frame.Source!);
             }
-            var pages = ImmutableArray.CreateBuilder<PdfOutputPage>(begin.PageCount);
+            var pages = ImmutableArray.CreateBuilder<NativeOutputPage>(begin.PageCount);
             long removedOrdinals = 0;
             while (pages.Count < begin.PageCount)
             {
@@ -40,20 +40,21 @@ internal static class PdfOutputHost
                 {
                     if (page is null) throw new InvalidDataException("Missing native output page.");
                     removedOrdinals += page.RemovedOrdinals.IsDefault ? 0 : page.RemovedOrdinals.Length;
-                    if (removedOrdinals > PdfOutputProtocol.MaximumRemovedOrdinals) throw new UnsupportedDocumentFeaturesException();
+                    if (removedOrdinals > NativeOutputProtocol.MaximumRemovedOrdinals) throw new UnsupportedDocumentFeaturesException();
                 }
                 pages.AddRange(frame.Pages);
             }
             var last = Read(input, prefix);
             if (last.Kind != "Finish" || last.Position != begin.PageCount || input.ReadByte() != -1)
                 throw new InvalidDataException("Incomplete native output input.");
-            var receipt = PdfDocumentOutputWriter.Prepare(new(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes));
+            var plan = new NativeOutputPlan(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes, begin.Format);
+            var receipt = begin.Format == "PDF" ? PdfDocumentOutputWriter.Prepare(plan) : TiffDocumentOutputWriter.Prepare(plan);
             for (int index = 0; index < receipt.Pages.Length; index += SourcePreparationProtocol.BatchPages)
             {
                 var batch = receipt.Pages.AsSpan(index, Math.Min(SourcePreparationProtocol.BatchPages, receipt.Pages.Length - index)).ToArray();
-                Write(output, prefix, new("Pages", receipt.PageCount, receipt.Bytes, "PDF", batch));
+                Write(output, prefix, new("Pages", receipt.PageCount, receipt.Bytes, begin.Format, batch));
             }
-            Write(output, prefix, new("Ready", receipt.PageCount, receipt.Bytes, "PDF", [], receipt.Sha256)); return 0;
+            Write(output, prefix, new("Ready", receipt.PageCount, receipt.Bytes, begin.Format, [], receipt.Sha256)); return 0;
         }
         catch (Exception error)
         {
@@ -71,13 +72,13 @@ internal static class PdfOutputHost
     }
 
     /// <summary>Checks frame length before allocation; no source-sized/whole-graph JSON can enter the host.</summary>
-    private static PdfOutputInput Read(Stream input, byte[] prefix)
+    private static NativeOutputInput Read(Stream input, byte[] prefix)
     {
         input.ReadExactly(prefix); int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
-        if (length is < 1 or > PdfOutputProtocol.MaximumFrameBytes) throw new InvalidDataException("Unbounded native output input.");
+        if (length is < 1 or > NativeOutputProtocol.MaximumFrameBytes) throw new InvalidDataException("Unbounded native output input.");
         byte[] json = new byte[length]; input.ReadExactly(json);
-        var frame = JsonSerializer.Deserialize<PdfOutputInput>(json) ?? throw new InvalidDataException("Missing native output input.");
-        PdfOutputProtocol.Validate(frame); return frame;
+        var frame = JsonSerializer.Deserialize<NativeOutputInput>(json) ?? throw new InvalidDataException("Missing native output input.");
+        NativeOutputProtocol.Validate(frame); return frame;
     }
 
     /// <summary>Uses the shared bounded native metadata reply; Ready conveys no DB/save authority.</summary>

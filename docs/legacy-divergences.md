@@ -1716,6 +1716,61 @@ unmodified original passthrough остаётся возможен. Статус:
   подтверждает server save. Interactive forms остаются отдельной ограниченной capability.
 - Причина: результат не должен незаметно терять защиту либо содержать подпись,
   которая больше не подтверждает изменённый документ. Исходник/draft сохраняются.
-- Статус: решение относится к native preparation primitive; подключение provider/
-  Application/UI и stage fault/fidelity tests ещё pending. Runtime production parity
+- Статус: native preparation подключена к provider и current-authority queue;
+  WPF/UI и stage fault/fidelity tests ещё pending. Runtime production parity
   этим ограничением не объявлена.
+
+## DIV-089 — lossless перенос неизменённых TIFF-страниц без полного RGB-растра
+
+- Дата: 03.10.2026. Решение Codex по общему делегированию для любого DIV.
+- Источник: `ReadWriteDrawExtensions.WriteNotMergedTiffPageModelToTiffDirectory`,
+  2103–2179, `CopyAllTagsExceptTiffAnnotations`, 1933–1955, и
+  `GetImageModelTiffBytes`, 2203–2229. Даже page reorder/delete проходит через
+  `int[width*height]`, RGB/gray buffers и повторное кодирование; source tag scan
+  прекращается на 32932, исключает Group3/4/ColorMap и меняет Software/RowsPerStrip.
+  Это проверенный source path, а не измеренная production fidelity.
+- Решение: для неизменённого raster/colour/crop переносить только compressed
+  strips/tiles и поддержанные self-contained tag values выбранных страниц,
+  обновляя физические offsets и source-compatible PageNumber/SubfileType.
+  Сохранять codec/predictor/palette/DPI/ICC и неизменённый Wang payload; не включать
+  bytes исключённых страниц в новый контейнер. У полностью неизменённого документа
+  остаётся byte-identical passthrough. Keep не зависит от viewer filter.
+- Причина: page reorder/delete не должны менять исходные pixels/качество или
+  требовать full-page RGB memory. Сжатые chunks копируются через 128 KiB buffer.
+- Границы первого slice: classic TIFF, одинаковый byte order, не более 32767 pages,
+  4096 entries/IFD, 1 million chunks/page, 16 MiB/value и 32 MiB tag data/page.
+  Unknown/pointer-linked tags, old JPEG offset graphs, changed raster/AP, Burn и
+  смешанные TIFF/PDF пока дают explicit unsupported, не потерю metadata и не
+  автоматический lossy fallback. Source/черновик сохраняются; это не server save.
+- Проверка: новый worker/native/source-hash/pixel/tag/performance regression и
+  finite GUI будут выполнены после всей B12 logic/visual. Lossless acceptance
+  пока не объявлена; bounded raw-copy writer, framed worker и owner hookup добавлены
+  и собираются. Physical sample-preserving slice описан отдельно в DIV-090.
+
+## DIV-090 — sample-preserving физические TIFF-преобразования без RGB-конверсии
+
+- Дата: 03.10.2026. Решение Codex по делегированному правилу для любого DIV.
+- Источник: `WriteNotMergedTiffPageModelToTiffDirectory`, 2126–2161, `Rotate`
+  и `Set8bppTiffTags/Set24bppTiffTags`: crop/rotate/flip используют полный 8-bit RGBA
+  intermediate и заново кодируют весь raster. Прочитанная ветка не сохраняет
+  исходную 16-bit точность, palette samples и separate source encoding.
+- Решение: в режиме Preserve переносить исходные unsigned sample values через
+  bounded native strip/tile decoder, преобразуя координаты один раз. Новые tiles
+  256×256 с lossless Adobe Deflate, Predictor=1, FillOrder=1, Orientation=1;
+  сохранить sample depth/photometric/palette/alpha/ICC, переставить исходные DPI
+  оси только при реальном transpose. Это изменение compression/layout контейнера,
+  а не скрытая конверсия pixels. Unchanged pages остаются raw-copy/passthrough.
+- Первый контракт: contig unsigned 1/2/4/8/16-bit grayscale/palette и 8/16-bit
+  RGB/RGBA; bounded decoder block <=32 MiB, cache <=64 MiB/128 entries, output page
+  <=128 million pixels. Source orientation и editor crop/flips/quarter-turn
+  учитываются раздельно. Unknown linked metadata, signed/float/separate planes,
+  CMYK/YCbCr, edited/Burn layers либо Keep Wang при изменении geometry пока явно
+  unsupported. Remove допускается только как явная output policy; no view-filter loss.
+- Причина: сохранять оригинальное качество при физическом редактировании и не
+  выделять полноразмерные RGB/bitmap buffers. Один owned worker/deadline, никаких
+  новых таймеров, UI codec или изменения DB.
+- Статус: контракт записан перед implementation; sample-preserving encoder,
+  source orientation/packed/endian mapping и normalized output reopen добавлены
+  и собираются. Pixel/depth/endian/alpha/DPI/crop/orientation/performance regression
+  и GUI отложены до всей B12 logic/visual;
+  runtime fidelity пока не утверждается.

@@ -356,6 +356,83 @@ predicate, но source client image-edit lock всё равно запрещае
    invalidate it; cleanup failures retain bounded ownership. TIFF/AP/stamps,
    private draft cache/lazy visual integration and whole-stage tests/GUI remain
    pending. A compile/format check does not prove native output fidelity.
+   Next TIFF raw-copy slice before implementation (DIV-089): generalize only the
+   private framed output DTO/host to PDF/TIF, retaining per-format writers and the
+   same bounded admission/deadline/receipt. Native-only source/page facts remain
+   separate from Domain and database stamps. For unchanged TIFF raster, copy selected
+   compressed strip/tile ranges through one 128 KiB buffer without native decode,
+   whole-source output embedding or a full page/document buffer. Classic TIFF only;
+   all used sources must share byte order. Index each source IFD chain once with
+   range/cycle/count validation; inspect known self-contained tag records only,
+   reject pointer/unknown graphs and old JPEG rather than carrying stale offsets.
+   Copy known metadata payloads exactly and patch only chunk offsets and required
+   PageNumber/SubfileType; Keep retains the entire Wang value, explicit Remove omits
+   it. Full unchanged source passthrough remains exact. Initial raw-copy limits:
+   32767 output/source pages, 4096 entries/IFD, 1 million chunks/page, 16 MiB/value,
+   32 MiB metadata/page, output <=1 GiB. Reject changed crop/rotation/flips/colour,
+   edited AP/individual Wang removal and Burn until their complete adapters exist.
+   Stream only included chunks, align output records, link new sorted IFDs and
+   close/flush output before independent LibTiff reopen, exact page/DPI/orientation
+   comparison and SHA-256 receipt. Hold all source guards until completion and
+   never delete arbitrary paths. Registered failed partials stay with the provider.
+   This slice does not claim full TIFF editing; pixel/tag/endian/chunk/order/fault
+   performance validation remains in the final B12 testing phase. References:
+   [TIFF 6.0 format](https://download.osgeo.org/libtiff/doc/TIFF6.pdf),
+   [LibTiff raw API and byte-order contract](https://bitmiracle.github.io/libtiff.net/help/api/BitMiracle.LibTiff.Classic.Tiff.html).
+   Initial TIFF raw-copy writer, bounded directory source reader and shared PDF/TIF
+   private output protocol are added and build. Known unchanged selected TIFF pages
+   can be prepared without decoding/recompressing their raster; explicit Remove
+   excludes the Wang tag and unchanged whole-source output is byte-identical.
+   Per-format geometry/metadata receipts use the same current-authority owner seam.
+   Runtime pixel/tag/endian/performance coverage, physical crop/rotation/colour,
+   individual/edited AP, raster/mixed conversion, stamps and WPF/GUI remain pending.
+   Next physical TIFF slice before implementation (DIV-090): reuse raw copying for
+   unchanged pages; changed crop/flip/quarter-turn with Preserve uses source native
+   unsigned contig samples, never RGBA8 conversion. Normalize source orientation,
+   invert editor rotation/flips/crop once per output pixel, preserve 1/2/4/8/16-bit
+   gray/palette or 8/16-bit RGB(A). Decoder strips/tiles <=32 MiB, per-page LRU
+   <=64 MiB/128 blocks, output <=128 million pixels. Encode one 256×256 tile at a
+   time through ZLibStream directly into the bounded private output; no compressed
+   tile/document MemoryStream or whole page raster. Source decoded 16-bit values
+   use host byte order, so restore output-file sample byte order explicitly. Source
+   bit order is queried; output packed samples use MSB order. Zero pad outside the
+   physical output dimensions without copying excluded crop pixels. Reset tile
+   offsets/counts, compression=Adobe Deflate, predictor=1, fillorder=1, orientation=1;
+   preserve original depth/photometric/palette/alpha/ICC. Interchange raw resolution
+   tags for source/editor transpose without inventing absent DPI. Keep Wang with
+   changed geometry remains unsupported until its coordinate/appearance adapter;
+   only explicit Remove can exclude it. Reject unsupported sample/photometric/
+   linked metadata before output creation, retaining sources/draft. Independent
+   reopen checks expected physical dimensions/DPI, tag representation and normalized
+   orientation. Actual pixel/alpha/endian/compression/limit/cancel/performance tests
+   follow all B12 logic/visual; a working preview or successful compile is insufficient.
+   Preparation resource correction before implementation: failed partial files must
+   not accumulate outside retained-byte accounting. Before any new source/output
+   preparation, the single provider preparation consumer retries its registered
+   non-lease partial target with the existing finite cleanup worker. If cleanup is
+   not confirmed, deny creating another target and preserve the registered identity;
+   cancellation observes cleanup completion before returning. This enforces the
+   agreed 4 GiB retained plus at most one bounded partial contract, rather than
+   merely limiting unaccounted partials to 64 filenames. No recursive deletion or
+   user-source cleanup. Stage regression must cover failed cleanup followed by
+   repeated prepare calls, eventual retry success, cancellation and shutdown.
+   Physical TIFF sample/geometry/tile encoder and bounded source LRU now build,
+   including source orientation, packed/16-bit endian handling, preserved alpha/
+   palette/ICC, lossless Deflate tiles and expected normalized DPI/geometry reopen.
+   Preparation admission now confirms old partial cleanup before creating a new
+   target, enforcing the one-partial resource contract. These changes still await
+   native pixel/depth/metadata/fault/performance acceptance after all B12 logic/
+   visual; annotation/color/mixed/raster/stamp integration and GUI remain pending.
+   Until the colour/layer renderer is implemented, reject a non-Preserve draft
+   preview explicitly; never present the original coloured frame as a successful
+   grayscale/black-white edit. Stage regression must cover this capability gate
+   and its later replacement by complete native colour rendering.
+   Increment checks 03.10.2026: Release build 0 warnings/errors; focused format/
+   verify and migration-plan consistency PASS. Existing ImagingTests,
+   ProcessRendererTests and ArchitectureTests: 33 PASS/0 FAIL/0 SKIP, 25 s.
+   These protect already implemented preview/layer boundaries; they do not test
+   the new TIFF/PDF output, sample encoder or cleanup admission. New B12 native/
+   Domain/queue/GUI acceptance still follows the complete assigned logic/visual.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

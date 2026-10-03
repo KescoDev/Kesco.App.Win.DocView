@@ -16,7 +16,7 @@ internal static class Program
     {
         if (args is ["--delete-private-stdio"]) return PrivateArtifactCleanupHost.Run();
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
-        if (args is ["--prepare-output-stdio"]) return PdfOutputHost.Run();
+        if (args is ["--prepare-output-stdio"]) return NativeOutputHost.Run();
         if (args is ["--annotations-once-stdio"]) return AnnotationInspectionHost.Run();
         bool oneShot = args is ["--render-once-stdio"];
         if (!oneShot && args is not ["--stdio"]) return 2;

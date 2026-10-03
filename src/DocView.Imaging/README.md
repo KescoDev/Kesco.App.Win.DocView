@@ -85,3 +85,27 @@ The isolated worker now frames this PDF preparation through bounded versioned
 stdio batches and returns the reopened native page geometry. Current authority,
 registered output cleanup and Application publication still belong to the next
 provider/owner slice; IPC construction is not stage fidelity validation.
+
+TiffDocumentOutputWriter/ClassicTiffOutputSource add worker-owned raw preparation
+for selected unchanged raster pages: sealed hashes, one indexed directory chain,
+known self-contained tag values and streaming selected compressed chunks through
+128 KiB. No excluded page data/full RGB raster is copied into a rewritten container.
+Keep retains the source Wang tag, explicit Remove omits it; source compression,
+palette/predictor/DPI/ICC stay exact while offsets/page tags are rewritten. Changed
+geometry/colour/AP, linked unknown tags, old JPEG offset graphs and mixed byte order
+are explicit unsupported; a whole unchanged source preserves all bytes. Output
+closes/reopens with exact native page/DPI/orientation checks and hash. This builds,
+but actual pixel/tag/codec/performance acceptance and complete B12 tests/GUI remain
+pending. NativeOutputPlan/Protocol are shared private DTOs, not save authority.
+
+TiffPhysicalPageEncoder/TiffNativeSamples add sample-preserving unsigned contig
+crop/flips/quarter-turns: direct IFD access, source orientation inversion and bounded
+decoded native blocks (32 MiB each, 64 MiB/128-entry LRU), one 256x256 tile at a time.
+Palette/gray packed bits and 8/16-bit RGB(A) remain in their native representation;
+16-bit samples restore output endian, packed samples use MSB. Output uses lossless
+Deflate without intermediate page/document buffers, normalized geometry and correct
+DPI axis interchange. This operation cache is not the configurable full-page UI
+reopening cache and is always released at page completion. Edited/Burn layers,
+Keep Wang under spatial changes, colour/mixed/raster conversion and unsupported
+sample representations remain explicit capability gates. Structural checks/build
+do not establish pixel/alpha/ICC/codec/performance parity; whole B12 testing remains.

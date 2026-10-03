@@ -109,37 +109,30 @@ the Dispatcher, refuses unconfigured origins, observes startup on close and
 drains endpoints/listener before the broker. Missing port leaves external
 selectors unavailable; it does not auto-connect or change machine URL ACLs.
 
-B12 ProcessEditingArtifactProvider implements IEditingArtifactProvider with opaque
-picker tokens, one active isolated copy/inspection and eight waiting preparations.
-It owns a unique per-instance workspace, immutable local read guards and bounded
-retained file/byte accounting. Failed partial cleanup remains registered; disposal
-drains preparation and retries only owned files. EditingWorkerTransport verifies
-framed metadata/receipt/zero exit and owns deadline/job termination for preparation
-and private cleanup. Source paths and raw native errors never enter logs or UI.
-TIF/PDF working sources build; other raster imports, edit renderer/writer,
-shared-window composition and B12 tests/GUI remain pending in the assignment.
-ProcessEditingArtifactProvider.Annotations adds the neutral selected-page metadata
-port. It shares one active/eight waiting native budget with draft preview, holds an
-owned cancellable artifact reader until actual worker exit and validates complete
-Start/Mark/Ready/EOF before returning bounded portable state. Explicit nullable TIFF
-source-codepage profile never guesses an unknown encoding. Text/labels/native bytes
-are excluded from typed diagnostic events. Full layer renderer/output and B12 GUI
-remain pending; successful inspection is not a persistence or fidelity receipt.
+B12 ProcessEditingArtifactProvider owns opaque import selections, immutable working
+sources and native prepared outputs. One active/eight waiting preparations, source
+inspection two minutes/output five minutes, 512 MiB native jobs, retained files
+at most 4 GiB/64 identities and one bounded partial. Failed partials stay registered;
+a new preparation must confirm their cleanup before creating another target.
+Lease release cancels/drains readers, closes its read guard and deletes only its
+own private GUID file. Shutdown observes active work and retries owned cleanup.
+No archive/DB write, source pathname or raw native error belongs in logs/UI.
 
-EditingWorkerTransport.Output sends versioned bounded PDF preparation frames,
-adapting page batches to the 128 KiB byte cap and validating aggregate removal
-metadata before serialization. The one-shot worker requires input Finish/EOF and
-returns reopened native page metadata followed by Ready/EOF and actual zero exit.
-One owned five-minute, 512 MiB job bounds native execution. Provider ownership,
-current authority and stamp integration remain the next slice; this private IPC
-does not expose a save command or a server receipt.
+EditingWorkerTransport.Output frames validated PDF/TIF headers, ordered sources
+and adaptive page batches within 128 KiB, with a bounded aggregate removal charge.
+It accepts closed-output native metadata only after Ready/EOF and actual zero exit.
+ProcessEditingArtifactProvider.Output holds deterministically ordered cancellable
+source readers through that exit, registers/byte-limits every target before dispatch,
+checks geometry/format/count/read guard and transfers a sealed private lease.
+The Application consumer separately rechecks current authority and graph revision;
+physical preparation is not saving and never resets dirty. Native TIFF raw page
+copy and bounded sample-preserving crop/rotate/flip are connected; colour/mixed/
+raster conversion, changed AP/Burn, DB stamp assembly and complete B12 acceptance
+remain pending. Unchanged hydrated TIFF metadata is not an appearance edit.
 
-ProcessEditingArtifactProvider.Output implements the separate native preparation
-port using exact provider-owned sealed sources. It holds ordered cancellable
-source readers through worker exit, shares one-active/eight-wait preparation
-admission, registers the output before dispatch and caps it by the remaining
-retained-byte budget. Closed-output geometry/receipt/read-guard checks precede
-lease transfer. Failed partials remain registered for finite cleanup/shutdown.
-Only included native PDF pages with preserved colour and supported source-layer
-policy are currently connected; TIFF, mixed/raster conversion, new AP and Burn
-remain explicit unsupported capabilities. No archive/DB write belongs here.
+ProcessEditingArtifactProvider.Annotations shares one-active/eight-wait preview
+admission, an owned source reader, 30-second deadline and 512 MiB job. It validates
+complete Start/Mark/Ready/EOF before returning bounded portable selected-page state.
+Explicit nullable TIFF codepage never guesses an encoding. Native/DIB/annotation
+contents and author labels stay out of logging. Full annotation rendition/writing,
+WPF composition and new B12 tests/finite GUI follow the assigned stage sequence.
