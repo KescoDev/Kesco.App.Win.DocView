@@ -1914,3 +1914,32 @@ unmodified original passthrough остаётся возможен. Статус:
   объявление полноценной миграции всех TIFF/PDF-вариантов.
 - Проверка: решение до кода; native pixel/tile-seam/reopen/fault/performance и
   finite GUI выполняются после всей B12 logic/visual. До них parity не доказана.
+
+## DIV-097 — нативное впечатывание статических PDF appearances
+
+- Дата: 03.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник legacy: `ReadWriteDrawExtensions.GetImageModelPdfBytes` (1559 и далее)
+  разделяет simple PDF и растеризуемые страницы; `AddRasterizedPageModelToPdf`
+  (1425) вставляет image всей страницы. Это не универсальный контракт native AP
+  flatten. Новый явный Burn для PDF реализуется отдельно от такого raster fallback.
+- Решение: admitted static normal AP переносить в содержимое изолированной
+  PDF-страницы через PDFium; сохранять базовые text/vector resources. До операции
+  исключить неподдержанные flags/динамические/неполные appearances; отсутствие
+  слоя после вызова само по себе не является успехом. Сравнить ограниченные
+  normal-display renditions до/после, восстановить native geometry и проверить
+  закрытый output. При несовпадении — Unsupported, исходник/черновик сохранён.
+  Незаданный CropBox может стать явным с прежними effective bounds; media/crop
+  геометрия не подменяется произвольным форматом страницы. Viewer filter не
+  управляет output. Новые AP, защищённые/forms и неadmitted случаи остаются gates.
+- Причина: впечатывание не должно превращать searchable/vector PDF в картинку
+  или терять неподдержанные слои. Runtime sentinel консервативен и ограничен
+  разрешением; не заменяет полного native fidelity/performance corpus.
+- Первичные источники: [API flatten](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_flatten.h),
+  [реализация](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/fpdfsdk/fpdf_flatten.cpp),
+  [AP inspection](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/fpdfsdk/fpdf_annot.cpp).
+  Установленный PDFiumCore 155.0.8044 предоставляет эти API; просмотр upstream
+  main не доказывает идентичность конкретного native binary.
+- Проверка: решение записано до кода; native pixel/text/resource/fault/GUI
+  acceptance следует полной B12 logic/visual. Production parity не объявляется.
+  Admission/flatten/reload/rendition sentinel подключены, Release build проходит;
+  новый native corpus ещё не выполнялся.

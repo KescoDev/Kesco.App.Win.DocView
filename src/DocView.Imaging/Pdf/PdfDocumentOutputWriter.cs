@@ -10,7 +10,8 @@ namespace DocView.Imaging;
 /// output cleanup. This synchronous one-shot primitive initializes/destroys PDFium and owns all native/file handles.
 /// Never call alongside another PDFium lifetime or on the UI. It modifies no source/archive file and performs no
 /// database write. A prepared receipt grants no permissions, contains no actual DB IDs and is not a B13 save.
-/// New/style AP, burn, DB stamps, other source formats and production fidelity acceptance remain separate adapters.</remarks>
+/// Admitted original static AP may be explicitly burned into native page contents; changed/new AP, DB stamps,
+/// other source formats and production fidelity acceptance remain separate capabilities.</remarks>
 public static class PdfDocumentOutputWriter
 {
     /// <summary>Prepares included PDF pages or an exact unchanged source copy, then closes/reopens/hashes the output.</summary>
@@ -76,7 +77,7 @@ public static class PdfDocumentOutputWriter
             if (PdfSourceGeometry.TryCreate(page.Page) is null) throw new UnsupportedDocumentFeaturesException();
             page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
             if (!page.Edits.IsDefaultOrEmpty || NativePixelColorConversion.IsMonochrome(page.Color) ||
-                page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove || page.Annotations == NativeAnnotationOutput.Burn)
+                page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove)
                 throw new UnsupportedDocumentFeaturesException();
             if (!page.RemovedOrdinals.IsDefault && (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||
                 page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||
@@ -111,6 +112,11 @@ public static class PdfDocumentOutputWriter
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(onePage, source.Document, ref sourceIndex, 1, 0) == 0)
                         throw new IOException("Native PDF page import failed.");
                     counts[index] = ApplyLayers(onePage, intent, sourceLayers, token);
+                    if (intent.Annotations == NativeAnnotationOutput.Burn)
+                    {
+                        PdfAnnotationBurn.Apply(onePage, counts[index], token);
+                        counts[index] = 0;
+                    }
                     PdfNativePageEditing.Apply(onePage, intent.Page, intent.Crop, intent.QuarterTurns, token);
                     int first = 0;
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(outputDocument, onePage, ref first, 1, index) == 0)

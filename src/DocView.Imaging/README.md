@@ -149,7 +149,7 @@ current TIFF edits/new/removals and view-group choices. Core filter revision can
 and rejects late older-filter pixels independently of shared graph changes. Native
 PDF group filters and original removals now act on the ephemeral native page;
 actual `/T` values are read strictly for filtering, and retained AP is drawn once
-by PDFium. No source save occurs. New/changed PDF AP and full bidi/PDF Burn remain
+by PDFium. No source save occurs. New/changed PDF AP and full bidi remain
 subsequent slices. See ADR 0009/DIV-094/DIV-095 and the annotation assignment for current
 format/text limits and pending native/GUI/performance acceptance.
 
@@ -173,5 +173,16 @@ tiles complement the existing decoded-block LRU. Capability preflight precedes
 file creation; successful output is lossless Deflate RGB8 without Wang tag 32932,
 verified after close/reopen along with geometry/layout/hash. The provider retains
 ownership of failed partials. Native tile-seam/pixel/fidelity/performance and GUI
-acceptance remain pending; PDF Burn, DB stamp layers and broader color support
+acceptance remain pending; broader PDF Burn, DB stamp layers and color support
 are not enabled by this slice.
+
+PdfAnnotationBurn adds explicit native Burn for admitted static original AP only
+(DIV-097), after ordinal removals and before editor transforms on an isolated
+single-page document. It checks known subtype/placement flags, bounded nonempty
+normal AP/parsed objects and absence of unsupported dynamic/opacity overrides.
+PDFium flatten success alone is insufficient: reload, zero annotations, preserved
+effective geometry and exact <=1024-viewport rendition hash must agree before
+serialization. The sentinel owns one <=4 MiB frame per call; AP decompression is
+still bounded by the outer native job, not by the managed size probe. Base page
+text/vectors are not replaced by a raster. Native fidelity at other resolutions,
+resource/text preservation, throughput and faults still require whole-stage tests.

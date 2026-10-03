@@ -370,6 +370,34 @@
    This initial TIFF Burn admission/compositor/tiled encoder/worker composition now
    builds. Pixel/seam/native-reopen/fault/GUI acceptance remains pending; the build
    does not establish fidelity or completion of B12.
+   Native PDF Burn assignment before code (DIV-097): flatten admitted original
+   static normal AP on the isolated one-page copy after explicit ordinal removals,
+   before crop/flips/rotation. Keep base text/vector resources; never choose a
+   whole-page raster fallback. Initial admission: supported static subtypes,
+   positive finite Rect, nonempty bounded normal AP and parsed objects; refuse
+   hidden/invisible/no-view/no-zoom/no-rotate/toggle flags, optional content,
+   annotation-level alpha/blend overrides, linked/action/stateful semantics and
+   malformed/missing AP. Changed/new AP and protected/form containers remain
+   unsupported. Charge AP probe bytes and object counts cumulatively per page;
+   native decompression/parsing remains under the parent's 512 MiB/5 min job.
+   PDFium flatten may skip unsupported AP while deleting Annots, so its success
+   code alone is insufficient. Capture bounded normal-display pixels before
+   flatten; close/reload the changed page, require zero annotations and unchanged
+   effective box/rotation, then compare exact rendition hashes at the same <=1024
+   viewport. This conservative runtime sentinel can reject visually changed output;
+   it is not proof at all resolutions. Restore captured direct MediaBox/CropBox
+   before reloading; absent MediaBox/invalid direct boxes refuse admission, absent
+   CropBox may become explicit effective box as part of this rewrite. No source
+   file changes, scripts, logging of AP/text or save authority. Native errors or
+   visual mismatch abort private preparation before serialization; no retry/fallback.
+   Subsequent full-stage tests must cover text extraction, resources/alpha/AP,
+   all rotations/crops/mirrors, malformed/hidden/stateful layers, close/reopen,
+   source hashes, worker faults, pixel corpus and finite GUI. Current PDFium API
+   and upstream source were inspected; exact bundled-version parity remains to
+   be established by native tests, not assumed from upstream main.
+   This initial native static-AP admission/flatten/reload/rendition sentinel now
+   compiles and feeds the existing closed-output page/annotation-count checks.
+   Actual native pixel/text/resource/fault/GUI evidence remains pending.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
