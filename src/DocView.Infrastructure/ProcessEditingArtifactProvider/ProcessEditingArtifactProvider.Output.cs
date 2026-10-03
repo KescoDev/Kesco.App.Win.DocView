@@ -51,9 +51,10 @@ public sealed partial class ProcessEditingArtifactProvider
         }
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
-        if (ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
+        bool jpegPdf = graph.Format == EditingOutputFormat.Pdf && ordered.All(value => value.Lease.SourceFormat is "JPG" or "PDF");
+        if (!jpegPdf && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
             throw new DocumentContentException("Подготовка TIF/PDF из локального растрового файла ещё не подключена. Исходник и черновик сохранены.");
-        if (ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
+        if (!jpegPdf && ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
             throw new DocumentContentException("Преобразование смешанных форматов ещё не подключено. Черновик сохранён.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ordered.Select(value => value.Lease.ReaderLifetime).Prepend(token).ToArray());
         int readers = 0; PrivateArtifactCleanupRequest? outputTarget = null; FileStream? guard = null; bool transferred = false, registered = false;
@@ -119,7 +120,7 @@ public sealed partial class ProcessEditingArtifactProvider
                 graph.Format == EditingOutputFormat.Pdf ? EditingCoordinateSpace.PdfPoints : EditingCoordinateSpace.Pixels)).ToImmutableArray();
             for (int index = 0; index < included.Length; index++)
             {
-                nativePages[index].Validate(); var expected = included[index].Transform.OutputGeometry(included[index].Geometry, included[index].Crop);
+                nativePages[index].Validate(); var expected = EditingOutputGeometry.For(included[index], graph.Format);
                 if (!MatchingOutputGeometry(nativePages[index], expected)) throw new InvalidDataException("Prepared output geometry mismatch.");
             }
             guard = File.Open(outputPath, FileMode.Open, FileAccess.Read, FileShare.Read);

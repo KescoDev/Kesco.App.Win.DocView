@@ -10,14 +10,15 @@ namespace DocView.Imaging;
 /// output cleanup. This synchronous one-shot primitive initializes/destroys PDFium and owns all native/file handles.
 /// Never call alongside another PDFium lifetime or on the UI. It modifies no source/archive file and performs no
 /// database write. A prepared receipt grants no permissions, contains no actual DB IDs and is not a B13 save.
-/// Admitted original static AP may be explicitly burned into native page contents; changed/new AP, DB stamps,
-/// other source formats and production fidelity acceptance remain separate capabilities.</remarks>
+/// Admitted original static AP may be explicitly burned into native page contents; changed/new AP and DB stamps
+/// remain separate capabilities. JPEG input has an exact-stream/physical-DPI gate; other raster conversion and production fidelity
+/// acceptance remain separate capabilities.</remarks>
 public static class PdfDocumentOutputWriter
 {
     /// <summary>Prepares included PDF pages or an exact unchanged source copy, then closes/reopens/hashes the output.</summary>
     /// <remarks>A failed exclusive output remains caller-owned for finite cleanup; no arbitrary file deletion or
     /// automatic retry is attempted here. Source read guards stay alive until independent output inspection ends.</remarks>
-    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default)
+    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IRasterPageDecoder? rasterDecoder = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan);
@@ -26,7 +27,8 @@ public static class PdfDocumentOutputWriter
         fpdfview.FPDF_InitLibrary();
         try
         {
-            Source Borrow(int index) => sources[index] ??= Source.Open(plan.Sources[index], buffer, token, passthrough);
+            Source Borrow(int index) => sources[index] ??= Source.Open(plan.Sources[index], buffer, token, passthrough,
+                plan.Pages.First(page => page.Source == index).Page, rasterDecoder);
             if (passthrough)
             {
                 var source = Borrow(0);
@@ -68,13 +70,21 @@ public static class PdfDocumentOutputWriter
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid private PDF output ownership.");
-        long removedOrdinals = 0;
+        long removedOrdinals = 0, jpegBytes = 0;
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is null || page.Page.Tiff is not null ||
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is not null ||
+                (page.Page.Pdf is null) == (page.Page.Raster is null) ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
                 page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private PDF output page.");
-            if (PdfSourceGeometry.TryCreate(page.Page) is null) throw new UnsupportedDocumentFeaturesException();
+            if (page.Page.Raster is not null)
+            {
+                PdfJpegSource.Validate(page, plan.Sources[page.Source]);
+                jpegBytes += plan.Sources[page.Source].ExpectedBytes;
+                if (jpegBytes > PdfJpegSource.MaximumIncludedBytes) throw new UnsupportedDocumentFeaturesException();
+            }
+            else if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) != "PDF" || PdfSourceGeometry.TryCreate(page.Page) is null)
+                throw new UnsupportedDocumentFeaturesException();
             page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
             if (!page.Edits.IsDefaultOrEmpty || NativePixelColorConversion.IsMonochrome(page.Color) ||
                 page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove)
@@ -91,7 +101,7 @@ public static class PdfDocumentOutputWriter
 
     /// <summary>Preserves the exact whole original only when every included output fact requests unchanged content.</summary>
     private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
-        plan.Pages.Select((page, index) => page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
+        plan.Pages.Select((page, index) => page.Page.Raster is null && page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
             !page.Crop.FlipX && !page.Crop.FlipY && page.Crop.X == 0 && page.Crop.Y == 0 && page.Crop.Width == page.Page.Width && page.Crop.Height == page.Page.Height &&
             page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers).All(value => value);
 
@@ -104,6 +114,12 @@ public static class PdfDocumentOutputWriter
             for (int index = 0; index < plan.Pages.Length; index++)
             {
                 token.ThrowIfCancellationRequested(); var intent = plan.Pages[index]; var source = borrow(intent.Source);
+                if (source.ConvertedPage is { } converted)
+                {
+                    if (intent.Page != source.OriginalPage) throw new FileMetadataMismatchException();
+                    // JPEG physical conversion already normalized declared orientation; subsequent crop is the full native PDF page.
+                    intent = intent with { Page = converted, Crop = new(0, 0, converted.Width, converted.Height, intent.Crop.FlipX, intent.Crop.FlipY) };
+                }
                 int sourceLayers = ConfirmSourcePage(source.Document, intent.Page);
                 var onePage = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF page allocation failed.");
                 try
@@ -188,9 +204,15 @@ public static class PdfDocumentOutputWriter
                 try
                 {
                     double width = intent.Crop.Width, height = intent.Crop.Height;
+                    if (intent.Page.Raster is not null) (width, height) = PdfJpegSource.PhysicalSize(intent.Page);
                     if (intent.QuarterTurns % 2 != 0) (width, height) = (height, width);
                     if (!PdfSourceGeometry.NearlyEqual(width, fpdfview.FPDF_GetPageWidthF(page)) || !PdfSourceGeometry.NearlyEqual(height, fpdfview.FPDF_GetPageHeightF(page)) ||
                         !passthrough && fpdf_annot.FPDFPageGetAnnotCount(page) != counts[index]) throw new IOException("Prepared PDF page facts disagree.");
+                    if (intent.Page.Raster is { } jpeg)
+                    {
+                        if (PdfNativeGeometry.Read(page).QuarterTurns != intent.QuarterTurns) throw new IOException("Prepared JPEG rotation differs.");
+                        PdfJpegSource.Verify(page, plan.Sources[intent.Source], jpeg, token);
+                    }
                     metadata.Add(new(index, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page), 72, 72,
                         Pdf: PdfNativeGeometry.Read(page)));
                 }
@@ -210,20 +232,29 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Owns one native source document and read-share guard, with no ability to overwrite the source.</summary>
-    private sealed class Source(FileStream guard, FpdfDocumentT document) : IDisposable
+    private sealed class Source(FileStream guard, FpdfDocumentT document, NativeEditingPage? originalPage = null, NativeEditingPage? convertedPage = null) : IDisposable
     {
         internal FileStream Guard => guard;
         internal FpdfDocumentT Document => document;
+        internal NativeEditingPage? OriginalPage => originalPage;
+        internal NativeEditingPage? ConvertedPage => convertedPage;
         /// <summary>Acquires one source on first use, preserving both native/read ownership until preparation ends.</summary>
         /// <remarks>All failures release partial ownership. Modified crypto/form containers are refused; an exact
         /// unchanged whole-source passthrough preserves their bytes but never grants write permission (DIV-088).</remarks>
-        internal static Source Open(NativeOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough)
+        internal static Source Open(NativeOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough,
+            NativeEditingPage expected, IRasterPageDecoder? rasterDecoder)
         {
             var guard = File.Open(descriptor.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read); FpdfDocumentT? document = null;
             try
             {
                 if (guard.Length != descriptor.ExpectedBytes || !StringComparer.OrdinalIgnoreCase.Equals(Hash(guard, buffer, token), descriptor.Sha256))
                     throw new FileMetadataMismatchException();
+                if (expected.Raster is not null)
+                {
+                    var created = PdfJpegSource.Create(guard, descriptor.FilePath, expected,
+                        rasterDecoder ?? throw new UnsupportedDocumentFeaturesException(), token);
+                    document = created.Document; return new(guard, document, expected, created.Page);
+                }
                 document = fpdfview.FPDF_LoadDocument(descriptor.FilePath, null) ?? throw new InvalidDataException("Native PDF source cannot be opened.");
                 if (fpdfview.FPDF_GetPageCount(document) != descriptor.ExpectedPages) throw new FileMetadataMismatchException();
                 if (!passthrough && (fpdf_formfill.FPDF_GetFormType(document) != 0 || fpdf_signature.FPDF_GetSignatureCount(document) != 0 ||

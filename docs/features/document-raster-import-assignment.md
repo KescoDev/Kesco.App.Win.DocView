@@ -45,14 +45,48 @@ decoders, создают PageModel для каждого frame, сохраняю
    frame/disposal audit; первый кадр не считать полным импортом. Архивная запись
    остаётся B13 с реальным save receipt.
 
+## Logic slice: JPEG → PDF без повторного сжатия
+
+`ReadWriteDrawExtensions.GetItstImageFromCommonPageModel` рисует в новый crop-sized
+Bitmap и передаёт его iText как BMP. Новая техническая реализация для полного JPEG
+встраивает исходный DCT stream через PDFium LoadJpegFileInline. Это замена механизма,
+не разрешение изменения цвета/разрешения. До записи повторно проверить byte/hash,
+single-frame facts/DPI, SOF0/SOF2 8-bit Gray/RGB; ICC, Adobe APP14, MPF,
+явный EXIF non-sRGB/calibrated color пока explicit unsupported. Отсутствие color
+declaration означает обычный device color, не доказанный профиль sRGB.
+Максимум 16 MiB/JPEG, 64 MiB JPEG
+bytes по включённым страницам с учётом повторов; native lifetime в прежнем job.
+
+Допустить JPEG вместе с native PDF pages в существующем writer. Физический размер
+в points только из известных XY DPI, затем declared orientation и user flip/rotate.
+Crop не полного JPEG пока отклонять: embedding целого JPEG не должен сохранять
+невидимые за crop пиксели вместо их удаления. Новые authoring layers/mono остаются
+отдельной capability. OriginalPassthrough допустим только для реального PDF.
+После закрытия файла PDFium reopen проверяет page geometry/annotation count и
+для JPEG — ровно image object, raw dimensions и SHA256 его encoded data против
+исходника. Это сильнее простого reopen, но не заменяет independent visual/ICC
+acceptance. Application и Infrastructure сверяют output geometry в points,
+не сравнивают число source pixels с числом PDF points. Admission проходит все
+progressive scans, включая metadata между ними; не только заголовок до первого SOS.
+
+API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_edit.h).
+Предварительно неизвестные DPI не заменять default; готового server save здесь нет.
+
 ## Приёмка после всей logic/visual B12
 
 Текущее исполнение: source-format contracts, header/density inspection, immutable
 lease import, Skia preview с orientation/crop/flip/rotation и strict IPC projection
 подключены. JPEG/PNG/BMP дают пустой native Wang/PDF layer set после повторной
-проверки файла; EXIF/XMP/ICC не удаляются. Новые annotations, mono conversion,
-raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
+проверки файла; EXIF/XMP/ICC не удаляются. PDF/JPEG native composition с exact-stream
+reopen и общей output geometry подключена. Новые annotations, mono conversion,
+прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
+
+Проверено 03.10.2026 после подключения: focused format/verify, Release build
+без warnings/errors, 33 существующих ImagingTests/ProcessRendererTests/ArchitectureTests
+PASS; реестр 42 scenarios/21 areas согласован. Эти регрессии не покрывают новый
+JPEG output, EXIF color gate и raster corpus; новые тесты по правилу этапа отложены
+до завершения всей logic/visual.
 
 JPEG baseline/progressive/EXIF 1–8/JFIF vs EXIF; PNG palette/alpha/pHYs/16-bit/
 profile/APNG; BMP top-down/bottom-up/palette/bitfields/ppm. Bad offsets/lengths,

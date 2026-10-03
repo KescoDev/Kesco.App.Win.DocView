@@ -86,7 +86,7 @@ public static class TiffDocumentOutputWriter
         int edits = 0, removed = 0; long characters = 0;
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is null || page.Page.Pdf is not null ||
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is null || page.Page.Pdf is not null || page.Page.Raster is not null ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
                 !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private TIFF output page.");
             ValidateNativeGeometry(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);

@@ -67,7 +67,7 @@ internal static class NativeOutputHost
             foreach (var pair in edits) pages[pair.Key] = pages[pair.Key] with { Edits = pair.Value.ToImmutableArray() };
             var plan = new NativeOutputPlan(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes, begin.Format,
                 begin.SourceCodePage, begin.FirstSaveUnixSeconds);
-            var receipt = begin.Format == "PDF" ? PdfDocumentOutputWriter.Prepare(plan) :
+            var receipt = begin.Format == "PDF" ? PdfDocumentOutputWriter.Prepare(plan, rasterDecoder: new SkiaRasterPageDecoder()) :
                 TiffDocumentOutputWriter.Prepare(plan, rasterizer: new SkiaAnnotationRasterizer());
             for (int index = 0; index < receipt.Pages.Length; index += SourcePreparationProtocol.BatchPages)
             {

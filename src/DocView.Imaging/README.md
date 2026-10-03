@@ -4,8 +4,12 @@ Local JPEG/PNG/BMP source preparation retains original encoded bytes and SHA256,
 with metadata-only Skia inspection through `IRasterPageDecoder`. `RasterDensityReader`
 reads bounded JFIF/EXIF/pHYs/BMP density metadata; unknown DPI remains null. Raw
 orientation/density are retained separately from normalized editing geometry.
-The same injected backend serves selected-page preview; this is not raster→TIF/PDF
-conversion. Existing native output rejects that still-pending capability explicitly.
+The same injected backend serves selected-page preview. Separately, `PdfJpegSource`
+admits full 8-bit unprofiled/sRGB Gray/RGB JPEG into the native PDF writer, including
+mixed PDF/JPEG page sets. It embeds original compressed bytes, checks actual DPI,
+rejects cropped/profiled/unsupported inputs and verifies encoded SHA256 after
+closed-output reopen. No preview becomes a master. PNG/BMP/TIFF conversions remain
+separate capabilities; new native acceptance has not yet run.
 Details/acceptance: [raster import](../../docs/features/document-raster-import-assignment.md).
 
 PageDecoder.Probe checks one read-only physical copy without decoding its page;

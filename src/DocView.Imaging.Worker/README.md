@@ -1,8 +1,10 @@
 # DocView.Imaging.Worker
 
 Source preparation/selected-page preview also compose `SkiaRasterPageDecoder` for
-local JPEG/PNG/BMP. The sealed working copy retains the original encoding; TIF/PDF
-conversion is a separate unimplemented output capability. Single raster admission
+local JPEG/PNG/BMP. The sealed working copy retains the original encoding. The
+native-output host separately admits full Gray/RGB JPEG with known DPI into PDF,
+with exact encoded-byte verification and explicit profile/crop/budget gates.
+Other raster conversions remain pending. Single raster admission
 is 32 million source pixels, with the existing process job/deadline and bounded
 viewport reply. This limit does not change TIFF/PDF rendering. Density/header
 inspection allocates bounded metadata only; PNG/BMP preview may decode the full
