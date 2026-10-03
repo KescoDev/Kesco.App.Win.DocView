@@ -14,6 +14,7 @@ public sealed partial class DocumentEditorViewModel
 {
     private Guid? selectedAnnotation;
     private EditingAnnotationView annotationView = new();
+    private long annotationViewRevision;
 
     /// <summary>Current-authorized loaded metadata, or null when uninspected/stale/revoked/closed; private draft ownership remains intact.</summary>
     public EditingPageAnnotations? ActiveAnnotations
@@ -106,12 +107,10 @@ public sealed partial class DocumentEditorViewModel
     public void SetAnnotationView(EditingAnnotationView value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (!Enum.IsDefined(value.Mode) || value.CurrentGroup?.Length > DocumentEditingState.MaximumAnnotationLabelCharacters ||
-            value.Groups?.Count > DocumentEditingState.MaximumAnnotationsPerPage ||
-            value.Groups?.Any(group => group is null || group.Length > DocumentEditingState.MaximumAnnotationLabelCharacters) == true)
-            throw new ArgumentException("Invalid annotation view.", nameof(value));
+        value.Validate();
         if (IsClosed || resolving) return;
         annotationView = value with { Groups = value.Groups?.WithComparer(StringComparer.Ordinal) };
+        annotationViewRevision++; InvalidateRenderedPage();
         if (SelectedAnnotation is null) selectedAnnotation = null;
         Changed();
     }

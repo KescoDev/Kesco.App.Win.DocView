@@ -33,24 +33,44 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     {
         PageProtocol.Validate(request);
         string mode = request.Color is NativePixelColor.Grayscale or NativePixelColor.BlackWhite ? "--render-color-v2-stdio" : "--render-once-stdio";
-        return RunAsync<PageFrame>(mode, request, async (output, ct) =>
+        return RunAsync<PageFrame>(mode, request, (output, ct) => ReadRenderedFrameAsync(request, output, ct), TimeSpan.FromSeconds(30), token);
+    }
+
+    /// <summary>Shares strict bounded pixel/error validation between original preview and the explicit annotation protocol.</summary>
+    private static async Task<PageFrame> ReadRenderedFrameAsync(PageRequest request, Stream output, CancellationToken ct)
+    {
+        var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
+        if (reply.Error is not null)
         {
-            var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
-            if (reply.Error is not null)
-            {
-                if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 ||
-                    reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
-                    throw new InvalidDataException("Malformed editing preview failure.");
-                throw new EditingPageRenderFailureException(reply.Error);
-            }
-            if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
-                reply.Width > request.MaxWidth || reply.Height > request.MaxHeight || (long)reply.Width * reply.Height > PageProtocol.MaxPixels ||
-                reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||
-                reply.PageCount != request.ExpectedPages || reply.DecodeMilliseconds < 0)
-                throw new InvalidDataException("Unbounded/inconsistent editing preview.");
-            byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
-            return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds);
-        }, TimeSpan.FromSeconds(30), token);
+            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 ||
+                reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
+                throw new InvalidDataException("Malformed editing preview failure.");
+            throw new EditingPageRenderFailureException(reply.Error);
+        }
+        if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
+            reply.Width > request.MaxWidth || reply.Height > request.MaxHeight || (long)reply.Width * reply.Height > PageProtocol.MaxPixels ||
+            reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||
+            reply.PageCount != request.ExpectedPages || reply.DecodeMilliseconds < 0)
+            throw new InvalidDataException("Unbounded/inconsistent editing preview.");
+        byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
+        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds);
+    }
+
+    /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>
+    internal Task<PageFrame> RenderAnnotationsAsync(AnnotationRenderPlan plan, CancellationToken token)
+    {
+        var begin = AnnotationRenderProtocol.Validate(plan);
+        return RunAsync("--render-annotations-v1-stdio", async (input, ct) =>
+        {
+            await WriteRequestAsync(input, new AnnotationRenderInput("Begin", Begin: begin), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
+            for (int index = 0; index < begin.GroupCount; index++)
+                await WriteRequestAsync(input, new AnnotationRenderInput("Group", index, Group: plan.Groups[index]), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
+            for (int index = 0; index < begin.RemovedCount; index++)
+                await WriteRequestAsync(input, new AnnotationRenderInput("Remove", index, Removed: plan.Removed[index]), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
+            for (int index = 0; index < begin.EditCount; index++)
+                await WriteRequestAsync(input, new AnnotationRenderInput("Edit", index, Edit: plan.Edits[index]), AnnotationRenderProtocol.MaximumEditBytes, ct).ConfigureAwait(false);
+            await WriteRequestAsync(input, new AnnotationRenderInput("Finish"), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
+        }, (output, ct) => ReadRenderedFrameAsync(plan.Request, output, ct), TimeSpan.FromSeconds(30), token);
     }
     /// <summary>Receives bounded metadata batches and accepts a copy only after a complete receipt and actual zero worker exit.</summary>
     internal Task<PreparedEditingSource> PrepareAsync(SourcePreparationRequest request, CancellationToken token)

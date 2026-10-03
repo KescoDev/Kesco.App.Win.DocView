@@ -19,6 +19,7 @@ internal static class Program
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
         if (args is ["--prepare-output-stdio"]) return NativeOutputHost.Run();
         if (args is ["--annotations-once-stdio"]) return AnnotationInspectionHost.Run();
+        if (args is ["--render-annotations-v1-stdio"]) return AnnotationRenderHost.Run();
         bool oneShot = args is ["--render-once-stdio"] or ["--render-color-v2-stdio"];
         if (!oneShot && args is not ["--stdio"]) return 2;
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();

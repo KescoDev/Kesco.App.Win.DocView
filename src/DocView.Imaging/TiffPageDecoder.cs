@@ -12,7 +12,7 @@ namespace DocView.Imaging;
 internal static class TiffPageDecoder
 {
     /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
-    internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer)
+    internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview)
     {
         using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
         int count = file.NumberOfDirectories();
@@ -21,12 +21,12 @@ internal static class TiffPageDecoder
         // Read the selected raw tag with a byte limit before typed decoding; no global tag extender
         // or native GetField allocation of an unchecked annotation payload.
         using var tagSource = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        byte[]? annotationTag = WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset());
+        byte[]? annotationTag = preview?.Mode == "Hidden" ? null : WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset());
         WangAnnotationValues? annotations = null;
-        if (annotationTag is not null)
+        if (preview?.Mode != "Hidden" && (annotationTag is not null || preview is { HasModifiedLayers: true }))
         {
             if (annotationRasterizer is null) throw new UnsupportedDocumentFeaturesException();
-            annotations = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(annotationTag), request.SourceCodePage ?? 0);
+            annotations = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(annotationTag ?? []), request.SourceCodePage ?? 0);
         }
         int width = file.GetField(TiffTag.IMAGEWIDTH)[0].ToInt(), height = file.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
         if (width is < 1 or > 200000 || height is < 1 or > 200000) throw new InvalidDataException("Invalid TIFF dimensions.");
@@ -141,7 +141,7 @@ internal static class TiffPageDecoder
             }
             var viewport = new AnnotationRasterViewport(ViewportMap(region, request.QuarterTurns, frame.Width, frame.Height), visible,
                 Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
-            annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, CancellationToken.None), CancellationToken.None);
+            annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, preview, width, height, CancellationToken.None), CancellationToken.None);
         }
         return frame;
     }

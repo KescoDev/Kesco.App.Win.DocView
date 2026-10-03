@@ -277,6 +277,32 @@
    Existing ImagingTests/ProcessRendererTests/ArchitectureTests: 33 PASS, 0 FAIL,
    0 SKIP (25 s); focused format verification passes. These regressions do not
    exercise new annotation pixels, shaping, DIB fidelity or other operating systems.
+   Dirty preview/filter transport assignment before code: distinct private mode
+   `--render-annotations-v1-stdio` accepts ordered Begin/Group/Remove/Edit/Finish
+   messages, version 1, and requires EOF before source/native access. Begin carries
+   the bounded PageRequest, explicit view mode/current group and exact counts;
+   one group/removal/edit per message, <=512 KiB for edits and <=32 KiB otherwise.
+   Max 4096 of each, aggregate <=8 Mi decoded characters; reject duplicate source
+   edits/removals, collisions, malformed union payloads and undeclared/trailing data.
+   Only supported changed/current authoring metadata crosses IPC; original opaque
+   blocks remain in the sealed source. TIFF producer merges edits by original ordinal,
+   explicit removals and appended new marks, preserving source rotation/DIB/reserved
+   resources; unchanged source labels/order stay original. Apply view mode/group to
+   current labels, then lazy visible ROI drawing. Hidden mode explicitly requests
+   base pixels and grants no removal/output authority. Unknown visible capability
+   fails instead of showing an old source frame. PDF initially accepts only unchanged
+   all/hidden native AP; targeted/filter/appearance edits remain unsupported.
+   Application render request captures a window-local immutable view snapshot; Core
+   invalidates/cancels pixels on filter change and rejects a late old-filter result
+   independently of shared graph revision. Provider owns one read registration and
+   the existing 1-active/8-wait native budget, 30 s/512 MiB job; actual EOF/exit zero
+   precedes publication. Common safe operation/timing logs never include view labels,
+   edits/text/fonts/paths. No new draft cache key is invented before this contract.
+   This transport, TIFF overlay merge/filter, PDF All/Hidden flags, Application
+   immutable view capture and Core filter generation now build. All source/new
+   overlay strings also obey the selected-page 8 Mi-character limit. No new
+   native/framing/race/GUI tests have yet been written or claimed; they follow
+   completion of the full stage logic and visual as required.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.

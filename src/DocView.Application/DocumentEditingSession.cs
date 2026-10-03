@@ -236,7 +236,9 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         var current = Capture().Graph; var page = current.Pages.FirstOrDefault(value => value.Id == request.Page);
         if (page is null || !page.IsIncluded || !artifacts.TryGetValue(page.ArtifactId, out var artifact))
             throw new ArgumentException("Editing page is unavailable.");
-        var frame = await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
+        var annotationView = request.AnnotationView ?? new(); annotationView.Validate();
+        var frame = await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
+            request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed.Availability != DocumentEditingAvailability.Available) { availability = confirmed.Availability; return null; }

@@ -123,13 +123,12 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     }
 
     /// <inheritdoc />
-    public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations,
+    public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView annotationView,
         int maxWidth, int maxHeight, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(page); page.Validate();
+        ArgumentNullException.ThrowIfNull(annotationView); annotationView.Validate();
         if (annotations is not null && annotations.Page != page.Id) throw new ArgumentException("Annotation state belongs to another page.");
-        if (annotations?.IsModified == true)
-            throw new DocumentContentException("Просмотр изменений этих аннотаций пока недоступен. Черновик сохранён.");
         ArtifactLease artifact; PrivateArtifactCleanupRequest target;
         lock (resourcesSync)
         {
@@ -145,11 +144,11 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             Interlocked.Decrement(ref admittedRenders);
             return Task.FromException<PageFrame>(new DocumentContentException("Очередь просмотра черновиков заполнена. Повторите загрузку страницы."));
         }
-        return RenderCoreAsync(artifact, target, page, maxWidth, maxHeight, token);
+        return RenderCoreAsync(artifact, target, page, annotations, annotationView, maxWidth, maxHeight, token);
     }
     /// <summary>Owns one lease read registration and bounded native process through cancellation and actual exit.</summary>
     private async Task<PageFrame> RenderCoreAsync(ArtifactLease artifact, PrivateArtifactCleanupRequest target, EditingPage page,
-        int maxWidth, int maxHeight, CancellationToken token)
+        EditingPageAnnotations? annotations, EditingAnnotationView annotationView, int maxWidth, int maxHeight, CancellationToken token)
     {
         bool reading = false, rendering = false;
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -160,10 +159,17 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             await artifact.EnterReaderAsync(linked.Token).ConfigureAwait(false); reading = true;
             await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); rendering = true;
             var crop = page.Crop;
-            return await worker.RenderAsync(new(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
+            var request = new DocView.Imaging.Contracts.PageRequest(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
                 page.Transform.QuarterTurns, artifact.Bytes, artifact.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.NativePages.Length,
                 new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), Color: NativeColor(page.Color),
-                SourceCodePage: sourceCodePage), linked.Token).ConfigureAwait(false);
+                SourceCodePage: sourceCodePage);
+            var edits = annotations is { IsModified: true } ? annotations.Marks.Where(mark => !mark.IsRemoved && mark.CanEdit).Select(NativeEdit).ToImmutableArray() : [];
+            var removed = annotations is { IsModified: true } ? annotations.Marks.Where(mark => mark.IsRemoved && mark.SourceOrdinal is not null)
+                .Select(mark => mark.SourceOrdinal!.Value).ToImmutableArray() : [];
+            var plan = new AnnotationRenderPlan(request, annotations?.IsModified == true, edits, removed, annotationView.Mode.ToString(),
+                annotationView.Mode == EditingAnnotationViewMode.CurrentGroup ? annotationView.CurrentGroup : null,
+                annotationView.Mode == EditingAnnotationViewMode.SelectedGroups ? annotationView.Groups?.Order(StringComparer.Ordinal).ToImmutableArray() ?? [] : []);
+            return await worker.RenderAnnotationsAsync(plan, linked.Token).ConfigureAwait(false);
         }
         catch (EditingPageRenderFailureException error)
         {

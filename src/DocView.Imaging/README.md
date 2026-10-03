@@ -144,6 +144,9 @@ bounded managed BI_RGB embedded-image decoding. The selected tag is read with a
 PageDecoder accepts the portable IAnnotationRasterizer, composed as SkiaSharp/
 HarfBuzz only in the worker. Original orientation=1 layers draw through one final
 crop/flip/rotation viewport map after base color conversion. SourceCodePage is
-explicit, never inferred; dirty edits/filter transport and full bidi/Burn remain
-subsequent slices. See ADR 0009/DIV-094 and the annotation assignment for current
+explicit, never inferred. A separate bounded annotation preview protocol now merges
+current TIFF edits/new/removals and view-group choices. Core filter revision cancels
+and rejects late older-filter pixels independently of shared graph changes. Native
+PDF supports original All/Hidden AP; other appearance/filter edits and full bidi/Burn
+remain subsequent slices. See ADR 0009/DIV-094 and the annotation assignment for current
 format/text limits and pending native/GUI/performance acceptance.

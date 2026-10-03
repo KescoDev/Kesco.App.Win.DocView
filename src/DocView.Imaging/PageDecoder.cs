@@ -19,18 +19,23 @@ public sealed class PageDecoder : IDisposable
     public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null) { this.annotationRasterizer = annotationRasterizer; }
 
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
-    public PageFrame Render(PageRequest request)
+    public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         PageProtocol.Validate(request);
+        if (annotations is not null)
+        {
+            AnnotationRenderProtocol.Validate(annotations);
+            if (annotations.Request != request) throw new ArgumentException("Annotation viewport request mismatch.");
+        }
         // File access stays inside the disposable worker and reports missing/access-denied separately.
         using var sourceLease = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         ValidateMetadata(sourceLease, request);
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
-            ".PDF" => RenderPdf(request),
-            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer),
+            ".PDF" => RenderPdf(request, annotations),
+            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
         if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException();
@@ -81,9 +86,11 @@ public sealed class PageDecoder : IDisposable
     }
 
     /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
-    private PageFrame RenderPdf(PageRequest request)
+    private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
         if (NativePixelColorConversion.IsMonochrome(request.Color)) throw new UnsupportedDocumentFeaturesException();
+        if (annotations is { } layers && (layers.HasModifiedLayers || layers.Mode is not ("All" or "Hidden")))
+            throw new UnsupportedDocumentFeaturesException();
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
@@ -127,7 +134,8 @@ public sealed class PageDecoder : IDisposable
                     {
                         fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, bitmapWidth, bitmapHeight, 0xFFFFFFFF);
                         // Render printable annotations. Interactive forms/XFA and editing are outside this read-only preview.
-                        fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0, 1);
+                        fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0,
+                            annotations?.Mode == "Hidden" ? 0 : 1);
                     }
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
                 }

@@ -1,0 +1,82 @@
+using System.Buffers.Binary;
+using System.Collections.Immutable;
+using System.Text.Json;
+using DocView.Imaging;
+using DocView.Imaging.Contracts;
+using DocView.Imaging.Rasterization;
+
+namespace DocView.Imaging.Worker;
+
+/// <summary>Private one-shot draft renderer: bounded ordered metadata, EOF, native draw, one bounded pixel reply and actual exit.</summary>
+/// <remarks>Parent owns job/deadline/cancellation. No source/native access precedes complete input; no partial
+/// frame is published on error. Labels/text/fonts never appear in stdout diagnostics, stderr or error codes.</remarks>
+internal static class AnnotationRenderHost
+{
+    internal static int Run()
+    {
+        using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput(); Console.SetError(TextWriter.Null);
+        byte[] prefix = new byte[4];
+        try
+        {
+            var first = Read(input, prefix, "Begin", 0); var begin = first.Begin!; AnnotationRenderProtocol.Validate(begin);
+            long characters = begin.CurrentGroup?.Length ?? 0;
+            var groups = ImmutableArray.CreateBuilder<string>(begin.GroupCount);
+            var removed = ImmutableArray.CreateBuilder<int>(begin.RemovedCount);
+            var edits = ImmutableArray.CreateBuilder<NativeAnnotationEdit>(begin.EditCount);
+            for (int index = 0; index < begin.GroupCount; index++)
+            {
+                string group = Read(input, prefix, "Group", index).Group!; AnnotationRenderProtocol.ValidateLabel(group);
+                Charge(group.Length); groups.Add(group);
+            }
+            for (int index = 0; index < begin.RemovedCount; index++) removed.Add(Read(input, prefix, "Remove", index).Removed!.Value);
+            for (int index = 0; index < begin.EditCount; index++)
+            {
+                var edit = Read(input, prefix, "Edit", index).Edit!; edit.Validate(); Charge(edit.Characters); edits.Add(edit);
+            }
+            _ = Read(input, prefix, "Finish", 0);
+            if (input.ReadByte() != -1) throw new InvalidDataException("Trailing annotation preview input.");
+            var plan = new AnnotationRenderPlan(begin.Request, begin.HasModifiedLayers, edits.MoveToImmutable(), removed.MoveToImmutable(),
+                begin.Mode, begin.CurrentGroup, groups.MoveToImmutable());
+            AnnotationRenderProtocol.Validate(plan);
+            using var decoder = new PageDecoder(new SkiaAnnotationRasterizer()); var frame = decoder.Render(begin.Request, plan);
+            Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds));
+            output.Write(frame.Pixels); output.Flush(); return 0;
+
+            void Charge(int count)
+            { if ((characters += count) > AnnotationInspectionProtocol.MaximumCharacters) throw new InvalidDataException("Annotation preview content budget exceeded."); }
+        }
+        catch (Exception error)
+        {
+            string code = error switch
+            {
+                FileNotFoundException or DirectoryNotFoundException => "MissingFile",
+                UnauthorizedAccessException => "AccessDenied",
+                FileMetadataMismatchException => "IntegrityViolation",
+                UnsupportedDocumentFeaturesException or NotSupportedException => "UnsupportedContent",
+                ArgumentOutOfRangeException => "PageRange",
+                _ => "DecodeFailed"
+            };
+            try { Write(output, prefix, new(0, 0, 0, 0, code, 0)); output.Flush(); } catch { /* Parent pipe closure owns cancellation. */ }
+            return 4;
+        }
+    }
+
+    /// <summary>Checks frame length before allocation, exact ordering and union/version before retaining any content.</summary>
+    private static AnnotationRenderInput Read(Stream input, byte[] prefix, string expected, int position)
+    {
+        input.ReadExactly(prefix); int count = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+        int maximum = expected == "Edit" ? AnnotationRenderProtocol.MaximumEditBytes : AnnotationRenderProtocol.MaximumHeaderBytes;
+        if (count < 1 || count > maximum) throw new InvalidDataException("Oversized annotation preview input.");
+        byte[] bytes = new byte[count]; input.ReadExactly(bytes);
+        var message = JsonSerializer.Deserialize<AnnotationRenderInput>(bytes) ?? throw new InvalidDataException();
+        AnnotationRenderProtocol.Validate(message);
+        if (message.Kind != expected || message.Position != position) throw new InvalidDataException("Out-of-order annotation preview input.");
+        return message;
+    }
+    private static void Write(Stream output, byte[] prefix, PageReply reply)
+    {
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(reply);
+        if (bytes.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Oversized annotation preview response.");
+        BinaryPrimitives.WriteInt32LittleEndian(prefix, bytes.Length); output.Write(prefix); output.Write(bytes);
+    }
+}

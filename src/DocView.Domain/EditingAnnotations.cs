@@ -128,6 +128,23 @@ public enum EditingAnnotationViewMode
 public sealed record EditingAnnotationView(EditingAnnotationViewMode Mode = EditingAnnotationViewMode.All,
     string? CurrentGroup = null, ImmutableHashSet<string>? Groups = null)
 {
+    /// <summary>Bounds detached view metadata at Application/Core entry; labels remain content and confer no authority.</summary>
+    public void Validate()
+    {
+        if (!Enum.IsDefined(Mode) || CurrentGroup?.Length > DocumentEditingState.MaximumAnnotationLabelCharacters || CurrentGroup?.Contains('\0') == true ||
+            Groups?.Count > DocumentEditingState.MaximumAnnotationsPerPage)
+            throw new ArgumentException("Invalid annotation view.");
+        long characters = CurrentGroup?.Length ?? 0;
+        if (Groups is not null)
+            foreach (string group in Groups)
+            {
+                if (group is null || group.Length > DocumentEditingState.MaximumAnnotationLabelCharacters || group.Contains('\0'))
+                    throw new ArgumentException("Invalid annotation view group.");
+                characters += group.Length;
+            }
+        if (characters > 8 * 1024 * 1024) throw new ArgumentException("Annotation view content exceeds budget.");
+    }
+
     /// <summary>Determines transient visibility, without changing a mark, granting authority or deleting content.</summary>
     public bool Includes(EditingAnnotation mark)
     {
