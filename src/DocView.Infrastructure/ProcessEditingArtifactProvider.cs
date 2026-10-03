@@ -162,7 +162,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             var crop = page.Crop;
             return await worker.RenderAsync(new(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
                 page.Transform.QuarterTurns, artifact.Bytes, artifact.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.NativePages.Length,
-                new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), Color: NativeColor(page.Color)), linked.Token).ConfigureAwait(false);
+                new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), Color: NativeColor(page.Color),
+                SourceCodePage: sourceCodePage), linked.Token).ConfigureAwait(false);
         }
         catch (EditingPageRenderFailureException error)
         {

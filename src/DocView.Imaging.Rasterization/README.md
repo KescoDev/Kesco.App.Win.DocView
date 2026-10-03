@@ -1,0 +1,17 @@
+# DocView.Imaging.Rasterization
+
+Portable SkiaSharp/HarfBuzz implementation of the worker-only
+`IAnnotationRasterizer` contract. Draw ordered source primitives into a borrowed
+bounded BGRA display frame, without full-page/mark intermediate bitmaps.
+
+Only `DocView.Imaging.Worker` composes this adapter. It depends on
+Imaging.Contracts and pinned permissively licensed rendering packages; never
+Domain, Application, persistence or UI. Surfaces/paints/fonts/shapers/blobs/pins
+are request-scoped; caller owns every buffer. Point fonts require captured
+physical DPI and an available actual family/style. Unknown capability fails;
+no guessed font/codepage, URL or filesystem resource resolution.
+
+See [ADR 0009](../../docs/adr/0009-annotation-rasterizer.md), DIV-094 and
+[B12 annotation assignment](../../docs/features/document-annotations-assignment.md).
+New native pixel/font/rotation/fault/performance coverage follows all B12
+logic/visual. Windows builds do not prove Linux/macOS execution or fidelity.

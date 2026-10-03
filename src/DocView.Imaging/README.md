@@ -137,3 +137,13 @@ Wang Keep under orientation normalization needs its own geometry adapter. Native
 input v2 and a distinct colour-preview worker mode prevent older workers silently
 ignoring this intent. New vectors/native pixel/tag/fault/GUI coverage follows all
 B12 logic and visual; existing read regressions alone do not validate these writers.
+
+WangAnnotationRasterSource/WangDibDecoder add lazy original-layer projection and
+bounded managed BI_RGB embedded-image decoding. The selected tag is read with a
+16 MiB limit before projection; unknown records/encoding/capability fail explicitly.
+PageDecoder accepts the portable IAnnotationRasterizer, composed as SkiaSharp/
+HarfBuzz only in the worker. Original orientation=1 layers draw through one final
+crop/flip/rotation viewport map after base color conversion. SourceCodePage is
+explicit, never inferred; dirty edits/filter transport and full bidi/Burn remain
+subsequent slices. See ADR 0009/DIV-094 and the annotation assignment for current
+format/text limits and pending native/GUI/performance acceptance.

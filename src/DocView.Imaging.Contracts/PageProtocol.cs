@@ -3,10 +3,11 @@ namespace DocView.Imaging.Contracts;
 /// <summary>Bounded render request passed only between the file adapter and its owned decoder process.</summary>
 /// <remarks>PageIndex is zero-based; rotation is clockwise quarter turns. FilePath is never logged.
 /// Optional expected size/format and positive expected page count revalidate an authorized catalog's file facts.
-/// These checks do not claim a cryptographic content checksum; zero expected pages means unknown.</remarks>
+/// These checks do not claim a cryptographic content checksum; zero expected pages means unknown.
+/// SourceCodePage is an explicit Wang text profile; null means unknown and never infers process encoding.</remarks>
 public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0,
     long? ExpectedBytes = null, string? ExpectedFormat = null, int ExpectedPages = 0, PageRenderRegion? Region = null, bool ProbeOnly = false,
-    NativePixelColor Color = NativePixelColor.Preserve);
+    NativePixelColor Color = NativePixelColor.Preserve, int? SourceCodePage = null);
 
 /// <summary>Native top-left crop and original-axis flips, normalized after the file's own orientation.</summary>
 /// <remarks>TIFF uses integral pixels, PDF native points. QuarterTurns in PageRequest follows these flips.
@@ -55,7 +56,8 @@ public static class PageProtocol
         if (string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 || request.PageIndex < 0 ||
             request.MaxWidth is < 1 or > MaxDimension || request.MaxHeight is < 1 or > MaxDimension ||
             request.QuarterTurns is < 0 or > 3 || request.ExpectedBytes is <= 0 || request.ExpectedPages < 0 ||
-            request.ExpectedFormat is not (null or "TIF" or "PDF") || !Enum.IsDefined(request.Color)) throw new ArgumentException("Invalid render request.");
+            request.ExpectedFormat is not (null or "TIF" or "PDF") || !Enum.IsDefined(request.Color) || request.SourceCodePage is <= 0)
+            throw new ArgumentException("Invalid render request.");
         request.Region?.ValidateWithin(double.MaxValue, double.MaxValue, integralPixels: false);
     }
 

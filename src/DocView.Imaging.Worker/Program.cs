@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using DocView.Imaging;
 using DocView.Imaging.Contracts;
+using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
@@ -23,7 +24,7 @@ internal static class Program
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
         Console.SetError(TextWriter.Null);
-        using var decoder = new PageDecoder();
+        using var decoder = new PageDecoder(new SkiaAnnotationRasterizer());
         byte[] prefix = new byte[4];
         while (true)
         {

@@ -1850,3 +1850,23 @@ unmodified original passthrough остаётся возможен. Статус:
   negative/duplicate/invalid/max labels, soft removal, undo/redo и writer/reopen.
   Domain assignment/whole-action capture и portable visible ordering подключены;
   Release build проходит. Native rendition/GUI пока не подтверждены.
+
+## DIV-094 — переносимая отрисовка аннотаций SkiaSharp/HarfBuzz
+
+- Дата: 03.10.2026. Основание: пользователь уточнил кросс-платформенную цель;
+  выбор реализации делегирован для любого DIV. Решение записано до подключения.
+- Источник: `ReadWriteDrawExtensions.DrawTiffAnnotations` и helpers, 737–842:
+  GDI+ DrawString, marker/frame/note, embedded DIB, source DPI и local rotation.
+- Решение: переносимый SkiaSharp/HarfBuzz adapter за `IAnnotationRasterizer`,
+  только в isolated imaging worker. Сохранять source geometry, порядок слоёв,
+  цвета, Unicode, physical DPI, explicit font/style и mark rotation/flip.
+  Glyph rasterization, line wrapping и сглаживание могут отличаться от GDI+;
+  это допустимое визуальное расхождение, не разрешение скрыто менять текст,
+  подменять отсутствующий шрифт или удалять непонятные слои. Отсутствующая
+  capability выдаёт явную ошибку, original/черновик остаётся доступен.
+- Реализация: bounded viewport и прямое рисование в private BGRA buffer вместо
+  full-size bitmap каждого mark. PDF AP остаётся у PDFium. View filter не меняет
+  Keep/Burn/Remove. Подробные ограничения: ADR 0009 и annotation assignment.
+- Проверка: pixel/font/wrapping/Unicode/rotation/performance corpus и finite GUI
+  следуют всей B12 logic/visual. Linux/macOS execution, native deployment и шрифты
+  требуют отдельных проверок; Windows build не объявляется cross-platform parity.

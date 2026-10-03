@@ -12,19 +12,27 @@ namespace DocView.Imaging;
 internal static class TiffPageDecoder
 {
     /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
-    internal static PageFrame Render(PageRequest request)
+    internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer)
     {
         using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
         int count = file.NumberOfDirectories();
         if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
             throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
-        // Legacy ImageModel reads Wang/OI annotation tag 32932 separately from the raster.
-        // Refuse this page until that overlay renderer exists, rather than losing document content silently.
-        if (file.GetField((TiffTag)32932) is not null) throw new UnsupportedDocumentFeaturesException();
+        // Read the selected raw tag with a byte limit before typed decoding; no global tag extender
+        // or native GetField allocation of an unchecked annotation payload.
+        using var tagSource = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        byte[]? annotationTag = WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset());
+        WangAnnotationValues? annotations = null;
+        if (annotationTag is not null)
+        {
+            if (annotationRasterizer is null) throw new UnsupportedDocumentFeaturesException();
+            annotations = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(annotationTag), request.SourceCodePage ?? 0);
+        }
         int width = file.GetField(TiffTag.IMAGEWIDTH)[0].ToInt(), height = file.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
         if (width is < 1 or > 200000 || height is < 1 or > 200000) throw new InvalidDataException("Invalid TIFF dimensions.");
         int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt();
         if (orientation is < 1 or > 8) throw new NotSupportedException("Unsupported TIFF orientation.");
+        if (annotations is not null && orientation != 1) throw new UnsupportedDocumentFeaturesException();
         // Explicit colour conversions sample the same unsigned values as the writer before interpolation.
         // Borrowed codec stays owned by this outer request; per-page sample cache dies before that handle.
         using var monochrome = NativePixelColorConversion.IsMonochrome(request.Color) ? TiffNativeSamples.BorrowForMonochrome(file) : null;
@@ -121,7 +129,35 @@ internal static class TiffPageDecoder
                 }
             pixels = transformed;
         }
-        return new(count, size.Width, size.Height, pixels, 0);
+        var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
+        if (annotations is not null)
+        {
+            var visible = new NativeAnnotationBounds(region.X, region.Y, region.Width, region.Height);
+            double? Dpi(TiffTag tag)
+            {
+                int unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
+                double? value = file.GetField(tag)?[0].ToDouble();
+                return unit switch { 2 => value, 3 => value * 2.54, _ => null };
+            }
+            var viewport = new AnnotationRasterViewport(ViewportMap(region, request.QuarterTurns, frame.Width, frame.Height), visible,
+                Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
+            annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, CancellationToken.None), CancellationToken.None);
+        }
+        return frame;
+    }
+
+    /// <summary>Composes crop, original-axis flips and editor rotation once for source-space overlays on the final bounded base frame.</summary>
+    private static AnnotationRasterTransform ViewportMap(PageRenderRegion region, int turns, int width, int height)
+    {
+        (double X, double Y) Map(double x, double y)
+        {
+            x -= region.X; y -= region.Y;
+            if (region.FlipX) x = region.Width - x; if (region.FlipY) y = region.Height - y;
+            (x, y) = turns switch { 1 => (region.Height - y, x), 2 => (region.Width - x, region.Height - y), 3 => (y, region.Width - x), _ => (x, y) };
+            return (x * width / (turns % 2 == 0 ? region.Width : region.Height), y * height / (turns % 2 == 0 ? region.Height : region.Width));
+        }
+        var origin = Map(0, 0); var xAxis = Map(1, 0); var yAxis = Map(0, 1);
+        return new(xAxis.X - origin.X, xAxis.Y - origin.Y, yAxis.X - origin.X, yAxis.Y - origin.Y, origin.X, origin.Y);
     }
 
     /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>

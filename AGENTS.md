@@ -23,6 +23,15 @@ older branch/publication instructions below:
   No WPF/Avalonia controls or concrete providers may enter shared presentation APIs.
   Review these boundaries at every stage and maintain the
   [intermediate MVVM audit and assignment](docs/audits/mvvm-intermediate.md).
+- **Cross-platform direction (user clarification 2026-10-03):** the application
+  is planned to become cross-platform. WPF remains the current Windows UI;
+  keep its future replacement by Avalonia independent of business/imaging code.
+  New reusable image/annotation rendering must use a portable backend (SkiaSharp
+  plus HarfBuzz), not GDI+/System.Drawing.Common. Existing Windows integrations
+  remain explicit replaceable adapters; do not claim Linux/macOS readiness from
+  a Windows build. Track RID/native libraries, fonts, OS integration and actual
+  platform validation before cross-platform release. See
+  [ADR 0009](docs/adr/0009-annotation-rasterizer.md).
 - **Periodic formatting (user requirement 2026-10-02):** run `dotnet format`
   after coherent implementation increments and before local commits, then verify
   the result. Prefer `--no-restore --include` for changed C# files to keep routine
@@ -211,6 +220,8 @@ older branch/publication instructions below:
   source-space geometry, metadata-only history, working-copy ownership and dirty guards.
   B12.02 binary blocks, encoding, view/output separation and stamp save prerequisites
   are mandatory in [Document annotations assignment](docs/features/document-annotations-assignment.md).
+  Cross-platform annotation drawing remains behind a worker-only portable raster contract;
+  follow [ADR 0009: annotation rasterizer](docs/adr/0009-annotation-rasterizer.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

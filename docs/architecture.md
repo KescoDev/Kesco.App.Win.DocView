@@ -40,7 +40,8 @@ ArchitectureTests проверяют зависимости скомпилиро
 | DocView.Infrastructure | Журналы, ProcessPageRenderer, Windows job, адресация архивных файлов | Application |
 | DocView.Imaging.Contracts | Ограниченные DTO кадра/IPC | Базовая библиотека .NET |
 | DocView.Imaging | PDFium/LibTiff, страничное декодирование | Imaging.Contracts, кодеки |
-| DocView.Imaging.Worker | Изолированный host, stdin/stdout protocol | Imaging; без WPF/БД |
+| DocView.Imaging.Rasterization | Переносимая отрисовка аннотаций SkiaSharp/HarfBuzz | Imaging.Contracts; без UI/БД |
+| DocView.Imaging.Worker | Изолированный host, stdin/stdout protocol | Imaging, Imaging.Rasterization; без WPF/БД |
 
 `Program` создаёт объекты и внедряет зависимости через конструкторы. WPF event
 handlers вызывают presentation model; SQL, драйверы и файловые операции в них

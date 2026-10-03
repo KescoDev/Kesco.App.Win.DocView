@@ -14,8 +14,9 @@ namespace DocView.Imaging;
 public sealed class PageDecoder : IDisposable
 {
     private bool pdfInitialized, disposed;
+    private readonly IAnnotationRasterizer? annotationRasterizer;
     /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
-    public PageDecoder() { }
+    public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null) { this.annotationRasterizer = annotationRasterizer; }
 
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request)
@@ -29,7 +30,7 @@ public sealed class PageDecoder : IDisposable
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
             ".PDF" => RenderPdf(request),
-            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request),
+            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
         if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException();

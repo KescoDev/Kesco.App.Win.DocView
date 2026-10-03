@@ -236,6 +236,47 @@
    label before mutation; original source/helper values remain immutable.
    These label insertion and Domain add/order slices now build. New whole-stage
    limits/insertion/order/undo/native-reopen tests and finite GUI remain pending.
+   Annotation renderer slice before implementation: follow
+   [ADR 0009](../adr/0009-annotation-rasterizer.md). A replaceable plain-BGRA
+   rasterizer contract is composed only in the isolated imaging worker, using
+   portable SkiaSharp/HarfBuzz rather than Windows GDI+ (user requirement, DIV-094). Borrow
+   and pin one <=4-million-pixel display frame; draw source-space mark primitives
+   through a clipped affine ROI map, never allocate a full page/mark bitmap.
+   Implement original marker/frame/text/note and validated embedded DIB, keeping
+   source stable index order, mark rotation/flip 1..8, text orientation and source
+   page DPI. Text requires explicit known encoding, actual font/style availability
+   and valid physical DPI; unknown capability fails rather than guesses. Secondary
+   text color remains opaque as in source. No selected adornment in native pixels.
+   Initial managed DIB decoder accepts bounded self-contained BI_RGB variants,
+   rejects pointers/compressed/unknown profiles before allocation, and applies the
+   source MakeTransparent bottom-left color key. At most one <=4-million-pixel
+   embedded image is alive during sequential drawing. Filenames/links never open.
+   Complete envelope validation precedes any draw; issues never become empty-success.
+   Native page transforms happen once through explicit viewport geometry. Versioned
+   private editor transport must later carry detached edits/removed ordinals and
+   viewer filter separately; old hosts cannot silently ignore them. Preserve ordinary
+   read-only preview/cache behavior until its explicit render capability is composed.
+   Source and dirty output continue to use immutable native artifacts; this rasterizer
+   alone does not enable Burn output or native PDF appearance editing. All native
+   handles/pins are scoped to the synchronous worker request with parent deadlines.
+   New pixel/font/DIB/rotation/fault/performance tests and finite GUI follow complete
+   B12 logic/visual; builds and existing regressions remain separate evidence.
+   Initial portable backend now compiles and is composed in the worker. Original
+   Orientation=1 Wang layers use the final crop/flip/rotation viewport; source
+   codepage is explicit in private render requests. Marker/frame/text/note and
+   bounded 40-byte BITMAPINFOHEADER BI_RGB 1/4/8/16/24/32-bit DIB are implemented;
+   compressed/V4/V5/profile DIB and physical orientation normalization remain
+   explicit unsupported. BI_RGB reserved alpha is ignored, bottom-left color key
+   matches the source helper. Skia paragraph layout uses grapheme-safe bounded
+   exponential/binary width search, whitespace wrapping and source line breaks.
+   Mixed-direction paragraphs, tabs/format controls and missing glyphs currently
+   fail explicitly pending full bidi/tab contracts; no silent character replacement.
+   A shared 16 Mi-character shaping-work budget bounds repeated prefix measurements.
+   Dirty-layer/filter transport, full text capability and Burn remain next logic
+   slices. Release build passes; native pixel/fidelity/GUI proof is still pending.
+   Existing ImagingTests/ProcessRendererTests/ArchitectureTests: 33 PASS, 0 FAIL,
+   0 SKIP (25 s); focused format verification passes. These regressions do not
+   exercise new annotation pixels, shaping, DIB fidelity or other operating systems.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
