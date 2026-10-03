@@ -15,3 +15,13 @@ See [ADR 0009](../../docs/adr/0009-annotation-rasterizer.md), DIV-094 and
 [B12 annotation assignment](../../docs/features/document-annotations-assignment.md).
 New native pixel/font/rotation/fault/performance coverage follows all B12
 logic/visual. Windows builds do not prove Linux/macOS execution or fidelity.
+
+## PNG stamp pixel adapter
+
+`SkiaPngRasterDecoder` implements worker-only `IPngRasterDecoder`. The main imaging
+assembly admits the PNG container, dimensions, density and color metadata first.
+The adapter borrows/pins encoded memory until SKCodec and SKData have been disposed,
+allocates one bounded BGRA array, and rejects partial or animated native output.
+It performs no density inference, database access, orientation or color-key policy.
+Native calls run only in the parent's bounded worker job, whose deadline/cancellation
+kills and drains a stalled decoder. Pixel fidelity acceptance remains part of B12.

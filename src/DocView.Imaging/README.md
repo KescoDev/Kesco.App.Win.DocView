@@ -191,5 +191,9 @@ StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
 dimensions, palette/stride/offset/length and positive recorded density. It borrows
 encoded memory and reuses the bounded managed Wang decoder for one BGRA allocation.
 Wang's default bottom-left transparency is unchanged; DSP explicitly uses white.
-Other formats/density defaults remain unsupported pending full stamp capability.
+PNG support validates bounded chunks/CRC, geometry, static <=8-bit samples, density,
+canonical sRGB metadata and exact EOF before a worker-local IPngRasterDecoder call.
+The result preserves straight alpha and applies the same ordinary/DSP color key.
+ICC/HDR/EXIF/animation/16-bit and missing-density inputs remain explicit unsupported
+capabilities; no source copy, guessed physical size or GDI fallback is introduced.
 Native/IPC/pixel acceptance follows the complete B12 logic/visual phase.

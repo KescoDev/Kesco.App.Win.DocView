@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Worker-local borrowed encoded memory stays pinned only through native codec disposal. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj" />
     <PackageReference Include="SkiaSharp" Version="4.153.1" />

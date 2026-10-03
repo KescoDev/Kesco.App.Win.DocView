@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using DocView.Imaging;
 using DocView.Imaging.Contracts;
+using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
@@ -23,7 +24,8 @@ internal static class StampBitmapHost
             StampBitmapProtocol.Validate(request);
             byte[] encoded = new byte[request.EncodedBytes]; input.ReadExactly(encoded);
             if (input.ReadByte() != -1) throw new InvalidDataException("Trailing stamp input.");
-            var watch = Stopwatch.StartNew(); var decoded = StampBitmapDecoder.Decode(encoded, request.InternalMark, CancellationToken.None);
+            var watch = Stopwatch.StartNew(); var decoded = StampBitmapDecoder.Decode(encoded, request.InternalMark,
+                CancellationToken.None, new SkiaPngRasterDecoder());
             var image = decoded.Image;
             Write(output, prefix, new(StampBitmapProtocol.Version, image.Width, image.Height, decoded.DpiX, decoded.DpiY,
                 image.Pixels.Length, watch.ElapsedMilliseconds));

@@ -3,17 +3,20 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only bounded stamp BMP decoder preserving recorded physical density and legacy color-key semantics.</summary>
-/// <remarks>Initial capability is exact BITMAPINFOHEADER/BI_RGB with positive density. Reuses the managed Wang
-/// sample decoder; no GDI, file/network IO, screen-DPI guess, native handle or source copy. Unsupported formats
+/// <summary>Worker-only bounded stamp decoder preserving recorded physical density and legacy color-key semantics.</summary>
+/// <remarks>BMP uses the managed Wang sample decoder; admitted PNG delegates pixels to a worker-local backend.
+/// No GDI, file/network IO, screen-DPI guess or source copy. Unsupported formats
 /// fail before a misleading placement preview. Encoded memory is borrowed; caller owns the single returned BGRA
 /// array. Parent job/deadline bounds process lifetime; cancellation is observed per decoded scanline.</remarks>
-public static class StampBitmapDecoder
+public static partial class StampBitmapDecoder
 {
     /// <summary>Decodes one selected definition or the fixed DSP artwork; signature kind/authority remain outside imaging.</summary>
-    public static StampBitmap Decode(ReadOnlyMemory<byte> encoded, bool internalMark, CancellationToken token)
+    public static StampBitmap Decode(ReadOnlyMemory<byte> encoded, bool internalMark, CancellationToken token,
+        IPngRasterDecoder? pngDecoder = null)
     {
         token.ThrowIfCancellationRequested(); var bytes = encoded.Span;
+        if (bytes.Length <= StampBitmapProtocol.MaximumEncodedBytes && bytes.StartsWith(PngSignature))
+            return DecodePng(encoded, internalMark, pngDecoder ?? throw new UnsupportedDocumentFeaturesException(), token);
         if (bytes.Length is < 54 or > StampBitmapProtocol.MaximumEncodedBytes || bytes[0] != 'B' || bytes[1] != 'M' ||
             U32(bytes, 2) != bytes.Length || U32(bytes, 6) != 0 || U32(bytes, 14) != 40)
             throw new UnsupportedDocumentFeaturesException();

@@ -1,7 +1,7 @@
 # B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
 
 Статус: реализованы metadata chooser read, ограниченное чтение выбранного encoded
-bitmap и BMP decode/worker/adapter foundation; остальные image formats,
+bitmap и BMP/PNG decode/worker/adapter foundation; остальные image formats,
 composition, placement/move/output и приёмка незавершены. Это часть
 [B12](document-editing-assignment.md), а не завершение B13 сохранения.
 
@@ -72,7 +72,7 @@ composition, placement/move/output и приёмка незавершены. Э�
    один SQL blob с CASE/DATALENGTH guard, повторный полный review определений и
    подписей. ID/metadata/length/дубликаты/8 MiB проверяются до publication. Missing/
    oversized appearance даёт safe error, без тихого успеха или загрузки всей коллекции.
-   Сервис возвращает owned immutable encoded memory; native decoding ещё pending.
+   Сервис возвращает owned immutable encoded memory; decoding описан ниже.
    Same-length изменение bitmap после чтения не обнаруживается metadata review:
    поэтому финальный commit ниже обязан сверять exact selected content отдельно.
    После реализации: focused format/verify, Release build 0 warnings/errors и
@@ -101,6 +101,32 @@ composition, placement/move/output и приёмка незавершены. Э�
    После подключения: 33 существующих ImagingTests/ProcessRendererTests/
    ArchitectureTests PASS (25 s). Это регрессии прежнего preview/границ, не проверка
    нового stamp protocol или fidelity. Новые тесты следуют полному этапу.
+   PNG assignment before implementation: validate the complete bounded container,
+   per-chunk CRC, IHDR geometry/sample format, chunk ordering and exact IEND/EOF
+   before handing pixels to the existing Skia backend. Initial capability is static
+   <=8-bit PNG, with positive physical pHYs densities (unit metre), no EXIF/APNG,
+   ICC/HDR or unknown critical/appearance metadata. Standard sRGB/gamma/chromaticity
+   metadata is admitted only for the canonical sRGB values; no implicit color
+   conversion or 16-bit truncation. Preserve straight alpha and then apply the
+   legacy RGB color key. Missing density remains unsupported, never screen DPI.
+   A small worker-only PNG pixel port keeps Skia outside the main imaging assembly.
+   Pin borrowed encoded input through SKData/codec disposal; allocate one bounded
+   BGRA result. Native cancellation remains the parent's process deadline/kill;
+   managed validation and color-key loops observe cancellation directly.
+   Use Microsoft System.IO.Hashing (MIT) for PNG CRC32, not a new handwritten
+   checksum implementation; CRC detects malformed PNG, not authority/authenticity.
+   Primary contracts: [PNG specification](https://www.w3.org/TR/png-3/),
+   [SKData input ownership](https://learn.microsoft.com/en-us/dotnet/api/skiasharp.skdata.create),
+   [System.IO.Hashing licensing](https://www.nuget.org/packages/System.IO.Hashing/10.0.0).
+   Stage acceptance must include indexed/tRNS, RGBA, gray, interlace, asymmetric
+   density, both color keys, malformed CRC/order, partial decode, cancellation and
+   bounded process resources. New PNG implementation is not acceptance evidence.
+   Implemented managed PNG admission and `SkiaPngRasterDecoder`, composed only in
+   the existing one-shot stamp worker. System.IO.Hashing is pinned at 10.0.0;
+   matching license/packaged notices are included with worker distribution.
+   Focused format/verify, Release build (0 warnings/errors), 33 existing imaging/
+   renderer/architecture regressions and migration-plan consistency pass. These
+   existing regressions do not exercise the new PNG stamp contract/pixels/IPC.
 3. **Существующие слои:** actual signature row ID, kind/actor/employee-for, page,
    X/Y/Zoom/Rotate и отдельный page rotation. Lazy per-page overlay, revision
    invalidation, source rights checks. Не открывать физический editing owner для

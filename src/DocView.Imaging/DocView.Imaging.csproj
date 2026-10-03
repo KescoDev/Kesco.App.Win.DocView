@@ -4,6 +4,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" Version="10.0.0" />
     <ProjectReference Include="../DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj" />
     <PackageReference Include="PDFiumCore" Version="155.0.8044" />
     <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
