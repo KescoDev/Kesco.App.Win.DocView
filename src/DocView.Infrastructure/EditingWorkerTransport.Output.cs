@@ -15,9 +15,7 @@ internal sealed partial class EditingWorkerTransport
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Sources.IsDefaultOrEmpty || plan.Pages.IsDefaultOrEmpty)
             throw new ArgumentException("Native output requires initialized sources and included pages.", nameof(plan));
-        var begin = new NativeOutputBegin(plan.OutputPath, plan.Sources.Length, plan.Pages.Length, plan.MaximumBytes, plan.Format);
-        NativeOutputProtocol.Validate(begin);
-        int removed = 0;
+        int removed = 0, annotationCount = 0; long characters = 0;
         foreach (var page in plan.Pages)
         {
             token.ThrowIfCancellationRequested();
@@ -26,7 +24,22 @@ internal sealed partial class EditingWorkerTransport
             removed += page.RemovedOrdinals.IsDefault ? 0 : page.RemovedOrdinals.Length;
             if (removed > NativeOutputProtocol.MaximumRemovedOrdinals)
                 throw new ArgumentException("Native output layer metadata exceeds its aggregate budget.", nameof(plan));
+            if (!page.Edits.IsDefaultOrEmpty)
+            {
+                if (page.Edits.Length > AnnotationInspectionProtocol.MaximumMarks ||
+                    (annotationCount += page.Edits.Length) > NativeOutputProtocol.MaximumAnnotationEdits)
+                    throw new ArgumentException("Unbounded native annotation output.", nameof(plan));
+                foreach (var edit in page.Edits)
+                {
+                    token.ThrowIfCancellationRequested(); ArgumentNullException.ThrowIfNull(edit); edit.Validate();
+                    if ((characters += edit.Characters) > AnnotationInspectionProtocol.MaximumCharacters)
+                        throw new ArgumentException("Unbounded native annotation output content.", nameof(plan));
+                }
+            }
         }
+        var begin = new NativeOutputBegin(plan.OutputPath, plan.Sources.Length, plan.Pages.Length, plan.MaximumBytes, plan.Format,
+            annotationCount, plan.SourceCodePage, plan.FirstSaveUnixSeconds);
+        NativeOutputProtocol.Validate(begin);
         return RunAsync("--prepare-output-stdio", async (input, ct) =>
         {
             await WriteRequestAsync(input, new NativeOutputInput("Begin", Begin: begin), NativeOutputProtocol.MaximumFrameBytes, ct).ConfigureAwait(false);
@@ -44,8 +57,8 @@ internal sealed partial class EditingWorkerTransport
                 {
                     var batch = plan.Pages.AsSpan(position, count).ToArray();
                     for (int index = 0; index < batch.Length; index++)
-                        if (batch[index].RemovedOrdinals.IsDefault)
-                            batch[index] = batch[index] with { RemovedOrdinals = System.Collections.Immutable.ImmutableArray<int>.Empty };
+                        batch[index] = batch[index] with
+                        { RemovedOrdinals = batch[index].RemovedOrdinals.IsDefault ? [] : batch[index].RemovedOrdinals, Edits = [] };
                     json = JsonSerializer.SerializeToUtf8Bytes(new NativeOutputInput("Pages", position, Pages: batch));
                     if (json.Length <= NativeOutputProtocol.MaximumFrameBytes) break;
                     if (count == 1) throw new InvalidDataException("Native output page exceeds its frame budget.");
@@ -53,6 +66,14 @@ internal sealed partial class EditingWorkerTransport
                 }
                 await WriteRequestBytesAsync(input, json, NativeOutputProtocol.MaximumFrameBytes, ct).ConfigureAwait(false); position += count;
             }
+            for (int index = 0; index < plan.Pages.Length; index++)
+                if (!plan.Pages[index].Edits.IsDefaultOrEmpty)
+                    foreach (var edit in plan.Pages[index].Edits)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        await WriteRequestAsync(input, new NativeOutputInput("Annotation", index, Annotation: edit),
+                            NativeOutputProtocol.MaximumAnnotationFrameBytes, ct).ConfigureAwait(false);
+                    }
             await WriteRequestAsync(input, new NativeOutputInput("Finish", plan.Pages.Length), NativeOutputProtocol.MaximumFrameBytes, ct).ConfigureAwait(false);
         }, ReadPreparationAsync, TimeSpan.FromMinutes(5), token);
     }

@@ -75,6 +75,8 @@ public sealed partial class ProcessEditingArtifactProvider
                 bool changedAppearance = marks is { IsModified: true } && marks.Marks.Any(mark => !mark.IsRemoved && (mark.SourceOrdinal is null || mark.CanEdit));
                 var removed = page.AnnotationOutput == EditingAnnotationOutput.Remove || marks is null ? ImmutableArray<int>.Empty :
                     marks.Marks.Where(mark => mark.IsRemoved && mark.SourceOrdinal is not null).Select(mark => mark.SourceOrdinal!.Value).ToImmutableArray();
+                var edits = page.AnnotationOutput == EditingAnnotationOutput.Remove || !changedAppearance ? ImmutableArray<NativeAnnotationEdit>.Empty :
+                    marks!.Marks.Where(mark => !mark.IsRemoved && (mark.SourceOrdinal is null || mark.CanEdit)).Select(NativeEdit).ToImmutableArray();
                 var crop = page.Crop;
                 pages.Add(new(indices[page.ArtifactId], source.NativePage(page.SourcePageIndex),
                     new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), page.Transform.QuarterTurns,
@@ -84,7 +86,7 @@ public sealed partial class ProcessEditingArtifactProvider
                         EditingAnnotationOutput.Burn => NativeAnnotationOutput.Burn,
                         EditingAnnotationOutput.Remove => NativeAnnotationOutput.Remove,
                         _ => throw new ArgumentException("Invalid output layer policy.")
-                    }, removed, changedAppearance, NativeColor(page.Color)));
+                    }, removed, changedAppearance && page.AnnotationOutput != EditingAnnotationOutput.Remove, NativeColor(page.Color), edits));
             }
             long budget;
             string format = graph.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";
@@ -99,7 +101,15 @@ public sealed partial class ProcessEditingArtifactProvider
                 registered = true;
             }
             string outputPath = PrivateArtifactCleanupProtocol.Resolve(outputTarget);
-            var receipt = await worker.PrepareOutputAsync(new(sourceFacts, pages.MoveToImmutable(), outputPath, budget, format), linked.Token).ConfigureAwait(false);
+            int? firstSave = null;
+            if (pages.Any(page => page.Edits.Any(edit => edit.SourceOrdinal is null)))
+            {
+                long seconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (seconds is <= 0 or > int.MaxValue) throw new DocumentContentException("Время создания аннотаций не представимо в формате TIFF.");
+                firstSave = (int)seconds;
+            }
+            var receipt = await worker.PrepareOutputAsync(new(sourceFacts, pages.MoveToImmutable(), outputPath, budget, format,
+                sourceCodePage, firstSave), linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();
             if (receipt.Format != format || receipt.Bytes > budget || receipt.Pages.Length != included.Length)
                 throw new InvalidDataException("Invalid prepared output receipt.");
@@ -141,4 +151,18 @@ public sealed partial class ProcessEditingArtifactProvider
         actual.Space == expected.Space && actual.DpiX == expected.DpiX && actual.DpiY == expected.DpiY &&
         Math.Abs(actual.Width - expected.Width) <= Math.Max(0.001, Math.Abs(expected.Width) * 0.000001) &&
         Math.Abs(actual.Height - expected.Height) <= Math.Max(0.001, Math.Abs(expected.Height) * 0.000001);
+
+    /// <summary>Captures only complete authoring metadata; native writer rechecks actual source identity and exact representation.</summary>
+    private static NativeAnnotationEdit NativeEdit(EditingAnnotation mark)
+    {
+        mark.Validate();
+        if (!mark.IsAuthoringKind || mark.Bounds is not { } bounds || mark.Style is not { } style)
+            throw new ArgumentException("Invalid output annotation authoring metadata.");
+        var font = style.Font;
+        var result = new NativeAnnotationEdit(mark.SourceOrdinal, mark.Kind.ToString(), new(bounds.X, bounds.Y, bounds.Width, bounds.Height),
+            new(style.PrimaryColor, style.SecondaryColor, style.LineWidth,
+                font is null ? null : new(font.Family, font.PointSize, font.Weight, font.Italic, font.Underline, font.Strikeout)),
+            mark.Group, mark.IndexLabel, mark.Text);
+        result.Validate(); return result;
+    }
 }

@@ -44,10 +44,28 @@ internal static class NativeOutputHost
                 }
                 pages.AddRange(frame.Pages);
             }
+            long characters = 0; int lastPosition = -1;
+            var edits = new Dictionary<int, List<NativeAnnotationEdit>>();
+            for (int index = 0; index < begin.AnnotationCount; index++)
+            {
+                var frame = Read(input, prefix);
+                if (frame.Kind != "Annotation" || frame.Position < lastPosition || frame.Position >= pages.Count)
+                    throw new InvalidDataException("Invalid annotation output ordering.");
+                lastPosition = frame.Position;
+                var page = pages[frame.Position];
+                if (!page.HasModifiedLayers || page.Annotations == NativeAnnotationOutput.Remove ||
+                    (characters += frame.Annotation!.Characters) > AnnotationInspectionProtocol.MaximumCharacters)
+                    throw new InvalidDataException("Invalid annotation output policy/content budget.");
+                if (!edits.TryGetValue(frame.Position, out var batch)) edits.Add(frame.Position, batch = []);
+                if (batch.Count >= AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
+                batch.Add(frame.Annotation);
+            }
             var last = Read(input, prefix);
             if (last.Kind != "Finish" || last.Position != begin.PageCount || input.ReadByte() != -1)
                 throw new InvalidDataException("Incomplete native output input.");
-            var plan = new NativeOutputPlan(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes, begin.Format);
+            foreach (var pair in edits) pages[pair.Key] = pages[pair.Key] with { Edits = pair.Value.ToImmutableArray() };
+            var plan = new NativeOutputPlan(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes, begin.Format,
+                begin.SourceCodePage, begin.FirstSaveUnixSeconds);
             var receipt = begin.Format == "PDF" ? PdfDocumentOutputWriter.Prepare(plan) : TiffDocumentOutputWriter.Prepare(plan);
             for (int index = 0; index < receipt.Pages.Length; index += SourcePreparationProtocol.BatchPages)
             {
@@ -75,10 +93,12 @@ internal static class NativeOutputHost
     private static NativeOutputInput Read(Stream input, byte[] prefix)
     {
         input.ReadExactly(prefix); int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
-        if (length is < 1 or > NativeOutputProtocol.MaximumFrameBytes) throw new InvalidDataException("Unbounded native output input.");
+        if (length is < 1 or > NativeOutputProtocol.MaximumAnnotationFrameBytes) throw new InvalidDataException("Unbounded native output input.");
         byte[] json = new byte[length]; input.ReadExactly(json);
         var frame = JsonSerializer.Deserialize<NativeOutputInput>(json) ?? throw new InvalidDataException("Missing native output input.");
-        NativeOutputProtocol.Validate(frame); return frame;
+        NativeOutputProtocol.Validate(frame);
+        if (frame.Kind != "Annotation" && length > NativeOutputProtocol.MaximumFrameBytes) throw new InvalidDataException("Unbounded native metadata frame.");
+        return frame;
     }
 
     /// <summary>Uses the shared bounded native metadata reply; Ready conveys no DB/save authority.</summary>

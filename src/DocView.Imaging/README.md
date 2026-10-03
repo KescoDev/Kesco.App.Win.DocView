@@ -56,8 +56,20 @@ Wang writer additionally supports explicit original-ordinal removals and support
 new marker/frame/text/note records, assembled in one final tag without an intermediate
 whole-tag rewrite. New-record time is supplied by output preparation (DIV-087),
 never a codec clock or mutation of existing timestamps.
-This is lazy source inspection/record writing, not full annotation rendering/native file
-output or a completed editor; new B12 tests/GUI follow the whole logic/visual cycle.
+These codecs alone do not establish full annotation rendition/file output or a
+completed editor; new B12 tests/GUI follow the whole logic/visual cycle.
+
+WangNativeOutput now bridges captured authoring edits to these records in the owned
+TIFF output writer. Targeted originals are reprojected; only changed fields are
+patched and reserved/time/raw font flags remain original. New marker/frame/text/
+note fields follow audited constructors with provider-captured first-save seconds.
+Explicit ordinal removal retains every unrelated opaque record. One selected tag
+is prepared at a time; a transferred private envelope buffer avoids a second full
+input copy. Geometry changes/missing-label insertion/Burn remain separate capabilities,
+fractional native fields or unrepresentable codepage text fail explicitly. Raw
+compressed raster remains unchanged for metadata-only edits. Written tag count/bytes
+and SHA are checked through the reopened reader's direct IFD offset, without rescanning
+all preceding pages. This builds; new native/codec/failure/GUI acceptance is pending.
 
 PdfNativeSerializer writes a borrowed native document into an empty caller-owned
 private stream through a rooted PDFium callback, with 128 KiB borrowed-memory
@@ -107,7 +119,7 @@ Palette/gray packed bits and 8/16-bit RGB(A) remain in their native representati
 16-bit samples restore output endian, packed samples use MSB. Output uses lossless
 Deflate without intermediate page/document buffers, normalized geometry and correct
 DPI axis interchange. This operation cache is not the configurable full-page UI
-reopening cache and is always released at page completion. Edited/Burn layers,
+reopening cache and is always released at page completion. Spatially changed Wang/Burn layers,
 Keep Wang under native spatial changes, mixed/raster conversion and unsupported
 sample representations remain explicit capability gates. Structural checks/build
 do not establish pixel/alpha/ICC/codec/performance parity; whole B12 testing remains.

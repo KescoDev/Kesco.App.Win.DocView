@@ -21,18 +21,20 @@ public enum NativeAnnotationOutput
 /// <summary>One included PDF/TIFF output page referencing a captured private source, with no pixels or native ownership.</summary>
 /// <remarks>Source selects the plan descriptor; Page retains original native geometry/index. Removed ordinals
 /// must be explicit original identities. HasModifiedLayers prevents returning an unedited source as an edited
-/// output; the current native preparation rejects unsupported new/style appearance unless explicit Remove
-/// excludes all layers. Output has no view filter.</remarks>
+/// output; supported TIFF Wang patches/new records are separate bounded edit metadata with an explicit
+/// codepage. PDF appearance/Burn and native Wang geometry changes remain separate capabilities. Output has
+/// no view filter and explicit Remove carries no authoring edits.</remarks>
 public sealed record NativeOutputPage(int Source, NativeEditingPage Page, PageRenderRegion Crop, int QuarterTurns,
     NativeAnnotationOutput Annotations = NativeAnnotationOutput.Keep, ImmutableArray<int> RemovedOrdinals = default,
-    bool HasModifiedLayers = false, NativePixelColor Color = NativePixelColor.Preserve);
+    bool HasModifiedLayers = false, NativePixelColor Color = NativePixelColor.Preserve, ImmutableArray<NativeAnnotationEdit> Edits = default);
 
 /// <summary>Worker-only included-page preparation into a caller-reserved exclusive private output path.</summary>
 /// <remarks>Provider owns the parent deadline/job, source leases and every registered partial output. This
 /// immutable plan is not an IPC frame by itself or an Application save request. Native content preservation
 /// is separate from DB-stamp preparation, authority and B13 server publication.</remarks>
 public sealed record NativeOutputPlan(ImmutableArray<NativeOutputSource> Sources, ImmutableArray<NativeOutputPage> Pages,
-    string OutputPath, long MaximumBytes = SourcePreparationProtocol.MaximumSourceBytes, string Format = "PDF");
+    string OutputPath, long MaximumBytes = SourcePreparationProtocol.MaximumSourceBytes, string Format = "PDF",
+    int? SourceCodePage = null, int? FirstSaveUnixSeconds = null);
 
 /// <summary>Physical private preparation evidence after closed-stream reopen, not a server/persistence receipt.</summary>
 /// <remarks>The caller owns the prepared file and must retain cleanup ownership. Structural checks do not

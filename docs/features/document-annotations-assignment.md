@@ -10,7 +10,7 @@
 | Источник | Контракт / риск |
 | --- | --- |
 | `TiffAnnotationItem`, `DocumentImageTiffAnnotationsModel` | Header 196612, SizeInt 1 по умолчанию; mark kinds 1/2 image, 3/4 lines, 5/6 rectangles, 7–10 text/note, 12 form, 13 OCR. Bounds FULLSIZE top-left; BGRA colors, visible/highlight/transparency, line width, font, Unix time, group/index, reserved fields |
-| `TiffAnnotationsExtensions.GetAnnotationTiffBytes`, 34–198 | Little-endian prefix + records 2/5/6. Type 5 имеет 164-byte attributes; type 2/6 named descriptor содержит 8-byte name + data byte length и optional reserved. Serializer меняет `SzAnoText += NUL`, пишет per-mark OiIndex из document OiIndex, не сохраняет unknown blocks |
+| `TiffAnnotationsExtensions.GetAnnotationTiffBytes`, 34–198 | Little-endian prefix + records 2/5/6. Type 5 имеет 164-byte attributes; type 2/6 named descriptor содержит 8-byte name + data byte length и optional reserved. Serializer меняет `SzAnoText += NUL`, пишет собственный `attr.OiIndex` каждой отметки и отдельный `ditasm.OiIndex` документа, не сохраняет unknown blocks |
 | `FetchTheNextAnnotationItemFieldFromTheCurrentTiffAnnotationBytes`, 232–378 | Рекурсивно копирует оставшийся suffix, unknown names пропускает; OiHypLnk бросает исключение. Catch удаляет текущую отметку и прекращает разбор. Незаметная потеря заметки не является корректным современным recovery |
 | `TiffBitConverter`, `CreateAnnotationItemFromTiffBytes` | Static SizeInt=1 нигде не меняется по прочитанному document SizeInt. Поэтому 16-bit variant source read ненадёжен. Unix time<=0 не продвигает offset, reserved constant mismatch удаляет mark; современный parser не угадывает variant |
 | `LOGFONTA/W`, `OIAN_TEXTPRIVDATA` | Source attributes используют 60-byte LOGFONTA. LOGFONTW wrapper хранит 16 UTF-16 chars, не обычный 92-byte LOGFONTW ABI. Text header: orientation, reserved, creation scale, byte length. Encoding.Default/Marshal ANSI зависят от старой Windows codepage; .NET default UTF-8 нельзя подставлять |
@@ -173,6 +173,47 @@
    per mark/page/document and no JavaScript/form actions execute. References:
    [PDFium annotation API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_annot.h),
    [PDFium page normalization](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/core/fpdfapi/page/cpdf_page.cpp).
+   Native TIFF annotation-output hookup assignment (before code): framed native
+   input v3 adds a captured explicit SourceCodePage, caller-captured first-save
+   Unix seconds only for new marks, and a declared bounded edit count. Send one
+   supported retained/new mark per Annotation frame (<=512 KiB), after all ordered
+   page batches (<=128 KiB); no whole-page mark array in a frame. Require ordered
+   page positions, <=4096 edits/page, <=65536 total and <=8 Mi decoded characters
+   before retaining more metadata; Finish/EOF precedes any file creation. Reject
+   edits with Remove policy, stale original ordinals, unsupported kinds or duplicate
+   source targets. Original removal ordinals remain a separate explicit list.
+   Provider maps authoring metadata only when page annotations IsModified, never
+   sends viewer filters, opaque original buffers or filenames in labels/logs.
+   Worker reprojects each targeted original Wang mark and compares metadata; patch
+   only changed fields, retaining raw reserved/time/font flags and all unrelated
+   source records. Existing missing labels are an explicit unsupported capability
+   until bounded known-field insertion is assigned. New marker/frame/text/note uses
+   verified canonical fields; legacy constructors have rotate=1/scale=1000/density=96,
+   text orientation/reserved/creation-scale=0. Retain those source constructor values
+   (do not invent absent page DPI). First-save time follows DIV-087, not source's
+   constant. New fonts require explicit encoding and exact representable 32-byte
+   field; original unchanged face bytes stay original.
+   Native Wang Keep edits initially require untouched native geometry/orientation=1;
+   render/Burn/physical layer-coordinate transforms remain subsequent slices.
+   New/edited values must be exactly integer-representable in Wang fields, not
+   silently rounded (DIV-092). Source known compressed raster is copied, only tag
+   32932 replaced; new tags use BYTE matching ImageModel.Create_OIAN_MARK_ATTRIBUTES,
+   existing BYTE/UNDEFINED type remains original. Absent original tag uses empty
+   canonical prefix. Adapter transfers its private input buffer to the envelope
+   without a second whole-tag copy; public defensive-copy parsing stays unchanged. Admission
+   prepares at most one selected-page rewritten tag (<=16 MiB) at a time, never
+   retains all tags in the input graph. Reopen must compare each edited tag's
+   fingerprint/count against what was actually written, besides geometry/sample
+   checks. Unknown unmodified blocks remain byte-identical. No B13 save/reset dirty.
+   Explicit codepage defaults unknown; no inference from Russian labels or system
+   ACP. New stage codec/framing/hash/failure/policy coverage follows all logic/visual.
+   Source audit correction 03.10.2026: gitlinks and working-tree HEAD agree with
+   baseline cda8bc4 / DocumentImageEditor 8e6c4548. Serializer line 183 uses each
+   attr.OiIndex, not the document value; the earlier table claim was incorrect.
+   The adapter already preserves per-mark values, so no implementation change or
+   claimed legacy divergence follows from that corrected documentation fact.
+   The v3 provider/host/patch bridge, BYTE tag replacement and direct-IFD/hash
+   reopen now build; complete write/native/fault/GUI acceptance remains deferred.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.

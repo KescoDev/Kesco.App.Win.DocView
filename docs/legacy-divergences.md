@@ -1807,3 +1807,24 @@ unmodified original passthrough остаётся возможен. Статус:
   framed v2 output, отдельный preview mode, native sample-layout reopen и owner
   intent mapping подключены, Release build проходит. Pixel parity с production
   GDI+ и новый output fidelity regression пока не заявлены.
+
+## DIV-092 — непредставимые Wang-значения не округляются при записи скрытно
+
+- Дата: 03.10.2026. Решение Codex по делегированному правилу любого DIV.
+- Источник: `LOGFONTA(Font)` приводит font.Size к int; FULLSIZE RECT и ULineSize
+  сериализуются в целые поля. Современная portable metadata хранит double,
+  поэтому без отдельной проверки могла бы потерять дробные координаты/размеры.
+- Решение: TIFF Wang adapter проверяет exact signed/unsigned integer range для
+  координат/line width/point size и strict explicit codepage representability до
+  output publication. Непредставимая правка даёт явный unsupported, сохраняет
+  source/черновик; никаких скрытых truncation, замены шрифта или Unicode symbols.
+  Исходные неизменные bytes и другие mark records сохраняются точно.
+- Причина: native формат не выражает любую portable metadata, а silent quantization
+  и fallback меняют документ. WPF authoring будет ограничивать эти значения в
+  source-native units; сохранение всё равно перепроверяет прямой Application вызов.
+- Последствия/проверка: first supported write geometry=unchanged/Orientation=1;
+  physical Wang transforms/Burn — отдельные adapter slices. Новые boundary/Unicode/
+  tag-hash/native output/GUI проверки после всей B12 logic/visual; до их выполнения
+  новые неподтверждённые capability не объявляются production parity. Exact-field/
+  strict-encoding gate и native Wang output bridge подключены; Release build PASS.
+  Новый writer regression/GUI пока не выполнен.

@@ -36,8 +36,8 @@ public sealed record WangAnnotationBlock(int Kind, int Offset, int Length, int D
     int DataOffset, int DataLength, int? MarkOrdinal);
 
 /// <summary>Bounded immutable Wang/OI binary envelope with byte-identical original passthrough.</summary>
-/// <remarks>B12 format-adapter foundation for selected-page annotation inspection, not yet connected to the
-/// editor/preview. It deliberately does not decode font/text/DIB, execute links, infer authorization or rewrite
+/// <remarks>B12 format adapter used by selected-page annotation inspection and the owned Wang output bridge.
+/// It deliberately does not decode font/text/DIB, execute links, infer authorization or rewrite
 /// an unsupported variant. Original storage is one private buffer; records hold offsets instead of recursively
 /// copying suffixes. A non-None issue retains every original byte and makes the prefix explicitly incomplete.
 /// See DIV-083 and document-annotations-assignment.md.</remarks>
@@ -75,7 +75,17 @@ public sealed class WangAnnotationEnvelope
     public static WangAnnotationEnvelope Read(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length > MaximumBytes) throw new UnsupportedDocumentFeaturesException();
-        byte[] owned = bytes.ToArray(); var blocks = ImmutableArray.CreateBuilder<WangAnnotationBlock>();
+        return TakeOwnership(bytes.ToArray());
+    }
+
+    /// <summary>Transfers a worker-private selected-tag buffer into the immutable envelope without another full-payload copy.</summary>
+    /// <remarks>Only native adapters may call this; they relinquish all mutation/ownership of the array. Public
+    /// Read retains its defensive copy contract. Size is checked again before parsing any transferred data.</remarks>
+    internal static WangAnnotationEnvelope TakeOwnership(byte[] owned)
+    {
+        ArgumentNullException.ThrowIfNull(owned);
+        if (owned.Length > MaximumBytes) throw new UnsupportedDocumentFeaturesException();
+        var blocks = ImmutableArray.CreateBuilder<WangAnnotationBlock>();
         if (owned.Length == 0) return new(owned, null, null, [], WangAnnotationEnvelopeIssue.None);
         if (owned.Length < 8) return new(owned, null, null, [], WangAnnotationEnvelopeIssue.TruncatedHeader);
         uint header = BinaryPrimitives.ReadUInt32LittleEndian(owned), width = BinaryPrimitives.ReadUInt32LittleEndian(owned.AsSpan(4));

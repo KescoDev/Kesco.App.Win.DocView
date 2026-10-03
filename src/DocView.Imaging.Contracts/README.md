@@ -34,13 +34,16 @@ B12 NativeOutputPlan is immutable worker-only PDF/TIFF included-page/source meta
 native/UI/Domain dependencies; it is not itself a single IPC frame or a save request.
 It separates explicit output/removal policy from view visibility and unknown appearance
 support. PreparedNativeOutput carries closed-stream physical evidence only, never DB IDs
-or permission. NativeOutputProtocol frames Begin/Source/Pages/Finish with validated
-format/positions/counts and bounded JSON. Input v2 adds explicit NativePixelColor;
-v1 input is rejected instead of silently preparing original colours. Metadata
+or permission. NativeOutputProtocol frames Begin/Source/Pages/Annotation/Finish with
+validated format/positions/counts and bounded JSON. Input v3 adds supported Wang
+authoring metadata after v2's explicit NativePixelColor; v1/v2 input is rejected
+instead of silently preparing original colours or dropping changes. Pages remain
+128 KiB; each separate edit <=512 KiB, with count/decoded-character budgets. Metadata
 replies retain shared v1. PageRequest also carries explicit colour for the new
 colour-preview mode; ordinary B10 cache requests still use original colours.
 Enclosing provider owns sealed sources,
 job and partial cleanup; the Application queue rechecks authority and retains dirty.
-TIFF Gray/BW and original-colour intent are connected; alpha/ICC/PDF conversion,
-stamp/full AP/mixed-format capabilities and new stage coverage remain pending;
+TIFF Gray/BW, original-colour intent and bounded native Wang edits are connected;
+explicit codepage/time remains private and no view filter enters output. Alpha/ICC/
+PDF conversion, stamp/full AP/mixed-format capabilities and new stage coverage remain pending;
 coverage follows all B12 logic/visual.

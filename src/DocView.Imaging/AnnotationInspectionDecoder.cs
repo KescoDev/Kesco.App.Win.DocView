@@ -37,7 +37,7 @@ public static class AnnotationInspectionDecoder
     {
         byte[]? tag = WangTiffTagReader.Read(source, request.Page.SourcePageIndex);
         if (tag is null) return ([], false);
-        var envelope = WangAnnotationEnvelope.Read(tag);
+        var envelope = WangAnnotationEnvelope.TakeOwnership(tag);
         if (envelope.Issue != WangAnnotationEnvelopeIssue.None) return ([], true);
         var values = WangAnnotationValueReader.Read(envelope, request.SourceCodePage ?? 0);
         var projected = values.Marks.Select(mark => Project(mark, request.Page.Tiff!.Orientation)).ToArray();
@@ -46,7 +46,7 @@ public static class AnnotationInspectionDecoder
         return (projected.OrderBy(mark => int.TryParse(mark.IndexLabel, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) ? index : int.MaxValue).ToArray(), opaque);
     }
     /// <summary>Projects only verified metadata; embedded/unknown source bytes are never replaced with a fabricated editable shape.</summary>
-    private static NativeAnnotationMark Project(WangAnnotationMark mark, int orientation)
+    internal static NativeAnnotationMark Project(WangAnnotationMark mark, int orientation)
     {
         if (mark.Attributes is not { } attributes) return new(mark.Ordinal, "Opaque", Group: mark.Group, IndexLabel: mark.Index);
         string kind = attributes.Kind switch { 1 or 2 => "Image", 3 or 4 => "Line", 5 => "Frame", 6 => "Marker", 7 => "Text", 10 => "Note", _ => "Other" };

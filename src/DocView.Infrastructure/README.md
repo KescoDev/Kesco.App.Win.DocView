@@ -129,8 +129,14 @@ physical preparation is not saving and never resets dirty. Native TIFF raw page
 copy, bounded sample-preserving crop/rotate/flip and shared native TIFF Gray/BW
 preview/output are connected. NativeColor maps captured Domain intent explicitly
 for both paths; read-only page cache semantics remain unchanged. Alpha/colour-managed/
-PDF/mixed-raster conversion, changed AP/Burn, DB stamp assembly and complete B12 acceptance
+PDF/mixed-raster conversion, changed PDF AP/Burn, DB stamp assembly and complete B12 acceptance
 remain pending. Unchanged hydrated TIFF metadata is not an appearance edit.
+Output v3 sends captured supported retained/new authoring layers separately from
+page batches and original removal ordinals. Provider supplies explicit source
+codepage and one first-save time for all new marks in a preparation; unknown
+encoding is never guessed. Native TIFF metadata patches/new records are connected
+for supported unchanged native geometry. Opaque data and viewer filters stay out
+of transport; written tag hashes are verified before physical receipt acceptance.
 
 ProcessEditingArtifactProvider.Annotations shares one-active/eight-wait preview
 admission, an owned source reader, 30-second deadline and 512 MiB job. It validates

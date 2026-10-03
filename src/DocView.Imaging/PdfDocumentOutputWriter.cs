@@ -75,7 +75,7 @@ public static class PdfDocumentOutputWriter
                 page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private PDF output page.");
             if (PdfSourceGeometry.TryCreate(page.Page) is null) throw new UnsupportedDocumentFeaturesException();
             page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
-            if (NativePixelColorConversion.IsMonochrome(page.Color) ||
+            if (!page.Edits.IsDefaultOrEmpty || NativePixelColorConversion.IsMonochrome(page.Color) ||
                 page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove || page.Annotations == NativeAnnotationOutput.Burn)
                 throw new UnsupportedDocumentFeaturesException();
             if (!page.RemovedOrdinals.IsDefault && (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 using BitMiracle.LibTiff.Classic;
 using DocView.Imaging.Contracts;
 
@@ -9,8 +10,9 @@ namespace DocView.Imaging;
 /// <remarks>Source guards remain sealed through closed-output reopen/hash; no full page raster, whole-file byte
 /// array or excluded-page chunk enters the new container. Caller owns job/deadline/registered partial cleanup.
 /// This native-only preparation does not grant permission, apply DB stamps or confirm B13 persistence. Explicit
-/// Gray/BW use the same raw-sample conversion as preview; alpha/colour-managed conversion, edited AP/individual
-/// Wang deletion, Burn, mixed byte order/formats and linked unknown tag graphs remain unsupported.
+/// Gray/BW use the same raw-sample conversion as preview. Supported Wang patches/new marks/explicit ordinal
+/// removals preserve unrelated records. Alpha/colour-managed conversion, native Wang geometry changes,
+/// Burn, mixed byte order/formats and linked unknown tag graphs remain unsupported.
 /// Pixel/tag/codec fidelity and large-file acceptance require the subsequent complete B12 testing phase.</remarks>
 public static class TiffDocumentOutputWriter
 {
@@ -20,6 +22,7 @@ public static class TiffDocumentOutputWriter
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan); var sources = new ClassicTiffOutputSource?[plan.Sources.Length];
         byte[] buffer = new byte[128 * 1024]; var layouts = new TiffSampleLayout?[plan.Pages.Length];
+        var tags = new TagEvidence?[plan.Pages.Length];
         try
         {
             ClassicTiffOutputSource Borrow(int index) => sources[index] ??= ClassicTiffOutputSource.Open(plan.Sources[index], buffer, token);
@@ -41,18 +44,20 @@ public static class TiffDocumentOutputWriter
                     layouts[index] = TiffPhysicalPageEncoder.NeedsEncoding(page)
                         ? TiffPhysicalPageEncoder.Validate(source, directory, page)
                         : TiffSampleLayout.ReadSource(source, page.Page.SourcePageIndex);
+                    if (WangNativeOutput.HasChanges(page) && page.Annotations != NativeAnnotationOutput.Remove)
+                        _ = WangNativeOutput.Prepare(source, directory, page, plan, token);
                 }
                 using var output = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, buffer.Length);
-                var writer = new RawOutput(output, little, plan.MaximumBytes, buffer, token);
+                var writer = new RawOutput(output, little, plan.MaximumBytes, buffer, token, plan);
                 writer.Header(); long nextPointer = 4;
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
                     token.ThrowIfCancellationRequested(); var page = plan.Pages[index]; var source = Borrow(page.Source);
-                    nextPointer = writer.Page(source, source.ReadDirectory(page.Page.SourcePageIndex, token), page, index, plan.Pages.Length, nextPointer);
+                    nextPointer = writer.Page(source, source.ReadDirectory(page.Page.SourcePageIndex, token), page, index, plan.Pages.Length, nextPointer, out tags[index]);
                 }
                 output.Flush(true);
             }
-            token.ThrowIfCancellationRequested(); return Reopen(plan, passthrough, layouts, buffer, token);
+            token.ThrowIfCancellationRequested(); return Reopen(plan, passthrough, layouts, tags, buffer, token);
         }
         finally { foreach (var source in sources) source?.Dispose(); }
     }
@@ -73,22 +78,42 @@ public static class TiffDocumentOutputWriter
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid TIFF output ownership.");
+        int edits = 0, removed = 0; long characters = 0;
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is null || page.Page.Pdf is not null ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
                 !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private TIFF output page.");
             ValidateNativeGeometry(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
-            if (page.QuarterTurns is < 0 or > 3 || page.Annotations == NativeAnnotationOutput.Burn ||
-                page.Annotations != NativeAnnotationOutput.Remove && (page.HasModifiedLayers || !page.RemovedOrdinals.IsDefaultOrEmpty))
+            if (page.QuarterTurns is < 0 or > 3 || page.Annotations == NativeAnnotationOutput.Burn)
                 throw new UnsupportedDocumentFeaturesException();
+            if (!page.RemovedOrdinals.IsDefaultOrEmpty)
+            {
+                if (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||
+                    page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||
+                    page.RemovedOrdinals.Distinct().Count() != page.RemovedOrdinals.Length ||
+                    (removed += page.RemovedOrdinals.Length) > NativeOutputProtocol.MaximumRemovedOrdinals)
+                    throw new ArgumentException("Invalid TIFF removal identities.");
+            }
+            if (!page.Edits.IsDefaultOrEmpty)
+            {
+                if (!page.HasModifiedLayers || page.Annotations != NativeAnnotationOutput.Keep || page.Edits.Length > AnnotationInspectionProtocol.MaximumMarks ||
+                    (edits += page.Edits.Length) > NativeOutputProtocol.MaximumAnnotationEdits)
+                    throw new ArgumentException("Invalid TIFF authoring intent.");
+                foreach (var edit in page.Edits)
+                {
+                    ArgumentNullException.ThrowIfNull(edit); edit.Validate();
+                    if ((characters += edit.Characters) > AnnotationInspectionProtocol.MaximumCharacters) throw new UnsupportedDocumentFeaturesException();
+                }
+            }
         }
+        if (plan.SourceCodePage is <= 0 || plan.FirstSaveUnixSeconds is <= 0) throw new ArgumentException("Invalid TIFF annotation preparation profile.");
     }
 
     private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
     private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
         plan.Pages.Select((page, index) => page.Source == 0 && page.Page.SourcePageIndex == index && page.Annotations == NativeAnnotationOutput.Keep &&
-            !page.HasModifiedLayers && page.RemovedOrdinals.IsDefaultOrEmpty && !TiffPhysicalPageEncoder.NeedsEncoding(page)).All(value => value);
+            !WangNativeOutput.HasChanges(page) && !TiffPhysicalPageEncoder.NeedsEncoding(page)).All(value => value);
 
     /// <summary>Checks native normalized geometry before trusting inverse coordinates; no DPI/extent or orientation is guessed.</summary>
     private static void ValidateNativeGeometry(NativeEditingPage page)
@@ -118,7 +143,8 @@ public static class TiffDocumentOutputWriter
     }
 
     /// <summary>Owns a fresh output read guard/native TIFF until count, exact geometry/DPI/orientation and fingerprint agree.</summary>
-    private static PreparedNativeOutput Reopen(NativeOutputPlan plan, bool passthrough, TiffSampleLayout?[] layouts, byte[] buffer, CancellationToken token)
+    private static PreparedNativeOutput Reopen(NativeOutputPlan plan, bool passthrough, TiffSampleLayout?[] layouts,
+        TagEvidence?[] tags, byte[] buffer, CancellationToken token)
     {
         using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (guard.Length is < 8 || guard.Length > plan.MaximumBytes) throw new FileMetadataMismatchException();
@@ -140,6 +166,15 @@ public static class TiffDocumentOutputWriter
             var actual = new NativeEditingPage(index, transpose ? height : width, transpose ? width : height,
                 transpose ? dy : dx, transpose ? dx : dy, tiff);
             if (tiff != expected || layouts[index] is { } layout && TiffSampleLayout.Read(file) != layout) throw new FileMetadataMismatchException();
+            if (tags[index] is { } tag)
+            {
+                // Direct current-directory offset avoids quadratic tag scans for many edited pages.
+                var actualTag = WangTiffTagReader.ReadDirectory(guard, file.CurrentDirOffset(), token);
+                if (actualTag is null || actualTag.Length != tag.Bytes || Convert.ToHexString(SHA256.HashData(actualTag)) != tag.Sha256)
+                    throw new FileMetadataMismatchException();
+            }
+            if (intent.Annotations == NativeAnnotationOutput.Remove && WangTiffTagReader.ReadDirectory(guard, file.CurrentDirOffset(), token) is not null)
+                throw new FileMetadataMismatchException();
             pages.Add(actual);
             if (index < plan.Pages.Length - 1 && !file.ReadDirectory()) throw new FileMetadataMismatchException();
         }
@@ -154,7 +189,9 @@ public static class TiffDocumentOutputWriter
     }
 
     /// <summary>Borrows the exclusive output and one copy buffer; writes only selected payloads and its own sorted directory links.</summary>
-    private sealed class RawOutput(Stream output, bool little, long maximum, byte[] buffer, CancellationToken token)
+    private sealed record TagEvidence(int Bytes, string Sha256);
+
+    private sealed class RawOutput(Stream output, bool little, long maximum, byte[] buffer, CancellationToken token, NativeOutputPlan plan)
     {
         private sealed record Entry(ushort Tag, ushort Type, uint Count, byte[] Value);
         internal void Header()
@@ -183,8 +220,11 @@ public static class TiffDocumentOutputWriter
 
         /// <summary>Copies one page's chunks/known tag data and rewrites offsets/PageNumber, without including any unselected source range.</summary>
         internal long Page(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage intent,
-            int page, int count, long previousPointer)
+            int page, int count, long previousPointer, out TagEvidence? tagEvidence)
         {
+            var rewrittenTag = WangNativeOutput.HasChanges(intent) && intent.Annotations != NativeAnnotationOutput.Remove
+                ? WangNativeOutput.Prepare(source, directory, intent, plan, token) : null;
+            tagEvidence = rewrittenTag is null ? null : new(rewrittenTag.Length, Convert.ToHexString(SHA256.HashData(rewrittenTag)));
             bool transformed = TiffPhysicalPageEncoder.NeedsEncoding(intent);
             bool monochrome = NativePixelColorConversion.IsMonochrome(intent.Color);
             var encoded = transformed ? TiffPhysicalPageEncoder.Write(source, directory, intent, output, maximum, token) : null;
@@ -202,7 +242,7 @@ public static class TiffDocumentOutputWriter
                     transformed && (tag.Number is 256 or 257 or 259 or 266 or 273 or 274 or 278 or 279 or 317 or 322 or 323 or 324 or 325 or 347) ||
                     monochrome && (tag.Number is 258 or 262 or 263 or 264 or 265 or 277 or 280 or 281 or 284 or 290 or 291 or 301 or
                         318 or 319 or 320 or 321 or 338 or 339 or 340 or 341 or 342 or 343) ||
-                    tag.Number == 32932 && intent.Annotations == NativeAnnotationOutput.Remove) continue;
+                    tag.Number == 32932 && (intent.Annotations == NativeAnnotationOutput.Remove || rewrittenTag is not null)) continue;
                 byte[] value = new byte[4];
                 if (tag.Bytes <= 4) ClassicTiffOutputSource.ReadAt(source.Guard, tag.Position, value.AsSpan(0, (int)tag.Bytes));
                 else
@@ -231,6 +271,14 @@ public static class TiffDocumentOutputWriter
                 entries.Add(new(262, 3, 1, ShortValue(1))); entries.Add(new(277, 3, 1, ShortValue(1)));
                 entries.Add(new(284, 3, 1, ShortValue(1))); entries.Add(new(339, 3, 1, ShortValue(1)));
                 if (intent.Color == NativePixelColor.BlackWhite) entries.Add(new(263, 3, 1, ShortValue(1)));
+            }
+            if (rewrittenTag is not null)
+            {
+                Align(); byte[] pointer = Value(checked((uint)output.Position));
+                for (int position = 0; position < rewrittenTag.Length; position += buffer.Length)
+                    Write(rewrittenTag.AsSpan(position, Math.Min(buffer.Length, rewrittenTag.Length - position)));
+                entries.Add(new(32932, directory.Tags.SingleOrDefault(tag => tag.Number == 32932)?.Type ?? 1,
+                    (uint)rewrittenTag.Length, pointer));
             }
             entries.Add(new(254, 4, 1, Value(2))); // Source SetPageTiffTags sets NewSubfileType.PAGE for rewritten page containers.
             byte[] pageNumber = new byte[4]; Put16(pageNumber, checked((ushort)page)); Put16(pageNumber.AsSpan(2), checked((ushort)count));

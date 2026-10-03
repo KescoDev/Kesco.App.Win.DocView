@@ -460,6 +460,11 @@ predicate, но source client image-edit lock всё равно запрещае
    Native roundtrip representation checks must agree with the requested mode, not
    only its page dimensions. New whole-stage colour/policy/bit/precision/threshold/
    alpha/ICC/fault regressions and GUI remain deferred to the final testing phase.
+   Colour slice now builds with focused formatting/verify and 33 existing read/
+   architecture regressions PASS. This does not validate native output fidelity.
+   Annotation-output input subsequently becomes v3 per the mandatory
+   [Wang output hookup assignment](document-annotations-assignment.md), retaining
+   v1 metadata replies and the dedicated colour-preview mode.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG
