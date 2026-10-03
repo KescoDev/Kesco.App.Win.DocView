@@ -35,9 +35,10 @@ public readonly record struct EditingRectangle(double X, double Y, double Width,
 }
 
 /// <summary>Immutable source page extent/density; used by crop validation, physical sizing and writer contracts.</summary>
-/// <remarks>TIFF preserves separate DPI axes. PDF dimensions stay in points and density is 72 on both axes.
+/// <remarks>TIFF preserves separate DPI axes; absent/unitless source density stays unknown, never guessed.
+/// PDF dimensions stay in points and density is 72 on both axes.
 /// Default struct values are invalid and must pass Validate before entering an editing graph.</remarks>
-public readonly record struct EditingPageGeometry(double Width, double Height, double DpiX, double DpiY,
+public readonly record struct EditingPageGeometry(double Width, double Height, double? DpiX, double? DpiY,
     EditingCoordinateSpace Space)
 {
     /// <summary>Unmodified source extent; uncrop restores precisely this rectangle.</summary>
@@ -46,7 +47,8 @@ public readonly record struct EditingPageGeometry(double Width, double Height, d
     public void Validate()
     {
         if (!Enum.IsDefined(Space) || !double.IsFinite(Width) || !double.IsFinite(Height) || Width <= 0 || Height <= 0 ||
-            !double.IsFinite(DpiX) || !double.IsFinite(DpiY) || DpiX <= 0 || DpiY <= 0 ||
+            DpiX is { } dpiX && (!double.IsFinite(dpiX) || dpiX <= 0) ||
+            DpiY is { } dpiY && (!double.IsFinite(dpiY) || dpiY <= 0) ||
             Space == EditingCoordinateSpace.PdfPoints && (DpiX != 72 || DpiY != 72) ||
             Space == EditingCoordinateSpace.Pixels && (Width != Math.Truncate(Width) || Height != Math.Truncate(Height)))
             throw new ArgumentException("Invalid native page geometry.");

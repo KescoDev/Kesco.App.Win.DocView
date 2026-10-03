@@ -246,7 +246,8 @@ capability follows ADR 0007. DocumentEditingSessionFactory/DocumentEditingSessio
 prepare/recheck a clean baseline, own one bounded eight-slot operation queue and
 retain source leases required by graph/undo/redo. Typed metadata actions freeze on
 revocation/conflict; close drains every accepted request before lease release.
-Native source preparation/render/writing, shared-window composition and full
+IEditingArtifactProvider now has an isolated working-copy/inspection adapter in
+Infrastructure. Native edit render/writing, shared-window composition and full
 editor UI/coverage remain in the B12 assignment. No save/reset-dirty API substitutes
 for the actual B13 receipt.
 

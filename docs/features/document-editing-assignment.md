@@ -9,8 +9,10 @@
 geometry, Application access recheck и owned operation session добавлены и собираются.
 `DocumentEditingSession` принимает только typed requests, выполняет Domain batch
 в одном consumer и удерживает leases graph/history; factory повторно проверяет
-baseline после source preparation. Concrete source adapter пока не подключён.
-Native source preparation/writing, аннотации, UI/tests пока
+baseline после source preparation. Concrete `ProcessEditingArtifactProvider`
+и private preparation/cleanup hosts добавлены и собираются: copy/hash, native
+metadata batches, original geometry facts и owned lease budgets. Composition и
+editor render пока не подключены. Native writing, аннотации, UI/tests пока
 не приняты; эти файлы сами по себе не являются готовым редактором.
 
 ## Проверенная логика B12.01
@@ -86,6 +88,29 @@ predicate, но source client image-edit lock всё равно запрещае
    bounded strips/buffers, cancellation kills only owned worker, incomplete own
    output cleaned. PDF content transforms сохраняют text/resources; не выдавать
    bitmap-only conversion за эквивалентный PDF editor.
+   Первый concrete preparation slice — private `--prepare-stdio`: worker копирует
+   source read-only с одним 128 KiB buffer, считает SHA-256 и читает только page
+   headers, передавая metadata batches по 128 страниц и финальный Ready receipt.
+   Original TIFF orientation/raw resolution/unit и PDF rotation/MediaBox/CropBox
+   остаются техническими facts adapter, чтобы future writer не применял
+   normalization дважды. Отсутствующая raster density — unknown, а не выдуманные
+   96/300 DPI; Domain geometry допускает отсутствующую density и меняет оси вместе
+   с присутствующими значениями. Page crop всегда в native top-left space.
+   `FPDF_GetPageWidthF/HeightF` уже учитывают native page rotation, поэтому private
+   inspector отдельно сохраняет original boxes/rotation. Contract проверен по
+   installed PDFiumCore XML и [официальному PDFium API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdfview.h),
+   [boxes API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_transformpage.h).
+   Первичный adapter поддерживает TIFF/PDF sources; client raster imports остаются
+   явно pending до WIC/native adapter, без fake successful conversion.
+   Worker caps: source до 1 GiB, graph до 100000 pages (TIFF текущий directory API
+   до 32767), metadata reply до 128 KiB. Один active preparation + 8 ожидающих;
+   provider удерживает максимум 64 file identities (включая failed partial cleanup),
+   session — 16 artifacts. Retained private files до 4 GiB + один ограниченный
+   partial preparation. Закрытие провайдера дожидается initial cleanup task перед
+   одним повтором удаления и не удаляет user originals или directory trees.
+   Private source copy
+   сохраняет все bytes/tags, но metadata inspection не доказывает возможности
+   annotation rewrite/PDF text-preserving save; эти acceptance gates остаются.
 7. **B12.02 перед implementation:** прочитать полные `TiffAnnotationItem`,
    `DocumentImageTiffAnnotationsModel`, `TiffAnnotationsExtensions`, OIAN/AN/LOGFONT,
    `StampModel`, `PdfAnnotationsExtensions`, relevant ReadWriteDrawExtensions и

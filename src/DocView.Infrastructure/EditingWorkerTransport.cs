@@ -1,0 +1,173 @@
+using System.Buffers.Binary;
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Text.Json;
+using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Complete immutable-copy receipt and native metadata, retained privately by the artifact adapter.</summary>
+internal sealed record PreparedEditingSource(long Bytes, string Format, string Sha256, ImmutableArray<NativeEditingPage> Pages);
+
+/// <summary>Stable private error used only to distinguish a missing archive copy from corrupt/unsupported content.</summary>
+internal sealed class SourcePreparationFailureException(string code) : Exception("Source preparation failed.")
+{
+    internal string Code { get; } = code;
+}
+
+/// <summary>One-shot process/stdio ownership for source preparation and finite private-file cleanup.</summary>
+/// <remarks>Native/filesystem work stays inside a job-limited process. Every task is returned to its artifact
+/// provider, no detached readers/retries. Stdout is bounded framed JSON; filenames travel only in private stdin.
+/// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
+internal sealed class EditingWorkerTransport(string executable, ILogger logger)
+{
+    /// <summary>Receives bounded metadata batches and accepts a copy only after a complete receipt and actual zero worker exit.</summary>
+    internal Task<PreparedEditingSource> PrepareAsync(SourcePreparationRequest request, CancellationToken token)
+    {
+        SourcePreparationProtocol.Validate(request);
+        return RunAsync("--prepare-stdio", request, ReadPreparationAsync, TimeSpan.FromMinutes(2), token);
+    }
+
+    /// <summary>Deletes only one owned GUID-addressed private file; failure never drops the provider's ownership record.</summary>
+    internal Task<bool> CleanupAsync(PrivateArtifactCleanupRequest request)
+    {
+        _ = PrivateArtifactCleanupProtocol.Resolve(request);
+        return RunAsync("--delete-private-stdio", request, async (output, token) =>
+        {
+            var reply = await ReadAsync<PrivateArtifactCleanupReply>(output, SourcePreparationProtocol.MaximumRequestBytes, token).ConfigureAwait(false);
+            if (reply.Version != 1 || reply.ArtifactId != request.ArtifactId || !reply.Removed || reply.Error is not null)
+                throw new InvalidDataException("Private cleanup was not confirmed.");
+            return true;
+        }, TimeSpan.FromSeconds(5), CancellationToken.None);
+    }
+
+    /// <summary>Owns the process/job through one request, including failed start, pipe failure and terminal exit validation.</summary>
+    private async Task<T> RunAsync<T>(string mode, object request, Func<Stream, CancellationToken, Task<T>> read,
+        TimeSpan timeout, CancellationToken token)
+    {
+        using var limit = new CancellationTokenSource(timeout); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
+        var watch = Stopwatch.StartNew(); string outcome = "Failed";
+        using var process = new Process
+        {
+            StartInfo = new(executable)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true
+            }
+        };
+        process.StartInfo.ArgumentList.Add(mode); DecoderJob? job = null; bool started = false;
+        try
+        {
+            linked.Token.ThrowIfCancellationRequested(); started = process.Start();
+            if (!started) throw new InvalidOperationException("Editing worker did not start.");
+            job = new(process);
+            byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
+            if (json.Length is < 1 or > SourcePreparationProtocol.MaximumRequestBytes) throw new InvalidDataException("Oversized editing request.");
+            byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
+            await process.StandardInput.BaseStream.WriteAsync(prefix, linked.Token).ConfigureAwait(false);
+            await process.StandardInput.BaseStream.WriteAsync(json, linked.Token).ConfigureAwait(false);
+            await process.StandardInput.BaseStream.FlushAsync(linked.Token).ConfigureAwait(false);
+            var result = await read(process.StandardOutput.BaseStream, linked.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+            if (process.ExitCode != 0) throw new InvalidDataException("Editing worker exited without a confirmed result.");
+            outcome = "Completed"; return result;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested)
+        { outcome = "TimedOut"; throw new TimeoutException("Editing worker deadline exceeded."); }
+        catch (SourcePreparationFailureException error) { outcome = error.Code; throw; }
+        finally
+        {
+            job?.Dispose();
+            if (started)
+            {
+                try
+                {
+                    if (!process.HasExited) process.Kill(entireProcessTree: true);
+                    await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
+                { logger.LogWarning("Editing worker termination failed with {ExceptionType}", error.GetType().Name); }
+            }
+            logger.LogInformation("Editing worker {Mode} ended {Outcome} in {ElapsedMs} ms", mode, outcome, watch.ElapsedMilliseconds);
+        }
+    }
+
+    /// <summary>Validates sequential bounded page metadata and rejects partial/oversized/contradictory receipts before ownership transfer.</summary>
+    private static async Task<PreparedEditingSource> ReadPreparationAsync(Stream output, CancellationToken token)
+    {
+        var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(); int count = 0; long bytes = 0; string? format = null;
+        for (int message = 0; message <= (SourcePreparationProtocol.MaximumPages + SourcePreparationProtocol.BatchPages - 1) /
+            SourcePreparationProtocol.BatchPages; message++)
+        {
+            var reply = await ReadAsync<SourcePreparationReply>(output, SourcePreparationProtocol.MaximumReplyBytes, token).ConfigureAwait(false);
+            if (reply.Version != 1 || reply.Pages is null) throw new InvalidDataException("Invalid editing protocol version/array.");
+            if (reply.Kind == "Error")
+            {
+                if (reply.PageCount != 0 || reply.Bytes != 0 || reply.Format != "" || reply.Pages.Length != 0 || reply.Sha256 is not null ||
+                    reply.Error is not ("MissingFile" or "AccessDenied" or "IntegrityViolation" or "Unsupported" or "PreparationFailed"))
+                    throw new InvalidDataException("Malformed preparation error.");
+                throw new SourcePreparationFailureException(reply.Error);
+            }
+            if (reply.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages || reply.Bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes ||
+                reply.Format is not ("TIF" or "PDF") || reply.Error is not null) throw new InvalidDataException("Unbounded preparation metadata.");
+            if (count == 0) { count = reply.PageCount; bytes = reply.Bytes; format = reply.Format; pages.Capacity = count; }
+            if (reply.PageCount != count || reply.Bytes != bytes || reply.Format != format) throw new InvalidDataException("Preparation metadata changed between batches.");
+            if (reply.Kind == "Ready")
+            {
+                if (reply.Pages.Length != 0 || pages.Count != count || reply.Sha256 is null || reply.Sha256.Length != 64 ||
+                    reply.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new InvalidDataException("Incomplete preparation receipt.");
+                return new(bytes, format!, reply.Sha256, pages.ToImmutable());
+            }
+            if (reply.Kind != "Pages" || reply.Sha256 is not null || reply.Pages.Length is < 1 or > SourcePreparationProtocol.BatchPages ||
+                reply.Pages.Length != Math.Min(SourcePreparationProtocol.BatchPages, count - pages.Count))
+                throw new InvalidDataException("Invalid preparation batch size/order.");
+            foreach (var page in reply.Pages)
+            {
+                if (page is null || page.SourcePageIndex != pages.Count) throw new InvalidDataException("Invalid native page identity/order.");
+                ValidatePage(page, format!); pages.Add(page);
+            }
+        }
+        throw new InvalidDataException("Too many preparation replies.");
+    }
+
+    /// <summary>Rejects impossible original/normalized geometry; native facts remain private to the technical writer adapter.</summary>
+    private static void ValidatePage(NativeEditingPage page, string format)
+    {
+        if (!double.IsFinite(page.Width) || !double.IsFinite(page.Height) || page.Width <= 0 || page.Height <= 0 ||
+            page.DpiX is { } x && (!double.IsFinite(x) || x <= 0) || page.DpiY is { } y && (!double.IsFinite(y) || y <= 0))
+            throw new InvalidDataException("Invalid normalized native geometry.");
+        if (format == "TIF")
+        {
+            var tiff = page.Tiff;
+            if (tiff is null || page.Pdf is not null || tiff.RawWidth is < 1 or > 200000 || tiff.RawHeight is < 1 or > 200000 ||
+                tiff.Orientation is < 1 or > 8 || tiff.Unit is < 1 or > 3 ||
+                page.Width != (tiff.Orientation >= 5 ? tiff.RawHeight : tiff.RawWidth) ||
+                page.Height != (tiff.Orientation >= 5 ? tiff.RawWidth : tiff.RawHeight) ||
+                tiff.XResolution is { } rawX && (!double.IsFinite(rawX) || rawX <= 0) ||
+                tiff.YResolution is { } rawY && (!double.IsFinite(rawY) || rawY <= 0)) throw new InvalidDataException("Invalid native TIFF facts.");
+            double? dpiX = tiff.Unit == 1 ? null : tiff.Unit == 3 ? tiff.XResolution * 2.54 : tiff.XResolution;
+            double? dpiY = tiff.Unit == 1 ? null : tiff.Unit == 3 ? tiff.YResolution * 2.54 : tiff.YResolution;
+            if (page.DpiX != (tiff.Orientation >= 5 ? dpiY : dpiX) || page.DpiY != (tiff.Orientation >= 5 ? dpiX : dpiY))
+                throw new InvalidDataException("Inconsistent normalized TIFF density.");
+        }
+        else if (page.Tiff is not null || page.Pdf is null || page.Pdf.QuarterTurns is < 0 or > 3 || page.DpiX != 72 || page.DpiY != 72 ||
+            !ValidBox(page.Pdf.MediaBox) || page.Pdf.CropBox is { } crop && !ValidBox(crop)) throw new InvalidDataException("Invalid native PDF facts.");
+    }
+    /// <summary>Validates native bottom-left boxes without confusing them with top-left crop coordinates.</summary>
+    private static bool ValidBox(NativePdfBox box) => box is not null && double.IsFinite(box.Left) && double.IsFinite(box.Bottom) &&
+        double.IsFinite(box.Right) && double.IsFinite(box.Top) && box.Right > box.Left && box.Top > box.Bottom;
+
+    /// <summary>Reads one bounded JSON frame; malformed length/EOF never allocates a source-sized buffer.</summary>
+    private static async Task<T> ReadAsync<T>(Stream input, int maximumBytes, CancellationToken token)
+    {
+        byte[] prefix = new byte[4]; await input.ReadExactlyAsync(prefix, token).ConfigureAwait(false);
+        int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+        if (length < 1 || length > maximumBytes) throw new InvalidDataException("Unbounded editing reply.");
+        byte[] json = new byte[length]; await input.ReadExactlyAsync(json, token).ConfigureAwait(false);
+        return JsonSerializer.Deserialize<T>(json) ?? throw new InvalidDataException("Missing editing reply.");
+    }
+}

@@ -19,3 +19,11 @@ worker; synchronous native decoding is intentionally confined to that process.
 See docs/features/document-preview.md for limits, parity and measurements.
 ImagingTests covers channels, orientations, tile edges, strips, page bounds and
 malformed data; ProcessRendererTests exercises the real child process.
+
+B12 SourcePreparationDecoder copies through one 128 KiB buffer, hashes the private
+snapshot and inspects TIFF directories/PDF pages in bounded metadata batches.
+It owns all native/file handles and publishes Ready only after full inspection.
+TIFF walking is sequential rather than repeated directory seeks; original raw
+orientation/resolution and PDF boxes/rotation stay available to the future writer.
+Missing density remains unknown. This slice preserves the whole source bytes and
+does not claim annotation rewrite/PDF-save fidelity or completed editor coverage.

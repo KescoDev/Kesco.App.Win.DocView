@@ -14,6 +14,8 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args is ["--delete-private-stdio"]) return PrivateArtifactCleanupHost.Run();
+        if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
         if (args is not ["--stdio"]) return 2;
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
@@ -36,9 +38,16 @@ internal static class Program
             }
             catch (Exception error)
             {
-                string code = error switch { FileNotFoundException or DirectoryNotFoundException => "MissingFile",
-                    UnauthorizedAccessException => "AccessDenied", UnsupportedDocumentFeaturesException => "UnsupportedContent", NotSupportedException => "Unsupported",
-                    ArgumentOutOfRangeException => "PageRange", FileMetadataMismatchException => "IntegrityViolation", _ => "DecodeFailed" };
+                string code = error switch
+                {
+                    FileNotFoundException or DirectoryNotFoundException => "MissingFile",
+                    UnauthorizedAccessException => "AccessDenied",
+                    UnsupportedDocumentFeaturesException => "UnsupportedContent",
+                    NotSupportedException => "Unsupported",
+                    ArgumentOutOfRangeException => "PageRange",
+                    FileMetadataMismatchException => "IntegrityViolation",
+                    _ => "DecodeFailed"
+                };
                 reply = new(0, 0, 0, 0, code, 0);
             }
             json = JsonSerializer.SerializeToUtf8Bytes(reply);

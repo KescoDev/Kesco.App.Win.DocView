@@ -1,0 +1,170 @@
+using System.Security.Cryptography;
+using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Worker-only immutable source copy and native metadata inspector; it never rewrites document content.</summary>
+/// <remarks>Single-threaded, synchronous technical engine isolated by the parent's finite process deadline/job.
+/// Owns every file/PDF/TIFF/hash handle. Copy uses one 128 KiB buffer; inspection opens one native page at a time
+/// and publishes metadata batches, never thumbnails/whole page rasters. Partial replies do not transfer ownership.
+/// PDF dimensions include native rotation; original boxes/rotation survive separately for a future writer.
+/// This is not a full annotation parser or text/resource-preserving save capability.</remarks>
+public sealed class SourcePreparationDecoder : IDisposable
+{
+    private bool pdfInitialized, disposed;
+
+    /// <summary>Creates the bounded engine; PDFium initializes lazily for a PDF source only.</summary>
+    public SourcePreparationDecoder() { }
+
+    /// <summary>Exclusively creates the private copy, inspects native headers and publishes exactly one final Ready receipt.</summary>
+    /// <param name="request">Trusted private adapter paths and optional authorized file metadata.</param>
+    /// <param name="publish">Worker-owned synchronous framing writer; throws when the owning parent pipe closes.</param>
+    /// <remarks>Parent cancellation kills this process. On a regular error this method deletes only its own newly
+    /// created partial file; the adapter also owns crash cleanup. The source stays read-only and share-read locked
+    /// throughout copy/inspection. A successful output must subsequently be guarded by its adapter lease.</remarks>
+    public void Prepare(SourcePreparationRequest request, Action<SourcePreparationReply> publish)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); SourcePreparationProtocol.Validate(request);
+        ArgumentNullException.ThrowIfNull(publish); bool created = false;
+        try
+        {
+            using var original = File.Open(request.SourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            long bytes = original.Length;
+            if (bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes || request.ExpectedBytes is { } expected && expected != bytes)
+                throw new FileMetadataMismatchException();
+            string format = InspectFormat(original);
+            if (request.ExpectedFormat is { } declared && declared != format || !HasExtension(request.PreparedPath, format) ||
+                !HasExtension(request.SourcePath, format)) throw new FileMetadataMismatchException();
+            original.Position = 0; string hash;
+            Directory.CreateDirectory(Path.GetDirectoryName(request.PreparedPath)!);
+            using (var output = new FileStream(request.PreparedPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.SequentialScan))
+            using (var fingerprint = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
+            {
+                created = true; byte[] buffer = new byte[128 * 1024]; long copied = 0; int read;
+                while ((read = original.Read(buffer)) != 0)
+                {
+                    copied = checked(copied + read);
+                    if (copied > bytes) throw new FileMetadataMismatchException();
+                    fingerprint.AppendData(buffer, 0, read); output.Write(buffer, 0, read);
+                }
+                if (copied != bytes) throw new FileMetadataMismatchException();
+                output.Flush(flushToDisk: true); hash = Convert.ToHexString(fingerprint.GetHashAndReset());
+            }
+            // Native libraries borrow this immutable file while one read lease excludes concurrent Windows writers/deleters.
+            using var prepared = File.Open(request.PreparedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            int count = format == "TIF" ? InspectTiff(request, bytes, publish) : InspectPdf(request, bytes, publish);
+            publish(new("Ready", count, bytes, format, [], hash));
+        }
+        catch
+        {
+            if (created) try { File.Delete(request.PreparedPath); } catch { /* Parent retains cleanup ownership after a worker failure. */ }
+            throw;
+        }
+    }
+
+    /// <summary>Reads source magic with a fixed small buffer instead of trusting a filename extension.</summary>
+    private static string InspectFormat(FileStream source)
+    {
+        Span<byte> header = stackalloc byte[1024]; int read = source.Read(header); header = header[..read];
+        if (read >= 4 && (header[0] == (byte)'I' && header[1] == (byte)'I' && header[2] == 42 && header[3] == 0 ||
+            header[0] == (byte)'M' && header[1] == (byte)'M' && header[2] == 0 && header[3] == 42)) return "TIF";
+        if (header.IndexOf("%PDF-"u8) >= 0) return "PDF";
+        throw new NotSupportedException("Unsupported native source format.");
+    }
+    /// <summary>Restricts decoder inputs/working copies to the currently implemented native formats.</summary>
+    private static bool HasExtension(string path, string format) => format == "PDF" ?
+        Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase) :
+        Path.GetExtension(path).Equals(".tif", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(path).Equals(".tiff", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Walks the directory chain once, preserving original resolution/orientation without decoding strips.</summary>
+    private static int InspectTiff(SourcePreparationRequest request, long bytes, Action<SourcePreparationReply> publish)
+    {
+        using var file = Tiff.Open(request.PreparedPath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
+        int count = file.NumberOfDirectories(); ValidateCount(count, request);
+        if (count > short.MaxValue) throw new NotSupportedException("TIFF directory count exceeds supported addressing.");
+        if (!file.SetDirectory(0)) throw new InvalidDataException("TIFF first directory missing.");
+        var batch = new List<NativeEditingPage>(SourcePreparationProtocol.BatchPages);
+        for (int index = 0; index < count; index++)
+        {
+            int width = file.GetField(TiffTag.IMAGEWIDTH)?[0].ToInt() ?? 0, height = file.GetField(TiffTag.IMAGELENGTH)?[0].ToInt() ?? 0;
+            int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt();
+            int unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
+            if (width is < 1 or > 200000 || height is < 1 or > 200000 || orientation is < 1 or > 8 || unit is < 1 or > 3)
+                throw new InvalidDataException("Invalid native TIFF geometry.");
+            double? x = Resolution(file, TiffTag.XRESOLUTION), y = Resolution(file, TiffTag.YRESOLUTION);
+            double? dpiX = unit == 1 ? null : unit == 3 ? x * 2.54 : x;
+            double? dpiY = unit == 1 ? null : unit == 3 ? y * 2.54 : y;
+            bool transpose = orientation >= 5;
+            batch.Add(new(index, transpose ? height : width, transpose ? width : height, transpose ? dpiY : dpiX,
+                transpose ? dpiX : dpiY, new(width, height, orientation, x, y, unit)));
+            if (batch.Count == SourcePreparationProtocol.BatchPages || index == count - 1)
+            { publish(new("Pages", count, bytes, "TIF", batch.ToArray())); batch.Clear(); }
+            if (index < count - 1 && !file.ReadDirectory()) throw new InvalidDataException("TIFF directory chain ended early.");
+        }
+        return count;
+    }
+    /// <summary>Records absence separately from invalid values; no default physical DPI is invented.</summary>
+    private static double? Resolution(Tiff file, TiffTag tag)
+    {
+        var values = file.GetField(tag); if (values is null) return null;
+        double value = values[0].ToDouble();
+        if (!double.IsFinite(value) || value <= 0) throw new InvalidDataException("Invalid TIFF resolution.");
+        return value;
+    }
+
+    /// <summary>Inspects each native PDF page and disposes it immediately, retaining original boxes/rotation rather than pixels.</summary>
+    private int InspectPdf(SourcePreparationRequest request, long bytes, Action<SourcePreparationReply> publish)
+    {
+        if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
+        var document = fpdfview.FPDF_LoadDocument(request.PreparedPath, null) ?? throw new InvalidDataException("PDF cannot be opened.");
+        try
+        {
+            int count = fpdfview.FPDF_GetPageCount(document); ValidateCount(count, request);
+            var batch = new List<NativeEditingPage>(SourcePreparationProtocol.BatchPages);
+            for (int index = 0; index < count; index++)
+            {
+                var page = fpdfview.FPDF_LoadPage(document, index) ?? throw new InvalidDataException("PDF page missing.");
+                try
+                {
+                    double width = fpdfview.FPDF_GetPageWidthF(page), height = fpdfview.FPDF_GetPageHeightF(page);
+                    int turns = fpdf_edit.FPDFPageGetRotation(page);
+                    if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0 || turns is < 0 or > 3)
+                        throw new InvalidDataException("Invalid native PDF geometry.");
+                    float left = 0, bottom = 0, right = 0, top = 0;
+                    if (fpdf_transformpage.FPDFPageGetMediaBox(page, ref left, ref bottom, ref right, ref top) == 0)
+                        throw new InvalidDataException("Missing PDF media box.");
+                    var media = Box(left, bottom, right, top);
+                    NativePdfBox? crop = fpdf_transformpage.FPDFPageGetCropBox(page, ref left, ref bottom, ref right, ref top) != 0
+                        ? Box(left, bottom, right, top) : null;
+                    batch.Add(new(index, width, height, 72, 72, Pdf: new(turns, media, crop)));
+                }
+                finally { fpdfview.FPDF_ClosePage(page); }
+                if (batch.Count == SourcePreparationProtocol.BatchPages || index == count - 1)
+                { publish(new("Pages", count, bytes, "PDF", batch.ToArray())); batch.Clear(); }
+            }
+            return count;
+        }
+        finally { fpdfview.FPDF_CloseDocument(document); }
+    }
+    /// <summary>Validates native boxes before publishing inverse-normalization metadata to a future writer.</summary>
+    private static NativePdfBox Box(float left, float bottom, float right, float top)
+    {
+        if (!float.IsFinite(left) || !float.IsFinite(bottom) || !float.IsFinite(right) || !float.IsFinite(top) || right <= left || top <= bottom)
+            throw new InvalidDataException("Invalid native PDF box.");
+        return new(left, bottom, right, top);
+    }
+    /// <summary>Rejects empty/unbounded/mismatched sources before retaining any page graph.</summary>
+    private static void ValidateCount(int count, SourcePreparationRequest request)
+    {
+        if (count is < 1 or > SourcePreparationProtocol.MaximumPages || request.ExpectedPages > 0 && count != request.ExpectedPages)
+            throw new FileMetadataMismatchException();
+    }
+    /// <summary>Destroys lazily initialized PDFium only after all per-request document/page handles were released.</summary>
+    public void Dispose()
+    {
+        if (disposed) return; disposed = true;
+        if (pdfInitialized) fpdfview.FPDF_DestroyLibrary();
+    }
+}

@@ -1,0 +1,311 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Explicit local picker selection; disposal unregisters an unused token but never deletes the user's file.</summary>
+/// <remarks>The file-picker adapter owns this registration while the Application imports through its opaque value.
+/// A consumed token cannot be replayed; no filename crosses into Domain/Application or operational logs.</remarks>
+public sealed class EditingImportChoice : IDisposable
+{
+    private readonly ProcessEditingArtifactProvider owner;
+    private int released;
+    /// <summary>Opaque captured selection passed to InsertEditingPages.</summary>
+    public EditingImportSelection Selection { get; }
+    internal EditingImportChoice(ProcessEditingArtifactProvider owner, Guid id) { this.owner = owner; Selection = new(id); }
+    /// <summary>Forgets only an unused picker path; imported private sources have their own asynchronous lease.</summary>
+    public void Dispose() { if (Interlocked.Exchange(ref released, 1) == 0) owner.RemoveSelection(Selection.Id); }
+}
+
+/// <summary>Owns immutable private working files and selected local imports through bounded isolated preparation workers.</summary>
+/// <remarks>Composition owns this adapter and disposes it after all edit sessions. One active preparation,
+/// eight waiting preparations, at most 64 retained/partial artifact identities and 4 GiB retained source bytes;
+/// each source is at most 1 GiB.
+/// Archive discovery uses the exact captured origin; only a missing copy falls through to another root.
+/// All source copy/hash/native inspection and private deletion run in deadline/job-limited processes.
+/// A local read-share guard seals each accepted private file until its lease releases it. The small synchronous
+/// guard acquisition/release and large metadata mapping run on an owned pool task, never the caller's UI thread.
+/// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
+/// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
+public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, IAsyncDisposable
+{
+    /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
+    public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
+    /// <summary>Bounds owned file identities, including failed partial cleanup targets.</summary>
+    public const int MaximumRetainedArtifacts = 64;
+    private readonly IArchiveLocationProvider locations;
+    private readonly ILogger<ProcessEditingArtifactProvider> logger;
+    private readonly EditingWorkerTransport worker;
+    private readonly string workspace;
+    // One active copy/inspection controls native memory and transient disk growth across all document owners.
+    private readonly SemaphoreSlim preparationGate = new(1, 1);
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly CancellationToken lifetimeToken;
+    // Protects file ownership, retained-byte accounting and unused picker registrations; no IO runs under this lock.
+    private readonly object resourcesSync = new();
+    private readonly Dictionary<Guid, string> selections = [];
+    private readonly Dictionary<Guid, PrivateArtifactCleanupRequest> targets = [];
+    private readonly Dictionary<Guid, ArtifactLease> leases = [];
+    private long retainedBytes;
+    private int admittedPreparations;
+    private int closing;
+    // Every disposal caller awaits the same complete cleanup rather than just an admission flag.
+    private readonly object shutdownSync = new();
+    private Task? shutdown;
+
+    /// <summary>Creates a lazy per-instance workspace; constructor performs no directory/source IO.</summary>
+    /// <param name="workspaceRoot">Trusted local application-data root chosen by composition, never a user document directory.</param>
+    /// <param name="executable">Composition's fixed Imaging.Worker executable.</param>
+    /// <param name="locations">Borrowed exact-origin archive-copy discovery adapter.</param>
+    /// <param name="logger">Shared safe structured operation logging.</param>
+    public ProcessEditingArtifactProvider(string workspaceRoot, string executable, IArchiveLocationProvider locations,
+        ILogger<ProcessEditingArtifactProvider> logger)
+    {
+        if (string.IsNullOrWhiteSpace(workspaceRoot) || !Path.IsPathFullyQualified(workspaceRoot) || workspaceRoot.Length > 1900)
+            throw new ArgumentException("Invalid working-copy root.", nameof(workspaceRoot));
+        workspace = Path.Combine(Path.GetFullPath(workspaceRoot), Guid.NewGuid().ToString("N"));
+        this.locations = locations; this.logger = logger; worker = new(executable, logger); lifetimeToken = lifetime.Token;
+    }
+
+    /// <summary>Registers an explicit file-picker result without reading the source or granting database permissions.</summary>
+    /// <remarks>Caller owns/disposes the returned registration. Maximum sixteen outstanding selections; no expiry timer.</remarks>
+    public EditingImportChoice RegisterImport(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) || path.Length > 2048)
+            throw new ArgumentException("Invalid selected file.", nameof(path));
+        _ = Format(path);
+        lock (resourcesSync)
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+            if (selections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
+            var id = Guid.NewGuid(); selections.Add(id, Path.GetFullPath(path)); return new(this, id);
+        }
+    }
+    internal void RemoveSelection(Guid id) { lock (resourcesSync) selections.Remove(id); }
+
+    /// <inheritdoc />
+    public Task<IEditingArtifactLease> OpenSourceAsync(DocumentEditingAccess access, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(access);
+        return RunPreparationAsync(async ct =>
+        {
+            var image = access.Image;
+            var copies = await locations.ReadAsync(access.Origin, image.DocumentId, image.ImageId, ct).ConfigureAwait(false);
+            if (copies is null) throw new DocumentContentException("Доступ к исходному изображению отозван.");
+            if (copies.Count > DocumentContentCatalog.MaximumCopies || copies.Any(copy => copy.ArchiveId <= 0 ||
+                string.IsNullOrWhiteSpace(copy.Root) || !Path.IsPathFullyQualified(copy.Root)) ||
+                copies.Select(copy => copy.ArchiveId).Distinct().Count() != copies.Count) throw new InvalidDataException("Invalid edit source copies.");
+            foreach (var copy in copies.OrderByDescending(copy => copy.IsLocal).ThenBy(copy => copy.ArchiveId))
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    return await PrepareOneAsync(ArchiveImagePath.Resolve(copy.Root, image.ImageId, image.Format), image.Format,
+                    image.Bytes, image.Pages, ct).ConfigureAwait(false);
+                }
+                catch (SourcePreparationFailureException error) when (error.Code == "MissingFile")
+                { logger.LogDebug("Editing source copy absent for image {ImageId} in archive {ArchiveId}", image.ImageId, copy.ArchiveId); }
+            }
+            throw new DocumentContentException("Файл изображения отсутствует в доступных копиях архива.");
+        }, token, access.Image.DocumentId, access.Image.ImageId);
+    }
+
+    /// <inheritdoc />
+    public Task<IEditingArtifactLease> OpenImportAsync(EditingImportSelection selection, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(selection);
+        return RunPreparationAsync(async ct =>
+        {
+            string path;
+            lock (resourcesSync)
+            {
+                if (!selections.Remove(selection.Id, out var captured)) throw new DocumentContentException("Выбор файла импорта больше недоступен.");
+                path = captured;
+            }
+            return await PrepareOneAsync(path, Format(path), null, 0, ct).ConfigureAwait(false);
+        }, token);
+    }
+
+    /// <summary>Runs one owned preparation away from UI, with finite admission/dependency lifetime and sanitized failure.</summary>
+    private Task<IEditingArtifactLease> RunPreparationAsync(Func<CancellationToken, Task<IEditingArtifactLease>> prepare,
+        CancellationToken token, int? documentId = null, int? imageId = null)
+    {
+        if (Interlocked.Increment(ref admittedPreparations) > DocumentEditingSession.QueueCapacity + 1)
+        {
+            Interlocked.Decrement(ref admittedPreparations);
+            return Task.FromException<IEditingArtifactLease>(new DocumentContentException("Очередь подготовки рабочих копий заполнена. Повторите действие после завершения текущего."));
+        }
+        return Task.Run(async () =>
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, limit.Token);
+            var watch = Stopwatch.StartNew(); string outcome = "Failed"; bool acquired = false;
+            using var scope = logger.BeginScope(new Dictionary<string, object?>
+            {
+                ["OperationId"] = Guid.NewGuid(),
+                ["Operation"] = "Editing.PrepareArtifact",
+                ["DocumentId"] = documentId,
+                ["ImageId"] = imageId
+            });
+            try
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                await preparationGate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
+                ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+                var result = await prepare(linked.Token).ConfigureAwait(false); outcome = "Prepared"; return result;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested || lifetimeToken.IsCancellationRequested)
+            { outcome = "Cancelled"; throw; }
+            catch (OperationCanceledException) when (limit.IsCancellationRequested)
+            { outcome = "TimedOut"; throw new DocumentContentException("Подготовка рабочей копии превысила время ожидания."); }
+            catch (SourcePreparationFailureException error)
+            {
+                outcome = error.Code; throw new DocumentContentException(error.Code switch
+                {
+                    "IntegrityViolation" => "Файл изображения не соответствует исходным данным. Обновите документ и проверьте архивную копию.",
+                    "Unsupported" => "Этот формат или размер документа пока не поддерживается редактором.",
+                    "AccessDenied" => "Нет доступа к исходному файлу изображения.",
+                    _ => "Не удалось подготовить исходный файл изображения."
+                });
+            }
+            catch (DocumentContentException) { outcome = "Unavailable"; throw; }
+            catch (Exception error)
+            {
+                logger.LogWarning("Editing artifact preparation failed with {ExceptionType}", error.GetType().Name);
+                throw new DocumentContentException("Не удалось подготовить рабочую копию изображения.");
+            }
+            finally
+            {
+                if (acquired) preparationGate.Release();
+                Interlocked.Decrement(ref admittedPreparations);
+                logger.LogInformation("Editing artifact preparation ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds);
+            }
+        });
+    }
+
+    /// <summary>Registers private ownership before dispatch; retains a file only after a complete verified worker receipt.</summary>
+    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token)
+    {
+        var id = Guid.NewGuid(); var target = new PrivateArtifactCleanupRequest(workspace, id, format);
+        string preparedPath = PrivateArtifactCleanupProtocol.Resolve(target); bool transferred = false; FileStream? guard = null;
+        lock (resourcesSync)
+        {
+            if (targets.Count >= MaximumRetainedArtifacts) throw new DocumentContentException("Достигнут предел рабочих файлов редактора.");
+            targets.Add(id, target);
+        }
+        try
+        {
+            var result = await worker.PrepareAsync(new(path, preparedPath, expectedBytes, format, expectedPages), token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (result.Format != format || expectedBytes is { } bytes && result.Bytes != bytes || expectedPages > 0 && result.Pages.Length != expectedPages)
+                throw new InvalidDataException("Inconsistent working-copy receipt.");
+            guard = File.Open(preparedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (guard.Length != result.Bytes) throw new InvalidDataException("Private copy length changed after inspection.");
+            var pages = result.Pages.Select(page => new EditingPageGeometry(page.Width, page.Height, page.DpiX, page.DpiY,
+                page.Pdf is null ? EditingCoordinateSpace.Pixels : EditingCoordinateSpace.PdfPoints)).ToImmutableArray();
+            foreach (var page in pages) page.Validate();
+            lock (resourcesSync)
+            {
+                token.ThrowIfCancellationRequested();
+                if (Volatile.Read(ref closing) != 0) throw new OperationCanceledException(lifetimeToken);
+                if (retainedBytes + result.Bytes > MaximumRetainedBytes) throw new DocumentContentException("Достигнут предел объёма рабочих копий редактора.");
+                var lease = new ArtifactLease(this, id, guard, result, pages); leases.Add(id, lease); retainedBytes += result.Bytes;
+                guard = null; transferred = true; return lease;
+            }
+        }
+        finally
+        {
+            guard?.Dispose();
+            if (!transferred)
+            {
+                try { await CleanupTargetAsync(target).ConfigureAwait(false); }
+                catch (Exception error) { logger.LogWarning("Partial editing artifact retained for cleanup after {ExceptionType}", error.GetType().Name); }
+            }
+        }
+    }
+
+    /// <summary>Confirms worker deletion before retiring ownership; a failed partial remains registered for shutdown retry.</summary>
+    private async Task CleanupTargetAsync(PrivateArtifactCleanupRequest target)
+    {
+        await worker.CleanupAsync(target).ConfigureAwait(false);
+        lock (resourcesSync) targets.Remove(target.ArtifactId);
+    }
+    /// <summary>Releases one immutable guard and its owned file; failed cleanup remains visible to provider shutdown.</summary>
+    private async Task ReleaseAsync(ArtifactLease lease)
+    {
+        PrivateArtifactCleanupRequest? target;
+        lock (resourcesSync)
+        {
+            if (!leases.TryGetValue(lease.Id, out var current) || !ReferenceEquals(current, lease)) return;
+            target = targets.GetValueOrDefault(lease.Id);
+        }
+        lease.ReleaseGuard();
+        if (target is null) throw new InvalidDataException("Lost editing file ownership.");
+        await CleanupTargetAsync(target).ConfigureAwait(false);
+        lock (resourcesSync) { if (leases.Remove(lease.Id)) retainedBytes -= lease.Bytes; }
+    }
+    /// <summary>Current implemented native input formats; other raster imports must wait for their own conversion adapter.</summary>
+    private static string Format(string path) => Path.GetExtension(path).ToUpperInvariant() switch
+    {
+        ".TIF" or ".TIFF" => "TIF",
+        ".PDF" => "PDF",
+        _ => throw new DocumentContentException("Импорт этого формата ещё не подключён. Сейчас доступны TIF/PDF.")
+    };
+
+    /// <summary>Cancels preparation and observes one shared shutdown, retrying any owned failed cleanup target.</summary>
+    public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= Task.Run(ShutdownAsync)); }
+    /// <summary>Stops admission, drains the active preparation, releases guards and cleans only registered private artifacts.</summary>
+    private async Task ShutdownAsync()
+    {
+        Interlocked.Exchange(ref closing, 1); var failures = new List<Exception>();
+        try { await lifetime.CancelAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        await preparationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); owned = leases.Values.ToArray(); }
+            foreach (var lease in owned)
+            {
+                try { await lease.DisposeAsync().ConfigureAwait(false); }
+                catch
+                {
+                    // Await the first owned release before one shutdown retry; never race two deletions of this artifact.
+                    try { await ReleaseAsync(lease).ConfigureAwait(false); }
+                    catch (Exception error) { failures.Add(error); logger.LogWarning("Editing artifact close failed with {ExceptionType}", error.GetType().Name); }
+                }
+            }
+            PrivateArtifactCleanupRequest[] partial; lock (resourcesSync) partial = targets.Values.Where(target => !leases.ContainsKey(target.ArtifactId)).ToArray();
+            foreach (var target in partial)
+            {
+                try { await CleanupTargetAsync(target).ConfigureAwait(false); }
+                catch (Exception error) { failures.Add(error); logger.LogWarning("Editing partial close failed with {ExceptionType}", error.GetType().Name); }
+            }
+        }
+        finally { preparationGate.Release(); lifetime.Dispose(); }
+        if (failures.Count > 0) throw new AggregateException("Editing artifact cleanup was incomplete.", failures);
+    }
+
+    /// <summary>Owns one local read-share guard and borrows provider cleanup; no native handle or path enters the public lease.</summary>
+    private sealed class ArtifactLease : IEditingArtifactLease
+    {
+        private readonly ProcessEditingArtifactProvider owner;
+        private readonly FileStream guard;
+        private readonly PreparedEditingSource nativeSource;
+        // Repeated window/session release awaits the same observed cleanup, never starts duplicate deletion.
+        private readonly object releaseSync = new();
+        private Task? release;
+        public Guid Id { get; }
+        public ImmutableArray<EditingPageGeometry> NativePages { get; }
+        public EditingOutputFormat PreferredOutput => nativeSource.Format == "PDF" ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff;
+        public long Bytes => nativeSource.Bytes;
+        public string Sha256 => nativeSource.Sha256;
+        internal ArtifactLease(ProcessEditingArtifactProvider owner, Guid id, FileStream guard, PreparedEditingSource nativeSource,
+            ImmutableArray<EditingPageGeometry> pages)
+        { this.owner = owner; Id = id; this.guard = guard; this.nativeSource = nativeSource; NativePages = pages; }
+        internal void ReleaseGuard() => guard.Dispose();
+        public ValueTask DisposeAsync() { lock (releaseSync) return new(release ??= Task.Run(() => owner.ReleaseAsync(this))); }
+    }
+}

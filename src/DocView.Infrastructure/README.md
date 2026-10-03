@@ -91,3 +91,13 @@ listener for the application lifetime. It starts local prefix registration off
 the Dispatcher, refuses unconfigured origins, observes startup on close and
 drains endpoints/listener before the broker. Missing port leaves external
 selectors unavailable; it does not auto-connect or change machine URL ACLs.
+
+B12 ProcessEditingArtifactProvider implements IEditingArtifactProvider with opaque
+picker tokens, one active isolated copy/inspection and eight waiting preparations.
+It owns a unique per-instance workspace, immutable local read guards and bounded
+retained file/byte accounting. Failed partial cleanup remains registered; disposal
+drains preparation and retries only owned files. EditingWorkerTransport verifies
+framed metadata/receipt/zero exit and owns deadline/job termination for preparation
+and private cleanup. Source paths and raw native errors never enter logs or UI.
+TIF/PDF working sources build; other raster imports, edit renderer/writer,
+shared-window composition and B12 tests/GUI remain pending in the assignment.

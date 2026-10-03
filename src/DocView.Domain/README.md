@@ -183,7 +183,8 @@ exchange and self-link rejection are explicit rules. Graph/visibility checks rem
 behind Application ports and never expose hidden intermediate document identities.
 
 B12 foundation: PageEditingGeometry retains source pixel/PDF-point coordinates,
-independent density axes and exactly invertible physical transforms. DocumentEditingState
+independent density axes (including explicit unknown density) and exactly invertible
+physical transforms. DocumentEditingState
 owns only page metadata and bounded whole-action deltas for rotate/flip/crop,
 soft-delete/restore/shift/insert and format/color intent. Bitmap/file leases are
 Application/Infrastructure responsibilities, including references kept by redo.

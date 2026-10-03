@@ -6,3 +6,11 @@ references only .NET. PageFrame transfers ownership of opaque BGRA bytes to its
 caller. Maximum output: four million pixels, 4096 per edge; JSON header: 8192 bytes.
 PageRequest is the worker's technical request, not Domain's archive-list page.
 Validation and sizing are covered by ImagingTests and real-worker contract tests.
+
+B12 SourcePreparationProtocol is separate from display PageRequest: bounded
+metadata batches plus a final immutable-copy SHA-256 receipt, no document/raster
+payload. NativeEditingPage retains original TIFF orientation/resolution/unit and
+PDF boxes/rotation separately from normalized editing extents. Paths stay private
+between adapter and worker. PrivateArtifactCleanupProtocol derives one GUID-named
+target inside the owned per-instance workspace; no arbitrary/recursive deletion.
+These B12 contracts build; new stage coverage follows all editor logic and visual.
