@@ -288,3 +288,13 @@ new attribution never comes from a UI-selected/substituted employee. Native tags
 DIBs, codecs and paths remain behind IEditingArtifactAnnotationReader. Typed safe
 EditingAnnotationEvents use common .NET logging/compliance without annotation text.
 
+DocumentEditingSession.Output accepts captured-revision PrepareEditingOutput in
+the same queue, with a five-minute deadline including waiting. Its neutral native
+preparation port returns a new owned private lease, never a path or server receipt.
+Authority is checked before/after IO; current image signatures/stamps prohibit
+this native rewrite seam. The owner checks expected page geometry, retains at most
+eight prepared/failed-cleanup leases and invalidates evidence after graph changes,
+freeze or close. Dirty and undo history remain intact. No output lease ownership
+enters view broadcasts. B13 staging/recovery, full TIFF/AP/stamp fidelity, WPF
+composition and complete B12 testing/GUI remain separate required work.
+

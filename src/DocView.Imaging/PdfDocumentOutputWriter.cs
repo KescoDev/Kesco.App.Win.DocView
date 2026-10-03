@@ -6,7 +6,7 @@ using PDFiumCore;
 namespace DocView.Imaging;
 
 /// <summary>Worker-only PDF page selection/order/native preparation with exclusive private output and structural reopen.</summary>
-/// <remarks>The future enclosing worker host/provider owns the job/deadline, source leases and registered partial
+/// <remarks>The enclosing worker host/provider owns the job/deadline, source leases and registered partial
 /// output cleanup. This synchronous one-shot primitive initializes/destroys PDFium and owns all native/file handles.
 /// Never call alongside another PDFium lifetime or on the UI. It modifies no source/archive file and performs no
 /// database write. A prepared receipt grants no permissions, contains no actual DB IDs and is not a B13 save.

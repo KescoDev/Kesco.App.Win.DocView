@@ -317,6 +317,45 @@ predicate, но source client image-edit lock всё равно запрещае
    retaining/serializing batches, source/page position checks, closed input/output,
    actual zero exit and reopened native metadata. Provider/owner integration below
    remains pending; no save command or full-stage acceptance is claimed.
+   Next provider/Application output slice before implementation: add the separate
+   neutral `IEditingArtifactOutputPreparer` port for native page/layer preparation.
+   It borrows the exact immutable source leases and snapshot; no public pathname,
+   native handle, SQL or UI callback. The concrete provider shares its one-active/
+   eight-wait preparation admission, owns an off-UI task and five-minute deadline,
+   borrows used source readers in deterministic artifact-ID order, links all reader
+   lifetimes and retains them through actual process exit. Register a new exclusive
+   GUID output target before dispatch; cap output to min(1 GiB, remaining retained
+   4 GiB budget). Convert only included pages in snapshot order, reject unimplemented
+   colour/mixed-format/new AP/Burn explicitly; original PDF removal ordinals remain
+   explicit and unknown untouched layers stay retained. A prepared lease transfers
+   only after response format/count, expected dimensions, private read guard and
+   provider byte accounting agree. Every failed partial remains registered until
+   finite confirmed cleanup; shutdown cancels/drains output before releasing sources.
+   `PrepareEditingOutput(expectedRevision)` runs in the existing editing consumer
+   with a five-minute request deadline including queue wait. It never clears dirty
+   or writes DB/archive. Current B12 access forbids any image signature, including
+   DB stamp/DSP; independently reject unknown/default/relevant stamp facts before
+   using this native-only port. Future B14 stamped export needs its own complete
+   adapter rather than treating absent native stamps as a DB assertion. Recheck
+   current image/document permission/revision after output IO. On cancellation,
+   conflict or a bad receipt retain the draft and release the unaccepted output.
+   Retain at most one accepted prepared lease plus eight failed-cleanup identities;
+   descriptor carries only opaque ID, exact graph revision, format, bytes and count.
+   Same-revision reuse still rechecks current authority. Every graph revision change
+   or frozen baseline invalidates preparation; output cleanup cannot change a real
+   applied mutation into cancellation. Close drains all outputs and source leases.
+   Descriptor remains private preparation evidence, never a B13 committed receipt;
+   B13 staging ownership/recovery must be added by that later assignment. Existing
+   snapshots broadcast metadata only, never prepared file ownership or pixels.
+   New cancellation/order/authority/native fault tests and GUI remain deferred to
+   completion of all B12 logic and visual, as required by the current stage cycle.
+   Provider/Application slice now builds: new neutral native-output port,
+   registered/byte-limited exclusive PDF target, ordered source readers,
+   prepared-lease receipt checks and current-baseline recheck in the editing queue.
+   Opaque preparation evidence does not reset dirty. Graph changes/freeze/close
+   invalidate it; cleanup failures retain bounded ownership. TIFF/AP/stamps,
+   private draft cache/lazy visual integration and whole-stage tests/GUI remain
+   pending. A compile/format check does not prove native output fidelity.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

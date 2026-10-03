@@ -133,3 +133,13 @@ returns reopened native page metadata followed by Ready/EOF and actual zero exit
 One owned five-minute, 512 MiB job bounds native execution. Provider ownership,
 current authority and stamp integration remain the next slice; this private IPC
 does not expose a save command or a server receipt.
+
+ProcessEditingArtifactProvider.Output implements the separate native preparation
+port using exact provider-owned sealed sources. It holds ordered cancellable
+source readers through worker exit, shares one-active/eight-wait preparation
+admission, registers the output before dispatch and caps it by the remaining
+retained-byte budget. Closed-output geometry/receipt/read-guard checks precede
+lease transfer. Failed partials remain registered for finite cleanup/shutdown.
+Only included native PDF pages with preserved colour and supported source-layer
+policy are currently connected; TIFF, mixed/raster conversion, new AP and Burn
+remain explicit unsupported capabilities. No archive/DB write belongs here.

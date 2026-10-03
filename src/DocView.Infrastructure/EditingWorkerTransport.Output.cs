@@ -43,6 +43,9 @@ internal sealed partial class EditingWorkerTransport
                 while (true)
                 {
                     var batch = plan.Pages.AsSpan(position, count).ToArray();
+                    for (int index = 0; index < batch.Length; index++)
+                        if (batch[index].RemovedOrdinals.IsDefault)
+                            batch[index] = batch[index] with { RemovedOrdinals = System.Collections.Immutable.ImmutableArray<int>.Empty };
                     json = JsonSerializer.SerializeToUtf8Bytes(new PdfOutputInput("Pages", position, Pages: batch));
                     if (json.Length <= PdfOutputProtocol.MaximumFrameBytes) break;
                     if (count == 1) throw new InvalidDataException("Native output page exceeds its frame budget.");

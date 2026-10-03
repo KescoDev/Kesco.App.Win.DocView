@@ -83,7 +83,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(request);
         if (Volatile.Read(ref closing) != 0) return Task.FromResult(new EditingRequestResult(EditingRequestOutcome.Closed));
         if (token.IsCancellationRequested) return Task.FromResult(new EditingRequestResult(EditingRequestOutcome.Cancelled));
-        var pending = new Pending(request, token, lifetimeToken, request is InsertEditingPages ? TimeSpan.FromMinutes(2) : operationTimeout);
+        var pending = new Pending(request, token, lifetimeToken, request switch
+        {
+            InsertEditingPages => TimeSpan.FromMinutes(2),
+            PrepareEditingOutput => TimeSpan.FromMinutes(5),
+            _ => operationTimeout
+        });
         if (queue.Writer.TryWrite(pending)) return pending.Completion.Task;
         pending.Dispose();
         return Task.FromResult(new EditingRequestResult(Volatile.Read(ref closing) == 0 ? EditingRequestOutcome.Busy : EditingRequestOutcome.Closed));
@@ -153,19 +158,28 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 outcome = "Closed"; return new(EditingRequestOutcome.Closed, current);
             }
             if (availability != DocumentEditingAvailability.Available)
-            { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
+            { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
             var check = await authorization.RecheckAsync(access, pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
             if (check.Availability != DocumentEditingAvailability.Available)
             {
                 availability = check.Availability; outcome = "Unavailable";
+                await InvalidatePreparedOutputAsync().ConfigureAwait(false);
                 logger.LogWarning("Editing baseline frozen: {Availability}", availability);
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if (pending.Request is PrepareEditingOutput)
+            {
+                var prepared = await PrepareOutputAsync(pending.Token).ConfigureAwait(false);
+                outcome = prepared is null ? "Unavailable" : "Prepared";
+                return new(prepared is null ? EditingRequestOutcome.Unavailable : EditingRequestOutcome.Unchanged, Capture(),
+                    prepared is null ? AvailabilityMessage() : null, Prepared: prepared);
+            }
             if (pending.Request is RenderEditingPage render)
             {
                 var rendered = await RenderAsync(render, pending.Token).ConfigureAwait(false);
+                if (rendered is null) await InvalidatePreparedOutputAsync().ConfigureAwait(false);
                 outcome = rendered is null ? "Unavailable" : "Unchanged";
                 return new(rendered is null ? EditingRequestOutcome.Unavailable : EditingRequestOutcome.Unchanged, Capture(),
                     rendered is null ? AvailabilityMessage() : null, Rendered: rendered);
@@ -182,6 +196,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 pending.Token.ThrowIfCancellationRequested(); applied = Apply(pending.Request);
             }
             // The apply point has passed. Cleanup cancellation cannot turn an actual mutation into Cancelled.
+            if (preparedOutput is { } previous && previous.Descriptor.GraphRevision != graph.Revision)
+                await InvalidatePreparedOutputAsync().ConfigureAwait(false);
             await RetireUnusedAsync().ConfigureAwait(false);
             outcome = applied ? "Applied" : "Unchanged";
             return new(applied ? EditingRequestOutcome.Applied : EditingRequestOutcome.Unchanged, Capture());
@@ -199,14 +215,14 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         catch (DocumentContentException error)
         {
             if (availability != DocumentEditingAvailability.Available)
-            { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
+            { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
             outcome = "Failed"; return new(EditingRequestOutcome.Failed, Capture(), error.Message);
         }
         catch (Exception error)
         {
             logger.LogWarning("Editing action failed with {ExceptionType}", error.GetType().Name);
             if (availability != DocumentEditingAvailability.Available)
-            { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
+            { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
             return new(EditingRequestOutcome.Failed, Capture(), "Не удалось подготовить или выполнить действие. Черновик сохранён.");
         }
         finally { logger.LogInformation("Editing action ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
@@ -338,6 +354,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete(); var failures = new List<Exception>();
         try { await lifetime.CancelAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await consumer.ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        preparedOutput = null;
+        foreach (var output in preparedArtifacts.ToArray())
+        {
+            try { await output.DisposeAsync().ConfigureAwait(false); preparedArtifacts.Remove(output); }
+            catch (Exception error) { failures.Add(error); try { logger.LogWarning("Editing output close cleanup failed with {ExceptionType}", error.GetType().Name); } catch { } }
+        }
         foreach (var pair in artifacts.ToArray())
         {
             try { await pair.Value.DisposeAsync().ConfigureAwait(false); artifacts.Remove(pair.Key); }

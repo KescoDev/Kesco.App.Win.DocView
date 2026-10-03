@@ -31,7 +31,8 @@ public sealed class EditingImportChoice : IDisposable
 /// guard acquisition/release and large metadata mapping run on an owned pool task, never the caller's UI thread.
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
 /// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
-public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader, IAsyncDisposable
+public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader,
+    IEditingArtifactOutputPreparer, IAsyncDisposable
 {
     /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
@@ -200,7 +201,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
 
     /// <summary>Runs one owned preparation away from UI, with finite admission/dependency lifetime and sanitized failure.</summary>
     private Task<IEditingArtifactLease> RunPreparationAsync(Func<CancellationToken, Task<IEditingArtifactLease>> prepare,
-        CancellationToken token, int? documentId = null, int? imageId = null)
+        CancellationToken token, int? documentId = null, int? imageId = null, bool nativeOutput = false)
     {
         if (Interlocked.Increment(ref admittedPreparations) > DocumentEditingSession.QueueCapacity + 1)
         {
@@ -209,13 +210,13 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         return Task.Run(async () =>
         {
-            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(nativeOutput ? 5 : 2));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, limit.Token);
             var watch = Stopwatch.StartNew(); string outcome = "Failed"; bool acquired = false;
             using var scope = logger.BeginScope(new Dictionary<string, object?>
             {
                 ["OperationId"] = Guid.NewGuid(),
-                ["Operation"] = "Editing.PrepareArtifact",
+                ["Operation"] = nativeOutput ? "Editing.PrepareNativeOutput" : "Editing.PrepareArtifact",
                 ["DocumentId"] = documentId,
                 ["ImageId"] = imageId
             });
@@ -235,7 +236,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 outcome = error.Code; throw new DocumentContentException(error.Code switch
                 {
                     "IntegrityViolation" => "Файл изображения не соответствует исходным данным. Обновите документ и проверьте архивную копию.",
-                    "Unsupported" => "Этот формат или размер документа пока не поддерживается редактором.",
+                    "Unsupported" => nativeOutput ? "Выбранное преобразование или дополнительные объекты пока не поддерживаются при подготовке файла. Черновик сохранён."
+                        : "Этот формат или размер документа пока не поддерживается редактором.",
                     "AccessDenied" => "Нет доступа к исходному файлу изображения.",
                     _ => "Не удалось подготовить исходный файл изображения."
                 });
