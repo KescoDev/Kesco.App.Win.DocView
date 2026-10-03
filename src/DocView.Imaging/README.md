@@ -65,7 +65,9 @@ patched and reserved/time/raw font flags remain original. New marker/frame/text/
 note fields follow audited constructors with provider-captured first-save seconds.
 Explicit ordinal removal retains every unrelated opaque record. One selected tag
 is prepared at a time; a transferred private envelope buffer avoids a second full
-input copy. Geometry changes/missing-label insertion/Burn remain separate capabilities,
+input copy. Explicit group/index patches may insert absent known label records
+after that mark's original records, with the same byte/record budget. Geometry
+changes/Burn remain separate capabilities,
 fractional native fields or unrepresentable codepage text fail explicitly. Raw
 compressed raster remains unchanged for metadata-only edits. Written tag count/bytes
 and SHA are checked through the reopened reader's direct IFD offset, without rescanning

@@ -1631,9 +1631,9 @@ variants остаются opaque. Для typed serialization — отсутст�
 модели (legacy добавляет NUL при каждом вызове), правильные per-mark indexes и
 explicit codepage вместо нового .NET UTF-8 default. Limits: 16 MiB tag/4096 records.
 При превышении лимитов — explicit unsupported до output, не очистка tag.
-Статус: source анализ и assignment; bounded envelope/original passthrough
-реализован, пока без native tag loading/render callers; typed editing/
-writer/tests/GUI pending.
+Статус: bounded envelope/original passthrough, selected native tag loading,
+typed metadata/targeted writer и owned TIFF output bridge подключены и собираются.
+Полный rendition/Burn/geometry, native fidelity tests/GUI после всей B12 logic/visual.
 
 ## DIV-084 — Фильтр просмотра не удаляет скрытые аннотации при Keep
 
@@ -1828,3 +1828,25 @@ unmodified original passthrough остаётся возможен. Статус:
   новые неподтверждённые capability не объявляются production parity. Exact-field/
   strict-encoding gate и native Wang output bridge подключены; Release build PASS.
   Новый writer regression/GUI пока не выполнен.
+
+## DIV-093 — новая аннотация сохраняет верхний порядок слоя после reopen
+
+- Дата: 03.10.2026. Решение Codex по общему делегированию для любого DIV.
+- Источник: `TiffAnnotationItem.OiIndex` defaults "1"; `PageModel.TiffAnnotations`
+  и `ImageModel.SetInitialTiffAnnotations` стабильно сортируют по signed integer
+  index (`GetParsedIndex`: invalid → Int32.MaxValue). Поэтому новая отметка с
+  default 1 может оказаться под ранее существовавшими слоями с большими индексами.
+  Serializer пишет собственный attr.OiIndex (повторно подтверждено в baseline).
+- Решение: при добавлении metadata с отсутствующим IndexLabel один раз присвоить
+  следующий индекс выше всех существующих, включая soft-removed слои для undo.
+  Если есть invalid/max index или достигнут Int32.MaxValue, использовать max:
+  стабильная исходная последовательность и appended new mark дают верхний слой
+  без переполнения/перенумерации originals. Явно заданный новый index сохраняется.
+  Preview/hit testing используют legacy stable index order; исходные labels не
+  меняются. Присвоенный index входит в то же whole-action add/undo/redo.
+- Причина: новая видимая отметка остаётся на том же уровне после сохранения и
+  повторного открытия, без смены source identities или перезаписи opaque labels.
+- Проверка: решение до implementation; complete stage tests должны покрыть
+  negative/duplicate/invalid/max labels, soft removal, undo/redo и writer/reopen.
+  Domain assignment/whole-action capture и portable visible ordering подключены;
+  Release build проходит. Native rendition/GUI пока не подтверждены.

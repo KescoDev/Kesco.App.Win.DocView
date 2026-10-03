@@ -6,7 +6,8 @@ namespace DocView.Imaging;
 /// <summary>Worker-only targeted and explicit structural writing of Wang records, preserving untouched bytes.</summary>
 /// <remarks>Caller owns patches, cancellation and the returned output buffer. No source string/tag/model mutates;
 /// text is encoded once with one terminal NUL. Unknown descriptors/reserved fields keep their original bytes.
-/// Nontrivial changes require a supported affected mark and unambiguous existing fields; unrelated opaque marks
+/// Nontrivial changes require a supported affected mark and unambiguous fields; only explicit group/index
+/// patches may insert an absent known label. Unrelated opaque marks
 /// pass through. Empty patches preserve the whole original, including malformed tags. This is not an author
 /// permission, renderer or keep/burn/remove decision. New records/removals require explicit structural arguments.
 /// Native file publication belongs to its
@@ -40,6 +41,7 @@ public static partial class WangAnnotationValueWriter
         { byte[] original = source.Original.CopyOriginal(); token.ThrowIfCancellationRequested(); return original; }
         if (source.Original.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
         var marks = source.Marks.ToDictionary(mark => mark.Ordinal); var changes = new Dictionary<WangAnnotationBlock, byte[]>(ReferenceEqualityComparer.Instance);
+        var inserted = new Dictionary<WangAnnotationBlock, List<byte[]>>(ReferenceEqualityComparer.Instance);
         var removed = new HashSet<int>();
         foreach (int ordinal in removedOrdinals)
         {
@@ -74,8 +76,8 @@ public static partial class WangAnnotationValueWriter
                     !rotation.Tail.SequenceEqual(mark.Rotation.Tail)) throw new UnsupportedDocumentFeaturesException();
                 Replace(Named(mark, "OiAnoDat"), () => Rotation(rotation, token));
             }
-            if (patch.Group is { } group) Replace(Named(mark, "OiGroup"), () => EncodeTerminated(group, encoding, WangAnnotationValueReader.MaximumLabelBytes));
-            if (patch.Index is { } index) Replace(Named(mark, "OiIndex"), () => EncodeTerminated(index, encoding, WangAnnotationValueReader.MaximumLabelBytes));
+            if (patch.Group is { } group) ReplaceOrAddLabel(mark, "OiGroup", group);
+            if (patch.Index is { } index) ReplaceOrAddLabel(mark, "OiIndex", index);
         }
         var appended = CompileNewRecords(added, encoding, ref total, ref recordCount, token);
         var output = new byte[checked((int)total)];
@@ -88,6 +90,9 @@ public static partial class WangAnnotationValueWriter
             if (block.MarkOrdinal is { } ordinal && removed.Contains(ordinal)) continue;
             ReadOnlyMemory<byte> record = changes.TryGetValue(block, out var changed) ? changed : source.Original.BorrowRecord(block);
             record.Span.CopyTo(output.AsSpan(offset)); offset += record.Length;
+            if (inserted.TryGetValue(block, out var additions))
+                foreach (byte[] addition in additions)
+                { token.ThrowIfCancellationRequested(); addition.CopyTo(output.AsSpan(offset)); offset += addition.Length; }
         }
         foreach (byte[] record in appended) { token.ThrowIfCancellationRequested(); record.CopyTo(output.AsSpan(offset)); offset += record.Length; }
         if (offset != output.Length) throw new InvalidDataException("Annotation output length mismatch.");
@@ -106,8 +111,22 @@ public static partial class WangAnnotationValueWriter
             else BinaryPrimitives.WriteInt32LittleEndian(record.AsSpan(16), payload.Length);
             payload.CopyTo(record.AsSpan(prefix)); changes.Add(block, record); total = next;
         }
+
+        // Current-author style changes must work on supported marks whose source omitted a label.
+        // Insert only the explicitly changed known field; unknown records/resources are never synthesized.
+        void ReplaceOrAddLabel(WangAnnotationMark mark, string name, string value)
+        {
+            var existing = mark.NamedRecords.Where(record => record.Name == name).Take(2).ToArray();
+            if (existing.Length > 1) throw new UnsupportedDocumentFeaturesException();
+            byte[] payload = EncodeTerminated(value, encoding, WangAnnotationValueReader.MaximumLabelBytes);
+            if (existing.Length == 1) { Replace(existing[0], () => payload); return; }
+            var after = mark.NamedRecords.IsDefaultOrEmpty ? mark.AttributeRecord : mark.NamedRecords[^1];
+            byte[] record = NewRecord(6, name, payload, ref total, ref recordCount);
+            if (!inserted.TryGetValue(after, out var additions)) inserted.Add(after, additions = []);
+            additions.Add(record);
+        }
     }
-    /// <summary>Refuses insertion/ambiguous replacement; new marks/fields require a separate explicit construction contract.</summary>
+    /// <summary>Refuses insertion/ambiguous replacement of non-label fields; new resources/text/geometry need a separate construction contract.</summary>
     private static WangAnnotationBlock Named(WangAnnotationMark mark, string name)
     {
         var records = mark.NamedRecords.Where(record => record.Name == name).Take(2).ToArray();

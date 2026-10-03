@@ -197,4 +197,9 @@ an earlier page undo. Window-local visibility cannot remove persisted layers.
 Opaque resources stay in Application-owned artifacts; reachable identities/text
 are reserved across both history branches so later replay stays bounded. Native
 author/codec/output capabilities remain separate from Domain rules.
+EditingAnnotationOrder retains legacy stable signed-index layering. An add with
+no index captures its next label once (including soft-removed layers), caps the
+final stable bucket without overflow and retains it through undo/redo. Existing
+labels are never renumbered. Portable visible projections use that same order;
+native rendition/output tests remain in the whole-stage B12 acceptance phase.
 

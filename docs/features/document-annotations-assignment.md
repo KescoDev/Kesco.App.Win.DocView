@@ -186,8 +186,8 @@
    sends viewer filters, opaque original buffers or filenames in labels/logs.
    Worker reprojects each targeted original Wang mark and compares metadata; patch
    only changed fields, retaining raw reserved/time/font flags and all unrelated
-   source records. Existing missing labels are an explicit unsupported capability
-   until bounded known-field insertion is assigned. New marker/frame/text/note uses
+   source records. Known missing-label insertion follows the bounded next slice
+   below; no unrelated field/resource is synthesized. New marker/frame/text/note uses
    verified canonical fields; legacy constructors have rotate=1/scale=1000/density=96,
    text orientation/reserved/creation-scale=0. Retain those source constructor values
    (do not invent absent page DPI). First-save time follows DIV-087, not source's
@@ -214,6 +214,28 @@
    claimed legacy divergence follows from that corrected documentation fact.
    The v3 provider/host/patch bridge, BYTE tag replacement and direct-IFD/hash
    reopen now build; complete write/native/fault/GUI acceptance remains deferred.
+   Next known-label insertion slice before code: existing supported marks can lack
+   OiGroup/OiIndex records. An explicit patch may insert only those known labels as
+   canonical type-6 records after that mark's last existing mark-scoped record;
+   original records/order/document metadata stay untouched. Duplicate labels still
+   refuse ambiguity. Charge inserted record count/bytes against the same original
+   minus removed plus appended limits before final allocation; at most one final
+   tag, cancellation observed at record boundaries. Labels absent from a patch are
+   not created or defaulted. Native style/current-author changes then no longer fail
+   merely because the original author label was missing. DIB/unknown/text field
+   insertion is not implied by this known-label contract.
+   New-layer ordering assignment before code (DIV-093): portable Domain helper
+   implements source signed invariant index parsing with invalid→Int32.MaxValue,
+   stable ascending drawing order and reverse hit-test order. Add assigns a missing
+   IndexLabel once, above all current (including soft-removed) source/new labels;
+   invalid/max labels cap at MaxValue and rely on stable append order. Preserve
+   explicit supplied/source labels; no renumbering and no clock/UI dependency.
+   Store the assigned mark in the same metadata delta so undo/redo/publication/
+   native writer agree. Visible ViewModel projection applies that source order;
+   renderer/output must also use it. Character reservations include the assigned
+   label before mutation; original source/helper values remain immutable.
+   These label insertion and Domain add/order slices now build. New whole-stage
+   limits/insertion/order/undo/native-reopen tests and finite GUI remain pending.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.

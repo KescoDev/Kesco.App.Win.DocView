@@ -62,6 +62,8 @@ public sealed partial class DocumentEditingState
         if (mark.SourceOrdinal is not null || !mark.CanEdit || !mark.IsAuthoringKind || mark.IsRemoved || state.Marks.Count >= MaximumAnnotationsPerPage)
             throw new ArgumentException("Invalid new annotation.", nameof(mark));
         ValidateNativeCoordinates(page, mark, requireInside: true);
+        // Capture the persisted layer position once; history reuses it and never recalculates during redo.
+        if (mark.IndexLabel is null) mark = mark with { IndexLabel = EditingAnnotationOrder.Next(state.Marks) };
         var referenced = ReferencedAnnotations().ToArray();
         if (referenced.Any(value => value.Id == mark.Id)) throw new ArgumentException("Duplicate annotation identity.");
         ValidateAnnotationReservation(referenced.Append(mark));

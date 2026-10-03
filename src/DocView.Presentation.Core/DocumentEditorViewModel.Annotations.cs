@@ -31,7 +31,8 @@ public sealed partial class DocumentEditorViewModel
     /// <summary>Window-local filter, unrelated to persisted Keep/Burn/Remove or current permissions.</summary>
     public EditingAnnotationView AnnotationView => annotationView;
     /// <summary>Lazy metadata projection of visible layers; the View owns virtualization and eventual bounded appearance rendering.</summary>
-    public IEnumerable<EditingAnnotation> VisibleAnnotations => (ActiveAnnotations?.Marks ?? ImmutableArray<EditingAnnotation>.Empty).Where(annotationView.Includes);
+    public IEnumerable<EditingAnnotation> VisibleAnnotations => EditingAnnotationOrder.BackToFront(
+        ActiveAnnotations?.Marks ?? ImmutableArray<EditingAnnotation>.Empty).Where(annotationView.Includes);
     /// <summary>Selected visible retained mark; a hidden/deleted/other-page ID never becomes an edit capability.</summary>
     public EditingAnnotation? SelectedAnnotation => selectedAnnotation is { } id ?
         ActiveAnnotations?.Marks.FirstOrDefault(mark => mark.Id == id && annotationView.Includes(mark)) : null;
