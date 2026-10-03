@@ -161,8 +161,8 @@ current TIFF edits/new/removals and view-group choices. Core filter revision can
 and rejects late older-filter pixels independently of shared graph changes. Native
 PDF group filters and original removals now act on the ephemeral native page;
 actual `/T` values are read strictly for filtering, and retained AP is drawn once
-by PDFium. No source save occurs. New/changed PDF AP and full bidi remain
-subsequent slices. See ADR 0009/DIV-094/DIV-095 and the annotation assignment for current
+by PDFium. No source save occurs. Supported new/changed DocView AP is connected
+through the vector backend below; full bidi remains pending. See ADR 0009/DIV-094/DIV-095 and the annotation assignment for current
 format/text limits and pending native/GUI/performance acceptance.
 
 WangPhysicalTransform composes verified original-orientation=1 crop/flips/quarter
@@ -188,7 +188,7 @@ ownership of failed partials. Native tile-seam/pixel/fidelity/performance and GU
 acceptance remain pending; broader PDF Burn, DB stamp layers and color support
 are not enabled by this slice.
 
-PdfAnnotationBurn adds explicit native Burn for admitted static original AP only
+PdfAnnotationBurn adds explicit native Burn for admitted static AP
 (DIV-097), after ordinal removals and before editor transforms on an isolated
 single-page document. It checks known subtype/placement flags, bounded nonempty
 normal AP/parsed objects and absence of unsupported dynamic/opacity overrides.
@@ -198,6 +198,19 @@ serialization. The sentinel owns one <=4 MiB frame per call; AP decompression is
 still bounded by the outer native job, not by the managed size probe. Base page
 text/vectors are not replaced by a raster. Native fidelity at other resolutions,
 resource/text preservation, throughput and faults still require whole-stage tests.
+
+`PdfAnnotationAuthoring` now applies supported vector note edits before preview
+filtering/output policy. It imports each backend-owned local appearance through a
+PDFium Form XObject, closes all temporary handles/pins, and preserves unrelated
+source annotations. Original edit ordinals stay fixed until explicit descending
+removals; new layers append in intent order. `PdfEditableAnnotation` recognizes
+only bounded versioned DocView metadata with matching native geometry and Form AP;
+unknown profiles remain read-only. Unchanged supported marks retain their AP/fonts.
+Closed-output verification checks actual metadata/text/order/Rect and native Form
+presence. This is not full independent-reader fidelity, and reauthoring after a
+changed native page rotation remains gated pending a text-orientation contract.
+See [PDF authoring assignment](../../docs/features/pdf-note-authoring-assignment.md)
+and DIV-102; WPF editing, native acceptance and actual B13 archive save remain separate.
 
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
 dimensions, palette/stride/offset/length and positive recorded density. It borrows

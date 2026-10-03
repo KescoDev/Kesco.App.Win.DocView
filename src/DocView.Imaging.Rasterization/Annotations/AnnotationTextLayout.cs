@@ -24,7 +24,7 @@ internal static class AnnotationTextLayout
 
     /// <summary>Draws clipped point-font text with the source mark's orientation and opaque secondary color.</summary>
     internal static void Draw(SKCanvas canvas, AnnotationRasterLayer layer, AnnotationRasterViewport viewport,
-        float width, float height, WorkBudget budget, CancellationToken token)
+        float width, float height, WorkBudget budget, CancellationToken token, bool requireEditableEmbedding = false)
     {
         var value = layer.Style.Font;
         if (value is null || layer.Text is null || string.IsNullOrEmpty(value.Family) || value.Family.Length > 256 || value.Family.Contains('\0') ||
@@ -37,6 +37,7 @@ internal static class AnnotationTextLayout
         if (!string.Equals(typeface.FamilyName, value.Family, StringComparison.OrdinalIgnoreCase) ||
             typeface.IsBold != (value.Weight >= 700) || typeface.IsItalic != value.Italic)
             throw new NotSupportedException("Annotation font substitution is not supported.");
+        if (requireEditableEmbedding) PdfFontEmbedding.EnsureEditableSubset(typeface);
         using var font = new SKFont(typeface, (float)(value.PointSize * viewport.DpiY.Value / 72));
         using var shaper = new SKShaper(typeface);
         using var paint = new SKPaint { Color = new SKColor(layer.Style.SecondaryColor | 0xff000000u), IsAntialias = true };

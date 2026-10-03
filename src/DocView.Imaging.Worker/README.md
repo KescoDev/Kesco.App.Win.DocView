@@ -57,8 +57,8 @@ before dispatch, including failed partials. PDF content/resource/layer-preservin
 native preparation and TIFF raw copy/bounded sample-preserving physical edits
 build; TIFF has a 32767-page limit. TIFF Gray/BW use the shared native unsigned
 sampler, with sample-layout revalidation after output reopen. Colour preview uses
-`--render-color-v2-stdio` so an older worker refuses the unsupported mode. New/edited
-New/changed PDF AP, unsupported Wang geometry, alpha/ICC/PDF/mixed-raster conversion,
+`--render-color-v2-stdio` so an older worker refuses the unsupported mode.
+Unsupported Wang geometry, alpha/ICC/PDF/mixed-raster conversion,
 DB stamps, actual fidelity/performance stage coverage and GUI remain pending.
 Wang patches/new markers/frame/text/note/explicit ordinal removals are connected
 for known original-orientation geometry. Explicit TIFF Burn composes admitted RGB8
@@ -67,6 +67,13 @@ and tag removal/layout are verified on reopen (DIV-096). The writer validates be
 unrelated records and rechecks written tag hashes after closing/reopening output.
 PDF Burn now admits static original AP through native flatten with bounded
 before/after rendition validation and native reload, before spatial edits.
+
+PDF preview/output now compose `SkiaPdfAnnotationAppearance` through
+`IPdfAnnotationAppearance`: bounded vector notes, strict editable font embedding,
+versioned metadata, native Form AP and closed-output metadata verification.
+Unknown original annotations retain native rendering; reauthoring after saved
+native rotation changes is still gated. New note fidelity/font/GUI acceptance
+remains pending; see [assignment](../../docs/features/pdf-note-authoring-assignment.md).
 No whole-page raster replaces PDF content. Unsupported flags/appearance cases
 still fail; native corpus/GUI/performance acceptance remains pending (DIV-097).
 

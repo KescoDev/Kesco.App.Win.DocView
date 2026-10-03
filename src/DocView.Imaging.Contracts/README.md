@@ -60,6 +60,13 @@ explicit codepage/time remains private and no view filter enters output. Alpha/I
 PDF conversion, stamp/full AP/mixed-format capabilities and new stage coverage remain pending;
 coverage follows all B12 logic/visual.
 
+`IPdfAnnotationAppearance` is the worker-local vector appearance port: one owned
+<=16 MiB single-page PDF in local point units, no source-page rewrite, native
+handles, UI or authority. Imaging imports it into a PDF annotation and enforces
+the 64 MiB request budget; Rasterization implements the shared text layout and
+font-embedding admission. Existing NativeAnnotationEdit IPC carries its bounded
+input without transporting encoded AP bytes through the desktop process.
+
 StampBitmapProtocol defines one-shot private raw-binary input (8 MiB) and bounded
 straight-alpha BGRA output (shared four-million-pixel limit) with physical DPI.
 The <=4 KiB JSON header carries only version/size/explicit transparency mode;

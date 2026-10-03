@@ -25,6 +25,15 @@ See [ADR 0009](../../docs/adr/0009-annotation-rasterizer.md), DIV-094 and
 New native pixel/font/rotation/fault/performance coverage follows all B12
 logic/visual. Windows builds do not prove Linux/macOS execution or fidelity.
 
+`SkiaPdfAnnotationAppearance` implements `IPdfAnnotationAppearance` for new
+DocView PDF notes. It reuses the TIFF clipping/shaping layout on a vector PDF
+canvas, with exact font selection and version-aware OS/2 editable-subset admission.
+One native memory stream lives through document Close; only <=16 MiB then copies
+to the caller-owned byte array. No source PDF/page bitmap, file or managed stream
+callback is involved. The parent process memory/deadline bounds native allocation.
+PDFium attachment, native geometry, metadata and the 64 MiB request budget belong
+to Imaging, not this backend. See the [assignment](../../docs/features/pdf-note-authoring-assignment.md).
+
 ## PNG stamp pixel adapter
 
 `SkiaPngRasterDecoder` implements worker-only `IPngRasterDecoder`. The main imaging

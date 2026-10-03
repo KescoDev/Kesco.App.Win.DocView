@@ -24,7 +24,10 @@ other OS adapters and native codec packaging require separate future work.
 Benchmark the same text/image/rotation corpus and inspect fidelity in the B12
 testing phase after all logic/visual. No speed/parity claim precedes measurements.
 
-PDF annotations retain native PDFium appearances, never a Skia imitation.
+Existing PDF annotations retain native PDFium appearances. New DocView notes use
+the same Skia text layout to produce a vector PDF Form appearance, imported by
+PDFium without rasterizing the source page; see DIV-102 and the
+[PDF authoring assignment](../features/pdf-note-authoring-assignment.md).
 Managed DIB geometry/format/byte validation precedes pixel allocation; initially
 only bounded self-contained uncompressed variants pass. Filenames/links are
 inert. Viewer filtering is separate from output Keep/Burn/Remove and authority.

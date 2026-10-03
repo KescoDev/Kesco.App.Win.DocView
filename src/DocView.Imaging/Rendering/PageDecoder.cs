@@ -16,9 +16,11 @@ public sealed class PageDecoder : IDisposable
     private bool pdfInitialized, disposed;
     private readonly IAnnotationRasterizer? annotationRasterizer;
     private readonly IRasterPageDecoder? rasterDecoder;
+    private readonly IPdfAnnotationAppearance? pdfAppearance;
     /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
-    public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null)
-    { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; }
+    public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null,
+        IPdfAnnotationAppearance? pdfAppearance = null)
+    { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; this.pdfAppearance = pdfAppearance; }
 
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
@@ -98,8 +100,6 @@ public sealed class PageDecoder : IDisposable
     private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
         if (NativePixelColorConversion.IsMonochrome(request.Color)) throw new UnsupportedDocumentFeaturesException();
-        if (annotations is { } layers && !layers.Edits.IsDefaultOrEmpty)
-            throw new UnsupportedDocumentFeaturesException();
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
@@ -114,7 +114,16 @@ public sealed class PageDecoder : IDisposable
             try
             {
                 double sourceWidth = fpdfview.FPDF_GetPageWidth(page), sourceHeight = fpdfview.FPDF_GetPageHeight(page);
-                if (annotations is not null) PdfAnnotationPreview.Apply(page, annotations);
+                if (annotations is not null)
+                {
+                    int originalLayers = fpdf_annot.FPDFPageGetAnnotCount(page);
+                    if (!annotations.Removed.IsDefault && annotations.Removed.Any(ordinal => ordinal >= originalLayers))
+                        throw new FileMetadataMismatchException();
+                    var prepared = new NativeEditingPage(request.PageIndex, fpdfview.FPDF_GetPageWidthF(page),
+                        fpdfview.FPDF_GetPageHeightF(page), 72, 72, Pdf: PdfNativeGeometry.Read(page));
+                    PdfAnnotationAuthoring.Apply(document, page, prepared, annotations.Edits, pdfAppearance, new(), CancellationToken.None);
+                    PdfAnnotationPreview.Apply(page, annotations);
+                }
                 var region = request.Region;
                 region?.ValidateWithin(sourceWidth, sourceHeight, integralPixels: false);
                 double width = region?.Width ?? sourceWidth, height = region?.Height ?? sourceHeight;

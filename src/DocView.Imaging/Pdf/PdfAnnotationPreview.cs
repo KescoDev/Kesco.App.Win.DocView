@@ -7,13 +7,12 @@ namespace DocView.Imaging;
 /// <remarks>PageDecoder lends a native page opened from a sealed read-only source for one rendition. This
 /// adapter never saves it, executes actions, reconstructs AP, substitutes fonts or interprets author groups
 /// as permissions. It closes borrowed annotation handles before descending removal and leaves native
-/// appearance resources for PDFium. New/changed appearances remain a separate unsupported capability.</remarks>
+/// appearance resources for PDFium. PdfAnnotationAuthoring applies supported edits before this filter.</remarks>
 internal static class PdfAnnotationPreview
 {
     /// <summary>Applies captured original removals and transient group visibility, retaining original index identities until all decisions are made.</summary>
     internal static void Apply(FpdfPageT page, AnnotationRenderPlan plan)
     {
-        if (!plan.Edits.IsDefaultOrEmpty) throw new UnsupportedDocumentFeaturesException();
         int count = fpdf_annot.FPDFPageGetAnnotCount(page);
         if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
         var removed = plan.Removed.IsDefault ? [] : plan.Removed.ToHashSet();

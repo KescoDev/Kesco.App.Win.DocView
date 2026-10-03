@@ -103,4 +103,13 @@ internal sealed class PdfSourceGeometry
         };
         return (point.X + visible.Left, visible.Top - point.Y);
     }
+
+    /// <summary>Places a local bottom-left vector appearance in the original page's user space, undoing native rotation once.</summary>
+    internal (double A, double B, double C, double D, double E, double F) PlaceAppearance(NativeAnnotationBounds bounds)
+    {
+        var origin = Inverse(bounds.X, bounds.Y + bounds.Height);
+        var x = Inverse(bounds.X + 1, bounds.Y + bounds.Height);
+        var y = Inverse(bounds.X, bounds.Y + bounds.Height - 1);
+        return (x.X - origin.X, x.Y - origin.Y, y.X - origin.X, y.Y - origin.Y, origin.X, origin.Y);
+    }
 }

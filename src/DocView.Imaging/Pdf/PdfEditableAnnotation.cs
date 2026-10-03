@@ -1,0 +1,102 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Versioned metadata for DocView-authored vector notes, separate from standard PDF author/text fields.</summary>
+/// <remarks>This profile grants format capability only, never authenticity or permission. Malformed or
+/// foreign profiles stay non-editable and retain their native appearance. A changed page rotation currently
+/// remains viewable but needs a richer orientation edit contract before regenerating its text appearance.</remarks>
+internal static class PdfEditableAnnotation
+{
+    private const string Key = "DocViewNote";
+    private const int MaximumMetadataCharacters = 32768;
+    private static readonly UnicodeEncoding Unicode = new(false, false, true);
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        MaxDepth = 8,
+        AllowDuplicateProperties = false,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+    };
+
+    /// <summary>Only style and native placement are private; Contents/T remain standard interoperable Unicode fields.</summary>
+    private sealed record Profile(int Version, string Kind, NativeAnnotationStyle Style, string? IndexLabel,
+        int NativeQuarterTurns, NativePdfBox NativeBounds);
+
+    /// <summary>Recognizes complete supported metadata without rewriting unknown keys or treating an opaque AP as empty.</summary>
+    internal static NativeAnnotationMark? TryRead(FpdfAnnotationT annotation, int ordinal, NativeAnnotationBounds bounds,
+        int pageTurns, string? group, string? text)
+    {
+        if (fpdf_annot.FPDFAnnotGetSubtype(annotation) != 13 || fpdf_annot.FPDFAnnotHasKey(annotation, Key) == 0) return null;
+        try
+        {
+            string? value = PdfAnnotationMetadataReader.ReadString(annotation, Key, MaximumMetadataCharacters, strict: true);
+            if (value is null) return null;
+            var profile = JsonSerializer.Deserialize<Profile>(value, Options);
+            if (profile is null || profile.Version != 1 || profile.NativeQuarterTurns != pageTurns ||
+                fpdf_annot.FPDFAnnotGetFlags(annotation) != 4 || fpdf_annot.FPDFAnnotGetObjectCount(annotation) != 1)
+                return null;
+            foreach (string key in new[] { "A", "AA", "AS", "OC", "CA", "BM", "Popup", "IRT" })
+                if (fpdf_annot.FPDFAnnotHasKey(annotation, key) != 0) return null;
+            var form = fpdf_annot.FPDFAnnotGetObject(annotation, 0);
+            if (form is null || fpdf_edit.FPDFPageObjGetType(form) != 5) return null;
+            using var rectangle = new FS_RECTF_();
+            if (fpdf_annot.FPDFAnnotGetRect(annotation, rectangle) == 0 ||
+                profile.NativeBounds != new NativePdfBox(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top)) return null;
+            var result = new NativeAnnotationMark(ordinal, profile.Kind, bounds, group, profile.IndexLabel, profile.Style, text, CanEdit: true);
+            AnnotationInspectionProtocol.Validate(result);
+            return result;
+        }
+        catch (Exception error) when (error is JsonException or InvalidDataException or UnsupportedDocumentFeaturesException or ArgumentException)
+        { return null; }
+    }
+
+    /// <summary>Writes only our supported profile and ordinary labels into a caller-owned private annotation.</summary>
+    internal static void Write(FpdfAnnotationT annotation, NativeAnnotationEdit edit, NativePdfBox nativeBounds, int pageTurns)
+    {
+        // JSON escaping must never silently replace an invalid surrogate in private style/index metadata.
+        foreach (string? text in new[] { edit.Style.Font?.Family, edit.IndexLabel, edit.Group, edit.Text })
+            if (text is not null) _ = Unicode.GetByteCount(text);
+        var value = JsonSerializer.Serialize(new Profile(1, edit.Kind, edit.Style, edit.IndexLabel, pageTurns, nativeBounds), Options);
+        if (value.Length > MaximumMetadataCharacters) throw new UnsupportedDocumentFeaturesException();
+        SetString(annotation, Key, value);
+        SetString(annotation, "T", edit.Group ?? string.Empty);
+        SetString(annotation, "Contents", edit.Text ?? string.Empty);
+    }
+
+    /// <summary>Checks persisted authoring fields and the native Form appearance after closing/reopening output.</summary>
+    /// <remarks>Pure page crop/rotation leave annotation Rect in original user space. This check deliberately
+    /// uses those original coordinates, not the later viewport or the current edit-capability rotation gate.
+    /// It is a receipt integrity check, not independent-reader pixel/font fidelity acceptance.</remarks>
+    internal static void Verify(FpdfAnnotationT annotation, NativeAnnotationEdit edit, NativePdfBox nativeBounds, int pageTurns)
+    {
+        var expectedBounds = new NativePdfBox((float)nativeBounds.Left, (float)nativeBounds.Bottom, (float)nativeBounds.Right, (float)nativeBounds.Top);
+        string? value = PdfAnnotationMetadataReader.ReadString(annotation, Key, MaximumMetadataCharacters, strict: true);
+        if (value is null || JsonSerializer.Deserialize<Profile>(value, Options) != new Profile(1, edit.Kind, edit.Style, edit.IndexLabel, pageTurns, expectedBounds) ||
+            fpdf_annot.FPDFAnnotGetSubtype(annotation) != 13 || fpdf_annot.FPDFAnnotGetFlags(annotation) != 4 ||
+            PdfAnnotationMetadataReader.ReadString(annotation, "T", AnnotationInspectionProtocol.MaximumLabelCharacters, true) != (edit.Group ?? string.Empty) ||
+            PdfAnnotationMetadataReader.ReadString(annotation, "Contents", AnnotationInspectionProtocol.MaximumTextCharacters, true) != (edit.Text ?? string.Empty) ||
+            fpdf_annot.FPDFAnnotGetObjectCount(annotation) != 1)
+            throw new FileMetadataMismatchException();
+        var form = fpdf_annot.FPDFAnnotGetObject(annotation, 0);
+        using var rect = new FS_RECTF_(); ushort ignored = 0;
+        if (form is null || fpdf_edit.FPDFPageObjGetType(form) != 5 || fpdf_annot.FPDFAnnotGetAP(annotation, 0, ref ignored, 0) <= 2 ||
+            fpdf_annot.FPDFAnnotGetRect(annotation, rect) == 0 || expectedBounds != new NativePdfBox(rect.Left, rect.Bottom, rect.Right, rect.Top))
+            throw new FileMetadataMismatchException();
+    }
+
+    /// <summary>Strict UTF-16 marshaling owns a bounded terminated buffer until the native setter returns.</summary>
+    private static void SetString(FpdfAnnotationT annotation, string key, string value)
+    {
+        if (value.Contains('\0')) throw new InvalidDataException("Invalid PDF annotation string.");
+        byte[] bytes = Unicode.GetBytes(value + '\0');
+        var words = new ushort[bytes.Length / 2]; Buffer.BlockCopy(bytes, 0, words, 0, bytes.Length);
+        if (fpdf_annot.FPDFAnnotSetStringValue(annotation, key, ref words[0]) == 0)
+            throw new InvalidDataException("PDF annotation metadata write failed.");
+    }
+}

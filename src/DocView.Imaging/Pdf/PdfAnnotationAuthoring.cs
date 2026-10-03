@@ -1,0 +1,119 @@
+using System.Collections.Immutable;
+using System.Runtime.InteropServices;
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Applies captured supported PDF layer edits to one private page without changing source or unrelated annotations.</summary>
+/// <remarks>Preview/output lend the native document/page and share the appearance budget for their request.
+/// Existing ordinals remain stable; new layers append in intent order. Failures require discarding the entire
+/// private document. The adapter never removes unrelated layers, executes actions or decides permissions.
+/// Native imports, page handles and pinned encoded appearance buffers are owned only until each AP is attached.</remarks>
+internal static class PdfAnnotationAuthoring
+{
+    /// <summary>Bounded cumulative native imported resources, shared across all pages of a single output request.</summary>
+    internal sealed class Budget
+    {
+        private int remaining = IPdfAnnotationAppearance.MaximumRequestBytes;
+        internal void Charge(int bytes)
+        {
+            if (bytes is < 1 or > IPdfAnnotationAppearance.MaximumBytes || bytes > remaining) throw new UnsupportedDocumentFeaturesException();
+            remaining -= bytes;
+        }
+    }
+
+    /// <summary>Revalidates source edit capabilities before appearance generation; no partial page is published.</summary>
+    internal static void Apply(FpdfDocumentT document, FpdfPageT page, NativeEditingPage prepared,
+        ImmutableArray<NativeAnnotationEdit> edits, IPdfAnnotationAppearance? backend, Budget budget, CancellationToken token)
+    {
+        if (edits.IsDefaultOrEmpty) return;
+        if (backend is null) throw new UnsupportedDocumentFeaturesException();
+        var geometry = PdfSourceGeometry.TryCreate(prepared) ?? throw new UnsupportedDocumentFeaturesException();
+        int originalCount = fpdf_annot.FPDFPageGetAnnotCount(page);
+        if (originalCount is < 0 or > AnnotationInspectionProtocol.MaximumMarks ||
+            originalCount + edits.Count(edit => edit.SourceOrdinal is null) > AnnotationInspectionProtocol.MaximumMarks)
+            throw new UnsupportedDocumentFeaturesException();
+        var targets = new HashSet<int>(); var unchanged = new HashSet<int>(); long characters = 0;
+        foreach (var edit in edits)
+        {
+            edit.Validate(); characters += edit.Characters;
+            if (characters > AnnotationInspectionProtocol.MaximumCharacters || edit.Bounds.X < 0 || edit.Bounds.Y < 0 ||
+                edit.Bounds.X + edit.Bounds.Width > prepared.Width || edit.Bounds.Y + edit.Bounds.Height > prepared.Height)
+                throw new UnsupportedDocumentFeaturesException();
+            if (edit.SourceOrdinal is not { } ordinal) continue;
+            if (ordinal >= originalCount || !targets.Add(ordinal)) throw new FileMetadataMismatchException();
+            var annotation = fpdf_annot.FPDFPageGetAnnot(page, ordinal) ?? throw new FileMetadataMismatchException();
+            try
+            {
+                using var rect = new FS_RECTF_();
+                if (fpdf_annot.FPDFAnnotGetRect(annotation, rect) == 0) throw new UnsupportedDocumentFeaturesException();
+                var bounds = geometry.Normalize(rect.Left, rect.Bottom, rect.Right, rect.Top) ?? throw new UnsupportedDocumentFeaturesException();
+                string? group = PdfAnnotationMetadataReader.ReadString(annotation, "T", AnnotationInspectionProtocol.MaximumLabelCharacters, true);
+                string? text = PdfAnnotationMetadataReader.ReadString(annotation, "Contents", AnnotationInspectionProtocol.MaximumTextCharacters, true);
+                if (PdfEditableAnnotation.TryRead(annotation, ordinal, bounds, prepared.Pdf!.QuarterTurns, group, text) is not { } original ||
+                    original.Kind != edit.Kind) throw new UnsupportedDocumentFeaturesException();
+                if (original.Bounds == edit.Bounds && original.Style == edit.Style && original.Group == edit.Group &&
+                    original.IndexLabel == edit.IndexLabel && original.Text == edit.Text) unchanged.Add(ordinal);
+            }
+            finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
+        }
+        foreach (var edit in edits)
+        {
+            if (edit.SourceOrdinal is { } existing && unchanged.Contains(existing)) continue;
+            token.ThrowIfCancellationRequested(); byte[] appearance = backend.Create(edit, token); budget.Charge(appearance.Length);
+            int ordinal = edit.SourceOrdinal ?? fpdf_annot.FPDFPageGetAnnotCount(page);
+            var annotation = edit.SourceOrdinal is null ? fpdf_annot.FPDFPageCreateAnnot(page, 13) : fpdf_annot.FPDFPageGetAnnot(page, ordinal);
+            if (annotation is null) throw new InvalidDataException("PDF annotation allocation failed.");
+            try
+            {
+                var box = geometry.Denormalize(edit.Bounds);
+                using var rect = new FS_RECTF_ { Left = (float)box.Left, Bottom = (float)box.Bottom, Right = (float)box.Right, Top = (float)box.Top };
+                if (!float.IsFinite(rect.Left) || !float.IsFinite(rect.Right) || !float.IsFinite(rect.Top) || !float.IsFinite(rect.Bottom) ||
+                    rect.Right <= rect.Left || rect.Top <= rect.Bottom || fpdf_annot.FPDFAnnotSetRect(annotation, rect) == 0 ||
+                    fpdf_annot.FPDFAnnotSetFlags(annotation, 4) == 0) throw new UnsupportedDocumentFeaturesException();
+                PdfEditableAnnotation.Write(annotation, edit, new(rect.Left, rect.Bottom, rect.Right, rect.Top), prepared.Pdf!.QuarterTurns);
+                // A fresh stream resets BBox/resources. Reopen the annotation to discard PDFium's old parsed-form cache.
+                ushort empty = 0;
+                if (fpdf_annot.FPDFAnnotSetAP(annotation, 0, ref empty) == 0) throw new InvalidDataException("PDF annotation appearance reset failed.");
+            }
+            finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
+            annotation = fpdf_annot.FPDFPageGetAnnot(page, ordinal) ?? throw new InvalidDataException("PDF annotation missing after reset.");
+            try { Attach(document, annotation, appearance, geometry.PlaceAppearance(edit.Bounds), token); }
+            finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
+        }
+    }
+
+    /// <summary>Imports one local PDF page as an owned Form XObject; AppendObject alone transfers the form's ownership.</summary>
+    private static void Attach(FpdfDocumentT destination, FpdfAnnotationT annotation, byte[] bytes,
+        (double A, double B, double C, double D, double E, double F) matrix, CancellationToken token)
+    {
+        var pin = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+        try
+        {
+            var source = fpdfview.FPDF_LoadMemDocument(pin.AddrOfPinnedObject(), bytes.Length, null) ?? throw new InvalidDataException("PDF appearance cannot be opened.");
+            try
+            {
+                if (fpdfview.FPDF_GetPageCount(source) != 1) throw new InvalidDataException("Invalid PDF appearance page count.");
+                token.ThrowIfCancellationRequested();
+                var template = fpdf_ppo.FPDF_NewXObjectFromPage(destination, source, 0) ?? throw new InvalidDataException("PDF appearance import failed.");
+                try
+                {
+                    var form = fpdf_ppo.FPDF_NewFormObjectFromXObject(template) ?? throw new InvalidDataException("PDF appearance form allocation failed.");
+                    bool transferred = false;
+                    try
+                    {
+                        fpdf_edit.FPDFPageObjTransform(form, matrix.A, matrix.B, matrix.C, matrix.D, matrix.E, matrix.F);
+                        if (fpdf_annot.FPDFAnnotAppendObject(annotation, form) == 0) throw new InvalidDataException("PDF appearance attachment failed.");
+                        transferred = true;
+                        if (fpdf_annot.FPDFAnnotGetObjectCount(annotation) != 1) throw new InvalidDataException("PDF appearance object count differs.");
+                    }
+                    finally { if (!transferred) fpdf_edit.FPDFPageObjDestroy(form); }
+                }
+                finally { fpdf_ppo.FPDF_CloseXObject(template); }
+            }
+            finally { fpdfview.FPDF_CloseDocument(source); }
+        }
+        finally { pin.Free(); }
+    }
+}

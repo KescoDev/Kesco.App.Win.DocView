@@ -27,7 +27,7 @@ internal static class Program
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
         Console.SetError(TextWriter.Null);
-        using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder());
+        using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(), new SkiaPdfAnnotationAppearance());
         byte[] prefix = new byte[4];
         while (true)
         {

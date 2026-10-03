@@ -52,8 +52,12 @@ internal static class PdfAnnotationMetadataReader
                     if (fpdf_annot.FPDFAnnotGetRect(annotation, rectangle) != 0)
                         bounds = geometry.Normalize(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top);
                 }
-                // A /Rect and Unicode string do not describe a complete AP/font/resource contract.
-                marks[index] = new(index, kind, bounds, group, Text: text);
+                // Only our complete versioned profile permits authoring; a generic /Rect and /Contents do not.
+                marks[index] = bounds is not null && prepared.Pdf is { } native &&
+                    PdfEditableAnnotation.TryRead(annotation, index, bounds, native.QuarterTurns, group, text) is { } editable
+                    ? editable : new(index, kind, bounds, group, Text: text);
+                remaining -= (marks[index].IndexLabel?.Length ?? 0) + (marks[index].Style?.Font?.Family.Length ?? 0);
+                if (remaining < 0) throw new UnsupportedDocumentFeaturesException();
                 AnnotationInspectionProtocol.Validate(marks[index]);
             }
             finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
@@ -71,7 +75,7 @@ internal static class PdfAnnotationMetadataReader
     /// <remarks>Probes native UTF-16 size before allocation, verifies the second read and avoids shared
     /// pools containing private text. Strict filtering throws for invalid values; ordinary inspection
     /// retains opaque absence without rewriting source bytes. Caller owns the borrowed annotation.</remarks>
-    private static string? ReadString(FpdfAnnotationT annotation, string key, int maximumCharacters, bool strict = false)
+    internal static string? ReadString(FpdfAnnotationT annotation, string key, int maximumCharacters, bool strict = false)
     {
         if (fpdf_annot.FPDFAnnotHasKey(annotation, key) == 0) return null;
         int valueType = fpdf_annot.FPDFAnnotGetValueType(annotation, key);

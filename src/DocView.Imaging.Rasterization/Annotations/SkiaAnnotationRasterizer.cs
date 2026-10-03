@@ -41,8 +41,8 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
     }
 
     /// <summary>Composes mark rotation with page viewport once and scopes clipping, text transforms and image borrowing to one layer.</summary>
-    private static void DrawLayer(SKCanvas canvas, AnnotationRasterLayer layer, AnnotationRasterViewport viewport,
-        AnnotationTextLayout.WorkBudget textBudget, CancellationToken token)
+    internal static void DrawLayer(SKCanvas canvas, AnnotationRasterLayer layer, AnnotationRasterViewport viewport,
+        AnnotationTextLayout.WorkBudget textBudget, CancellationToken token, bool requireEditableEmbedding = false)
     {
         bool transpose = (layer.Rotation - 1) % 2 != 0;
         float width = (float)(transpose ? layer.Bounds.Height : layer.Bounds.Width), height = (float)(transpose ? layer.Bounds.Width : layer.Bounds.Height);
@@ -59,7 +59,7 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
                 if (layer.Kind == 10) paint.Color = SKColors.Black;
                 canvas.DrawRect(rectangle, paint);
             }
-            if (layer.Kind is 7 or 10) AnnotationTextLayout.Draw(canvas, layer, viewport, width, height, textBudget, token);
+            if (layer.Kind is 7 or 10) AnnotationTextLayout.Draw(canvas, layer, viewport, width, height, textBudget, token, requireEditableEmbedding);
             if (layer.Image is { } image) DrawImage(canvas, image, rectangle);
         }
         finally { canvas.RestoreToCount(saved); }

@@ -10,15 +10,16 @@ namespace DocView.Imaging;
 /// output cleanup. This synchronous one-shot primitive initializes/destroys PDFium and owns all native/file handles.
 /// Never call alongside another PDFium lifetime or on the UI. It modifies no source/archive file and performs no
 /// database write. A prepared receipt grants no permissions, contains no actual DB IDs and is not a B13 save.
-/// Admitted original static AP may be explicitly burned into native page contents; changed/new AP and DB stamps
-/// remain separate capabilities. JPEG input has an exact-stream/physical-DPI gate; other raster conversion and production fidelity
+/// Admitted static AP may be explicitly burned into native page contents; supported DocView notes use a
+/// separate vector appearance backend. DB stamps remain a separate capability. JPEG input has an exact-stream/physical-DPI gate; other raster conversion and production fidelity
 /// acceptance remain separate capabilities.</remarks>
 public static class PdfDocumentOutputWriter
 {
     /// <summary>Prepares included PDF pages or an exact unchanged source copy, then closes/reopens/hashes the output.</summary>
     /// <remarks>A failed exclusive output remains caller-owned for finite cleanup; no arbitrary file deletion or
     /// automatic retry is attempted here. Source read guards stay alive until independent output inspection ends.</remarks>
-    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IRasterPageDecoder? rasterDecoder = null)
+    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IRasterPageDecoder? rasterDecoder = null,
+        IPdfAnnotationAppearance? pdfAppearance = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan);
@@ -44,7 +45,7 @@ public static class PdfDocumentOutputWriter
                 if (copied != source.Guard.Length) throw new FileMetadataMismatchException();
                 output.Flush(flushToDisk: true);
             }
-            else WritePages(plan, Borrow, counts, token);
+            else WritePages(plan, Borrow, counts, pdfAppearance, token);
             token.ThrowIfCancellationRequested();
             return Reopen(plan, counts, passthrough, buffer, token);
         }
@@ -70,7 +71,7 @@ public static class PdfDocumentOutputWriter
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid private PDF output ownership.");
-        long removedOrdinals = 0, jpegBytes = 0;
+        long removedOrdinals = 0, jpegBytes = 0, editCount = 0, editCharacters = 0;
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is not null ||
@@ -86,14 +87,28 @@ public static class PdfDocumentOutputWriter
             else if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) != "PDF" || PdfSourceGeometry.TryCreate(page.Page) is null)
                 throw new UnsupportedDocumentFeaturesException();
             page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
-            if (!page.Edits.IsDefaultOrEmpty || NativePixelColorConversion.IsMonochrome(page.Color) ||
-                page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove)
+            if (NativePixelColorConversion.IsMonochrome(page.Color) ||
+                page.HasModifiedLayers && page.Edits.IsDefaultOrEmpty && page.Annotations != NativeAnnotationOutput.Remove)
                 throw new UnsupportedDocumentFeaturesException();
             if (!page.RemovedOrdinals.IsDefault && (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||
                 page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||
                 page.RemovedOrdinals.Distinct().Count() != page.RemovedOrdinals.Length)) throw new ArgumentException("Invalid explicit PDF layer removal.");
             removedOrdinals += page.RemovedOrdinals.IsDefault ? 0 : page.RemovedOrdinals.Length;
             if (removedOrdinals > NativeOutputProtocol.MaximumRemovedOrdinals) throw new UnsupportedDocumentFeaturesException();
+            if (!page.Edits.IsDefaultOrEmpty)
+            {
+                if (!page.HasModifiedLayers || page.Annotations == NativeAnnotationOutput.Remove || page.Edits.Length > AnnotationInspectionProtocol.MaximumMarks)
+                    throw new ArgumentException("Invalid PDF annotation edit policy.");
+                var targets = new HashSet<int>();
+                foreach (var edit in page.Edits)
+                {
+                    edit.Validate(); editCharacters += edit.Characters; editCount++;
+                    if (edit.SourceOrdinal is { } ordinal && (!targets.Add(ordinal) || !page.RemovedOrdinals.IsDefault && page.RemovedOrdinals.Contains(ordinal)))
+                        throw new ArgumentException("Ambiguous PDF annotation edit target.");
+                }
+                if (editCount > NativeOutputProtocol.MaximumAnnotationEdits || editCharacters > AnnotationInspectionProtocol.MaximumCharacters)
+                    throw new UnsupportedDocumentFeaturesException();
+            }
         }
     }
 
@@ -106,8 +121,10 @@ public static class PdfDocumentOutputWriter
             page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers).All(value => value);
 
     /// <summary>Uses per-page temporary ownership to prevent native pattern edits from changing shared source/neighbor resources.</summary>
-    private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts, CancellationToken token)
+    private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts,
+        IPdfAnnotationAppearance? pdfAppearance, CancellationToken token)
     {
+        var appearanceBudget = new PdfAnnotationAuthoring.Budget();
         var outputDocument = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF output allocation failed.");
         try
         {
@@ -127,7 +144,7 @@ public static class PdfDocumentOutputWriter
                     int sourceIndex = intent.Page.SourcePageIndex;
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(onePage, source.Document, ref sourceIndex, 1, 0) == 0)
                         throw new IOException("Native PDF page import failed.");
-                    counts[index] = ApplyLayers(onePage, intent, sourceLayers, token);
+                    counts[index] = ApplyLayers(onePage, intent, sourceLayers, pdfAppearance, appearanceBudget, token);
                     if (intent.Annotations == NativeAnnotationOutput.Burn)
                     {
                         PdfAnnotationBurn.Apply(onePage, counts[index], token);
@@ -162,7 +179,8 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Removes only explicit original ordinals, descending so native index shifts cannot target another layer.</summary>
-    private static int ApplyLayers(FpdfDocumentT onePage, NativeOutputPage intent, int sourceLayers, CancellationToken token)
+    private static int ApplyLayers(FpdfDocumentT onePage, NativeOutputPage intent, int sourceLayers,
+        IPdfAnnotationAppearance? pdfAppearance, PdfAnnotationAuthoring.Budget appearanceBudget, CancellationToken token)
     {
         var page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new IOException("Imported native PDF page missing.");
         try
@@ -171,6 +189,8 @@ public static class PdfDocumentOutputWriter
             if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
             if (count != sourceLayers) throw new FileMetadataMismatchException();
             if (!intent.RemovedOrdinals.IsDefault && intent.RemovedOrdinals.Any(value => value >= count)) throw new FileMetadataMismatchException();
+            if (intent.Annotations != NativeAnnotationOutput.Remove)
+                PdfAnnotationAuthoring.Apply(onePage, page, intent.Page, intent.Edits, pdfAppearance, appearanceBudget, token);
             int[] removed = intent.Annotations == NativeAnnotationOutput.Remove ? Enumerable.Range(0, count).Reverse().ToArray() :
                 intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.OrderDescending().ToArray();
             foreach (int ordinal in removed)
@@ -178,7 +198,7 @@ public static class PdfDocumentOutputWriter
                 token.ThrowIfCancellationRequested();
                 if (fpdf_annot.FPDFPageRemoveAnnot(page, ordinal) == 0) throw new IOException("Native PDF layer removal failed.");
             }
-            int retained = count - removed.Length;
+            int retained = count - removed.Length + (intent.Edits.IsDefaultOrEmpty ? 0 : intent.Edits.Count(edit => edit.SourceOrdinal is null));
             if (fpdf_annot.FPDFPageGetAnnotCount(page) != retained) throw new IOException("Native PDF layer count disagrees.");
             return retained;
         }
@@ -213,6 +233,8 @@ public static class PdfDocumentOutputWriter
                         if (PdfNativeGeometry.Read(page).QuarterTurns != intent.QuarterTurns) throw new IOException("Prepared JPEG rotation differs.");
                         PdfJpegSource.Verify(page, plan.Sources[intent.Source], jpeg, token);
                     }
+                    if (intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty)
+                        VerifyEditedLayers(page, intent, counts[index], token);
                     metadata.Add(new(index, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page), 72, 72,
                         Pdf: PdfNativeGeometry.Read(page)));
                 }
@@ -221,6 +243,23 @@ public static class PdfDocumentOutputWriter
         }
         finally { fpdfview.FPDF_CloseDocument(document); }
         token.ThrowIfCancellationRequested(); return new(guard.Length, sha256, plan.Pages.Length, passthrough, metadata.MoveToImmutable());
+    }
+
+    /// <summary>Maps original edit identities through explicit removals and checks saved metadata/AP in the reopened PDF.</summary>
+    private static void VerifyEditedLayers(FpdfPageT page, NativeOutputPage intent, int retainedCount, CancellationToken token)
+    {
+        int[] removed = intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.Order().ToArray();
+        int additions = intent.Edits.Count(edit => edit.SourceOrdinal is null);
+        int nextNew = retainedCount - additions;
+        var geometry = PdfSourceGeometry.TryCreate(intent.Page) ?? throw new FileMetadataMismatchException();
+        foreach (var edit in intent.Edits)
+        {
+            token.ThrowIfCancellationRequested();
+            int ordinal = edit.SourceOrdinal is { } source ? source - removed.Count(value => value < source) : nextNew++;
+            var annotation = fpdf_annot.FPDFPageGetAnnot(page, ordinal) ?? throw new FileMetadataMismatchException();
+            try { PdfEditableAnnotation.Verify(annotation, edit, geometry.Denormalize(edit.Bounds), intent.Page.Pdf!.QuarterTurns); }
+            finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
+        }
     }
 
     /// <summary>Computes physical evidence with the one reused bounded buffer, never storing/logging document bytes.</summary>

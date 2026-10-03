@@ -32,8 +32,8 @@ new AP unsupported» ниже описывают только текущую н�
   ошибка сохранения без потери черновика. Проверить результат independent reader
   и finite GUI с supervisor. До этих проверок PDF note parity не объявлять.
 
-Перед реализацией appearance дополнить native API/font/resource задание по
-фактическим возможностям выбранного backend; общий Domain/Application контракт
+Конкретный native API/font/resource контракт: [задание PDF authoring](pdf-note-authoring-assignment.md).
+Общий Domain/Application контракт
 заметок уже существует. Состояние сейчас: чтение/просмотр исходных PDF layers
 подключены, редактирование/new AP и полная приёмка ещё не завершены.
 
@@ -342,14 +342,14 @@ new AP unsupported» ниже описывают только текущую н�
    original removal ordinal before changing the temporary in-memory page. Remove
    hidden or explicitly removed entries descending and verify remaining count;
    retain native AP/resources for PDFium rendering exactly once. No source save,
-   actions/scripts, font substitution or permission inference. New/changed PDF
-   authoring metadata remains explicit unsupported pending full AP authoring.
+   actions/scripts, font substitution or permission inference. Supported DocView
+   authoring now precedes this filter; see the PDF authoring assignment above.
    All/Hidden needs no author-text decode, and hidden mode does not alter output.
    Strict group decoding charges <=8 Mi aggregate characters and closes each
    borrowed annotation handle before removal. Existing inspected strings keep
    tolerant opaque semantics; this stricter reader is only for actual filtering.
    Native PDF group filtering/original removals and strict bounded author reads
-   now compile. New/changed PDF AP remains unsupported. Native appearance/source
+   now compile. Supported new/changed DocView AP is connected. Native appearance/source
    preservation/framing/filter tests and GUI remain in the stage acceptance phase.
    Physical Wang Keep assignment before code (DIV-084): native Orientation=1
    pages with known frame/marker/text/note/embedded-image semantics may preserve
@@ -409,8 +409,8 @@ new AP unsupported» ниже описывают только текущую н�
    positive finite Rect, nonempty bounded normal AP and parsed objects; refuse
    hidden/invisible/no-view/no-zoom/no-rotate/toggle flags, optional content,
    annotation-level alpha/blend overrides, linked/action/stateful semantics and
-   malformed/missing AP. Changed/new AP and protected/form containers remain
-   unsupported. Charge AP probe bytes and object counts cumulatively per page;
+   malformed/missing AP. Changed/new supported DocView AP uses the same admission;
+   protected/form containers remain unsupported. Charge AP probe bytes and object counts cumulatively per page;
    native decompression/parsing remains under the parent's 512 MiB/5 min job.
    PDFium flatten may skip unsupported AP while deleting Annots, so its success
    code alone is insufficient. Capture bounded normal-display pixels before
@@ -470,10 +470,12 @@ revision/current-author/current-access orchestration добавлены. SQL cur
 read использует исходный ФИО/SID, без DDL. Native selected-IFD tag reader,
 one-shot metadata host/transport/provider подключены через Application port;
 PDF возвращает bounded strict Unicode labels/text, normalized fractional rectangles
-и source identities, но AP/fonts/forms remain opaque/readonly; orientation!=1 non-editable.
+и source identities; чужие AP/fonts/forms remain opaque/readonly. Собственный PDF
+version-1 profile допускает edit при совпадающей native rotation; TIFF orientation!=1 non-editable.
 Portable `DocumentEditorViewModel.Annotations` содержит captured intents/observed
 commands и local selection/filter. TIFF renderer использует modified metadata;
-PDF сохраняет native AP и фильтрует исходные ordinals, новые AP ещё не поддержаны.
+PDF сохраняет исходные native AP и поддерживает собственные новые vector AP;
+после authoring фильтрует ordinals. Сохранённые metadata/AP проверяются при reopen.
 Нет eager document-wide tag/frame loading. Полный renderer/writer/coordinate
 normalization, stamp policy, raster import, portable visual hookup и WPF UI ещё
 не завершены. Новые B12 tests/GUI ожидают всей logic/visual согласно stage cycle;

@@ -105,7 +105,7 @@ public sealed partial class ProcessEditingArtifactProvider
             }
             string outputPath = PrivateArtifactCleanupProtocol.Resolve(outputTarget);
             int? firstSave = null;
-            if (pages.Any(page => page.Edits.Any(edit => edit.SourceOrdinal is null)))
+            if (format == "TIF" && pages.Any(page => page.Edits.Any(edit => edit.SourceOrdinal is null)))
             {
                 long seconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 if (seconds is <= 0 or > int.MaxValue) throw new DocumentContentException("Время создания аннотаций не представимо в формате TIFF.");
