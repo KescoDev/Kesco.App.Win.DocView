@@ -48,7 +48,7 @@ internal static class Program
                 else
                 {
                     frame = decoder.Render(request);
-                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp);
+                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView);
                 }
             }
             catch (Exception error)

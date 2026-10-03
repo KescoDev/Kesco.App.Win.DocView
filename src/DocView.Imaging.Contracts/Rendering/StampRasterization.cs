@@ -1,10 +1,25 @@
 namespace DocView.Imaging.Contracts;
 
 /// <summary>Original page coordinates used by persisted stamp geometry, before saved/viewer rotations.</summary>
-/// <remarks>TIFF uses native pixel dimensions and physical density. PDF uses the legacy integer 200-DPI
-/// raster dimensions and 200 DPI, never PDF points or viewport pixels. The producer must explicitly resolve
+/// <remarks>TIFF uses native pixel dimensions and physical density. PDF uses the legacy integer raster grid,
+/// with 200 DPI reduced for pages longer than 24 inches, never PDF points or viewport pixels. The producer must explicitly resolve
 /// this space from actual source metadata; the compositor must not guess missing density.</remarks>
 public sealed record StampPageSpace(int Width, int Height, double DpiX, double DpiY);
+
+/// <summary>Source coordinate evidence captured during the same render, for correctly placing persisted DB overlays.</summary>
+/// <remarks>Optional when native source-space parity is unknown. Not file/content authority or cache evidence;
+/// producer owns exact mapping through crop/flip/rotation. Ordinary viewing must not invent missing stamp metadata.</remarks>
+public sealed record StampPageView(StampPageSpace Page, AnnotationRasterTransform PageToFrame, int PageIndex, int QuarterTurns)
+{
+    /// <summary>Rejects malformed optional geometry on either side of IPC, without allocating native-sized page pixels.</summary>
+    public void Validate()
+    {
+        if (Page is not { Width: > 0, Height: > 0 } page || !double.IsFinite(page.DpiX) || !double.IsFinite(page.DpiY) ||
+            page.DpiX <= 0 || page.DpiY <= 0 || PageIndex < 0 || QuarterTurns is < 0 or > 3)
+            throw new ArgumentException("Invalid stamp source geometry.");
+        PageToFrame.Validate();
+    }
+}
 
 /// <summary>Persisted one-page placement, expressed in clockwise-saved page coordinates rather than WPF DIPs.</summary>
 /// <remarks>Zoom is not a rendering input: the verified legacy RawStamp/DrawStamps path ignores it. Keep its

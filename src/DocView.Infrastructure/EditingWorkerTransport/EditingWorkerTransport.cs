@@ -42,7 +42,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
         if (reply.Error is not null)
         {
-            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 ||
+            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null ||
                 reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
                 throw new InvalidDataException("Malformed editing preview failure.");
             throw new EditingPageRenderFailureException(reply.Error);
@@ -52,8 +52,11 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||
             reply.PageCount != request.ExpectedPages || reply.DecodeMilliseconds < 0)
             throw new InvalidDataException("Unbounded/inconsistent editing preview.");
+        reply.StampView?.Validate();
+        if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
+            throw new InvalidDataException("Stamp source geometry does not match rendered page.");
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
-        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds);
+        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView);
     }
 
     /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>

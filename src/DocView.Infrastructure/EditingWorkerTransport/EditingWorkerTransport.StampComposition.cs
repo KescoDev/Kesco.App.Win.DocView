@@ -37,6 +37,6 @@ internal sealed partial class EditingWorkerTransport
             throw new InvalidDataException("Invalid stamp composition output.");
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
         // A base file stamp does not describe DB overlays. Never forward base-only evidence into rendition reuse.
-        return new PageFrame(frame.PageCount, frame.Width, frame.Height, pixels, checked(frame.DecodeMilliseconds + reply.ElapsedMilliseconds));
+        return new PageFrame(frame.PageCount, frame.Width, frame.Height, pixels, checked(frame.DecodeMilliseconds + reply.ElapsedMilliseconds), StampView: frame.StampView);
     }, TimeSpan.FromSeconds(30), token);
 }

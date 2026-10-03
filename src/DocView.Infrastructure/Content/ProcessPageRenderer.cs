@@ -53,7 +53,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
                 if (reply.Error is not null)
                 {
-                    if (reply.ByteCount != 0) throw new InvalidDataException("Invalid error frame.");
+                    if (reply.ByteCount != 0 || reply.StampView is not null) throw new InvalidDataException("Invalid error frame.");
                     if (reply.Error == "MissingFile") continue;
                     throw new PreviewException(reply.Error switch
                     {
@@ -68,12 +68,15 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
                     (long)reply.Width * reply.Height > PageProtocol.MaxPixels || reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= pageIndex)
                     throw new InvalidDataException("Unbounded decoder frame.");
+                reply.StampView?.Validate();
+                if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
+                    throw new InvalidDataException("Stamp source geometry does not match rendered page.");
                 byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, linked.Token).ConfigureAwait(false);
                 linked.Token.ThrowIfCancellationRequested();
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     image.ImageId, pageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
-                    reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null);
+                    reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView);
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
@@ -122,7 +125,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid cache probe reply.");
             json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
             var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing cache probe reply.");
-            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0)
+            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null)
                 throw new InvalidDataException("Cache probe returned an unexpected pixel frame.");
             if (reply.Error == "MissingFile") return false;
             if (reply.Error is not null) throw new PreviewException("Не удалось проверить исходный файл перед повторным просмотром. Обновите документ.");

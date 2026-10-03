@@ -39,7 +39,7 @@ internal static class AnnotationRenderHost
                 begin.Mode, begin.CurrentGroup, groups.MoveToImmutable());
             AnnotationRenderProtocol.Validate(plan);
             using var decoder = new PageDecoder(new SkiaAnnotationRasterizer()); var frame = decoder.Render(begin.Request, plan);
-            Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds));
+            Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, StampView: frame.StampView));
             output.Write(frame.Pixels); output.Flush(); return 0;
 
             void Charge(int count)

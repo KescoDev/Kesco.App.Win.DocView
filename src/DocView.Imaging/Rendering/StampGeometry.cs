@@ -8,6 +8,21 @@ namespace DocView.Imaging;
 /// producer before composing the current page-to-preview/output transform. Native/image ownership stays outside.</remarks>
 public static class StampGeometry
 {
+    /// <summary>Reconstructs the legacy PDF raster coordinate grid, including its reduced DPI for pages longer than 24 inches.</summary>
+    /// <remarks>ImageModel.TryReadPdf receives SizeF extents, truncates scaled 200 DPI, then PageModel truncates
+    /// pixel extents. Preserve that order independently of the preview's resolution. Extreme extents yielding
+    /// zero DPI/dimensions are unsupported for stamps, not a request for a guessed replacement resolution.</remarks>
+    public static StampPageSpace PdfPageSpace(double widthPoints, double heightPoints)
+    {
+        float width = (float)widthPoints, height = (float)heightPoints;
+        if (!float.IsFinite(width) || !float.IsFinite(height) || width <= 0 || height <= 0)
+            throw new UnsupportedDocumentFeaturesException();
+        float longest = Math.Max(width, height);
+        int dpi = (int)(200 * (longest <= 1728 ? 1 : 1728 / longest));
+        if (dpi <= 0) throw new UnsupportedDocumentFeaturesException();
+        return new(Dimension(width * (double)dpi / 72), Dimension(height * (double)dpi / 72), dpi, dpi);
+    }
+
     /// <summary>Maps unrotated decoded bitmap edges to original-page edges, retaining the server's arbitrary stamp angle.</summary>
     public static AnnotationRasterTransform BitmapToPage(StampPageSpace page, StampBitmap bitmap, StampPlacement placement)
     {

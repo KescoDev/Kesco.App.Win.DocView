@@ -142,7 +142,8 @@ public sealed class PageDecoder : IDisposable
                 }
                 finally { pin.Free(); }
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY);
-                return new(count, size.Width, size.Height, pixels, 0);
+                var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
+                return frame with { StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame) };
             }
             finally { fpdfview.FPDF_ClosePage(page); }
         }

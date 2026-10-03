@@ -33,7 +33,10 @@ composition, placement/move/output и приёмка незавершены. Э�
 - `PageModel.GetStampRectangleOnOriginal/SetStamp`, `ImageModel.SetRawStamps`:
   физический размер рисунка определяется pixel dimensions/DPI, затем DPI страницы;
   восстановление положения учитывает отдельный сохранённый page rotation. Для PDF
-  legacy `ImageModel.PdfResolutionForView=200`; это не WPF DIP и не PDF points.
+  legacy `ImageModel.PdfResolutionForView=200`, но `TryReadPdf` уменьшает целый DPI
+  при длинной стороне >24 дюймов: `(int)(200 * min(1,1728/maxPointExtent))`.
+  PageSizes сначала имеют SizeF precision; pixel dimensions затем усечены до int.
+  Это не WPF DIP и не PDF points; постоянные 200 DPI для большого PDF неверны.
   Сохранить проверяемое преобразование единиц; не подставлять масштаб viewport.
 - `DocSignatureDALC.AddStamp/AddStampDSP/AddSign` и серверный insert trigger:
   виды 100/101, actual actor/time/identity принадлежат БД. Сервер выбирает угол
@@ -168,7 +171,7 @@ composition, placement/move/output и приёмка незавершены. Э�
    rotated bitmap, UI DIP coordinates or permanently changed page is necessary.
    Stamp Zoom remains in DB review/CAS but does not scale this legacy editor path:
    RawStamp has no Zoom and both preview/save DrawStamps use the same rectangle.
-   PDF input uses the verified legacy 200-DPI raster coordinate dimensions, not
+   PDF input uses the verified legacy size-dependent integer-DPI coordinate dimensions, not
    PDF points; caller must supply that explicit page space. Do not infer it from
    the current thumbnail size. Unknown DPI/invalid/overflow geometry fails.
    Implement a pure bitmap-edge affine layout plus a worker-local Skia compositor
@@ -208,6 +211,24 @@ composition, placement/move/output и приёмка незавершены. Э�
    Existing imaging/renderer/architecture regression suite: 33 PASS; focused
    format/verify and Release build: 0 warnings/errors. These do not constitute
    coverage of the newly introduced composition mode.
+   Source-space assignment before code: attach optional validated `StampPageView`
+   metadata to the same rendered frame/reply, not a separately reopened file probe.
+   It contains legacy page pixel/DPI space and its exact current page-to-frame map.
+   PDF uses the verified 200-DPI/24-inch rule with original SizeF conversion and
+   integer truncation; map its integer grid back into actual PDF point extents before
+   the existing crop/flip/rotation preview map. TIFF initially provides this only
+   for orientation=1 with positive physical X/Y resolution; other orientation/WIC
+   parity is not yet proven. Missing metadata does not disable ordinary page preview,
+   but future stamp composition must reject it explicitly, never infer screen DPI.
+   Validate optional metadata at each parent IPC boundary. Old replies with no
+   metadata remain ordinary-preview compatible and cannot enable stamp placement.
+   Implemented same-render `StampPageViewFactory` and optional page-frame/stdio
+   metadata, checked by both archive and editing parent transports. It carries
+   source page index and applied quarter-turns as well as the map; composition
+   preserves that geometry but not file-only cache evidence. `StampGeometry.PdfPageSpace`
+   now implements the audited size-dependent DPI rule. No view inference is needed.
+   Release build/format pass; dedicated boundary/large-PDF/native-orientation corpus
+   remains in the stage acceptance phase.
 4. **Placement/commit:** portable captured intent и предварительный слой без
    выдуманного DB ID. Dirty guard ведёт к реальному B13 receipt; пока его нет,
    исходный dirty draft не объявлять saved и stamp mutation не разрешать.
