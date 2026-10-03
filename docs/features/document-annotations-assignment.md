@@ -471,7 +471,8 @@ read использует исходный ФИО/SID, без DDL. Native select
 one-shot metadata host/transport/provider подключены через Application port;
 PDF возвращает bounded strict Unicode labels/text, normalized fractional rectangles
 и source identities; чужие AP/fonts/forms remain opaque/readonly. Собственный PDF
-version-1 profile допускает edit при совпадающей native rotation; TIFF orientation!=1 non-editable.
+version-1 profile сохраняет направление текста через native page rotation;
+TIFF orientation!=1 non-editable.
 Portable `DocumentEditorViewModel.Annotations` содержит captured intents/observed
 commands и local selection/filter. TIFF renderer использует modified metadata;
 PDF сохраняет исходные native AP и поддерживает собственные новые vector AP;

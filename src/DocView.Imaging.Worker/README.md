@@ -71,8 +71,8 @@ before/after rendition validation and native reload, before spatial edits.
 PDF preview/output now compose `SkiaPdfAnnotationAppearance` through
 `IPdfAnnotationAppearance`: bounded vector notes, strict editable font embedding,
 versioned metadata, native Form AP and closed-output metadata verification.
-Unknown original annotations retain native rendering; reauthoring after saved
-native rotation changes is still gated. New note fidelity/font/GUI acceptance
+Unknown original annotations retain native rendering; own note authoring preserves
+captured text direction after native page rotation. New note fidelity/font/GUI acceptance
 remains pending; see [assignment](../../docs/features/pdf-note-authoring-assignment.md).
 No whole-page raster replaces PDF content. Unsupported flags/appearance cases
 still fail; native corpus/GUI/performance acceptance remains pending (DIV-097).

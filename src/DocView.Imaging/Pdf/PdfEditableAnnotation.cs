@@ -8,8 +8,8 @@ namespace DocView.Imaging;
 
 /// <summary>Versioned metadata for DocView-authored vector notes, separate from standard PDF author/text fields.</summary>
 /// <remarks>This profile grants format capability only, never authenticity or permission. Malformed or
-/// foreign profiles stay non-editable and retain their native appearance. A changed page rotation currently
-/// remains viewable but needs a richer orientation edit contract before regenerating its text appearance.</remarks>
+/// foreign profiles stay non-editable and retain their native appearance. The captured creation orientation
+/// survives page rotations; the authoring adapter retains it when moving/resizing or changing text/style.</remarks>
 internal static class PdfEditableAnnotation
 {
     private const string Key = "DocViewNote";
@@ -28,9 +28,12 @@ internal static class PdfEditableAnnotation
     private sealed record Profile(int Version, string Kind, NativeAnnotationStyle Style, string? IndexLabel,
         int NativeQuarterTurns, NativePdfBox NativeBounds);
 
+    /// <summary>Supported managed metadata plus the original native orientation, never a permission or native resource.</summary>
+    internal sealed record Supported(NativeAnnotationMark Mark, int NativeQuarterTurns);
+
     /// <summary>Recognizes complete supported metadata without rewriting unknown keys or treating an opaque AP as empty.</summary>
-    internal static NativeAnnotationMark? TryRead(FpdfAnnotationT annotation, int ordinal, NativeAnnotationBounds bounds,
-        int pageTurns, string? group, string? text)
+    internal static Supported? TryRead(FpdfAnnotationT annotation, int ordinal, NativeAnnotationBounds bounds,
+        string? group, string? text)
     {
         if (fpdf_annot.FPDFAnnotGetSubtype(annotation) != 13 || fpdf_annot.FPDFAnnotHasKey(annotation, Key) == 0) return null;
         try
@@ -38,7 +41,7 @@ internal static class PdfEditableAnnotation
             string? value = PdfAnnotationMetadataReader.ReadString(annotation, Key, MaximumMetadataCharacters, strict: true);
             if (value is null) return null;
             var profile = JsonSerializer.Deserialize<Profile>(value, Options);
-            if (profile is null || profile.Version != 1 || profile.NativeQuarterTurns != pageTurns ||
+            if (profile is null || profile.Version != 1 || profile.NativeQuarterTurns is < 0 or > 3 ||
                 fpdf_annot.FPDFAnnotGetFlags(annotation) != 4 || fpdf_annot.FPDFAnnotGetObjectCount(annotation) != 1)
                 return null;
             foreach (string key in new[] { "A", "AA", "AS", "OC", "CA", "BM", "Popup", "IRT" })
@@ -50,7 +53,7 @@ internal static class PdfEditableAnnotation
                 profile.NativeBounds != new NativePdfBox(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top)) return null;
             var result = new NativeAnnotationMark(ordinal, profile.Kind, bounds, group, profile.IndexLabel, profile.Style, text, CanEdit: true);
             AnnotationInspectionProtocol.Validate(result);
-            return result;
+            return new(result, profile.NativeQuarterTurns);
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or UnsupportedDocumentFeaturesException or ArgumentException)
         { return null; }
@@ -71,7 +74,7 @@ internal static class PdfEditableAnnotation
 
     /// <summary>Checks persisted authoring fields and the native Form appearance after closing/reopening output.</summary>
     /// <remarks>Pure page crop/rotation leave annotation Rect in original user space. This check deliberately
-    /// uses those original coordinates, not the later viewport or the current edit-capability rotation gate.
+    /// uses those original coordinates and captured direction, not the later viewport or the output itself.
     /// It is a receipt integrity check, not independent-reader pixel/font fidelity acceptance.</remarks>
     internal static void Verify(FpdfAnnotationT annotation, NativeAnnotationEdit edit, NativePdfBox nativeBounds, int pageTurns)
     {

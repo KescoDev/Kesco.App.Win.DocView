@@ -53,9 +53,9 @@ internal static class PdfAnnotationMetadataReader
                         bounds = geometry.Normalize(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top);
                 }
                 // Only our complete versioned profile permits authoring; a generic /Rect and /Contents do not.
-                marks[index] = bounds is not null && prepared.Pdf is { } native &&
-                    PdfEditableAnnotation.TryRead(annotation, index, bounds, native.QuarterTurns, group, text) is { } editable
-                    ? editable : new(index, kind, bounds, group, Text: text);
+                marks[index] = bounds is not null &&
+                    PdfEditableAnnotation.TryRead(annotation, index, bounds, group, text) is { } editable
+                    ? editable.Mark : new(index, kind, bounds, group, Text: text);
                 remaining -= (marks[index].IndexLabel?.Length ?? 0) + (marks[index].Style?.Font?.Family.Length ?? 0);
                 if (remaining < 0) throw new UnsupportedDocumentFeaturesException();
                 AnnotationInspectionProtocol.Validate(marks[index]);

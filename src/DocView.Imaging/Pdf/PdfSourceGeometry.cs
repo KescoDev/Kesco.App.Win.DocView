@@ -104,12 +104,25 @@ internal sealed class PdfSourceGeometry
         return (point.X + visible.Left, visible.Top - point.Y);
     }
 
-    /// <summary>Places a local bottom-left vector appearance in the original page's user space, undoing native rotation once.</summary>
-    internal (double A, double B, double C, double D, double E, double F) PlaceAppearance(NativeAnnotationBounds bounds)
+    /// <summary>Places a local bottom-left appearance, preserving its captured relative direction through native page rotation.</summary>
+    internal (double A, double B, double C, double D, double E, double F) PlaceAppearance(NativeAnnotationBounds bounds, int clockwiseQuarterTurns)
     {
-        var origin = Inverse(bounds.X, bounds.Y + bounds.Height);
-        var x = Inverse(bounds.X + 1, bounds.Y + bounds.Height);
-        var y = Inverse(bounds.X, bounds.Y + bounds.Height - 1);
+        if (clockwiseQuarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(clockwiseQuarterTurns));
+        double width = clockwiseQuarterTurns % 2 == 0 ? bounds.Width : bounds.Height;
+        double height = clockwiseQuarterTurns % 2 == 0 ? bounds.Height : bounds.Width;
+        (double X, double Y) Map(double localX, double localY)
+        {
+            double topY = height - localY;
+            var point = clockwiseQuarterTurns switch
+            {
+                1 => (X: height - topY, Y: localX),
+                2 => (X: width - localX, Y: height - topY),
+                3 => (X: topY, Y: width - localX),
+                _ => (X: localX, Y: topY)
+            };
+            return Inverse(bounds.X + point.X, bounds.Y + point.Y);
+        }
+        var origin = Map(0, 0); var x = Map(1, 0); var y = Map(0, 1);
         return (x.X - origin.X, x.Y - origin.Y, y.X - origin.X, y.Y - origin.Y, origin.X, origin.Y);
     }
 }

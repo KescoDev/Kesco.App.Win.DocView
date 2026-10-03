@@ -24,6 +24,7 @@ public static class PdfDocumentOutputWriter
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan);
         var sources = new Source?[plan.Sources.Length]; var counts = new int[plan.Pages.Length];
+        var authored = new ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[plan.Pages.Length];
         byte[] buffer = new byte[128 * 1024];
         fpdfview.FPDF_InitLibrary();
         try
@@ -45,9 +46,9 @@ public static class PdfDocumentOutputWriter
                 if (copied != source.Guard.Length) throw new FileMetadataMismatchException();
                 output.Flush(flushToDisk: true);
             }
-            else WritePages(plan, Borrow, counts, pdfAppearance, token);
+            else WritePages(plan, Borrow, counts, authored, pdfAppearance, token);
             token.ThrowIfCancellationRequested();
-            return Reopen(plan, counts, passthrough, buffer, token);
+            return Reopen(plan, counts, authored, passthrough, buffer, token);
         }
         finally
         {
@@ -122,6 +123,7 @@ public static class PdfDocumentOutputWriter
 
     /// <summary>Uses per-page temporary ownership to prevent native pattern edits from changing shared source/neighbor resources.</summary>
     private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts,
+        ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored,
         IPdfAnnotationAppearance? pdfAppearance, CancellationToken token)
     {
         var appearanceBudget = new PdfAnnotationAuthoring.Budget();
@@ -144,7 +146,7 @@ public static class PdfDocumentOutputWriter
                     int sourceIndex = intent.Page.SourcePageIndex;
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(onePage, source.Document, ref sourceIndex, 1, 0) == 0)
                         throw new IOException("Native PDF page import failed.");
-                    counts[index] = ApplyLayers(onePage, intent, sourceLayers, pdfAppearance, appearanceBudget, token);
+                    counts[index] = ApplyLayers(onePage, intent, sourceLayers, pdfAppearance, appearanceBudget, token, out authored[index]);
                     if (intent.Annotations == NativeAnnotationOutput.Burn)
                     {
                         PdfAnnotationBurn.Apply(onePage, counts[index], token);
@@ -180,8 +182,10 @@ public static class PdfDocumentOutputWriter
 
     /// <summary>Removes only explicit original ordinals, descending so native index shifts cannot target another layer.</summary>
     private static int ApplyLayers(FpdfDocumentT onePage, NativeOutputPage intent, int sourceLayers,
-        IPdfAnnotationAppearance? pdfAppearance, PdfAnnotationAuthoring.Budget appearanceBudget, CancellationToken token)
+        IPdfAnnotationAppearance? pdfAppearance, PdfAnnotationAuthoring.Budget appearanceBudget, CancellationToken token,
+        out ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer> authored)
     {
+        authored = [];
         var page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new IOException("Imported native PDF page missing.");
         try
         {
@@ -190,7 +194,7 @@ public static class PdfDocumentOutputWriter
             if (count != sourceLayers) throw new FileMetadataMismatchException();
             if (!intent.RemovedOrdinals.IsDefault && intent.RemovedOrdinals.Any(value => value >= count)) throw new FileMetadataMismatchException();
             if (intent.Annotations != NativeAnnotationOutput.Remove)
-                PdfAnnotationAuthoring.Apply(onePage, page, intent.Page, intent.Edits, pdfAppearance, appearanceBudget, token);
+                authored = PdfAnnotationAuthoring.Apply(onePage, page, intent.Page, intent.Edits, pdfAppearance, appearanceBudget, token);
             int[] removed = intent.Annotations == NativeAnnotationOutput.Remove ? Enumerable.Range(0, count).Reverse().ToArray() :
                 intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.OrderDescending().ToArray();
             foreach (int ordinal in removed)
@@ -206,7 +210,8 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Requires independently readable closed output, ordered dimensions/layer counts and its actual fingerprint.</summary>
-    private static PreparedNativeOutput Reopen(NativeOutputPlan plan, int[] counts, bool passthrough, byte[] buffer, CancellationToken token)
+    private static PreparedNativeOutput Reopen(NativeOutputPlan plan, int[] counts,
+        ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored, bool passthrough, byte[] buffer, CancellationToken token)
     {
         using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (guard.Length is <= 0 || guard.Length > plan.MaximumBytes) throw new IOException("Invalid prepared PDF output length.");
@@ -234,7 +239,7 @@ public static class PdfDocumentOutputWriter
                         PdfJpegSource.Verify(page, plan.Sources[intent.Source], jpeg, token);
                     }
                     if (intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty)
-                        VerifyEditedLayers(page, intent, counts[index], token);
+                        VerifyEditedLayers(page, intent, authored[index], token);
                     metadata.Add(new(index, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page), 72, 72,
                         Pdf: PdfNativeGeometry.Read(page)));
                 }
@@ -246,18 +251,18 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Maps original edit identities through explicit removals and checks saved metadata/AP in the reopened PDF.</summary>
-    private static void VerifyEditedLayers(FpdfPageT page, NativeOutputPage intent, int retainedCount, CancellationToken token)
+    private static void VerifyEditedLayers(FpdfPageT page, NativeOutputPage intent,
+        ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer> expected, CancellationToken token)
     {
         int[] removed = intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.Order().ToArray();
-        int additions = intent.Edits.Count(edit => edit.SourceOrdinal is null);
-        int nextNew = retainedCount - additions;
+        if (expected.IsDefault || expected.Length != intent.Edits.Length) throw new FileMetadataMismatchException();
         var geometry = PdfSourceGeometry.TryCreate(intent.Page) ?? throw new FileMetadataMismatchException();
-        foreach (var edit in intent.Edits)
+        foreach (var layer in expected)
         {
             token.ThrowIfCancellationRequested();
-            int ordinal = edit.SourceOrdinal is { } source ? source - removed.Count(value => value < source) : nextNew++;
+            int ordinal = layer.Ordinal - removed.Count(value => value < layer.Ordinal);
             var annotation = fpdf_annot.FPDFPageGetAnnot(page, ordinal) ?? throw new FileMetadataMismatchException();
-            try { PdfEditableAnnotation.Verify(annotation, edit, geometry.Denormalize(edit.Bounds), intent.Page.Pdf!.QuarterTurns); }
+            try { PdfEditableAnnotation.Verify(annotation, layer.Edit, geometry.Denormalize(layer.Edit.Bounds), layer.NativeQuarterTurns); }
             finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
         }
     }

@@ -51,9 +51,18 @@ PDFium `FPDFAnnot_AppendObject` поддерживает Stamp/Ink, а публ�
    Edit допускается только после полной проверки поддерживаемой формы.
 5. **Geometry:** appearance local bottom-left → native page через обратное
    преобразование `PdfSourceGeometry`; `/Rect` задаётся отдельно. Original page
-   rotation/crop и editor transform применяются каждый один раз. Не объявлять
-   повторное редактирование повёрнутого AP поддержанным, если модель не хранит
-   ориентацию текста. Дополнить этот контракт до допуска соответствующего edit.
+   rotation/crop и editor transform применяются каждый один раз. Контракт повторного
+   редактирования после page rotation, установленный до расширения реализации:
+   version-1 profile хранит native rotation при первоначальном создании. SourceOrdinal
+   связывает edit с этим immutable profile, поэтому поворот текста не выводится из
+   текущего viewport и не теряется при move/resize/style edit. Разность текущего
+   native rotation и записанного даёт относительный поворот appearance. При нечётном
+   повороте локальные размеры меняются местами; векторная affine placement применяет
+   этот поворот до отображения в user space. Новый mark ориентирован по текущей
+   странице; старый сохраняет исходное направление. Worker возвращает внутренние
+   expected layer descriptors (ordinal/edit/orientation), чтобы closed reopen
+   сравнивал сохранённое направление с захваченным исходным, не с самим результатом.
+   Никаких новых UI/Domain-dependent native handles и переориентации строк по догадке.
 6. **Preview/output:** один native authoring adapter; исходные ordinal identities
    стабильны до removals; существующий layer заменяется на том же месте, новые
    добавляются в порядке intents. Viewer filter применяется после authoring,
@@ -97,9 +106,15 @@ Remove не генерирует AP; Burn проходит прежний native
 Содержимое не попадает в логи; существующий Application operation logger и
 safe worker error codes продолжают охватывать вызов.
 
-Осталось: ориентация текста после сохранённого page rotation (сейчас собственная
-заметка сохраняет appearance, но reauthoring при несовпадающем native rotation
-отклоняется); полные bidi/tab/font capabilities; WPF editor wiring и save B13;
+Дополнительно реализован контракт направления текста: source profile orientation
+сохраняется при move/resize/style edit, включая страницы после page rotation.
+Для нечётной разности поворотов меняются местами только локальные размеры AP,
+затем affine placement восстанавливает направление. Expected descriptors берутся
+из исходных facts/intents до removals и проверяются при closed reopen. Неизменённая
+собственная заметка вне обрезанной области не регенерируется и не мешает добавлению
+другой заметки. Проверка всех native combinations ещё впереди.
+
+Осталось: полные bidi/tab/font capabilities; WPF editor wiring и save B13;
 весь новый native/service/GUI corpus после logic/visual. Существующие исходные
 сторонние FreeText/Stamp не объявлены полностью редактируемыми. Новый backend
 ещё не проверен независимым reader и не является доказанной production parity.
@@ -108,4 +123,6 @@ safe worker error codes продолжают охватывать вызов.
 focused format/verify, 33 существующих ImagingTests/ProcessRendererTests/
 ArchitectureTests PASS; plan consistency 42 scenarios / 21 areas. Новых B12 tests
 и GUI пока нет по установленной последовательности этапа; эти результаты не
-проверяют новый note authoring/font/AP roundtrip.
+проверяют новый note authoring/font/AP roundtrip. После расширения направления
+текста повторно прошли Release build (0 warnings/errors), focused format/verify,
+33 существующих регрессии (25 s) и plan consistency. Новый corpus остаётся pending.

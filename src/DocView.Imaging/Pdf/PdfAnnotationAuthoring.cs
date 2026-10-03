@@ -12,6 +12,9 @@ namespace DocView.Imaging;
 /// Native imports, page handles and pinned encoded appearance buffers are owned only until each AP is attached.</remarks>
 internal static class PdfAnnotationAuthoring
 {
+    /// <summary>Captured pre-removal identity and direction for closed-output verification; strings remain borrowed from the immutable intent.</summary>
+    internal sealed record ExpectedLayer(int Ordinal, NativeAnnotationEdit Edit, int NativeQuarterTurns);
+
     /// <summary>Bounded cumulative native imported resources, shared across all pages of a single output request.</summary>
     internal sealed class Budget
     {
@@ -24,22 +27,21 @@ internal static class PdfAnnotationAuthoring
     }
 
     /// <summary>Revalidates source edit capabilities before appearance generation; no partial page is published.</summary>
-    internal static void Apply(FpdfDocumentT document, FpdfPageT page, NativeEditingPage prepared,
+    internal static ImmutableArray<ExpectedLayer> Apply(FpdfDocumentT document, FpdfPageT page, NativeEditingPage prepared,
         ImmutableArray<NativeAnnotationEdit> edits, IPdfAnnotationAppearance? backend, Budget budget, CancellationToken token)
     {
-        if (edits.IsDefaultOrEmpty) return;
-        if (backend is null) throw new UnsupportedDocumentFeaturesException();
+        if (edits.IsDefaultOrEmpty) return [];
         var geometry = PdfSourceGeometry.TryCreate(prepared) ?? throw new UnsupportedDocumentFeaturesException();
         int originalCount = fpdf_annot.FPDFPageGetAnnotCount(page);
         if (originalCount is < 0 or > AnnotationInspectionProtocol.MaximumMarks ||
             originalCount + edits.Count(edit => edit.SourceOrdinal is null) > AnnotationInspectionProtocol.MaximumMarks)
             throw new UnsupportedDocumentFeaturesException();
-        var targets = new HashSet<int>(); var unchanged = new HashSet<int>(); long characters = 0;
+        var targets = new HashSet<int>(); var unchanged = new HashSet<int>(); var orientations = new Dictionary<int, int>(); long characters = 0;
         foreach (var edit in edits)
         {
+            token.ThrowIfCancellationRequested();
             edit.Validate(); characters += edit.Characters;
-            if (characters > AnnotationInspectionProtocol.MaximumCharacters || edit.Bounds.X < 0 || edit.Bounds.Y < 0 ||
-                edit.Bounds.X + edit.Bounds.Width > prepared.Width || edit.Bounds.Y + edit.Bounds.Height > prepared.Height)
+            if (characters > AnnotationInspectionProtocol.MaximumCharacters)
                 throw new UnsupportedDocumentFeaturesException();
             if (edit.SourceOrdinal is not { } ordinal) continue;
             if (ordinal >= originalCount || !targets.Add(ordinal)) throw new FileMetadataMismatchException();
@@ -51,18 +53,27 @@ internal static class PdfAnnotationAuthoring
                 var bounds = geometry.Normalize(rect.Left, rect.Bottom, rect.Right, rect.Top) ?? throw new UnsupportedDocumentFeaturesException();
                 string? group = PdfAnnotationMetadataReader.ReadString(annotation, "T", AnnotationInspectionProtocol.MaximumLabelCharacters, true);
                 string? text = PdfAnnotationMetadataReader.ReadString(annotation, "Contents", AnnotationInspectionProtocol.MaximumTextCharacters, true);
-                if (PdfEditableAnnotation.TryRead(annotation, ordinal, bounds, prepared.Pdf!.QuarterTurns, group, text) is not { } original ||
-                    original.Kind != edit.Kind) throw new UnsupportedDocumentFeaturesException();
+                if (PdfEditableAnnotation.TryRead(annotation, ordinal, bounds, group, text) is not { } supported ||
+                    supported.Mark.Kind != edit.Kind) throw new UnsupportedDocumentFeaturesException();
+                var original = supported.Mark; orientations.Add(ordinal, supported.NativeQuarterTurns);
                 if (original.Bounds == edit.Bounds && original.Style == edit.Style && original.Group == edit.Group &&
                     original.IndexLabel == edit.IndexLabel && original.Text == edit.Text) unchanged.Add(ordinal);
             }
             finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
         }
+        var expected = ImmutableArray.CreateBuilder<ExpectedLayer>(edits.Length);
         foreach (var edit in edits)
         {
-            if (edit.SourceOrdinal is { } existing && unchanged.Contains(existing)) continue;
-            token.ThrowIfCancellationRequested(); byte[] appearance = backend.Create(edit, token); budget.Charge(appearance.Length);
             int ordinal = edit.SourceOrdinal ?? fpdf_annot.FPDFPageGetAnnotCount(page);
+            int orientation = edit.SourceOrdinal is { } source ? orientations[source] : prepared.Pdf!.QuarterTurns;
+            expected.Add(new(ordinal, edit, orientation));
+            if (edit.SourceOrdinal is { } existing && unchanged.Contains(existing)) continue;
+            if (edit.Bounds.X < 0 || edit.Bounds.Y < 0 || edit.Bounds.X + edit.Bounds.Width > prepared.Width ||
+                edit.Bounds.Y + edit.Bounds.Height > prepared.Height) throw new UnsupportedDocumentFeaturesException();
+            int relativeTurns = (prepared.Pdf!.QuarterTurns - orientation + 4) % 4;
+            var local = relativeTurns % 2 == 0 ? edit : edit with { Bounds = new(0, 0, edit.Bounds.Height, edit.Bounds.Width) };
+            token.ThrowIfCancellationRequested();
+            byte[] appearance = (backend ?? throw new UnsupportedDocumentFeaturesException()).Create(local, token); budget.Charge(appearance.Length);
             var annotation = edit.SourceOrdinal is null ? fpdf_annot.FPDFPageCreateAnnot(page, 13) : fpdf_annot.FPDFPageGetAnnot(page, ordinal);
             if (annotation is null) throw new InvalidDataException("PDF annotation allocation failed.");
             try
@@ -72,16 +83,17 @@ internal static class PdfAnnotationAuthoring
                 if (!float.IsFinite(rect.Left) || !float.IsFinite(rect.Right) || !float.IsFinite(rect.Top) || !float.IsFinite(rect.Bottom) ||
                     rect.Right <= rect.Left || rect.Top <= rect.Bottom || fpdf_annot.FPDFAnnotSetRect(annotation, rect) == 0 ||
                     fpdf_annot.FPDFAnnotSetFlags(annotation, 4) == 0) throw new UnsupportedDocumentFeaturesException();
-                PdfEditableAnnotation.Write(annotation, edit, new(rect.Left, rect.Bottom, rect.Right, rect.Top), prepared.Pdf!.QuarterTurns);
+                PdfEditableAnnotation.Write(annotation, edit, new(rect.Left, rect.Bottom, rect.Right, rect.Top), orientation);
                 // A fresh stream resets BBox/resources. Reopen the annotation to discard PDFium's old parsed-form cache.
                 ushort empty = 0;
                 if (fpdf_annot.FPDFAnnotSetAP(annotation, 0, ref empty) == 0) throw new InvalidDataException("PDF annotation appearance reset failed.");
             }
             finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
             annotation = fpdf_annot.FPDFPageGetAnnot(page, ordinal) ?? throw new InvalidDataException("PDF annotation missing after reset.");
-            try { Attach(document, annotation, appearance, geometry.PlaceAppearance(edit.Bounds), token); }
+            try { Attach(document, annotation, appearance, geometry.PlaceAppearance(edit.Bounds, relativeTurns), token); }
             finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
         }
+        return expected.MoveToImmutable();
     }
 
     /// <summary>Imports one local PDF page as an owned Form XObject; AppendObject alone transfers the form's ownership.</summary>

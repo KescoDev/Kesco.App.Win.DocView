@@ -207,8 +207,9 @@ removals; new layers append in intent order. `PdfEditableAnnotation` recognizes
 only bounded versioned DocView metadata with matching native geometry and Form AP;
 unknown profiles remain read-only. Unchanged supported marks retain their AP/fonts.
 Closed-output verification checks actual metadata/text/order/Rect and native Form
-presence. This is not full independent-reader fidelity, and reauthoring after a
-changed native page rotation remains gated pending a text-orientation contract.
+presence and captured original direction. Reauthoring after saved page rotation
+uses the original profile orientation and swapped local dimensions where needed;
+moving/resizing never implicitly turns text upright. This is not independent-reader fidelity.
 See [PDF authoring assignment](../../docs/features/pdf-note-authoring-assignment.md)
 and DIV-102; WPF editing, native acceptance and actual B13 archive save remain separate.
 
