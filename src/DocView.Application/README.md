@@ -233,7 +233,20 @@ its exclusions, not message-recipient/grant-editor semantics. SignaturePreferenc
 owns finite read/write access to MessageOnEndSign outside database/history transactions;
 failure stops the chooser before signing, read degradation uses the documented default.
 General link reviews preserve the source chronological role restriction for known
-dates; field links retain their separate server contracts. Runtime B11 acceptance is pending.
+dates; field links retain their separate server contracts. B11 local acceptance is
+recorded in docs/features/document-properties-validation.md.
 Production web URLs remain deferred. All services use common structured logging,
 cancellation and finite deadlines; no URI/page contents enter diagnostics.
+
+B12 DocumentEditingAccessService reads current exact-origin permission, all image
+signatures, later form signatures and complete document/image revisions before
+an edit owner can prepare a working source or accept a new operation. It returns
+no file handle and does not promise atomic server CAS; that separate B13 save
+capability follows ADR 0007. DocumentEditingSessionFactory/DocumentEditingSession
+prepare/recheck a clean baseline, own one bounded eight-slot operation queue and
+retain source leases required by graph/undo/redo. Typed metadata actions freeze on
+revocation/conflict; close drains every accepted request before lease release.
+Native source preparation/render/writing, shared-window composition and full
+editor UI/coverage remain in the B12 assignment. No save/reset-dirty API substitutes
+for the actual B13 receipt.
 

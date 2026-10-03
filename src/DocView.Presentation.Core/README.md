@@ -285,4 +285,5 @@ SourceDocumentSelectionViewModel retains the accepted query origin for link muta
 popup selection/neighbor helpers retain actual relation IDs and source sort/group rules.
 ElectronicFormPreviewService rechecks and selects actual persisted content, never a
 placeholder or a document inferred from a browser URL. All new state is framework-neutral.
-WPF SQL composition is connected; full B11 tests/SQL/GUI acceptance is pending.
+WPF SQL composition and full B11 local tests/SQL/GUI are accepted; production
+forms/accounting and B12 dirty/stamp editor remain separately tracked gates.

@@ -1,0 +1,282 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Threading.Channels;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Single owner of a private editing graph, its operation queue and all source artifact leases.</summary>
+/// <remarks>Created by DocumentEditingSessionFactory after authorized preparation/recheck. Every mutation,
+/// including undo/redo/import, rechecks the captured baseline. Revocation/conflict freezes further actions
+/// but retains the draft for explicit discard/reconciliation. One owned consumer runs away from the UI,
+/// preserving accepted request order; no timers except finite dependency deadlines and no detached tasks.
+/// Eight waiting slots bound backpressure: overflow returns Busy immediately. Cancellation before apply
+/// prevents mutation; after apply the actual Applied result survives cancellation/cleanup trouble.
+/// Dispose closes admission, cancels dependencies, completes all accepted requests and drains the consumer
+/// before disposing leases. Artifact adapters must have finite cancellation/cleanup contracts.
+/// There is intentionally no save/reset-dirty API until B13 supplies a confirmed content receipt.</remarks>
+public sealed class DocumentEditingSession : IAsyncDisposable
+{
+    /// <summary>Maximum retained initial/imported artifacts, including references in both history branches.</summary>
+    public const int MaximumArtifacts = 16;
+    /// <summary>Maximum waiting operations; one additional operation can be executing.</summary>
+    public const int QueueCapacity = 8;
+    private readonly DocumentEditingAccess access;
+    private readonly DocumentEditingAccessService authorization;
+    private readonly IEditingArtifactProvider provider;
+    private readonly ILogger<DocumentEditingSession> logger;
+    private readonly DocumentEditingState graph;
+    private readonly Dictionary<Guid, IEditingArtifactLease> artifacts = [];
+    private readonly Channel<Pending> queue = Channel.CreateBounded<Pending>(new BoundedChannelOptions(QueueCapacity)
+    { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly CancellationToken lifetimeToken;
+    private readonly TimeSpan operationTimeout;
+    private readonly Task consumer;
+    private DocumentEditingAvailability availability = DocumentEditingAvailability.Available;
+    private int closing;
+    // Concurrent disposal callers must observe the same fully drained cleanup, rather than only an admission flag.
+    private readonly object shutdownSync = new();
+    private Task? shutdown;
+
+    /// <summary>Exact authorized source identity shared by main/separate-window owners; this is not current permission.</summary>
+    public DocumentEditingAccess Baseline => access;
+    /// <summary>Detached clean opening state; later state is read through the same owned queue.</summary>
+    public DocumentEditingViewSnapshot InitialState { get; }
+
+    /// <summary>Transfers a validated prepared lease into a queue-owned graph; only the factory calls this constructor.</summary>
+    internal DocumentEditingSession(DocumentEditingAccess access, IEditingArtifactLease source, DocumentEditingAccessService authorization,
+        IEditingArtifactProvider provider, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout)
+    {
+        ValidateArtifact(source);
+        this.access = access; this.authorization = authorization; this.provider = provider; this.logger = logger;
+        this.operationTimeout = operationTimeout;
+        lifetimeToken = lifetime.Token;
+        graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
+        artifacts.Add(source.Id, source); InitialState = Capture();
+        // This owned worker offloads potentially large metadata batches and then awaits genuinely asynchronous ports.
+        consumer = Task.Run(ConsumeAsync);
+    }
+
+    /// <summary>Submits an immutable typed action; the returned task observes its real apply/cancellation outcome.</summary>
+    /// <remarks>Never waits for queue capacity and does not invoke providers on the caller thread.
+    /// Queue waiting counts toward the operation deadline. Accepted cancellation completes when the consumer
+    /// reaches that request; the finite running dependency deadline bounds the preceding request.
+    /// Caller owns/awaits this task. Rejected requests own no source resources and mutate nothing.</remarks>
+    public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (Volatile.Read(ref closing) != 0) return Task.FromResult(new EditingRequestResult(EditingRequestOutcome.Closed));
+        if (token.IsCancellationRequested) return Task.FromResult(new EditingRequestResult(EditingRequestOutcome.Cancelled));
+        var pending = new Pending(request, token, lifetimeToken, request is InsertEditingPages ? TimeSpan.FromMinutes(2) : operationTimeout);
+        if (queue.Writer.TryWrite(pending)) return pending.Completion.Task;
+        pending.Dispose();
+        return Task.FromResult(new EditingRequestResult(Volatile.Read(ref closing) == 0 ? EditingRequestOutcome.Busy : EditingRequestOutcome.Closed));
+    }
+
+    /// <summary>Processes accepted actions in order and completes every request, including queued shutdown cancellations.</summary>
+    private async Task ConsumeAsync()
+    {
+        try
+        {
+            await foreach (var pending in queue.Reader.ReadAllAsync().ConfigureAwait(false))
+            {
+                EditingRequestResult result;
+                try { result = await ProcessAsync(pending).ConfigureAwait(false); }
+                catch (Exception error)
+                {
+                    logger.LogError("Editing consumer rejected a request after {ExceptionType}", error.GetType().Name);
+                    result = new(EditingRequestOutcome.Failed, Error: "Не удалось выполнить действие редактора.");
+                }
+                pending.Completion.TrySetResult(result); pending.Dispose();
+            }
+        }
+        finally
+        {
+            // A fatal loop failure must never strand producers waiting for an unobserved completion.
+            Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
+            while (queue.Reader.TryRead(out var pending))
+            { pending.Completion.TrySetResult(new(EditingRequestOutcome.Closed)); pending.Dispose(); }
+        }
+    }
+
+    /// <summary>Rechecks permission, applies a complete validated domain delta, then retires unreferenced imported sources.</summary>
+    private async Task<EditingRequestResult> ProcessAsync(Pending pending)
+    {
+        var watch = Stopwatch.StartNew(); var operationId = Guid.NewGuid(); string outcome = "Failed";
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = operationId,
+            ["Operation"] = "Editing." + pending.Request.GetType().Name,
+            ["DocumentId"] = access.Image.DocumentId,
+            ["ImageId"] = access.Image.ImageId
+        });
+        logger.LogDebug("Editing action started: {Action}", pending.Request.GetType().Name);
+        try
+        {
+            pending.Token.ThrowIfCancellationRequested();
+            if (pending.Request is ReadEditingState) { outcome = "Unchanged"; return new(EditingRequestOutcome.Unchanged, Capture()); }
+            if (availability != DocumentEditingAvailability.Available)
+            { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
+            var check = await authorization.RecheckAsync(access, pending.Token).ConfigureAwait(false);
+            pending.Token.ThrowIfCancellationRequested();
+            if (check.Availability != DocumentEditingAvailability.Available)
+            {
+                availability = check.Availability; outcome = "Unavailable";
+                logger.LogWarning("Editing baseline frozen: {Availability}", availability);
+                return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
+            }
+            bool applied;
+            if (pending.Request is InsertEditingPages import)
+                applied = await InsertAsync(import, pending.Token).ConfigureAwait(false);
+            else
+            {
+                // No await separates the final cancellation check from the all-or-nothing metadata mutation.
+                pending.Token.ThrowIfCancellationRequested(); applied = Apply(pending.Request);
+            }
+            // The apply point has passed. Cleanup cancellation cannot turn an actual mutation into Cancelled.
+            await RetireUnusedAsync().ConfigureAwait(false);
+            outcome = applied ? "Applied" : "Unchanged";
+            return new(applied ? EditingRequestOutcome.Applied : EditingRequestOutcome.Unchanged, Capture());
+        }
+        catch (OperationCanceledException) when (pending.Token.IsCancellationRequested)
+        {
+            var result = lifetimeToken.IsCancellationRequested ? EditingRequestOutcome.Closed :
+                pending.Caller.IsCancellationRequested ? EditingRequestOutcome.Cancelled : EditingRequestOutcome.TimedOut;
+            outcome = result.ToString(); return new(result, Capture());
+        }
+        catch (ArgumentException)
+        { outcome = "Invalid"; return new(EditingRequestOutcome.Failed, Capture(), "Недопустимые параметры действия или страницы."); }
+        catch (Exception error)
+        {
+            logger.LogWarning("Editing action failed with {ExceptionType}", error.GetType().Name);
+            if (availability != DocumentEditingAvailability.Available)
+            { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
+            return new(EditingRequestOutcome.Failed, Capture(), "Не удалось подготовить или выполнить действие. Черновик сохранён.");
+        }
+        finally { logger.LogInformation("Editing action ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+    }
+
+    /// <summary>Typed dispatch contains all domain mutation calls; no UI event can inject arbitrary graph callbacks.</summary>
+    private bool Apply(EditingRequest request) => request switch
+    {
+        RevalidateEditing => false,
+        RotateEditingPages action => graph.Rotate(Selection(action.Pages), action.ClockwiseQuarterTurns),
+        FlipEditingPagesHorizontal action => graph.FlipHorizontal(Selection(action.Pages)),
+        FlipEditingPagesVertical action => graph.FlipVertical(Selection(action.Pages)),
+        CropEditingPage action => graph.Crop(action.Page, action.Crop),
+        UncropEditingPages action => graph.Uncrop(Selection(action.Pages)),
+        DeleteEditingPages action => graph.Delete(Selection(action.Pages)),
+        RestoreEditingPages action => graph.Restore(Selection(action.Pages)),
+        ShiftEditingPage action => graph.Shift(action.Page, action.Direction),
+        ColorEditingPages action => graph.SetColor(Selection(action.Pages), action.Color),
+        ChangeEditingOutput action => graph.SetOutputFormat(action.Format),
+        UndoEditing => graph.Undo(),
+        RedoEditing => graph.Redo(),
+        _ => throw new ArgumentException("Unknown editing request.", nameof(request))
+    };
+
+    /// <summary>Prepares only one imported source, rechecks after inspection and transfers ownership only at graph apply.</summary>
+    private async Task<bool> InsertAsync(InsertEditingPages request, CancellationToken token)
+    {
+        if (request.Source is null || request.Source.Id == Guid.Empty || request.SourceIndices.IsDefault ||
+            request.SourceIndices.Length > DocumentEditingState.MaximumPages) throw new ArgumentException("Invalid import selection.");
+        if (artifacts.Count >= MaximumArtifacts) throw new DocumentContentException("Достигнут предел исходных файлов редактора.");
+        IEditingArtifactLease? imported = await provider.OpenImportAsync(request.Source, token).ConfigureAwait(false);
+        try
+        {
+            if (artifacts.Values.Any(owned => ReferenceEquals(owned, imported)))
+            { imported = null; throw new InvalidDataException("Provider returned an already owned lease."); }
+            ValidateArtifact(imported); token.ThrowIfCancellationRequested();
+            if (artifacts.ContainsKey(imported.Id)) throw new InvalidDataException("Duplicate artifact identity.");
+            var check = await authorization.RecheckAsync(access, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (check.Availability != DocumentEditingAvailability.Available)
+            { availability = check.Availability; throw new DocumentContentException("Источник изменён во время подготовки импорта."); }
+            IEnumerable<int> indices = request.SourceIndices.IsEmpty ? Enumerable.Range(0, imported.NativePages.Length) : request.SourceIndices;
+            var added = CreatePages(imported, indices);
+            // Register the lease before mutation; if validation rejects the graph, finally releases only this new lease.
+            artifacts.Add(imported.Id, imported);
+            bool applied;
+            try { token.ThrowIfCancellationRequested(); applied = graph.Insert(added, request.Before); }
+            catch { artifacts.Remove(imported.Id); throw; }
+            imported = null; return applied;
+        }
+        finally { if (imported is not null) await imported.DisposeAsync().ConfigureAwait(false); }
+    }
+
+    /// <summary>Releases no-longer-referenced imports after redo reset/history eviction, retaining failed leases for close cleanup.</summary>
+    private async Task RetireUnusedAsync()
+    {
+        var referenced = graph.ReferencedArtifacts();
+        foreach (var pair in artifacts.Where(pair => !referenced.Contains(pair.Key)).ToArray())
+        {
+            try { await pair.Value.DisposeAsync().ConfigureAwait(false); artifacts.Remove(pair.Key); }
+            catch (Exception error)
+            { logger.LogWarning("Editing artifact cleanup deferred after {ExceptionType}", error.GetType().Name); }
+        }
+    }
+
+    /// <summary>Builds stable metadata identities after validating a bounded native source selection.</summary>
+    private static ImmutableArray<EditingPage> CreatePages(IEditingArtifactLease source, IEnumerable<int> indices)
+    {
+        var selected = indices.Take(DocumentEditingState.MaximumPages + 1).ToArray();
+        if (selected.Length is 0 or > DocumentEditingState.MaximumPages || selected.Distinct().Count() != selected.Length ||
+            selected.Any(index => index < 0 || index >= source.NativePages.Length)) throw new ArgumentException("Invalid import page indices.");
+        return selected.Select(index => new EditingPage(Guid.NewGuid(), source.Id, index, source.NativePages[index],
+            new(0), source.NativePages[index].Bounds)).ToImmutableArray();
+    }
+
+    /// <summary>Validates all transferred source metadata before retaining a resource or accepting a graph.</summary>
+    internal static void ValidateArtifact(IEditingArtifactLease source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source.Id == Guid.Empty || source.NativePages.IsDefaultOrEmpty || source.NativePages.Length > DocumentEditingState.MaximumPages ||
+            !Enum.IsDefined(source.PreferredOutput) || source.Bytes <= 0 || source.Sha256 is null || source.Sha256.Length != 64 ||
+            source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new InvalidDataException("Invalid editing artifact metadata.");
+        foreach (var page in source.NativePages) page.Validate();
+    }
+    /// <summary>Rejects default/oversized arrays before the domain enumerates a selected-page batch.</summary>
+    private static ImmutableArray<Guid> Selection(ImmutableArray<Guid> values) => !values.IsDefault && values.Length <= DocumentEditingState.MaximumPages
+        ? values : throw new ArgumentException("Invalid editing page selection.");
+    /// <summary>Materializes metadata only on the consumer, so graph/history cannot race a state reader.</summary>
+    private DocumentEditingViewSnapshot Capture() => new(graph.Snapshot(), availability);
+    /// <summary>Explains a frozen baseline without exposing paths, signature contents or hidden identities.</summary>
+    private string AvailabilityMessage() => availability switch
+    {
+        DocumentEditingAvailability.Denied => "Доступ к исходному изображению отозван. Черновик сохранён.",
+        DocumentEditingAvailability.SignedReadOnly => "Подпись запрещает редактирование изображения. Черновик сохранён.",
+        _ => "Исходный документ или изображение изменились. Черновик сохранён; требуется разрешить конфликт."
+    };
+
+    /// <summary>Stops admission and observes one shared complete shutdown task, including every owned artifact.</summary>
+    public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= ShutdownAsync()); }
+    /// <summary>Cancels dependencies outside queue admission, drains requests, then releases only session-owned leases.</summary>
+    private async Task ShutdownAsync()
+    {
+        Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete(); var failures = new List<Exception>();
+        try { await lifetime.CancelAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        try { await consumer.ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        foreach (var pair in artifacts.ToArray())
+        {
+            try { await pair.Value.DisposeAsync().ConfigureAwait(false); artifacts.Remove(pair.Key); }
+            catch (Exception error) { failures.Add(error); logger.LogWarning("Editing close cleanup failed with {ExceptionType}", error.GetType().Name); }
+        }
+        lifetime.Dispose();
+        if (failures.Count > 0) throw new AggregateException("Editing owner cleanup failed.", failures);
+    }
+
+    /// <summary>Owns one finite request cancellation scope and asynchronous completion until its consumer finishes.</summary>
+    private sealed class Pending : IDisposable
+    {
+        private readonly CancellationTokenSource limit, linked;
+        internal EditingRequest Request { get; }
+        internal CancellationToken Caller { get; }
+        internal CancellationToken Token => linked.Token;
+        internal TaskCompletionSource<EditingRequestResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal Pending(EditingRequest request, CancellationToken caller, CancellationToken lifetime, TimeSpan timeout)
+        { Request = request; Caller = caller; limit = new(timeout); linked = CancellationTokenSource.CreateLinkedTokenSource(caller, lifetime, limit.Token); }
+        public void Dispose() { linked.Dispose(); limit.Dispose(); }
+    }
+}

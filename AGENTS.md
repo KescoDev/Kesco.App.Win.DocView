@@ -152,6 +152,9 @@ older branch/publication instructions below:
   B13.01/a must precede B12 editing: use [Save protocol ADR](docs/adr/0007-document-save-protocol.md)
   and [Document save assignment](docs/features/document-save-assignment.md) for file/DB
   commit boundaries, actual receipts, unknown outcomes and recovery ownership.
+  B12 page/editor/annotation migration must follow
+  [Document editing assignment](docs/features/document-editing-assignment.md), including
+  source-space geometry, metadata-only history, working-copy ownership and dirty guards.
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

@@ -169,7 +169,8 @@ B11 DocumentPropertyRules reviews detached values with explicit type/person/coun
 facts and a captured local date. Full snapshots retain raw nullable SQL date,
 creator/editor audit, person row revisions and all signature revisions for CAS.
 Readonly values and derived/signature-protected people survive editing; no-number
-is presentation intent, not a new database column. Complete stage validation is pending.
+is presentation intent, not a new database column. B11 local tests/SQL/finite GUI
+are accepted; production integration gates remain in the B11 validation report.
 
 DocumentSignatures retains real/audit signature rows, original kind values and
 typed image/form scope. Full review tokens remain opaque and must never be logged.
@@ -180,4 +181,12 @@ DocumentLinks retains captured endpoints, direction, field/type group and exact
 persisted relation revisions. Popup deletion excludes field links; group-aware order
 exchange and self-link rejection are explicit rules. Graph/visibility checks remain
 behind Application ports and never expose hidden intermediate document identities.
+
+B12 foundation: PageEditingGeometry retains source pixel/PDF-point coordinates,
+independent density axes and exactly invertible physical transforms. DocumentEditingState
+owns only page metadata and bounded whole-action deltas for rotate/flip/crop,
+soft-delete/restore/shift/insert and format/color intent. Bitmap/file leases are
+Application/Infrastructure responsibilities, including references kept by redo.
+This graph has no native writer, save receipt or WPF lifetime; stage tests and
+full editor integration follow completion of B12 logic/visual per the assignment.
 

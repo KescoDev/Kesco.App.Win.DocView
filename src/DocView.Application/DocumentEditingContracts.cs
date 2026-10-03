@@ -1,0 +1,104 @@
+using System.Collections.Immutable;
+using DocView.Domain;
+
+namespace DocView.Application;
+
+/// <summary>Opaque user-approved local import; only the technical provider resolves it to a file.</summary>
+/// <remarks>Selection grants no database authority. The picker/provider owns its finite lifetime and must
+/// not treat an arbitrary browser value or page ID as a filesystem path.</remarks>
+public sealed record EditingImportSelection(Guid Id);
+
+/// <summary>Inspected immutable working source owned by exactly one editing session.</summary>
+/// <remarks>Implementations own private files/streams/native workers; the Application borrows metadata only.
+/// NativePages are normalized top-left extents, TIFF pixels with independent DPI or PDF points at 72 DPI.
+/// The adapter must retain the original orientation/boxes needed to map these units back during writing.
+/// SHA256 is integrity evidence, never logged content. Disposal has a finite adapter deadline, drains all
+/// readers and deletes only its own uncommitted private files. No source archive file may be overwritten.</remarks>
+public interface IEditingArtifactLease : IAsyncDisposable
+{
+    /// <summary>Stable opaque source identity used by page graph and history; never a path.</summary>
+    Guid Id { get; }
+    /// <summary>Bounded inspected page metadata, without eager raster/thumbnail buffers.</summary>
+    ImmutableArray<EditingPageGeometry> NativePages { get; }
+    /// <summary>Initial supported output choice; imported raster formats normally choose TIFF.</summary>
+    EditingOutputFormat PreferredOutput { get; }
+    /// <summary>Length of the inspected immutable working snapshot, not an output estimate.</summary>
+    long Bytes { get; }
+    /// <summary>Exactly 64 hexadecimal SHA-256 characters for this lease's private source snapshot.</summary>
+    string Sha256 { get; }
+}
+
+/// <summary>Working-copy preparation and local imports, isolated from business/page state.</summary>
+/// <remarks>Each successful call transfers one lease to the caller. Failure/cancellation cleans its own
+/// partial snapshot and returns no lease. Copy and inspection must be asynchronous/worker-isolated with
+/// finite deadlines and bounded buffers; metadata inspection never rasterizes every page.</remarks>
+public interface IEditingArtifactProvider
+{
+    /// <summary>Copies and inspects the exact authorized archive source without modifying the original.</summary>
+    /// <remarks>Application rechecks the database baseline after preparation; this method does not grant save permission.</remarks>
+    Task<IEditingArtifactLease> OpenSourceAsync(DocumentEditingAccess access, CancellationToken token);
+    /// <summary>Consumes an explicit picker selection and prepares one immutable imported source.</summary>
+    Task<IEditingArtifactLease> OpenImportAsync(EditingImportSelection selection, CancellationToken token);
+}
+
+/// <summary>Captured typed request to the single editing consumer; it contains no callbacks or UI objects.</summary>
+public abstract record EditingRequest;
+/// <summary>Reads private graph state without fetching pixels or granting current permissions.</summary>
+public sealed record ReadEditingState : EditingRequest;
+/// <summary>Checks for revocation/external changes without mutating the page graph.</summary>
+public sealed record RevalidateEditing : EditingRequest;
+/// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
+public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;
+/// <summary>Toggles original horizontal axes for one whole selected-page action.</summary>
+public sealed record FlipEditingPagesHorizontal(ImmutableArray<Guid> Pages) : EditingRequest;
+/// <summary>Toggles original vertical axes for one whole selected-page action.</summary>
+public sealed record FlipEditingPagesVertical(ImmutableArray<Guid> Pages) : EditingRequest;
+/// <summary>Sets one positive fully bounded original-space crop; viewport conversion belongs to presentation.</summary>
+public sealed record CropEditingPage(Guid Page, EditingRectangle Crop) : EditingRequest;
+/// <summary>Restores original source bounds, retaining orientation and colour.</summary>
+public sealed record UncropEditingPages(ImmutableArray<Guid> Pages) : EditingRequest;
+/// <summary>Excludes selected pages from output, including an allowed reversible empty graph.</summary>
+public sealed record DeleteEditingPages(ImmutableArray<Guid> Pages) : EditingRequest;
+/// <summary>Reincludes soft-deleted pages in their retained positions.</summary>
+public sealed record RestoreEditingPages(ImmutableArray<Guid> Pages) : EditingRequest;
+/// <summary>Swaps an included page with the adjacent included page in the chosen direction.</summary>
+public sealed record ShiftEditingPage(Guid Page, int Direction) : EditingRequest;
+/// <summary>Explicit conversion intent; preparation must separately validate fidelity/capability.</summary>
+public sealed record ColorEditingPages(ImmutableArray<Guid> Pages, EditingColorMode Color) : EditingRequest;
+/// <summary>Undoable stored output choice; it does not create or publish a file.</summary>
+public sealed record ChangeEditingOutput(EditingOutputFormat Format) : EditingRequest;
+/// <summary>Prepares a captured local import and inserts its selected source indices as one whole action.</summary>
+/// <remarks>Indices are zero-based, unique and retained in the captured user order; empty means all inspected pages.
+/// The provider selection remains opaque. A failed/denied insertion releases only the newly prepared lease.</remarks>
+public sealed record InsertEditingPages(EditingImportSelection Source, ImmutableArray<int> SourceIndices, Guid? Before = null) : EditingRequest;
+/// <summary>Reverts one retained whole action after checking current physical-edit permission.</summary>
+public sealed record UndoEditing : EditingRequest;
+/// <summary>Replays one retained whole action after checking current physical-edit permission.</summary>
+public sealed record RedoEditing : EditingRequest;
+
+/// <summary>Accepted request outcome; private graph mutation and server persistence are deliberately separate.</summary>
+public enum EditingRequestOutcome
+{
+    /// <summary>The graph changed; cancellation after the apply point cannot report that nothing happened.</summary>
+    Applied,
+    /// <summary>The graph did not change, including a state read and an equivalent operation.</summary>
+    Unchanged,
+    /// <summary>Current source baseline/capability disallows further mutations; retain the draft.</summary>
+    Unavailable,
+    /// <summary>The bounded queue is full; the request was never accepted.</summary>
+    Busy,
+    /// <summary>User cancellation was observed before any graph mutation.</summary>
+    Cancelled,
+    /// <summary>A finite operation deadline expired before graph mutation.</summary>
+    TimedOut,
+    /// <summary>The owner is closing/closed; the request did not mutate the graph.</summary>
+    Closed,
+    /// <summary>Malformed input or a dependency failure left the graph unchanged.</summary>
+    Failed
+}
+
+/// <summary>Detached private draft plus current availability; neither field is a server save receipt.</summary>
+public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, DocumentEditingAvailability Availability);
+/// <summary>Completion of one owned queue request; a safe error omits filenames, content and provider details.</summary>
+/// <remarks>Rejected queue requests may have no snapshot. Consumers retain their last known state in that case.</remarks>
+public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null);

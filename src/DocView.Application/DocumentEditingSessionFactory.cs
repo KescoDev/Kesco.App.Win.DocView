@@ -1,0 +1,79 @@
+using System.Diagnostics;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Opening result: only Available transfers an owned editing session to its caller.</summary>
+/// <remarks>The caller must register/await disposal of a returned owner before exposing commands to any View.</remarks>
+public sealed record DocumentEditingOpenResult(DocumentEditingAvailability Availability, DocumentEditingSession? Session = null);
+
+/// <summary>Prepares the exact archive source and creates a private editing owner after a second authorization check.</summary>
+/// <remarks>Presentation/session registry calls this on any context and owns the returned task/owner. Source copying
+/// and inspection belong to a technical adapter; pure large graph construction is explicitly offloaded as CPU work.
+/// A two-minute preparation deadline includes copy/inspection/recheck. No overlap for one source is permitted by
+/// the composition registry, not by this factory. Cancellation/failure releases its own untransferred lease.
+/// Opening never writes to the database/archive or marks a temporary output as saved.</remarks>
+public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService authorization, IEditingArtifactProvider provider,
+    ILogger<DocumentEditingSessionFactory> logger, ILogger<DocumentEditingSession> sessionLogger, TimeSpan? operationTimeout = null)
+{
+    private readonly TimeSpan requestTimeout = Valid(operationTimeout ?? TimeSpan.FromSeconds(30));
+    private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
+        ? value : throw new ArgumentOutOfRangeException(nameof(value));
+
+    /// <summary>Opens a clean exact-origin draft or denies it without leaving an orphaned prepared resource.</summary>
+    public async Task<DocumentEditingOpenResult> OpenAsync(DocumentReadContext origin, DocumentImageMetadata expected, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(expected);
+        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
+        var watch = Stopwatch.StartNew(); string outcome = "Failed"; IEditingArtifactLease? prepared = null;
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = Guid.NewGuid(),
+            ["Operation"] = "Editing.Open",
+            ["DocumentId"] = expected.DocumentId,
+            ["ImageId"] = expected.ImageId
+        });
+        logger.LogDebug("Editing source preparation started");
+        try
+        {
+            var initial = await authorization.ReadAsync(origin, expected, linked.Token).ConfigureAwait(false);
+            if (initial.Availability != DocumentEditingAvailability.Available)
+            { outcome = initial.Availability.ToString(); return new(initial.Availability); }
+            var access = initial.Access ?? throw new InvalidDataException("Missing editing baseline.");
+            prepared = await provider.OpenSourceAsync(access, linked.Token).ConfigureAwait(false);
+            DocumentEditingSession.ValidateArtifact(prepared); linked.Token.ThrowIfCancellationRequested();
+            if (prepared.Bytes != expected.Bytes || prepared.NativePages.Length != expected.Pages ||
+                prepared.PreferredOutput != (expected.Format == "PDF" ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff))
+                throw new InvalidDataException("Prepared source does not match the authorized image.");
+            var confirmed = await authorization.RecheckAsync(access, linked.Token).ConfigureAwait(false);
+            linked.Token.ThrowIfCancellationRequested();
+            if (confirmed.Availability != DocumentEditingAvailability.Available)
+            { outcome = confirmed.Availability.ToString(); return new(confirmed.Availability); }
+            var source = prepared;
+            var owner = await Task.Run(() => new DocumentEditingSession(access, source, authorization, provider, sessionLogger, requestTimeout),
+                linked.Token).ConfigureAwait(false);
+            // Ownership transfers at construction completion. Late cancellation cannot abandon the running owner.
+            prepared = null; outcome = "Available"; return new(DocumentEditingAvailability.Available, owner);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested)
+        { outcome = "TimedOut"; throw new DocumentContentException("Подготовка редактора превысила время ожидания."); }
+        catch (DocumentContentException) { outcome = "Unavailable"; throw; }
+        catch (Exception error)
+        {
+            logger.LogWarning("Editing source preparation failed with {ExceptionType}", error.GetType().Name);
+            throw new DocumentContentException("Не удалось подготовить рабочую копию изображения для редактирования.");
+        }
+        finally
+        {
+            if (prepared is not null)
+            {
+                try { await prepared.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception error) { logger.LogWarning("Untransferred editing source cleanup failed with {ExceptionType}", error.GetType().Name); }
+            }
+            logger.LogInformation("Editing source preparation ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds);
+        }
+    }
+}

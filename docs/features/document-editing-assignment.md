@@ -1,0 +1,131 @@
+# B12.01/.02 — рабочая копия, страницы, история и дополнительные объекты
+
+Обязательное дополнение [полного плана](../migration-agent-plan.md#17-b12--редактирование-страниц-undo-и-аннотации).
+Перед ним выполнены B11 StandVerified и B13.01/a
+[save phase design](../adr/0007-document-save-protocol.md). Реальная server save
+реализация остаётся B13; file preparation/reopen редактора выполняется на своей
+рабочей копии, не на сохранённом файле архива.
+Состояние 03.10.2026: source page/undo/coordinate paths прочитаны; Domain graph/
+geometry, Application access recheck и owned operation session добавлены и собираются.
+`DocumentEditingSession` принимает только typed requests, выполняет Domain batch
+в одном consumer и удерживает leases graph/history; factory повторно проверяет
+baseline после source preparation. Concrete source adapter пока не подключён.
+Native source preparation/writing, аннотации, UI/tests пока
+не приняты; эти файлы сами по себе не являются готовым редактором.
+
+## Проверенная логика B12.01
+
+Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
+
+| Источник | Поведение и modern контракт |
+| --- | --- |
+| `ImageModel.PagesAll/PagesChosen/GetSortedPages`, `DeletePage/RestorePage`, строки 1258–1399 | Delete исключает из выбранных для вывода, не уничтожает исходную страницу; restore возвращает её. Можно временно удалить все страницы; сохранение с нулём запрещает SQL/save validation. Current order отличается от initial source index |
+| `PageModel.SwapWithNextPageModel`, `UndoPageShift` | Перестановка двух текущих positions, стабильные initial page identities; undo/redo того же действия |
+| `ImageModel.AddExtraImageModelManually`, строки 957–1033; `UndoExtraModelAdd` | Вставка выбранных source pages перед выбранной страницей либо в конец; порядок остальных сохраняется. Imported source имеет отдельного resource owner |
+| `PageModel.RotateR/RotateL/FlipX/FlipY/GetRotateFlipType`, строки 368–383/426–443 | Clockwise quarter turns modulo 4 и отдельные flips исходных осей; physical edit не равен B10 view rotation. Комбинация эквивалентна original-axis flips до rotation |
+| `PageModel.GetInnerSelectionRectangle`, строки 606–674; `SetCropRectangle/TrySetCropRectangleDirectly`, 769–792 | Crop хранится в исходных координатах, selection обратным преобразованием переводится из viewport. Bounds bug исправляется DIV-082; никаких повторных transforms при save |
+| `PageModel` constructors, 264–314 | TIFF имеет original pixel extent + независимые DPI X/Y; PDF имеет size в points, legacy переводит его в raster pixels при configured PDF resolution. Modern PDF editing хранит native points, не теряет text/resources из-за preview resolution |
+| `DocumentImageEditorControl.Undo/Redo/RegisterUndoObject`, 2323–2435 | Whole operation history; new operation очищает redo; register/read/render не должны владеть bitmap copies или WPF controls |
+| `DocumentImageEditorControl.DeleteSelectedPages`, 2532–2581 | Пакетное исключение страниц — один undo; выбирается доступная соседняя страница, возможен empty current view |
+| `ImageModel.HasBeenModified`, 127; `SaveFile`, 836–866 | Dirty также включает output format/color. View selection/zoom сами по себе не save mutation. No synchronous SaveFile/GC-finalizer waits в новой UI |
+| `DocControlImageEditor.OptionalImageModelAction/SaveChangesOfImageModelIfItIsDBDocument`, 93–181 | Source UI запрещает physical edit при любой image signature (включая 101); signed rotation имеет отдельный DB page-rotation путь. Cached identity должна совпадать перед save |
+
+Source `sp_ИзображенияДокументов_InsUpd` дополнительно запрещает изменение image
+при более поздней form signature. Protected flag сам по себе не заменяет текущие
+permissions: проверять origin/write capability и server signature facts. Нельзя
+снимать подпись/защиту ради редактирования. Kind 101 исключён из одного server
+predicate, но source client image-edit lock всё равно запрещает его destructive edit.
+
+## Архитектура и порядок всей логики
+
+1. **Domain page model:** stable page ID + opaque source-artifact ID + initial
+   zero-based page index, coordinate space/extent/DPI, original crop, quarter turns,
+   original-axis flips, retained/deleted flag и current order. Никаких paths,
+   streams, WPF/System.Drawing/native images. Separate active-page/selection state;
+   его изменение не помечает файл dirty.
+2. **Domain operations/history:** rotate/flip/crop/uncrop/delete/restore/reorder/
+   insert, один delta action на пользовательскую операцию; new action clears redo.
+   Bounded metadata-only history (DIV-081), не full bitmap/snapshot каждого файла.
+   Delete-all остаётся обратимым состоянием, output validation отдельно запрещает
+   нулевой page count. Dirty checkpoint не зависит от сохранённых bitmap objects.
+3. **Geometry:** TIFF pixels + independent DPI; PDF points (72/inch). WPF DIP,
+   viewport scale/scroll — ответственность Presentation. Crop/overlays переводятся
+   в source space ровно один раз через inverse transform; right/bottom bounds
+   обязательны. После нечётного rotation physical axes/DPI меняются местами.
+   Native writer должен подтвердить этот metadata/fidelity контракт, не только
+   отрисовать похожий preview.
+4. **Application editing owner:** captured origin/document/image/full source
+   revision + cancellable staging lease. Recheck permission/signature facts до
+   accepted destructive action/save. Shared session registry не передаёт запись
+   двум независимым владельцам того же underlying draft. One owned operation queue,
+   no timers/fire-and-forget; close/save/mutation drain и errors наблюдаются.
+   Начальный queue budget — 8 ожидающих операций плюс одна выполняемая. Полная
+   очередь отклоняет новое действие явно, не порождает неограниченные producer
+   tasks. Domain mutation выполняется одним owned consumer вне UI; cancellation
+   до apply не меняет graph, после apply возвращается фактический Applied даже
+   если cancellation наступила во время освобождения больше не нужного lease.
+   Максимум 16 source artifacts (initial + imports), включая удержанные redo;
+   это resource bound DIV-081. Read snapshots не дают permission; revoked/conflict
+   permanently freezes этот baseline, оставляя discard/просмотр состояния.
+   Source provider передаёт lease только при успешной bounded inspection. Editor
+   factory повторно проверяет baseline после подготовки и освобождает собственный
+   artifact при любой ошибке. Close отменяет зависимости, наблюдает consumer,
+   завершает каждый принятый request и затем освобождает все свои leases; каждый
+   lease adapter обязан иметь конечный cleanup deadline. Никакого fake Save port
+   или reset-dirty после temp generation.
+5. **Infrastructure/source resources:** immutable file snapshot/working lease,
+   trusted root/opaque artifact IDs; initial source никогда не изменяется edit
+   command. Imported sources удерживаются пока нужны graph/undo/redo/preparation;
+   history eviction/discard/confirmed save releases только свои ресурсы. Подписанный
+   current image разрешает лишь view/специальный server virtual-rotation capability,
+   не raster rewrite. Invalidated origin скрывает pixels, dirty draft сохраняет
+   отдельный owner до разрешения save/discard/cancel.
+6. **Imaging worker:** extend selected PDFiumCore/LibTiff pipeline отдельными
+   inspection/render/preparation commands; metadata pages/frames читаются лениво,
+   preview thumbnail work ограничен viewport. File output — streaming/page-wise,
+   bounded strips/buffers, cancellation kills only owned worker, incomplete own
+   output cleaned. PDF content transforms сохраняют text/resources; не выдавать
+   bitmap-only conversion за эквивалентный PDF editor.
+7. **B12.02 перед implementation:** прочитать полные `TiffAnnotationItem`,
+   `DocumentImageTiffAnnotationsModel`, `TiffAnnotationsExtensions`, OIAN/AN/LOGFONT,
+   `StampModel`, `PdfAnnotationsExtensions`, relevant ReadWriteDrawExtensions и
+   DB stamp/DSP geometry paths. Составить versioned block/encoding/ownership map,
+   known/unknown block passthrough и keep/burn/remove policy. Author visibility
+   не означает разрешение физического удаления. No silent unsupported conversion.
+8. **Dirty guard/save seam:** B10 `IContentTransitionGuard` + B11
+   `ISignatureDocumentPreparation` передаются настоящему edit owner. Save/discard/
+   cancel для смены документа/варианта/закрытия, external update conflict сохраняет
+   draft. До B13 receipt подтверждённого save ни temp generation, ни browser
+   navigation не считаются сохранением; save capability explicitly unavailable.
+9. **Core MVVM:** portable editor state/commands/history/validation/busy/progress,
+   selection/page list and invalidation version. WPF только section layout,
+   bindings/input coordinate translation/window/frame lifetime. No provider/codec
+   calls в событиях мыши. Independent preview и physical edit transforms различны.
+10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
+    сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
+    output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG
+    catalog, virtualized lazy pages; source command grouping и keyboard/mouse flow.
+11. **Затем tests + full finite GUI → debug → local commit:** B12.01/.02 проверять
+    как законченные assigned scenarios. Ни build-only, ни новая model без worker/
+    UI не объявляются migrated editor. B13 actual DB save/reopen — следующий этап.
+
+## Приёмка
+
+- Identity/order/whole-action undo/redo, reset redo, bounded history dirty
+  checkpoint, insert/delete/restore всех и последней страницы, stable source IDs.
+- 0/90/180/270 + flips, unequal DPI, nonzero crop origin, inverse selection,
+  right/bottom/outside/empty crop, transform applied once; pixel/points units.
+- Current signature/form-sign/protection/access revocation не даёт destructive
+  write; readonly view rotation остаётся доступной и не изменяет исходник.
+- Cancel/close/external invalidation сохраняют ownership/draft, не публикуют
+  старый frame/thumbnail, worker/streams/imports освобождаются предсказуемо.
+- Annotation byte blocks/Unicode/font/embedded images, unknown passthrough,
+  stamp geometry and author visibility/policy; unsupported conversion before output.
+- Private prepared output independently reopens with expected pages/order/tags/
+  pixels/PDF text/resources, исходный hash не изменился. Large compressed 100 MB
+  performance измеряется после complete logic, lazy viewport проверяется отдельно.
+- GUI: operations → undo → redo → discard, crop/selected pages, annotated file,
+  signed readonly, cancel worker, close with dirty; unhandled dropdown/window
+  завершается supervisor failure, не бесконечным responsive окном.
+- Production master/native save capability и exact conditional replacement CAS
+  остаются B13 integration gates; их отсутствие не маскируется fixture success.

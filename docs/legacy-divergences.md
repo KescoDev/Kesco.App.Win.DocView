@@ -1574,3 +1574,40 @@ commit boundaries. Private operation ID не обещает server idempotency; 
 не меняются; live master implementation отсутствует и остаётся production gate.
 Статус: source phase audit и ADR 0007 зафиксированы; implementation/tests/GUI
 ожидают B12 working-copy editor и последующую полную реализацию B13.01.
+
+## DIV-081 — Ограниченная история редактора без bitmap snapshots
+
+Решение Codex по общему делегированию перед B12 implementation, 03.10.2026.
+Source ImageModel.Undos/Redos и DocumentImageEditorControl.RegisterUndoObject
+используют неограниченные stacks; UndoExtraModelAdd удерживает импортированные
+image owners. Рекомендуем whole-action delta history с явными пределами количества
+actions/changed metadata и resource references, eviction самых старых действий.
+Изменение output format/color также получает одну history action: legacy учитывает
+их в HasBeenModified, но не имеет соответствующих Undo-классов. Это intentional
+расширение отмены пользовательского действия, без изменения самого output policy.
+Undo до доступной границы не означает возвращение к исходнику, если старые actions
+уже вытеснены: dirty checkpoint хранится независимо. Новый meaningful action
+очищает redo; no-op не добавляет пустую запись. Пределы видны в editor state,
+начальные значения 128 actions / 262144 changed-page entries; page graph отдельно
+ограничен 100000 страницами до materialization, owned source artifacts — 16,
+включая retained redo. Operation queue имеет 8 ожидающих slots + один consumer;
+при заполнении новое действие явно отклоняется, не создаются pending producer
+tasks без лимита. Bytes/bitmaps в history не хранятся.
+Последствие: oldest undo может стать недоступен после достижения лимита, вместо
+неограниченного удержания памяти/файлов. Save/discard/cancel и own resource cleanup
+сохраняются. Статус: Domain delta graph + Application bounded operation owner
+добавлены, Release build пройден; concrete resources/visual и stage tests pending.
+
+## DIV-082 — Обрезка проверяет весь прямоугольник исходной страницы
+
+Решение Codex по общему делегированию перед B12 implementation, 03.10.2026.
+Source PageModel.TrySetCropRectangleDirectly проверяет Left/Top>=0 и Width/Height
+отдельно <=original extent, но не Right/Bottom; SetCropRectangle присваивает
+selection без проверки. Рекомендуем finite positive rectangle полностью внутри
+исходных bounds; invalid/empty crop отклоняется до mutation, draft/history целы.
+Viewport selection можно ограничить bounds после inverse transform, но persistent
+crop command не угадывает и не подменяет out-of-bounds values. Никакого repeated
+rotation/scale при save. Причина: не допустить invalid output и потерю части
+документа. Source undo/uncrop и native coordinate spaces сохраняются.
+Статус: Domain source-space geometry/full crop validation добавлены и собираются;
+native fidelity/visual и stage tests/GUI ещё pending.

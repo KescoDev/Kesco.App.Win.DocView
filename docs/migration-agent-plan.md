@@ -708,6 +708,9 @@ sign/annul с явным подтверждением; readonly после по�
 
 **Логика B12.01:**
 
+Полные page/undo/coordinate source paths, B13 save seam, ресурсы и последовательность:
+[Document editing assignment](features/document-editing-assignment.md).
+
 1. Создать независимую editing session с source identity/revision, page graph,
    operations journal и dirty state. Рабочая копия имеет владельца; исходный
    файл не меняется до подтверждённого сохранения.
