@@ -213,6 +213,17 @@ moving/resizing never implicitly turns text upright. This is not independent-rea
 See [PDF authoring assignment](../../docs/features/pdf-note-authoring-assignment.md)
 and DIV-102; WPF editing, native acceptance and actual B13 archive save remain separate.
 
+`RasterAnnotationPreview` draws only new ordinal-free local JPEG/PNG/BMP layers
+through the same portable rasterizer. Normalized EXIF coordinates are not rotated
+again; guarded-file XY density drives point fonts, and missing DPI is not invented.
+Native source ordinals/removals are invalid for these sources. Stable numeric index
+ordering and author-group view filters match the Wang path. The preview never
+grants master conversion. Admitted isotropic-DPI JPEG notes can be projected to
+PDF point bounds/stroke widths with unchanged physical font size and vector AP;
+the base JPEG still passes exact encoded-stream verification after output reopen.
+Non-square note conversion, note Burn/mirror, PNG/BMP output and full native
+acceptance remain explicit pending capabilities rather than silently dropped layers.
+
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
 dimensions, palette/stride/offset/length and positive recorded density. It borrows
 encoded memory and reuses the bounded managed Wang decoder for one BGRA allocation.

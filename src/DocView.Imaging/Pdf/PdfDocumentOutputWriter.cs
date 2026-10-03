@@ -137,7 +137,12 @@ public static class PdfDocumentOutputWriter
                 {
                     if (intent.Page != source.OriginalPage) throw new FileMetadataMismatchException();
                     // JPEG physical conversion already normalized declared orientation; subsequent crop is the full native PDF page.
-                    intent = intent with { Page = converted, Crop = new(0, 0, converted.Width, converted.Height, intent.Crop.FlipX, intent.Crop.FlipY) };
+                    intent = intent with
+                    {
+                        Edits = PdfJpegSource.ConvertEdits(intent, converted),
+                        Page = converted,
+                        Crop = new(0, 0, converted.Width, converted.Height, intent.Crop.FlipX, intent.Crop.FlipY)
+                    };
                 }
                 int sourceLayers = ConfirmSourcePage(source.Document, intent.Page);
                 var onePage = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF page allocation failed.");
@@ -147,7 +152,7 @@ public static class PdfDocumentOutputWriter
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(onePage, source.Document, ref sourceIndex, 1, 0) == 0)
                         throw new IOException("Native PDF page import failed.");
                     counts[index] = ApplyLayers(onePage, intent, sourceLayers, pdfAppearance, appearanceBudget, token, out authored[index]);
-                    if (intent.Annotations == NativeAnnotationOutput.Burn)
+                    if (intent.Annotations == NativeAnnotationOutput.Burn && counts[index] > 0)
                     {
                         PdfAnnotationBurn.Apply(onePage, counts[index], token);
                         counts[index] = 0;
@@ -256,13 +261,12 @@ public static class PdfDocumentOutputWriter
     {
         int[] removed = intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.Order().ToArray();
         if (expected.IsDefault || expected.Length != intent.Edits.Length) throw new FileMetadataMismatchException();
-        var geometry = PdfSourceGeometry.TryCreate(intent.Page) ?? throw new FileMetadataMismatchException();
         foreach (var layer in expected)
         {
             token.ThrowIfCancellationRequested();
             int ordinal = layer.Ordinal - removed.Count(value => value < layer.Ordinal);
             var annotation = fpdf_annot.FPDFPageGetAnnot(page, ordinal) ?? throw new FileMetadataMismatchException();
-            try { PdfEditableAnnotation.Verify(annotation, layer.Edit, geometry.Denormalize(layer.Edit.Bounds), layer.NativeQuarterTurns); }
+            try { PdfEditableAnnotation.Verify(annotation, layer.Edit, layer.NativeBounds, layer.NativeQuarterTurns); }
             finally { fpdf_annot.FPDFPageCloseAnnot(annotation); }
         }
     }

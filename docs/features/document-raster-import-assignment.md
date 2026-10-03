@@ -40,6 +40,18 @@ decoders, создают PageModel для каждого frame, сохраняю
    Wang/PDF layers, но пустой список не означает удаление EXIF/XMP/ICC.
    Новые annotations и raster→TIF/PDF output имеют отдельную capability; до неё
    явный unsupported, без чтения JPEG как TIFF или выдачи preview за master.
+   Конкретный контракт для нового draft preview до реализации: локальный raster
+   не имеет original Wang/PDF ordinals; любой SourceOrdinal/removal отклонять,
+   новые Frame/Marker/Text/Note рисовать через общий IAnnotationRasterizer.
+   Координаты уже normalized по EXIF; повторно применять orientation к заметке
+   нельзя. Общая AnnotationPageGeometry даёт crop/flips/rotation/viewport map.
+   Density читать из guarded source и менять оси при EXIF 5–8. Unknown DPI
+   остаётся null: shape preview работает, text/font capability без DPI не
+   выдумывается. Stable signed IndexLabel order и group filter совпадают с Wang;
+   hidden/offscreen не запускает text/image drawing. Проверить все bounds/ordinals
+   до публикации результата; base frame и overlay живут только внутри worker.
+   Такой preview не разрешает пропуск заметок при native output: неподключённый
+   raster→TIF/PDF authoring по-прежнему обязан сохранить draft и сообщить отказ.
 5. Следующая logic область: native conversion (depth/ICC/alpha/DPI), mixed source
    output, только выбранная TIF/PDF policy. GIF/multiframe требует отдельного
    frame/disposal audit; первый кадр не считать полным импортом. Архивная запись
@@ -60,10 +72,19 @@ bytes по включённым страницам с учётом повтор�
 Допустить JPEG вместе с native PDF pages в существующем writer. Физический размер
 в points только из известных XY DPI, затем declared orientation и user flip/rotate.
 Crop не полного JPEG пока отклонять: embedding целого JPEG не должен сохранять
-невидимые за crop пиксели вместо их удаления. Новые authoring layers/mono остаются
-отдельной capability. OriginalPassthrough допустим только для реального PDF.
+невидимые за crop пиксели вместо их удаления. Mono остаётся отдельной capability.
+До подключения заметок к JPEG output установлен контракт: только новый ordinal-free
+draft, Keep при известных одинаковых X/Y DPI. Bounds из normalized source pixels
+переводятся в фактические native page points; line width — по физическому масштабу,
+font PointSize не меняется. В AP не переносить JPEG EXIF transform повторно.
+Отказ при non-square DPI исключает молчаливое изменение пропорций текста/линии,
+пока не реализован anisotropic appearance. Burn и mirror с retained JPEG notes
+пока unsupported, исходник/draft сохраняются. Remove по явному выбору не генерирует
+AP. OriginalPassthrough допустим только для реального PDF.
+Порядок новых AP совпадает с stable numeric IndexLabel order растрового preview;
+оригинальные PDF страницы сохраняют свой собственный порядок исходных annotations.
 После закрытия файла PDFium reopen проверяет page geometry/annotation count и
-для JPEG — ровно image object, raw dimensions и SHA256 его encoded data против
+для JPEG — ровно page image object, raw dimensions и SHA256 его encoded data против
 исходника. Это сильнее простого reopen, но не заменяет independent visual/ICC
 acceptance. Application и Infrastructure сверяют output geometry в points,
 не сравнивают число source pixels с числом PDF points. Admission проходит все
@@ -78,9 +99,17 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 lease import, Skia preview с orientation/crop/flip/rotation и strict IPC projection
 подключены. JPEG/PNG/BMP дают пустой native Wang/PDF layer set после повторной
 проверки файла; EXIF/XMP/ICC не удаляются. PDF/JPEG native composition с exact-stream
-reopen и общей output geometry подключена. Новые annotations, mono conversion,
+reopen и общей output geometry подключена. Новый draft preview Frame/Marker/Text/Note
+для локальных raster подключён через общий compositor; выбранные новые заметки JPEG
+переносятся в PDF по описанному isotropic DPI/Keep контракту и проверяются при reopen.
+PDF writer не запускает flatten на странице без annotations. Mono conversion,
 прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
+
+После подключения raster note preview/JPEG note output (04.10.2026): Release build
+без warnings/errors, focused format/verify, 33 существующих ImagingTests/
+ProcessRendererTests/ArchitectureTests PASS (25 s), plan consistency 42/21.
+Это существующие регрессии, не новый native note-conversion corpus и не GUI acceptance.
 
 Проверено 03.10.2026 после подключения: focused format/verify, Release build
 без warnings/errors, 33 существующих ImagingTests/ProcessRendererTests/ArchitectureTests

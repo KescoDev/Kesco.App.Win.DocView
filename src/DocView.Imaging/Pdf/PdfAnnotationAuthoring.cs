@@ -13,7 +13,7 @@ namespace DocView.Imaging;
 internal static class PdfAnnotationAuthoring
 {
     /// <summary>Captured pre-removal identity and direction for closed-output verification; strings remain borrowed from the immutable intent.</summary>
-    internal sealed record ExpectedLayer(int Ordinal, NativeAnnotationEdit Edit, int NativeQuarterTurns);
+    internal sealed record ExpectedLayer(int Ordinal, NativeAnnotationEdit Edit, int NativeQuarterTurns, NativePdfBox NativeBounds);
 
     /// <summary>Bounded cumulative native imported resources, shared across all pages of a single output request.</summary>
     internal sealed class Budget
@@ -66,7 +66,8 @@ internal static class PdfAnnotationAuthoring
         {
             int ordinal = edit.SourceOrdinal ?? fpdf_annot.FPDFPageGetAnnotCount(page);
             int orientation = edit.SourceOrdinal is { } source ? orientations[source] : prepared.Pdf!.QuarterTurns;
-            expected.Add(new(ordinal, edit, orientation));
+            var box = geometry.Denormalize(edit.Bounds);
+            expected.Add(new(ordinal, edit, orientation, box));
             if (edit.SourceOrdinal is { } existing && unchanged.Contains(existing)) continue;
             if (edit.Bounds.X < 0 || edit.Bounds.Y < 0 || edit.Bounds.X + edit.Bounds.Width > prepared.Width ||
                 edit.Bounds.Y + edit.Bounds.Height > prepared.Height) throw new UnsupportedDocumentFeaturesException();
@@ -78,7 +79,6 @@ internal static class PdfAnnotationAuthoring
             if (annotation is null) throw new InvalidDataException("PDF annotation allocation failed.");
             try
             {
-                var box = geometry.Denormalize(edit.Bounds);
                 using var rect = new FS_RECTF_ { Left = (float)box.Left, Bottom = (float)box.Bottom, Right = (float)box.Right, Top = (float)box.Top };
                 if (!float.IsFinite(rect.Left) || !float.IsFinite(rect.Right) || !float.IsFinite(rect.Top) || !float.IsFinite(rect.Bottom) ||
                     rect.Right <= rect.Left || rect.Top <= rect.Bottom || fpdf_annot.FPDFAnnotSetRect(annotation, rect) == 0 ||

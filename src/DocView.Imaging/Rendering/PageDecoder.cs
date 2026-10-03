@@ -40,7 +40,7 @@ public sealed class PageDecoder : IDisposable
         {
             ".PDF" => RenderPdf(request, annotations),
             ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations),
-            ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations),
+            ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations, sourceLease),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
         if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException();
@@ -80,12 +80,11 @@ public sealed class PageDecoder : IDisposable
         if (!matches) throw new FileMetadataMismatchException();
     }
 
-    /// <summary>Local-raster viewing does not imply TIFF annotation authoring or native output support.</summary>
-    private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations)
+    /// <summary>Local-raster draft layers use the common portable compositor; preview never grants native conversion/save capability.</summary>
+    private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations, Stream source)
     {
-        if (annotations is { } layers && (!layers.Edits.IsDefaultOrEmpty || !layers.Removed.IsDefaultOrEmpty))
-            throw new UnsupportedDocumentFeaturesException();
-        return rasterDecoder?.Render(request) ?? throw new NotSupportedException("Raster backend unavailable.");
+        var decoder = rasterDecoder ?? throw new NotSupportedException("Raster backend unavailable.");
+        return annotations is null ? decoder.Render(request) : RasterAnnotationPreview.Render(request, annotations, source, decoder, annotationRasterizer);
     }
 
     /// <summary>Releases PDFium after all per-request resources have been closed.</summary>

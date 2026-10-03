@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Collections.Immutable;
+using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -23,9 +25,35 @@ internal static class PdfJpegSource
         var page = intent.Page; var raw = page.Raster ?? throw new ArgumentException("Missing JPEG source facts."); raw.Validate(page);
         if (NativeSourceFormat.FromPath(source.FilePath) != "JPG" || source.ExpectedPages != 1 || source.ExpectedBytes > MaximumEncodedBytes ||
             page.DpiX is null || page.DpiY is null || intent.Crop.X != 0 || intent.Crop.Y != 0 || intent.Crop.Width != page.Width || intent.Crop.Height != page.Height ||
-            intent.HasModifiedLayers || !intent.Edits.IsDefaultOrEmpty || !intent.RemovedOrdinals.IsDefaultOrEmpty ||
+            !intent.RemovedOrdinals.IsDefaultOrEmpty ||
             intent.Color is not (NativePixelColor.Preserve or NativePixelColor.Color)) throw new UnsupportedDocumentFeaturesException();
+        if (!intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations != NativeAnnotationOutput.Keep ||
+            intent.Crop.FlipX || intent.Crop.FlipY || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
+            throw new UnsupportedDocumentFeaturesException();
         _ = PhysicalSize(page);
+    }
+
+    /// <summary>Projects new isotropic-density raster notes into the actual PDF page without changing physical font size or source metadata.</summary>
+    /// <remarks>Called only after JPEG admission. Actual native page extents account for PDFium float storage;
+    /// both edges are mapped independently so a full-width mark stays inside that page. Stroke width remains
+    /// a physical point measure. Non-square density requires an explicit anisotropic text/stroke contract.</remarks>
+    internal static ImmutableArray<NativeAnnotationEdit> ConvertEdits(NativeOutputPage intent, NativeEditingPage converted)
+    {
+        if (intent.Edits.IsDefaultOrEmpty) return [];
+        if (intent.Page.DpiX is not { } dpi || dpi <= 0 || intent.Page.DpiY != dpi) throw new UnsupportedDocumentFeaturesException();
+        var edits = ImmutableArray.CreateBuilder<NativeAnnotationEdit>(intent.Edits.Length);
+        // Local raster preview follows Wang's stable numeric layer-index order; keep the same stacking in PDF.
+        foreach (var edit in intent.Edits.OrderBy(edit => int.TryParse(edit.IndexLabel, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) ? index : int.MaxValue))
+        {
+            edit.Validate(); var bounds = edit.Bounds;
+            if (edit.SourceOrdinal is not null || bounds.X < 0 || bounds.Y < 0 || bounds.X + bounds.Width > intent.Page.Width ||
+                bounds.Y + bounds.Height > intent.Page.Height) throw new UnsupportedDocumentFeaturesException();
+            double left = bounds.X / intent.Page.Width * converted.Width, right = (bounds.X + bounds.Width) / intent.Page.Width * converted.Width;
+            double top = bounds.Y / intent.Page.Height * converted.Height, bottom = (bounds.Y + bounds.Height) / intent.Page.Height * converted.Height;
+            var convertedEdit = edit with { Bounds = new(left, top, right - left, bottom - top), Style = edit.Style with { LineWidth = edit.Style.LineWidth * 72 / dpi } };
+            convertedEdit.Validate(); edits.Add(convertedEdit);
+        }
+        return edits.MoveToImmutable();
     }
 
     /// <summary>PDF points in the declared orientation; no arbitrary fallback resolution or source rasterization.</summary>
