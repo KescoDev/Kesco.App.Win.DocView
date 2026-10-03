@@ -82,6 +82,7 @@ public sealed class PageDecoder : IDisposable
     /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
     private PageFrame RenderPdf(PageRequest request)
     {
+        if (NativePixelColorConversion.IsMonochrome(request.Color)) throw new UnsupportedDocumentFeaturesException();
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);

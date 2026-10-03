@@ -6,9 +6,10 @@ public sealed record NativeOutputBegin(string OutputPath, int SourceCount, int P
 /// <summary>Versioned Begin/Source/Pages/Finish input frame, never a whole-document/raster payload.</summary>
 /// <remarks>Only Begin carries header, Source carries one descriptor, Pages carries a bounded ordered batch;
 /// other payload fields must be null. Position is the exact source/page offset or final page count. EOF after
-/// Finish is mandatory before any native output work. Values/paths stay private, never diagnostic state.</remarks>
+/// Finish is mandatory before any native output work. Input v2 is mandatory for explicit colour intent;
+/// native metadata replies retain their shared v1. Values/paths stay private, never diagnostic state.</remarks>
 public sealed record NativeOutputInput(string Kind, int Position = 0, NativeOutputBegin? Begin = null,
-    NativeOutputSource? Source = null, NativeOutputPage[]? Pages = null, int Version = 1);
+    NativeOutputSource? Source = null, NativeOutputPage[]? Pages = null, int Version = 2);
 
 /// <summary>Private framing/admission bounds for native PDF/TIFF output, separate from Application save authority.</summary>
 public static class NativeOutputProtocol
@@ -37,7 +38,7 @@ public static class NativeOutputProtocol
     public static void Validate(NativeOutputInput frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        if (frame.Version != 1 || frame.Position < 0 || (frame.Kind switch
+        if (frame.Version != 2 || frame.Position < 0 || (frame.Kind switch
         {
             "Begin" => frame.Position != 0 || frame.Begin is null || frame.Source is not null || frame.Pages is not null,
             "Source" => frame.Begin is not null || frame.Source is null || frame.Pages is not null,

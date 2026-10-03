@@ -127,8 +127,6 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         int maxWidth, int maxHeight, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(page); page.Validate();
-        if (page.Color != EditingColorMode.Preserve)
-            throw new DocumentContentException("Просмотр преобразования цвета пока не подключён. Черновик сохранён.");
         if (annotations is not null && annotations.Page != page.Id) throw new ArgumentException("Annotation state belongs to another page.");
         if (annotations?.IsModified == true)
             throw new DocumentContentException("Просмотр изменений этих аннотаций пока недоступен. Черновик сохранён.");
@@ -164,13 +162,13 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             var crop = page.Crop;
             return await worker.RenderAsync(new(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
                 page.Transform.QuarterTurns, artifact.Bytes, artifact.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.NativePages.Length,
-                new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY)), linked.Token).ConfigureAwait(false);
+                new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), Color: NativeColor(page.Color)), linked.Token).ConfigureAwait(false);
         }
         catch (EditingPageRenderFailureException error)
         {
             throw new DocumentContentException(error.Code switch
             {
-                "UnsupportedContent" => "Просмотр страницы с этими аннотациями TIFF или интерактивными формами PDF ещё не подключён. Исходные данные сохранены.",
+                "UnsupportedContent" => "Просмотр этих слоёв или преобразование цвета этой страницы ещё не поддерживаются. Исходные данные сохранены.",
                 "Unsupported" => "Страница или область обрезки превышает поддерживаемый бюджет декодера.",
                 "IntegrityViolation" => "Рабочая копия не соответствует проверенным данным изображения.",
                 _ => "Не удалось прочитать страницу рабочей копии. Черновик сохранён."

@@ -25,7 +25,7 @@ public enum NativeAnnotationOutput
 /// excludes all layers. Output has no view filter.</remarks>
 public sealed record NativeOutputPage(int Source, NativeEditingPage Page, PageRenderRegion Crop, int QuarterTurns,
     NativeAnnotationOutput Annotations = NativeAnnotationOutput.Keep, ImmutableArray<int> RemovedOrdinals = default,
-    bool HasModifiedLayers = false);
+    bool HasModifiedLayers = false, NativePixelColor Color = NativePixelColor.Preserve);
 
 /// <summary>Worker-only included-page preparation into a caller-reserved exclusive private output path.</summary>
 /// <remarks>Provider owns the parent deadline/job, source leases and every registered partial output. This

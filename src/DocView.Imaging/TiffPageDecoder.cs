@@ -25,6 +25,9 @@ internal static class TiffPageDecoder
         if (width is < 1 or > 200000 || height is < 1 or > 200000) throw new InvalidDataException("Invalid TIFF dimensions.");
         int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt();
         if (orientation is < 1 or > 8) throw new NotSupportedException("Unsupported TIFF orientation.");
+        // Explicit colour conversions sample the same unsigned values as the writer before interpolation.
+        // Borrowed codec stays owned by this outer request; per-page sample cache dies before that handle.
+        using var monochrome = NativePixelColorConversion.IsMonochrome(request.Color) ? TiffNativeSamples.BorrowForMonochrome(file) : null;
         // Normalize only the decoder's in-memory tag; the source is opened read-only and is never rewritten.
         file.SetField(TiffTag.ORIENTATION, Orientation.TOPLEFT);
         bool transposed = orientation >= 5;
@@ -40,7 +43,13 @@ internal static class TiffPageDecoder
         bool swapped = transposed ^ rotate;
         int rawWidth = swapped ? size.Height : size.Width, rawHeight = swapped ? size.Width : size.Height;
         byte[] pixels = new byte[checked(rawWidth * rawHeight * 4)];
-        var blocks = new Blocks(file, width, height);
+        var blocks = monochrome is null ? new Blocks(file, width, height) : null;
+        int Pixel(int x, int y)
+        {
+            if (monochrome is null) return blocks!.Pixel(x, y);
+            byte gray = monochrome.MonochromePixel(x, y, request.Color, CancellationToken.None);
+            return unchecked((int)(0xff000000u | (uint)gray * 0x010101u));
+        }
         // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
         if (rawWidth == sourceWidth && rawHeight == sourceHeight)
         {
@@ -49,7 +58,7 @@ internal static class TiffPageDecoder
             for (int y = 0; y < rawHeight; y++)
                 for (int x = 0; x < rawWidth; x++)
                 {
-                    int rgba = blocks.Pixel(sourceX + x, sourceY + y), white = 255 - (int)((uint)rgba >> 24), dest = (y * rawWidth + x) * 4;
+                    int rgba = Pixel(sourceX + x, sourceY + y), white = 255 - (int)((uint)rgba >> 24), dest = (y * rawWidth + x) * 4;
                     pixels[dest] = (byte)Math.Min(255, ((rgba >> 16) & 255) + white);
                     pixels[dest + 1] = (byte)Math.Min(255, ((rgba >> 8) & 255) + white);
                     pixels[dest + 2] = (byte)Math.Min(255, (rgba & 255) + white);
@@ -73,7 +82,7 @@ internal static class TiffPageDecoder
                 for (int x = 0; x < rawWidth; x++)
                 {
                     var (x0, x1, fx) = columns[x];
-                    int a = blocks.Pixel(x0, y0), b = blocks.Pixel(x1, y0), c = blocks.Pixel(x0, y1), d = blocks.Pixel(x1, y1);
+                    int a = Pixel(x0, y0), b = Pixel(x1, y0), c = Pixel(x0, y1), d = Pixel(x1, y1);
                     int dest = (y * rawWidth + x) * 4;
                     for (int channel = 0; channel < 3; channel++)
                     {

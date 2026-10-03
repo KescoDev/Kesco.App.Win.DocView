@@ -1774,3 +1774,36 @@ unmodified original passthrough остаётся возможен. Статус:
   и собираются. Pixel/depth/endian/alpha/DPI/crop/orientation/performance regression
   и GUI отложены до всей B12 logic/visual;
   runtime fidelity пока не утверждается.
+
+## DIV-091 — единое детерминированное Gray/BW преобразование для preview и output
+
+- Дата: 03.10.2026. Решение Codex по общему делегированию для любого DIV.
+- Источник: `PageModel.SetBitmapForView`, 390–396;
+  `ReadWriteDrawExtensions.GetGrayscaleBitmap/GetBWBitmap`, 433–472;
+  `RasterToGrayBuffer/RasterToBWBuffer`, 1966–2002. Gray display использует GDI+
+  float ColorMatrix 0.30/0.59/0.11; BW display делегирует monochrome encoding
+  GDI+. Output отдельно использует double weights и порог gray>127. Runtime
+  алгоритм/округление GDI+ по этому исходнику не утверждается.
+- Решение: одна формула gray=floor((30*R+59*G+11*B)/100), BW white при gray>=128,
+  иначе black. Применять к source samples до display resampling; одинаковые
+  веса/порог в physical output. White остаётся 255 без float rounding. Gray output
+  unsigned 8-bit MINISBLACK, BW output unsigned 1-bit MINISBLACK с lossless Deflate.
+  Color означает исходные цвета/representation; Preserve/Color не требуют
+  лишнего RGB8 intermediate. При явной Gray/BW конверсии source unsigned 16-bit
+  display channels приводятся к 8-bit старшим байтом, как выбранный LibTiff display
+  path; эта явная конверсия отделена от sample-preserving Preserve.
+- Границы первого adapter: не подменять ICC colour management простой luma,
+  не отбрасывать alpha, не rasterize PDF без отдельного contract. Alpha и ICC-bearing
+  конверсия остаются explicit unsupported, равно как source transfer/colourimetry
+  metadata, Burn/edited overlays. Preview и output используют один bounded unsigned
+  sample reader: 16-bit → high byte, packed gray → полный 0..255 диапазон с учётом
+  MINISWHITE; palette 16-bit → high byte, исторические 8-bit palette values остаются
+  8-bit. Conversion не делегируется непрозрачному RGBA codec path. Keep
+  Wang допускается при неизменной native geometry (initially Orientation=1) и
+  неизменном отдельном слое; его цвета
+  не фильтруются через viewer и не превращаются в grayscale автоматически.
+- Проверка: новые vectors/threshold/precision/bit-order/native roundtrip/GUI
+  следуют завершению всей B12 logic/visual. Общий unsigned sampler/формула,
+  framed v2 output, отдельный preview mode, native sample-layout reopen и owner
+  intent mapping подключены, Release build проходит. Pixel parity с production
+  GDI+ и новый output fidelity regression пока не заявлены.

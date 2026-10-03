@@ -1,0 +1,22 @@
+using BitMiracle.LibTiff.Classic;
+
+namespace DocView.Imaging;
+
+/// <summary>Small actual native sample facts rechecked after output is closed, separately from page geometry.</summary>
+/// <remarks>Used only by the isolated TIFF writer/decoder. It describes representation, not decoded-pixel
+/// fidelity or permission. No source names, buffers or native handles escape the owning preparation.</remarks>
+internal sealed record TiffSampleLayout(int Bits, int Channels, int Photometric, int SampleFormat, int Planes)
+{
+    internal static TiffSampleLayout Read(Tiff file) => new(
+        file.GetFieldDefaulted(TiffTag.BITSPERSAMPLE)[0].ToInt(), file.GetFieldDefaulted(TiffTag.SAMPLESPERPIXEL)[0].ToInt(),
+        file.GetField(TiffTag.PHOTOMETRIC)?[0].ToInt() ?? throw new UnsupportedDocumentFeaturesException(),
+        file.GetFieldDefaulted(TiffTag.SAMPLEFORMAT)[0].ToInt(), file.GetFieldDefaulted(TiffTag.PLANARCONFIG)[0].ToInt());
+
+    /// <summary>Owns a temporary directory reader; sealed caller guard remains open throughout selection and return.</summary>
+    internal static TiffSampleLayout ReadSource(ClassicTiffOutputSource source, int page)
+    {
+        using var file = Tiff.Open(source.Guard.Name, "r") ?? throw new FileMetadataMismatchException();
+        if (!file.SetSubDirectory(source.DirectoryOffset(page))) throw new FileMetadataMismatchException();
+        return Read(file);
+    }
+}

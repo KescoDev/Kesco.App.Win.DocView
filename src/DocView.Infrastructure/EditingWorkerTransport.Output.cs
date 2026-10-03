@@ -21,7 +21,7 @@ internal sealed partial class EditingWorkerTransport
         foreach (var page in plan.Pages)
         {
             token.ThrowIfCancellationRequested();
-            if (page is null || !page.RemovedOrdinals.IsDefaultOrEmpty && page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks)
+            if (page is null || !Enum.IsDefined(page.Color) || !page.RemovedOrdinals.IsDefaultOrEmpty && page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks)
                 throw new ArgumentException("Invalid native output layer metadata.", nameof(plan));
             removed += page.RemovedOrdinals.IsDefault ? 0 : page.RemovedOrdinals.Length;
             if (removed > NativeOutputProtocol.MaximumRemovedOrdinals)

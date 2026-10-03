@@ -423,7 +423,7 @@ predicate, но source client image-edit lock всё равно запрещае
    target, enforcing the one-partial resource contract. These changes still await
    native pixel/depth/metadata/fault/performance acceptance after all B12 logic/
    visual; annotation/color/mixed/raster/stamp integration and GUI remain pending.
-   Until the colour/layer renderer is implemented, reject a non-Preserve draft
+   Until the requested colour/layer renderer is implemented, reject that draft
    preview explicitly; never present the original coloured frame as a successful
    grayscale/black-white edit. Stage regression must cover this capability gate
    and its later replacement by complete native colour rendering.
@@ -433,6 +433,33 @@ predicate, но source client image-edit lock всё равно запрещае
    These protect already implemented preview/layer boundaries; they do not test
    the new TIFF/PDF output, sample encoder or cleanup admission. New B12 native/
    Domain/queue/GUI acceptance still follows the complete assigned logic/visual.
+   Next colour slice before implementation (DIV-091): add explicit native colour
+   intent to the private output-page DTO, bump output input framing to version 2
+   so an older worker cannot silently ignore it; reopened metadata replies retain
+   their shared version 1. Keep geometry and colour-edit decisions distinct. Color
+   retains source colours/sample representation; Gray/BW share deterministic luma
+   and threshold with lazy preview before resampling. TIFF conversion reads native
+   unsigned gray/palette/RGB samples, explicit 16-to-8 display channel mapping,
+   uses one bounded tile and lossless Deflate as above. Gray is 8-bit MINISBLACK,
+   BW 1-bit MINISBLACK, no alpha/ICC loss: initially reject those conversion sources
+   and explicit source transfer/colourimetry tags (290/291/301/318/319/342). Preview
+   borrows the selected TIFF codec through the same unsigned sample reader/cache;
+   apply conversion before interpolation, no opaque RGBA conversion discrepancy.
+   Palette follows LibTiff's historical all-eight-bit map rule, otherwise high-byte
+   values; see [primary API](https://bitmiracle.github.io/libtiff.net/help/api/BitMiracle.LibTiff.Classic.Tiff.html).
+   The colour-preview transport uses a distinct `--render-color-v2-stdio` mode so
+   an older paired worker cannot silently ignore conversion; native output also
+   rejects v1 input. Read-only B10 cache APIs still request original colours.
+   Rewrite only representation-dependent bits/samples/photometric/sample-format/
+   palette/sample-range tags. Preserve DPI and self-contained metadata. Keep Wang
+   is independent of base colour and allowed only if its native geometry is untouched
+   (initially source Orientation=1; normalizing another orientation needs the Wang adapter);
+   edited AP/Burn remain unsupported. PDF Gray/BW remain explicit unsupported until
+   complete native content/image/text/layer colour handling; no automatic raster
+   fallback. Native renderer/output must not accept invalid/ignored colour values.
+   Native roundtrip representation checks must agree with the requested mode, not
+   only its page dimensions. New whole-stage colour/policy/bit/precision/threshold/
+   alpha/ICC/fault regressions and GUI remain deferred to the final testing phase.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

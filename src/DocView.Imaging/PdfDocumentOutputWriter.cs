@@ -72,10 +72,11 @@ public static class PdfDocumentOutputWriter
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is null || page.Page.Tiff is not null ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
-                page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations)) throw new ArgumentException("Invalid private PDF output page.");
+                page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private PDF output page.");
             if (PdfSourceGeometry.TryCreate(page.Page) is null) throw new UnsupportedDocumentFeaturesException();
             page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
-            if (page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove || page.Annotations == NativeAnnotationOutput.Burn)
+            if (NativePixelColorConversion.IsMonochrome(page.Color) ||
+                page.HasModifiedLayers && page.Annotations != NativeAnnotationOutput.Remove || page.Annotations == NativeAnnotationOutput.Burn)
                 throw new UnsupportedDocumentFeaturesException();
             if (!page.RemovedOrdinals.IsDefault && (page.RemovedOrdinals.Length > AnnotationInspectionProtocol.MaximumMarks ||
                 page.RemovedOrdinals.Any(value => value is < 0 or >= AnnotationInspectionProtocol.MaximumMarks) ||

@@ -5,7 +5,8 @@ namespace DocView.Imaging.Contracts;
 /// Optional expected size/format and positive expected page count revalidate an authorized catalog's file facts.
 /// These checks do not claim a cryptographic content checksum; zero expected pages means unknown.</remarks>
 public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0,
-    long? ExpectedBytes = null, string? ExpectedFormat = null, int ExpectedPages = 0, PageRenderRegion? Region = null, bool ProbeOnly = false);
+    long? ExpectedBytes = null, string? ExpectedFormat = null, int ExpectedPages = 0, PageRenderRegion? Region = null, bool ProbeOnly = false,
+    NativePixelColor Color = NativePixelColor.Preserve);
 
 /// <summary>Native top-left crop and original-axis flips, normalized after the file's own orientation.</summary>
 /// <remarks>TIFF uses integral pixels, PDF native points. QuarterTurns in PageRequest follows these flips.
@@ -54,7 +55,7 @@ public static class PageProtocol
         if (string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 || request.PageIndex < 0 ||
             request.MaxWidth is < 1 or > MaxDimension || request.MaxHeight is < 1 or > MaxDimension ||
             request.QuarterTurns is < 0 or > 3 || request.ExpectedBytes is <= 0 || request.ExpectedPages < 0 ||
-            request.ExpectedFormat is not (null or "TIF" or "PDF")) throw new ArgumentException("Invalid render request.");
+            request.ExpectedFormat is not (null or "TIF" or "PDF") || !Enum.IsDefined(request.Color)) throw new ArgumentException("Invalid render request.");
         request.Region?.ValidateWithin(double.MaxValue, double.MaxValue, integralPixels: false);
     }
 

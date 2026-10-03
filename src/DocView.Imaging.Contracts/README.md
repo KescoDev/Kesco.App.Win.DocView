@@ -35,7 +35,12 @@ native/UI/Domain dependencies; it is not itself a single IPC frame or a save req
 It separates explicit output/removal policy from view visibility and unknown appearance
 support. PreparedNativeOutput carries closed-stream physical evidence only, never DB IDs
 or permission. NativeOutputProtocol frames Begin/Source/Pages/Finish with validated
-format/positions/counts and bounded JSON. Enclosing provider owns sealed sources,
+format/positions/counts and bounded JSON. Input v2 adds explicit NativePixelColor;
+v1 input is rejected instead of silently preparing original colours. Metadata
+replies retain shared v1. PageRequest also carries explicit colour for the new
+colour-preview mode; ordinary B10 cache requests still use original colours.
+Enclosing provider owns sealed sources,
 job and partial cleanup; the Application queue rechecks authority and retains dirty.
-Stamp/AP/colour/mixed-format capabilities and new stage coverage remain pending;
+TIFF Gray/BW and original-colour intent are connected; alpha/ICC/PDF conversion,
+stamp/full AP/mixed-format capabilities and new stage coverage remain pending;
 coverage follows all B12 logic/visual.

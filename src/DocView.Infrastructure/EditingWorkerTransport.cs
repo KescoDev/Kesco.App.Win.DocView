@@ -32,7 +32,8 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
     {
         PageProtocol.Validate(request);
-        return RunAsync<PageFrame>("--render-once-stdio", request, async (output, ct) =>
+        string mode = request.Color is NativePixelColor.Grayscale or NativePixelColor.BlackWhite ? "--render-color-v2-stdio" : "--render-once-stdio";
+        return RunAsync<PageFrame>(mode, request, async (output, ct) =>
         {
             var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
             if (reply.Error is not null)

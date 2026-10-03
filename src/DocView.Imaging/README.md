@@ -77,14 +77,15 @@ pages through those isolated copies, validates explicit native layer removals an
 streams an exclusive private output. It closes/reopens that output to check page/
 dimension/layer counts and its fingerprint; an unchanged whole-source passthrough
 must be byte-identical. Crypto/container rewriting is gated (DIV-088), with no silent
-flattening, source overwrite or DB IDs. IPC/provider/Application/stamp hookup, full
-AP/color/raster fidelity and new stage tests/GUI remain pending; these native
-preparation primitives alone do not expose production saving.
+flattening, source overwrite or DB IDs. Framed IPC, provider/Application ownership
+and current-authority publication are connected; stamp/full AP/mixed-raster fidelity
+and new stage tests/GUI remain pending. Physical preparation does not expose
+production saving or reset dirty.
 
-The isolated worker now frames this PDF preparation through bounded versioned
-stdio batches and returns the reopened native page geometry. Current authority,
-registered output cleanup and Application publication still belong to the next
-provider/owner slice; IPC construction is not stage fidelity validation.
+The isolated worker frames native PDF/TIFF preparation through bounded versioned
+stdio batches and returns reopened geometry. Provider owns sealed sources, jobs
+and registered partial output; Application rechecks authority/revision and owns
+accepted private leases. IPC construction is not stage fidelity validation.
 
 TiffDocumentOutputWriter/ClassicTiffOutputSource add worker-owned raw preparation
 for selected unchanged raster pages: sealed hashes, one indexed directory chain,
@@ -92,9 +93,10 @@ known self-contained tag values and streaming selected compressed chunks through
 128 KiB. No excluded page data/full RGB raster is copied into a rewritten container.
 Keep retains the source Wang tag, explicit Remove omits it; source compression,
 palette/predictor/DPI/ICC stay exact while offsets/page tags are rewritten. Changed
-geometry/colour/AP, linked unknown tags, old JPEG offset graphs and mixed byte order
-are explicit unsupported; a whole unchanged source preserves all bytes. Output
-closes/reopens with exact native page/DPI/orientation checks and hash. This builds,
+AP, linked unknown tags, old JPEG offset graphs and mixed byte order remain
+unsupported; physical geometry/colour use the encoder below. A whole unchanged
+source preserves all bytes. Output closes/reopens with native page/DPI/orientation,
+sample-layout checks and hash. This builds,
 but actual pixel/tag/codec/performance acceptance and complete B12 tests/GUI remain
 pending. NativeOutputPlan/Protocol are shared private DTOs, not save authority.
 
@@ -106,6 +108,18 @@ Palette/gray packed bits and 8/16-bit RGB(A) remain in their native representati
 Deflate without intermediate page/document buffers, normalized geometry and correct
 DPI axis interchange. This operation cache is not the configurable full-page UI
 reopening cache and is always released at page completion. Edited/Burn layers,
-Keep Wang under spatial changes, colour/mixed/raster conversion and unsupported
+Keep Wang under native spatial changes, mixed/raster conversion and unsupported
 sample representations remain explicit capability gates. Structural checks/build
 do not establish pixel/alpha/ICC/codec/performance parity; whole B12 testing remains.
+
+NativePixelColorConversion/TiffNativeSamples share DIV-091 deterministic luma and
+threshold for TIFF output and editor preview, applied before display resampling.
+Explicit Gray produces unsigned 8-bit MINISBLACK, BW one-bit MINISBLACK; original
+16-bit conversion uses the high byte, packed gray scales its full range, palette
+follows the documented historical eight-bit-map rule. Preserve/Color retain original
+samples. Alpha, ICC/transfer/colourimetry conversion and PDF Gray/BW remain explicitly
+unsupported. Base conversion never filters/greys a retained separate annotation.
+Wang Keep under orientation normalization needs its own geometry adapter. Native
+input v2 and a distinct colour-preview worker mode prevent older workers silently
+ignoring this intent. New vectors/native pixel/tag/fault/GUI coverage follows all
+B12 logic and visual; existing read regressions alone do not validate these writers.

@@ -68,8 +68,6 @@ public sealed partial class ProcessEditingArtifactProvider
                 var source = ordered[indices[page.ArtifactId]].Lease;
                 if (page.SourcePageIndex >= source.NativePages.Length || page.Geometry != source.NativePages[page.SourcePageIndex])
                     throw new ArgumentException("Invalid native output page geometry.");
-                if (page.Color != EditingColorMode.Preserve)
-                    throw new DocumentContentException("Преобразование цвета при подготовке файла ещё не подключено. Черновик сохранён.");
                 var marks = graph.Annotations?.GetValueOrDefault(page.Id);
                 if (marks is not null && (marks.Page != page.Id || marks.Marks.IsDefault || marks.Marks.Length > DocumentEditingState.MaximumAnnotationsPerPage))
                     throw new ArgumentException("Invalid native output annotations.");
@@ -86,7 +84,7 @@ public sealed partial class ProcessEditingArtifactProvider
                         EditingAnnotationOutput.Burn => NativeAnnotationOutput.Burn,
                         EditingAnnotationOutput.Remove => NativeAnnotationOutput.Remove,
                         _ => throw new ArgumentException("Invalid output layer policy.")
-                    }, removed, changedAppearance));
+                    }, removed, changedAppearance, NativeColor(page.Color)));
             }
             long budget;
             string format = graph.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";

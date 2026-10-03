@@ -126,8 +126,10 @@ source readers through that exit, registers/byte-limits every target before disp
 checks geometry/format/count/read guard and transfers a sealed private lease.
 The Application consumer separately rechecks current authority and graph revision;
 physical preparation is not saving and never resets dirty. Native TIFF raw page
-copy and bounded sample-preserving crop/rotate/flip are connected; colour/mixed/
-raster conversion, changed AP/Burn, DB stamp assembly and complete B12 acceptance
+copy, bounded sample-preserving crop/rotate/flip and shared native TIFF Gray/BW
+preview/output are connected. NativeColor maps captured Domain intent explicitly
+for both paths; read-only page cache semantics remain unchanged. Alpha/colour-managed/
+PDF/mixed-raster conversion, changed AP/Burn, DB stamp assembly and complete B12 acceptance
 remain pending. Unchanged hydrated TIFF metadata is not an appearance edit.
 
 ProcessEditingArtifactProvider.Annotations shares one-active/eight-wait preview

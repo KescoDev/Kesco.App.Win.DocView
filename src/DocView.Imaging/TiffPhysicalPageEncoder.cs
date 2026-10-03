@@ -15,13 +15,17 @@ internal static class TiffPhysicalPageEncoder
     internal sealed record Chunks(uint[] Offsets, uint[] Bytes, int Width, int Height);
 
     /// <summary>Checks CPU/sample/layer compatibility before creating output; no source is modified or implicit layer removed.</summary>
-    internal static void Validate(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
+    internal static TiffSampleLayout Validate(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
     {
         var size = Size(page);
         if ((long)size.Width * size.Height > MaximumPagePixels ||
+            (GeometryChanged(page) || page.Page.Tiff!.Orientation != 1) &&
             page.Annotations != NativeAnnotationOutput.Remove && directory.Tags.Any(tag => tag.Number == 32932))
             throw new UnsupportedDocumentFeaturesException();
         using var samples = new TiffNativeSamples(source, page.Page, directory);
+        if (!NativePixelColorConversion.IsMonochrome(page.Color)) return samples.Layout;
+        samples.ValidateMonochrome();
+        return new(page.Color == NativePixelColor.BlackWhite ? 1 : 8, 1, 1, 1, 1);
     }
 
     /// <summary>Writes only transformed output samples into bounded tiled compressed ranges; caller writes their TIFF directory.</summary>
@@ -33,7 +37,11 @@ internal static class TiffPhysicalPageEncoder
         int count = checked(across * down); if (count > ClassicTiffOutputSource.MaximumChunks) throw new UnsupportedDocumentFeaturesException();
         var offsets = new uint[count]; var lengths = new uint[count];
         using var samples = new TiffNativeSamples(source, page.Page, directory);
-        int stride = checked(TileSize * samples.Bits * samples.Channels / 8); var pixels = new byte[stride * TileSize];
+        bool monochrome = NativePixelColorConversion.IsMonochrome(page.Color);
+        if (monochrome) samples.ValidateMonochrome();
+        int bits = monochrome ? page.Color == NativePixelColor.BlackWhite ? 1 : 8 : samples.Bits;
+        int channels = monochrome ? 1 : samples.Channels;
+        int stride = checked(TileSize * bits * channels / 8); var pixels = new byte[stride * TileSize];
         using var bounded = new LimitedStream(output, maximumBytes, token);
         for (int tile = 0; tile < count; tile++)
         {
@@ -45,7 +53,13 @@ internal static class TiffPhysicalPageEncoder
                 for (int x = 0; x < columns; x++)
                 {
                     var raw = ToRawPixel(page, left + x, top + y);
-                    samples.CopyPixel(raw.X, raw.Y, row, x, source.LittleEndian, token);
+                    if (!monochrome) samples.CopyPixel(raw.X, raw.Y, row, x, source.LittleEndian, token);
+                    else
+                    {
+                        byte sample = samples.MonochromePixel(raw.X, raw.Y, page.Color, token);
+                        if (bits == 8) row[x] = sample;
+                        else if (sample != 0) row[x / 8] |= (byte)(1 << (7 - x % 8));
+                    }
                 }
             }
             if ((output.Position & 1) != 0) bounded.WriteByte(0);
@@ -64,6 +78,13 @@ internal static class TiffPhysicalPageEncoder
         return new(size.Width, size.Height, 1, transpose ? original.YResolution : original.XResolution,
             transpose ? original.XResolution : original.YResolution, original.Unit);
     }
+
+    /// <summary>Colour conversion requires decoding but does not authorize changing a separately retained Wang layer's coordinates.</summary>
+    internal static bool NeedsEncoding(NativeOutputPage page) => GeometryChanged(page) || NativePixelColorConversion.IsMonochrome(page.Color);
+
+    /// <summary>True native spatial changes; unchanged source orientation by itself does not require rewriting compressed data.</summary>
+    internal static bool GeometryChanged(NativeOutputPage page) => page.QuarterTurns != 0 || page.Crop.FlipX || page.Crop.FlipY ||
+        page.Crop.X != 0 || page.Crop.Y != 0 || page.Crop.Width != page.Page.Width || page.Crop.Height != page.Page.Height;
 
     private static (int Width, int Height) Size(NativeOutputPage page) => (page.QuarterTurns & 1) == 0
         ? (checked((int)page.Crop.Width), checked((int)page.Crop.Height)) : (checked((int)page.Crop.Height), checked((int)page.Crop.Width));
