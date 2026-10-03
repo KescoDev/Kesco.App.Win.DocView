@@ -145,7 +145,9 @@ public sealed class FolderRuleSqlStandTests
             UPDATE dbo.ТипыДокументов SET Parent=1 WHERE КодТипаДокумента IN(2,3);
             UPDATE dbo.ТипыДокументов SET ТипДокумента=NULL WHERE КодТипаДокумента=1;
             UPDATE dbo.Документы SET КодТипаДокумента=CASE КодДокумента WHEN 123 THEN 2 WHEN 124 THEN 3 ELSE 1 END WHERE КодДокумента IN(123,124,125);
-            INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица,Положение) VALUES(123,1,0),(124,2,0),(125,2,0);
+            INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица,Положение) VALUES(123,1,0),(124,2,0);
+            -- Document 125 already has lasting B11 persons 1/2; this rule fixture retains only person 2.
+            DELETE dbo.ЛицаДокументов WHERE КодДокумента=125 AND КодЛица=1;
             INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи)
                 SELECT 123,КодИзображенияДокументаОсновного,2,0 FROM dbo.Документы WHERE КодДокумента=123;
             INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи,Page,X,Y,Zoom)

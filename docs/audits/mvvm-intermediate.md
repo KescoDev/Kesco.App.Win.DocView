@@ -142,5 +142,9 @@ lifetime before shutdown; uncertain writes block replay. Browser/editor objects
 remain UI ports, SQL and URI adapters remain outside portable state. SQL WPF composition,
 source interaction adapters and guarded readonly preparation are connected. Lazy signature
 ownership, dated persons, rights pages and exact link selection stay portable; WPF owns
-windows/bindings/browser lifetime. Real B12 dirty save and B11 tests/SQL/GUI acceptance are pending;
-the successful Release build/format check does not establish runtime parity.
+windows/bindings/browser lifetime. B11 portable state/owned lifetime, actual SQL
+CAS/receipts/history and finite GUI are now covered; see
+[B11 validation](../features/document-properties-validation.md). Validation fixed
+readonly binding/Closing recursion and variant identity publication without moving
+business rules into WPF. Real B12 dirty save, production server forms/accounting
+and SQL2008R2 runtime remain separate gates. Build/format alone never establishes parity.

@@ -112,6 +112,11 @@ BEGIN
     SET @n=@n+1;
 END;
 
+-- B11 requires a valid lasting person selection: the original DELETE trigger forbids removing the final person.
+INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица)
+SELECT 125,Id FROM(SELECT 1 AS Id UNION ALL SELECT 2) fixture
+WHERE NOT EXISTS(SELECT 1 FROM dbo.ЛицаДокументов existing WHERE existing.КодДокумента=125 AND existing.КодЛица=fixture.Id);
+
 IF (SELECT COUNT(*) FROM dbo.vwДокументыВРаботеСообщения WHERE КодСотрудника=@operator AND КодПапкиДокументов IS NULL)<>125
     OR (SELECT COUNT(*) FROM dbo.vwДокументы)<>138
     OR (SELECT COUNT(*) FROM dbo.vwПапкиДокументов)<>3

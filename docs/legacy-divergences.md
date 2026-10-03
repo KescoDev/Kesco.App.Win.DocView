@@ -1539,3 +1539,19 @@ expression; DocControl.CreateEForm также склеивает `DocID` и `fie
 Production URL остаётся отложенной интеграцией. Схема БД не меняется.
 Статус: Application/Core/SQL read и Infrastructure URI handoff реализованы;
 tests/SQL runtime/GUI и production editor integration pending.
+
+Дополнение к DIV-067–079, 03.10.2026: B11 принят на локальном стенде.
+Это заменяет прежние implementation/tests/GUI-pending статусы выше;
+подробное покрытие и ограничения — [B11 validation](features/document-properties-validation.md).
+Общий прогон 1402 PASS / 0 FAIL / 0 SKIP; supervised GUI — полный PASS,
+actual SQL writes, eight checks, finite close и восстановление fixture.
+DIV-067/068/069 подтверждены Domain/Application, SQL CAS/rollback и GUI
+cancel/conflict/locked requisites. DIV-070/074 — scoped Similar SQL и typed
+cycle/duplicate tests. DIV-071 — детерминированные facts/confirmation tests,
+без live production directory. DIV-072/076/077/078 — portable action/history
+tests и rollback-only replay actual IDs/order; signature follow-up failures не
+повторяют подпись. DIV-075 — original procedure, full revisions и GUI add/delete.
+DIV-073 проверен на правилах approval/revision; live external accounting removal
+не проверен. DIV-079 проверен на Application/URI/contract selection; production
+editor URLs/server save остаются отложены. B12 dirty/stamp UI и B13 save/merge
+не объявляются реализованными этим отчётом. Схема БД не менялась.

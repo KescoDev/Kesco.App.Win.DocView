@@ -140,6 +140,8 @@ public sealed class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor dat
             WHERE image.КодДокумента=@DocumentId AND image.КодИзображенияДокумента=@ImageId FOR XML RAW('I'),ROOT('Content'),TYPE));
         SET @FinancialRevision=CONVERT(nvarchar(max),(SELECT t.* FROM dbo.vwТранзакции t
           WHERE @ImageId IS NULL AND t.КодДокументаПодтверждения=@DocumentId ORDER BY t.КодТранзакции FOR XML RAW('T'),ROOT('Financial'),TYPE));
+        -- FOR XML TYPE with no rows returns SQL NULL; an empty collection has a real bounded revision.
+        SET @FinancialRevision=ISNULL(@FinancialRevision,N'<Financial/>');
         SELECT @FinancialCount=COUNT(*) FROM dbo.vwТранзакции WHERE @ImageId IS NULL AND КодДокументаПодтверждения=@DocumentId;
         IF DATALENGTH(@ContentRevision)>2097152 OR DATALENGTH(@FinancialRevision)>4194304
           BEGIN RAISERROR('Signature revision capacity exceeded',16,1); RETURN; END;
@@ -158,12 +160,12 @@ public sealed class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor dat
 
     private const string Columns = """
         ,@Capability AS AddCapability,@ContentRevision AS ContentRevision,@FinancialRevision AS FinancialRevision,@FinancialCount AS FinancialCount,
-        CONVERT(nvarchar(max),(SELECT Id,ActorId,EmployeeForId,[At],Caption,ActorCaption,EmployeeForCaption,Kind,CanRemove
-          FROM @Display ORDER BY Id FOR XML RAW('R'),ROOT('Rows'),TYPE)) AS DisplayXml,
-        CONVERT(nvarchar(max),(SELECT TOP(257) e.КодСотрудника AS Id,
+        ISNULL(CONVERT(nvarchar(max),(SELECT Id,ActorId,EmployeeForId,[At],Caption,ActorCaption,EmployeeForCaption,Kind,CanRemove
+          FROM @Display ORDER BY Id FOR XML RAW('R'),ROOT('Rows'),TYPE)),N'<Rows/>') AS DisplayXml,
+        ISNULL(CONVERT(nvarchar(max),(SELECT TOP(257) e.КодСотрудника AS Id,
           CASE WHEN (SELECT Язык FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@PropertyActor)='ru' THEN e.ФИО ELSE e.IOF END AS Caption
           FROM Инвентаризация.dbo.Сотрудники e WHERE e.КодСотрудника IN(SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник())
-          ORDER BY CASE WHEN e.КодСотрудника=@PropertyActor THEN 0 ELSE 1 END,e.КодСотрудника FOR XML RAW('E'),ROOT('Employees'),TYPE)) AS EmployeesXml
+          ORDER BY CASE WHEN e.КодСотрудника=@PropertyActor THEN 0 ELSE 1 END,e.КодСотрудника FOR XML RAW('E'),ROOT('Employees'),TYPE)),N'<Employees/>') AS EmployeesXml
         """;
 
     private const string Compare = """

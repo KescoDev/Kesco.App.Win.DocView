@@ -46,14 +46,14 @@ internal static class DocumentPropertySql
           CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.ДокументыДанные data WHERE data.КодДокумента=d.КодДокумента) THEN 1 ELSE 0 END) AS HasElectronicData,
           CONVERT(bit,CASE WHEN t.NameExist=1 THEN 1 ELSE 0 END) AS HasCustomName,
           {(receipt ? $"CASE WHEN EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) THEN {Allowed(context)} ELSE 0 END" : Allowed(context))} AS AllowedFields,
-          CONVERT(nvarchar(max),(SELECT TOP(1025) p.КодЛицаДокумента AS Id,p.КодЛица AS PersonId,p.Положение AS Position,
+          ISNULL(CONVERT(nvarchar(max),(SELECT TOP(1025) p.КодЛицаДокумента AS Id,p.КодЛица AS PersonId,p.Положение AS Position,
             p.Изменил AS ModifiedBy,p.Изменено AS ModifiedAt,
             CASE WHEN EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=p.КодДокумента AND s.Дата=p.Изменено) THEN 1 ELSE 0 END AS SignatureProtected
-            FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=d.КодДокумента ORDER BY p.КодЛицаДокумента FOR XML RAW('P'),ROOT('Persons'),TYPE)) AS PersonsXml,
-          CONVERT(nvarchar(max),(SELECT TOP(4097) s.КодПодписиДокумента AS Id,s.КодИзображенияДокумента AS ImageId,
+            FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=d.КодДокумента ORDER BY p.КодЛицаДокумента FOR XML RAW('P'),ROOT('Persons'),TYPE)),N'<Persons/>') AS PersonsXml,
+          ISNULL(CONVERT(nvarchar(max),(SELECT TOP(4097) s.КодПодписиДокумента AS Id,s.КодИзображенияДокумента AS ImageId,
             s.КодСотрудника AS ActorId,s.КодСотрудникаЗА AS EmployeeForId,s.Дата AS SignedAt,s.ТипПодписи AS Kind,
             s.КодШтампа AS StampId,s.Page,s.X,s.Y,s.Zoom,s.Rotate AS Rotation
-            FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=d.КодДокумента ORDER BY s.КодПодписиДокумента FOR XML RAW('S'),ROOT('Signatures'),TYPE)) AS SignaturesXml
+            FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=d.КодДокумента ORDER BY s.КодПодписиДокумента FOR XML RAW('S'),ROOT('Signatures'),TYPE)),N'<Signatures/>') AS SignaturesXml
           {extraColumns}
         FROM dbo.{(receipt ? "Документы" : "vwДокументы")} d JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=d.КодТипаДокумента
         WHERE d.КодДокумента=@DocumentId{(receipt ? "" : $" AND ({filter})")};

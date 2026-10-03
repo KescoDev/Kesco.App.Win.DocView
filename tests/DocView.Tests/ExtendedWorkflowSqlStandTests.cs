@@ -37,15 +37,15 @@ public sealed class ExtendedWorkflowSqlStandTests
                 VALUES(123,2,GETUTCDATE(),1,1,GETUTCDATE(),'PDF',10,100,1,GETUTCDATE());
             """);
         var store = new SqlFoundSearchStore(db);
-        await Check(store,"<Option name='Message.FromTo.Employees' value='2' value2='2'/>",124);
-        await Check(store,"<Option name='Message.FromTo.Employees' value='1' value2='2'/>",123);
-        await Check(store,"<Option name='Message.Incoming.Text' value='[x]%' mode='intext'/>",123);
-        await Check(store,"<Option name='Message.Incoming.Text' value='[x]%' mode='starttext'/>");
-        await Check(store,"<Option name='Message.Incoming.By' value='2'/><Option name='Message.Incoming.Unread'/>",123);
-        await Check(store,"<Option name='Message.Incoming.Read'/><Option name='Message.Incoming.Unread'/>");
-        await Check(store,"<Option name='Image.Сохранил' value='1'/><Option name='Image.ChangedBy' value='1'/>",124);
-        await Check(store,"<Option name='Image.Сохранил' value='2'/><Option name='Image.КоличествоСтраниц' min='10' max='10'/>",123);
-        await Check(store,"<Option name='Image.Сохранил' value='1'/><Option name='Image.КоличествоСтраниц' min='10' max='10'/>");
+        await Check(store, "<Option name='Message.FromTo.Employees' value='2' value2='2'/>", 124);
+        await Check(store, "<Option name='Message.FromTo.Employees' value='1' value2='2'/>", 123);
+        await Check(store, "<Option name='Message.Incoming.Text' value='[x]%' mode='intext'/>", 123);
+        await Check(store, "<Option name='Message.Incoming.Text' value='[x]%' mode='starttext'/>");
+        await Check(store, "<Option name='Message.Incoming.By' value='2'/><Option name='Message.Incoming.Unread'/>", 123);
+        await Check(store, "<Option name='Message.Incoming.Read'/><Option name='Message.Incoming.Unread'/>");
+        await Check(store, "<Option name='Image.Сохранил' value='1'/><Option name='Image.ChangedBy' value='1'/>", 124);
+        await Check(store, "<Option name='Image.Сохранил' value='2'/><Option name='Image.КоличествоСтраниц' min='10' max='10'/>", 123);
+        await Check(store, "<Option name='Image.Сохранил' value='1'/><Option name='Image.КоличествоСтраниц' min='10' max='10'/>");
     }
 
     [SqlStandFact]
@@ -54,30 +54,32 @@ public sealed class ExtendedWorkflowSqlStandTests
         await using var db = await Fixture.CreateAsync();
         await db.ExecuteAsync("""
             INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица,Положение) VALUES(123,1,0),(123,2,0),(124,2,0),(125,3,0);
+            -- Keep this search fixture's single person, replacing the valid lasting B11 person selection after inserting its replacement.
+            DELETE dbo.ЛицаДокументов WHERE КодДокумента=125 AND КодЛица IN(1,2);
             INSERT dbo.ДокументыДанные(КодДокумента,Money1) VALUES(124,20),(125,10);
             INSERT dbo.СвязиДокументов(КодДокументаОснования,КодДокументаВытекающего,ПорядокОснования,ПорядокВытекающего,Изменил,Изменено)
                 VALUES(123,124,0,0,1,GETUTCDATE()),(124,125,0,0,1,GETUTCDATE()),(125,123,0,0,1,GETUTCDATE());
             """);
         var store = new SqlFoundSearchStore(db);
-        await Check(store,"<Option name='ЛицаКонтрагенты' value='1,2' mode='and'/>",123);
-        await Check(store,"<Option name='ЛицаКонтрагенты' value='2' mode='or'/>",123,124);
-        await Check(store,"<Option name='ЛицаКонтрагенты' PersonOrganization='true'/>",123);
-        await Check(store,"<Option name='ЛицаКонтрагенты' PersonOrganization='true' PersonCheck='true'/>");
-        await Check(store,"<Option name='ЛицаКонтрагенты' PersonOrganization='true' PersonUncheck='true'/>",123);
-        await Check(store,"<Option name='ЛицаКонтрагенты' PersonThemes='999;missing' PersonSubThemes='true'/>");
-        await Check(store,"<Option name='СуммаДокумента' min='10' max='10'/>",125);
-        await Check(store,"<Option name='СуммаДокумента' min='11' max='20'/>",124);
-        await Check(store,"<Option name='EForm.ChangedBy' value='999'/>");
-        await Check(store,"<Option name='СвязанСДокументом' ID='123' Osnovaniya='true' Vytekayuschie='false'/>",125);
-        await Check(store,"<Option name='СвязанСДокументом' ID='123' Osnovaniya='true' OsnovaniyaAll='true' Vytekayuschie='false'/>",123,124,125);
-        await Check(store,"<Option name='ТипОснования' value='999999C'/>");
-        await Check(store,"<Option name='НетТипаОснования' value='999999C'/>",123,124,125);
+        await Check(store, "<Option name='ЛицаКонтрагенты' value='1,2' mode='and'/>", 123);
+        await Check(store, "<Option name='ЛицаКонтрагенты' value='2' mode='or'/>", 123, 124);
+        await Check(store, "<Option name='ЛицаКонтрагенты' PersonOrganization='true'/>", 123);
+        await Check(store, "<Option name='ЛицаКонтрагенты' PersonOrganization='true' PersonCheck='true'/>");
+        await Check(store, "<Option name='ЛицаКонтрагенты' PersonOrganization='true' PersonUncheck='true'/>", 123);
+        await Check(store, "<Option name='ЛицаКонтрагенты' PersonThemes='999;missing' PersonSubThemes='true'/>");
+        await Check(store, "<Option name='СуммаДокумента' min='10' max='10'/>", 125);
+        await Check(store, "<Option name='СуммаДокумента' min='11' max='20'/>", 124);
+        await Check(store, "<Option name='EForm.ChangedBy' value='999'/>");
+        await Check(store, "<Option name='СвязанСДокументом' ID='123' Osnovaniya='true' Vytekayuschie='false'/>", 125);
+        await Check(store, "<Option name='СвязанСДокументом' ID='123' Osnovaniya='true' OsnovaniyaAll='true' Vytekayuschie='false'/>", 123, 124, 125);
+        await Check(store, "<Option name='ТипОснования' value='999999C'/>");
+        await Check(store, "<Option name='НетТипаОснования' value='999999C'/>", 123, 124, 125);
     }
 
-    private static async Task Check(SqlFoundSearchStore store,string options,params int[] expected)
+    private static async Task Check(SqlFoundSearchStore store, string options, params int[] expected)
     {
         await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([123,124,125]),
-            ..ExtendedSignatureSearchTests.Parse(options)],FoundSearchMode.Replace),default);
-        Assert.Equal(expected,(await store.ReadAsync(new(),default)).Items.Select(x=>x.DocumentId));
+            ..ExtendedSignatureSearchTests.Parse(options)], FoundSearchMode.Replace), default);
+        Assert.Equal(expected, (await store.ReadAsync(new(), default)).Items.Select(x => x.DocumentId));
     }
 }

@@ -38,7 +38,9 @@ internal sealed partial class MainWindow
                 }
                 if (propertiesWindowFactory is not null)
                 {
-                    var properties = new MenuItem { Header = "Свойства…", Command = shell.Register("Menu.Properties", OpenPropertiesAsync), Icon = CommandIcons.Create("Menu.Properties") };
+                    // Menu construction already owns this command. Rebuilt context menus borrow it rather than
+                    // registering another lifetime owner with the same key on every right-click.
+                    var properties = new MenuItem { Header = "Свойства…", Command = shell.Commands["Menu.Properties"], Icon = CommandIcons.Create("Menu.Properties") };
                     AutomationProperties.SetAutomationId(properties, "Document.Properties"); menu.Items.Add(properties);
                 }
                 var personMenu = new MenuItem { Header = "Перейти к папке…" }; AutomationProperties.SetAutomationId(personMenu, "Catalog.PersonFolder"); menu.Items.Add(personMenu);

@@ -127,6 +127,6 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
         try { if (editor is not null) await editor.DisposeAsync(); if (creation is not null) await creation.DisposeAsync(); await initial; await browser.ClearAsync(CancellationToken.None); }
         catch (Exception error) { logger.LogWarning("Electronic workflow window drain failed: {ExceptionType}", error.GetType().Name); }
-        finally { if (editor is not null) editor.PropertyChanged -= Changed; if (creation is not null) creation.PropertyChanged -= Changed; allowClose = true; Close(); }
+        finally { if (editor is not null) editor.PropertyChanged -= Changed; if (creation is not null) creation.PropertyChanged -= Changed; await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
     }
 }

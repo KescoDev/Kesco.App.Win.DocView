@@ -49,7 +49,7 @@ public sealed class SqlDocumentLinkStore(ITransactionalDatabaseExecutor database
             DocumentLinkSql.Graph(true) + """
             IF @LinkCheck<>0 BEGIN SELECT 3 AS Outcome,@LinkCheck AS CheckResult; RETURN; END;
             """ + DocumentLinkSql.ClosureLocks + $"""
-            DECLARE @Before {DocumentLinkSql.Table};
+            DECLARE @Before table {DocumentLinkSql.Table};
             INSERT @Before SELECT {DocumentLinkSql.RawColumns} FROM dbo.СвязиДокументов
               WHERE КодДокументаОснования=@ParentId AND КодДокументаВытекающего=@ChildId AND КодПоляДокумента IS NULL;
             DECLARE @NewId int;

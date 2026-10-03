@@ -147,6 +147,8 @@ older branch/publication instructions below:
   B11.01 property/country/person/signature/link call paths, server side effects,
   atomic-write contracts and acceptance are mandatory in
   [Document properties assignment](docs/features/document-properties-assignment.md).
+  B11 automated/SQL/finite GUI evidence, test fixture ownership and production gates
+  are recorded in [Document properties validation](docs/features/document-properties-validation.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

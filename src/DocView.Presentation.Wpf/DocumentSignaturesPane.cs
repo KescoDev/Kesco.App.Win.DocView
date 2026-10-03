@@ -42,13 +42,17 @@ internal sealed class DocumentSignaturesPane : Expander, IAsyncDisposable
             HeadersVisibility = DataGridHeadersVisibility.Column
         };
         AutomationProperties.SetAutomationId(grid, "Signatures.Rows"); TypeSelectionWindow.Virtualize(grid);
+        // Exact persisted identities keep automation/accessibility selection independent of localized row captions.
+        var rowStyle = new Style(typeof(DataGridRow));
+        rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentSignatureRow.Id)) { StringFormat = "Signatures.Row.{0}" }));
+        grid.RowStyle = rowStyle;
         void Column(string title, string path, double width) => grid.Columns.Add(new DataGridTextColumn { Header = title, Binding = new Binding(path), Width = width });
         Column("Действие", nameof(DocumentSignatureRow.Caption), 150); Column("За сотрудника", nameof(DocumentSignatureRow.EmployeeForCaption), 160); Column("Подписал", nameof(DocumentSignatureRow.ActorCaption), 160);
         grid.Columns.Add(new DataGridTextColumn { Header = "Дата", Binding = new Binding(nameof(DocumentSignatureRow.At)) { Converter = new LocalDate() }, Width = 135 });
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Snapshot.Rows")); panel.Children.Add(grid);
         var remove = new Button { Content = "Снять подпись", MinWidth = 100, Height = 25, Margin = new Thickness(0, 3, 0, 3) }; remove.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.RemoveCommand)));
         remove.SetBinding(Button.CommandParameterProperty, new Binding("SelectedItem.Id") { Source = grid }); AutomationProperties.SetAutomationId(remove, "Signatures.Remove"); actions.Children.Add(remove);
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(status, Dock.Top); panel.Children.Insert(0, status);
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Signatures.Status"); DockPanel.SetDock(status, Dock.Top); panel.Children.Insert(0, status);
         Expanded += (_, _) => { if (!closing) viewModel.SetVisible(true); }; Collapsed += (_, _) => { if (!closing) viewModel.SetVisible(false); };
         viewModel.PropertyChanged += Changed; Changed(this, new(null));
     }

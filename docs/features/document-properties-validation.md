@@ -1,0 +1,100 @@
+# B11.01 — проверка реквизитов, подписей, связей и веб-форм
+
+Проверка 03.10.2026 по [заданию B11](document-properties-assignment.md).
+Базовый legacy: `docView_old` cda8bc4; современная ветка `codex/docview-rewrite`.
+Статус: StandVerified; локальная проверка логики, SQL, visual и GUI выполнена.
+Production parity
+этот стенд не устанавливает. Ни схема, ни сборочные проверки БД не менялись.
+
+## Автоматизированное покрытие
+
+В фазе тестирования добавлены 14 файлов:
+
+| Область | Тесты и проверяемый контракт |
+| --- | --- |
+| Реквизиты | `DocumentPropertyRulesTests`, `DocumentPropertyServiceTests`: границы полей/дат, nullable values, подписанные/derived поля, условия страны/лица, обязательные подтверждения, invalidated approval, no-op, conflict, uncertain receipt, отмена и deadline |
+| Подписи | `DocumentSignatureRulesTests`, `DocumentSignatureServiceTests`: form/image kinds 0/1/2/100/101, geometry, actual actor/employee-for, financial-removal approval, opaque revisions, audit rows, некорректный receipt без повторной записи |
+| Связи | `DocumentLinkRulesTests`: направления/даты, exact identities, invalid endpoints, immutable revisions и typed obstructions |
+| MVVM | `DocumentActionViewModelTests`: detached editing, rejected number/date, явный reload, Similar merge handoff, общая history reservation, dirty guard, receipt before message failure и owned close |
+| Lazy UI | `DocumentLazyPanelTests`: свернутая панель не читает БД; page/zoom не создают новые owners; смена image отменяет предыдущий scope; late person names не попадают в другую карточку |
+| Опции подписи | `SignatureEmployeeChoiceTests`: перенос MessageOnEndSign через JSON port, выбор сотрудника, cancellation и отсутствие неявной отправки |
+| Веб-формы | `ElectronicFormHandoffTests`: existing-data selection, запрещённый origin/type, current-person direction, выбор единственного/нескольких contracts, full recheck, unsafe/reserved URL parameters; запуск редактора не считается сохранением |
+| Реальная БД | `DocumentPropertiesSqlStandTests`, `DocumentSignaturesSqlStandTests`, `DocumentLinksSqlStandTests`, `DocumentActionHistorySqlStandTests`, `SimilarDocumentsSqlStandTests`: original procedures/triggers, atomic properties+persons, exact Work authorization, full same-timestamp CAS, actual signature/link IDs, substitution revoke, hidden Similar rows, duplicate/reverse/indirect links, whole-pair order, fresh redo IDs |
+
+SQL tests используют одну внешнюю transaction на тест и только rollback;
+`DOCVIEW_TEST_SQL=1` разрешает их на проверенном локальном синтетическом стенде.
+Окончательный общий прогон: 1402 PASS, 0 FAIL, 0 SKIP, 1 минута 41 секунда.
+Release build: 0 warnings/errors; focused dotnet format + verify-no-changes: PASS.
+Plan consistency: 21 областей / 42 сценария / 80 команд / 11 контекстов, PASS;
+эта проверка подтверждает согласованность документации, а не production parity.
+
+## Полный supervised GUI
+
+Команда: `powershell -NoProfile -File tools/Test-DocViewProperties.ps1`.
+Сценарий использует реальный SQL provider, исходные процедуры/триггеры и native
+PDF worker, синтетические документы 125/126. Фикстура и конкурентная правка
+симулируются; metadata/signature/link writes выполняются приложением в БД.
+
+Последний полный сценарий: PASS, около 61 секунды, штатный exit code 0:
+
+1. Просмотр свойств/лиц/аудита и прав → редактирование → отмена без записи.
+2. Удаление номера → явное предупреждение → отмена без записи.
+3. Review/save → фактическое сохранение описания и закрытие формы.
+4. Конкурентное изменение с тем же timestamp → сохранённый draft → явный reload.
+5. Lazy signatures → выбор actual employee → annul без сообщения → проверка
+   заблокированных type/name/number/date → удаление собственной actual подписи.
+6. Исходный поиск без изменения Found → ID 126 → actual card → date-constrained
+   role → отдельное финальное подтверждение → actual link ID → exact deletion.
+7. AddEForm → явная ошибка отсутствующего разрешённого адреса → закрытие owner;
+   новых `ДокументыДанные` не появилось.
+8. Закрытие приложения с завершением его операций; родитель восстанавливает
+   captured metadata/audit обеих карточек и удаляет только свои signatures/links.
+
+Артефакты: `%TEMP%/docview-properties-ui-114ea49c0b7d47969b5d3db3b00eac7b`.
+Recovery baseline хранится в соседнем `*-stand-baseline.xml`; `result.json`
+фиксирует восемь бизнес-проверок, `stand-cleanup.json` — восстановление 125/126.
+Скриншоты не входят в Git. Осмотрены modern properties, rights, signature chooser,
+link role и deferred-editor checkpoints. Компоновка сверена с исходными формами;
+matched legacy runtime comparison и процент визуального совпадения не измерены.
+
+Каждое действие/переход имеет конечный deadline, общий supervisor — 360 секунд,
+deadline отдельного состояния — 50 секунд. UIA helpers и diagnostics имеют свои
+короткие process deadlines. Неожиданное окно/меню завершает сценарий ошибкой.
+Используется только собственное приложение и его окна; никакие чужие процессы
+не завершаются. Вся очистка выполняется родителем даже после остановки worker.
+
+## Дефекты, выявленные и исправленные проверкой
+
+- SQL `FOR XML ... ROOT ... TYPE` для пустых наборов вернул NULL; provider теперь
+  явно возвращает пустые корни Persons/Signatures/Rows/Employees/Financial.
+  Отсутствующий image/form ContentRevision этим не маскируется.
+- Объявление link table variable исправлено до вызова исходной процедуры.
+- Context Properties переиспользует зарегистрированную команду; повторная
+  регистрация при построении меню больше не завершает приложение.
+- Readonly TypeCaption binding явно OneWay: default TextBox TwoWay пытался писать
+  в readonly ViewModel property и завершал WPF.
+- Четыре async window owners откладывают окончательный Close через Dispatcher:
+  уже завершённый drain больше не вызывает повторный Close внутри OnClosing.
+- При variant transition новая identity публикуется до снятия busy; панель
+  подписей не перечитывает старое изображение между guard и новым selection.
+- GUI selectors используют actual IDs. Отдельный menu popup вызывается по его
+  captured owned UIA element; keyboard focus задаётся relation TreeViewItem.
+  Cleanup writable view фильтруется по exact raw IDs, а не отсутствующим колонкам.
+
+Первый общий прогон имел 3 FAIL; исправлены variant publication и две фикстуры.
+Ранние GUI failures записаны как ошибки; они не засчитываются как успешные.
+Это технические дефекты реализации/стенда, новых изменений бизнес-правил нет.
+
+## Данные стенда и оставшиеся границы
+
+Исходный trigger запрещает удалять последнее лицо документа. Документ 125 имеет
+постоянные синтетические лица 1/2 с позицией 0; seed идемпотентный. GUI не
+отключает trigger и не возвращает невалидное пустое множество. Старые SQL
+фикстуры адаптированы к этому baseline, каждое их изменение откатывается.
+
+Не проверены production web URLs/server form save, live бухгалтерские операции,
+SMTP и runtime SQL Server 2008 R2. Financial approval/revisions покрыты Domain/
+Application tests; реальная внешняя бухгалтерия остаётся integration gate.
+B12 реализует dirty image guard и stamp/internal geometry UI; B13 — actual file/
+form save, merge и post-save work placement. До этих этапов handoff не выдаётся
+за сохранённый новый документ или готовый image editor.

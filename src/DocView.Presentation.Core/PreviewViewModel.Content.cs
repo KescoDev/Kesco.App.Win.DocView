@@ -55,20 +55,32 @@ public sealed partial class PreviewViewModel
         if (variant is null) throw new ArgumentException("Variant is not in the current catalog.", nameof(key));
         if (SelectedVariant is { } previous && previous != key)
         {
-            var request = new ContentVariantTransition(folder, documentId, previous, key, selectedMetadata); bool permitted = false;
-            await variantTransition.RunAsync(ct => transitionGuard.CanLeaveAsync(request, ct), value => permitted = value,
+            var request = new ContentVariantTransition(folder, documentId, previous, key, selectedMetadata); bool switched = false;
+            await variantTransition.RunAsync(ct => transitionGuard.CanLeaveAsync(request, ct), value =>
+            {
+                if (!value || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId ||
+                    SelectedVariant != request.Current || selectedMetadata != request.CurrentRevision || !Variants.Any(x => x == variant)) return;
+                // Publish the accepted identity before releasing the transition. Lazy children must not briefly
+                // reopen the old content scope between the guard completion and the actual variant replacement.
+                InstallVariant(variant); switched = true;
+            },
                 _ => Status = "Не удалось завершить редактирование текущего варианта.", value => { transitionBusy = value; PropertyChanged?.Invoke(this, new(nameof(IsTransitionBusy))); }, token);
-            if (!permitted || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId || SelectedVariant != request.Current || selectedMetadata != request.CurrentRevision ||
-                !Variants.Any(x => x == variant)) return;
+            if (!switched) return;
         }
-        KeepOnlyCurrentCopy(key);
-        RememberVariantViewport(); loading.Cancel(); Frame = null; SelectedVariant = key; selectedMetadata = variant.Image;
-        PropertyChanged?.Invoke(this, new(nameof(SelectedImage)));
+        else InstallVariant(variant);
         if (variant.Image is null) { PageIndex = 0; Status = "Электронная форма: требуется браузерный адаптер."; return; }
         var viewport = viewports.GetValueOrDefault((folder, documentId, key), new(0, 0, 1600, ViewportScrollPosition.Start));
         scroll = viewport.Scroll;
         int page = variant.Image.Pages > 0 ? Math.Clamp(viewport.Page, 0, variant.Image.Pages - 1) : Math.Max(0, viewport.Page);
         await LoadAsync(page, viewport.Rotation, viewport.Resolution, token, preserveScroll: true);
+    }
+
+    /// <summary>Installs one accepted variant atomically with respect to its transition phase, before lazy child owners observe readiness.</summary>
+    /// <remarks>Called on the presentation context; transfers no native resources and starts no rendering or database work.</remarks>
+    private void InstallVariant(DocumentContentVariant variant)
+    {
+        KeepOnlyCurrentCopy(variant.Key); RememberVariantViewport(); loading.Cancel(); Frame = null;
+        SelectedVariant = variant.Key; selectedMetadata = variant.Image; PropertyChanged?.Invoke(this, new(nameof(SelectedImage)));
     }
 
     /// <summary>Refreshes metadata and clears revoked pixels while retaining accessible selection according to DIV-062.</summary>

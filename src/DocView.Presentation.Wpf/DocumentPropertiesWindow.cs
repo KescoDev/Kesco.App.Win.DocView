@@ -109,7 +109,8 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         void Label(string text, int row) { var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 3, 4) }; Grid.SetRow(label, row); grid.Children.Add(label); }
         void Input(UIElement input, int row, bool span = false) { Grid.SetRow(input, row); Grid.SetColumn(input, span ? 0 : 1); if (span) Grid.SetColumnSpan(input, 2); grid.Children.Add(input); }
         Label("Тип:", 0); var type = new DockPanel { Margin = new Thickness(0, 0, 0, 5) }; var choose = Action("…", "Properties.Type.Choose", nameof(viewModel.ChooseTypeCommand), 28); DockPanel.SetDock(choose, Dock.Right); type.Children.Add(choose);
-        var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30 }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption))); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
+        // TextBox.Text defaults to TwoWay even for a readonly visual; this display label has no public setter.
+        var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30 }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
         Input(Check("Документ имеет название, отличное от типа", nameof(viewModel.UseCustomName), nameof(viewModel.CanChooseCustomName), "Properties.UseCustomName"), 1, true);
         var name = new TextBox { TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 34, MaxLength = 100, Margin = new Thickness(0, 4, 0, 4) }; BindInput(name, nameof(viewModel.Name), nameof(viewModel.CanEditName), "Properties.Name"); Input(name, 2);
         Label("Номер:", 3); var number = new TextBox { MaxLength = 50, Margin = new Thickness(0, 2, 0, 3) }; BindInput(number, nameof(viewModel.Number), nameof(viewModel.CanEditNumber), "Properties.Number"); Input(number, 3);
@@ -176,7 +177,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
         try { await viewModel.DisposeAsync(); await initial; await personPump; }
         catch (Exception error) { logger.LogWarning("Property window drain failed: {ExceptionType}", error.GetType().Name); }
-        finally { viewModel.PropertyChanged -= Changed; viewModel.Persons.PropertyChanged -= PersonsChanged; allowClose = true; Close(); }
+        finally { viewModel.PropertyChanged -= Changed; viewModel.Persons.PropertyChanged -= PersonsChanged; await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
     }
     private sealed class BusinessDate : IValueConverter
     {

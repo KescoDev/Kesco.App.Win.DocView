@@ -43,6 +43,6 @@ internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        try { await viewModel.DisposeAsync(); } finally { viewModel.PropertyChanged -= Changed; allowClose = true; Close(); }
+        try { await viewModel.DisposeAsync(); } finally { viewModel.PropertyChanged -= Changed; await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
     }
 }

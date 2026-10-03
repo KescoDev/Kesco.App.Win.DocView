@@ -343,5 +343,13 @@ interval validity (From inclusive, To exclusive) without whole-directory loading
 SqlElectronicFormCreationReader uses named form-present types and the original
 service-contract/auto-payment basis join, paged deterministically. URLs code 14
 is only a configured handoff, never a database save. Hidden contracts remain absent.
-SQL2008R2 syntax is targeted; new B11 runtime/production acceptance is still pending.
+SQL2008R2 syntax is targeted; B11 rollback-only local runtime tests now cover the
+original property/signature/link procedures and their actual receipts, atomic
+history and hidden Similar filtering. Empty XML sets map to explicit empty roots;
+missing image/form revisions never receive that fallback. Synthetic document 125
+has lasting persons 1/2, respecting the original last-person trigger; GUI fixture
+cleanup restores captured endpoint metadata and removes only owned mutations.
+See [B11 validation](../../docs/features/document-properties-validation.md) and
+the five `Document*SqlStandTests`/`SimilarDocumentsSqlStandTests` files. Production
+server/accounting integration and SQL2008R2 runtime acceptance remain open.
 

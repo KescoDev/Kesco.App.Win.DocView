@@ -2,7 +2,9 @@
 
 Обязательное дополнение [migration-agent-plan](../migration-agent-plan.md#16-b11--свойства-формы-связи-подписи-и-защита).
 Baseline: `docView_old` cda8bc4; исходники CP1251 читать с явной encoding.
-Статус 03.10.2026: B10 принят на стенде, B11 в реализации. Property a/b call path
+Статус 03.10.2026: B10 и B11 приняты на локальном стенде (StandVerified).
+B11: Release build 0 warnings/errors, 1402 PASS / 0 FAIL / 0 SKIP, full GUI PASS.
+Отчёт: [Document properties validation](document-properties-validation.md). Property a/b call path
 и перечисленные SQL objects прочитаны; это не заявление полной проверки всех
 веток EForm/бухгалтерии/подписей. Непроверенные ветки ниже остаются заданиями,
 а не автоматически выбранными правилами. Исходная схема неизменна.
@@ -20,14 +22,13 @@ Existing/new-type/child EForm handoffs отделены от actual server save;
 и отдельные окна используют один history engine; names/dated cards/signature rows
 ленивые. Sign chooser хранит MessageOnEndSign через отдельный local JSON port.
 Readonly B10 save guard проверяет actual identity и отказывает после подключения
-B12 dirty guard до реального image-save workflow. Stage tests/SQL/GUI ещё не приняты.
-До завершения этой проверки B11 остаётся InProgress, не production-ready.
-Проверка этого increment: Release build 0 warnings/errors, focused dotnet format
-и verify-no-changes; plan consistency 21 areas / 42 scenarios. SQL runtime нового
-store ещё не проверен; это не stage acceptance и не parity evidence. Read-only
+B12 dirty guard до реального image-save workflow. Добавлены 14 stage test files;
+общий прогон 1402 PASS, полный supervised GUI PASS с actual writes и exit code 0.
+Production-ready этим не объявляется. Focused dotnet format + verify и plan
+consistency также пройдены. Read-only
 SearchLinkedPreviewContext не получает B11 write capability. Исправлено разделение
 scalar/table DECLARE: исходный неверный синтаксис воспроизведён на local SQL Server;
-это точечная проверка, не выполнение новых business queries.
+это технический дефект; runtime business queries покрыты новыми stage tests.
 
 ## Источники и границы
 
@@ -162,7 +163,8 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
   даже для Rights=0, только делает строку серой.** Новый hidden-data policy требует
   отдельного DIV до реализации, не утверждать, что SQL был permission filtered.
   DIV-070 реализован в новом Similar reader и generic bounded link/cycle outcomes;
-  SQL/runtime/UI validation обеих веток ещё pending.
+  Hidden Similar rows проверены real SQL rollback test; link cycles дают только
+  obstruction kind, без раскрытия path. Local SQL/GUI evidence — в отчёте B11.
   DIV-074 заменяет 100-character person CSV/early varchar conversion на bounded
   XML IDs и Unicode normalization copy. Сохраняется source AND несовпадения
   наборов (subset/superset подходят), ASCII-digit/НомерInt branch, NULL-date fallback,
@@ -245,7 +247,7 @@ protection checkbox, две колонки creator/editor + dates, нижние 
 После всей логики подключить actual confirmations, Similar, signature chooser,
 rights list, Chromium handoffs и stage composition, затем tests/GUI/debug.
 
-## Оставшиеся обязательные задания этого этапа
+## Реализованные контракты и границы следующих этапов
 
 - Links: реализованы typed read/check/add/delete/order ports, raw dependency locking
   вокруг исходных procedures/trigger side effects, authorized receipts и cycle privacy.
@@ -266,7 +268,8 @@ rights list, Chromium handoffs и stage composition, затем tests/GUI/debug.
 - Общий history: реквизиты+editable persons — одно атомарное replay action; recheck
   current rights и full expected committed revision реализованы. Core reservation
   блокирует overlapping history actions; SQL composition и async confirmation
-  adapter подключены. Runtime replay ещё требует отдельной stage проверки.
+  adapter подключены. Runtime property/sign/link/order replay проверен rollback-only
+  SQL tests, включая actual new IDs при redo и conflict без потери history.
   Решения DIV-076/077: целое property action, current visible card для Catalog/Search
   при сохранении Work/Shared origin; explicit replay confirmations. Own-sign undo
   сохраняет scope/employee-for/geometry, новый ID/date при redo; financial/foreign
@@ -276,9 +279,10 @@ rights list, Chromium handoffs и stage composition, затем tests/GUI/debug.
   chooser/View/isolated Chromium composition подключена. Server editor — deferred URL gate,
   локальный HTML не подменяет save contract. New-document callback/work placement
   выполняются B13, существующая форма проверяется по фиксированному ID в БД.
-- Следующая обязательная фаза: tests/SQL/simulation/GUI → debug/commit. Source layout
-  перенесён программным WPF, но ещё не осмотрен в stage GUI; build-only не доказывает
-  visual parity и не принимает автоматически следующий этап.
+- Stage tests/SQL/simulation/GUI → debug выполнены; evidence фиксируется local commit.
+  Следующий этап — B13.01/a save-protocol design перед B12 editing.
+  Source layout перенесён программным WPF и осмотрен в full stage GUI; exact runtime
+  legacy comparison не выполнялся, текущий approximate visual target сохраняется.
 
 Дополнительные source entry points проверены: SubFormDialog.ShowProperties /
 PropertiesDBDocDialog_DialogEvent и AddEForm вызывают те же документные workflows.
@@ -293,7 +297,9 @@ Signature attempted mutations сигналят в существующую notif
 немного увеличенные размеры. Link role chooser сохраняет две вертикальные карточки
 и выбор роли; fresh final review отдельно подтверждается по DIV-075. Explicit child
 editor доступен в меню связей; automatic post-save child suggestion остаётся B13.
-Ни процент совпадения, ни runtime screenshot parity пока не измерены/подтверждены.
+Процент совпадения и matched runtime screenshot parity не измерены. Modern
+properties/rights/signatures/link role checkpoints осмотрены в full finite GUI;
+source layout review принят в пределах текущего approximate visual target.
 
 ## Архитектура и последовательность всей логики
 
@@ -335,6 +341,15 @@ editor доступен в меню связей; automatic post-save child sugg
    этапа явно сверить a–f coverage с command/context inventory и открытыми gates.
 
 ## Приёмка
+
+Stand fixture adjustment discovered during B11 GUI validation (03.10.2026):
+the original person DELETE trigger forbids removing the final document person.
+Document 125 therefore retains synthetic persons 1/2 as a persistent valid B11
+fixture. Initialize these rows idempotently; GUI cleanup restores captured
+metadata/audit of documents 125/126 and removes its own signatures/links, but never disables triggers or
+attempts to restore an invalid empty-person document. SQL tests run rollback-only
+and capture this baseline rather than assuming empty person rows. This is a
+stand-data correction, not a changed production rule or a DIV.
 
 - Domain/Application: field limits/nulls/type switches/readonly preservation,
   name/future-date/number/single-person/country confirmations, approval invalidation,
