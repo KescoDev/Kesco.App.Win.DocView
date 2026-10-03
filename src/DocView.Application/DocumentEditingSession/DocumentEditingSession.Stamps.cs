@@ -1,7 +1,7 @@
 namespace DocView.Application;
 
 /// <summary>Internal typed queue operation from the registry; public UI cannot submit callbacks or bypass source reservation.</summary>
-internal sealed record CommitEditingStamp(DocumentStampPlacementProposal Proposal, DocumentStampCommitService Executor) : EditingRequest;
+internal sealed record CommitEditingStamp(DocumentStampWriteRequest Request, DocumentStampCommitService Executor) : EditingRequest;
 
 public sealed partial class DocumentEditingSession
 {
@@ -12,12 +12,12 @@ public sealed partial class DocumentEditingSession
     {
         if (graph.IsDirty) return new(EditingRequestOutcome.DraftDecisionRequired, Capture())
         { StampCommit = new(DocumentStampCommitOutcome.DraftDecisionRequired) };
-        var expected = request.Proposal.Draft.Baseline;
+        var expected = request.Request.Baseline;
         if (availability != DocumentEditingAvailability.Available || access.Origin != expected.Scope.Origin ||
             access.Image.DocumentId != expected.Scope.DocumentId || access.Image.ImageId != expected.Scope.ImageId ||
             !access.Properties.HasSameRevision(expected.Properties))
             return new(EditingRequestOutcome.StateChanged, Capture()) { StampCommit = new(DocumentStampCommitOutcome.Conflict) };
-        var result = await request.Executor.WriteReservedAsync(request.Proposal, token).ConfigureAwait(false);
+        var result = await request.Executor.WriteReservedAsync(request.Request, token).ConfigureAwait(false);
         if (result.Outcome is DocumentStampCommitOutcome.Committed or DocumentStampCommitOutcome.Unknown or
             DocumentStampCommitOutcome.Conflict or DocumentStampCommitOutcome.Denied)
         {

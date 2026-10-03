@@ -12,10 +12,10 @@ public sealed partial class DocumentEditingOwnerRegistry
     /// <summary>Reserves one image before inspecting owner existence; an existing owner's queue holds the actual write.</summary>
     /// <remarks>At most eight active/unresolved operations. Unpublished opening gets a waiter until this task drains.
     /// No provider await holds the registry gate. Shutdown observes all reservation completions before owner retirement.</remarks>
-    internal async Task<DocumentStampCommitResult> CommitStampAsync(DocumentStampPlacementProposal proposal,
+    internal async Task<DocumentStampCommitResult> CommitStampAsync(DocumentStampWriteRequest request,
         DocumentStampCommitService executor, CancellationToken token)
     {
-        var scope = proposal.Draft.Baseline.Scope; int imageId = scope.ImageId!.Value;
+        var scope = request.Baseline.Scope; int imageId = scope.ImageId!.Value;
         Entry? entry = null; TaskCompletionSource completion;
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
@@ -40,7 +40,7 @@ public sealed partial class DocumentEditingOwnerRegistry
             var opened = entry is null ? null : await entry.Opening!.WaitAsync(token).ConfigureAwait(false);
             if (opened?.Session is { } session)
             {
-                var queued = await session.ExecuteAsync(new CommitEditingStamp(proposal, executor), token).ConfigureAwait(false);
+                var queued = await session.ExecuteAsync(new CommitEditingStamp(request, executor), token).ConfigureAwait(false);
                 result = queued.StampCommit ?? new(queued.Outcome switch
                 {
                     EditingRequestOutcome.Busy => DocumentStampCommitOutcome.Busy,
@@ -53,7 +53,7 @@ public sealed partial class DocumentEditingOwnerRegistry
             else
             {
                 // Signed-read-only opening has no draft. The stamp workflow checks its own capability, not physical edit permission.
-                result = await executor.WriteReservedAsync(proposal, token).ConfigureAwait(false);
+                result = await executor.WriteReservedAsync(request, token).ConfigureAwait(false);
             }
             return result;
         }

@@ -1,8 +1,8 @@
 # B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
 
-Статус: реализованы metadata chooser read, ограниченное чтение выбранного encoded
-bitmap, BMP/PNG decode/worker/adapter и lazy existing-overlay read; остальные image formats,
-composition, placement/move/output и приёмка незавершены. Это часть
+Статус: реализованы metadata chooser/read, BMP/PNG decode и bounded lazy composition,
+переносимые chooser/pointer state и clean-source commit reservation. Подключение к
+WPF, dirty-save, history/output integration и приёмка незавершены. Это часть
 [B12](document-editing-assignment.md), а не завершение B13 сохранения.
 
 ## Проверенные источники
@@ -46,8 +46,19 @@ composition, placement/move/output и приёмка незавершены. Э�
 - `DocSignatureDALC.UpdateStampDSP`/batch coordinate update и update trigger:
   перемещение — отдельная DB-операция, не переписывание исходного TIFF/PDF.
   Для обычного штампа более поздняя чужая подпись вида <100 запрещает изменение;
-  исходный trigger исключает ДСП из этой проверки. Полный move call path ещё
-  требуется связать с UI/history перед реализацией мутации.
+  исходный trigger исключает ДСП из этой проверки. Однако C# callsites обоих
+  координатных адаптеров в этом checkout не найдены; не добавлять новую команду.
+- Проверка product composition: `DocControl` и `NewImageAddDialog` исключают
+  `CanSetStamps` и `ShowSaveStamps`; `SendDocumentsFromArchiveDialog` исключает
+  `CanSetStamps`; `SelectImageDialog`/`DocPrintDialog` используют явные flags без
+  него (`Primitive=0`). Generic `DocumentImageEditorControl.RemoveStamp`, drag и
+  `UndoStampEdit` меняют только PageModel; доступные product settings их отключают.
+  Удаление DB-штампа — `SignDocumentPanel.DeleteSignItem` → `DocSignatureData.Delete`,
+  затем обновление подписей/штампов. Наличие generic bitmap undo не означает DB move.
+- `ReadWriteDrawExtensions`: preview/selected output draw при save policy != Lose,
+  physical bitmap output — при Burn. `SendDocumentsFromArchiveDialog` оставляет
+  выбор output policy; его конечный export/mail route принадлежит B14/B17, общий
+  fidelity контракт должен использовать те же DB layers, не удалять DB rows.
 
 ## Порядок реализации
 
@@ -357,6 +368,31 @@ composition, placement/move/output и приёмка незавершены. Э�
    Release build: 0 warnings/errors; focused format/verify and plan consistency
    pass; 40 existing signature rules/service and architecture tests pass. New stamp
    SQL has not been run, and reservation race/fault acceptance remains pending.
+   History integration assignment before code (DIV-077): B11 replay must not call
+   ordinary Add for kinds100/101 now that those bypasses are closed. Provide an
+   explicit stamp-history restore port backed by the same clean-source registry
+   reservation and guarded transaction. Re-read current authorized definition/bytes
+   and page rotation, retain historical Page/X/Y/Zoom and requested angle as input;
+   server triggers still own actual new angle/identity/date. No image decode needed
+   merely to replay known geometry. History fingerprints/source review remain CAS
+   gates; no messages/read marks/work removal. Unknown result must signal uncertain
+   history and require reconciliation, not look like a rejected no-op. Composition
+   must provide this port before stamp history restore is enabled in the WPF host.
+   Runtime wiring assignment: compose one lazy B12 worker/artifact provider and one
+   image-owner registry in the desktop root; share them between history restoration
+   and future editor/stamp views. Constructors perform no source reads or native
+   startup. Route history through the dedicated restorer now; do not leave a broken
+   ordinary Add fallback. Main-window async shutdown drains history first, registry
+   second and worker provider last. Future editable views must resolve dirty owners
+   before starting shutdown; runtime disposal itself never implies discard approval.
+   This is dependency/lifetime wiring, not the postponed visual-layout phase.
+   Implemented the dedicated restore port and B11 history routing. The desktop
+   root now supplies the shared lazy `DocumentEditingRuntime`, disposed after owned
+   history work. Initial and restored stamps use the same finite reservation/CAS;
+   restored geometry has an explicit provider guard mode, preserving actual server
+   trigger results. No new native decode, global pixel cache or GUI layout was added.
+   Release build is clean; 52 existing signature/history/architecture regressions
+   pass. New stamp history SQL/GUI acceptance remains deferred.
 5. **Move/remove/output:** закончить source audit; CAS по реальным строкам и
    authority, одна транзакция для выбранного действия, штатные server restrictions.
    Внешний DB overlay и выбранный Burn/Remove при экспорте — разные действия;

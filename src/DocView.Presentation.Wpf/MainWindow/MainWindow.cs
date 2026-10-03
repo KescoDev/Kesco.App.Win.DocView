@@ -37,6 +37,7 @@ internal sealed partial class MainWindow : Window
     private readonly Button refresh, cancel, previous, next;
     private readonly TextBlock card;
     private readonly IAsyncDisposable? previewResources;
+    private readonly IAsyncDisposable? editingResources;
     private DocumentContentSurface? contentSurface;
     private readonly ElectronicFormNavigationService? electronicForms;
     private readonly WebFormConfiguration? webForms;
@@ -85,7 +86,8 @@ internal sealed partial class MainWindow : Window
         Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesWindowFactory = null,
         Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory = null,
         Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory = null,
-        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory = null)
+        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory = null,
+        IAsyncDisposable? editingResources = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
@@ -102,6 +104,7 @@ internal sealed partial class MainWindow : Window
         this.lookupFactory = lookupFactory ?? throw new ArgumentNullException(nameof(lookupFactory));
         interactions = new(model);
         this.previewResources = previewResources;
+        this.editingResources = editingResources;
         this.documentWorkFactory = documentWorkFactory;
         this.searchFactory = searchFactory;
         this.searchWorkflow = searchWorkflow;
@@ -739,6 +742,7 @@ internal sealed partial class MainWindow : Window
             messagePane?.Dispose();
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();
+            if (editingResources is not null) await editingResources.DisposeAsync();
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();
             logger.LogInformation(new EventId(1011, "ApplicationResourcesDrained"),

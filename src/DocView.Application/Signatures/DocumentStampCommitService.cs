@@ -29,6 +29,17 @@ public enum DocumentStampCommitOutcome
 /// <summary>One stamp operation's completion; only Committed contains an actual signature receipt.</summary>
 public sealed record DocumentStampCommitResult(DocumentStampCommitOutcome Outcome, DocumentSignatureReceipt? Receipt = null);
 
+/// <summary>Typed reserved operation shared by initial pointer placement and explicit geometry-preserving history restore.</summary>
+internal sealed record DocumentStampWriteRequest(DocumentSignatureSnapshot Baseline, DocumentStampPageReview Page,
+    DocumentSignatureIntent Intent, DocumentStampWriteGuard Guard);
+
+/// <summary>History restoration seam; ordinary signature insertion cannot bypass DB stamp guards.</summary>
+public interface IDocumentStampHistoryRestorer
+{
+    /// <summary>Restores one own-actor removed stamp with current definition rights and the original geometry; no automatic retry.</summary>
+    Task<DocumentStampCommitResult> RestoreAsync(DocumentSignatureSnapshot expected, DocumentPropertySignature removed, CancellationToken token);
+}
+
 /// <summary>Commits one captured stamp proposal through shared clean-source ownership and the guarded DB adapter.</summary>
 /// <remarks>Caller owns the awaited task and immutable proposal. One 30-second deadline includes registry/queue,
 /// fresh review and the provider; no UI context or automatic retries. Cancellation completion also waits for
@@ -36,20 +47,32 @@ public sealed record DocumentStampCommitResult(DocumentStampCommitOutcome Outcom
 /// Registry blocks new editors and uses an
 /// existing owner's queue through the write. Dirty content is refused until a real B13 save has occurred.
 /// Confirmed receipts survive late cancellation; uncertain results require explicit reconciliation.</remarks>
-public sealed class DocumentStampCommitService(DocumentEditingOwnerRegistry owners, DocumentStampOverlayService overlays,
-    DocumentSignatureService signatures, IDocumentStampPlacementStore store, ILogger<DocumentStampCommitService> logger)
+public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegistry owners, DocumentStampOverlayService overlays,
+    DocumentSignatureService signatures, IDocumentStampPlacementStore store, ILogger<DocumentStampCommitService> logger,
+    DocumentStampCatalogService catalog) : IDocumentStampHistoryRestorer
 {
     /// <summary>Attempts one admitted clean-source placement; it never opens a physical editor for a signed image.</summary>
-    public async Task<DocumentStampCommitResult> CommitAsync(DocumentStampPlacementProposal proposal, CancellationToken token)
+    public Task<DocumentStampCommitResult> CommitAsync(DocumentStampPlacementProposal proposal, CancellationToken token)
     {
         Validate(proposal);
+        var draft = proposal.Draft; var placement = proposal.Placement;
+        var geometry = new DocumentSignatureGeometry(draft.Definition?.Id, proposal.Page.Page, placement.X, placement.Y, 100, 0);
+        var intent = new DocumentSignatureIntent(draft.Kind, draft.Baseline.Properties.ActorId, false, false, geometry);
+        var guard = new DocumentStampWriteGuard(proposal.Page.Rotation,
+            draft.Kind == DocumentSignatureKind.Stamp ? draft.Encoded : ReadOnlyMemory<byte>.Empty, draft.Definition?.Caption);
+        return RunAsync(new(draft.Baseline, proposal.Page, intent, guard), token);
+    }
+
+    /// <summary>Owns finite admission/write completion for both initial placement and history; records no private geometry/bytes.</summary>
+    private async Task<DocumentStampCommitResult> RunAsync(DocumentStampWriteRequest request, CancellationToken token)
+    {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); var outcome = DocumentStampCommitOutcome.Failed;
         var operationId = Guid.NewGuid();
         try
         {
-            var result = await owners.CommitStampAsync(proposal, this, linked.Token).ConfigureAwait(false);
+            var result = await owners.CommitStampAsync(request, this, linked.Token).ConfigureAwait(false);
             outcome = result.Outcome; return result;
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
@@ -64,7 +87,7 @@ public sealed class DocumentStampCommitService(DocumentEditingOwnerRegistry owne
             try
             {
                 logger.LogInformation("Stamp placement {OperationId} ended {Outcome} for document {DocumentId} image {ImageId} in {ElapsedMs} ms",
-                operationId, outcome, proposal.Draft.Baseline.Scope.DocumentId, proposal.Draft.Baseline.Scope.ImageId, watch.ElapsedMilliseconds);
+                operationId, outcome, request.Baseline.Scope.DocumentId, request.Baseline.Scope.ImageId, watch.ElapsedMilliseconds);
             }
             catch { }
         }
@@ -86,33 +109,29 @@ public sealed class DocumentStampCommitService(DocumentEditingOwnerRegistry owne
     }
 
     /// <summary>Runs only while the registry/owner queue reserves this clean source; only this path calls the write port.</summary>
-    internal async Task<DocumentStampCommitResult> WriteReservedAsync(DocumentStampPlacementProposal proposal, CancellationToken token)
+    internal async Task<DocumentStampCommitResult> WriteReservedAsync(DocumentStampWriteRequest request, CancellationToken token)
     {
         bool submitted = false;
         try
         {
-            token.ThrowIfCancellationRequested(); Validate(proposal);
-            var expected = proposal.Draft.Baseline;
-            var read = await overlays.ReadPageAsync(expected, proposal.Page.Page, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            var expected = request.Baseline;
+            var read = await overlays.ReadPageAsync(expected, request.Page.Page, token).ConfigureAwait(false);
             if (read.Outcome != DocumentStampReviewOutcome.Available)
                 return new(read.Outcome == DocumentStampReviewOutcome.Denied ? DocumentStampCommitOutcome.Denied : DocumentStampCommitOutcome.Conflict);
-            if (read.Review is not { } current || current.Page != proposal.Page.Page || current.Rotation != proposal.Page.Rotation ||
-                !expected.HasSameRevision(current.Baseline) || !proposal.Page.Rows.SequenceEqual(current.Rows))
+            if (read.Review is not { } current || current.Page != request.Page.Page || current.Rotation != request.Page.Rotation ||
+                !expected.HasSameRevision(current.Baseline) || !request.Page.Rows.SequenceEqual(current.Rows))
                 return new(DocumentStampCommitOutcome.Conflict);
-            var draft = proposal.Draft; var placement = proposal.Placement;
-            var geometry = new DocumentSignatureGeometry(draft.Definition?.Id, proposal.Page.Page, placement.X, placement.Y, 100, 0);
-            var intent = new DocumentSignatureIntent(draft.Kind, expected.Properties.ActorId, false, false, geometry);
+            var intent = request.Intent; var geometry = intent.Geometry!;
             if (!DocumentSignatureRules.CanAdd(expected, intent)) return new(DocumentStampCommitOutcome.Denied);
-            var guard = new DocumentStampWriteGuard(proposal.Page.Rotation,
-                draft.Kind == DocumentSignatureKind.Stamp ? draft.Encoded : ReadOnlyMemory<byte>.Empty, draft.Definition?.Caption);
             token.ThrowIfCancellationRequested(); submitted = true;
-            var receipt = await store.AddStampAsync(expected, intent, guard, token).ConfigureAwait(false);
+            var receipt = await store.AddStampAsync(expected, intent, request.Guard, token).ConfigureAwait(false);
             DocumentSignatureService.ValidateReceipt(receipt, expected.Scope);
             if (receipt.Outcome != DocumentSignatureOutcome.Committed)
                 return new(receipt.Outcome == DocumentSignatureOutcome.Denied ? DocumentStampCommitOutcome.Denied : DocumentStampCommitOutcome.Conflict);
             var row = receipt.Signature!;
-            if (row.Kind != (byte)draft.Kind || row.ActorId != expected.Properties.ActorId || row.EmployeeForId != expected.Properties.ActorId ||
-                row.StampId != geometry.StampId || row.Page != geometry.Page || row.X != geometry.X || row.Y != geometry.Y || row.Zoom != 100 ||
+            if (row.Kind != (byte)intent.Kind || row.ActorId != expected.Properties.ActorId || row.EmployeeForId != expected.Properties.ActorId ||
+                row.StampId != geometry.StampId || row.Page != geometry.Page || row.X != geometry.X || row.Y != geometry.Y || row.Zoom != geometry.Zoom ||
                 receipt.RemovedConfirmationTransactions != 0 || expected.Properties.Signatures.Any(x => x.Id == row.Id) ||
                 receipt.Snapshot!.Properties.Signatures.SingleOrDefault(x => x.Id == row.Id) != row ||
                 !receipt.Snapshot.Properties.Signatures.Where(x => x.Id != row.Id).SequenceEqual(expected.Properties.Signatures))

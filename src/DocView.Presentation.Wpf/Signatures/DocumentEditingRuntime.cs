@@ -1,0 +1,67 @@
+using System.IO;
+using DocView.Application;
+using DocView.DataAccess;
+using DocView.Infrastructure;
+using DocView.Persistence.SqlServer;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Lazy desktop composition/lifetime for the shared B12 editor and guarded stamp workflows.</summary>
+/// <remarks>Contains no view/business logic. Program supplies borrowed DB/read/author/logging services; main-window
+/// async shutdown owns disposal after all history/visual tasks. Provider construction opens no files/workers.
+/// Future editing views must resolve dirty owners before shutdown; a refusal preserves resources for a later retry.</remarks>
+internal sealed class DocumentEditingRuntime : IAsyncDisposable
+{
+    private readonly ProcessEditingArtifactProvider artifacts;
+    // Serializes ownership of the one asynchronous drain; no provider work occurs while the lock is held.
+    private readonly object shutdownSync = new();
+    private Task? shutdown;
+    private bool disposed;
+
+    /// <summary>Only shared editor registry; every future editable view and stamp workflow must use this instance.</summary>
+    internal DocumentEditingOwnerRegistry Owners { get; }
+    /// <summary>Shared metadata/selected-artwork read service for the portable chooser.</summary>
+    internal DocumentStampCatalogService Catalog { get; }
+    /// <summary>Lazy read-only composition for existing DB layers, independent of physical editing permission.</summary>
+    internal DocumentStampOverlayService Overlays { get; }
+    /// <summary>Selected-only isolated decode and preview preparation.</summary>
+    internal DocumentStampPlacementService Placement { get; }
+    /// <summary>Initial placement and history restoration share the same clean-source reservation/write path.</summary>
+    internal DocumentStampCommitService Stamps { get; }
+
+    internal DocumentEditingRuntime(ITransactionalDatabaseExecutor database, DocumentPropertyService properties,
+        DocumentSignatureService signatures, IDocumentContentReader content, IArchiveLocationProvider locations,
+        IEditingAnnotationAuthorReader authors, ILoggerFactory logging, DocumentFullPageCacheOptions cacheOptions)
+    {
+        artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing"),
+            Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
+            logging.CreateLogger<ProcessEditingArtifactProvider>());
+        var access = new DocumentEditingAccessService(properties, content, logging.CreateLogger<DocumentEditingAccessService>());
+        var factory = new DocumentEditingSessionFactory(access, artifacts, artifacts, artifacts, authors,
+            logging.CreateLogger<DocumentEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>(), fullPageCacheOptions: cacheOptions);
+        Owners = new(factory, logging.CreateLogger<DocumentEditingOwnerRegistry>());
+        var artwork = new EmbeddedInternalMarkArtwork();
+        Catalog = new(signatures, new SqlDocumentStampCatalogReader(database), logging.CreateLogger<DocumentStampCatalogService>());
+        Overlays = new(new SqlDocumentStampOverlayReader(database), signatures, logging.CreateLogger<DocumentStampOverlayService>(), artifacts, artwork);
+        Placement = new(Catalog, signatures, artifacts, artwork, logging.CreateLogger<DocumentStampPlacementService>());
+        Stamps = new(Owners, Overlays, signatures, new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentStampCommitService>(), Catalog);
+    }
+
+    /// <summary>Drains reservations/editing owners before stopping workers; dirty refusal does not dispose the artifact provider.</summary>
+    public ValueTask DisposeAsync()
+    {
+        lock (shutdownSync)
+        {
+            if (shutdown is { IsCompleted: true } && !disposed) shutdown = null;
+            return new(shutdown ??= Task.Run(DrainAsync));
+        }
+    }
+
+    private async Task DrainAsync()
+    {
+        await Owners.DisposeAsync().ConfigureAwait(false);
+        await artifacts.DisposeAsync().ConfigureAwait(false);
+        disposed = true;
+    }
+}

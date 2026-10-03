@@ -58,7 +58,8 @@ public interface IDocumentHistoryConfirmation
 /// Catalog/Search become currently visible individual cards for own edits leaving navigation filters (DIV-076).
 /// Read marks/messages/end-work are separate entries/workflows, never replayed as a signature side effect (DIV-077).</remarks>
 public sealed class DocumentActionHistoryService(DocumentPropertyService properties, DocumentSignatureService signatures,
-    ILogger<DocumentActionHistoryService> logger, IDocumentHistoryConfirmation? confirmation = null, DocumentLinkService? links = null)
+    ILogger<DocumentActionHistoryService> logger, IDocumentHistoryConfirmation? confirmation = null, DocumentLinkService? links = null,
+    IDocumentStampHistoryRestorer? stamps = null)
 {
     /// <summary>Captures exact general-link/order changes; form-owned field mutations have no generic popup undo.</summary>
     public ArchiveHistoryEntry? Capture(DocumentLinkScope scope, DocumentLinkReceipt receipt, DocumentLinkProposal? creation, DocumentLinkNodeKey? group)
@@ -178,7 +179,16 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
         {
             var intent = Intent(entry.Signature);
             if (!DocumentSignatureRules.CanAdd(current, intent)) return null;
-            token.ThrowIfCancellationRequested(); receipt = await signatures.AddAsync(current, intent, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (intent.Kind is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal)
+            {
+                if (stamps is null) throw new DocumentContentException("Восстановление штампов требует подключённого защищённого редактора штампов.");
+                var restored = await stamps.RestoreAsync(current, entry.Signature, token).ConfigureAwait(false);
+                if (restored.Outcome == DocumentStampCommitOutcome.Unknown) throw new DocumentSignatureException("StampHistory", true);
+                if (restored.Outcome != DocumentStampCommitOutcome.Committed) return null;
+                receipt = restored.Receipt ?? throw new DocumentSignatureException("StampHistoryReceipt", true);
+            }
+            else receipt = await signatures.AddAsync(current, intent, token).ConfigureAwait(false);
         }
         else
         {

@@ -351,3 +351,8 @@ freeze the old owner and block repeat placement/new editing until an explicitly
 reviewed fresh signature snapshot is acknowledged. Shutdown drains reservations;
 no implicit retry or saved flag. B13 dirty-save, WPF wiring and new stage tests remain.
 
+IDocumentStampHistoryRestorer now connects B11 history to that same guarded path.
+Replay rereads current allowed artwork without decoding it, retains historical
+Page/X/Y/Zoom/requested angle, and records the server's actual new receipt. Stamp
+replay never falls through ordinary signature Add or repeats post-commit side effects.
+

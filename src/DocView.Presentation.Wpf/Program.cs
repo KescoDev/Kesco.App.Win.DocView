@@ -234,6 +234,8 @@ internal static class Program
         MainWindow? main = null;
         var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());
         var signatureService = database is null ? null : new DocumentSignatureService(new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentSignatureService>());
+        var editingRuntime = database is null ? null : new DocumentEditingRuntime(database, propertyService!, signatureService!,
+            contentReader, copyReader, sqlCatalog!, logging, new(Enabled: documentViewOptions.FullPageCacheEnabled));
         var linkService = database is null ? null : new DocumentLinkService(new SqlDocumentLinkStore(database), propertyService!, logging.CreateLogger<DocumentLinkService>());
         var similarity = database is null ? null : new SimilarDocumentService(new SqlSimilarDocumentReader(database), logging.CreateLogger<SimilarDocumentService>());
         var propertyPersons = database is null ? null : new DocumentPropertyPersonsService(new SqlDocumentPropertyPersonsReader(database), logging.CreateLogger<DocumentPropertyPersonsService>());
@@ -245,7 +247,7 @@ internal static class Program
         var historyInteractions = database is null ? null : new DocumentPropertyInteractions(() => main!, catalogBrowser, documentRights!,
             (context, id, token) => main!.OpenDocumentAsync(context, id, token), logging);
         var documentHistory = database is null ? null : new DocumentActionHistoryService(propertyService!, signatureService!,
-            logging.CreateLogger<DocumentActionHistoryService>(), historyInteractions, linkService);
+            logging.CreateLogger<DocumentActionHistoryService>(), historyInteractions, linkService, editingRuntime!.Stamps);
         var history = new WorkHistoryViewModel(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService, documents: documentHistory), logging.CreateLogger<WorkHistoryViewModel>());
         using var signaturePreferencesStore = database is null ? null : new JsonSignaturePreferencesStore(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "signature-options.json"));
@@ -345,7 +347,7 @@ internal static class Program
                 database is null ? null : CreateSignaturePanel, database is null ? null : CreateProperties,
                 database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id)), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
-            database is null ? null : CreateFormWorkflow);
+            database is null ? null : CreateFormWorkflow, editingRuntime);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }

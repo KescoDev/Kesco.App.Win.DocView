@@ -14,7 +14,8 @@ public sealed partial class SqlDocumentSignatureStore
         bool regular = intent.Kind == DocumentSignatureKind.Stamp;
         if (intent.Kind is not (DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal) ||
             !DocumentSignatureRules.CanAdd(expected, intent) || intent.EmployeeForId != expected.Properties.ActorId ||
-            intent.Geometry is not { Zoom: 100, Rotation: 0 } || guard.StoredPageRotation is not (0 or 90 or 180 or 270) ||
+            (guard.RestoreHistoricalGeometry ? intent.Geometry is not { Zoom: > 0 } : intent.Geometry is not { Zoom: 100, Rotation: 0 }) ||
+            guard.StoredPageRotation is not (0 or 90 or 180 or 270) ||
             (regular ? guard.DefinitionBytes.Length is < 1 or > DocumentStampCatalogService.MaximumAppearanceBytes ||
                 guard.DefinitionCaption is null || guard.DefinitionCaption.Length > 50 :
                 !guard.DefinitionBytes.IsEmpty || guard.DefinitionCaption is not null))

@@ -256,3 +256,9 @@ host. Opened pages are distinct from persisted forms; production URLs remain def
 new server-save callbacks/work placement belong to B13. DocumentWindow uses its own
 immutable origin for Properties/AddEForm. Stage SQL/GUI runtime acceptance is pending;
 see [B11 assignment and validation limits](../../docs/features/document-properties-assignment.md).
+
+DocumentEditingRuntime lazily composes one B12 artifact/worker provider and shared
+owner registry. B11 stamp-history restore already uses its guarded stamp service;
+future editor/chooser views must borrow the same owners. Main-window async shutdown
+drains history before owners/workers. This dependency/lifetime wiring opens no native
+worker at startup and does not finish B12 visual layout, new tests or GUI acceptance.
