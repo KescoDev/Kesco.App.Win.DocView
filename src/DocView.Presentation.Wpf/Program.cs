@@ -188,11 +188,15 @@ internal static class Program
             logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache configuration issue: {IssueCode}", issue);
         RuntimeDiagnosticEvents.CachePolicy(logging.CreateLogger<DocumentViewRuntimeOptions>(),
             documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
+        var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());
+        var signatureService = database is null ? null : new DocumentSignatureService(new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentSignatureService>());
+        var editingRuntime = database is null ? null : new DocumentEditingRuntime(database, propertyService!, signatureService!,
+            contentReader, copyReader, sqlCatalog!, logging, new(Enabled: documentViewOptions.FullPageCacheEnabled));
         var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,
             () => logging.CreateLogger<SimulatedContentRenderer>().LogInformation("Demo rendering held until owner cancellation")) :
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
                 logging.CreateLogger<ProcessPageRenderer>()), logging.CreateLogger<DocumentContentCatalog>(),
-            fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled));
+            fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled), overlays: editingRuntime?.PageOverlays);
         PreviewViewModel CreateContentPreview()
         {
             var view = new PreviewViewModel(documentSessions, logging.CreateLogger<PreviewViewModel>());
@@ -232,10 +236,6 @@ internal static class Program
         var sendService = new MessageSendService(sendStore, batch, logging.CreateLogger<MessageSendService>());
         var composeService = new MessageComposeService((IMessageComposeReader)sendStore);
         MainWindow? main = null;
-        var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());
-        var signatureService = database is null ? null : new DocumentSignatureService(new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentSignatureService>());
-        var editingRuntime = database is null ? null : new DocumentEditingRuntime(database, propertyService!, signatureService!,
-            contentReader, copyReader, sqlCatalog!, logging, new(Enabled: documentViewOptions.FullPageCacheEnabled));
         var linkService = database is null ? null : new DocumentLinkService(new SqlDocumentLinkStore(database), propertyService!, logging.CreateLogger<DocumentLinkService>());
         var similarity = database is null ? null : new SimilarDocumentService(new SqlSimilarDocumentReader(database), logging.CreateLogger<SimilarDocumentService>());
         var propertyPersons = database is null ? null : new DocumentPropertyPersonsService(new SqlDocumentPropertyPersonsReader(database), logging.CreateLogger<DocumentPropertyPersonsService>());

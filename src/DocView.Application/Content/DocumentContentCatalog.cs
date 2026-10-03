@@ -59,7 +59,8 @@ public sealed class DocumentContentException(string message) : Exception(message
 /// and a 30-second deadline. Reader/location ports recheck authority per call; no implicit replication or write retry.
 /// Renderer lifetime belongs to its composition/session owner. A returned BGRA frame transfers ownership to the caller.</remarks>
 public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchiveLocationProvider locations,
-    IImagePageRenderer renderer, ILogger<DocumentContentCatalog> logger, DocumentFullPageCache? fullPages = null)
+    IImagePageRenderer renderer, ILogger<DocumentContentCatalog> logger, DocumentFullPageCache? fullPages = null,
+    IDocumentPageOverlayComposer? overlays = null)
 {
     /// <summary>Upper catalog bound, checked without silently truncating old versions.</summary>
     public const int MaximumVariants = 1024;
@@ -100,11 +101,32 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
     /// another DB check follows reuse. Disabled or unknown evidence always decodes. Thumbnail caching is separate.</remarks>
     public Task<PageFrame> RenderAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose = DocumentRenderPurpose.Page)
+        => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, purpose, compose: true);
+
+    /// <summary>Applies volatile DB layers to an authorized immutable cached base before visible publication.</summary>
+    /// <remarks>Only the thumbnail owner uses this split path; ordinary views call RenderAsync. Returned composite
+    /// pixels must not enter a source-only cache. Explicit no-overlay simulations borrow the base unchanged;
+    /// those callers still own the separate base authority checks.</remarks>
+    public Task<PageFrame> ComposePageAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame source, CancellationToken token)
+        => overlays is null ? Task.FromResult(source) : Run("Content.VisibleOverlays",
+            ct => overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns, expectedStoredQuarterTurns, source, ct), token);
+
+    /// <summary>Returns only the authorized file rendition for bounded base caches/prefetch; it is not the complete visible page.</summary>
+    /// <remarks>Thumbnail owners must call ComposePageAsync before display. Full-page RenderAsync performs that
+    /// step itself; cached file pixels remain independent of DB stamp changes. No source or DB write occurs.</remarks>
+    public Task<PageFrame> RenderSourceAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose = DocumentRenderPurpose.Page)
+        => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, purpose, compose: false);
+
+    /// <summary>Keeps file caching before volatile overlays, while carrying the exact rendered rotation through one deadline.</summary>
+    private Task<PageFrame> RenderCoreAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose, bool compose)
     {
         ValidateImage(expected, expected.DocumentId);
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || width is < 1 or > PageProtocol.MaxDimension || height is < 1 or > PageProtocol.MaxDimension || !Enum.IsDefined(purpose))
             throw new ArgumentOutOfRangeException(nameof(pageIndex));
-        return Run("Content.Page", async ct =>
+        return Run(compose ? "Content.Page" : "Content.SourcePage", async ct =>
         {
             long generation = fullPages?.Generation ?? 0;
             var current = await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, ct).ConfigureAwait(false);
@@ -145,7 +167,8 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             ct.ThrowIfCancellationRequested();
             if (eligible && !hit) fullPages!.Put(cacheKey, frame, generation);
             logger.LogDebug("Content full-page cache outcome {CacheOutcome}; page {PageIndex}", eligible ? hit ? "Hit" : "Miss" : "DisabledOrUnsupported", pageIndex);
-            return frame;
+            return compose && overlays is not null ? await overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns,
+                current.StoredQuarterTurns, frame, ct).ConfigureAwait(false) : frame;
         }, token);
     }
 

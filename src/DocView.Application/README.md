@@ -356,3 +356,9 @@ Replay rereads current allowed artwork without decoding it, retains historical
 Page/X/Y/Zoom/requested angle, and records the server's actual new receipt. Stamp
 replay never falls through ordinary signature Add or repeats post-commit side effects.
 
+DocumentStampPageComposer bridges B10 visible pages to fresh B12 DB layers.
+DocumentContentCatalog caches only base file pixels and composes afterward under
+one deadline. Its separate RenderSourceAsync/ComposePageAsync pair is for the bounded
+thumbnail owner, which must never cache a composed frame using an image-only key.
+Captured stored rotation and exact image revision bracket the overlay work.
+

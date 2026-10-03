@@ -30,7 +30,8 @@ public sealed class PageThumbnail : INotifyPropertyChanged
 /// <remarks>The View calls/awaits SetViewportAsync on its presentation context. LatestOperation serializes the
 /// async consumer and cancels obsolete generations; at most 32 visible and two prefetch pages are requested.
 /// It does not queue every document page or create a polling timer. Every hit rechecks the exact authorized
-/// revision/rotation. Close cancels and drains the owned slot before releasing cached/display references.</remarks>
+/// revision/rotation. Only immutable base pixels are cached; visible requests compose fresh DB layers afterward.
+/// Prefetch skips overlays. Close cancels and drains the owned slot before releasing cached/display references.</remarks>
 public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation loading = new();
@@ -68,7 +69,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content) :
                 ct.ThrowIfCancellationRequested(); var frame = await Load(context, image, row.PageIndex, viewQuarterTurns, ct);
                 if (!closed && version == generation && !ct.IsCancellationRequested) row.Apply(frame);
             }
-            foreach (int page in ahead) { ct.ThrowIfCancellationRequested(); await Load(context, image, page, viewQuarterTurns, ct); }
+            foreach (int page in ahead) { ct.ThrowIfCancellationRequested(); await Load(context, image, page, viewQuarterTurns, ct, visiblePage: false); }
             return true;
         }, _ => Changed(), failure =>
         {
@@ -78,16 +79,24 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content) :
         }, value => { busy = value; Changed(); }, token);
     }
 
-    private async Task<PageFrame> Load(DocumentReadContext context, DocumentImageMetadata image, int page, int rotation, CancellationToken token)
+    private async Task<PageFrame> Load(DocumentReadContext context, DocumentImageMetadata image, int page, int rotation,
+        CancellationToken caller, bool visiblePage = true)
     {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(caller, limit.Token);
+        var token = linked.Token;
         var current = await content.RevalidatePageAsync(context, image, page, token);
         token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, 240, 320, (rotation + current.StoredQuarterTurns) % 4);
-        if (cache.TryGet(key, out var cached)) return cached!;
-        var frame = await content.RenderAsync(context, image, page, 240, 320, rotation, token, DocumentRenderPurpose.Thumbnail);
-        var confirmed = await content.RevalidatePageAsync(context, image, page, token);
-        token.ThrowIfCancellationRequested();
-        if (confirmed.StoredQuarterTurns != current.StoredQuarterTurns) throw new DocumentContentException("Поворот страницы изменился. Обновите миниатюры.");
-        cache.Put(key, frame); return frame;
+        if (!cache.TryGet(key, out var frame))
+        {
+            frame = await content.RenderSourceAsync(context, image, page, 240, 320, rotation, token, DocumentRenderPurpose.Thumbnail);
+            var confirmed = await content.RevalidatePageAsync(context, image, page, token);
+            token.ThrowIfCancellationRequested();
+            if (confirmed.StoredQuarterTurns != current.StoredQuarterTurns) throw new DocumentContentException("Поворот страницы изменился. Обновите миниатюры.");
+            cache.Put(key, frame);
+        }
+        // The cache holds only file pixels: signatures/artwork can change without a new image revision.
+        return visiblePage ? await content.ComposePageAsync(context, image, page, rotation, current.StoredQuarterTurns, frame!, token) : frame!;
     }
     /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
     public void Clear() { generation++; loading.Cancel(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); error = ""; Changed(); }

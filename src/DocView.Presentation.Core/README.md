@@ -325,6 +325,10 @@ cannot publish late pixels. Owned commands accept a placement draft or cancel;
 neither writes a signature or confirms a save. Accepted draft ownership survives
 chooser disposal. WPF layout and stage acceptance remain pending.
 
+ViewportThumbnailViewModel caches only source-file pixels. Every visible cache
+hit passes through the configured Application overlay composer; prefetch does not
+load DB artwork. One 30-second cancellation budget covers each page's complete load.
+
 DocumentStampPlacementViewModel borrows one prepared bitmap and same-render source
 geometry. Pointer movement produces only an affine overlay transform; it never
 decodes, writes or copies the page. Capture transfers one proposal, invalidation

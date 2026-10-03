@@ -262,3 +262,6 @@ owner registry. B11 stamp-history restore already uses its guarded stamp service
 future editor/chooser views must borrow the same owners. Main-window async shutdown
 drains history before owners/workers. This dependency/lifetime wiring opens no native
 worker at startup and does not finish B12 visual layout, new tests or GUI acceptance.
+The SQL content-session registry now uses that runtime's page overlay composer for
+main/standalone pages and visible thumbnails. The demo keeps its explicit no-overlay
+adapter; it cannot establish stamp parity. Source caches never retain DB composites.

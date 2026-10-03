@@ -368,6 +368,30 @@ WPF, dirty-save, history/output integration и приёмка незаверше
    Release build: 0 warnings/errors; focused format/verify and plan consistency
    pass; 40 existing signature rules/service and architecture tests pass. New stamp
    SQL has not been run, and reservation race/fault acceptance remains pending.
+   Viewer integration assignment before code: B10 full-page and visible-thumbnail
+   paths must compose fresh DB layers after obtaining the authorized base TIFF/PDF
+   rendition. Keep base pixels in the existing bounded caches, then re-read current
+   signatures/rotation and compose selected-page layers for each visible request.
+   Never put the composed frame into a file-revision-only cache: stamp definitions
+   and signatures can change independently of image metadata. A cached base is not
+   a cached stamp layer; exact-image metadata/rotation checks bracket composition.
+   Thumbnail prefetch may prepare only its base rendition, not unseen DB artwork.
+   Share the optional Application overlay composer through DocumentSessionRegistry;
+   desktop SQL composition supplies it, existing no-overlay simulators stay explicit.
+   Preserve the 30-second cumulative visible request cancellation budget, sequential
+   thumbnail requests and isolated bounded native composition. Same-length artwork
+   changes during a single read remain the already documented read limitation;
+   no additional composed-pixel staleness is introduced across requests.
+   Implemented `DocumentStampPageComposer` and optional catalog/session overlay port;
+   the SQL desktop root supplies it through the shared lazy runtime. Full-page
+   rendering composes after its base cache path inside the same request deadline.
+   Thumbnail cache/prefetch retains source pixels only, with fresh overlays on
+   visible requests. Captured stored rotation is compared even on stamp-free pages,
+   preventing a base/composition rotation race. SQL/native/GUI/performance acceptance
+   of this newly connected path remains pending; source-only existing tests do not
+   establish DB-layer display parity.
+   Release build: 0 warnings/errors; 39 existing content/cache/architecture tests
+   pass. New DB-layer races/pixels/performance and finite GUI remain stage acceptance.
    History integration assignment before code (DIV-077): B11 replay must not call
    ordinary Add for kinds100/101 now that those bypasses are closed. Provide an
    explicit stamp-history restore port backed by the same clean-source registry

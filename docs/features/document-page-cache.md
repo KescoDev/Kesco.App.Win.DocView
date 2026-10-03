@@ -42,6 +42,16 @@ lease с непрерывным read-share guard. При отсутствии т
 decode. Сохранение остаётся B13; UI composition/viewport и B12 acceptance ещё pending.
 Наличие реализации не означает, что полноразмерный кэш включён или его польза измерена.
 
+B12 DB-штампы не входят в file-only cache. `DocumentContentCatalog` и viewport
+миниатюр сохраняют только базовый TIFF/PDF frame; `DocumentStampPageComposer`
+после reuse/decode проверяет текущие подписи/геометрию и добавляет слои для видимой
+страницы. Составной frame остаётся только у текущего потребителя. Это исключает
+повторную выдачу старого штампа из кэша при неизменной image revision. Prefetch
+соседних миниатюр не читает/декодирует DB artwork. Изменение поворота между base
+render и composition отклоняет результат, включая страницу без штампов.
+Полноразмерный cache по умолчанию по-прежнему выключен. Дополнительные DB/native
+затраты и новый путь требуют измерения/проверок в общей фазе приёмки B12.
+
 В legacy `Kesco.Lib.Win.DocumentImageEditor/Models/PageModel.cs` поля
 `bitmapThumbnail` и `bitmapForView` раздельны и заполняются лениво. `IsSelectedSingle`
 при снятии выбора освобождает `bitmapForView`, сохраняя миниатюру; `Dispose` освобождает

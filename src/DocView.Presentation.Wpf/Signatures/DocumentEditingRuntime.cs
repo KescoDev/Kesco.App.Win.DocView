@@ -25,6 +25,8 @@ internal sealed class DocumentEditingRuntime : IAsyncDisposable
     internal DocumentStampCatalogService Catalog { get; }
     /// <summary>Lazy read-only composition for existing DB layers, independent of physical editing permission.</summary>
     internal DocumentStampOverlayService Overlays { get; }
+    /// <summary>Visible-page composition after file-only base cache reuse, shared by full pages and thumbnails.</summary>
+    internal DocumentStampPageComposer PageOverlays { get; }
     /// <summary>Selected-only isolated decode and preview preparation.</summary>
     internal DocumentStampPlacementService Placement { get; }
     /// <summary>Initial placement and history restoration share the same clean-source reservation/write path.</summary>
@@ -44,6 +46,7 @@ internal sealed class DocumentEditingRuntime : IAsyncDisposable
         var artwork = new EmbeddedInternalMarkArtwork();
         Catalog = new(signatures, new SqlDocumentStampCatalogReader(database), logging.CreateLogger<DocumentStampCatalogService>());
         Overlays = new(new SqlDocumentStampOverlayReader(database), signatures, logging.CreateLogger<DocumentStampOverlayService>(), artifacts, artwork);
+        PageOverlays = new(content, signatures, Overlays, logging.CreateLogger<DocumentStampPageComposer>());
         Placement = new(Catalog, signatures, artifacts, artwork, logging.CreateLogger<DocumentStampPlacementService>());
         Stamps = new(Owners, Overlays, signatures, new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentStampCommitService>(), Catalog);
     }
