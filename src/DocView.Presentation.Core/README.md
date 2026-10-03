@@ -302,3 +302,10 @@ ElectronicFormPreviewService rechecks and selects actual persisted content, neve
 placeholder or a document inferred from a browser URL. All new state is framework-neutral.
 WPF SQL composition and full B11 local tests/SQL/GUI are accepted; production
 forms/accounting and B12 dirty/stamp editor remain separately tracked gates.
+
+B12 DocumentEditorViewModel.Annotations owns captured-revision dialog intents,
+observed inspection/create/style/move/remove/output commands and independent
+selection/ordinal group filters. Uninspected does not mean empty; hidden/removed
+layers cannot enable a style command. It calls only the common Application owner,
+never native codecs or author SQL. These are portable command/state foundations;
+full native layer rendering, WPF composition and complete B12 tests/GUI are pending.

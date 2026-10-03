@@ -41,5 +41,12 @@ WangAnnotationEnvelope adds the B12.02 bounded framing foundation for selected-p
 OI tags: one owned input buffer, immutable record offsets, explicit incomplete/
 unsupported issues and exact original-byte passthrough. Unknown/malformed blocks
 are never deleted and a parsed prefix is never described as the complete content.
-Typed text/font/DIB interpretation, author/output policy, annotation rendering and
-writer integration remain pending; this standalone foundation has no UI callers yet.
+WangAnnotationValueReader/ValueWriter add strict explicit-codepage fields and targeted
+existing-record rewriting without mutable source strings or dropping untouched bytes.
+DIB/link/filename records remain inert source resources. WangTiffTagReader reads one
+checked classic-TIFF IFD tag, enforcing its byte budget before allocation, without
+global tag extenders. AnnotationInspectionDecoder projects one page into bounded
+versioned metadata through a one-shot worker: complete decoding precedes publication.
+Unknown framing/encoding/orientation and native PDF layers/forms stay explicitly
+opaque. This is lazy source inspection, not full annotation rendering/native file
+output or a completed editor; new B12 tests/GUI follow the whole logic/visual cycle.

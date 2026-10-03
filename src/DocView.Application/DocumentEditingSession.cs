@@ -17,7 +17,7 @@ namespace DocView.Application;
 /// Dispose closes admission, cancels dependencies, completes all accepted requests and drains the consumer
 /// before disposing leases. Artifact adapters must have finite cancellation/cleanup contracts.
 /// There is intentionally no save/reset-dirty API until B13 supplies a confirmed content receipt.</remarks>
-public sealed class DocumentEditingSession : IAsyncDisposable
+public sealed partial class DocumentEditingSession : IAsyncDisposable
 {
     /// <summary>Maximum retained initial/imported artifacts, including references in both history branches.</summary>
     public const int MaximumArtifacts = 16;
@@ -27,6 +27,8 @@ public sealed class DocumentEditingSession : IAsyncDisposable
     private readonly DocumentEditingAccessService authorization;
     private readonly IEditingArtifactProvider provider;
     private readonly IEditingArtifactRenderer renderer;
+    private readonly IEditingArtifactAnnotationReader annotations;
+    private readonly IEditingAnnotationAuthorReader authors;
     private readonly ILogger<DocumentEditingSession> logger;
     private readonly DocumentEditingState graph;
     private DocumentEditingSnapshot? capturedGraph;
@@ -53,10 +55,12 @@ public sealed class DocumentEditingSession : IAsyncDisposable
 
     /// <summary>Transfers a validated prepared lease into a queue-owned graph; only the factory calls this constructor.</summary>
     internal DocumentEditingSession(DocumentEditingAccess access, IEditingArtifactLease source, DocumentEditingAccessService authorization,
-        IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout)
+        IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
+        IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout)
     {
         ValidateArtifact(source);
-        this.access = access; this.authorization = authorization; this.provider = provider; this.renderer = renderer; this.logger = logger;
+        this.access = access; this.authorization = authorization; this.provider = provider; this.renderer = renderer;
+        this.annotations = annotations; this.authors = authors; this.logger = logger;
         this.operationTimeout = operationTimeout;
         lifetimeToken = lifetime.Token;
         graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
@@ -132,7 +136,8 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         {
             pending.Token.ThrowIfCancellationRequested();
             if (pending.Request is ReadEditingState) { outcome = "Unchanged"; return new(EditingRequestOutcome.Unchanged, Capture()); }
-            if (pending.Request is RenderEditingPage requested && requested.ExpectedRevision != graph.Revision)
+            if (pending.Request is IEditingRevisionRequest { ExpectedRevision: < 0 }) throw new ArgumentException("Invalid editing revision.");
+            if (pending.Request is IEditingRevisionRequest requested && requested.ExpectedRevision != graph.Revision)
             { outcome = "StateChanged"; return new(EditingRequestOutcome.StateChanged, Capture()); }
             if (pending.Request is CloseEditingOwner close)
             {
@@ -165,7 +170,11 @@ public sealed class DocumentEditingSession : IAsyncDisposable
                 return new(rendered is null ? EditingRequestOutcome.Unavailable : EditingRequestOutcome.Unchanged, Capture(),
                     rendered is null ? AvailabilityMessage() : null, Rendered: rendered);
             }
-            if (pending.Request is InsertEditingPages import)
+            if (pending.Request is ReadEditingAnnotations inspect)
+                applied = await InspectAnnotationsAsync(inspect, pending.Token).ConfigureAwait(false);
+            else if (pending.Request is AddEditingAnnotation or EditEditingAnnotation)
+                applied = await EditAnnotationAsync(pending.Request, pending.Token).ConfigureAwait(false);
+            else if (pending.Request is InsertEditingPages import)
                 applied = await InsertAsync(import, pending.Token).ConfigureAwait(false);
             else
             {
@@ -188,7 +197,11 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         catch (TimeoutException)
         { outcome = "TimedOut"; return new(EditingRequestOutcome.TimedOut, Capture(), "Превышено время обработки страницы; черновик сохранён."); }
         catch (DocumentContentException error)
-        { outcome = "Failed"; return new(EditingRequestOutcome.Failed, Capture(), error.Message); }
+        {
+            if (availability != DocumentEditingAvailability.Available)
+            { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
+            outcome = "Failed"; return new(EditingRequestOutcome.Failed, Capture(), error.Message);
+        }
         catch (Exception error)
         {
             logger.LogWarning("Editing action failed with {ExceptionType}", error.GetType().Name);
@@ -207,7 +220,7 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         var current = Capture().Graph; var page = current.Pages.FirstOrDefault(value => value.Id == request.Page);
         if (page is null || !page.IsIncluded || !artifacts.TryGetValue(page.ArtifactId, out var artifact))
             throw new ArgumentException("Editing page is unavailable.");
-        var frame = await renderer.RenderAsync(artifact, page, request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
+        var frame = await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed.Availability != DocumentEditingAvailability.Available) { availability = confirmed.Availability; return null; }
@@ -231,6 +244,10 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         ShiftEditingPage action => graph.Shift(action.Page, action.Direction),
         ColorEditingPages action => graph.SetColor(Selection(action.Pages), action.Color),
         ChangeEditingOutput action => graph.SetOutputFormat(action.Format),
+        ChangeEditingAnnotationOutput action => graph.SetAnnotationOutput(Selection(action.Pages), action.Output),
+        ChangeEditingStampOutput action => graph.SetStampOutput(Selection(action.Pages), action.Output),
+        MoveEditingAnnotation action => MoveAnnotation(action),
+        RemoveEditingAnnotations action => graph.RemoveAnnotations(action.Page, AnnotationSelection(action.Marks)),
         UndoEditing => graph.Undo(),
         RedoEditing => graph.Redo(),
         _ => throw new ArgumentException("Unknown editing request.", nameof(request))

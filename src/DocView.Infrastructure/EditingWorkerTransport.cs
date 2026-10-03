@@ -26,7 +26,7 @@ internal sealed class EditingPageRenderFailureException(string code) : Exception
 /// <remarks>Native/filesystem work stays inside a job-limited process. Every task is returned to its artifact
 /// provider, no detached readers/retries. Stdout is bounded framed JSON; filenames travel only in private stdin.
 /// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
-internal sealed class EditingWorkerTransport(string executable, ILogger logger)
+internal sealed partial class EditingWorkerTransport(string executable, ILogger logger)
 {
     /// <summary>Renders one private native crop and observes actual worker exit; caller retains the artifact read registration.</summary>
     internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
@@ -109,6 +109,7 @@ internal sealed class EditingWorkerTransport(string executable, ILogger logger)
         { outcome = "TimedOut"; throw new TimeoutException("Editing worker deadline exceeded."); }
         catch (SourcePreparationFailureException error) { outcome = error.Code; throw; }
         catch (EditingPageRenderFailureException error) { outcome = error.Code; throw; }
+        catch (AnnotationInspectionFailureException error) { outcome = error.Code; throw; }
         finally
         {
             job?.Dispose();

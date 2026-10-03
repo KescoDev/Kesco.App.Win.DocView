@@ -190,4 +190,11 @@ soft-delete/restore/shift/insert and format/color intent. Bitmap/file leases are
 Application/Infrastructure responsibilities, including references kept by redo.
 This graph has no native writer, save receipt or WPF lifetime; stage tests and
 full editor integration follow completion of B12 logic/visual per the assignment.
+EditingAnnotations extends this same history with stable layer identities, complete
+style/text/bounds deltas and explicit annotation/stamp output intent. Lazy source
+hydration is separate from page deltas and never becomes dirty or disappears on
+an earlier page undo. Window-local visibility cannot remove persisted layers.
+Opaque resources stay in Application-owned artifacts; reachable identities/text
+are reserved across both history branches so later replay stays bounded. Native
+author/codec/output capabilities remain separate from Domain rules.
 

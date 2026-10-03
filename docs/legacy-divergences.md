@@ -1651,3 +1651,35 @@ Keep сохраняет все исходные/unknown blocks и tags; скры
 с current permission, не побочный эффект фильтра. Source workflow/choices остаются
 узнаваемыми, accidental data-loss semantics меняются. Статус: анализ/assignment;
 output policy/editor/writer/tests/GUI pending.
+
+## DIV-085 — Undo восстанавливает полную геометрию и стиль аннотации
+
+Решение Codex по общему делегированию до B12.02 implementation, 03.10.2026.
+Source DocumentImageEditorControl.EditFrameTiffAnnotation и SetTextWithBackground
+изменяют ULineSize, но UndoTiffAnnotationEdit хранит bounds/colors/text/font/group,
+без толщины линии. Рекомендуем whole-action immutable before/after metadata,
+включая толщину, геометрию, текст, шрифт и group. Undo/redo восстанавливает всё
+подтверждённое действие; Cancel dialog не изменяет общий draft. Это исправление
+не меняет права, выбор Keep/Burn/Remove или порядок слоёв. Source-style edit
+переименовывает group в непустой current-user label, move/resize сохраняет group;
+label не является authorization token. Статус: Domain complete-style deltas и
+Application/Core commands добавлены и собираются; полная native/UI integration
+и stage regression/GUI acceptance pending.
+
+## DIV-086 — Ограниченные metadata аннотаций и единая история редактора
+
+Решение Codex по общему делегированию до B12.02 implementation, 03.10.2026.
+Source page/model clones и undo не ограничивают суммарный текст/число annotations.
+Рекомендуем lazy выбранную страницу, отдельные исходные owned blocks, metadata
+без bitmap/tag copies и общую history для страниц/аннотаций/output policy.
+Первичные limits: 4096 marks/page, 65536 marks/owner включая удержанные history
+идентичности; text 64000 UTF-16 chars, labels 4096, current strings 8 Mi chars,
+history strings 16 Mi chars. Binary codec limits остаются отдельно: длина encoded
+bytes проверяется после выбора explicit codepage. Hydration не создаёт dirty/undo,
+но инвалидирует renderer; undo более раннего page action не стирает загруженный
+annotation state. При лимите — явный unsupported до mutation, исходные bytes
+сохранены; не усечение/пустой список. History eviction не сбрасывает dirty checkpoint.
+Последствие: слишком большой editable metadata набор требует явного отказа;
+unmodified original passthrough остаётся возможен. Статус: lazy Domain store,
+общая history/reservations и bounded native inspection/transport добавлены и
+собираются. Native full renderer/writer, GUI и stage tests ещё pending.

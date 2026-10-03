@@ -55,6 +55,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             parameter => parameter is EditingOutputFormat format && Enum.IsDefined(format));
         ImportCommand = Command(parameter => { var import = (EditorImportIntent)parameter!; return new InsertEditingPages(import.Source, import.SourcePages, import.BeforePage); },
             parameter => parameter is EditorImportIntent);
+        InitializeAnnotationCommands();
         observer = ObserveAsync();
     }
     /// <inheritdoc />
@@ -122,7 +123,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             active is { } target && !projection.Indices.ContainsKey(target)) throw new ArgumentException("Invalid editor selection.", nameof(pages));
         var previous = activePage;
         selection.Clear(); selection.UnionWith(values); activePage = active ?? values.Cast<Guid?>().FirstOrDefault();
-        if (previous != activePage) InvalidateRenderedPage();
+        if (previous != activePage) { selectedAnnotation = null; InvalidateRenderedPage(); }
         Changed();
     }
     /// <summary>Maps displayed native geometry back to the original source exactly once; no clipping or pixel rounding is hidden here.</summary>
@@ -221,7 +222,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             InvalidateRenderedPage();
         if (change.IsClosed) { closed = true; Changed(); }
         var indexed = projection;
-        return projectionSlot.RunAsync(token => indexed is not null && ReferenceEquals(indexed.Change.State.Graph, change.State.Graph)
+        return projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages
             ? Task.FromResult(indexed with { Change = change }) : Task.Run(() => Projection.Create(change, token), token), result =>
         {
             if (view.IsReleased || result.Change.Version <= stateVersion) return;
@@ -235,6 +236,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
                 activePage = result.NearestIncluded(near);
                 selection.Clear(); if (activePage is { } selected) selection.Add(selected);
             }
+            if (old != activePage) selectedAnnotation = null;
             status = result.Change.State.Availability != DocumentEditingAvailability.Available ?
                 "Исходное изображение изменилось или стало недоступно. Черновик сохранён." :
                 result.Change.State.Graph.IsDirty ? "Есть несохранённые изменения изображения." : "Изображение не изменено.";

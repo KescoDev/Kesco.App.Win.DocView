@@ -118,3 +118,10 @@ framed metadata/receipt/zero exit and owns deadline/job termination for preparat
 and private cleanup. Source paths and raw native errors never enter logs or UI.
 TIF/PDF working sources build; other raster imports, edit renderer/writer,
 shared-window composition and B12 tests/GUI remain pending in the assignment.
+ProcessEditingArtifactProvider.Annotations adds the neutral selected-page metadata
+port. It shares one active/eight waiting native budget with draft preview, holds an
+owned cancellable artifact reader until actual worker exit and validates complete
+Start/Mark/Ready/EOF before returning bounded portable state. Explicit nullable TIFF
+source-codepage profile never guesses an unknown encoding. Text/labels/native bytes
+are excluded from typed diagnostic events. Full layer renderer/output and B12 GUI
+remain pending; successful inspection is not a persistence or fidelity receipt.

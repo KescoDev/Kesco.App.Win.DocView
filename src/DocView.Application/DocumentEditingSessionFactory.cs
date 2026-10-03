@@ -15,6 +15,7 @@ public sealed record DocumentEditingOpenResult(DocumentEditingAvailability Avail
 /// the composition registry, not by this factory. Cancellation/failure releases its own untransferred lease.
 /// Opening never writes to the database/archive or marks a temporary output as saved.</remarks>
 public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService authorization, IEditingArtifactProvider provider, IEditingArtifactRenderer renderer,
+    IEditingArtifactAnnotationReader annotations, IEditingAnnotationAuthorReader authors,
     ILogger<DocumentEditingSessionFactory> logger, ILogger<DocumentEditingSession> sessionLogger, TimeSpan? operationTimeout = null)
 {
     private readonly TimeSpan requestTimeout = Valid(operationTimeout ?? TimeSpan.FromSeconds(30));
@@ -52,7 +53,7 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
             if (confirmed.Availability != DocumentEditingAvailability.Available)
             { outcome = confirmed.Availability.ToString(); return new(confirmed.Availability); }
             var source = prepared;
-            var owner = await Task.Run(() => new DocumentEditingSession(access, source, authorization, provider, renderer, sessionLogger, requestTimeout),
+            var owner = await Task.Run(() => new DocumentEditingSession(access, source, authorization, provider, renderer, annotations, authors, sessionLogger, requestTimeout),
                 linked.Token).ConfigureAwait(false);
             // Ownership transfers at construction completion. Late cancellation cannot abandon the running owner.
             prepared = null; outcome = "Available"; return new(DocumentEditingAvailability.Available, owner);

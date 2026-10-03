@@ -280,4 +280,11 @@ IEditingArtifactProvider now has an isolated working-copy/inspection adapter in
 Infrastructure. Native edit render/writing, shared-window composition and full
 editor UI/coverage remain in the B12 assignment. No save/reset-dirty API substitutes
 for the actual B13 receipt.
+DocumentEditingSession.Annotations serializes lazy selected-page inspection,
+current-session author lookup and captured-revision layer mutations in the same
+owner queue/history. Current baseline is rechecked after dependency reads; a stale
+dialog cannot overwrite another view's edit. Group labels are not authority, and
+new attribution never comes from a UI-selected/substituted employee. Native tags,
+DIBs, codecs and paths remain behind IEditingArtifactAnnotationReader. Typed safe
+EditingAnnotationEvents use common .NET logging/compliance without annotation text.
 

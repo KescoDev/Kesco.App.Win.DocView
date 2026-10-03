@@ -21,6 +21,8 @@
 | `PdfAnnotationsExtensions`, `PdfAnnotationModel` | `/Rect`, AP/N BBox/Matrix, Unicode `/T`/Contents, FreeText/Stamp и JPEG appearance. Не переносить incomplete hand-render как полный PDF parser; native PDF appearance и resources должны сохраняться |
 | `ReadWriteDrawExtensions.GetImageModelPdfBytes/AddPdfSimplePageToPdf`, 1517–1639 | Source simple PDF copies page/resources, crop/Rotate; иные PDF rasterizes. Modern metadata graph не даёт права silently rasterize текст/формы/annotations |
 | `StampModel/RawStamp`, `DocControlImageEditor.RegiserStampInDB/RegisterAndPutSettingStampOnImageAsync`, 731–857 | DB stamp/DSP coordinates записываются на rotated/cropped image, PageNumberSorted+1, zoom=100, rotation=0; dirty source сначала ForceSaving. Реальный DB stamp нельзя подтвердить до B13 save receipt |
+| `DocumentImageEditorControl`, 2994–3392; `UndoTiffAnnotationEdit` | Create marker/frame/text/note; OK style edit assigns nonempty current-user group, Cancel restores original values. Group is a display/author label, not a permission. Frame/note line width is absent from legacy undo fields (DIV-085). Move/resize retains group; delete is an explicit action |
+| `PageModel.TiffAnnotations`, 123–130; `ReadWriteDrawExtensions.GetParsedIndex`, 734 | Stable layer ordering by parsed signed index, invalid index last; reverse order for hit testing. Known mark editing does not reorder unrelated original records |
 
 ## Assignment и последовательность
 
@@ -38,19 +40,100 @@
    имеет explicit source codepage profile, не Encoding.Default. Unknown encoding
    не угадывается; edits с unrepresentable Unicode отклоняются до output с ясной
    ошибкой, исходные bytes остаются. PDF Unicode и TIFF legacy encoding различны.
+   Concrete codec assignment before implementation (source serializer/read paths
+   rechecked 03.10.2026): attribute offsets 0 kind/u32; 4..19 RECT four signed
+   coordinates; 20/24 BGRA colours; 28/32 BOOL highlighting/transparency;
+   36 line width, 40/44 reserved; 48..107 60-byte LOGFONTA;
+   108 reserved, 112 signed Unix seconds (always advance even <=0),
+   116 BOOL visible, 120 reserved, 124..163 ten signed reserved values.
+   LOGFONTA has five signed ints, eight byte flags, 32-byte face name.
+   OiAnText has four 32-bit fields then declared text bytes; source Struct SizeConst
+   is 64000. OiAnoDat points have max/count then eight-byte relative points;
+   rotate has eight 32-bit fields then reserved int tail. DIB/link/filename are
+   inert owned-record references, never an instruction to open a file/URL.
+   Use explicit caller-supplied Windows codepage, strict encode/decode, never
+   process-default encoding or automatic codepage inference. Label budget 4096
+   encoded bytes, text 64000 including NUL, points 65536 per mark; oversized
+   typed payload stays original/opaque with issue, not truncated successful data.
+   Codec reports per-mark issues and complete-framing separately from render
+   capability. Duplicate known named fields remain original; targeted rewrite
+   refuses ambiguity. Rewrite patches only selected known mark records, keeps
+   original descriptor/reserved/unknown records and order, and uses correct
+   per-mark Group/Index. Unchanged/unsupported envelopes allow exact passthrough;
+   nontrivial patches of malformed or unsupported affected marks fail before
+   allocating/publishing output. New text is encoded once, length counts bytes,
+   one terminal NUL is generated without changing any source string/model. No
+   authorization or viewer-filter-based removal is implemented by this codec.
 3. **Domain overlay intents:** stable page/overlay IDs, geometry/source units,
    author/group label, selected/visible отдельно от keep/burn/remove. Group string
    не является authorization token. Edit/add/remove — whole-action metadata delta;
    native DIB/source resources остаются в owned artifact, не bitmap history.
+   Concrete owner contract before implementation: selected-page hydration installs
+   immutable source annotation metadata once, without dirty/history mutation.
+   It advances the graph invalidation revision; earlier page undo never replaces
+   hydrated annotations with an old unloaded snapshot. Keep annotations in a
+   separate per-page store, and extend the same whole-action page history with
+   individual annotation before/after deltas. No second independent undo stack.
+   Original ordinal/opaque source identity and group/index labels survive edits;
+   sources that cannot be interpreted remain explicitly opaque, not an empty page.
+   New UI-created kinds are marker, frame, text and note. Known source image/line/
+   other marks remain retained; their editing capability is separate from general
+   current write permission. New/moved/resized bounds must fit original native
+   page space; unchanged off-page source bounds remain representable for Keep.
+   Text/font/color/line width edits, creation/removal and output policy use one
+   complete action, including line width on undo/redo (DIV-085). Soft removal is
+   explicit and reversible; selecting/hiding a layer never marks the graph dirty.
+   Output policy belongs to page state: annotations default Keep, DB stamps default
+   Burn (legacy UI offers Burn/Remove for stamps). A writer must independently
+   validate support; a policy intent is not proof of successful output.
+   Limits (DIV-086): 4096 typed marks per page, 65536 per owner including history,
+   64000 UTF-16 characters per edited text and 4096 per group/index label; total
+   current metadata strings <=8 Mi characters, retained history strings <=16 Mi
+   characters. History stores changed mark references only, never tag/DIB buffers.
+   Oldest actions may be evicted by string/entry budgets without resetting dirty.
+   Oversized source inspection stays in its immutable artifact and reports explicit
+   unsupported hydration; it must not be accepted as empty or silently truncated.
+   Reserve current string/identity capacity over all reachable current/undo/redo
+   values, taking the maximum string charge per stable mark, so later replay cannot
+   exceed a new page hydration budget. Snapshots expose only current logical pages;
+   undone imported-page metadata stays private until redo or history retirement.
 4. **Application policy/current permission:** use exact origin/image/current
    signature facts, explicit destructive removal intent и current rights. Default
    Keep сохраняет hidden/unknown/чужие layers. Crop/transform/conversion unsupported
    при неизвестной geometry до записи; нельзя автоматически Lose/Burn ради успеха.
    Burn применяется к явно выбранной output policy, не текущему viewer filter.
+   Add explicit lazy inspection port and current-author port. Author label comes
+   from the authenticated database session, not the substituted work-folder owner
+   or a UI/browser string. Source Employee.ShortName/GetEmployee(false) uses Russian
+   `ФИО`; SQL provider reads this for `SID=SUSER_SID()` (no new schema/function).
+   Create/style edits assign a nonempty current label; move/resize leaves the old
+   group unchanged. Labels never grant edit rights. All layer/dialog actions bind
+   to a captured graph revision; a stale dialog returns StateChanged without
+   overwriting a concurrent edit. Inspection/author reads run through the same
+   bounded owner queue and recheck the image baseline after dependency IO. Newly
+   loaded metadata is not dirty. Native resources never cross Application ports.
 5. **Worker renderer/writer:** lazy selected-page annotation parse и bounded frames;
    native PDF appearance вместо GDI imitation. Transform geometry ровно один раз,
    original boxes/orientation retained. Source tag passthrough без scan 65536 tags;
    known raw-compressed page copy и transformed-page encoding имеют разные пути.
+   Native inspection transport before implementation: one-shot
+   `--annotations-once-stdio`, one borrowed private artifact read registration,
+   the same whole-provider native admission budget as preview (1 active + 8 waits),
+   30 s deadline/owned process exit. Request includes sealed-source bytes/page
+   count/format and its previously inspected native page geometry. Optional explicit
+   TIFF codepage profile; null means unknown, never guessing Encoding.Default/UTF-8.
+   Selected classic-TIFF IFD scan bounds-checks tag 32932 count/offset (16 MiB) before
+   reading its payload; no global tag extender or unrelated resource file opening.
+   Complete source decoding/projection precedes Start/Mark/Ready publication.
+   Framing: version 1, ordered one-mark messages <=512 KiB, <=4096 marks,
+   <=8 Mi decoded metadata characters, Ready plus actual zero process exit required.
+   Metadata/DIB bytes never enter operational logs. Incomplete framing returns an
+   explicit opaque-page marker; unknown source layers retain ordinal identities.
+   TIFF orientation !=1 stays non-editable/opaque until source annotation-coordinate
+   normalization is established. PDF native count inspection retains opaque source
+   layer identities/forms without invented styles or empty-success claims; complete
+   Unicode/AP/geometry interpretation and rendering remain the next logic slice.
+   This inspection capability alone does not enable a lossy renderer/writer fallback.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
@@ -58,10 +141,47 @@
    unknown blocks, malformed lengths, 16-bit opaque variant, negative/zero time,
    repeated serialization без изменения модели/NUL growth, hidden group Keep,
    crossing crop, ordered overlays, own cleanup/cancel, actual post-save reopen.
+   Portable command hookup before implementation: captured page/revision/mark
+   intents for dialogs, observed commands for inspection/create/style/move/remove
+   and selected-page output policies. Mark selection/filter state is window-local,
+   never a graph mutation. Group sets are normalized to ordinal comparison once;
+   selection of an invisible/removed/stale-page mark cannot enable editing.
+   No native decoder/author DB lookup occurs in a ViewModel. Render port receives
+   the current page's detached annotation state plus modified marker: until full
+   renderer support, changed layers must return explicit unsupported, never a
+   successful old-source frame that omits edits. Hydration itself is unmodified;
+   graph undo/redo retains exact original metadata and the renderer invalidation
+   revision. Full layer pixels/output/GUI acceptance remains subsequent work.
+   Reuse the immutable page array and Core page/order indexes when only annotation
+   metadata/output format changes. Hydration/mark edits still advance invalidation
+   revision; they must not rebuild 100000 page rows/indexes for an unchanged page
+   graph. Actual page geometry/order changes invalidate the array/index normally.
+   Annotation snapshots use a shared immutable map updated only for affected pages;
+   a mark action must not rebuild every loaded page's metadata/map. Retain private
+   undone-import state only for redo; clearing that branch releases its metadata.
+   View metadata publication uses the owner's current immutable availability/revision
+   gate, like frames: delayed projection must not expose old annotation text after
+   revocation/close or overwrite a newer owner state. Private draft data stays owned
+   for reconciliation/discard, but is not automatically authorized display content.
 
-Статус: source map и assignment зафиксированы; `WangAnnotationEnvelope` реализует
-bounded binary-envelope foundation и whole original passthrough. Record payload
-lookup использует identity membership O(1), не repeated scan всех marks. Этот
-format adapter пока не подключён к native tag loading/render/preparation.
-Typed overlay editing/native writer/UI/coverage ещё не завершены. DIV-083/084 —
+Статус 03.10.2026: bounded envelope + explicit-codepage typed reader/targeted
+writer добавлены. Original passthrough и untouched records сохраняются; codec
+не создаёт new marks и не выдаёт output/save receipt. Domain lazy per-page
+metadata store, shared page/annotation delta history, output intents и Application
+revision/current-author/current-access orchestration добавлены. SQL current-author
+read использует исходный ФИО/SID, без DDL. Native selected-IFD tag reader,
+one-shot metadata host/transport/provider подключены через Application port;
+PDF пока возвращает opaque source identities/forms, orientation!=1 non-editable.
+Portable `DocumentEditorViewModel.Annotations` содержит captured intents/observed
+commands и local selection/filter. Renderer получает modified metadata marker
+и сейчас явно отказывает changed-layer preview, вместо выдачи старых source pixels.
+Нет eager document-wide tag/frame loading. Полный renderer/writer/coordinate
+normalization, stamp policy, raster import, portable visual hookup и WPF UI ещё
+не завершены. Новые B12 tests/GUI ожидают всей logic/visual согласно stage cycle;
+build/format foundation не являются functional/production parity. DIV-083–086 —
 делегированные решения Codex, не отдельное подтверждение пользователя.
+
+Промежуточная validation foundation (не stage acceptance): Release build без
+warnings/errors, focused format/verify, 4 существующих ArchitectureTests PASS;
+plan consistency PASS (42 scenarios/21 areas). Новые binary/domain/queue/native
+regression cases и finite GUI будут написаны после всей B12 logic/visual.

@@ -49,7 +49,10 @@ public interface IEditingArtifactProvider
 public interface IEditingArtifactRenderer
 {
     /// <summary>Renders one original native page with physical crop/flips/rotation, never the entire document.</summary>
-    Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token);
+    /// <remarks>Annotations is detached current state when hydrated. A modified layer set must be rendered faithfully
+    /// or explicitly rejected; returning unedited source pixels as a successful draft rendition is forbidden.</remarks>
+    Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations,
+        int maxWidth, int maxHeight, CancellationToken token);
 }
 
 /// <summary>Captured typed request to the single editing consumer; it contains no callbacks or UI objects.</summary>
@@ -59,7 +62,7 @@ public sealed record ReadEditingState : EditingRequest;
 /// <summary>Checks for revocation/external changes without mutating the page graph.</summary>
 public sealed record RevalidateEditing : EditingRequest;
 /// <summary>Exact graph/page preview; a changed revision is rejected before pixels can be published.</summary>
-public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight) : EditingRequest;
+public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
 public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;
 /// <summary>Toggles original horizontal axes for one whole selected-page action.</summary>

@@ -25,3 +25,12 @@ B12 `--render-once-stdio` renders one bounded page from a borrowed private artif
 using source-coordinate crop/flips/rotation; success requires the actual zero exit.
 The parent observes its deadline, worker exit and lease readers before deleting
 any private file. This does not implement document serialization or B13 saving.
+
+B12 `--annotations-once-stdio` reads only the selected page's bounded annotation
+metadata. It never opens embedded filenames/links, changes the sealed source or
+logs annotation contents. PDF handles and TIFF buffers belong to that request;
+the complete validated projection precedes Start/Mark/Ready publication. The
+parent shares preview admission (one active, eight waits), a 30-second deadline
+and a 512 MiB job, and rejects incomplete messages or a nonzero process exit.
+Inspection alone does not enable annotation rendering/writing; new stage tests
+and GUI follow completion of the whole B12 logic and visual assignment.

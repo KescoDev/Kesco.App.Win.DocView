@@ -31,7 +31,7 @@ public sealed class EditingImportChoice : IDisposable
 /// guard acquisition/release and large metadata mapping run on an owned pool task, never the caller's UI thread.
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
 /// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
-public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IAsyncDisposable
+public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader, IAsyncDisposable
 {
     /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
@@ -41,6 +41,7 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
     private readonly ILogger<ProcessEditingArtifactProvider> logger;
     private readonly EditingWorkerTransport worker;
     private readonly string workspace;
+    private readonly int? sourceCodePage;
     // One active copy/inspection controls native memory and transient disk growth across all document owners.
     private readonly SemaphoreSlim preparationGate = new(1, 1);
     // Across all owners, one native display worker plus eight admitted waits bounds process/frame memory.
@@ -65,11 +66,14 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
     /// <param name="executable">Composition's fixed Imaging.Worker executable.</param>
     /// <param name="locations">Borrowed exact-origin archive-copy discovery adapter.</param>
     /// <param name="logger">Shared safe structured operation logging.</param>
+    /// <param name="sourceCodePage">Explicit captured TIFF source encoding profile; null keeps unknown text opaque rather than guessing.</param>
     public ProcessEditingArtifactProvider(string workspaceRoot, string executable, IArchiveLocationProvider locations,
-        ILogger<ProcessEditingArtifactProvider> logger)
+        ILogger<ProcessEditingArtifactProvider> logger, int? sourceCodePage = null)
     {
         if (string.IsNullOrWhiteSpace(workspaceRoot) || !Path.IsPathFullyQualified(workspaceRoot) || workspaceRoot.Length > 1900)
             throw new ArgumentException("Invalid working-copy root.", nameof(workspaceRoot));
+        if (sourceCodePage is <= 0) throw new ArgumentException("Invalid source encoding profile.", nameof(sourceCodePage));
+        this.sourceCodePage = sourceCodePage;
         workspace = Path.Combine(Path.GetFullPath(workspaceRoot), Guid.NewGuid().ToString("N"));
         this.locations = locations; this.logger = logger; worker = new(executable, logger); lifetimeToken = lifetime.Token;
     }
@@ -118,9 +122,13 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
     }
 
     /// <inheritdoc />
-    public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token)
+    public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations,
+        int maxWidth, int maxHeight, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(page); page.Validate();
+        if (annotations is not null && annotations.Page != page.Id) throw new ArgumentException("Annotation state belongs to another page.");
+        if (annotations?.IsModified == true)
+            throw new DocumentContentException("Просмотр изменений этих аннотаций пока недоступен. Черновик сохранён.");
         ArtifactLease artifact; PrivateArtifactCleanupRequest target;
         lock (resourcesSync)
         {
@@ -373,6 +381,8 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
         public EditingOutputFormat PreferredOutput => nativeSource.Format == "PDF" ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff;
         public long Bytes => nativeSource.Bytes;
         public string Sha256 => nativeSource.Sha256;
+        /// <summary>Borrowed original inspection facts for private selected-page protocols; they contain no native handles.</summary>
+        internal NativeEditingPage NativePage(int index) => nativeSource.Pages[index];
         internal ArtifactLease(ProcessEditingArtifactProvider owner, Guid id, FileStream guard, PreparedEditingSource nativeSource,
             ImmutableArray<EditingPageGeometry> pages)
         { this.owner = owner; Id = id; this.guard = guard; this.nativeSource = nativeSource; NativePages = pages; readerLifetime = readers.Token; }

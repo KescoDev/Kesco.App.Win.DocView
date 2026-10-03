@@ -28,12 +28,14 @@ public enum EditingColorMode
 /// <remarks>Application owns the artifact lease. SourcePageIndex never changes when the user moves/excludes
 /// a page. IsIncluded distinguishes soft deletion from physical removal during undo of an insertion.</remarks>
 public sealed record EditingPage(Guid Id, Guid ArtifactId, int SourcePageIndex, EditingPageGeometry Geometry,
-    EditingPageTransform Transform, EditingRectangle Crop, bool IsIncluded = true, EditingColorMode Color = EditingColorMode.Preserve)
+    EditingPageTransform Transform, EditingRectangle Crop, bool IsIncluded = true, EditingColorMode Color = EditingColorMode.Preserve,
+    EditingAnnotationOutput AnnotationOutput = EditingAnnotationOutput.Keep, EditingStampOutput StampOutput = EditingStampOutput.Burn)
 {
     /// <summary>Rejects corrupt inspection/restore data before it can enter the graph or history.</summary>
     public void Validate()
     {
-        if (Id == Guid.Empty || ArtifactId == Guid.Empty || SourcePageIndex < 0 || !Enum.IsDefined(Color))
+        if (Id == Guid.Empty || ArtifactId == Guid.Empty || SourcePageIndex < 0 || !Enum.IsDefined(Color) ||
+            !Enum.IsDefined(AnnotationOutput) || !Enum.IsDefined(StampOutput))
             throw new ArgumentException("Invalid editing page identity.");
         Geometry.Validate(); Transform.Validate();
         if (!Geometry.AllowsCrop(Crop)) throw new ArgumentException("Invalid source-space crop.");
@@ -44,14 +46,15 @@ public sealed record EditingPage(Guid Id, Guid ArtifactId, int SourcePageIndex, 
 /// <remarks>Revision is an invalidation version, not a database revision or permission. Pages include excluded
 /// pages in current order; output uses only IsIncluded rows. Array snapshots are never retained for each undo.</remarks>
 public sealed record DocumentEditingSnapshot(long Revision, ImmutableArray<EditingPage> Pages, EditingOutputFormat Format,
-    bool IsDirty, bool CanUndo, bool CanRedo, bool HistoryTruncated);
+    bool IsDirty, bool CanUndo, bool CanRedo, bool HistoryTruncated,
+    ImmutableDictionary<Guid, EditingPageAnnotations>? Annotations = null);
 
 /// <summary>Metadata-only page graph and bounded whole-action undo/redo used by the Application editing owner.</summary>
 /// <remarks>Single-owner synchronous state: the Application queue serializes all calls and rechecks permissions.
 /// Domain never reads files/SQL, starts tasks or disposes artifact leases. Pages are retained after soft deletion;
 /// imported pages removed by undo remain referenced by redo until its branch is cleared. Source indices, crop
 /// coordinates and density stay immutable unless changed by a typed operation. See DIV-081/082.</remarks>
-public sealed class DocumentEditingState
+public sealed partial class DocumentEditingState
 {
     /// <summary>Technical materialization bound, checked before retaining a graph or importing more pages.</summary>
     public const int MaximumPages = 100000;
@@ -62,9 +65,13 @@ public sealed class DocumentEditingState
 
     private sealed record Change(int Index, EditingPage? Before, EditingPage After);
     private sealed record Action(ImmutableArray<Change> Changes, EditingOutputFormat BeforeFormat, EditingOutputFormat AfterFormat,
-        long BeforeMarker, long AfterMarker)
-    { internal int Weight => Math.Max(1, Changes.Sum(x => x.Before is null ? 1 : 2)); }
+        long BeforeMarker, long AfterMarker, ImmutableArray<AnnotationChange> AnnotationChanges)
+    {
+        internal int Weight => Math.Max(1, Changes.Sum(x => x.Before is null ? 1 : 2) + AnnotationChanges.Sum(x => x.Before is null ? 1 : 2));
+        internal long AnnotationCharacters => AnnotationChanges.Sum(x => (long)(x.Before?.Characters ?? 0) + x.After.Characters);
+    }
     private readonly List<EditingPage> pages;
+    private ImmutableArray<EditingPage> pageSnapshot;
     private readonly LinkedList<Action> undo = new(), redo = new();
     private readonly int maximumActions, maximumEntries;
     private int retainedEntries;
@@ -96,7 +103,11 @@ public sealed class DocumentEditingState
     /// <summary>Local invalidation version, read by the sole Application owner to reuse unchanged immutable snapshots.</summary>
     public long Revision => revision;
     /// <summary>Current ordered metadata snapshot, allocated only for an explicit consumer request.</summary>
-    public DocumentEditingSnapshot Snapshot() => new(revision, pages.ToImmutableArray(), format, IsDirty, undo.Count > 0, redo.Count > 0, truncated);
+    public DocumentEditingSnapshot Snapshot() => new(revision, PageSnapshot(), format, IsDirty, undo.Count > 0, redo.Count > 0, truncated,
+        AnnotationSnapshots());
+
+    /// <summary>Shares unchanged immutable page metadata across annotation/format revisions without repeated whole-graph copying.</summary>
+    private ImmutableArray<EditingPage> PageSnapshot() => pageSnapshot.IsDefault ? pageSnapshot = pages.ToImmutableArray() : pageSnapshot;
 
     /// <summary>Rotates the given included pages as one action; zero/equivalent rotation is a no-op.</summary>
     public bool Rotate(IEnumerable<Guid> targets, int clockwiseQuarterTurns) => ChangePages(targets,
@@ -196,26 +207,53 @@ public sealed class DocumentEditingState
         return Record(changes.ToImmutable(), format);
     }
     /// <summary>Registers one meaningful delta, resets redo and evicts only oldest history without changing graph/source ownership.</summary>
-    private bool Record(ImmutableArray<Change> changes, EditingOutputFormat afterFormat)
+    private bool Record(ImmutableArray<Change> changes, EditingOutputFormat afterFormat, ImmutableArray<AnnotationChange> annotationChanges = default)
     {
-        if (changes.IsEmpty && afterFormat == format) return false;
-        var action = new Action(changes, format, afterFormat, marker, checked(nextMarker + 1));
+        if (annotationChanges.IsDefault) annotationChanges = [];
+        if (changes.IsEmpty && annotationChanges.IsEmpty && afterFormat == format) return false;
+        var action = new Action(changes, format, afterFormat, marker, checked(nextMarker + 1), annotationChanges);
+        if (action.AnnotationCharacters > MaximumAnnotationHistoryCharacters) throw new ArgumentException("Annotation history capacity exceeded.");
+        bool retireAnnotationPages = redo.Any(item => item.Changes.Any(change => change.Before is null));
         Apply(action, forward: true); nextMarker = marker = action.AfterMarker; revision++;
-        foreach (var discarded in redo) retainedEntries -= discarded.Weight;
+        foreach (var discarded in redo) { retainedEntries -= discarded.Weight; retainedAnnotationCharacters -= discarded.AnnotationCharacters; }
         redo.Clear(); undo.AddLast(action); retainedEntries += action.Weight;
-        while (undo.Count > maximumActions || retainedEntries > maximumEntries)
-        { retainedEntries -= undo.First!.Value.Weight; undo.RemoveFirst(); truncated = true; }
+        retainedAnnotationCharacters += action.AnnotationCharacters;
+        while (undo.Count > maximumActions || retainedEntries > maximumEntries || retainedAnnotationCharacters > MaximumAnnotationHistoryCharacters)
+        {
+            retainedEntries -= undo.First!.Value.Weight; retainedAnnotationCharacters -= undo.First.Value.AnnotationCharacters;
+            undo.RemoveFirst(); truncated = true;
+        }
+        if (retireAnnotationPages) PruneAnnotationPages();
         return true;
     }
     /// <summary>Replays validated index deltas; inserts run forward and are physically removed in reverse index order.</summary>
     private void Apply(Action action, bool forward)
     {
+        if (!action.Changes.IsEmpty) pageSnapshot = default;
         var changes = forward ? action.Changes : action.Changes.Reverse();
         foreach (var change in changes)
         {
-            if (change.Before is null) { if (forward) pages.Insert(change.Index, change.After); else pages.RemoveAt(change.Index); }
+            if (change.Before is null)
+            {
+                if (forward)
+                {
+                    pages.Insert(change.Index, change.After);
+                    if (annotationPages.TryGetValue(change.After.Id, out var annotations))
+                        annotationSnapshot = annotationSnapshot.SetItem(change.After.Id, annotations.Snapshot(change.After.Id));
+                }
+                else { pages.RemoveAt(change.Index); annotationSnapshot = annotationSnapshot.Remove(change.After.Id); }
+            }
             else pages[change.Index] = forward ? change.After : change.Before;
         }
+        foreach (var change in forward ? action.AnnotationChanges : action.AnnotationChanges.Reverse())
+        {
+            var state = annotationPages[change.Page];
+            if (change.Before is null) { if (forward) state.Marks.Insert(change.Index, change.After); else state.Marks.RemoveAt(change.Index); }
+            else state.Marks[change.Index] = forward ? change.After : change.Before;
+            state.Invalidate();
+        }
+        foreach (var pageId in action.AnnotationChanges.Select(change => change.Page).Distinct())
+            annotationSnapshot = annotationSnapshot.SetItem(pageId, annotationPages[pageId].Snapshot(pageId));
         format = forward ? action.AfterFormat : action.BeforeFormat;
     }
     /// <summary>Resolves a stable page identity; source page numbers are not editor identities.</summary>

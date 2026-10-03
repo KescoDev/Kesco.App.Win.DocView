@@ -19,3 +19,11 @@ PDF boxes/rotation separately from normalized editing extents. Paths stay privat
 between adapter and worker. PrivateArtifactCleanupProtocol derives one GUID-named
 target inside the owned per-instance workspace; no arbitrary/recursive deletion.
 These B12 contracts build; new stage coverage follows all editor logic and visual.
+
+B12 `AnnotationInspectionProtocol` is a separate one-shot selected-page metadata
+contract: Start/ordered Mark/Ready, at most 4096 marks and 8 Mi decoded characters,
+with each JSON message bounded to 512 KiB. It carries portable bounds/style/text
+and original ordinal identities, never DIB/native handles or authorization. A
+nullable TIFF source codepage means unknown, not an inferred process default.
+The owning adapter requires EOF and an actual zero worker exit before accepting
+metadata; unsupported layers stay explicitly opaque in the private artifact.

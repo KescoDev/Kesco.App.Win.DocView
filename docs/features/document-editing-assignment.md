@@ -208,6 +208,11 @@ predicate, но source client image-edit lock всё равно запрещае
    отдельно от ещё отложенных новых B12 tests. Следующая required logic область —
    B12.02 typed overlay decoding/policy/history и native output/import fidelity;
    не переходить к визуалу или объявлять полный редактор по одному rendered frame.
+   Следующий foundation increment добавлен: strict typed Wang reader/targeted
+   writer, Domain lazy annotation store/common history, revision/current-author
+   Application operations и selected-page metadata worker/transport/provider.
+   Native inspection не заменяет полной overlay отрисовки/output fidelity; её
+   explicit opaque boundaries и оставшиеся задачи перечислены в annotations assignment.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

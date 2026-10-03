@@ -118,6 +118,21 @@ public sealed class WangAnnotationEnvelope
         return original.AsMemory(block.DataOffset, block.DataLength);
     }
 
+    /// <summary>Borrows an exact original record, including descriptors/reserved bytes, for ordered lossless rewriting.</summary>
+    /// <remarks>Only this envelope's record identities are accepted. Storage remains owned by the envelope;
+    /// callers must not mutate it or log annotation contents. Used by the typed Wang codec.</remarks>
+    public ReadOnlyMemory<byte> BorrowRecord(WangAnnotationBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        if (!records.Contains(block)) throw new ArgumentException("Annotation record belongs to another envelope.", nameof(block));
+        return original.AsMemory(block.Offset, block.Length);
+    }
+
+    /// <summary>Copies the exact original tag for a caller-owned output buffer, including opaque/malformed suffixes.</summary>
+    public byte[] CopyOriginal() => original.ToArray();
+    /// <summary>Borrows only the original prefix for a verified targeted rewrite; storage remains owned by this envelope.</summary>
+    internal ReadOnlyMemory<byte> BorrowPrefix() => original.AsMemory(0, Math.Min(8, original.Length));
+
     /// <summary>Writes the exact whole original tag, including unsupported/malformed data, without serializing mutable models.</summary>
     /// <remarks>Caller owns destination and returned task. No stream is disposed here; cancellation may leave a partial
     /// destination, which its output owner must discard. Fixed 64 KiB writes bound each asynchronous operation.
