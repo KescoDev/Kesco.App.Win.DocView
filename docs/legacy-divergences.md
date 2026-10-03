@@ -1555,3 +1555,22 @@ DIV-073 проверен на правилах approval/revision; live external 
 не проверен. DIV-079 проверен на Application/URI/contract selection; production
 editor URLs/server save остаются отложены. B12 dirty/stamp UI и B13 save/merge
 не объявляются реализованными этим отчётом. Схема БД не менялась.
+
+## DIV-080 — Частичное/неизвестное сохранение не разрешает повторную запись
+
+Решение Codex по общему делегированию перед B13.01 implementation, 03.10.2026.
+Source: AddDBDocDialog.buttonOK_Click/SaveAfterAdd, DocImageDALC.DocImageInsert,
+sp_ИзображенияДокументов_InsUpd. Процедура COMMIT metadata выполняется до
+master.sp_CreateDocImage; persons/work/links/messages пишутся позднее. Legacy bool/
+диалог ошибки не различает отсутствие записи, частичные effects и потерю response.
+Рекомендуем phase-aware actual receipt + private recovery journal; после dispatch
+timeout/cancel/disconnect отмечается OutcomeUnknown, draft/staging ownership
+сохраняется, automatic resend/cleanup запрещены до exact probe/reconciliation.
+Ошибка optional follow-up не отменяет подтверждённое content и не повторяет save.
+Причина: предотвратить дубли документов, потерю draft и удаление чужого/сохранённого
+файла. Это меняет обработку ошибки/повтора, сохраняя server constraints и source
+commit boundaries. Private operation ID не обещает server idempotency; новые
+неизвестные IDs нельзя искать по сходству реквизитов. Schema/native procedures
+не меняются; live master implementation отсутствует и остаётся production gate.
+Статус: source phase audit и ADR 0007 зафиксированы; implementation/tests/GUI
+ожидают B12 working-copy editor и последующую полную реализацию B13.01.

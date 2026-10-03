@@ -753,6 +753,10 @@ adapter B10; desktop/web selection exchange использует B09 HTTP sessio
 
 **Сначала ADR B13.01/a:**
 
+Обязательные phase boundaries, source receipts и задания дальнейшей реализации:
+[Save protocol ADR 0007](adr/0007-document-save-protocol.md) и
+[Document save assignment](features/document-save-assignment.md).
+
 1. Описать границы client temp → archive Temp → DB transaction → server file
    operation → metadata/links/persons → post-save work/message/navigation.
    Для каждого шага: владелец, commit point, повтор, probe результата, cleanup.

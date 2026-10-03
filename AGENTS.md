@@ -149,6 +149,9 @@ older branch/publication instructions below:
   [Document properties assignment](docs/features/document-properties-assignment.md).
   B11 automated/SQL/finite GUI evidence, test fixture ownership and production gates
   are recorded in [Document properties validation](docs/features/document-properties-validation.md).
+  B13.01/a must precede B12 editing: use [Save protocol ADR](docs/adr/0007-document-save-protocol.md)
+  and [Document save assignment](docs/features/document-save-assignment.md) for file/DB
+  commit boundaries, actual receipts, unknown outcomes and recovery ownership.
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.
