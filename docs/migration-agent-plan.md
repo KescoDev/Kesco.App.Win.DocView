@@ -738,6 +738,10 @@ Verified binary/encoding/view-output call paths and implementation acceptance:
 5. Парсинг/редактирование/сериализация TIFF-аннотаций, текст/font/цвет/автор/
    visibility и embedded image; не терять неизвестные блоки при passthrough,
    а невозможную конверсию показывать до записи.
+   **Заметки PDF обязательно поддерживают те же сценарии управления, что TIF**:
+   создание/редактирование/перемещение/resize/удаление/видимость/undo/redo и
+   сохранение с повторным открытием; общий MVVM, отдельный native PDF adapter.
+   [Контракт](features/document-annotations-assignment.md#обязательное-управление-заметками-pdf-и-tif).
 6. Штампы/ДСП: DB identity/геометрия/права, видимый слой и selected save policy
    keep/burn/remove. Видимость чужого слоя не разрешает его физическое удаление.
 7. PDF transform/save capabilities исследовать отдельно. Выбор permissive
