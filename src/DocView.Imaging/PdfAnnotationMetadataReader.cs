@@ -61,24 +61,32 @@ internal static class PdfAnnotationMetadataReader
         return marks;
     }
 
-    /// <summary>Probes before allocating and rejects over-budget strings rather than truncating native content.</summary>
-    /// <remarks>The binding pins the supplied ushort array interior reference for the native call. A fresh
-    /// bounded buffer avoids retaining private strings in a shared pool. Unknown types/invalid Unicode remain
-    /// absent opaque metadata; original bytes are retained, never rewritten as empty text.</remarks>
-    private static string? ReadString(FpdfAnnotationT annotation, string key, int maximumCharacters)
+    /// <summary>Reads an unambiguous author label for PdfAnnotationPreview; malformed fields fail instead of changing group membership.</summary>
+    /// <remarks>Caller lends the annotation handle and remaining character budget. A missing key is null;
+    /// non-string/malformed Unicode is unsupported. Returned content is never logged or used for permission.</remarks>
+    internal static string? ReadGroupForFiltering(FpdfAnnotationT annotation, int maximumCharacters) =>
+        ReadString(annotation, "T", maximumCharacters, strict: true);
+
+    /// <summary>Metadata inspection tolerates opaque values; filtering requires an unambiguous actual author label.</summary>
+    /// <remarks>Probes native UTF-16 size before allocation, verifies the second read and avoids shared
+    /// pools containing private text. Strict filtering throws for invalid values; ordinary inspection
+    /// retains opaque absence without rewriting source bytes. Caller owns the borrowed annotation.</remarks>
+    private static string? ReadString(FpdfAnnotationT annotation, string key, int maximumCharacters, bool strict = false)
     {
         if (fpdf_annot.FPDFAnnotHasKey(annotation, key) == 0) return null;
         int valueType = fpdf_annot.FPDFAnnotGetValueType(annotation, key);
-        if (valueType is not (3 or 4)) return null; // PDF_OBJECT_STRING or PDF_OBJECT_NAME only.
+        if (valueType is not (3 or 4) || strict && valueType != 3) return Invalid(); // Filtering requires an actual PDF_OBJECT_STRING.
         ushort ignored = 0;
         ulong bytes = fpdf_annot.FPDFAnnotGetStringValue(annotation, key, ref ignored, 0);
-        if (bytes < 2 || bytes % 2 != 0) return null;
+        if (bytes < 2 || bytes % 2 != 0) return Invalid();
         if (bytes > checked((ulong)(maximumCharacters + 1) * 2)) throw new UnsupportedDocumentFeaturesException();
         var buffer = new ushort[checked((int)(bytes / 2))];
         ulong actual = fpdf_annot.FPDFAnnotGetStringValue(annotation, key, ref buffer[0], bytes);
-        if (actual != bytes || buffer[^1] != 0 || buffer.AsSpan(0, buffer.Length - 1).Contains((ushort)0)) return null;
+        if (actual != bytes || buffer[^1] != 0 || buffer.AsSpan(0, buffer.Length - 1).Contains((ushort)0)) return Invalid();
         try { return StrictUnicode.GetString(MemoryMarshal.AsBytes(buffer.AsSpan(0, buffer.Length - 1))); }
-        catch (DecoderFallbackException) { return null; }
+        catch (DecoderFallbackException) { return Invalid(); }
+
+        string? Invalid() => strict ? throw new UnsupportedDocumentFeaturesException() : null;
     }
 
     /// <summary>Checks the native selected page against immutable preparation facts before projecting coordinates.</summary>

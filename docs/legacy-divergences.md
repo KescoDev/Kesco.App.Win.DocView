@@ -1870,3 +1870,27 @@ unmodified original passthrough остаётся возможен. Статус:
 - Проверка: pixel/font/wrapping/Unicode/rotation/performance corpus и finite GUI
   следуют всей B12 logic/visual. Linux/macOS execution, native deployment и шрифты
   требуют отдельных проверок; Windows build не объявляется cross-platform parity.
+
+## DIV-095 — единый фильтруемый просмотр нативных PDF-аннотаций
+
+- Дата: 03.10.2026. Решение Codex по общему делегированию для любого DIV.
+- Источник: `ReadWriteDrawExtensions` 559–574 сначала вызывает PDFium render с
+  Annotations, затем `DrawPdfAnnotations`; этот helper (189 и далее) повторно
+  рисует распознанные FreeText/JPEG Stamp без TIFF group filter. PDF авторская
+  метка извлекается из `/T` (`ExtractPdfAnnotations`, 38), не из прав доступа.
+- Решение: PDFium рисует исходные AP однократно. Общие transient All/Hidden/
+  CurrentGroup/SelectedGroups применяются и к PDF; сравнение `/T` ordinal,
+  без Unicode-нормализации или подмены автора. Отсутствующая `/T` — null;
+  malformed/unsupported author field при group filtering даёт явную ошибку.
+  Группа не предоставляет права и не меняет Keep/Burn/Remove.
+- Реализация: на один render открыть read-only source в отдельном worker,
+  удалить скрытые/явно удалённые исходные ordinals только из временного native
+  document в памяти, в обратном порядке; сохранение на диск не выполняется.
+  Исходные ресурсы/AP остальных отметок отрисовывает PDFium. Новые/изменённые
+  PDF appearances остаются отдельным незавершённым capability, не имитацией Skia.
+- Проверка: решение до targeted/group-filter implementation. Stage tests должны
+  проверить смешанные AP, duplicate groups, отсутствие/невалидный `/T`, удаление
+  ordinals, unchanged source и actual worker exit. Native fidelity/GUI пока
+  не подтверждены; All/Hidden transport уже введён предыдущим renderer slice.
+  Targeted ordinal removal/group filtering и strict author reader теперь собираются;
+  новые native fidelity/GUI проверки ещё не выполнялись.

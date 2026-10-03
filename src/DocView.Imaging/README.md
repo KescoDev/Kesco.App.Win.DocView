@@ -147,6 +147,8 @@ crop/flip/rotation viewport map after base color conversion. SourceCodePage is
 explicit, never inferred. A separate bounded annotation preview protocol now merges
 current TIFF edits/new/removals and view-group choices. Core filter revision cancels
 and rejects late older-filter pixels independently of shared graph changes. Native
-PDF supports original All/Hidden AP; other appearance/filter edits and full bidi/Burn
-remain subsequent slices. See ADR 0009/DIV-094 and the annotation assignment for current
+PDF group filters and original removals now act on the ephemeral native page;
+actual `/T` values are read strictly for filtering, and retained AP is drawn once
+by PDFium. No source save occurs. New/changed PDF AP and full bidi/Burn remain
+subsequent slices. See ADR 0009/DIV-094/DIV-095 and the annotation assignment for current
 format/text limits and pending native/GUI/performance acceptance.

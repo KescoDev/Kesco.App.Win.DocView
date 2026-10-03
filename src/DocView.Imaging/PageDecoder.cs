@@ -89,7 +89,7 @@ public sealed class PageDecoder : IDisposable
     private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
         if (NativePixelColorConversion.IsMonochrome(request.Color)) throw new UnsupportedDocumentFeaturesException();
-        if (annotations is { } layers && (layers.HasModifiedLayers || layers.Mode is not ("All" or "Hidden")))
+        if (annotations is { } layers && !layers.Edits.IsDefaultOrEmpty)
             throw new UnsupportedDocumentFeaturesException();
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
@@ -105,6 +105,7 @@ public sealed class PageDecoder : IDisposable
             try
             {
                 double sourceWidth = fpdfview.FPDF_GetPageWidth(page), sourceHeight = fpdfview.FPDF_GetPageHeight(page);
+                if (annotations is not null) PdfAnnotationPreview.Apply(page, annotations);
                 var region = request.Region;
                 region?.ValidateWithin(sourceWidth, sourceHeight, integralPixels: false);
                 double width = region?.Width ?? sourceWidth, height = region?.Height ?? sourceHeight;

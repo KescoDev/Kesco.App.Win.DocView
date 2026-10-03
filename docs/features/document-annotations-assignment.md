@@ -303,6 +303,22 @@
    overlay strings also obey the selected-page 8 Mi-character limit. No new
    native/framing/race/GUI tests have yet been written or claimed; they follow
    completion of the full stage logic and visual as required.
+   Native PDF preview slice before code (DIV-095): apply common view-group rules
+   to strict bounded original `/T` labels, independently of detached inspection's
+   tolerant opaque metadata. Missing key is null, malformed/wrong type/Unicode
+   refuses filtering; no fabricated empty match. Validate count <=4096 and each
+   original removal ordinal before changing the temporary in-memory page. Remove
+   hidden or explicitly removed entries descending and verify remaining count;
+   retain native AP/resources for PDFium rendering exactly once. No source save,
+   actions/scripts, font substitution or permission inference. New/changed PDF
+   authoring metadata remains explicit unsupported pending full AP authoring.
+   All/Hidden needs no author-text decode, and hidden mode does not alter output.
+   Strict group decoding charges <=8 Mi aggregate characters and closes each
+   borrowed annotation handle before removal. Existing inspected strings keep
+   tolerant opaque semantics; this stricter reader is only for actual filtering.
+   Native PDF group filtering/original removals and strict bounded author reads
+   now compile. New/changed PDF AP remains unsupported. Native appearance/source
+   preservation/framing/filter tests and GUI remain in the stage acceptance phase.
 6. **Stamp/DSP port:** сохранить actual DB row IDs/kind/geometry/owner, unique image
    capability и separate rotation; reuse B11 current-signature reviews. Force save
    остаётся honest B13 dependency: unavailable receipt не выдаёт успешную подпись.
