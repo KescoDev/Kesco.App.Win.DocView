@@ -12,12 +12,15 @@ namespace DocView.Infrastructure;
 /// Used by DocumentPreview. One in-flight request, a 20-second deadline, at most 16 MiB pixel response and
 /// a 512 MiB Windows job. Cancellation/invalid transport kills only the owned process; the next call restarts it.
 /// No file reads or codec calls happen on the WPF thread. Composition root disposes after presentation closes.
+/// The optional archive codepage is captured once by startup configuration, shared with editing, and never
+/// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger) : IImagePageRenderer, IImagePageCacheValidator
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null) : IImagePageRenderer, IImagePageCacheValidator
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
+    private readonly int? annotationCodePage = sourceCodePage is null or > 0 ? sourceCodePage : throw new ArgumentException("Invalid archive encoding profile.", nameof(sourceCodePage));
     private Process? process;
     private DecoderJob? job;
     private bool disposed;
@@ -36,7 +39,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             foreach (string root in image.ArchiveRoots.Take(16))
             {
                 var request = new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format), pageIndex, maxWidth, maxHeight,
-                    quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages);
+                    quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, SourceCodePage: annotationCodePage);
                 PageProtocol.Validate(request);
                 EnsureStarted();
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);

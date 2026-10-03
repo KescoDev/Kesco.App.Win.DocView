@@ -173,6 +173,29 @@ new AP unsupported» ниже описывают только текущую н�
    30 s deadline/owned process exit. Request includes sealed-source bytes/page
    count/format and its previously inspected native page geometry. Optional explicit
    TIFF codepage profile; null means unknown, never guessing Encoding.Default/UTF-8.
+   Desktop configuration contract (04.10.2026): one startup-only
+   `DocumentAnnotations.SourceCodePage` nullable integer in bounded appsettings.json,
+   with explicit `DOCVIEW_ANNOTATION_SOURCE_CODE_PAGE` override. Default remains null;
+   no codepage inferred from OS, archive text or UI language. Validate availability
+   through the same .NET codepages provider (UTF-8 only if explicitly configured).
+   Invalid/duplicate settings clear the profile and emit fixed safe diagnostic codes;
+   valid environment override may replace the JSON profile. Capture once and pass
+   the same value to archive viewer and editor inspection/preview/output. No reload
+   timer, per-window preference, secret/config dump or cache re-use between profiles.
+   This is an operator declaration of the archive encoding, not automatic detection
+   or support for mixed-encoding archives. Unknown profile keeps text opaque and
+   unsupported authoring explicit. Config/IPC tests follow complete B12 logic/visual.
+   Implementation: `DocumentAnnotationRuntimeOptions` → Program →
+   `ProcessPageRenderer` and `DocumentEditingRuntime`/`ProcessEditingArtifactProvider`.
+   JSON example `{ "DocumentAnnotations": { "SourceCodePage": 1251 } }` applies
+   **only when the operator has verified Windows-1251 for that archive**; it is
+   documentation, not an installed default. Omitted/null JSON retains unknown.
+   Changing the profile requires restart, so existing process/session caches never
+   reinterpret bytes under a different codepage within one lifetime.
+   Wiring verification 04.10.2026: focused format/verify, Release 0 warnings/errors,
+   56 existing imaging/process/architecture/startup/compliance tests PASS (26 s),
+   plan consistency 42 scenarios/21 areas. This does not establish new config/IPC,
+   native text round-trip or GUI acceptance; B12 remains in its logic phase.
    Selected classic-TIFF IFD scan bounds-checks tag 32932 count/offset (16 MiB) before
    reading its payload; no global tag extender or unrelated resource file opening.
    Complete source decoding/projection precedes Start/Mark/Ready publication.

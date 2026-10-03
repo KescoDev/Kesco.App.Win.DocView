@@ -17,4 +17,7 @@ public static partial class RuntimeDiagnosticEvents
     /// <summary>Reports the effective internal cache policy after JSON/environment/CLI resolution.</summary>
     [LoggerMessage(2102, LogLevel.Information, "Full-page cache configuration: enabled {Enabled}, budget {CacheBytes}, entries {CacheEntries}")]
     public static partial void CachePolicy(ILogger logger, bool enabled, long cacheBytes, int cacheEntries);
+    /// <summary>Reports only a reviewed parser outcome code; no configured codepage, path, environment text or exception details.</summary>
+    [LoggerMessage(2202, LogLevel.Warning, "Annotation configuration rejected: {IssueCode}; source encoding remains unknown unless explicitly overridden")]
+    public static partial void AnnotationConfigurationIssue(ILogger logger, string issueCode);
 }

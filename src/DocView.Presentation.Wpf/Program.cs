@@ -188,14 +188,17 @@ internal static class Program
             logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache configuration issue: {IssueCode}", issue);
         RuntimeDiagnosticEvents.CachePolicy(logging.CreateLogger<DocumentViewRuntimeOptions>(),
             documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
+        var annotationOptions = DocumentAnnotationRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        foreach (string issue in annotationOptions.Issues)
+            RuntimeDiagnosticEvents.AnnotationConfigurationIssue(logging.CreateLogger<DocumentAnnotationRuntimeOptions>(), issue);
         var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());
         var signatureService = database is null ? null : new DocumentSignatureService(new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentSignatureService>());
         var editingRuntime = database is null ? null : new DocumentEditingRuntime(database, propertyService!, signatureService!,
-            contentReader, copyReader, sqlCatalog!, logging, new(Enabled: documentViewOptions.FullPageCacheEnabled));
+            contentReader, copyReader, sqlCatalog!, logging, new(Enabled: documentViewOptions.FullPageCacheEnabled), annotationOptions.SourceCodePage);
         var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,
             () => logging.CreateLogger<SimulatedContentRenderer>().LogInformation("Demo rendering held until owner cancellation")) :
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
-                logging.CreateLogger<ProcessPageRenderer>()), logging.CreateLogger<DocumentContentCatalog>(),
+                logging.CreateLogger<ProcessPageRenderer>(), annotationOptions.SourceCodePage), logging.CreateLogger<DocumentContentCatalog>(),
             fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled), overlays: editingRuntime?.PageOverlays);
         PreviewViewModel CreateContentPreview()
         {

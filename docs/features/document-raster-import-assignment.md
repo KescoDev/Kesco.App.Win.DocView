@@ -176,9 +176,10 @@ RGB/BGR области, общая integer geometry, ограниченный ma
 digest при closed reopen и единая проверка container precision в Application/provider.
 Keep/Burn новых BMP-заметок подключены через общие Wang writer/transform/tile
 compositor; reopen сверяет raw tag digest для Keep и отсутствие tag для Burn/Remove.
-Codepage должен быть явно передан provider: текущий desktop composition пока
-не задаёт этот профиль, его настройка нужна до editor visual acceptance; угадывания
-по локали ОС нет. Другие BMP profiles, mono conversion,
+Codepage явно передаётся provider из startup `DocumentAnnotations.SourceCodePage`
+или `DOCVIEW_ANNOTATION_SOURCE_CODE_PAGE`; отсутствие настройки оставляет профиль
+unknown, угадывания по локали ОС нет. Config/IPC acceptance ещё не выполнена.
+Другие BMP profiles, mono conversion,
 прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
 

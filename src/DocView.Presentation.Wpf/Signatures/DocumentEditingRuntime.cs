@@ -34,11 +34,11 @@ internal sealed class DocumentEditingRuntime : IAsyncDisposable
 
     internal DocumentEditingRuntime(ITransactionalDatabaseExecutor database, DocumentPropertyService properties,
         DocumentSignatureService signatures, IDocumentContentReader content, IArchiveLocationProvider locations,
-        IEditingAnnotationAuthorReader authors, ILoggerFactory logging, DocumentFullPageCacheOptions cacheOptions)
+        IEditingAnnotationAuthorReader authors, ILoggerFactory logging, DocumentFullPageCacheOptions cacheOptions, int? sourceCodePage = null)
     {
         artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing"),
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
-            logging.CreateLogger<ProcessEditingArtifactProvider>());
+            logging.CreateLogger<ProcessEditingArtifactProvider>(), sourceCodePage);
         var access = new DocumentEditingAccessService(properties, content, logging.CreateLogger<DocumentEditingAccessService>());
         var factory = new DocumentEditingSessionFactory(access, artifacts, artifacts, artifacts, authors,
             logging.CreateLogger<DocumentEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>(), fullPageCacheOptions: cacheOptions);

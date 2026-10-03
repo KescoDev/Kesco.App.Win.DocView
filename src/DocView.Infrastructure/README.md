@@ -3,8 +3,9 @@
 Editing artifacts distinguish actual `SourceFormat` from preferred TIF/PDF output.
 Local JPG/PNG/BMP imports keep an immutable original-format lease through graph/
 undo ownership and render through the isolated raster backend. Native output admits
-PDF/JPEG sets through a separate exact-JPEG stream/physical-DPI gate; other local
-raster conversions still return explicit unsupported. Both adapter and Application
+PDF/JPEG sets through a separate exact-JPEG stream/physical-DPI gate, and canonical
+BMP24-only sets through the bounded TIFF writer with explicit note Keep/Burn/Remove.
+Other local raster conversions still return explicit unsupported. Both adapter and Application
 validate output coordinates with `EditingOutputGeometry`; pixels and PDF points are
 never equated. No preview substitutes for the save master.
 See [raster assignment](../../docs/features/document-raster-import-assignment.md).
@@ -16,6 +17,16 @@ cached source evidence through its isolated worker: same opaque copy identity,
 read-only handle size/creation/last-write stamps and bounded header checks, no
 native page decode or whole-file hash. Metadata evidence is not a checksum.
 [Cache contract and limits](../../docs/features/document-page-cache.md).
+
+DocumentAnnotationRuntimeOptions captures the optional internal
+`DocumentAnnotations.SourceCodePage` integer from the same bounded appsettings.json,
+then `DOCVIEW_ANNOTATION_SOURCE_CODE_PAGE` if explicitly set. Default is unknown/null;
+no machine-locale guessing, live reload or UI setting. Program passes the same value
+to ProcessPageRenderer and DocumentEditingRuntime/ProcessEditingArtifactProvider for
+inspection, preview and output. Invalid/duplicate values remain unknown with fixed
+typed warning codes. An archive operator must supply a verified source encoding;
+this does not detect mixed-encoding archives. See the
+[annotation assignment](../../docs/features/document-annotations-assignment.md).
 
 JsonSignaturePreferencesStore is the bounded local MessageOnEndSign implementation.
 One semaphore serializes genuine async stream I/O and atomic file replacement; blocking
