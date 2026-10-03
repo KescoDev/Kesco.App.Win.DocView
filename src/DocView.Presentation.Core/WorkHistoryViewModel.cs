@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Threading.Channels;
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
@@ -9,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// <remarks>Capacity 1, one consumer started on the first UI command to capture its presentation context.
 /// Registrations are synchronous UI events after confirmed writes; owner forbids other editors during replay.
 /// Duplicate commands share one task. Close completes producer, cancels I/O and drains accepted work, without timers.</remarks>
-public sealed class WorkHistoryViewModel(WorkHistory history) : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class WorkHistoryViewModel(WorkHistory history, ILogger<WorkHistoryViewModel>? logger = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
     private readonly CancellationTokenSource lifetime = new();
@@ -75,10 +76,18 @@ public sealed class WorkHistoryViewModel(WorkHistory history) : INotifyPropertyC
             finally { IsBusy = false; Changed(); job.Completion.TrySetResult(); }
         }
     }
-    private void Changed() => PropertyChanged?.Invoke(this, new(null));
+    private void Changed()
+    {
+        try { PropertyChanged?.Invoke(this, new(null)); }
+        catch (Exception error)
+        {
+            Status = "Не удалось обновить отображение истории.";
+            try { logger?.LogWarning(error, "History view notification failed"); } catch { /* A failed observer/sink cannot orphan a queued task or lease. */ }
+        }
+    }
     /// <summary>Drains the single consumer before the main window disposes logs and presentation state.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
-    { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); }
+    { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; if (documentCompletion is not null) await documentCompletion.Task; lifetime.Dispose(); }
     private sealed record Job(bool Forward, int Count, TaskCompletionSource Completion);
 }

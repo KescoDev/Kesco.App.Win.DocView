@@ -22,7 +22,7 @@ public enum SignatureFollowupStep
 /// <remarks>MessageText is UI input only, never diagnostic data. Failed steps do not undo or repeat the signature.
 /// A failed end-work write can be uncertain; owner re-reads its workspace rather than replaying automatically.</remarks>
 public sealed record SignatureFollowupEvent(SignatureFollowupStep Step, bool Failed = false,
-    MessageReadReceipt? ReadReceipt = null, WorkBatchReceipt? WorkReceipt = null, string? MessageText = null);
+    MessageReadReceipt? ReadReceipt = null, WorkBatchReceipt? WorkReceipt = null, string? MessageText = null, bool Uncertain = false);
 
 /// <summary>Observed B11 post-commit read/work/message preparation preserving the selected remove option (DIV-072).</summary>
 /// <remarks>Initiated after the ViewModel records the actual signature receipt/history. Async iteration gives the
@@ -57,7 +57,9 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
             // Resolve under the original origin before explicit end-work intentionally removes its membership.
             if (intent.SendMessage)
             {
-                try { message = await signatures.ReadMessageTextAsync(original.Scope, intent.Kind, token).ConfigureAwait(false); }
+                var messageScope = original.Scope.Origin is CatalogDocumentContext or SearchResultsContext
+                    ? original.Scope with { Origin = new DocumentNodeContext(original.Scope.DocumentId) } : original.Scope;
+                try { message = await signatures.ReadMessageTextAsync(messageScope, intent.Kind, token).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
                 catch (Exception error)
                 {
@@ -68,25 +70,29 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
                 if (failed) yield return new(SignatureFollowupStep.MessageTemplate, Failed: true);
             }
 
-            bool readFailed = false;
-            await using (var marks = read.MarkSelectionAsync([original.Scope.DocumentId], true, token).GetAsyncEnumerator(token))
+            // Legacy marks messages read only in the send-message branch; a bare signature must not silently read them.
+            if (intent.SendMessage)
             {
-                while (true)
+                bool readFailed = false;
+                await using (var marks = read.MarkSelectionAsync([original.Scope.DocumentId], true, token).GetAsyncEnumerator(token))
                 {
-                    MessageReadReceipt? receipt = null; bool more = false;
-                    try { more = await marks.MoveNextAsync().ConfigureAwait(false); if (more) receipt = marks.Current; }
-                    catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-                    catch (Exception error)
-                    { logger.LogWarning(error, "Signature follow-up failed: {Step}", SignatureFollowupStep.ReadMessages); readFailed = true; }
-                    if (receipt is not null) yield return new(SignatureFollowupStep.ReadMessages, ReadReceipt: receipt);
-                    if (!more || readFailed) break;
+                    while (true)
+                    {
+                        MessageReadReceipt? receipt = null; bool more = false;
+                        try { more = await marks.MoveNextAsync().ConfigureAwait(false); if (more) receipt = marks.Current; }
+                        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+                        catch (Exception error)
+                        { logger.LogWarning(error, "Signature follow-up failed: {Step}", SignatureFollowupStep.ReadMessages); readFailed = true; }
+                        if (receipt is not null) yield return new(SignatureFollowupStep.ReadMessages, ReadReceipt: receipt);
+                        if (!more || readFailed) break;
+                    }
                 }
+                if (readFailed) { failed = true; yield return new(SignatureFollowupStep.ReadMessages, Failed: true, Uncertain: true); }
             }
-            if (readFailed) { failed = true; yield return new(SignatureFollowupStep.ReadMessages, Failed: true); }
 
             if (intent.RemoveFromWork)
             {
-                WorkBatchReceipt? receipt = null; bool workFailed = false;
+                WorkBatchReceipt? receipt = null; bool workFailed = false, workUncertain = false;
                 try
                 {
                     receipt = await work.ApplyAsync(new(workspaceEmployeeId, [original.Scope.DocumentId], [], EndWork: true), token).ConfigureAwait(false);
@@ -94,8 +100,8 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
                 catch (Exception error)
-                { logger.LogWarning(error, "Signature follow-up failed: {Step}", SignatureFollowupStep.EndWork); workFailed = true; }
-                if (workFailed) { failed = true; yield return new(SignatureFollowupStep.EndWork, Failed: true); }
+                { logger.LogWarning(error, "Signature follow-up failed: {Step}", SignatureFollowupStep.EndWork); workFailed = true; workUncertain = true; }
+                if (workFailed) { failed = true; yield return new(SignatureFollowupStep.EndWork, Failed: true, Uncertain: workUncertain); }
                 else yield return new(SignatureFollowupStep.EndWork, WorkReceipt: receipt);
             }
 

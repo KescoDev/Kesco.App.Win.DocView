@@ -27,10 +27,27 @@ public sealed record DocumentSignatureHistoryEntry(DocumentSignatureScope Scope,
     public override string Caption => $"{(WasAdded ? "Подпись" : "Снятие подписи")}: документ {DocumentId}";
 }
 
+/// <summary>One general relation add/delete; current actual identity is replaced after a fresh authorized recreation.</summary>
+public sealed record DocumentLinkHistoryEntry(DocumentLinkProposal Proposal, bool WasAdded, bool Present,
+    DocumentLinkRelation Relation) : ArchiveHistoryEntry(Proposal.Root.DocumentId)
+{
+    /// <inheritdoc />
+    public override string Caption => $"{(WasAdded ? "Создание связи" : "Удаление связи")}: документ {DocumentId}";
+}
+
+/// <summary>One atomic two-row order exchange; captures exact post-trigger revisions and the source popup group.</summary>
+public sealed record DocumentLinkOrderHistoryEntry(DocumentLinkScope Scope, DocumentLinkNodeKey? Group,
+    ImmutableArray<DocumentLinkRelation> Expected) : ArchiveHistoryEntry(Scope.DocumentId)
+{
+    /// <inheritdoc />
+    public override string Caption => $"Порядок связей: документ {DocumentId}";
+}
+
 /// <summary>Explicit UI port for fresh history warnings; null cancels replay without changing the stack or database.</summary>
 public interface IDocumentHistoryConfirmation
 {
     /// <summary>Approves only named warnings from this immutable review; no-number/input editing requires a separate editor.</summary>
+    /// <remarks>Application may call from a non-UI context. The UI adapter must dispatch asynchronously and own/cancel its prompt.</remarks>
     Task<ImmutableArray<DocumentPropertyIssue>?> ConfirmAsync(DocumentPropertyReview review, CancellationToken token);
 }
 
@@ -41,8 +58,63 @@ public interface IDocumentHistoryConfirmation
 /// Catalog/Search become currently visible individual cards for own edits leaving navigation filters (DIV-076).
 /// Read marks/messages/end-work are separate entries/workflows, never replayed as a signature side effect (DIV-077).</remarks>
 public sealed class DocumentActionHistoryService(DocumentPropertyService properties, DocumentSignatureService signatures,
-    ILogger<DocumentActionHistoryService> logger, IDocumentHistoryConfirmation? confirmation = null)
+    ILogger<DocumentActionHistoryService> logger, IDocumentHistoryConfirmation? confirmation = null, DocumentLinkService? links = null)
 {
+    /// <summary>Captures exact general-link/order changes; form-owned field mutations have no generic popup undo.</summary>
+    public ArchiveHistoryEntry? Capture(DocumentLinkScope scope, DocumentLinkReceipt receipt, DocumentLinkProposal? creation, DocumentLinkNodeKey? group)
+    {
+        if (receipt.Outcome != DocumentLinkOutcome.Committed) return null;
+        if (links is null) throw new InvalidOperationException("Link history service is not configured.");
+        var root = scope with { Origin = HistoryContext(scope.Origin, scope.DocumentId) };
+        if (receipt.Changes.Length == 2 && receipt.Changes.All(x => x.Before is not null && x.After is not null))
+            return new DocumentLinkOrderHistoryEntry(root, group, receipt.Changes.Select(x => x.After!).ToImmutableArray());
+        if (receipt.Changes.Length != 1 || creation?.FieldId is not null) return null;
+        var change = receipt.Changes[0]; var row = change.After ?? change.Before!;
+        if (row.FieldId is not null || change.Before is not null && change.After is not null) return null;
+        var direction = row.ParentId == scope.DocumentId ? CatalogLinkDirection.Results : CatalogLinkDirection.Bases;
+        int targetId = row.ParentId == scope.DocumentId ? row.ChildId : row.ParentId;
+        var target = creation?.Target ?? new DocumentLinkScope(new DocumentNodeContext(targetId), targetId);
+        if (target.DocumentId != targetId || creation is not null && creation.Root != scope)
+            throw new ArgumentException("Link history endpoints differ from receipt.");
+        target = target with { Origin = HistoryContext(target.Origin, target.DocumentId) };
+        bool added = change.Before is null;
+        return new DocumentLinkHistoryEntry(new(root, target, direction), added, added, row);
+    }
+
+    /// <summary>Replays only the exact general relation; fresh duplicate/cycle/visibility checks precede each recreation.</summary>
+    public async Task<DocumentLinkHistoryEntry?> ReplayAsync(DocumentLinkHistoryEntry entry, bool forward, CancellationToken token)
+    {
+        bool desired = forward ? entry.WasAdded : !entry.WasAdded;
+        if (desired == entry.Present) throw new InvalidOperationException("Link history direction invariant.");
+        DocumentLinkReceipt receipt;
+        if (desired)
+        {
+            var review = await links!.ReviewAsync(entry.Proposal, token).ConfigureAwait(false);
+            if (review?.Check != DocumentLinkCheck.Available) return null;
+            receipt = await links.AddAsync(review, token).ConfigureAwait(false);
+        }
+        else
+        {
+            var snapshot = await links!.ReadAsync(entry.Proposal.Root, entry.Relation.Id, token).ConfigureAwait(false);
+            if (snapshot is null || snapshot.Relation != entry.Relation) return null;
+            receipt = await links.DeleteAsync(snapshot, token).ConfigureAwait(false);
+        }
+        return receipt.Outcome == DocumentLinkOutcome.Committed && receipt.Changes.Length == 1
+            ? entry with { Present = desired, Relation = receipt.Changes[0].After ?? receipt.Changes[0].Before! } : null;
+    }
+
+    /// <summary>The same conditional two-row swap is its own inverse; external row changes stop without popping history.</summary>
+    public async Task<DocumentLinkOrderHistoryEntry?> ReplayAsync(DocumentLinkOrderHistoryEntry entry, CancellationToken token)
+    {
+        if (entry.Expected.IsDefault || entry.Expected.Length != 2) throw new ArgumentException("Invalid link order history.");
+        var first = await links!.ReadAsync(entry.Scope, entry.Expected[0].Id, token, entry.Group).ConfigureAwait(false);
+        var second = await links.ReadAsync(entry.Scope, entry.Expected[1].Id, token, entry.Group).ConfigureAwait(false);
+        if (first is null || second is null || first.Relation != entry.Expected[0] || second.Relation != entry.Expected[1]) return null;
+        var receipt = await links.SwapAsync(first, second, token).ConfigureAwait(false);
+        return receipt.Outcome == DocumentLinkOutcome.Committed && receipt.Changes.Length == 2
+            ? entry with { Expected = receipt.Changes.Select(x => x.After!).ToImmutableArray() } : null;
+    }
+
     /// <summary>Captures an actual whole property commit; no-op/denied/conflict receipts must not clear redo or create an entry.</summary>
     public DocumentPropertyHistoryEntry? Capture(DocumentReadContext context, DocumentPropertySnapshot before, DocumentPropertyWrite receipt)
     {

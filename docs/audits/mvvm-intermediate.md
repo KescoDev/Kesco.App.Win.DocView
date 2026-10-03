@@ -133,3 +133,12 @@ production gates перечислены в [B10 progress](../features/document-c
 Скриншоты не коммитятся; layout остаётся recognizable legacy, процент не измерялся.
 Real production URLs/SMTP/SQL2008R2 и Avalonia runtime этим аудитом не проверяются.
 Проверка схемы/колонок не включалась. B10 acceptance остаётся отдельным циклом.
+
+B11 implementation checkpoint 03.10.2026: requisites, Similar choices, signatures,
+relation mutations and electronic-editor handoffs use framework-neutral ViewModels.
+Names/dated-person cards load through a bounded coalescing queue. Common history
+reserves one accepted document action, observes actual receipts and drains its
+lifetime before shutdown; uncertain writes block replay. Browser/editor objects
+remain UI ports, SQL and URI adapters remain outside portable state. WPF composition,
+real interaction/preparation adapters and B11 tests/SQL/GUI acceptance are pending;
+the successful Release build/format check does not establish runtime parity.

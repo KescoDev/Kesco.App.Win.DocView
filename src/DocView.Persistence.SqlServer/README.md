@@ -333,5 +333,10 @@ NOLOCK reads before sp_MakeDocsLink. Selected order/delete rows compare full rev
 ScopedSql namespaces provider-owned variables for independent root/target contexts,
 preserving quoted strings/XML attributes. Read-only linked-search previews cannot write;
 shared membership/grants remain locked. No DDL/build schema checks or write retries.
+SqlDocumentPropertyPersonsReader reads authorized person names and original card
+interval validity (From inclusive, To exclusive) without whole-directory loading.
+SqlElectronicFormCreationReader uses named form-present types and the original
+service-contract/auto-payment basis join, paged deterministically. URLs code 14
+is only a configured handoff, never a database save. Hidden contracts remain absent.
 SQL2008R2 syntax is targeted; new B11 runtime/production acceptance is still pending.
 

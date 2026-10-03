@@ -1406,7 +1406,8 @@ SignDocumentPanel.AddSign получает RemoveFromWork в SelectSignEmployeeD
 При sendMessage=false вызывает OnAddedDocSign(remove); при true открывает
 SendMessageDialog, а smd_FormClosed вызывает OnAddedDocSign(false). Выбор remove
 в этой ветке теряется. Рекомендуем после confirmed signature receipt отдельно
-наблюдать выбранные post-commit действия: read marks и явное завершение работы,
+наблюдать выбранные post-commit действия: read marks только при sendMessage=true,
+как в исходнике, и явное завершение работы,
 затем редактор сообщения. Отмена/ошибка сообщения или рабочего действия не
 маскируется под неудачу подписи и не вызывает повторную подпись. После receipt
 подпись уже существует; отмена дальнейших действий не откатывает её.
@@ -1500,3 +1501,41 @@ Foreign-actor removal также не помещается в undo, как sourc
 сохраняет устаревшую ветку redo. Canonical post-trigger signing snapshot должен
 быть получен внутри write transaction, а не поздним незащищённым перечитыванием.
 Статус: решение до implementation; tests/GUI pending.
+
+## DIV-078 — История связей использует точные receipts и атомарную перестановку
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+UndoRedoCommands.AddLink/RemoveLink хранят только пару endpoints и удаляют TOP 1
+general link; MenuList меняет order без history. Рекомендуем хранить actual relation
+revision/ID, восстанавливать general link только после нового authorized review
+и сохранять новый actual ID/date. Изменённая другим действием relation не удаляется.
+Swap order — один undo action для обеих фактически изменённых rows. Captured field/
+type group ограничивает replay. Source propagation/autodate/accounting side effects
+остаются под original procedures/triggers: undo general link не подделывает audit,
+не восстанавливает прошлую дату и не отзывает автоматически выданные по source
+правилам права. Field-form mutation не получает generic popup undo без отдельного
+form-save контракта; она инвалидирует redo. Для recreation после удаления target
+проверяется как самостоятельный currently visible card; Work/Shared origins,
+если они были исходными, сохраняют свои ограничения (DIV-076).
+Статус: Application/Core implementation добавлена; tests/SQL/GUI pending.
+
+## DIV-079 — Дочерняя веб-форма получает явный договор и корректные параметры
+
+Решение Codex по общему делегированию до реализации B11, 03.10.2026.
+DocTypeDALC.GetSlaveType фактически возвращает ID договора, а не типа: TOP 1 без
+ORDER BY среди связанных договоров обслуживания. MainFormDialog.docControl_DocChanged
+и SubFormDialog при URL с `id=` теряют `contractid` из-за приоритета conditional
+expression; DocControl.CreateEForm также склеивает `DocID` и `fieldid` без `&`.
+Рекомендуем отдельные typed handoffs создания формы нового типа и дочерней формы:
+новый тип не получает выдуманный document ID; дочерняя форма проверяет исходный
+документ и доступные связанные договоры. Единственный договор выбирается автоматически,
+несколько требуют явного выбора из ленивого списка; выбранный договор повторно
+проверяется перед передачей редактору. `docid` и `contractid` задаются раздельно
+через URI/query adapter, дубли служебных параметров заменяются однозначно.
+Причина: выбор произвольного договора меняет бизнес-смысл создаваемой формы.
+Сохранение/права/поля принадлежат серверному веб-приложению: навигация не считается
+записью, произвольный URL `id` не становится подтверждением создания. Контракт
+создания документа/последующего помещения в работу — B13, не фиктивный B11 INSERT.
+Production URL остаётся отложенной интеграцией. Схема БД не меняется.
+Статус: Application/Core/SQL read и Infrastructure URI handoff реализованы;
+tests/SQL runtime/GUI и production editor integration pending.

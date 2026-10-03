@@ -47,6 +47,8 @@ public enum DocumentPropertyEditorState
     Uncertain,
     /// <summary>Captured authority was revoked; no loaded baseline remains usable.</summary>
     Unavailable,
+    /// <summary>Explicit existing-document merge requested; only the separate B13 workflow may perform it.</summary>
+    MergeRequested,
     /// <summary>Owner has stopped commands and drained their asynchronous lifetime.</summary>
     Closed
 }
@@ -62,6 +64,9 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     private readonly DocumentPropertyService service;
     private readonly IDocumentPropertyInteraction interaction;
     private readonly ILogger logger;
+    private readonly WorkHistoryViewModel history;
+    private readonly SimilarDocumentService similar;
+    private readonly IDocumentSimilarityInteraction similarityInteraction;
     private readonly AsyncUiCommand[] commands;
     private Task? disposal;
     private bool stopping;
@@ -75,6 +80,12 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     public DocumentPropertyDraft? Draft { get; private set; }
     /// <summary>Latest evaluated errors/confirmation list, invalidated by any input change.</summary>
     public DocumentPropertyReview? Review { get; private set; }
+    /// <summary>Typed B13 request from the visible duplicate chooser; it is not a committed merge or property save.</summary>
+    public DocumentPropertyMergeHandoff? PendingMerge { get; private set; }
+    /// <summary>Actual last write receipt retained before history registration or subsequent UI state updates.</summary>
+    public DocumentPropertyWrite? LastReceipt { get; private set; }
+    /// <summary>Lazy bounded name/role/dated-card section; its View requests pages only while visible.</summary>
+    public DocumentPropertyPersonsViewModel Persons { get; }
     /// <summary>Current server baseline on conflict; displayed separately from preserved input.</summary>
     public DocumentPropertySnapshot? ConflictingSnapshot { get; private set; }
     /// <summary>Explicit editor phase driving command and field availability.</summary>
@@ -120,19 +131,24 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
 
     /// <summary>Creates commands but performs no I/O; the owning View explicitly starts LoadCommand.</summary>
     public DocumentPropertiesViewModel(DocumentPropertyService service, IDocumentPropertyInteraction interaction,
-        DocumentReadContext context, int documentId, ILogger<DocumentPropertiesViewModel> logger)
+        DocumentReadContext context, int documentId, ILogger<DocumentPropertiesViewModel> logger,
+        WorkHistoryViewModel history, SimilarDocumentService similar, IDocumentSimilarityInteraction similarityInteraction,
+        DocumentPropertyPersonsService persons)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
         this.service = service; this.interaction = interaction; this.logger = logger; Context = context; DocumentId = documentId;
+        this.history = history; this.similar = similar; this.similarityInteraction = similarityInteraction;
+        Persons = new(persons, context, documentId, logger);
         LoadCommand = new((_, token) => LoadAsync(token), logger, _ => !stopping && !IsBusy,
             () => { if (!stopping) { State = DocumentPropertyEditorState.Empty; Status = "Не удалось загрузить реквизиты."; Changed(); } });
         EditCommand = new((_, _) => { State = DocumentPropertyEditorState.Editing; Status = "Измените реквизиты и нажмите Сохранить."; Changed(); return Task.CompletedTask; },
             logger, _ => !stopping && State == DocumentPropertyEditorState.Viewing && EditableFields != DocumentPropertyFields.None);
         CancelEditCommand = new((_, _) => { if (Original is { } original) Install(original); Status = "Изменения отменены."; Changed(); return Task.CompletedTask; },
             logger, _ => !stopping && State == DocumentPropertyEditorState.Editing);
-        SaveCommand = new((_, token) => SaveAsync(token), logger, _ => !stopping && State == DocumentPropertyEditorState.Editing,
-            () => { if (!stopping) { State = DocumentPropertyEditorState.Uncertain; NeedsRefresh = true; Status = "Проверьте состояние документа перед повторной записью."; Changed(); } });
+        SaveCommand = new((_, token) => SaveAsync(token), logger, _ => !stopping && State == DocumentPropertyEditorState.Editing && !history.IsBusy && !history.IsUncertain,
+            () => { if (!stopping) { if (State == DocumentPropertyEditorState.Saving) State = DocumentPropertyEditorState.Uncertain; else if (State == DocumentPropertyEditorState.Confirming) State = DocumentPropertyEditorState.Editing; Status = State == DocumentPropertyEditorState.Uncertain ? "Проверьте состояние документа перед повторной записью." : "Не удалось завершить действие. Введённые значения сохранены."; Changed(); } });
         commands = [LoadCommand, EditCommand, CancelEditCommand, SaveCommand];
+        history.PropertyChanged += HistoryChanged;
     }
 
     /// <summary>Applies a detached bounded picker result; derived/signed selections remain immutable.</summary>
@@ -144,6 +160,7 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     {
         if (!CanEdit(field) || Draft is null) return;
         Draft = change(Draft); Review = null;
+        if (field is DocumentPropertyFields.Persons or DocumentPropertyFields.Date) Persons.Invalidate();
         // A newly selected type requires a server fact read at review; allow its name draft provisionally,
         // while independent signature/origin restrictions still protect original readonly fields.
         if (field == DocumentPropertyFields.Type && Original is { } original)
@@ -171,6 +188,9 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Owns captured review, sequential prompts and exactly one write; NoNumber restarts review without writing.</summary>
     private async Task SaveAsync(CancellationToken token)
     {
+        using var reservation = history.TryBeginDocumentAction();
+        if (reservation is null) { Status = "История занята или требует проверки. Запись не начата."; Changed(); return; }
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, reservation.Token); token = linked.Token;
         var original = Original!; var draft = Draft!; bool attemptedWrite = false;
         State = DocumentPropertyEditorState.Confirming; Changed();
         try
@@ -181,6 +201,22 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
                 if (review is null) { Unavailable(); return; }
                 Review = review; EditableFields = review.Validation.EditableFields;
                 if (!review.Validation.IsValid) { ReturnToEdit(string.Join(" ", review.Validation.Errors.Select(Message))); return; }
+                await using (var similarView = new SimilarDocumentsViewModel(similar, review, logger, token))
+                {
+                    await similarView.LoadCommand.ExecuteAsync(); token.ThrowIfCancellationRequested();
+                    if (!similarView.Loaded) { ReturnToEdit(similarView.Status); return; }
+                    if (!similarView.Page!.Items.IsEmpty)
+                    {
+                        var decision = await similarityInteraction.ChooseAsync(similarView, token); token.ThrowIfCancellationRequested();
+                        if (!similarView.Accepts(decision) || decision.Choice == SimilarDocumentChoice.Cancel)
+                        { ReturnToEdit("Сохранение отменено. Введённые значения сохранены в диалоге."); return; }
+                        if (decision.Choice == SimilarDocumentChoice.Merge)
+                        {
+                            PendingMerge = new(review, decision.TargetDocumentId!.Value); State = DocumentPropertyEditorState.MergeRequested;
+                            Status = "Выбрано объединение документов. Реквизиты ещё не сохранены."; return;
+                        }
+                    }
+                }
                 var accepted = ImmutableArray.CreateBuilder<DocumentPropertyIssue>(); bool restart = false;
                 foreach (var issue in review.Validation.Confirmations)
                 {
@@ -193,8 +229,10 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
                     accepted.Add(issue);
                 }
                 if (restart) continue;
-                State = DocumentPropertyEditorState.Saving; attemptedWrite = true; NeedsRefresh = true; Changed();
+                State = DocumentPropertyEditorState.Saving; attemptedWrite = true; LastReceipt = null; NeedsRefresh = true; Changed();
                 var receipt = await service.SaveAsync(review, accepted.ToImmutable(), token);
+                LastReceipt = receipt;
+                if (receipt.Outcome == DocumentPropertyWriteOutcome.Saved) reservation.RecordProperties(Context, original, receipt);
                 switch (receipt.Outcome)
                 {
                     case DocumentPropertyWriteOutcome.Saved:
@@ -213,9 +251,16 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
             ReturnToEdit("Проверьте выбор «Без номера» и повторите сохранение.");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
-        { State = attemptedWrite ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing; Status = attemptedWrite ? "Состояние записи требует проверки." : "Сохранение отменено."; }
+        { if (attemptedWrite) reservation.MarkUncertain(); State = attemptedWrite ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing; Status = attemptedWrite ? "Состояние записи требует проверки." : "Сохранение отменено."; }
         catch (DocumentPropertyException error)
-        { State = error.MayHaveCommitted ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing; Status = error.Message; }
+        { if (error.MayHaveCommitted) reservation.MarkUncertain(); State = error.MayHaveCommitted ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing; Status = error.Message; }
+        catch
+        {
+            bool confirmed = LastReceipt?.Outcome is DocumentPropertyWriteOutcome.Saved or DocumentPropertyWriteOutcome.Unchanged;
+            if (attemptedWrite && !confirmed) { reservation.MarkUncertain(); State = DocumentPropertyEditorState.Uncertain; }
+            else State = confirmed ? DocumentPropertyEditorState.Viewing : DocumentPropertyEditorState.Editing;
+            throw;
+        }
         finally { Changed(); }
     }
 
@@ -227,13 +272,13 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     }
     private void Install(DocumentPropertySnapshot snapshot)
     {
-        Original = snapshot; Draft = CreateDraft(snapshot); Review = null; ConflictingSnapshot = null;
+        Persons.Invalidate(); Original = snapshot; Draft = CreateDraft(snapshot); Review = null; ConflictingSnapshot = null; PendingMerge = null;
         EditableFields = DocumentPropertyRules.EditableFields(snapshot, new(snapshot.Values.TypeId, snapshot.HasCustomName, false, true));
         State = DocumentPropertyEditorState.Viewing;
     }
     private void Unavailable()
     {
-        Original = null; Draft = null; Review = null; ConflictingSnapshot = null; EditableFields = DocumentPropertyFields.None;
+        Persons.Invalidate(); Original = null; Draft = null; Review = null; ConflictingSnapshot = null; PendingMerge = null; EditableFields = DocumentPropertyFields.None;
         State = DocumentPropertyEditorState.Unavailable; Status = "Документ или права этого источника недоступны. Запись не выполнена.";
     }
     private void ReturnToEdit(string message) { State = DocumentPropertyEditorState.Editing; Status = message; }
@@ -252,11 +297,12 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
         if (stopping) return;
         PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged();
     }
+    private void HistoryChanged(object? sender, PropertyChangedEventArgs args) { if (!stopping) SaveCommand.NotifyCanExecuteChanged(); }
     /// <summary>Stops prompt/I/O commands, observes every completion and records uncertain shutdown writes before owner resources disappear.</summary>
     public ValueTask DisposeAsync()
     {
         if (disposal is not null) return new(disposal);
-        stopping = true; var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); disposal = completion.Task;
+        stopping = true; history.PropertyChanged -= HistoryChanged; var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); disposal = completion.Task;
         _ = StopAsync(completion); return new(disposal);
     }
     private async Task StopAsync(TaskCompletionSource completion)
@@ -264,6 +310,7 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
         try
         {
             await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask()));
+            await Persons.DisposeAsync();
             if (State == DocumentPropertyEditorState.Uncertain) logger.LogWarning("Property window closed with unconfirmed write; document {DocumentId}", DocumentId);
             State = DocumentPropertyEditorState.Closed; PropertyChanged = null; completion.TrySetResult();
         }

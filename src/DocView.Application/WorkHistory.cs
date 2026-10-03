@@ -81,6 +81,13 @@ public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? 
         if (documents.Capture(before, receipt, added) is { } entry) Record(entry);
         else if (receipt.Outcome == DocumentSignatureOutcome.Committed) redo.Clear();
     }
+    /// <summary>Registers exact general-link/order receipts; unsupported form-owned undo still invalidates redo.</summary>
+    public void RecordLinks(DocumentLinkScope scope, DocumentLinkReceipt receipt, DocumentLinkProposal? creation = null, DocumentLinkNodeKey? group = null)
+    {
+        if (documents is null) throw new InvalidOperationException("Document history service is not configured.");
+        if (documents.Capture(scope, receipt, creation, group) is { } entry) Record(entry);
+        else if (receipt.Outcome == DocumentLinkOutcome.Committed) redo.Clear();
+    }
     private void RecordChanges(IReadOnlyList<WorkMembershipChange> changes) =>
         Record(new WorkHistoryEntry(Array.AsReadOnly(WorkBatchService.CaptureChanges(changes))));
     private void Record(ArchiveHistoryEntry entry)
@@ -103,7 +110,17 @@ public sealed class WorkHistory(WorkBatchService service, ILogger<WorkHistory>? 
                 token.ThrowIfCancellationRequested(); var entry = from[^1];
                 bool applied;
                 ArchiveHistoryEntry replayed = entry;
-                if (entry is DocumentPropertyHistoryEntry property)
+                if (entry is DocumentLinkHistoryEntry link)
+                {
+                    var updated = await documents!.ReplayAsync(link, forward, token);
+                    applied = updated is not null; if (updated is not null) replayed = updated;
+                }
+                else if (entry is DocumentLinkOrderHistoryEntry order)
+                {
+                    var updated = await documents!.ReplayAsync(order, token);
+                    applied = updated is not null; if (updated is not null) replayed = updated;
+                }
+                else if (entry is DocumentPropertyHistoryEntry property)
                 {
                     var updated = await documents!.ReplayAsync(property, forward, token);
                     applied = updated is not null; if (updated is not null) replayed = updated;

@@ -198,7 +198,7 @@ B11 DocumentPropertyService owns read/review/confirmed-save orchestration throug
 IDocumentPropertyStore. Confirmations bind to immutable input and facts; full
 snapshot conflict retains the draft. Provider rechecks/locks through atomic commit.
 Writes never retry, and uncertain cancellation/commit outcomes require reconciliation.
-Remaining B11 logic, View wiring and stage tests/GUI are pending.
+Portable action/chooser state is implemented; View wiring and stage tests/SQL/GUI are pending.
 
 DocumentSignatureService rechecks full scope/content/employee/financial reviews
 and requires actual server add/remove receipts. SignaturePostCommitService yields
@@ -215,5 +215,18 @@ with placement/message actions; redo updates actual signature IDs/dates. Financi
 foreign signature removal has no safe undo and clears redo. Property replay warnings
 require an explicit confirmation port. Same-transaction signature snapshots prevent
 history baselines from accidentally absorbing later edits; opaque bodies are reduced
-to SHA-256 fingerprints in history. Core wiring/stage runtime coverage are pending.
+to SHA-256 fingerprints in history. Exact general-link identities and both order rows
+are replayed through newly authorized conditional actions (DIV-078); source propagation
+and audit are never fabricated. Core history reservation excludes overlapping actions;
+composition/confirmation adapters and stage runtime coverage are pending.
+
+DocumentPropertyPersonsService bounds name/role/historical-card validity reads to a
+viewport page without changing recent-use settings. ElectronicFormEditorService
+separates existing-data selection, authorized server-editor handoff and explicit
+persisted-data observation. ElectronicFormCreationService supplies named form types
+and visible related service contracts; ambiguous contracts require explicit selection.
+URI construction is an Infrastructure port. No server fields/save operation is
+invented in B11; B13 owns the separately correlated new-document save/work workflow.
+Production web URLs remain deferred. All services use common structured logging,
+cancellation and finite deadlines; no URI/page contents enter diagnostics.
 

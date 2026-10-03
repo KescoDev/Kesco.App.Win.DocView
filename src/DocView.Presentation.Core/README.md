@@ -262,4 +262,18 @@ B11 DocumentPropertiesViewModel owns immutable input, field availability, sequen
 named confirmations and single-write commands. Its portable interaction port returns
 explicit cancel/edit/accept/no-number decisions. Conflict preserves input; uncertain
 writes require successful explicit reload. All commands are observed and drained
-on close. WPF composition and complete B11 acceptance are not yet implemented.
+on close. SimilarDocumentsViewModel keeps a bounded visible page and explicit
+keep-own/cancel/merge-to-B13 decision. DocumentPropertyPersonsViewModel coalesces
+viewport reads with one active and one pending request, cancelling obsolete dates
+or selections. No name query is issued merely because an invisible draft changes.
+
+DocumentSignaturesViewModel owns dirty-save preparation, frozen employee/options,
+actual receipt registration and independently observed read/work/message follow-ups.
+It releases its history reservation before opening the normal message editor.
+DocumentLinksViewModel owns exact selected-relation/group add/delete/order actions.
+WorkHistoryViewModel.DocumentActions serializes these actions with ordinary history,
+records receipts before the next await, and blocks replay after uncertain writes.
+ElectronicFormEditorViewModel and ElectronicFormCreationViewModel distinguish
+editor opening from actual saved data; they use configured browser ports only.
+All new state is framework-neutral. WPF composition and complete B11 tests/SQL/GUI
+acceptance are not yet implemented.

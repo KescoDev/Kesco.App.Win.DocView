@@ -4,6 +4,11 @@ B10: LoopbackWebSelectionListener owns bounded HTTP routes/capabilities;
 its WebSelectionEndpoint also validates embedded-channel proposals through the same
 Application session. OwnedBrowserProcess owns private bounded stdio, Chromium job,
 deadlines and observed queues; no DB credentials enter its OS environment.
+ElectronicFormCreationPolicy builds separate new-type/child editor handoffs with
+explicit allowed HTTP(S) origins and bounded encoded query parameters. It fixes
+ambiguous id/docid/contractid concatenation (DIV-079); no navigation implies saving,
+and no URI/page contents are logged. Production URLs remain deferred.
+
 ElectronicFormNavigationPolicy replaces global query substitution with allowed
 typed URI parameters. Browser controls live in separate Browser.Wpf/Host assemblies.
 Contracts and actual Chromium loopback GUI verified; production URLs deferred:

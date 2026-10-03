@@ -11,8 +11,12 @@ Domain/Application, SQL atomic store и portable properties ViewModel добав
 и bounded SimilarDocs read с source predicates. Links Domain/Application/SQL и
 property/own-sign replay engine добавлены; signature receipt содержит canonical
 post-trigger snapshot из write transaction, history не удерживает web/financial
-content bodies. WPF/composition, Core link/signature commands, registration/lifetime
-общего history, EForm write/handoff и stage tests/GUI ещё не приняты.
+content bodies. Добавлены Core link/signature commands, Similar decision handoff,
+общая history reservation/lifetime и link/order replay (DIV-078). Person names и
+dated-card validity загружаются viewport pages через bounded coalescing queue.
+Existing/new-type/child EForm handoffs отделены от actual server save; DIV-079
+исправляет выбор договора/URL. WPF/composition, real dirty-save/confirmation adapters
+и stage tests/SQL/GUI ещё не приняты. До завершения этих частей B11 остаётся InProgress.
 Проверка этого increment: Release build 0 warnings/errors, focused dotnet format
 и verify-no-changes; plan consistency 21 areas / 42 scenarios. SQL runtime нового
 store ещё не проверен; это не stage acceptance и не parity evidence. Read-only
@@ -152,38 +156,68 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
   содержит Rights и HasData. **Legacy FillLV показывает name/number/description
   даже для Rights=0, только делает строку серой.** Новый hidden-data policy требует
   отдельного DIV до реализации, не утверждать, что SQL был permission filtered.
-  DIV-070 реализован в новом Similar reader; link/cycle branch ещё pending.
+  DIV-070 реализован в новом Similar reader и generic bounded link/cycle outcomes;
+  SQL/runtime/UI validation обеих веток ещё pending.
   DIV-074 заменяет 100-character person CSV/early varchar conversion на bounded
   XML IDs и Unicode normalization copy. Сохраняется source AND несовпадения
   наборов (subset/superset подходят), ASCII-digit/НомерInt branch, NULL-date fallback,
   unnamed parent expansion и type mode 0/1/2. Страницы до 100, ID order стабилен.
   Merge/use-existing/leave-new/cancel — разные действия, merge executable в B13.
 
+## c/f — уточнённый клиентский контракт веб-форм и бухгалтерии
+
+- Полностью прочитаны DocControl.CreateEForm overloads, browser_DocumentCompleted,
+  MainFormDialog.On_AddDocData / On_AddEForm / docControl_DocChanged, DocDataDALC,
+  DocTypeDALC.GetSlaveType, URLsDALC и BuhParamDocDALC. DocDataDALC читает наличие
+  данных/лиц; клиентского сохранения полей формы в нём нет. Actual server editor
+  остаётся внешним портом, не текстовой или HTML-заглушкой с выдуманной записью.
+- B11 переносит existing-data selection, authorized missing-data editor handoff,
+  выбор нового типа с НаличиеФормы>0/currentperson/docDir, и child-form handoff
+  через URLs.КодURL=14. GetSlaveType возвращает contract document ID: сохраняется
+  join связей/договора обслуживания/типа основания автооплаты. DIV-079 требует
+  явный выбор при нескольких доступных договорах, корректные query parameters
+  и новый read перед launch. Отсутствующие/небезопасные URL — capability limitation.
+- Application/SQL возвращают bounded страницы типов/договоров и trusted metadata;
+  URI adapter находится в Infrastructure. Core владеет выбором/командами/отменой,
+  View — браузером. Page load не является persisted-save receipt. Наблюдение
+  сохранения существующей формы проверяет фиксированный document ID в БД.
+  Создание нового документа, correlated server-save callback и его post-creation
+  work receipt выполняются B13; нельзя доверять произвольному `id` в URL.
+- BuhParamDocDALC содержит read-only accounting badges/organization/type queries,
+  а не дополнительные editable поля PropertiesDBDocDialog. Существующие B02/B08/B09
+  badges сохраняются. В B11 финансовая запись — только явно подтверждённое удаление
+  confirmation transactions совместно со снятием final signature (DIV-073).
+  Другие внешние бухгалтерские записи не изобретать.
+
 ## Оставшиеся обязательные задания этого этапа
 
-- Links: typed read/check/add/delete/order ports, полная raw dependency locking
+- Links: реализованы typed read/check/add/delete/order ports, raw dependency locking
   вокруг исходных procedures/trigger side effects, authorized receipts и cycle privacy.
   DIV-075: captured root/target contexts, endpoint property baselines, exact link
   revisions; transactional bounded ancestor/descendant traversal (4096 documents /
   16384 relations), direct/reverse/indirect enum без hidden details. General popup
   deletion запрещает field links; source sp_MakeDocsLink + trigger выполняются
   внутри outer transaction, receipt читает actual post-trigger relation.
-- Properties: Similar warning до write, явный merge/save handoff в B13; selections
-  с role/historical-validity display и lazy directory names; stage composition.
-- Signatures: dirty/save guard, source employee chooser/options, remove confirmation,
-  shared history registration/replay собственных signature identities (новые даты/IDs
-  при redo), field/capability refresh. Stamp geometry editor/move принадлежит B12.
+- Properties: Core Similar warning до write и typed merge handoff в B13 добавлены;
+  role/historical-validity display и lazy directory names реализованы. Нужны actual
+  source-shaped View/selection adapters и stage composition.
+- Signatures: Core dirty/save port, employee/options/remove confirmation ports,
+  registration/replay actual IDs и post-write field/capability refresh реализованы.
+  Нужны реальные View adapters и сохранение несохранённых изменений до подписи;
+  fake preparation success запрещён. Stamp geometry editor/move принадлежит B12.
 - Общий history: реквизиты+editable persons — одно атомарное replay action; recheck
-  current rights и full expected committed revision. Исследовать source policy,
-  когда property edit выводит документ из исходного catalog/query, перед выбором
-  history authority. Не считать наличие service methods завершённым undo workflow.
+  current rights и full expected committed revision реализованы. Core reservation
+  блокирует overlapping history actions; actual composition/async confirmation
+  adapter ещё требуется. Наличие service methods не завершает undo workflow.
   Решения DIV-076/077: целое property action, current visible card для Catalog/Search
   при сохранении Work/Shared origin; explicit replay confirmations. Own-sign undo
   сохраняет scope/employee-for/geometry, новый ID/date при redo; financial/foreign
   remove не записывается в undo и всегда инвалидирует redo. Post-trigger snapshot
   подписи возвращается из той же transaction для защиты последующего replay.
-- EForm: полностью изучить CreateEForm/child-form/DocData save semantics; actual
-  server editor остаётся deferred URL gate, локальный HTML не подменяет save contract.
+- EForm: source analysis и existing/new/child editor handoffs добавлены; actual
+  View/browser composition остаётся заданием. Server editor — deferred URL gate,
+  локальный HTML не подменяет save contract. New-document callback/work placement
+  выполняются B13, существующая форма проверяется по фиксированному ID в БД.
 - После всех этих logic tasks: source-based WPF layout → tests/SQL/simulation/GUI
   → debug/commit. Сейчас build-only; автоматически следующий этап не принимается.
 
