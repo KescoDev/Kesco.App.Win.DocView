@@ -33,11 +33,11 @@ public sealed record DocumentStampOverlayAppearanceResult(DocumentStampReviewOut
 
 /// <summary>Loads existing DB stamp layers lazily for a visible page, including signed/read-only images.</summary>
 /// <remarks>Viewer owns and awaits each call, cancelling it when page/source changes. No WPF context, editing owner,
-/// DB mutation, cache or native decode. Each operation has one cumulative 30-second deadline and no automatic retry.
+/// DB mutation, cache or in-process native decode. Each operation has one cumulative 30-second deadline and no automatic retry.
 /// Reviews bound stale read races, not a commit transaction; same-length definition changes after reading remain
 /// possible. Never use the returned preview as write permission or log its private data/revisions.</remarks>
-public sealed class DocumentStampOverlayService(IDocumentStampOverlayReader reader, DocumentSignatureService signatures,
-    ILogger<DocumentStampOverlayService> logger)
+public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayReader reader, DocumentSignatureService signatures,
+    ILogger<DocumentStampOverlayService> logger, IStampPageCompositor compositor, IInternalMarkArtwork artwork)
 {
     /// <summary>Maximum metadata rows on a page; shared with the existing bounded B11 signature review.</summary>
     public const int MaximumStamps = 4096;
@@ -137,6 +137,7 @@ public sealed class DocumentStampOverlayService(IDocumentStampOverlayReader read
             {
                 DocumentStampPageResult page => page.Outcome.ToString(),
                 DocumentStampOverlayAppearanceResult appearance => appearance.Outcome.ToString(),
+                DocumentStampComposedPageResult composed => composed.Outcome.ToString(),
                 _ => "Completed"
             };
             return value;
@@ -144,6 +145,8 @@ public sealed class DocumentStampOverlayService(IDocumentStampOverlayReader read
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (limit.IsCancellationRequested)
         { outcome = "TimedOut"; throw new DocumentContentException("Превышено время загрузки штампов страницы."); }
+        catch (NotSupportedException)
+        { outcome = "Unsupported"; throw new DocumentContentException("Наложение штампов для геометрии этой страницы пока не поддерживается."); }
         catch (Exception error)
         {
             logger.LogWarning("Existing stamp read failed with {ExceptionType}", error.GetType().Name);

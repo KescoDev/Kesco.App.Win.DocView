@@ -229,6 +229,29 @@ composition, placement/move/output и приёмка незавершены. Э�
    now implements the audited size-dependent DPI rule. No view inference is needed.
    Release build/format pass; dedicated boundary/large-PDF/native-orientation corpus
    remains in the stage acceptance phase.
+   Application composition assignment before code: the overlay service receives
+   the already-authorized base frame for the captured image plus current viewer
+   quarter-turns, validates its same-render page index/rotation/space, and reviews
+   the entire page before/after native work. Feed the compositor an async iterator
+   which reads each regular appearance through the exact-origin existing-stamp port
+   and matches its real signature row/length. Avoid repeating a full page review
+   for every blob (quadratic metadata work); final review rejects changed signatures,
+   rotation and lengths. Same-length artwork races remain a documented read limitation.
+   For kind101, read the original standalone `Resources/ДСП.bmp` as a bounded plain
+   assembly asset through a separate port, without legacy ResX/System.Drawing code.
+   Preserve file bytes/DPI; worker applies the verified white transparency key.
+   Capture source path/submodule revision/SHA256 in documentation. No collection of
+   decoded bitmaps or global cache. Empty pages need no worker, but all returned
+   results omit base-only cache evidence. Do not publish stale/partial frames or
+   treat successful rendering as a signature/save commit. WPF ownership/selection
+   generation and actual feature wiring follow in the visual/composition phase.
+   Implemented `DocumentStampOverlayService.ComposeAsync`: before/after full page
+   review, same-render page/rotation validation, one-at-a-time encoded reads and
+   strict compositor result shape/cache-evidence checks. `EmbeddedInternalMarkArtwork`
+   reads the unchanged standalone BMP as a bounded plain assembly asset. Hash and
+   source revision are in `src/DocView.Infrastructure/Assets/Stamps/README.md`.
+   No legacy resource-manager/bitmap classes are referenced. Build and focused
+   format/verify pass; SQL/native/GUI acceptance and WPF wiring remain pending.
 4. **Placement/commit:** portable captured intent и предварительный слой без
    выдуманного DB ID. Dirty guard ведёт к реальному B13 receipt; пока его нет,
    исходный dirty draft не объявлять saved и stamp mutation не разрешать.

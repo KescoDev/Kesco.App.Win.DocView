@@ -164,3 +164,9 @@ async producer streams one encoded layer at a time after admission; the transpor
 checks count/individual/total byte limits, framed reply and actual worker completion.
 The base frame is borrowed immutable, the result is a new frame without base-only
 cache evidence. Application authority/final-review and WPF composition remain pending.
+
+EmbeddedInternalMarkArtwork supplies the unchanged legacy DSP drawing as a plain
+bounded assembly resource, preserving its recorded DPI. Source/hash are documented
+beside the asset; no legacy ResX/System.Drawing code or full-page cache is involved.
+Application now owns before/after stamp page review around the lazy source stream;
+WPF composition and new runtime acceptance still follow the complete B12 logic.

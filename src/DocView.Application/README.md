@@ -329,3 +329,10 @@ appearance, bounded to 8 MiB. Read-only/signed images remain eligible. No global
 cache, physical editing owner, mutation or implied save receipt is created. Caller
 owns cancellation, result lifetime and decode; WPF composition is still pending B12.
 
+Its ComposeAsync now brackets the entire lazy encoded-layer stream and isolated
+composition with fresh page reviews. It validates same-render page/rotation metadata,
+uses a separate fixed DSP artwork port, and removes base-only cache evidence even
+for an empty overlay list. No per-layer full metadata reread or decoded collection.
+Caller must supply the exact authorized base image frame and discard late view
+generations. Actual WPF integration and whole-stage acceptance remain pending.
+
