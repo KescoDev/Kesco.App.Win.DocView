@@ -15,7 +15,7 @@ internal static class WangPhysicalTransform
         List<WangNewAnnotationMark> added, NativeOutputPage page, CancellationToken token)
     {
         if (!TiffPhysicalPageEncoder.GeometryChanged(page)) return;
-        if (page.Page.Tiff!.Orientation != 1 || values.Issues.Length != 0 || values.Original.Issue != WangAnnotationEnvelopeIssue.None)
+        if ((page.Page.Tiff?.Orientation ?? page.Page.Raster?.Orientation) != 1 || values.Issues.Length != 0 || values.Original.Issue != WangAnnotationEnvelopeIssue.None)
             throw new UnsupportedDocumentFeaturesException();
         var removed = page.RemovedOrdinals.IsDefault ? [] : page.RemovedOrdinals.ToHashSet();
         foreach (var mark in values.Marks)

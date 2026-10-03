@@ -9,21 +9,29 @@ namespace DocView.Imaging;
 /// <remarks>Used only by NativeOutputHost, under the existing job/deadline and caller-registered output
 /// ownership. No intermediate files, whole-page raster or UI/DB access. Each tile is compared by decoded
 /// sample digest after closing/reopening output. This is private preparation, not B13 archive publication.
-/// Unknown BMP colour/alpha/depth and retained new annotation capabilities fail before output creation.</remarks>
-public static class BmpTiffDocumentOutputWriter
+/// New notes use the common Wang writer for Keep or the borrowed compositor for explicit Burn. Unknown
+/// BMP colour/alpha/depth and unrepresentable annotation capabilities fail before output creation.</remarks>
+public static partial class BmpTiffDocumentOutputWriter
 {
     private const int Tile = 256, TileBytes = Tile * Tile * 3;
 
     /// <summary>Returns closed-output evidence after source admission, bounded writing and independent TIFF decoding.</summary>
-    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default)
+    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
         var sources = new BmpNativeOutputSource?[plan.Sources.Length]; byte[] buffer = new byte[128 * 1024];
         var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(plan.Pages.Length); var digests = new byte[plan.Pages.Length][];
+        var tags = new TagEvidence?[plan.Pages.Length];
         try
         {
             BmpNativeOutputSource Borrow(int index) => sources[index] ??= BmpNativeOutputSource.Open(plan.Sources[index], buffer, token);
-            foreach (var page in plan.Pages) { token.ThrowIfCancellationRequested(); Borrow(page.Source).Confirm(page.Page); }
+            foreach (var page in plan.Pages)
+            {
+                token.ThrowIfCancellationRequested(); Borrow(page.Source).Confirm(page.Page);
+                if (page.Edits.IsDefaultOrEmpty) continue;
+                if (page.Annotations == NativeAnnotationOutput.Keep) _ = WangNativeOutput.PrepareNewRaster(page, plan, token);
+                else TiffBurnAnnotations.ForRaster(page, plan, rasterizer, token).Preflight(token);
+            }
             using (var output = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, buffer.Length))
             {
                 using (var tiff = Tiff.ClientOpen("DocView-private-output", "wl", output, new BoundedStream(plan.MaximumBytes, token)) ??
@@ -34,12 +42,22 @@ public static class BmpTiffDocumentOutputWriter
                     {
                         token.ThrowIfCancellationRequested(); var intent = plan.Pages[index]; var geometry = Geometry(intent, index);
                         SetTags(tiff, geometry.Tiff!, index, plan.Pages.Length);
+                        tags[index] = WriteAnnotations(tiff, intent, plan, token);
+                        var burn = intent.Annotations == NativeAnnotationOutput.Burn && !intent.Edits.IsDefaultOrEmpty
+                            ? TiffBurnAnnotations.ForRaster(intent, plan, rasterizer, token) : null;
+                        var frame = burn is null ? null : new PageFrame(1, Tile, Tile, new byte[Tile * Tile * 4], 0);
                         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                         int across = ((int)geometry.Width + Tile - 1) / Tile, down = ((int)geometry.Height + Tile - 1) / Tile;
                         for (int tile = 0; tile < across * down; tile++)
                         {
                             FillTile(Borrow(intent.Source), intent, tile % across * Tile, tile / across * Tile,
                                 (int)geometry.Width, (int)geometry.Height, window, pixels, token);
+                            if (burn is not null)
+                            {
+                                int left = tile % across * Tile, top = tile / across * Tile;
+                                BurnTile(burn, frame!, pixels, left, top, Math.Min(Tile, (int)geometry.Width - left),
+                                    Math.Min(Tile, (int)geometry.Height - top), token);
+                            }
                             digest.AppendData(pixels);
                             if (tiff.WriteEncodedTile(tile, pixels, pixels.Length) < 0) throw new IOException("TIFF conversion tile write failed.");
                         }
@@ -49,7 +67,7 @@ public static class BmpTiffDocumentOutputWriter
                 }
                 token.ThrowIfCancellationRequested(); output.Flush(flushToDisk: true);
             }
-            return Reopen(plan, pages.MoveToImmutable(), digests, buffer, token);
+            return Reopen(plan, pages.MoveToImmutable(), digests, tags, buffer, token);
         }
         finally { foreach (var source in sources) source?.Dispose(); }
     }
@@ -77,10 +95,10 @@ public static class BmpTiffDocumentOutputWriter
             raster.Validate(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
             // LibTiff's paired resolution field cannot represent one absent axis through SetField.
             if (raster.Orientation != 1 || (page.Page.DpiX is null) != (page.Page.DpiY is null) ||
-                page.Color is not (NativePixelColor.Preserve or NativePixelColor.Color) ||
-                !page.Edits.IsDefaultOrEmpty || !page.RemovedOrdinals.IsDefaultOrEmpty || page.HasModifiedLayers)
+                page.Color is not (NativePixelColor.Preserve or NativePixelColor.Color))
                 throw new UnsupportedDocumentFeaturesException();
         }
+        ValidateAnnotations(plan);
     }
 
     private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
@@ -140,7 +158,7 @@ public static class BmpTiffDocumentOutputWriter
 
     /// <summary>Decodes written tiles independently of the BMP reader and checks exact sample digests before publishing a receipt.</summary>
     private static PreparedNativeOutput Reopen(NativeOutputPlan plan, ImmutableArray<NativeEditingPage> expected,
-        byte[][] digests, byte[] hashBuffer, CancellationToken token)
+        byte[][] digests, TagEvidence?[] tags, byte[] hashBuffer, CancellationToken token)
     {
         using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (guard.Length is < 8 || guard.Length > plan.MaximumBytes) throw new FileMetadataMismatchException();
@@ -166,6 +184,7 @@ public static class BmpTiffDocumentOutputWriter
                 hash.AppendData(pixels);
             }
             if (!hash.GetHashAndReset().AsSpan().SequenceEqual(digests[index])) throw new FileMetadataMismatchException();
+            VerifyAnnotations(guard, file.CurrentDirOffset(), tags[index], token);
             if (index < expected.Length - 1 && !file.ReadDirectory()) throw new FileMetadataMismatchException();
         }
         return new(guard.Length, ClassicTiffOutputSource.Hash(guard, hashBuffer, token), expected.Length, false, expected);

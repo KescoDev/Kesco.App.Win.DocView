@@ -29,6 +29,24 @@ internal static class WangNativeOutput
         var originalTag = directory.Tags.SingleOrDefault(tag => tag.Number == 32932);
         var original = originalTag is null ? [] : new byte[checked((int)originalTag.Bytes)];
         if (originalTag is not null) ClassicTiffOutputSource.ReadAt(source.Guard, originalTag.Position, original);
+        return Prepare(original, page, plan, token);
+    }
+
+    /// <summary>Creates a Wang tag for ordinal-free local raster notes using the same authoring and physical transform contracts as TIFF.</summary>
+    /// <remarks>The raster writer supplies verified orientation-one pixels. Captured encoding/time remain required;
+    /// no source annotation is invented and the caller owns the returned bounded tag until writing/hash capture.</remarks>
+    internal static byte[] PrepareNewRaster(NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
+    {
+        if (page.Page.Raster?.Orientation != 1 || page.Annotations != NativeAnnotationOutput.Keep ||
+            !page.RemovedOrdinals.IsDefaultOrEmpty || page.Edits.IsDefaultOrEmpty || !page.HasModifiedLayers ||
+            page.Edits.Any(edit => edit.SourceOrdinal is not null)) throw new UnsupportedDocumentFeaturesException();
+        return Prepare([], page, plan, token);
+    }
+
+    /// <summary>One bounded assembly path for existing TIFF records and fresh raster notes, retaining the caller's physical source geometry.</summary>
+    private static byte[] Prepare(byte[] original, NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
         var values = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(original), plan.SourceCodePage ?? 0, token);
         if (values.Original.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
         var patches = new Dictionary<int, WangAnnotationPatch>(); var added = new List<WangNewAnnotationMark>();

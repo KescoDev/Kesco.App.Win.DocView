@@ -95,6 +95,30 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Следующий контракт: заметки BMP → TIF (04.10.2026)
+
+Для canonical BMP новые Frame/Marker/Text/Note не имеют исходных ordinal. Keep
+создаёт Wang tag32932 через общий `WangNativeOutput` из пустого envelope: captured
+codepage/first-save time обязательны для представимых новых записей, replacement
+fallback для текста запрещён. Crop/flip/rotation применяет общий Wang transform;
+сохраняются его ограничения на orientation/асимметричный DPI и поворот текста.
+Регистрация custom tag — только на конкретном LibTiff writer, без global extender.
+В памяти держать tag лишь текущей страницы; для closed reopen хранить length/SHA256,
+проверять raw payload через `WangTiffTagReader`, а не успешность одного SetField.
+
+Явный Burn использует общий compositor TIFF с пустым исходным набором Wang,
+включает все новые слои вне зависимости от фильтра окна. Предварительно проверить
+capabilities/font на ограниченной поверхности до создания output. Затем составлять
+только текущий tile RGB↔opaque BGRA, в исходных координатах с offset данного tile;
+не рисовать cropped padding и не создавать full-page bitmap. Реальное source DPI
+не заменять default. Burn/Remove не оставляют tag32932, Keep не меняет базовые samples.
+После записи проверяются и pixel digest, и присутствие/отсутствие/bytes tag.
+Неизвестные ordinal, частичная metadata, неподдержанный текст/geometry сохраняют
+draft и приводят к отказу; автоматического Keep→Burn нет. Этот путь не является
+архивной записью B13. Приёмка после logic/visual: политика каждого типа, Unicode/
+непредставимый codepage, all D4, crossing tile/crop, неизвестный DPI, cleanup,
+independent reader и сравнение Keep/Burn с preview.
+
 ### Контракт BMP → TIF до реализации (04.10.2026)
 
 Первый native путь — canonical BMP BITMAPINFOHEADER40, BI_RGB 24-bit, offset54,
@@ -150,9 +174,18 @@ PDF writer не запускает flatten на странице без annotati
 подключён через `BmpTiffDocumentOutputWriter`: source guards/hash, две tile-sized
 RGB/BGR области, общая integer geometry, ограниченный managed stream, decoded-tile
 digest при closed reopen и единая проверка container precision в Application/provider.
-Пока Keep/Burn новых BMP-заметок, другие BMP profiles, mono conversion,
+Keep/Burn новых BMP-заметок подключены через общие Wang writer/transform/tile
+compositor; reopen сверяет raw tag digest для Keep и отсутствие tag для Burn/Remove.
+Codepage должен быть явно передан provider: текущий desktop composition пока
+не задаёт этот профиль, его настройка нужна до editor visual acceptance; угадывания
+по локали ОС нет. Другие BMP profiles, mono conversion,
 прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
+
+После подключения BMP notes Keep/Burn (04.10.2026): focused format/verify, Release
+build без warnings/errors, 33 существующих регрессии PASS (25 s), plan consistency
+42/21. Это не новая проверка Wang round-trip/пикселей Burn/GUI; она следует полной
+logic/visual B12. AGENTS.md и схема БД не менялись.
 
 После подключения canonical BMP24 → TIF (04.10.2026): Release build без warnings/errors,
 focused format/verify, 33 существующих ImagingTests/ProcessRendererTests/ArchitectureTests

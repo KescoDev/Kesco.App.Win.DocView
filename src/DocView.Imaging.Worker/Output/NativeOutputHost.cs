@@ -68,7 +68,7 @@ internal static class NativeOutputHost
             var plan = new NativeOutputPlan(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes, begin.Format,
                 begin.SourceCodePage, begin.FirstSaveUnixSeconds);
             var receipt = begin.Format == "PDF" ? PdfDocumentOutputWriter.Prepare(plan, rasterDecoder: new SkiaRasterPageDecoder(), pdfAppearance: new SkiaPdfAnnotationAppearance()) :
-                plan.Pages.All(page => page.Page.Raster is not null) ? BmpTiffDocumentOutputWriter.Prepare(plan) :
+                plan.Pages.All(page => page.Page.Raster is not null) ? BmpTiffDocumentOutputWriter.Prepare(plan, rasterizer: new SkiaAnnotationRasterizer()) :
                 TiffDocumentOutputWriter.Prepare(plan, rasterizer: new SkiaAnnotationRasterizer());
             for (int index = 0; index < receipt.Pages.Length; index += SourcePreparationProtocol.BatchPages)
             {

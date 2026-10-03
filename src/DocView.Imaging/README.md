@@ -235,8 +235,12 @@ decoding must match each page's prepared tile digest, geometry and native densit
 Supported density uses the legacy binary32 TIFF boundary; unknown DPI stays null.
 An incomplete one-axis density pair remains unsupported because the library's
 paired resolution field would otherwise materialize an invalid zero for the absent axis.
-Pure BMP inputs can produce ordered multipage output. Mixed inputs, broader BMP
-color/alpha/precision and Keep/Burn of new notes remain gated pending their adapters.
+Pure BMP inputs can produce ordered multipage output. New notes use the common Wang
+serializer/geometry for Keep, with the captured encoding/time, or the existing tile
+compositor for explicit Burn. Registration of tag32932 is local to each writer;
+closed reopen checks the raw payload digest or absence alongside the pixel digest.
+Burn adds only one BGRA tile; filters in the viewer do not remove saved notes.
+Mixed inputs and broader BMP color/alpha/precision remain gated pending their adapters.
 This foundation has not yet passed the new native/independent-reader/GUI corpus.
 
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native

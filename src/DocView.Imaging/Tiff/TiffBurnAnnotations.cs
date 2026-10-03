@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>One worker-owned Wang envelope and captured edit intent for explicit tiled TIFF Burn, independent of window visibility.</summary>
+/// <summary>One worker-owned Wang envelope and captured edit intent for explicit tiled TIFF Burn, including fresh raster notes, independent of window visibility.</summary>
 /// <remarks>Created once per selected page in admission and once in writing, never retained document-wide.
 /// Rasterizer borrows each transient decoded DIB; no native resource is retained between draws. Admission
 /// validates visible source capabilities on a clipped one-pixel surface before file creation. Drawing uses
@@ -17,22 +17,42 @@ internal sealed class TiffBurnAnnotations
 
     internal TiffBurnAnnotations(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory,
         NativeOutputPage page, NativeOutputPlan plan, IAnnotationRasterizer? rasterizer, CancellationToken token)
+        : this(ReadTag(source, directory), source.Guard.Name, page, plan, rasterizer, token) { }
+
+    /// <summary>Composes only newly authored local raster layers; absent native annotations never create source ordinals or guessed text encoding.</summary>
+    internal static TiffBurnAnnotations ForRaster(NativeOutputPage page, NativeOutputPlan plan,
+        IAnnotationRasterizer? rasterizer, CancellationToken token)
+    {
+        if (page.Page.Raster?.Orientation != 1 || !page.RemovedOrdinals.IsDefaultOrEmpty ||
+            !page.Edits.IsDefault && page.Edits.Any(edit => edit.SourceOrdinal is not null)) throw new UnsupportedDocumentFeaturesException();
+        return new([], plan.Sources[page.Source].FilePath, page, plan, rasterizer, token);
+    }
+
+    /// <summary>Borrows captured page intent and owns one source envelope; the backend and file lifetime stay with the worker.</summary>
+    private TiffBurnAnnotations(byte[] data, string sourcePath, NativeOutputPage page, NativeOutputPlan plan,
+        IAnnotationRasterizer? rasterizer, CancellationToken token)
     {
         this.page = page;
         this.rasterizer = rasterizer ?? throw new UnsupportedDocumentFeaturesException();
-        if (page.Page.Tiff!.Orientation != 1 || page.HasModifiedLayers && page.Edits.IsDefaultOrEmpty)
+        if ((page.Page.Tiff?.Orientation ?? page.Page.Raster?.Orientation) != 1 || page.HasModifiedLayers && page.Edits.IsDefaultOrEmpty)
             throw new UnsupportedDocumentFeaturesException();
-        var tag = directory.Tags.SingleOrDefault(value => value.Number == 32932);
-        byte[] data = tag is null ? [] : new byte[checked((int)tag.Bytes)];
-        if (tag is not null) ClassicTiffOutputSource.ReadAt(source.Guard, tag.Position, data);
         values = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(data), plan.SourceCodePage ?? 0, token);
         // This private plan never crosses preview IPC and contains no viewer filter. The request holds
         // only source facts; actual output permission was checked by the Application owner separately.
-        layers = new(new(source.Guard.Name, page.Page.SourcePageIndex, 1, 1, SourceCodePage: plan.SourceCodePage),
+        layers = new(new(sourcePath, page.Page.SourcePageIndex, 1, 1, SourceCodePage: plan.SourceCodePage),
             page.HasModifiedLayers, page.Edits, page.RemovedOrdinals);
         int width = (int)((page.QuarterTurns & 1) == 0 ? page.Crop.Width : page.Crop.Height);
         int height = (int)((page.QuarterTurns & 1) == 0 ? page.Crop.Height : page.Crop.Width);
         map = AnnotationPageGeometry.Map(page.Crop, page.QuarterTurns, width, height);
+    }
+
+    /// <summary>Loads at most one bounded Wang payload from the already validated TIFF directory.</summary>
+    private static byte[] ReadTag(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory)
+    {
+        var tag = directory.Tags.SingleOrDefault(value => value.Number == 32932);
+        byte[] data = tag is null ? [] : new byte[checked((int)tag.Bytes)];
+        if (tag is not null) ClassicTiffOutputSource.ReadAt(source.Guard, tag.Position, data);
+        return data;
     }
 
     /// <summary>Exercises all retained crop-visible primitive/font/DIB capabilities without allocating a full-size page or publishing pixels.</summary>
