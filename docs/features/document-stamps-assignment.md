@@ -310,6 +310,22 @@ composition, placement/move/output и приёмка незавершены. Э�
 6. **MVVM/visual → stage tests/GUI:** recognizable chooser/placement/ДСП,
    finite deadlines, unexpected-dialog supervisor; реальные права и trigger receipts
    на стенде, source/SQL2008R2 compatibility отдельно от simulated contracts.
+   Chooser state assignment before code: portable ViewModel loads metadata only
+   on explicit activation, retains disabled definitions/required-signature text,
+   and decodes only the currently selected allowed definition. One owned latest
+   request cancels superseded selection; source invalidation/close retire all late
+   results. Accept is enabled only for the current prepared draft and returns that
+   draft, never a DB write or dirty-save success. Cancel returns no selection.
+   Use owned MVVM commands and awaited selection API, finite Application deadlines,
+   safe logs, no timer, WPF/native objects or all-definition bitmap preload.
+   Actual WPF layout is added after the remaining B12 logic; test rapid selection,
+   stale authority, disabled rows, failed decode and close/unexpected-dialog states
+   in the final stage test/GUI pass.
+   Implemented `DocumentStampChoiceViewModel`: explicit metadata activation, selected-only
+   preview, captured-generation guards, cancelled source/close reads, disabled choices,
+   accept/cancel commands and transferred accepted draft retained after disposal.
+   WPF layout/activation is not wired yet. Focused format and Release build pass
+   without warnings/errors; new chooser race/GUI tests remain in whole-stage acceptance.
 
 ## Сквозные ограничения и приёмка
 

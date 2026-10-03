@@ -317,3 +317,10 @@ are sequential through Application, with a cumulative 30-second deadline; no
 extra pixel cache, timer polling, prefetch or eager all-page renders. Excluded pages
 remain metadata-only. Close drains owned work. DIV-098 defines preview parity;
 WPF viewport wiring and new whole-stage tests/GUI remain pending.
+
+DocumentStampChoiceViewModel is the portable stamp chooser state. Explicit activation
+loads metadata; only the current allowed selection decodes an appearance. Disabled
+rows preserve required approvals. Superseded/source-invalidated/closed requests
+cannot publish late pixels. Owned commands accept a placement draft or cancel;
+neither writes a signature or confirms a save. Accepted draft ownership survives
+chooser disposal. WPF layout and stage acceptance remain pending.
