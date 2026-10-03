@@ -1,0 +1,5 @@
+root = true
+
+[src/**/*.cs]
+# Prevent dynamic production log templates from bypassing classified parameter redaction.
+dotnet_diagnostic.CA2254.severity = error

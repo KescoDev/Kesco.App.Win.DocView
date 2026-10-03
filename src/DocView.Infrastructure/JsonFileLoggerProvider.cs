@@ -10,152 +10,179 @@ using Serilog.Sinks.Async;
 namespace DocView.Infrastructure;
 
 /// <summary>Common Microsoft logging provider backed by Serilog's bounded async and rolling JSON file sinks.</summary>
-/// <remarks>Composition injects ILogger throughout DocView. One daily/size-rolled collection spans runs;
+/// <remarks>Composition injects ILogger throughout DocView. Shared size-rolled collections live in daily directories;
 /// ApplicationInstanceId/ProcessId distinguish them. Producers never wait for disk. Normal window close awaits
 /// off-Dispatcher drain before HWND closure. Overload/failure/deadline counters are observable and never mask
 /// an application exception. Raw exception messages/state objects never reach Serilog. No static logger, polling,
 /// network collector or per-feature file. Policy is immutable for the process lifetime.</remarks>
-public sealed class JsonFileLoggerProvider:ILoggerProvider,ISupportExternalScope,IAsyncDisposable
+public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalScope, IAsyncDisposable
 {
     private readonly DocViewLoggingOptions options;
     private readonly Logger engine;
     private readonly SerilogLoggerProvider bridge;
-    private readonly CollectorHealth health=new();
+    private readonly CollectorHealth health = new();
+    private readonly CollectorHealth consoleHealth = new();
     private readonly ProductionErrorEmailQueue? mail;
-    private IExternalScopeProvider scopes=new LoggerExternalScopeProvider();
+    private IExternalScopeProvider scopes = new LoggerExternalScopeProvider();
     // Publishes one shutdown task; disk cleanup occurs outside the lock on its owned background task.
-    private readonly object sync=new();
+    private readonly object sync = new();
     private Task? shutdown;
     private int stopped;
     private long rejected;
     /// <summary>Non-secret correlation distinguishing this run in the common collection.</summary>
-    public Guid ApplicationInstanceId{get;}=Guid.NewGuid();
-    /// <summary>First daily path; date/size rolls create further docview-*.jsonl files in the same directory.</summary>
-    public string FilePath{get;}
+    public Guid ApplicationInstanceId { get; } = Guid.NewGuid();
+    /// <summary>First part in the startup day's directory; size rolls create further docview_nnn.jsonl parts.</summary>
+    public string FilePath { get; }
     /// <summary>Events dropped by saturation/stopped/invalid producers; sink failures have a separate counter.</summary>
-    public long DroppedCount=>Interlocked.Read(ref rejected)+health.Dropped;
+    public long DroppedCount => Interlocked.Read(ref rejected) + health.Dropped + consoleHealth.Dropped;
+    /// <summary>Optional console queue overflow, counted separately from the file consumer.</summary>
+    public long ConsoleDroppedCount => consoleHealth.Dropped;
+    /// <summary>Console initialization/output failures; never disable or delay file logging.</summary>
+    public long ConsoleWriteFailureCount => consoleHealth.Failures;
+    /// <summary>Whether the explicit console sink opened successfully.</summary>
+    public bool ConsoleAvailable { get; }
     /// <summary>Observed sink failure count, without raw error messages.</summary>
-    public long WriteFailureCount=>health.Failures;
+    public long WriteFailureCount => health.Failures;
     /// <summary>Safe last failure type/code, excluding paths, event text and credentials.</summary>
-    public string? LastWriteError=>health.LastError;
+    public string? LastWriteError => health.LastError;
     /// <summary>True if drain exceeded its deadline; the outstanding task still observes errors.</summary>
-    public bool ShutdownTimedOut{get;private set;}
+    public bool ShutdownTimedOut { get; private set; }
     /// <summary>Successfully delivered production diagnostics, excluding suppressed repeats.</summary>
-    public long EmailSentCount=>mail?.Sent??0;
+    public long EmailSentCount => mail?.Sent ?? 0;
     /// <summary>Failed SMTP attempts; failures stay local and are never automatically retried.</summary>
-    public long EmailFailureCount=>mail?.Failed??0;
+    public long EmailFailureCount => mail?.Failed ?? 0;
     /// <summary>Repeat/rate suppressed notifications; their local error events are still collected.</summary>
-    public long EmailSuppressedCount=>mail?.Suppressed??0;
+    public long EmailSuppressedCount => mail?.Suppressed ?? 0;
     /// <summary>Compatibility constructor; desktop composition supplies the loaded common policy.</summary>
-    public JsonFileLoggerProvider(string directory):this(new DocViewLoggingOptions{Directory=directory}){}
+    public JsonFileLoggerProvider(string directory) : this(new DocViewLoggingOptions { Directory = directory }) { }
     /// <summary>Creates the standard sink pipeline before displaying WPF; caller owns bounded shutdown.</summary>
-    public JsonFileLoggerProvider(DocViewLoggingOptions options):this(options,null,null){}
+    public JsonFileLoggerProvider(DocViewLoggingOptions options) : this(options, null, null) { }
     // Deterministic tests inject a synthetic transport/blocked sink; desktop configuration cannot activate these hooks.
-    internal JsonFileLoggerProvider(DocViewLoggingOptions options,IErrorEmailTransport? transport,ILogEventSink? testSink=null)
+    internal JsonFileLoggerProvider(DocViewLoggingOptions options, IErrorEmailTransport? transport, ILogEventSink? testSink = null, ILogEventSink? testConsoleSink = null)
     {
-        options.Validate();this.options=options with{Levels=new Dictionary<string,LogLevel>(options.Levels,StringComparer.OrdinalIgnoreCase)};
-        string pattern=Path.Combine(options.Directory,"docview-.jsonl");FilePath=Path.Combine(options.Directory,$"docview-{DateTime.Now:yyyyMMdd}.jsonl");
-        bool fileReady=testSink is not null||PrepareFile();
-        engine=new LoggerConfiguration().MinimumLevel.Verbose()
-            .Enrich.WithProperty("Application","DocView").Enrich.WithProperty("ApplicationInstanceId",ApplicationInstanceId)
-            .Enrich.WithProperty("ProcessId",Environment.ProcessId)
-            .WriteTo.Async(s=>s.Fallible(file=>
+        options.Validate(); this.options = options with { Levels = new Dictionary<string, LogLevel>(options.Levels, StringComparer.OrdinalIgnoreCase) };
+        FilePath = DailyDirectoryFileSink.FirstPath(options, DateOnly.FromDateTime(DateTime.Now));
+        bool fileReady = testSink is not null || PrepareFile();
+        var configuration = new LoggerConfiguration().MinimumLevel.Verbose()
+            .Enrich.WithProperty("Application", "DocView").Enrich.WithProperty("ApplicationInstanceId", ApplicationInstanceId)
+            .Enrich.WithProperty("ProcessId", Environment.ProcessId)
+            .WriteTo.Logger(filtered => filtered.Filter.ByIncludingOnly(FileAllows).WriteTo.Async(s => s.Fallible(file =>
                 {
-                    if(testSink is not null)file.Sink(testSink);
-                    else if(fileReady)file.File(new UtcJsonFormatter(),pattern,rollingInterval:RollingInterval.Day,
-                        fileSizeLimitBytes:options.FileSizeLimitBytes,rollOnFileSizeLimit:true,retainedFileCountLimit:options.RetainedFileCount,
-                        retainedFileTimeLimit:TimeSpan.FromDays(options.RetentionDays),shared:true,buffered:false);
-                },health),
-                bufferSize:options.QueueCapacity,blockWhenFull:false,monitor:health).CreateLogger();
-        bridge=new(engine,dispose:false);
-        if(transport is not null||options.ErrorMail is not null)
-            mail=new(transport??new SmtpErrorEmailTransport(options.ErrorMail!),
-                new Sink(this,bridge.CreateLogger("DocView.ErrorNotifications"),options.MinimumFor("DocView.ErrorNotifications"),"DocView.ErrorNotifications",true));
+                    if (testSink is not null) file.Sink(testSink);
+                    else if (fileReady) file.Sink(new DailyDirectoryFileSink(options, new UtcJsonFormatter(), health.Record));
+                }, health),
+                bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: health));
+        if (options.DebugConsole)
+        {
+            try
+            {
+                var console = testConsoleSink ?? DiagnosticConsoleSink.Open(); ConsoleAvailable = true;
+                configuration.WriteTo.Logger(filtered => filtered.Filter.ByIncludingOnly(value => value.Level >= LogEventLevel.Debug)
+                    .WriteTo.Async(s => s.Fallible(target => target.Sink(console), consoleHealth),
+                    bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: consoleHealth));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
+            { consoleHealth.Record(error.GetType().Name); }
+        }
+        engine = configuration.CreateLogger();
+        bridge = new(engine, dispose: false);
+        if (transport is not null || options.ErrorMail is not null)
+            mail = new(transport ?? new SmtpErrorEmailTransport(options.ErrorMail!),
+                new Sink(this, bridge.CreateLogger("DocView.ErrorNotifications"), options.MinimumFor("DocView.ErrorNotifications"), "DocView.ErrorNotifications", true));
+        if (options.DebugConsole && !ConsoleAvailable) CreateLogger("DocView.LogCollector").LogWarning("Diagnostic console unavailable; failures {FailureCount}", ConsoleWriteFailureCount);
+        if (!fileReady) CreateLogger("DocView.LogCollector").LogWarning("File logging unavailable; failures {FailureCount}", WriteFailureCount);
+    }
+    /// <summary>File-category policy runs before its queue; enabling Debug console must not widen disk collection.</summary>
+    private bool FileAllows(LogEvent value)
+    {
+        string category = value.Properties.TryGetValue("SourceContext", out var context) && context is ScalarValue { Value: string text } ? text : "";
+        var minimum = options.MinimumFor(category); return minimum != LogLevel.None && (LogLevel)(int)value.Level >= minimum;
     }
     /// <summary>Checks the startup destination before WPF; an unavailable collector must not prevent application startup.</summary>
     private bool PrepareFile()
     {
         try
         {
-            System.IO.Directory.CreateDirectory(options.Directory);
-            using var probe=new FileStream(FilePath,FileMode.OpenOrCreate,FileAccess.Write,FileShare.ReadWrite|FileShare.Delete);return true;
+            _ = DailyDirectoryFileSink.PrepareDay(options, DateOnly.FromDateTime(DateTime.Now));
+            using var probe = new FileStream(FilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete); return true;
         }
-        catch(Exception error)when(error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {health.Record(error.GetType().Name);return false;}
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        { health.Record(error.GetType().Name); return false; }
     }
     /// <inheritdoc />
     public Microsoft.Extensions.Logging.ILogger CreateLogger(string categoryName)
     {
-        if(string.IsNullOrWhiteSpace(categoryName)||categoryName.Length>256)throw new ArgumentException("Invalid logger category.",nameof(categoryName));
-        return new Sink(this,bridge.CreateLogger(categoryName),options.MinimumFor(categoryName),categoryName);
+        if (string.IsNullOrWhiteSpace(categoryName) || categoryName.Length > 256) throw new ArgumentException("Invalid logger category.", nameof(categoryName));
+        return new Sink(this, bridge.CreateLogger(categoryName), options.MinimumFor(categoryName), categoryName);
     }
     /// <inheritdoc />
-    public void SetScopeProvider(IExternalScopeProvider scopeProvider)=>scopes=scopeProvider;
+    public void SetScopeProvider(IExternalScopeProvider scopeProvider) => scopes = scopeProvider;
     /// <summary>Requests off-UI shutdown without a synchronous disk flush; composition also awaits DisposeAsync.</summary>
-    public void Dispose(){_ = BeginShutdown();}
+    public void Dispose() { _ = BeginShutdown(); }
     /// <summary>Awaits the single observed drain for at most the configured deadline; no synchronous UI waits.</summary>
     public async ValueTask DisposeAsync()
     {
-        try{await BeginShutdown().WaitAsync(TimeSpan.FromSeconds(options.ShutdownTimeoutSeconds)).ConfigureAwait(false);}
-        catch(TimeoutException){ShutdownTimedOut=true;}
+        try { await BeginShutdown().WaitAsync(TimeSpan.FromSeconds(options.ShutdownTimeoutSeconds)).ConfigureAwait(false); }
+        catch (TimeoutException) { ShutdownTimedOut = true; }
     }
     private Task BeginShutdown()
     {
-        lock(sync)
+        lock (sync)
         {
-            if(shutdown is not null)return shutdown;
-            CreateLogger("DocView.LogCollector").LogInformation(new EventId(1090,"LogCollectorDraining"),
-                "Log collector draining; dropped {DroppedCount}, write failures {WriteFailureCount}",DroppedCount,WriteFailureCount);
-            Interlocked.Exchange(ref stopped,1);return shutdown=Task.Run(async()=>
+            if (shutdown is not null) return shutdown;
+            CreateLogger("DocView.LogCollector").LogInformation(new EventId(1090, "LogCollectorDraining"),
+                "Log collector draining; dropped {DroppedCount}, write failures {WriteFailureCount}", DroppedCount, WriteFailureCount);
+            Interlocked.Exchange(ref stopped, 1); return shutdown = Task.Run(async () =>
             {
-                try{if(mail is not null)await mail.DisposeAsync().ConfigureAwait(false);}
-                catch(Exception error){health.Record(error.GetType().Name);}
-                finally{try{bridge.Dispose();engine.Dispose();}catch(Exception error){health.Record(error.GetType().Name);}}
+                try { if (mail is not null) await mail.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception error) { health.Record(error.GetType().Name); }
+                finally { try { bridge.Dispose(); engine.Dispose(); } catch (Exception error) { health.Record(error.GetType().Name); } }
             });
         }
     }
-    private sealed class Sink(JsonFileLoggerProvider owner,Microsoft.Extensions.Logging.ILogger target,LogLevel minimum,string category,bool duringDrain=false):Microsoft.Extensions.Logging.ILogger
+    private sealed class Sink(JsonFileLoggerProvider owner, Microsoft.Extensions.Logging.ILogger target, LogLevel minimum, string category, bool duringDrain = false) : Microsoft.Extensions.Logging.ILogger
     {
-        public IDisposable? BeginScope<TState>(TState state)where TState:notnull=>owner.scopes.Push(state);
-        public bool IsEnabled(LogLevel level)=>(duringDrain||Volatile.Read(ref owner.stopped)==0)&&level!=LogLevel.None&&level>=minimum;
-        public void Log<TState>(LogLevel level,EventId eventId,TState state,Exception? exception,Func<TState,Exception?,string> formatter)
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => owner.scopes.Push(state);
+        public bool IsEnabled(LogLevel level) => (duringDrain || Volatile.Read(ref owner.stopped) == 0) && level != LogLevel.None &&
+            (minimum != LogLevel.None && level >= minimum || owner.ConsoleAvailable && level >= LogLevel.Debug);
+        public void Log<TState>(LogLevel level, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            if(!IsEnabled(level)){if(Volatile.Read(ref owner.stopped)!=0&&!duringDrain)Interlocked.Increment(ref owner.rejected);return;}
+            if (!IsEnabled(level)) { if (Volatile.Read(ref owner.stopped) != 0 && !duringDrain) Interlocked.Increment(ref owner.rejected); return; }
             try
             {
-                var safe=SafeLogState.Create(state,owner.scopes,exception);target.Log(level,eventId,safe,null,(value,_)=>value.ToString());
-                if(!duringDrain)owner.mail?.Publish(category,level,eventId,safe,exception,owner.ApplicationInstanceId);
+                var safe = SafeLogState.Create(state, owner.scopes, exception); target.Log(level, eventId, safe, null, (value, _) => value.ToString());
+                if (!duringDrain && minimum != LogLevel.None && level >= minimum) owner.mail?.Publish(category, level, eventId, safe, exception, owner.ApplicationInstanceId);
             }
-            catch{Interlocked.Increment(ref owner.rejected);}
+            catch { Interlocked.Increment(ref owner.rejected); }
         }
     }
     /// <summary>Normalizes standard Serilog JSON timestamps to UTC without another disk pipeline.</summary>
-    private sealed class UtcJsonFormatter:ITextFormatter
+    private sealed class UtcJsonFormatter : ITextFormatter
     {
-        private readonly JsonFormatter formatter=new(renderMessage:false);
-        public void Format(LogEvent value,TextWriter output)
+        private readonly JsonFormatter formatter = new(renderMessage: false);
+        public void Format(LogEvent value, TextWriter output)
         {
-            using var buffer=new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
-            formatter.Format(new LogEvent(value.Timestamp.ToUniversalTime(),value.Level,value.Exception,value.MessageTemplate,
-                value.Properties.Select(x=>new LogEventProperty(x.Key,x.Value)),value.TraceId??default,value.SpanId??default),buffer);
-            string line=buffer.ToString();
-            if(System.Text.Encoding.UTF8.GetByteCount(line)>64*1024)throw new InvalidDataException("Bounded diagnostic event exceeded its limit.");
+            using var buffer = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+            formatter.Format(new LogEvent(value.Timestamp.ToUniversalTime(), value.Level, value.Exception, value.MessageTemplate,
+                value.Properties.Select(x => new LogEventProperty(x.Key, x.Value)), value.TraceId ?? default, value.SpanId ?? default), buffer);
+            string line = buffer.ToString();
+            if (System.Text.Encoding.UTF8.GetByteCount(line) > 64 * 1024) throw new InvalidDataException("Bounded diagnostic event exceeded its limit.");
             output.Write(line);
         }
     }
     /// <summary>Standard inspector/failure callbacks retain safe counters and type names without a monitor timer.</summary>
-    private sealed class CollectorHealth:IAsyncLogEventSinkMonitor,ILoggingFailureListener
+    private sealed class CollectorHealth : IAsyncLogEventSinkMonitor, ILoggingFailureListener
     {
         private IAsyncLogEventSinkInspector? inspector;
-        private long retiredDrops,failures;
+        private long retiredDrops, failures;
         private string? lastError;
-        public long Dropped=>Volatile.Read(ref inspector)?.DroppedMessagesCount??Interlocked.Read(ref retiredDrops);
-        public long Failures=>Interlocked.Read(ref failures);
-        public string? LastError=>Volatile.Read(ref lastError);
-        public void StartMonitoring(IAsyncLogEventSinkInspector value)=>Volatile.Write(ref inspector,value);
-        public void StopMonitoring(IAsyncLogEventSinkInspector value){Interlocked.Exchange(ref retiredDrops,value.DroppedMessagesCount);Volatile.Write(ref inspector,null);}
-        public void OnLoggingFailed(object sender,LoggingFailureKind kind,string message,IReadOnlyCollection<LogEvent>? events,Exception? exception)
-            =>Record(exception?.GetType().Name??kind.ToString());
-        public void Record(string error){Interlocked.Increment(ref failures);Volatile.Write(ref lastError,error);}
+        public long Dropped => Volatile.Read(ref inspector)?.DroppedMessagesCount ?? Interlocked.Read(ref retiredDrops);
+        public long Failures => Interlocked.Read(ref failures);
+        public string? LastError => Volatile.Read(ref lastError);
+        public void StartMonitoring(IAsyncLogEventSinkInspector value) => Volatile.Write(ref inspector, value);
+        public void StopMonitoring(IAsyncLogEventSinkInspector value) { Interlocked.Exchange(ref retiredDrops, value.DroppedMessagesCount); Volatile.Write(ref inspector, null); }
+        public void OnLoggingFailed(object sender, LoggingFailureKind kind, string message, IReadOnlyCollection<LogEvent>? events, Exception? exception)
+            => Record(exception?.GetType().Name ?? kind.ToString());
+        public void Record(string error) { Interlocked.Increment(ref failures); Volatile.Write(ref lastError, error); }
     }
 }

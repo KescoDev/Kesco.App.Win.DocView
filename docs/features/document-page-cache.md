@@ -6,7 +6,9 @@
 кэш по умолчанию. Кэш thumbnails и текущий displayed frame — отдельные владельцы.
 
 Реализовано: `DocumentView.FullPageCacheEnabled` в appsettings.json,
-optional `DOCVIEW_FULL_PAGE_CACHE_ENABLED` override. Default true; malformed flag
+optional `DOCVIEW_FULL_PAGE_CACHE_ENABLED` override и основной exe
+`--full-page-cache true|false` (также equals-form); CLI имеет наивысший приоритет.
+Default true; malformed flag
 disable + safe warning. Valid explicit process override имеет приоритет над JSON
 и его fallback; startup log отдельно записывает effective Enabled, не выводит
 это значение из наличия warning. Byte budget 128 MiB, максимум 8 entries на приложение,

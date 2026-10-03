@@ -1,7 +1,7 @@
 # Общий движок логирования DocView
 
 `Program → LoggerFactory → JsonFileLoggerProvider → Serilog Async → File`.
-Application, DataAccess, инфраструктурные адаптеры и контроллеры получают обычный
+Application, DataAccess, инфраструктурные адаптеры и ViewModels получают обычный
 `ILogger` через composition. Domain не зависит от логирования. Новая мигрируемая
 логика записывает начало, результат, длительность, отмену и безопасные ID; scope
 `OperationId` сохраняется через await, вложенный `DatabaseOperationId` связывает БД.
@@ -12,13 +12,19 @@ Application, DataAccess, инфраструктурные адаптеры и к
 - По умолчанию `Information`; категории `Microsoft` и `System` — `Warning`.
   `Trace/Debug` включаются на время диагностики. Поддерживаются все стандартные
   уровни до `Critical` и `None`, правило наиболее длинного префикса категории.
-- `appsettings.json/Logging` содержит уровни, размер файла 16 MiB, максимум
-  14 файлов/14 дней, очередь 1024 события, deadline завершения 5 секунд.
+- Default корень журнала — `AppContext.BaseDirectory`, непосредственно рядом
+  с основным exe, независимо от текущего каталога и будущей single-file упаковки.
+  `appsettings.json/Logging` содержит уровни, размер части 16 MiB, хранение
+  14 календарных дней включая сегодня, очередь 1024 события, deadline завершения 5 секунд.
+  `RetainedFileCount=null` сохраняет все части каждого оставленного дня;
+  `FileSizeLimitBytes=null` явно отключает размерное разделение.
   Только явные env overrides: `DOCVIEW_LOG_LEVEL`, `DOCVIEW_LOG_DIRECTORY`.
   Каталог должен быть абсолютным локальным путём. Неверные/избыточные/дублированные
   настройки дают безопасный код предупреждения и defaults, без вывода значений.
-- Общие `docview-yyyyMMdd[_nnn].jsonl` ротируются по дню/размеру, retention действует
-  между запусками. `shared:true` разрешает совместную запись нескольких экземпляров;
+- Общие `yyyy-MM-dd/docview[_nnn].jsonl` разделяются по размеру внутри каталога дня,
+  retention действует между запусками. Дата — локальная дата исходного события,
+  поэтому очередь, пересёкшая полночь, не переносит старые события в новый день.
+  `shared:true` разрешает совместную запись нескольких экземпляров;
   `ApplicationInstanceId` и `ProcessId` различают их. UTC timestamp, SourceContext,
   EventId, ThreadId, correlation и безопасные Properties доступны в каждом событии.
 - Producer не ждёт диск; переполнение отбрасывает события и увеличивает счётчик.
@@ -28,12 +34,74 @@ Application, DataAccess, инфраструктурные адаптеры и к
   Недоступный каталог обнаруживается до показа WPF, учитывается как sink failure
   и не препятствует запуску; локальная запись остаётся недоступной до следующего
   запуска с рабочим каталогом. Нет бесконечного повтора или скрытого сетевого fallback.
-- Неизвестные сложные объекты не сериализуются; чувствительные имена полей
+  Cleanup запускается при открытии/смене дня, без таймера. Только dated directories
+  с фиксированным `.docview-log-day` marker; удаляются известные docview JSONL parts,
+  каталог удаляется только пустым, нерекурсивно. Неизвестные файлы/подкаталоги,
+  unowned directories и reparse points сохраняются. Scan ограничен 4096 каталогами
+  и 65536 файлами за проход, safe failure/limit counter при невозможности cleanup.
+- Неизвестные поля и сложные объекты маскируются, не сериализуются. Дополнительный
+  фильтр чувствительных имён полей
   (пароли, tokens, connection strings, SQL, URLs, XML, contents, email/body) маскируются.
   Не более 32 исходных полей, 1024 символов на строку/шаблон, 8192 на значения.
   Локально сохраняются тип/цепочка/HResult и первые 16 методов стека.
   Запрещены интерполированные сообщения с данными: движок не может распознать
   персональные сведения, заранее встроенные разработчиком в буквальный шаблон.
+
+## Параметры основного exe
+
+Новая обязательная policy .NET data-redaction по запросу 03.10.2026:
+typed `LoggerMessage` events, явная classification чувствительных параметров,
+`Microsoft.Extensions.Compliance.Redaction` и logging integration
+`Microsoft.Extensions.Telemetry` (`AddRedaction`/`EnableRedaction`). Разрешённые
+диагностические поля/типы проходят review, неизвестные поля маскируются по умолчанию.
+Реализовано: `DocViewLoggingComposition.CreateFactory` включает `AddRedaction` /
+`EnableRedaction`; стандартный `ErasingRedactor` для Confidential/Personal и
+fallback неизвестных classifications. Portable taxonomy в Application, конкретная
+composition/redactors в Infrastructure. `RuntimeDiagnosticEvents` задаёт typed
+startup/cache события. Существующие use cases сохраняют audited constant ILogger
+templates; поэтапно применяют typed events в своём модуле. CA2254 — compile error
+для dynamic templates production source. Дополнительные buffering/sampling/network
+exporters и raw exception enrichment не включаются.
+
+`SafeDiagnosticFields` содержит проверенные compatibility пары field/type:
+numeric ID/count/timing/geometry, bool flags, Guid correlation/report/session IDs
+(selection SessionId не является capability), bounded fixed technical code names
+и enums. Произвольные значения/scopes, неизвестные поля, complex objects и
+decimal financial values маскируются по умолчанию. Новые поля требуют review
+значения и источника; правильное имя не придаёт пользовательскому тексту доверие.
+Typed classified value стирается стандартным redactor даже под именем разрешённого
+technical field. `SensitiveNames` — только дополнительная защита. Она не обнаруживает секрет,
+переименованный в `Value`, или данные в dynamic literal template. Минимизация у
+источника, classification, fixed events, closed compatibility contracts и проверка
+call sites дополняют друг друга; автоматическое распознавание любых личных данных
+не заявляется. [Официальный redaction контракт](https://learn.microsoft.com/en-us/dotnet/core/extensions/data-redaction).
+
+```powershell
+.\DocView.Presentation.Wpf.exe --full-page-cache false --log-directory "D:\DocViewLogs" --log-level Warning --debug-console
+```
+
+`--full-page-cache true|false`, `--log-directory <absolute local path>`,
+`--log-level Trace|Debug|Information|Warning|Error|Critical|None` принимают значение
+отдельным аргументом либо `--name=value`. `--debug-console` — флаг без значения.
+Приоритет defaults → JSON → env → CLI. Дубликат/неверное/отсутствующее значение
+завершает запуск с exit 2 до WPF/БД; stderr содержит только фиксированный issue code.
+Категорийные overrides сохранены. Cache UI переключатель не добавляется.
+
+Debug console — отдельная bounded async ветвь того же общего provider; Debug и выше,
+независимо от файлового уровня (например Warning). Она получает **те же очищенные
+данные**, что файл: чувствительные сведения запрещены при обычном production
+запуске и при диагностике. Trace в эту консоль не выводится. Созданная консоль
+принадлежит процессу; existing attached console не меняет режим/владельца. QuickEdit
+отключается только в собственной консоли. Нельзя закрывать её крестиком для штатного
+закрытия DocView: Windows может завершить присоединённый процесс. Закрывать основное
+окно, чтобы выполнить bounded drain. `ConsoleAvailable`, `ConsoleDroppedCount`,
+`ConsoleWriteFailureCount` позволяют отличить terminal failures от файловых.
+Заблокированная консоль не задерживает UI или независимый файловый consumer;
+оставшийся после shutdown deadline drain остаётся наблюдаемым.
+
+Self-contained single-file поставка ещё не проверена: B20 сохраняет отдельные
+ImagingWorker/BrowserHost/CEF deployment units. Путь к журналам не использует
+Assembly.Location/extraction directory: [официальный контракт .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview).
 
 ## Production email
 
@@ -97,3 +165,15 @@ JSON events, без неожиданных ошибок/окон. Первый �
 не уложился в startup deadline; второй выявил obsolete MetadataTab в сценарии.
 Сценарий исправлен под существующую composition и прошёл; конечные deadlines
 сохранены. Артефакты остаются в TEMP. Это проверка logging lifecycle, не приёмка B10.
+
+Дополнение 03.10.2026 verified: full SQL-stand regression 1445 PASS / 0 FAIL /
+0 SKIP; Release build без warnings/errors, focused format verified. Classified
+redaction (включая параметр `Operation`), unknown scopes/fields, direct provider
+без factory, all sinks и typed runtime schema проверены. Daily directories /
+size parts/shared startup/14-day safe retention/day transition и blocked console /
+independent disk/finite drain проверены. Supervised logging GUI — 10 checks PASS,
+CLI priority/cache/console/actual exit 0, main screenshot reviewed; source Native
+PDF/TIFF GUI — PASS, compressed 116737622 bytes / 200 pages, two cache hits и
+bounded lazy visuals, source hashes unchanged. Подробные artifacts и исправленная
+asynchronous test readiness: [assignment](features/logging-assignment.md).
+Реальная SMTP-доставка, single-file publish и production эксплуатация не проверены.

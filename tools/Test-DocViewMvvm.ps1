@@ -55,7 +55,7 @@ try{
     $checks.Add('folder-draft-validation-save-completion-and-reconciliation')
     Act 'close' '';Wait {$process.HasExited} 'actual process exits after command and model drain'
     if($process.ExitCode -ne 0){throw ('Unexpected application exit code '+$process.ExitCode)};$checks.Add('actual-process-exit-zero')
-    $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl'|ForEach-Object{Get-Content -LiteralPath $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
+    $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl' -Recurse|ForEach-Object{Get-Content -LiteralPath $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Fatal')}){throw 'Unexpected error/fatal in command lifetime'};$checks.Add('no-unexpected-error-or-fatal')
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;UnexpectedDialogs=0;VisualPercentageMeasured=$false;ProductionParity=$false})
 }catch{

@@ -43,6 +43,46 @@ older branch/publication instructions below:
   and release references at session close. Disabled mode does not read/populate
   the full-page cache. Document config defaults and validation limits.
   Required contract/config details: [Full-page cache](docs/features/document-page-cache.md).
+- **Executable diagnostics policy (user requirement 2026-10-03):** default logs
+  reside directly beside the main executable, including a future self-contained
+  single-file host. Use `AppContext.BaseDirectory`, never the working directory
+  or extracted assembly location. The user's final policy supersedes one file
+  per day: use a `yyyy-MM-dd` subdirectory for each local calendar day, shared
+  size-rolled JSONL files (default 16 MiB) and fourteen-day retention. Keep all
+  parts within retained days by default; fourteen days supersedes one week.
+  Main executable accepts `--full-page-cache true|false`, `--log-directory` with
+  an absolute local path, `--log-level` with a standard .NET level and
+  `--debug-console`. Explicit CLI settings override JSON/environment; no cache UI
+  toggle. The optional console receives Debug and higher through the same privacy
+  filtering, on its own bounded nonblocking queue; it must not change the file
+  threshold or stall UI/file logging. Finite observed shutdown remains mandatory.
+  Sensitive data must never enter normal production logs, nor diagnostic console
+  or email: no secrets/credentials, raw connection strings/exception messages,
+  document/message contents or unnecessary personal names/contact details.
+  **Mandatory .NET data-redaction approach (user requirement 2026-10-03):** use
+  explicit data classifications (`Microsoft.Extensions.Compliance.Abstractions`),
+  standard redactors (`Microsoft.Extensions.Compliance.Redaction`) and the
+  supported logging integration (`Microsoft.Extensions.Telemetry`,
+  `AddRedaction`/`EnableRedaction`) for classified logging parameters. Prefer
+  source-generated, typed `LoggerMessage` events with fixed templates; classify
+  sensitive parameters at their source and exclude unnecessary sensitive data
+  altogether. Redaction must occur before formatting/queueing/sink publication,
+  consistently for file, diagnostic console and production email, at every level.
+  Unknown/unclassified arbitrary data must not be admitted by default; maintain
+  reviewed safe event/field contracts. A `SensitiveNames` blacklist, regex or
+  post-processing of written logs is only supplementary protection, never the
+  primary policy or proof of safety. Do not log raw exception messages/Data or
+  destructure request/document/config objects. Preserve safe error codes and
+  method stacks. Test renamed/unknown fields, scopes, exceptions and all sinks;
+  Debug must not bypass privacy. Official references:
+  [Data classification](https://learn.microsoft.com/en-us/dotnet/core/extensions/data-classification),
+  [Data redaction](https://learn.microsoft.com/en-us/dotnet/core/extensions/data-redaction),
+  [Typed logging](https://learn.microsoft.com/en-us/dotnet/core/extensions/logging/source-generation).
+  Implementation rationale and limits: [ADR 0008: data redaction](docs/adr/0008-data-redaction.md).
+  Packaging must preserve isolated imaging/browser workers and their native
+  dependencies; single-file intent does not authorize moving them into the UI.
+  Follow [Logging assignment](docs/features/logging-assignment.md) and
+  [Logging configuration and launch flags](docs/logging.md).
 - **Mandatory execution source for every agent:** perform migration stages only
   according to the detailed assignments in
   [Full migration assignments B00–B20](docs/migration-agent-plan.md), supported by

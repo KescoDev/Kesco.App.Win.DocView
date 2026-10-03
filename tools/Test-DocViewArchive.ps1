@@ -96,7 +96,7 @@ try {
             $connection.Open();$command=$connection.CreateCommand();$command.CommandText='SELECT COUNT(*) FROM dbo.РегистрацияРассылки'
             if([int]$command.ExecuteScalar() -ne 0){throw 'Unavailable sender produced registration rows.'}
         }finally{$connection.Dispose()}
-        $newLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl')
+        $newLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl' -Recurse)
         $logText=($newLogs | ForEach-Object {[IO.File]::ReadAllText($_.FullName)}) -join "`n"
         if($newLogs.Count -eq 0 -or $logText -notlike '*Server notification sender unavailable*'){throw 'Owned session did not report sender unavailability.'}
         $checks.Add('native-sender-unavailable-no-registration-and-observed-session')

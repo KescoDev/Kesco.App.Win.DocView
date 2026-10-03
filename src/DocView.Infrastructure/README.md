@@ -44,9 +44,18 @@ contains in both legacy modes; number uses prefix-or-suffix regardless of intext
 and an empty number requires mode=no. New typed conditions default to contains.
 
 JsonFileLoggerProvider is the sole Microsoft ILogger provider injected by Program.
-Serilog's bounded non-blocking async sink writes common daily/size-rolled JSONL
-files, with cross-run retention and standard level/category configuration.
-SafeLogState bounds/redacts structured fields and exception metadata before sinks.
+Serilog's bounded non-blocking async sink writes shared size-rolled JSONL parts
+inside local-day directories beside the exe by default, with fourteen-day retention.
+DailyDirectoryFileSink owns the file consumer's current daily logger and safely
+cleans only marked expired directories/reserved parts, without recursive deletion.
+StartupCommandLine applies launch overrides after JSON/env, before WPF/database
+creation. The optional owned diagnostic console receives sanitized Debug events
+on an independent bounded queue without widening the file level/category policy.
+DocViewLoggingComposition uses standard Microsoft compliance redactors and Telemetry
+EnableRedaction before producer snapshots. Portable classified attributes live in
+Application; RuntimeDiagnosticEvents uses generated fixed-template startup events.
+SafeDiagnosticFields denies unreviewed field/type pairs; SafeLogState bounds state
+and safely extracts exception metadata before sinks. SensitiveNames is supplementary.
 ProductionErrorEmailQueue sends admitted Error/Critical HTML reports through
 MailKit/TLS only with explicit valid production configuration. Complete method
 stacks/inner chains omit raw messages/Data, SQL, credentials and document contents.

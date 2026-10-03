@@ -16,13 +16,19 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        var options = DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        StartupCommandLine startup;
+        try { startup = StartupCommandLine.Parse(args); }
+        catch (StartupOptionException error) { Console.Error.WriteLine(error.IssueCode); return 2; }
+        var options = startup.Apply(DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json")));
         var sink = new JsonFileLoggerProvider(options);
-        using var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Trace).AddProvider(sink));
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
         var logger = logging.CreateLogger("DocView.ApplicationLifetime");
         logger.LogInformation(new EventId(1000, "ApplicationStarting"), "DocView application starting; version {Version}", typeof(Program).Assembly.GetName().Version?.ToString());
         foreach (string issue in options.Issues) logger.LogWarning(new EventId(1001, "LoggingConfigurationFallback"), "Logging defaults retained: {IssueCode}", issue);
-        try { return Run(args, sink, logging); }
+        RuntimeDiagnosticEvents.LoggingPolicy(logger,
+            options.Levels["Default"].ToString(), options.RetentionDays, options.FileSizeLimitBytes is not null, options.DebugConsole, sink.ConsoleAvailable);
+        RuntimeDiagnosticEvents.DiagnosticEnabled(logger, sink.ConsoleAvailable);
+        try { return Run(startup, sink, logging); }
         catch (Exception error) { logger.LogCritical(new EventId(1002, "StartupFailure"), error, "DocView startup or message loop failed"); return 1; }
         finally
         {
@@ -31,8 +37,9 @@ internal static class Program
             sink.DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
     }
-    private static int Run(string[] args, JsonFileLoggerProvider sink, ILoggerFactory logging)
+    private static int Run(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging)
     {
+        string[] args = startup.RemainingArguments.ToArray();
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
         bool notificationDemo = args.Contains("--demo-notifications", StringComparer.OrdinalIgnoreCase);
@@ -176,10 +183,10 @@ internal static class Program
                 System.Globalization.CultureInfo.InvariantCulture, out int parsed) || parsed <= 0) throw new InvalidOperationException("Invalid archive copy destination.");
             copyDestination = parsed;
         }
-        var documentViewOptions = DocumentViewRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        var documentViewOptions = startup.Apply(DocumentViewRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json")));
         foreach (string issue in documentViewOptions.Issues)
             logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache configuration issue: {IssueCode}", issue);
-        logging.CreateLogger<DocumentViewRuntimeOptions>().LogInformation("Full-page cache configuration: enabled {Enabled}, budget {CacheBytes}, entries {CacheEntries}",
+        RuntimeDiagnosticEvents.CachePolicy(logging.CreateLogger<DocumentViewRuntimeOptions>(),
             documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
         var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,
             () => logging.CreateLogger<SimulatedContentRenderer>().LogInformation("Demo rendering held until owner cancellation")) :

@@ -106,9 +106,9 @@ try{
     Wait {Test-Path -LiteralPath (Join-Path $ArtifactDirectory 'web-pending')} 'browser network response deliberately pending'
     CaptureChildren;Snapshot 'pending-browser';CloseApp;$checks.Add('shutdown-during-native-browser-network-request')
     StartApp '/form' 'pending-render-logs' $true
-    Wait {@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'pending-render-logs') -Filter '*.jsonl'|ForEach-Object{Get-Content $_.FullName -Encoding UTF8}|Where-Object{$_ -like '*Demo rendering held until owner cancellation*'}).Count -gt 0} 'demo renderer entered cancellable pending request'
+    Wait {@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'pending-render-logs') -Filter '*.jsonl' -Recurse|ForEach-Object{Get-Content $_.FullName -Encoding UTF8}|Where-Object{$_ -like '*Demo rendering held until owner cancellation*'}).Count -gt 0} 'demo renderer entered cancellable pending request'
     Snapshot 'pending-render';CloseApp;$checks.Add('shutdown-during-owned-simulated-render-request')
-    $records=@(Get-ChildItem -LiteralPath $ArtifactDirectory -Directory|Where-Object{$_.Name -in @('logs','pending-logs','pending-render-logs')}|ForEach-Object{Get-ChildItem -LiteralPath $_.FullName -Filter '*.jsonl'}|ForEach-Object{Get-Content -LiteralPath $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
+    $records=@(Get-ChildItem -LiteralPath $ArtifactDirectory -Directory|Where-Object{$_.Name -in @('logs','pending-logs','pending-render-logs')}|ForEach-Object{Get-ChildItem -LiteralPath $_.FullName -Filter '*.jsonl' -Recurse}|ForEach-Object{Get-Content -LiteralPath $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Fatal')}){throw 'Unexpected error/fatal in viewer lifetime'};$checks.Add('no-unexpected-error-or-fatal')
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;UnexpectedDialogs=0;VisualPercentageMeasured=$false;ProductionParity=$false;CodecSimulated=$true;ChromiumRuntimeSimulated=$false})
 }catch{

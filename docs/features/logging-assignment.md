@@ -50,6 +50,79 @@ build и регрессия. Для не меняющей визуал схем�
 После проверки — локальный коммит, сразу возврат к B10, без push.
 
 Реализация logic/config/privacy/fatal hooks/production capability завершена.
+
+## Дополнение 03.10.2026: exe, дневной файл и диагностика запуска
+
+Перед возвратом к B12 выполнить всё дополнение, затем тесты/конечный GUI:
+
+1. Default каталог — непосредственно `AppContext.BaseDirectory`, рядом с exe;
+   этот контракт работает и для будущего self-contained single-file host.
+   Последнее уточнение пользователя заменяет один файл в день: подкаталоги
+   `yyyy-MM-dd`, внутри общие `docview[_nnn].jsonl`, разделение по 16 MiB.
+   Несколько запусков/экземпляров дописывают в общий журнал дня. Retention 14
+   календарных дней, все части за эти дни сохраняются по умолчанию. Cleanup при
+   открытии/смене дня, без таймера, только owned dated directories/известные файлы,
+   без recursive delete, без удаления чужих файлов/папок и перехода через junction.
+   `FileSizeLimitBytes=null` явно отключает размерную ротацию, если нужно.
+2. Строго разобрать `--full-page-cache true|false`, `--log-directory <absolute
+   local path>`, `--log-level <standard .NET level>`, `--debug-console`; поддержать
+   также `--name=value` для параметров со значением. Приоритет defaults → JSON →
+   env → CLI. Дубликат/пустое/некорректное значение — безопасный код и exit 2
+   до запуска WPF/БД; не печатать raw arguments. Сохранить действующие demo flags.
+3. По `--debug-console` открыть собственную Windows console до WPF, либо писать
+   в уже присоединённую консоль без изменения её режима/владения. Debug и выше
+   проходят общий sanitizer, отдельную bounded nonblocking очередь; файл сохраняет
+   свою level/category policy. Консольные failures/drops наблюдаемы отдельно;
+   paused/blocked sink не задерживает producers и независимый файловый consumer.
+4. Отразить effective startup policy безопасными полями; кэш только внутренний
+   JSON/env/CLI флаг. Недоступный exe каталог не вызывает скрытой смены пути:
+   failure counter и optional console warning, переопределение доступно оператору.
+5. Обновить AGENTS/config/README/контракт. Self-contained публикация всего продукта
+   относится к B20: нынешние browser/imaging workers и native файлы остаются
+   отдельными deployment units. Не объявлять проверенную single-file поставку.
+
+Приёмка: default location/14-day/day-directory/size rotation, calendar переход,
+shared append/safe retention, parsing/precedence/rejection без утечки, console Debug vs file
+Warning, sanitizer обоих sinks, независимый overflow/finite drain; supervised
+GUI с реальными launch flags/console, cache CLI против env, actual process exit.
+Уточнение пользователя: обычный production запуск не выводит чувствительные
+данные. Все file/console/mail каналы сохраняют общую policy: запрет raw secrets,
+credentials/connection strings, документов/сообщений, персональных имён/адресов/
+телефонов и raw exception messages. Расширить named structured redaction и
+проверить её при Information и диагностическом Debug; safe IDs остаются доступны.
+Новая обязательная policy по запросу пользователя: запрет считать SensitiveNames
+основой защиты. Ввести .NET classification/standard redaction + typed LoggerMessage
+с фиксированными templates; reviewed разрешённые поля/типы, неизвестное маскировать
+по умолчанию. Microsoft.Extensions.Compliance.Abstractions/Redaction и
+Microsoft.Extensions.Telemetry поддерживают AddRedaction/EnableRedaction.
+Typed classified values редактируются до enqueue/sinks; финальный sanitizer
+не должен раскрывать исходные classified values и остаётся защитой для старых
+ILogger call sites/scopes. Ревизия source call sites запрещает dynamic templates,
+raw exception text/SQL/contents. Тесты renamed/unknown fields, scopes, classified
+values, file/console/mail и perf без отключения privacy в Debug. Новый safe field
+contract документировать; отсутствие классификации не означает public.
+Статус дополнения: реализовано, StandVerified 03.10.2026. Final full SQL-stand
+regression 1445 PASS / 0 FAIL / 0 SKIP, Release build 0 warnings/errors,
+focused format + verify. До поправки asynchronous test readiness было
+1444 PASS / 1 FAIL; isolated retry PASS. DocumentLazyPanelTests теперь ожидает
+событие exact new owner после immediate command revocation, а не синхронное
+завершение отдельной очереди; продуктовая логика не менялась.
+
+Standard compliance contracts: four focused PASS (включая direct-provider bypass
+защиту), ранее 58 focused logger/mail/architecture PASS, далее все включены в
+1445-test regression; результаты не складываются как разные тесты.
+Supervised logging GUI 10 checks PASS, effective CLI против env, actual WPF/
+diagnostic console creation/drain/exit 0. Artifact directory только TEMP:
+`docview-logging-ui-c6d36b788bfb4762be947b9915390c51`; main checkpoint просмотрен.
+Первые два конечных GUI запуска обнаружили ошибку сценария: первый HWND был
+консолью, elevated console title имел префикс. Выбор WPF по AutomationId/process
+и собственной консоли по class/exact PID title suffix исправлен; deadlines
+сохранены, чужие окна не активируются. Реальная SQL/native preview regression:
+`docview-native-content-ui-ebac24de480649fa9fd2239323d95c44`, PDF repeat cache hits 2,
+TIFF 116737622 bytes / 200 pages / 9 realized containers, hashes unchanged,
+actual app/worker exit 0. SMTP simulated; single-file distribution/production
+stand parity пока не проверены. После локального коммита продолжить B12.
+
 Проверки 02.10.2026: 32 focused PASS; full regression with local SQL enabled
 1166 PASS/0 SKIP до добавленного directory-failure теста, после него 32 focused
 PASS. Supervised logging GUI: 5 checks/actual zero process exit, no error/fatal.

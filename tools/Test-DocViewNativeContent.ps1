@@ -78,7 +78,7 @@ try{
     Act 'close' '';Step 'actual application and decoder exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Native viewer owner did not exit cleanly'}
     foreach($child in $children){if(-not $child.WaitForExit(5000)){throw 'Owned native decoder survived close'}};$checks.Add('actual-process-and-worker-shutdown')
     foreach($fixtureRow in $fixtures.Values){if((Get-FileHash -LiteralPath $fixtureRow.Path -Algorithm SHA256).Hash -ne $fixtureRow.Hash){throw 'Source document changed'}};$checks.Add('all-native-fixture-sources-unchanged')
-    $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl'|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
+    $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl' -Recurse|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Fatal')}){throw 'Unexpected native viewer error/fatal'};$checks.Add('no-unexpected-error-or-fatal')
     $hits=@($records|Where-Object{$_.Properties.CacheOutcome -eq 'Hit'}).Count
     if($cacheEnabled -and $hits -lt 2){throw 'Enabled full-page cache did not validate and reuse the repeated native PDF pages'}

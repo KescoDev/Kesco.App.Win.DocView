@@ -33,8 +33,14 @@ public sealed class DocumentLazyPanelTests
         await using var panel = new DocumentSignaturePanelViewModel(preview, () => 1, (scope, employee) =>
         { f.SignatureStore.Current = f.SignatureStore.Current with { Scope = scope }; var owner = f.Signatures(); owners.Add(owner); return owner; }, NullLogger<DocumentSignaturePanelViewModel>.Instance);
         await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details()); panel.SetVisible(true); var old = panel.Active!;
+        var replacement = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        panel.PropertyChanged += (_, _) => { if (panel.Active?.Scope.ImageId == 11) replacement.TrySetResult(); };
         await preview.SelectVariantAsync(DocumentViewerContentTests.Image(11).Key);
-        Assert.Equal(DocumentSignatureEditorState.Closed, old.State); Assert.False(old.AddCommand.CanExecute(DocumentSignatureKind.Primary));
+        Assert.False(old.AddCommand.CanExecute(DocumentSignatureKind.Primary));
+        // Viewer selection and lazy signature ownership use independent queues: await the observable new owner,
+        // whose publication guarantees the previous owner's accepted commands have drained, without polling/sleeps.
+        await replacement.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.Equal(DocumentSignatureEditorState.Closed, old.State);
         Assert.NotNull(panel.Active); Assert.Equal(11, panel.Active.Scope.ImageId); Assert.NotSame(old, panel.Active); Assert.Equal(2, owners.Count);
     }
     [Fact]

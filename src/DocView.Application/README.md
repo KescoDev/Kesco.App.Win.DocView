@@ -1,5 +1,12 @@
 # DocView.Application
 
+Diagnostics/DocViewLogClassifications is the portable .NET compliance taxonomy for
+typed diagnostic parameters: confidential and personal attributes require erasure
+in the standard common composition. Only abstractions/source generation enter this
+layer; concrete redactors, logger factory, sinks, queues and delivery stay in
+Infrastructure. Domain has no logging/compliance dependency. New typed events must
+use fixed templates and reviewed safe parameters; logging data does not grant access.
+
 DocumentFullPageCache is a separate application-lifetime 128 MiB/eight-frame LRU
 for repeated full-page opening. DocumentContentCatalog rechecks current authority,
 exact revision/rotation/copy scope and optional technical source evidence before

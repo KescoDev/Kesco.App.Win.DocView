@@ -25,3 +25,19 @@ Production defaults Information, system Warning, mail Error/Critical. Отпра
 вложений/PII/документов. Почтовые сбои остаются локальными, без retry/recursion.
 Нет global static logger, отдельных pipeline на feature, polling, durable outbox
 или гарантии доставки при crash. См. [контракт](../logging.md).
+
+Дополнение 03.10.2026 по окончательным указаниям пользователя: default корень
+рядом с host exe (`AppContext.BaseDirectory`, single-file совместимый API),
+подкаталоги локальных дней `yyyy-MM-dd`, стандартная size rotation 16 MiB,
+retention 14 календарных дней без ограничения количества частей по умолчанию.
+Рассмотрены файлы с датой в одном каталоге; пользователь предпочёл дневные папки,
+поэтому небольшой routing adapter держит один стандартный File logger на consumer
+и чистит только marked expired directories/reserved parts. Без recursive delete,
+перехода через junction, таймера или дополнительной файловой очереди. Старые журналы
+из предыдущей схемы не импортируются/не удаляются автоматически.
+
+Launch overrides JSON/env/CLI и отдельный Debug console consumer сохраняют общую
+sanitization policy и независимый файловый threshold. Консоль открывается явно,
+не вмешивается в родительский terminal и имеет bounded queue/drop/deadline counters.
+Пауза терминала не блокирует producers/file consumer. Windows allocation/режим
+только в Infrastructure, без WPF/WinForms в переносимых контрактах.

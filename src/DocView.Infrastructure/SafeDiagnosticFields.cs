@@ -1,0 +1,36 @@
+using System.Text.RegularExpressions;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Reviewed compatibility contracts for ordinary ILogger fields/scopes; unknown values are denied.</summary>
+/// <remarks>This is the final boundary after standard .NET classification/redaction, not a secret detector.
+/// Each admitted field has an audited diagnostic purpose and a bounded primitive type. New fields require
+/// review; arbitrary text, objects, financial values, personal/contact data and provider payloads stay out.
+/// Typed classified values are erased before this stage even when named like an approved field.</remarks>
+internal static class SafeDiagnosticFields
+{
+    private static readonly HashSet<string> Numbers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Accepted","Rejected","Count","DocumentCount","MessageCount","VisibleCount","FrameCount","RequestedCount","CompletedCount",
+        "Prepared","Dispatched","DroppedCount","WriteFailureCount","FailureCount","Sent","Failed","Suppressed",
+        "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId",
+        "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
+        "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount"
+    };
+    private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
+    {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable"};
+    private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
+    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId"};
+    private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
+    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome"};
+    private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+    /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
+    internal static bool Allows(string name, object? value)
+    {
+        if (Numbers.Contains(name)) return value is byte or sbyte or short or ushort or int or uint or long or ulong or float or double;
+        if (Flags.Contains(name)) return value is bool;
+        if (Ids.Contains(name)) return value is Guid or int or long;
+        if (Codes.Contains(name)) return value is Enum || value is string text && Code.IsMatch(text);
+        return false;
+    }
+}

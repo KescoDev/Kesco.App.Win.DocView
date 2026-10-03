@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Telemetry.Abstractions" Version="10.10.0" />
     <ProjectReference Include="../DocView.Domain/DocView.Domain.csproj" />
     <ProjectReference Include="../DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />

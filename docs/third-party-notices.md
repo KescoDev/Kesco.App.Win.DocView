@@ -29,6 +29,8 @@ Git; a per-file checksum/provenance manifest accompanies the corpus.
 | Serilog.Extensions.Logging | 10.0.0 | Apache-2.0, [repository](https://github.com/serilog/serilog-extensions-logging) |
 | Serilog.Sinks.File | 7.0.0 | Apache-2.0, [repository](https://github.com/serilog/serilog-sinks-file) |
 | Serilog.Sinks.Async | 2.1.0 | Apache-2.0, [repository](https://github.com/serilog/serilog-sinks-async) |
+| Microsoft.Extensions.Telemetry / Telemetry.Abstractions | 10.10.0 | MIT, [matching source](https://github.com/dotnet/extensions/tree/02107c65bab30aad9e35b5133ed643eaa77bccd8) |
+| Microsoft.Extensions.Compliance.Redaction / Abstractions | 10.10.0 | MIT, same matching source |
 | MailKit | 4.18.1 | MIT, [matching license](https://github.com/jstedfast/MailKit/blob/4.18.1/LICENSE) |
 | MimeKit (transitive) | 4.18.1 | MIT, [matching license](https://github.com/jstedfast/MimeKit/blob/4.18.1/LICENSE) |
 | BouncyCastle.Cryptography (transitive) | 2.7.0 | MIT-style, matching NuGet package LICENSE.md, [upstream](https://github.com/bcgit/bc-csharp) |
