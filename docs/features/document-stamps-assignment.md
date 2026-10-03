@@ -262,6 +262,23 @@ composition, placement/move/output и приёмка незавершены. Э�
    При изменении определения требуется обновлённое preview/решение; SQL2008R2
    ограничение HASHBYTES не позволяет считать произвольный image LOB одной функцией.
    Никакой автоматической повторной записи при неопределённом результате.
+   Preparation assignment before code: create an Application-only placement draft
+   containing current B11 baseline, selected regular definition (or explicit internal
+   kind), immutable exact encoded appearance and decoded pixels/DPI. Ordinary choice
+   uses the existing guarded catalog read, isolated decode, then a fresh definition/
+   signature review. Internal choice requires actual image/write capability and no
+   existing image kind101 before/after decoding the fixed artwork. Caller owns the
+   finite cancellable task and replaces/discards stale draft references. No provisional
+   signature ID, saved flag, SQL mutation, history record or inferred actual actor.
+   Final commit must use the actual actor and the exact encoded draft bytes, recheck
+   source/page rotation/definition under locks, and consume a real dirty-save receipt
+   when applicable. Preparing the bitmap alone never satisfies those requirements.
+   Implemented `DocumentStampPlacementService` for ordinary and internal previews:
+   exact immutable source bytes, bounded isolated decode, refreshed selected
+   definition/authority, no duplicate internal mark and no actual actor override.
+   One owned cumulative deadline/cancellation and common safe logs. Release build/
+   focused format pass; commit, dirty-save adapter, pointer/chooser UI and new
+   native/service/GUI acceptance remain pending.
 5. **Move/remove/output:** закончить source audit; CAS по реальным строкам и
    authority, одна транзакция для выбранного действия, штатные server restrictions.
    Внешний DB overlay и выбранный Burn/Remove при экспорте — разные действия;

@@ -336,3 +336,9 @@ for an empty overlay list. No per-layer full metadata reread or decoded collecti
 Caller must supply the exact authorized base image frame and discard late view
 generations. Actual WPF integration and whole-stage acceptance remain pending.
 
+DocumentStampPlacementService prepares ordinary/DSP placement drafts between fresh
+capability checks and isolated decoding. It retains exact encoded bytes for final
+definition verification and returns no provisional DB ID or saved state. Duplicate
+DSP is rejected before/after preparation. Actual placement commit and force-save
+receipt remain separate workflows; caller owns cancellation and stale-preview guards.
+
