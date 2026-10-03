@@ -4,7 +4,8 @@ namespace DocView.Infrastructure;
 
 /// <summary>Internal pre-UI document-view configuration; deliberately exposes no menu/settings toggle.</summary>
 /// <remarks>Reads at most 64 KiB from trusted appsettings.json at startup. No reload/polling timer. Missing config
-/// enables the bounded cache; malformed flags disable it with safe issue codes. Explicit environment override
+/// enables the bounded cache; malformed JSON flags fall back to disabled with safe issue codes. A valid environment override takes priority.
+/// Explicit environment override
 /// DOCVIEW_FULL_PAGE_CACHE_ENABLED accepts only true/false and never enumerates or logs other variables.</remarks>
 public sealed record DocumentViewRuntimeOptions
 {

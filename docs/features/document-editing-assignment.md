@@ -22,7 +22,9 @@ selection, общий versioned stream state не зависит от WPF. Metad
 ограничено одним cancellable slot на view и выполняется вне UI. Concrete bounded
 native renderer добавлен: owner queue, exact graph revision, source crop/flip/rotation,
 single isolated worker, read lease и post-decode authority recheck. Он собирается;
-Core active-frame hookup, native writer и WPF composition pending; signing dirty draft честно
+Core active-frame hookup добавлен: одна cancellable slot на View, current owner
+publication gate против stale frames, reuse metadata indexes для того же graph.
+Эта часть собирается; native writer и WPF composition pending; signing dirty draft честно
 отказывает до B13, успешный discard не объявляется save.
 
 ## Проверенная логика B12.01
@@ -39,6 +41,7 @@ Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
 | `PageModel` constructors, 264–314 | TIFF имеет original pixel extent + независимые DPI X/Y; PDF имеет size в points, legacy переводит его в raster pixels при configured PDF resolution. Modern PDF editing хранит native points, не теряет text/resources из-за preview resolution |
 | `DocumentImageEditorControl.Undo/Redo/RegisterUndoObject`, 2323–2435 | Whole operation history; new operation очищает redo; register/read/render не должны владеть bitmap copies или WPF controls |
 | `DocumentImageEditorControl.DeleteSelectedPages`, 2532–2581 | Пакетное исключение страниц — один undo; выбирается доступная соседняя страница, возможен empty current view |
+| `ReadWriteDrawExtensions.CureTiffTagProblems/WriteNotMergedTiffPageModelToTiffDirectory/WritePageModelToTiffDirectory/GetImageModelTiffBytes`, 2081–2230 | Полный writer branch прочитан: source materializes full-page RGBA + RGB + scanline buffers и весь output MemoryStream; tag error меняет Keep на Burn. Без изменений/mark возвращает исходные bytes, ноль выбранных страниц возвращает null. Modern writer обязан сохранить explicit Keep/unsupported policy DIV-084, row/tile ownership и нулевой-output validation, не переносить silent fallback/whole-file buffers |
 | `ImageModel.HasBeenModified`, 127; `SaveFile`, 836–866 | Dirty также включает output format/color. View selection/zoom сами по себе не save mutation. No synchronous SaveFile/GC-finalizer waits в новой UI |
 | `DocControlImageEditor.OptionalImageModelAction/SaveChangesOfImageModelIfItIsDBDocument`, 93–181 | Source UI запрещает physical edit при любой image signature (включая 101); signed rotation имеет отдельный DB page-rotation путь. Cached identity должна совпадать перед save |
 
@@ -188,6 +191,23 @@ predicate, но source client image-edit lock всё равно запрещае
    и ViewModel вызываются на serialized presentation context; их owned consumers
    возвращаются в этот context, не требуют WPF Dispatcher/CommandManager. Concrete
    renderer и WPF composition остаются отдельными следующими logic/visual slices.
+   Active-frame hookup specification before implementation: `LoadActivePageAsync`
+   принимает только captured stable page + graph revision + bounded requested
+   dimensions, проходит одну owned latest-operation slot и общую Application
+   очередь. View ожидает каждый task; никаких auto fire-and-forget reloads из
+   PropertyChanged. Selection/mutation/availability freeze/close очищают pixels.
+   Subscription предоставляет только immutable published state под коротким lock:
+   callback сверяет current owner graph/availability даже до завершения delayed
+   ViewModel projection. Поздний render не восстанавливает pixels другой page,
+   старой graph revision или закрытого owner. Non-mutating publications повторно
+   используют metadata index того же immutable graph, без O(pages) rebuild на
+   каждый click. Return frame ограничен shared worker budget; это не B12 cache
+   acceptance, save receipt или готовый annotation/color preview.
+   Реализован portable active-frame slice и current publication gate; Release
+   build/format проверены; existing compiled architecture regression — 4 PASS. Он выполняется
+   отдельно от ещё отложенных новых B12 tests. Следующая required logic область —
+   B12.02 typed overlay decoding/policy/history и native output/import fidelity;
+   не переходить к визуалу или объявлять полный редактор по одному rendered frame.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG

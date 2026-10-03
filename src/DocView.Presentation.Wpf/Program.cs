@@ -178,7 +178,7 @@ internal static class Program
         }
         var documentViewOptions = DocumentViewRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
         foreach (string issue in documentViewOptions.Issues)
-            logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache disabled by configuration fallback: {IssueCode}", issue);
+            logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache configuration issue: {IssueCode}", issue);
         logging.CreateLogger<DocumentViewRuntimeOptions>().LogInformation("Full-page cache configuration: enabled {Enabled}, budget {CacheBytes}, entries {CacheEntries}",
             documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
         var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,

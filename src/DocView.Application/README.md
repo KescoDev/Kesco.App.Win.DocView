@@ -13,6 +13,9 @@ borrowed view (maximum sixteen subscriptions). Mutation actions/history remain
 ordered and never coalesced. Command receipts and notifications share a monotonic
 local version; no UI callbacks or pixel buffers travel through this state stream.
 Session close completes all readers; each view disposes only its registration.
+Subscription.Current borrows immutable current metadata under the same short
+publication lock so a delayed view projection cannot authorize stale frame display.
+It grants no permission and never invokes a View callback from the producer.
 
 B10 ports in progress: DocumentContentCatalog revalidates exact image/rotation/
 copies, DocumentSessionRegistry owns bounded shared renderers and per-view leases,

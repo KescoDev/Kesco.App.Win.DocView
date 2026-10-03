@@ -5,9 +5,14 @@ for shared editor view attach/leave/signing/shutdown decisions. Last-view close
 compares the reviewed graph revision through the Application owner; another view
 keeps the shared draft. DocumentEditorViewModel contains portable page selection,
 typed commands, current state/version and one observed subscription/projection
-slot. Metadata indexing runs away from the UI, never eagerly creates page visuals.
+slot. Metadata indexing runs away from the UI, never eagerly creates page visuals;
+non-mutating publications of the same immutable graph reuse that index. Its
+Rendering partial requests only the active page through one cancellable owned slot
+and the shared permission-checking queue. Current publication/revision checks reject
+late pixels before delayed view projection completes; no unobserved automatic reloads.
 No WPF/Dispatcher/provider code or fake save receipt; dirty signing and unavailable
-B13 Save are refused. Renderer/writer/WPF composition and new stage tests/GUI remain
+B13 Save are refused. Native bounded rendition and portable active-frame state build;
+draft cache/visible-thumbnail wiring, writer/WPF composition and new stage tests/GUI remain
 pending in [the B12 assignment](../../docs/features/document-editing-assignment.md).
 
 B10 stand implementation: PreviewViewModel.Content owns typed variants and window-local

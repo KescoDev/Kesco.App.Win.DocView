@@ -1,0 +1,88 @@
+using DocView.Application;
+using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Window-local bounded draft preview; native/source ownership remains with the Application editor.</summary>
+public sealed partial class DocumentEditorViewModel
+{
+    private readonly LatestOperation renderSlot = new();
+    private EditingRenderedPage? renderedPage;
+    private bool rendering;
+    private string renderError = "";
+
+    /// <summary>Borrowed immutable bounded pixels for the active included page, or null after selection/edit/access/close invalidation.</summary>
+    /// <remarks>Managed frame ownership belongs to this view until replacement. A late publication is checked against
+    /// the owner's current immutable state even before asynchronous metadata projection reaches this view. This is
+    /// neither the original full-resolution page nor serialized output. WPF/Avalonia owns only its display copy.</remarks>
+    public PageFrame? Frame => CurrentRenderedPage?.Frame;
+    /// <summary>Native crop/orientation and stable draft identity associated with the displayed buffer.</summary>
+    public EditingRenderedPage? CurrentRenderedPage
+    {
+        get
+        {
+            if (renderedPage is not { } candidate || IsClosed || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+                activePage != candidate.Page || State?.Graph.Revision != candidate.GraphRevision) return null;
+            var published = view.Subscription.Current;
+            return published.IsClosed || published.State.Availability != DocumentEditingAvailability.Available ||
+                published.State.Graph.Revision != candidate.GraphRevision ? null : candidate;
+        }
+    }
+    /// <summary>One active requested rendition; physical commands use their own observed tasks and remain cancellable.</summary>
+    public bool IsRendering => rendering;
+    /// <summary>Sanitized render refusal/failure; source paths, native exception text and file contents never enter this state.</summary>
+    public string RenderError => renderError;
+
+    /// <summary>Requests only the active included page at bounded display dimensions, never all document pages.</summary>
+    /// <remarks>View calls and awaits this on its serialized presentation context when its active viewport needs
+    /// pixels. One latest-operation slot cancels obsolete selection/size requests; the shared queue rechecks exact
+    /// graph revision and authority before/after the isolated native render. Publication rejects later edits/close
+    /// from another view without relying on notification timing. Caller cancellation, view lifetime and owner
+    /// lifetime are linked; Application supplies a finite dependency deadline. No auto fire-and-forget reloads,
+    /// native calls, database access, Dispatcher or cache policy live in this ViewModel.</remarks>
+    public async Task LoadActivePageAsync(int maxWidth, int maxHeight, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        if (maxWidth is < 1 or > PageProtocol.MaxDimension || maxHeight is < 1 or > PageProtocol.MaxDimension)
+            throw new ArgumentOutOfRangeException(nameof(maxWidth));
+        if (IsClosed || resolving || projecting || ActivePage is not { IsIncluded: true } page || State is not { Availability: DocumentEditingAvailability.Available } state)
+        { InvalidateRenderedPage(); Changed(); return; }
+        long revision = state.Graph.Revision;
+        InvalidateRenderedPage(); Changed();
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime);
+        await renderSlot.RunAsync(async ct =>
+        {
+            var result = await view.Owner.ExecuteAsync(new RenderEditingPage(page.Id, revision, maxWidth, maxHeight), ct);
+            if (result.State is not null && !IsClosed)
+                await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
+            return result;
+        }, result =>
+        {
+            var published = view.Subscription.Current;
+            if (IsClosed || activePage != page.Id || State?.Graph.Revision != revision || published.IsClosed ||
+                published.State.Availability != DocumentEditingAvailability.Available || published.State.Graph.Revision != revision) return;
+            if (result.Rendered is { } candidate && result.Outcome == EditingRequestOutcome.Unchanged &&
+                candidate.Page == page.Id && candidate.GraphRevision == revision)
+                renderedPage = candidate;
+            else renderError = result.Error ?? result.Outcome switch
+            {
+                EditingRequestOutcome.Busy => "Очередь просмотра заполнена. Повторите загрузку страницы.",
+                EditingRequestOutcome.StateChanged => "Страница изменена. Повторите загрузку текущего состояния.",
+                EditingRequestOutcome.TimedOut => "Время загрузки страницы истекло. Черновик сохранён.",
+                EditingRequestOutcome.Cancelled => "Загрузка страницы отменена.",
+                _ => "Не удалось отобразить страницу. Черновик сохранён."
+            };
+            Changed();
+        }, error =>
+        {
+            try { logger.LogWarning("Editor page request failed with {ExceptionType}", error.GetType().Name); } catch { }
+            renderError = "Не удалось загрузить страницу. Черновик сохранён."; Changed();
+        },
+            value => { rendering = value; Changed(); }, linked.Token);
+    }
+
+    /// <summary>Invalidates owned display work immediately; immutable source artifacts and shared draft/history remain intact.</summary>
+    private void InvalidateRenderedPage()
+    { renderSlot.Cancel(); renderedPage = null; renderError = ""; }
+}

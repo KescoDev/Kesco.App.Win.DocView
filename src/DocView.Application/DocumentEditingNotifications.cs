@@ -17,6 +17,10 @@ public sealed class DocumentEditingSubscription : IAsyncDisposable
     internal Channel<DocumentEditingChange> Channel { get; } = System.Threading.Channels.Channel.CreateBounded<DocumentEditingChange>(
         new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.DropOldest, AllowSynchronousContinuations = false });
     internal DocumentEditingSubscription(DocumentEditingNotifications owner) => this.owner = owner;
+    /// <summary>Current immutable publication, including close/freeze, before this view's asynchronous projection completes.</summary>
+    /// <remarks>Used only to reject stale display frames; this grants neither database authority nor mutation access.
+    /// A short metadata lock performs no IO, callbacks or provider work. Disposed views must also check their lease.</remarks>
+    public DocumentEditingChange Current => owner.Current;
     /// <summary>Latest-state stream; caller owns/awaits its enumeration task and supplies view-lifetime cancellation.</summary>
     public IAsyncEnumerable<DocumentEditingChange> Changes(CancellationToken token) => Channel.Reader.ReadAllAsync(token);
     /// <summary>Idempotently detaches this view; no archive or editing artifact is touched.</summary>
@@ -34,6 +38,8 @@ internal sealed class DocumentEditingNotifications(DocumentEditingViewSnapshot i
     private readonly object sync = new();
     private DocumentEditingChange latest = new(0, initial, false);
     private bool completed;
+    /// <summary>Borrowed immutable metadata for fast display invalidation across delayed view-state consumers.</summary>
+    internal DocumentEditingChange Current { get { lock (sync) return latest; } }
     internal DocumentEditingSubscription Subscribe()
     {
         lock (sync)

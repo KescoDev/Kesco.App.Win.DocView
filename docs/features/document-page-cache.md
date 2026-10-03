@@ -7,7 +7,9 @@
 
 Реализовано: `DocumentView.FullPageCacheEnabled` в appsettings.json,
 optional `DOCVIEW_FULL_PAGE_CACHE_ENABLED` override. Default true; malformed flag
-disable + safe warning. Byte budget 128 MiB, максимум 8 entries на приложение,
+disable + safe warning. Valid explicit process override имеет приоритет над JSON
+и его fallback; startup log отдельно записывает effective Enabled, не выводит
+это значение из наличия warning. Byte budget 128 MiB, максимум 8 entries на приложение,
 lazy page requests only, deterministic LRU. Disabled mode не читает/пополняет
 full-page cache; в UI ничего не добавляется. Config читается на старте, без
 таймера/reload и без IO в ViewModel. Для изменения требуется перезапуск приложения.

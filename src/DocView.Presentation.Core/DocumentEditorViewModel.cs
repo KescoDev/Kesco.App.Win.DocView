@@ -14,9 +14,10 @@ public sealed record EditorImportIntent(EditingImportSelection Source, Immutable
 /// current page and errors are window-local; edits/history/output choices belong to the Application owner. One
 /// observed subscription pump consumes coalesced immutable snapshots; version checks reject delayed state after
 /// a newer command receipt. Large metadata indexing runs in one cancellable owned slot away from the UI. No
-/// bitmap/path/SQL/native codec/WPF references. Concrete render/visual composition is the next B12 slice, and
+/// path/SQL/native codec/WPF references. Active-frame requests use a separate owned slot and the owner queue;
+/// borrowed bounded pixels are never proof of saved content. Visual composition remains a later B12 slice, and
 /// this state model alone does not constitute the full editor or a confirmed B13 save.</remarks>
-public sealed class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisposable, IContentTransitionGuard, ISignatureDocumentPreparation
+public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisposable, IContentTransitionGuard, ISignatureDocumentPreparation
 {
     private readonly DocumentEditingViewLease view;
     private readonly ILogger<DocumentEditorViewModel> logger;
@@ -119,7 +120,10 @@ public sealed class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisp
         var values = pages.Take(DocumentEditingState.MaximumPages + 1).ToArray();
         if (values.Length > DocumentEditingState.MaximumPages || values.Any(id => !projection.Indices.ContainsKey(id)) ||
             active is { } target && !projection.Indices.ContainsKey(target)) throw new ArgumentException("Invalid editor selection.", nameof(pages));
-        selection.Clear(); selection.UnionWith(values); activePage = active ?? values.Cast<Guid?>().FirstOrDefault(); Changed();
+        var previous = activePage;
+        selection.Clear(); selection.UnionWith(values); activePage = active ?? values.Cast<Guid?>().FirstOrDefault();
+        if (previous != activePage) InvalidateRenderedPage();
+        Changed();
     }
     /// <summary>Maps displayed native geometry back to the original source exactly once; no clipping or pixel rounding is hidden here.</summary>
     /// <remarks>The View first removes DIP/zoom/scroll mapping. TIFF pixel quantization must be explicit before
@@ -206,15 +210,19 @@ public sealed class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisp
             status = "Не удалось обновить редактор. Черновик остаётся у общего владельца.";
             try { logger.LogWarning("Editor view subscription failed with {ExceptionType}", error.GetType().Name); } catch { }
         }
-        finally { closed = true; Changed(); }
+        finally { closed = true; InvalidateRenderedPage(); Changed(); }
     }
     /// <summary>Projects only a newer shared version; cancelled or delayed indexing cannot replace current state.</summary>
     private Task ApplyAsync(DocumentEditingChange change)
     {
         if (view.IsReleased || change.Version <= requestedVersion) return Task.CompletedTask;
         requestedVersion = change.Version;
+        if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available || change.State.Graph.Revision != State?.Graph.Revision)
+            InvalidateRenderedPage();
         if (change.IsClosed) { closed = true; Changed(); }
-        return projectionSlot.RunAsync(token => Task.Run(() => Projection.Create(change, token), token), result =>
+        var indexed = projection;
+        return projectionSlot.RunAsync(token => indexed is not null && ReferenceEquals(indexed.Change.State.Graph, change.State.Graph)
+            ? Task.FromResult(indexed with { Change = change }) : Task.Run(() => Projection.Create(change, token), token), result =>
         {
             if (view.IsReleased || result.Change.Version <= stateVersion) return;
             var old = activePage; var previous = projection;
@@ -259,7 +267,7 @@ public sealed class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisp
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
             await view.DisposeAsync(); closed = true;
             await lifetime.CancelAsync(); await Task.WhenAll(commands.Select(command => command.DisposeAsync().AsTask()));
-            await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); lifetime.Dispose();
+            await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync(); lifetime.Dispose();
         }
         finally { resolving = false; Changed(); }
     }
