@@ -725,6 +725,9 @@ sign/annul с явным подтверждением; readonly после по�
 
 **Логика B12.02:**
 
+Verified binary/encoding/view-output call paths and implementation acceptance:
+[Document annotations assignment](features/document-annotations-assignment.md).
+
 5. Парсинг/редактирование/сериализация TIFF-аннотаций, текст/font/цвет/автор/
    visibility и embedded image; не терять неизвестные блоки при passthrough,
    а невозможную конверсию показывать до записи.

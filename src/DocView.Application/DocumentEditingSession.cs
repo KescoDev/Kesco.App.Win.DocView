@@ -42,6 +42,8 @@ public sealed class DocumentEditingSession : IAsyncDisposable
 
     /// <summary>Exact authorized source identity shared by main/separate-window owners; this is not current permission.</summary>
     public DocumentEditingAccess Baseline => access;
+    /// <summary>Owner lifetime for borrowed renderer/ViewModel requests; only the registry/session may cancel or dispose it.</summary>
+    public CancellationToken Lifetime => lifetimeToken;
     /// <summary>Detached clean opening state; later state is read through the same owned queue.</summary>
     public DocumentEditingViewSnapshot InitialState { get; }
 
@@ -117,6 +119,19 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         {
             pending.Token.ThrowIfCancellationRequested();
             if (pending.Request is ReadEditingState) { outcome = "Unchanged"; return new(EditingRequestOutcome.Unchanged, Capture()); }
+            if (pending.Request is CloseEditingOwner close)
+            {
+                var current = Capture();
+                if (close.ExpectedRevision < 0 || current.Graph.Revision != close.ExpectedRevision)
+                { outcome = "StateChanged"; return new(EditingRequestOutcome.StateChanged, current); }
+                if (current.Graph.IsDirty && !close.DiscardDraft)
+                { outcome = "DraftDecisionRequired"; return new(EditingRequestOutcome.DraftDecisionRequired, current); }
+                // This queue position is the close point. Later queued actions complete Closed rather than mutating a discarded draft.
+                Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
+                try { await lifetime.CancelAsync().ConfigureAwait(false); }
+                catch (Exception error) { logger.LogWarning("Editing close cancellation failed with {ExceptionType}", error.GetType().Name); }
+                outcome = "Closed"; return new(EditingRequestOutcome.Closed, current);
+            }
             if (availability != DocumentEditingAvailability.Available)
             { outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
             var check = await authorization.RecheckAsync(access, pending.Token).ConfigureAwait(false);

@@ -246,6 +246,12 @@ capability follows ADR 0007. DocumentEditingSessionFactory/DocumentEditingSessio
 prepare/recheck a clean baseline, own one bounded eight-slot operation queue and
 retain source leases required by graph/undo/redo. Typed metadata actions freeze on
 revocation/conflict; close drains every accepted request before lease release.
+DocumentEditingOwnerRegistry shares one exact-origin/revision draft per image
+across presentation hosts, bounds opening/retiring tasks and retires cancelled
+unpublished preparations. Conditional close runs in that same operation queue;
+stale reviews/dirty default shutdown preserve the draft. Borrowed owners cannot
+dispose their underlying session. Published-owner/last-View lifetime belongs to
+the future portable editor host, whose composition and scenarios remain pending.
 IEditingArtifactProvider now has an isolated working-copy/inspection adapter in
 Infrastructure. Native edit render/writing, shared-window composition and full
 editor UI/coverage remain in the B12 assignment. No save/reset-dirty API substitutes

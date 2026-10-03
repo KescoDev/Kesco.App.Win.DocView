@@ -76,6 +76,9 @@ public sealed record UndoEditing : EditingRequest;
 /// <summary>Replays one retained whole action after checking current physical-edit permission.</summary>
 public sealed record RedoEditing : EditingRequest;
 
+/// <summary>Registry-only conditional admission close, serialized with accepted mutations rather than racing a snapshot read.</summary>
+internal sealed record CloseEditingOwner(long ExpectedRevision, bool DiscardDraft) : EditingRequest;
+
 /// <summary>Accepted request outcome; private graph mutation and server persistence are deliberately separate.</summary>
 public enum EditingRequestOutcome
 {
@@ -85,6 +88,10 @@ public enum EditingRequestOutcome
     Unchanged,
     /// <summary>Current source baseline/capability disallows further mutations; retain the draft.</summary>
     Unavailable,
+    /// <summary>The graph changed since a close/discard review; ask for a new decision without discarding it.</summary>
+    StateChanged,
+    /// <summary>A dirty owner requires explicit save/discard/cancel; close was not accepted.</summary>
+    DraftDecisionRequired,
     /// <summary>The bounded queue is full; the request was never accepted.</summary>
     Busy,
     /// <summary>User cancellation was observed before any graph mutation.</summary>

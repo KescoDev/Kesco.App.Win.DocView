@@ -155,6 +155,8 @@ older branch/publication instructions below:
   B12 page/editor/annotation migration must follow
   [Document editing assignment](docs/features/document-editing-assignment.md), including
   source-space geometry, metadata-only history, working-copy ownership and dirty guards.
+  B12.02 binary blocks, encoding, view/output separation and stamp save prerequisites
+  are mandatory in [Document annotations assignment](docs/features/document-annotations-assignment.md).
   The reopened B08 source search layout and condition-coordination assignment is
   [Legacy search layout](docs/features/search-legacy-layout.md); implement it
   before treating the remaining picker GUI entries as source-compatible.

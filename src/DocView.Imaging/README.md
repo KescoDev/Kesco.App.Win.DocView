@@ -3,7 +3,8 @@
 B10 adds bounded file header/declared size/page-count validation under a read lease.
 FileMetadataMismatchException becomes a safe worker IntegrityViolation; callers
 must not mask it by trying another copy. This is not a full checksum/DB schema
-check. New stage tests/real metadata integration remain pending.
+check. B10 stand acceptance is recorded in docs/features/document-content-progress.md;
+additional B12 edit/write coverage remains pending after its complete logic/visual.
 
 Read-only PDFiumCore/LibTiff.NET decoding, referenced by Imaging.Worker and the
 development corpus tool/tests, never by WPF or business implementations. One
@@ -27,3 +28,10 @@ TIFF walking is sequential rather than repeated directory seeks; original raw
 orientation/resolution and PDF boxes/rotation stay available to the future writer.
 Missing density remains unknown. This slice preserves the whole source bytes and
 does not claim annotation rewrite/PDF-save fidelity or completed editor coverage.
+
+WangAnnotationEnvelope adds the B12.02 bounded framing foundation for selected-page
+OI tags: one owned input buffer, immutable record offsets, explicit incomplete/
+unsupported issues and exact original-byte passthrough. Unknown/malformed blocks
+are never deleted and a parsed prefix is never described as the complete content.
+Typed text/font/DIB interpretation, author/output policy, annotation rendering and
+writer integration remain pending; this standalone foundation has no UI callers yet.

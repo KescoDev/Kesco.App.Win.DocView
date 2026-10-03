@@ -1611,3 +1611,38 @@ rotation/scale при save. Причина: не допустить invalid outp
 документа. Source undo/uncrop и native coordinate spaces сохраняются.
 Статус: Domain source-space geometry/full crop validation добавлены и собираются;
 native fidelity/visual и stage tests/GUI ещё pending.
+
+## DIV-083 — Ошибка разбора аннотации не уничтожает её исходные блоки
+
+Решение Codex по общему делегированию до B12.02 implementation, 03.10.2026.
+Source TiffAnnotationsExtensions.FetchTheNextAnnotationItemFieldFromTheCurrentTiffAnnotationBytes
+при ошибке удаляет текущую mark и прекращает разбор; unknown names не сохраняются,
+OiHypLnk приводит к этому catch. Рекурсия каждый раз копирует suffix; SizeInt из
+header не настраивает static converter. Рекомендуем bounded iterative envelope
+parser с полным original payload, immutable block offsets и explicit issue.
+Unknown/malformed не выдаётся за успешно прочитанные annotations и не позволяет
+rewrite/Burn с незаметной потерей. Unmodified passthrough byte-identical; unknown
+variants остаются opaque. Для typed serialization — отсутствие mutation входной
+модели (legacy добавляет NUL при каждом вызове), правильные per-mark indexes и
+explicit codepage вместо нового .NET UTF-8 default. Limits: 16 MiB tag/4096 records.
+При превышении лимитов — explicit unsupported до output, не очистка tag.
+Статус: source анализ и assignment; bounded envelope/original passthrough
+реализован, пока без native tag loading/render callers; typed editing/
+writer/tests/GUI pending.
+
+## DIV-084 — Фильтр просмотра не удаляет скрытые аннотации при Keep
+
+Решение Codex по общему делегированию до B12.02 implementation, 03.10.2026.
+Source ReadWriteDrawExtensions.WriteTiffAnnotations использует TiffAnnotationView
+для отбора записываемых marks; CheckAndRotateTiffAnnotation исключает mark, если
+его bounds хотя бы частично выходят за crop. Даже Keep может потерять скрытые
+авторские слои. CopyAllTagsExceptTiffAnnotations также прекращает scan на 32932.
+Рекомендуем separate viewer visibility и explicit output keep/burn/remove:
+Keep сохраняет все исходные/unknown blocks и tags; скрытый group не даёт разрешение
+удаления. Known geometry преобразуется один раз, visible output clipping отдельно
+от физического уничтожения layer. Если unknown geometry нельзя корректно перенести
+после crop/transform/conversion, подготовка явно unsupported до записи: не silently
+удалять, заменять Burn или растеризовать текст. Manual Remove — отдельное действие
+с current permission, не побочный эффект фильтра. Source workflow/choices остаются
+узнаваемыми, accidental data-loss semantics меняются. Статус: анализ/assignment;
+output policy/editor/writer/tests/GUI pending.

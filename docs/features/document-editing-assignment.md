@@ -12,7 +12,9 @@ geometry, Application access recheck и owned operation session добавлен
 baseline после source preparation. Concrete `ProcessEditingArtifactProvider`
 и private preparation/cleanup hosts добавлены и собираются: copy/hash, native
 metadata batches, original geometry facts и owned lease budgets. Composition и
-editor render пока не подключены. Native writing, аннотации, UI/tests пока
+editor render пока не подключены. `DocumentEditingOwnerRegistry` добавлен: один
+owner на image ID, exact-origin sharing и conditional close в mutation queue;
+portable shared host/View composition ещё pending. Native writing, аннотации, UI/tests пока
 не приняты; эти файлы сами по себе не являются готовым редактором.
 
 ## Проверенная логика B12.01
@@ -75,6 +77,18 @@ predicate, но source client image-edit lock всё равно запрещае
    завершает каждый принятый request и затем освобождает все свои leases; каждый
    lease adapter обязан иметь конечный cleanup deadline. Никакого fake Save port
    или reset-dirty после temp generation.
+   `DocumentEditingOwnerRegistry` — один Application-lifetime owner на DB image ID
+   (максимум 8). Exact origin и вся image revision должны совпадать для совместного
+   заимствования; другое окно не объединяет полномочия и не создаёт второй draft.
+   Published owner удерживается до явного close от portable editor host, а не
+   случайного Dispose одного WPF View. Если все ожидавшие opening отменили его до
+   публикации, registry отменяет preparation и наблюдает teardown. Opening/retiring
+   Tasks имеют владельца; registry gate никогда не удерживается на dependency IO.
+   Close получает captured graph revision + explicit discard choice, сравнивает
+   их в той же operation queue и не теряет изменения, принятые во время review.
+   Default registry shutdown не удаляет dirty drafts; UI host должен сначала
+   выполнить save/discard/cancel. Shared host/View lifetime и render subscriptions
+   ещё требуют Core composition, не считаются готовыми только по registry class.
 5. **Infrastructure/source resources:** immutable file snapshot/working lease,
    trusted root/opaque artifact IDs; initial source никогда не изменяется edit
    command. Imported sources удерживаются пока нужны graph/undo/redo/preparation;
@@ -117,6 +131,8 @@ predicate, но source client image-edit lock всё равно запрещае
    DB stamp/DSP geometry paths. Составить versioned block/encoding/ownership map,
    known/unknown block passthrough и keep/burn/remove policy. Author visibility
    не означает разрешение физического удаления. No silent unsupported conversion.
+   Source block/encoding/policy assignment:
+   [Document annotations assignment](document-annotations-assignment.md).
 8. **Dirty guard/save seam:** B10 `IContentTransitionGuard` + B11
    `ISignatureDocumentPreparation` передаются настоящему edit owner. Save/discard/
    cancel для смены документа/варианта/закрытия, external update conflict сохраняет
@@ -133,6 +149,15 @@ predicate, но source client image-edit lock всё равно запрещае
 11. **Затем tests + full finite GUI → debug → local commit:** B12.01/.02 проверять
     как законченные assigned scenarios. Ни build-only, ни новая model без worker/
     UI не объявляются migrated editor. B13 actual DB save/reopen — следующий этап.
+
+Промежуточная проверка 03.10.2026: Release build + focused format/verify,
+28 существующих ImagingTests/ProcessRendererTests PASS (28 s) после новых worker
+modes. Это regression B10, не coverage/приёмка нового preparation, envelope,
+owner registry или B12 GUI. Их tests следуют завершению всей logic/visual.
+В registry testing включить cancelled opening с другим waiter, close vs late
+publication, removed/disposed owner не возвращается как Available, reopen после
+retirement, одинаковый image ID в другой authority, dirty/stale close и retry
+application shutdown без implicit discard.
 
 ## Приёмка
 
