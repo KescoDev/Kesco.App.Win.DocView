@@ -1,5 +1,13 @@
 # DocView.Imaging.Worker
 
+Source preparation/selected-page preview also compose `SkiaRasterPageDecoder` for
+local JPEG/PNG/BMP. The sealed working copy retains the original encoding; TIF/PDF
+conversion is a separate unimplemented output capability. Single raster admission
+is 32 million source pixels, with the existing process job/deadline and bounded
+viewport reply. This limit does not change TIFF/PDF rendering. Density/header
+inspection allocates bounded metadata only; PNG/BMP preview may decode the full
+admitted raster inside the worker. New raster acceptance follows B12 logic/visual.
+
 Private win-x64 .NET 10 console host of Imaging. Preview launches with `--stdio` by
 ProcessPageRenderer. It has no WPF, database or integration dependencies. Reads
 one little-endian Int32 JSON-length/request, then writes length/reply/BGRA. Stdout

@@ -58,7 +58,7 @@ public static class PageProtocol
         if (string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 || request.PageIndex < 0 ||
             request.MaxWidth is < 1 or > MaxDimension || request.MaxHeight is < 1 or > MaxDimension ||
             request.QuarterTurns is < 0 or > 3 || request.ExpectedBytes is <= 0 || request.ExpectedPages < 0 ||
-            request.ExpectedFormat is not (null or "TIF" or "PDF") || !Enum.IsDefined(request.Color) || request.SourceCodePage is <= 0)
+            request.ExpectedFormat is { } format && !NativeSourceFormat.IsSupported(format) || !Enum.IsDefined(request.Color) || request.SourceCodePage is <= 0)
             throw new ArgumentException("Invalid render request.");
         request.Region?.ValidateWithin(double.MaxValue, double.MaxValue, integralPixels: false);
     }

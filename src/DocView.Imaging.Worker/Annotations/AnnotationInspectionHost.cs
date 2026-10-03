@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using DocView.Imaging;
 using DocView.Imaging.Contracts;
+using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
@@ -21,7 +22,7 @@ internal static class AnnotationInspectionHost
             if (length is < 1 or > SourcePreparationProtocol.MaximumRequestBytes) return 3;
             byte[] json = new byte[length]; input.ReadExactly(json);
             var request = JsonSerializer.Deserialize<AnnotationInspectionRequest>(json) ?? throw new InvalidDataException();
-            AnnotationInspectionDecoder.Inspect(request, reply => Write(output, prefix, reply)); return 0;
+            AnnotationInspectionDecoder.Inspect(request, reply => Write(output, prefix, reply), new SkiaRasterPageDecoder()); return 0;
         }
         catch (Exception error)
         {

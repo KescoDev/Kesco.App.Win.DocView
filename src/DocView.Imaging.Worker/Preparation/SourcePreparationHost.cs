@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using DocView.Imaging;
 using DocView.Imaging.Contracts;
+using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
@@ -21,7 +22,7 @@ internal static class SourcePreparationHost
             if (length is < 1 or > SourcePreparationProtocol.MaximumRequestBytes) return 3;
             byte[] json = new byte[length]; input.ReadExactly(json);
             var request = JsonSerializer.Deserialize<SourcePreparationRequest>(json) ?? throw new InvalidDataException();
-            using var decoder = new SourcePreparationDecoder(); decoder.Prepare(request, reply => Write(output, prefix, reply)); return 0;
+            using var decoder = new SourcePreparationDecoder(new SkiaRasterPageDecoder()); decoder.Prepare(request, reply => Write(output, prefix, reply)); return 0;
         }
         catch (Exception error)
         {

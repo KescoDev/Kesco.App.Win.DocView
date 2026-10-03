@@ -1,5 +1,14 @@
 # DocView.Imaging.Rasterization
 
+`SkiaRasterPageDecoder` is the worker-only local JPEG/PNG/BMP inspector/preview
+backend. Seekable file-backed codecs retain no source-byte clone. Source admission
+is 32 million pixels; JPEG may use native downsampling while PNG/BMP can require
+one full admitted raster. Declared orientation, crop, flips and quarter turns are
+composed into the final ≤4-million-pixel white-backed sRGB frame. Original bytes,
+depth/profile/alpha are not converted into an output master. Unknown native
+capabilities, animation and unsupported color/output paths fail explicitly.
+See [local raster assignment](../../docs/features/document-raster-import-assignment.md).
+
 Portable SkiaSharp/HarfBuzz implementation of the worker-only
 `IAnnotationRasterizer` contract. Draw ordered source primitives into a borrowed
 bounded BGRA display frame, without full-page/mark intermediate bitmaps.

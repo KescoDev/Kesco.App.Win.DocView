@@ -30,7 +30,7 @@ public sealed class EditingImportChoice : IDisposable
 /// A local read-share guard seals each accepted private file until its lease releases it. The small synchronous
 /// guard acquisition/release and large metadata mapping run on an owned pool task, never the caller's UI thread.
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
-/// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
+/// Local JPEG/PNG/BMP keep their original encoding; preferred TIF/PDF output does not imply conversion capability.</remarks>
 public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader,
     IEditingArtifactOutputPreparer, IEditingArtifactCacheValidator, IStampBitmapDecoder, IStampPageCompositor, IAsyncDisposable
 {
@@ -160,7 +160,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); rendering = true;
             var crop = page.Crop;
             var request = new DocView.Imaging.Contracts.PageRequest(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
-                page.Transform.QuarterTurns, artifact.Bytes, artifact.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.NativePages.Length,
+                page.Transform.QuarterTurns, artifact.Bytes, artifact.SourceFormat, artifact.NativePages.Length,
                 new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), Color: NativeColor(page.Color),
                 SourceCodePage: sourceCodePage);
             var edits = annotations is { IsModified: true } ? annotations.Marks.Where(mark => !mark.IsRemoved && mark.CanEdit).Select(NativeEdit).ToImmutableArray() : [];
@@ -357,13 +357,9 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         finally { lease.ExitReader(); }
     }
-    /// <summary>Current implemented native input formats; other raster imports must wait for their own conversion adapter.</summary>
-    private static string Format(string path) => Path.GetExtension(path).ToUpperInvariant() switch
-    {
-        ".TIF" or ".TIFF" => "TIF",
-        ".PDF" => "PDF",
-        _ => throw new DocumentContentException("Импорт этого формата ещё не подключён. Сейчас доступны TIF/PDF.")
-    };
+    /// <summary>Local input admission, independent of the archive's restricted TIF/PDF storage formats.</summary>
+    private static string Format(string path) => NativeSourceFormat.FromPath(path) ??
+        throw new DocumentContentException("Импорт этого формата ещё не подключён. Доступны TIF/PDF/JPEG/PNG/BMP.");
 
     /// <summary>Cancels preparation and observes one shared shutdown, retrying any owned failed cleanup target.</summary>
     public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= Task.Run(ShutdownAsync)); }
@@ -416,6 +412,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         public Guid Id { get; }
         public ImmutableArray<EditingPageGeometry> NativePages { get; }
         public EditingOutputFormat PreferredOutput => nativeSource.Format == "PDF" ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff;
+        /// <summary>Actual immutable encoding; render/inspection must never infer it from the preferred save format.</summary>
+        internal string SourceFormat => nativeSource.Format;
         public long Bytes => nativeSource.Bytes;
         public string Sha256 => nativeSource.Sha256;
         /// <summary>Borrowed original inspection facts for private selected-page protocols; they contain no native handles.</summary>

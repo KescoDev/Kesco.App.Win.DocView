@@ -12,14 +12,15 @@ namespace DocView.Imaging;
 public static class AnnotationInspectionDecoder
 {
     /// <summary>Publishes bounded Start/Mark/Ready messages after complete source validation/projection.</summary>
-    public static void Inspect(AnnotationInspectionRequest request, Action<AnnotationInspectionReply> publish)
+    public static void Inspect(AnnotationInspectionRequest request, Action<AnnotationInspectionReply> publish, IRasterPageDecoder? rasterDecoder = null)
     {
         AnnotationInspectionProtocol.Validate(request); ArgumentNullException.ThrowIfNull(publish);
         using var source = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (source.Length != request.ExpectedBytes) throw new FileMetadataMismatchException();
         NativeAnnotationMark[] marks; bool opaque;
         if (request.Format == "TIF") (marks, opaque) = Tiff(source, request);
-        else (marks, opaque) = Pdf(source, request);
+        else if (request.Format == "PDF") (marks, opaque) = Pdf(source, request);
+        else (marks, opaque) = Raster(source, request, rasterDecoder);
         long characters = 0; var ordinals = new HashSet<int>();
         foreach (var mark in marks)
         {
@@ -31,6 +32,21 @@ public static class AnnotationInspectionDecoder
         publish(new("Start", marks.Length, 0, HasOpaqueContent: opaque));
         for (int index = 0; index < marks.Length; index++) publish(new("Mark", marks.Length, index, marks[index]));
         publish(new("Ready", marks.Length, marks.Length));
+    }
+
+    /// <summary>Local JPEG/PNG/BMP have no native Wang/PDF layers; verifies the sealed page before reporting that specific empty set.</summary>
+    /// <remarks>This is not an assertion that EXIF/XMP/ICC are disposable. Original metadata stays in the artifact;
+    /// conversion must independently prove preservation or obtain an explicit policy before writing a new format.</remarks>
+    private static (NativeAnnotationMark[] Marks, bool Opaque) Raster(FileStream source, AnnotationInspectionRequest request, IRasterPageDecoder? decoder)
+    {
+        Span<byte> header = stackalloc byte[16]; int count = source.Read(header);
+        if (!NativeSourceFormat.Matches(request.Format, header[..count]) || NativeSourceFormat.FromPath(request.FilePath) != request.Format)
+            throw new FileMetadataMismatchException();
+        var raw = decoder?.Inspect(request.FilePath, request.Format) ?? throw new NotSupportedException("Raster backend unavailable.");
+        var density = RasterDensityReader.Read(source, request.Format);
+        if (request.Page.Raster != new NativeRasterPage(raw.Width, raw.Height, raw.Orientation, density.X, density.Y))
+            throw new FileMetadataMismatchException();
+        return ([], false);
     }
     /// <summary>Reads a checked selected tag; unsupported framing is explicitly opaque, not an inferred empty successful page.</summary>
     private static (NativeAnnotationMark[] Marks, bool Opaque) Tiff(FileStream source, AnnotationInspectionRequest request)

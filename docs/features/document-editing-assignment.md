@@ -29,6 +29,9 @@ publication gate против stale frames, reuse metadata indexes для тог
 
 ## Проверенная логика B12.01
 
+Локальные JPEG/PNG/BMP: [задание импорта](document-raster-import-assignment.md)
+с decoder paths, source/output boundary и отдельной конверсией при сохранении.
+
 Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
 
 | Источник | Поведение и modern контракт |

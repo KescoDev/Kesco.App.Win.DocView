@@ -1,5 +1,13 @@
 # DocView.Imaging
 
+Local JPEG/PNG/BMP source preparation retains original encoded bytes and SHA256,
+with metadata-only Skia inspection through `IRasterPageDecoder`. `RasterDensityReader`
+reads bounded JFIF/EXIF/pHYs/BMP density metadata; unknown DPI remains null. Raw
+orientation/density are retained separately from normalized editing geometry.
+The same injected backend serves selected-page preview; this is not raster→TIF/PDF
+conversion. Existing native output rejects that still-pending capability explicitly.
+Details/acceptance: [raster import](../../docs/features/document-raster-import-assignment.md).
+
 PageDecoder.Probe checks one read-only physical copy without decoding its page;
 handle metadata is optional cache evidence, not a content checksum. Unknown stamps
 disable reuse. B12 native-region rendering now crops in source coordinates, samples

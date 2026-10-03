@@ -11,7 +11,7 @@ public sealed record EditingImportSelection(Guid Id);
 
 /// <summary>Inspected immutable working source owned by exactly one editing session.</summary>
 /// <remarks>Implementations own private files/streams/native workers; the Application borrows metadata only.
-/// NativePages are normalized top-left extents, TIFF pixels with independent DPI or PDF points at 72 DPI.
+/// NativePages are normalized top-left extents, raster/TIFF pixels with optional independent DPI or PDF points at 72 DPI.
 /// The adapter must retain the original orientation/boxes needed to map these units back during writing.
 /// SHA256 is integrity evidence, never logged content. Disposal has a finite adapter deadline, drains all
 /// readers and deletes only its own uncommitted private files. No source archive file may be overwritten.</remarks>

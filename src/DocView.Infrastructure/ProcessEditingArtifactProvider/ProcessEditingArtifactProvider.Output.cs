@@ -51,6 +51,8 @@ public sealed partial class ProcessEditingArtifactProvider
         }
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
+        if (ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
+            throw new DocumentContentException("Подготовка TIF/PDF из локального растрового файла ещё не подключена. Исходник и черновик сохранены.");
         if (ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
             throw new DocumentContentException("Преобразование смешанных форматов ещё не подключено. Черновик сохранён.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ordered.Select(value => value.Lease.ReaderLifetime).Prepend(token).ToArray());

@@ -15,8 +15,10 @@ public sealed class PageDecoder : IDisposable
 {
     private bool pdfInitialized, disposed;
     private readonly IAnnotationRasterizer? annotationRasterizer;
+    private readonly IRasterPageDecoder? rasterDecoder;
     /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
-    public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null) { this.annotationRasterizer = annotationRasterizer; }
+    public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null)
+    { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; }
 
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
@@ -36,6 +38,7 @@ public sealed class PageDecoder : IDisposable
         {
             ".PDF" => RenderPdf(request, annotations),
             ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations),
+            ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
         if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException();
@@ -71,10 +74,16 @@ public sealed class PageDecoder : IDisposable
         if (request.ExpectedBytes is { } bytes && source.Length != bytes) throw new FileMetadataMismatchException();
         if (request.ExpectedFormat is null) return;
         Span<byte> header = stackalloc byte[1024]; int count = source.Read(header); header = header[..count];
-        bool matches = request.ExpectedFormat == "PDF" ? header.IndexOf("%PDF-"u8) >= 0 :
-            count >= 4 && (header[0] == (byte)'I' && header[1] == (byte)'I' && (header[2] is 42 or 43) && header[3] == 0 ||
-                header[0] == (byte)'M' && header[1] == (byte)'M' && header[2] == 0 && (header[3] is 42 or 43));
+        bool matches = NativeSourceFormat.Matches(request.ExpectedFormat, header);
         if (!matches) throw new FileMetadataMismatchException();
+    }
+
+    /// <summary>Local-raster viewing does not imply TIFF annotation authoring or native output support.</summary>
+    private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations)
+    {
+        if (annotations is { } layers && (!layers.Edits.IsDefaultOrEmpty || !layers.Removed.IsDefaultOrEmpty))
+            throw new UnsupportedDocumentFeaturesException();
+        return rasterDecoder?.Render(request) ?? throw new NotSupportedException("Raster backend unavailable.");
     }
 
     /// <summary>Releases PDFium after all per-request resources have been closed.</summary>

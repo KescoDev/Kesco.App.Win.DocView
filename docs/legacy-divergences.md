@@ -1999,3 +1999,20 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка после полной B12 logic/visual: установить → undo → redo обычного штампа
   и ДСП, права/новая чужая подпись, потеря receipt, поздняя отмена и смена окна.
   Это решение агента, не отдельное подтверждение пользователя и не проверенная parity.
+
+## DIV-101 — явная ориентация и отсутствие выдуманного DPI локальных растров
+
+- Дата: 03.10.2026. Решение Codex по делегированию, до реализации raster import.
+- Источник: `ImageModel.TryReadTiffJpgPngGifBmp` и `PageModel(BitmapFrame)` берут
+  размеры/DPI WPF frame; явного чтения EXIF orientation/проверки отсутствия density
+  в этих путях нет. Поведение конкретных WIC codecs на корпусе пока не измерено.
+- Решение: declared orientation 1–8 нормализовать один раз в координаты редактора,
+  сохранив raw facts и исходные bytes. Missing physical density хранить как null,
+  не приписывать документу 96/72 DPI. EXIF density приоритетнее JFIF/pHYs;
+  не составлять искусственную пару из разных metadata sources.
+- Следствие: ориентация фото или physical-size eligibility может отличаться от
+  legacy/WIC. Preview не переписывает исходник. Save/physical-font capability
+  обязана явно обработать unknown DPI; source pixels не превращаются в PDF points
+  по вымышленному масштабу. TIFF/PDF поведение этим решением не меняется.
+- Приёмка: корпус EXIF 1–8, missing/non-square/conflicting density, crop/flip/rotate,
+  original SHA256 и последующее independent reopen после конверсии. Пока не выполнена.

@@ -15,9 +15,9 @@ public static class PrivateArtifactCleanupProtocol
     public static string Resolve(PrivateArtifactCleanupRequest request)
     {
         if (request.Version != 1 || string.IsNullOrWhiteSpace(request.Workspace) || request.Workspace.Length > 2048 ||
-            !Path.IsPathFullyQualified(request.Workspace) || request.ArtifactId == Guid.Empty || request.Format is not ("TIF" or "PDF"))
+            !Path.IsPathFullyQualified(request.Workspace) || request.ArtifactId == Guid.Empty || !NativeSourceFormat.IsSupported(request.Format))
             throw new ArgumentException("Invalid private artifact cleanup target.");
-        string root = Path.GetFullPath(request.Workspace), filename = request.ArtifactId.ToString("N") + (request.Format == "PDF" ? ".pdf" : ".tif");
+        string root = Path.GetFullPath(request.Workspace), filename = request.ArtifactId.ToString("N") + NativeSourceFormat.Extension(request.Format);
         string target = Path.GetFullPath(Path.Combine(root, filename));
         if (!string.Equals(Path.GetDirectoryName(target), root.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Private artifact escaped its workspace.");

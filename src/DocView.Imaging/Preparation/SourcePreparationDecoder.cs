@@ -14,9 +14,10 @@ namespace DocView.Imaging;
 public sealed class SourcePreparationDecoder : IDisposable
 {
     private bool pdfInitialized, disposed;
+    private readonly IRasterPageDecoder? rasterDecoder;
 
     /// <summary>Creates the bounded engine; PDFium initializes lazily for a PDF source only.</summary>
-    public SourcePreparationDecoder() { }
+    public SourcePreparationDecoder(IRasterPageDecoder? rasterDecoder = null) { this.rasterDecoder = rasterDecoder; }
 
     /// <summary>Exclusively creates the private copy, inspects native headers and publishes exactly one final Ready receipt.</summary>
     /// <param name="request">Trusted private adapter paths and optional authorized file metadata.</param>
@@ -54,7 +55,12 @@ public sealed class SourcePreparationDecoder : IDisposable
             }
             // Native libraries borrow this immutable file while one read lease excludes concurrent Windows writers/deleters.
             using var prepared = File.Open(request.PreparedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            int count = format == "TIF" ? InspectTiff(request, bytes, publish) : InspectPdf(request, bytes, publish);
+            int count = format switch
+            {
+                "TIF" => InspectTiff(request, bytes, publish),
+                "PDF" => InspectPdf(request, bytes, publish),
+                _ => InspectRaster(request, bytes, format, prepared, publish)
+            };
             publish(new("Ready", count, bytes, format, [], hash));
         }
         catch
@@ -71,12 +77,22 @@ public sealed class SourcePreparationDecoder : IDisposable
         if (read >= 4 && (header[0] == (byte)'I' && header[1] == (byte)'I' && header[2] == 42 && header[3] == 0 ||
             header[0] == (byte)'M' && header[1] == (byte)'M' && header[2] == 0 && header[3] == 42)) return "TIF";
         if (header.IndexOf("%PDF-"u8) >= 0) return "PDF";
+        foreach (string format in new[] { "JPG", "PNG", "BMP" }) if (NativeSourceFormat.Matches(format, header)) return format;
         throw new NotSupportedException("Unsupported native source format.");
     }
     /// <summary>Restricts decoder inputs/working copies to the currently implemented native formats.</summary>
-    private static bool HasExtension(string path, string format) => format == "PDF" ?
-        Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase) :
-        Path.GetExtension(path).Equals(".tif", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(path).Equals(".tiff", StringComparison.OrdinalIgnoreCase);
+    private static bool HasExtension(string path, string format) => NativeSourceFormat.FromPath(path) == format;
+
+    /// <summary>Inspects a local raster without decoding pixels; raw density/orientation remain separate from normalized coordinates.</summary>
+    private int InspectRaster(SourcePreparationRequest request, long bytes, string format, Stream prepared, Action<SourcePreparationReply> publish)
+    {
+        ValidateCount(1, request);
+        var raw = rasterDecoder?.Inspect(request.PreparedPath, format) ?? throw new NotSupportedException("Raster inspection backend unavailable.");
+        raw.Validate(); var dpi = RasterDensityReader.Read(prepared, format); bool transpose = raw.Orientation >= 5;
+        var page = new NativeEditingPage(0, transpose ? raw.Height : raw.Width, transpose ? raw.Width : raw.Height,
+            transpose ? dpi.Y : dpi.X, transpose ? dpi.X : dpi.Y, Raster: new(raw.Width, raw.Height, raw.Orientation, dpi.X, dpi.Y));
+        publish(new("Pages", 1, bytes, format, [page])); return 1;
+    }
 
     /// <summary>Walks the directory chain once, preserving original resolution/orientation without decoding strips.</summary>
     private static int InspectTiff(SourcePreparationRequest request, long bytes, Action<SourcePreparationReply> publish)

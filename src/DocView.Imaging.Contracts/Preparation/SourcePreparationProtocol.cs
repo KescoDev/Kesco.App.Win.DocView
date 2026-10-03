@@ -14,6 +14,23 @@ public sealed record NativePdfBox(double Left, double Bottom, double Right, doub
 /// This is an inspection summary, not a complete tag/annotation rewrite contract.</remarks>
 public sealed record NativeTiffPage(int RawWidth, int RawHeight, int Orientation, double? XResolution, double? YResolution, int Unit);
 
+/// <summary>Original local raster facts retained separately from normalized editing coordinates and output format.</summary>
+/// <remarks>Raw DPI may be absent independently on each axis. Orientation uses EXIF 1–8; no fallback density is
+/// invented. Unknown metadata/ICC/alpha/depth remain in the original artifact, not represented by these facts.</remarks>
+public sealed record NativeRasterPage(int RawWidth, int RawHeight, int Orientation, double? RawDpiX, double? RawDpiY)
+{
+    /// <summary>Validates single-page IPC facts and their normalized projection before retaining an artifact or inspecting layers.</summary>
+    public void Validate(NativeEditingPage page)
+    {
+        new RasterEncodedPage(RawWidth, RawHeight, Orientation).Validate();
+        if (page.SourcePageIndex != 0 || page.Tiff is not null || page.Pdf is not null || page.Raster != this ||
+            RawDpiX is { } x && (!double.IsFinite(x) || x <= 0) || RawDpiY is { } y && (!double.IsFinite(y) || y <= 0) ||
+            page.Width != (Orientation >= 5 ? RawHeight : RawWidth) || page.Height != (Orientation >= 5 ? RawWidth : RawHeight) ||
+            page.DpiX != (Orientation >= 5 ? RawDpiY : RawDpiX) || page.DpiY != (Orientation >= 5 ? RawDpiX : RawDpiY))
+            throw new InvalidDataException("Invalid normalized raster facts.");
+    }
+}
+
 /// <summary>Original PDF geometry required to reverse top-left normalization exactly once during preparation.</summary>
 /// <remarks>Null MediaBox/CropBox mean no direct page-dictionary entry, not absence of an inherited box.
 /// EffectiveBox is the native inherited/default media/crop intersection before rotation. A writer must keep
@@ -22,10 +39,10 @@ public sealed record NativeTiffPage(int RawWidth, int RawHeight, int Orientation
 public sealed record NativePdfPage(int QuarterTurns, NativePdfBox? MediaBox, NativePdfBox? CropBox, NativePdfBox EffectiveBox);
 
 /// <summary>One inspected source page without raster bytes or live native handles.</summary>
-/// <remarks>Width/Height are normalized top-left TIFF pixel or PDF point extents; density may be absent for TIFF.
+/// <remarks>Width/Height are normalized top-left raster/TIFF pixel or PDF point extents; raster density may be absent.
 /// Exactly one format-specific facts object must be present. SourcePageIndex is stable and zero-based.</remarks>
 public sealed record NativeEditingPage(int SourcePageIndex, double Width, double Height, double? DpiX, double? DpiY,
-    NativeTiffPage? Tiff = null, NativePdfPage? Pdf = null);
+    NativeTiffPage? Tiff = null, NativePdfPage? Pdf = null, NativeRasterPage? Raster = null);
 
 /// <summary>Bounded metadata batch, final working-copy receipt, or a sanitized terminal error.</summary>
 /// <remarks>Kind is Pages/Ready/Error; only Ready has the SHA256 receipt. Partial Pages never transfer file ownership.</remarks>
@@ -53,6 +70,6 @@ public static class SourcePreparationProtocol
             !Path.IsPathFullyQualified(request.PreparedPath) || string.Equals(Path.GetFullPath(request.SourcePath),
                 Path.GetFullPath(request.PreparedPath), StringComparison.OrdinalIgnoreCase) ||
             request.ExpectedBytes is <= 0 or > MaximumSourceBytes || request.ExpectedPages is < 0 or > MaximumPages ||
-            request.ExpectedFormat is not (null or "TIF" or "PDF")) throw new ArgumentException("Invalid source preparation request.");
+            request.ExpectedFormat is { } format && !NativeSourceFormat.IsSupported(format)) throw new ArgumentException("Invalid source preparation request.");
     }
 }

@@ -42,11 +42,13 @@ public static class AnnotationInspectionProtocol
         ArgumentNullException.ThrowIfNull(request); ArgumentNullException.ThrowIfNull(request.Page);
         if (request.Version != 1 || string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 ||
             !Path.IsPathFullyQualified(request.FilePath) || request.ExpectedBytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes ||
-            request.Format is not ("TIF" or "PDF") || request.ExpectedPages is < 1 or > SourcePreparationProtocol.MaximumPages ||
+            !NativeSourceFormat.IsSupported(request.Format) || request.ExpectedPages is < 1 or > SourcePreparationProtocol.MaximumPages ||
             request.Page.SourcePageIndex < 0 || request.Page.SourcePageIndex >= request.ExpectedPages || request.SourceCodePage is <= 0 ||
-            request.Format == "TIF" && (request.Page.Tiff is null || request.Page.Pdf is not null) ||
-            request.Format == "PDF" && (request.Page.Pdf is null || request.Page.Tiff is not null))
+            request.Format == "TIF" && (request.Page.Tiff is null || request.Page.Pdf is not null || request.Page.Raster is not null) ||
+            request.Format == "PDF" && (request.Page.Pdf is null || request.Page.Tiff is not null || request.Page.Raster is not null) ||
+            NativeSourceFormat.IsRaster(request.Format) && (request.ExpectedPages != 1 || request.Page.Raster is null))
             throw new ArgumentException("Invalid annotation inspection request.");
+        request.Page.Raster?.Validate(request.Page);
     }
     /// <summary>Rejects unknown kinds, oversized strings and impossible supported geometry before retaining IPC metadata.</summary>
     public static void Validate(NativeAnnotationMark mark)

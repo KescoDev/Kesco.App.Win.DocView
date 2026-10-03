@@ -1,5 +1,11 @@
 # DocView.Infrastructure
 
+Editing artifacts distinguish actual `SourceFormat` from preferred TIF/PDF output.
+Local JPG/PNG/BMP imports keep an immutable original-format lease through graph/
+undo ownership, render through the isolated raster backend, and return an explicit
+unsupported result for not-yet-implemented native conversion. No encoded preview
+is substituted for the save master. See [raster assignment](../../docs/features/document-raster-import-assignment.md).
+
 DocumentViewRuntimeOptions reads the internal startup boolean
 `DocumentView.FullPageCacheEnabled` and optional `DOCVIEW_FULL_PAGE_CACHE_ENABLED`
 override. No menu/settings toggle or reload timer. ProcessPageRenderer validates

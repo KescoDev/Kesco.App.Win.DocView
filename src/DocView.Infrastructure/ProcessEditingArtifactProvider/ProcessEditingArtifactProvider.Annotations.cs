@@ -47,7 +47,7 @@ public sealed partial class ProcessEditingArtifactProvider
             await artifact.EnterReaderAsync(linked.Token).ConfigureAwait(false); reading = true;
             await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); inspecting = true;
             var request = new AnnotationInspectionRequest(PrivateArtifactCleanupProtocol.Resolve(target), artifact.Bytes,
-                artifact.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.NativePages.Length,
+                artifact.SourceFormat, artifact.NativePages.Length,
                 artifact.NativePage(page.SourcePageIndex), sourceCodePage);
             var native = await worker.InspectAnnotationsAsync(request, linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();

@@ -1,5 +1,12 @@
 # DocView.Imaging.Contracts
 
+`NativeSourceFormat` describes private working encodings (including local JPG/PNG/BMP),
+not archive storage eligibility. `NativeRasterPage` retains raw orientation and
+independent optional DPI; normalized geometry is validated on both IPC ends.
+`IRasterPageDecoder` separates worker-only stream-backed inspection/preview from
+native output. Cleanup derives a canonical extension only from admitted formats.
+See [raster assignment](../../docs/features/document-raster-import-assignment.md).
+
 PageRequest has an optional normalized native region and a probe-only mode;
 PageReply/PageFrame may carry physical handle stamps plus an opaque copy identity.
 Missing evidence always means a cache miss. These additions carry no permission,

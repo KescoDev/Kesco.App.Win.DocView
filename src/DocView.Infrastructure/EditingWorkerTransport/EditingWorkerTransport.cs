@@ -188,7 +188,8 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
                 throw new SourcePreparationFailureException(reply.Error);
             }
             if (reply.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages || reply.Bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes ||
-                reply.Format is not ("TIF" or "PDF") || reply.Error is not null) throw new InvalidDataException("Unbounded preparation metadata.");
+                !NativeSourceFormat.IsSupported(reply.Format) || NativeSourceFormat.IsRaster(reply.Format) && reply.PageCount != 1 || reply.Error is not null)
+                throw new InvalidDataException("Unbounded preparation metadata.");
             if (count == 0) { count = reply.PageCount; bytes = reply.Bytes; format = reply.Format; pages.Capacity = count; }
             if (reply.PageCount != count || reply.Bytes != bytes || reply.Format != format) throw new InvalidDataException("Preparation metadata changed between batches.");
             if (reply.Kind == "Ready")
@@ -212,6 +213,12 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     /// <summary>Rejects impossible original/normalized geometry; native facts remain private to the technical writer adapter.</summary>
     private static void ValidatePage(NativeEditingPage page, string format)
     {
+        if (NativeSourceFormat.IsRaster(format))
+        {
+            if (page.Raster is null) throw new InvalidDataException("Missing native raster facts.");
+            page.Raster.Validate(page); return;
+        }
+        if (page.Raster is not null) throw new InvalidDataException("Unexpected native raster facts.");
         if (!double.IsFinite(page.Width) || !double.IsFinite(page.Height) || page.Width <= 0 || page.Height <= 0 ||
             page.DpiX is { } x && (!double.IsFinite(x) || x <= 0) || page.DpiY is { } y && (!double.IsFinite(y) || y <= 0))
             throw new InvalidDataException("Invalid normalized native geometry.");
