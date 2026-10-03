@@ -317,3 +317,8 @@ Managed bytes are immutable and owned by the placement caller; no native decode
 or signing occurs. Oversized/missing data is a safe error. Final commit must still
 verify exact selected bytes against a changed stamp definition, not just ID/length.
 
+IStampBitmapDecoder isolates selected-image decoding from permission/placement.
+Its returned straight-alpha pixels and physical DPI are technical preview data,
+never a committed stamp. The process adapter shares bounded admission with editor
+previews; no full-page cache is involved. BMP is the initial admitted format.
+

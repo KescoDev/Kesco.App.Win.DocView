@@ -186,3 +186,10 @@ serialization. The sentinel owns one <=4 MiB frame per call; AP decompression is
 still bounded by the outer native job, not by the managed size probe. Base page
 text/vectors are not replaced by a raster. Native fidelity at other resolutions,
 resource/text preservation, throughput and faults still require whole-stage tests.
+
+StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
+dimensions, palette/stride/offset/length and positive recorded density. It borrows
+encoded memory and reuses the bounded managed Wang decoder for one BGRA allocation.
+Wang's default bottom-left transparency is unchanged; DSP explicitly uses white.
+Other formats/density defaults remain unsupported pending full stamp capability.
+Native/IPC/pixel acceptance follows the complete B12 logic/visual phase.

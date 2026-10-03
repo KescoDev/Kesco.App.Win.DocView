@@ -59,3 +59,9 @@ PDF Burn now admits static original AP through native flatten with bounded
 before/after rendition validation and native reload, before spatial edits.
 No whole-page raster replaces PDF content. Unsupported flags/appearance cases
 still fail; native corpus/GUI/performance acceptance remains pending (DIV-097).
+
+--stamp-bitmap-v1-stdio accepts a versioned <=4 KiB header, at most 8 MiB raw encoded
+bytes and exact stdin EOF before processing. It returns actual DPI and bounded
+straight-alpha pixels, or a fixed safe failure code/nonzero exit. No paths, DB,
+signature mutation or content diagnostics. Initial engine admits BMP BI_RGB only;
+dedicated protocol/pixel/fault tests remain in the final B12 acceptance phase.

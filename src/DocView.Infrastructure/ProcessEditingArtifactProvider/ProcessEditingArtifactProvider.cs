@@ -32,7 +32,7 @@ public sealed class EditingImportChoice : IDisposable
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
 /// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
 public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader,
-    IEditingArtifactOutputPreparer, IEditingArtifactCacheValidator, IAsyncDisposable
+    IEditingArtifactOutputPreparer, IEditingArtifactCacheValidator, IStampBitmapDecoder, IAsyncDisposable
 {
     /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
@@ -375,6 +375,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         await preparationGate.WaitAsync().ConfigureAwait(false);
         try
         {
+            // Stamp decodes have no artifact reader; still observe their process exit before disposing provider lifetime.
+            await renderingGate.WaitAsync().ConfigureAwait(false); renderingGate.Release();
             ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); owned = leases.Values.ToArray(); }
             foreach (var lease in owned)
             {

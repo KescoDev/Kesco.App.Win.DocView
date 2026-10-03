@@ -150,3 +150,11 @@ Only an exact registered Windows lease with its continuously held read-share gua
 can pass, under reader admission and caller/lifetime cancellation. Other platforms
 decline reuse until their seal strategy is validated. This is not authorization;
 Application still rechecks the database. Full-page caching currently defaults off.
+
+ProcessEditingArtifactProvider.Stamps implements IStampBitmapDecoder using the same
+one-active/eight-wait preview admission and 512 MiB job-limited worker. Process
+startup runs on an owned pool task, while actual decoding remains out of process.
+Private bytes stream once without base64/files; header, pixels, EOF and actual exit
+are verified. A 30-second deadline/cancellation owns work through teardown, and
+shutdown explicitly drains render work without an artifact lease. Bitmap permission,
+placement, source revision checks and final database mutation remain in Application.

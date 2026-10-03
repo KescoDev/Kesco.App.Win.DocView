@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
 using DocView.Domain;
+using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
@@ -55,7 +56,7 @@ public sealed class DocumentStampCatalogService(DocumentSignatureService signatu
     /// <summary>Hard chooser metadata bound; an extra provider row signals overflow rather than silently hiding choices.</summary>
     public const int MaximumDefinitions = 4096;
     /// <summary>Maximum encoded bytes transferred for one selected stamp; decoded dimensions need their separate worker bound.</summary>
-    public const int MaximumAppearanceBytes = 8 * 1024 * 1024;
+    public const int MaximumAppearanceBytes = StampBitmapProtocol.MaximumEncodedBytes;
     private readonly TimeSpan deadline = Valid(timeout ?? TimeSpan.FromSeconds(30));
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));

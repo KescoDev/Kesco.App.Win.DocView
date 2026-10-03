@@ -1,8 +1,8 @@
 # B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
 
-Статус: анализ исходников и задание; metadata chooser read foundation реализован,
-и ограниченное чтение выбранного encoded bitmap реализованы; composition, native
-decode, placement/move/output и приёмка незавершены. Это часть
+Статус: реализованы metadata chooser read, ограниченное чтение выбранного encoded
+bitmap и BMP decode/worker/adapter foundation; остальные image formats,
+composition, placement/move/output и приёмка незавершены. Это часть
 [B12](document-editing-assignment.md), а не завершение B13 сохранения.
 
 ## Проверенные источники
@@ -64,7 +64,9 @@ decode, placement/move/output и приёмка незавершены. Это �
 2. **Рисунок выбранного определения:** отдельное чтение только после выбора,
    повторная capability и revision check; максимум 8 MiB encoded bytes, без выдачи
    всей коллекции. Декодирование в ограниченном worker; исходный DPI и color-key
-   transparency обычного штампа, непрозрачный ДСП. Неподдержанное содержимое —
+   transparency обычного штампа. `DocumentEnvironment.GetDSP` заранее делает белый
+   фон прозрачным: ДСП тоже имеет alpha, но использует white key, а не повторный
+   bottom-left key в `PageModel.SetStamp`. Неподдержанное содержимое —
    явная ошибка, без замены на текст/произвольный рисунок. Bytes не попадают в логи.
    `ReadAppearanceAsync` реализован: captured allowed choice, current signing review,
    один SQL blob с CASE/DATALENGTH guard, повторный полный review определений и
@@ -75,6 +77,30 @@ decode, placement/move/output и приёмка незавершены. Это �
    поэтому финальный commit ниже обязан сверять exact selected content отдельно.
    После реализации: focused format/verify, Release build 0 warnings/errors и
    четыре существующих ArchitectureTests PASS; SQL/native/GUI acceptance pending.
+   Native decode assignment before code: dedicated versioned one-shot private stdio
+   mode, <=4 KiB JSON header plus <=8 MiB raw input (no base64/temporary source path),
+   input EOF before decode; output metadata and <=4M-pixel straight-alpha BGRA,
+   verified output EOF/exit zero. Parent owns a 30 s cumulative deadline, shared
+   one-active/eight-wait render admission and the existing 512 MiB worker job.
+   Initial BMP capability: exact BITMAPFILEHEADER+40-byte BITMAPINFOHEADER, BI_RGB,
+   checked palette/stride/offset/length, positive recorded X/Y pixels-per-metre.
+   Reuse the managed bounded Wang DIB sample decoder, parameterizing only the
+   explicit color key; default Wang behavior must remain unchanged. Convert density
+   by 0.0254, not an invented screen DPI. Official legacy DSP.bmp inspected: 223x112,
+   indexed 8-bit BI_RGB, pixel offset 1078, length 26166, both densities 3780/m.
+   Decode owns one BGRA array; encoded input is borrowed without full-buffer clones.
+   PNG/JPEG/other BMP/absent-DPI cases remain explicit pending capabilities, not
+   silently rasterized by GDI or reported as complete stamp migration.
+   Implemented `StampBitmapProtocol`, `StampBitmapDecoder`, one-shot
+   `StampBitmapHost`, private transport and `IStampBitmapDecoder` on the existing
+   artifact provider. Raw source stays in memory/private stdin, not temporary files
+   or command-line arguments. Provider shutdown drains the rendering gate even for
+   stamp work with no artifact reader. Fixed errors and common timing logs contain
+   no pixels/encoded source/paths. Release build and focused format/verify pass;
+   the actual new decoder/IPC/fault/GUI corpus remains in final B12 acceptance.
+   После подключения: 33 существующих ImagingTests/ProcessRendererTests/
+   ArchitectureTests PASS (25 s). Это регрессии прежнего preview/границ, не проверка
+   нового stamp protocol или fidelity. Новые тесты следуют полному этапу.
 3. **Существующие слои:** actual signature row ID, kind/actor/employee-for, page,
    X/Y/Zoom/Rotate и отдельный page rotation. Lazy per-page overlay, revision
    invalidation, source rights checks. Не открывать физический editing owner для

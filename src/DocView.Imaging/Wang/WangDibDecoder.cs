@@ -12,8 +12,12 @@ namespace DocView.Imaging;
 internal static class WangDibDecoder
 {
     /// <summary>Checks all header/palette/stride bounds before allocation, then converts one bounded embedded bitmap.</summary>
-    internal static AnnotationRasterImage Decode(ReadOnlyMemory<byte> payload, CancellationToken token)
+    /// <param name="payload">Borrowed self-contained DIB bytes; no source copy or lifetime transfer.</param>
+    /// <param name="token">Owning worker cancellation checked before allocation and per scanline.</param>
+    /// <param name="transparentRgb">Optional explicit 24-bit RGB key for stamp artwork; null retains the original Wang bottom-left key.</param>
+    internal static AnnotationRasterImage Decode(ReadOnlyMemory<byte> payload, CancellationToken token, uint? transparentRgb = null)
     {
+        if (transparentRgb is > 0xFFFFFF) throw new ArgumentOutOfRangeException(nameof(transparentRgb));
         var bytes = payload.Span; token.ThrowIfCancellationRequested();
         if (bytes.Length < 40 || U32(bytes, 0) != 40 || U16(bytes, 12) != 1 || U32(bytes, 16) != 0)
             throw new UnsupportedDocumentFeaturesException();
@@ -63,6 +67,7 @@ internal static class WangDibDecoder
             }
         }
         int key = (height - 1) * width * 4; byte blue = pixels[key], green = pixels[key + 1], red = pixels[key + 2];
+        if (transparentRgb is { } color) { blue = (byte)color; green = (byte)(color >> 8); red = (byte)(color >> 16); }
         for (int y = 0; y < height; y++)
         {
             token.ThrowIfCancellationRequested();

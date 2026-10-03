@@ -47,3 +47,9 @@ TIFF Gray/BW, original-colour intent and bounded native Wang edits are connected
 explicit codepage/time remains private and no view filter enters output. Alpha/ICC/
 PDF conversion, stamp/full AP/mixed-format capabilities and new stage coverage remain pending;
 coverage follows all B12 logic/visual.
+
+StampBitmapProtocol defines one-shot private raw-binary input (8 MiB) and bounded
+straight-alpha BGRA output (shared four-million-pixel limit) with physical DPI.
+The <=4 KiB JSON header carries only version/size/explicit transparency mode;
+ordinary bottom-left and DSP white color keys remain distinct. No DB authority,
+base64, filenames or signature receipt are part of this technical protocol.
