@@ -25,3 +25,10 @@ allocates one bounded BGRA array, and rejects partial or animated native output.
 It performs no density inference, database access, orientation or color-key policy.
 Native calls run only in the parent's bounded worker job, whose deadline/cancellation
 kills and drains a stalled decoder. Pixel fidelity acceptance remains part of B12.
+
+`SkiaStampRasterizer` composes sequential immutable stamp layers into a private
+opaque frame using independent bitmap-to-page and page-to-frame affine maps.
+No rotated bitmap or page-sized intermediate is created; straight-alpha sources
+are pinned only through each draw. Producer owns layer ordering, lazy decoding,
+and authority. Caller discards partial destination pixels on error/cancellation.
+Composition transport and complete viewer/save wiring remain pending B12.

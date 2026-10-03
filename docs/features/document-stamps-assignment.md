@@ -157,6 +157,32 @@ composition, placement/move/output и приёмка незавершены. Э�
    No WPF composition or pixel rendering is claimed. Focused format/verify, Release
    build (0 warnings/errors), four existing architecture tests and plan consistency
    pass; new SQL/service/GUI acceptance follows the complete B12 stage.
+   Geometry assignment before implementation: follow `ImageModel.SetRawStamps`,
+   `PageModel.GetStampRectangleOnOriginal` and `ReadWriteDrawExtensions.DrawStamps`.
+   Restore source anchor from persisted rotated X/Y, derive integer rectangle size
+   from the stamp's physical inches and original page X/Y DPI (swap physical axes
+   for saved 90/270), then apply the original corner correction. Rotate the bitmap
+   axes by the inverse saved page rotation inside that rectangle, and apply the
+   server stamp angle about the legacy integer half-width/half-height center.
+   Compose the current source-to-viewport transform only afterward. No temporary
+   rotated bitmap, UI DIP coordinates or permanently changed page is necessary.
+   Stamp Zoom remains in DB review/CAS but does not scale this legacy editor path:
+   RawStamp has no Zoom and both preview/save DrawStamps use the same rectangle.
+   PDF input uses the verified legacy 200-DPI raster coordinate dimensions, not
+   PDF points; caller must supply that explicit page space. Do not infer it from
+   the current thumbnail size. Unknown DPI/invalid/overflow geometry fails.
+   Implement a pure bitmap-edge affine layout plus a worker-local Skia compositor
+   that borrows one opaque destination frame and sequential immutable stamp pixels.
+   Clip in the destination, preserve straight alpha, limit layers/pixels, and dispose
+   all pins/native objects on every exit. On failure the caller discards the partial
+   destination. No new native engine, DB write, cache or UI dependency. Final acceptance
+   covers 0/90/180/270, negative/server angle, odd dimensions, asymmetric DPI, PDF200,
+   saved/current rotations independently, viewport crop/flip, layering and alpha.
+   Implemented pure `StampGeometry.BitmapToPage` and portable `SkiaStampRasterizer`
+   with borrowed buffers, scoped native ownership and source/destination alias rejection.
+   Layout preserves integer legacy centers and explicitly ignores persisted Zoom for
+   this verified editor path. No compositor IPC, WPF composition or fidelity claim
+   yet. Release build/format pass; new geometry/pixel coverage follows all stage logic.
 4. **Placement/commit:** portable captured intent и предварительный слой без
    выдуманного DB ID. Dirty guard ведёт к реальному B13 receipt; пока его нет,
    исходный dirty draft не объявлять saved и stamp mutation не разрешать.

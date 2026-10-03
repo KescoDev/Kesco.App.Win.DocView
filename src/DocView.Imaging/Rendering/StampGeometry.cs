@@ -1,0 +1,51 @@
+using DocView.Imaging.Contracts;
+
+namespace DocView.Imaging;
+
+/// <summary>Pure replacement for legacy SetRawStamps/GetStampRectangleOnOriginal/DrawStamps coordinate preparation.</summary>
+/// <remarks>Preserves source pixel/DPI units, integer physical rectangle truncation and integer rotation center.
+/// No GDI, mutable page rotation, bitmap clone, viewport guess or DB mutation. Used by the isolated overlay
+/// producer before composing the current page-to-preview/output transform. Native/image ownership stays outside.</remarks>
+public static class StampGeometry
+{
+    /// <summary>Maps unrotated decoded bitmap edges to original-page edges, retaining the server's arbitrary stamp angle.</summary>
+    public static AnnotationRasterTransform BitmapToPage(StampPageSpace page, StampBitmap bitmap, StampPlacement placement)
+    {
+        ArgumentNullException.ThrowIfNull(page); ArgumentNullException.ThrowIfNull(bitmap); ArgumentNullException.ThrowIfNull(placement);
+        if (page.Width <= 0 || page.Height <= 0 || !Density(page.DpiX) || !Density(page.DpiY) ||
+            !Density(bitmap.DpiX) || !Density(bitmap.DpiY) || bitmap.Image is not { Width: > 0, Height: > 0 } image ||
+            placement.SavedPageRotation is not (0 or 90 or 180 or 270)) throw new UnsupportedDocumentFeaturesException();
+        int turns = placement.SavedPageRotation / 90;
+        double inchWidth = image.Width / bitmap.DpiX, inchHeight = image.Height / bitmap.DpiY;
+        int width = Dimension((turns % 2 == 0 ? inchWidth : inchHeight) * page.DpiX);
+        int height = Dimension((turns % 2 == 0 ? inchHeight : inchWidth) * page.DpiY);
+        double x = placement.X, y = placement.Y;
+        // Undo the stored page rotation before correcting which source corner the displayed top-left represented.
+        (x, y) = turns switch
+        {
+            1 => (y, page.Height - x - height),
+            2 => (page.Width - x - width, page.Height - y - height),
+            3 => (page.Width - y - width, x),
+            _ => (x, y)
+        };
+        double centerX = width / 2, centerY = height / 2;
+        double radians = (placement.StampRotation % 360) * Math.PI / 180;
+        double cosine = Math.Cos(radians), sine = Math.Sin(radians);
+        (double X, double Y) Map(double bitmapX, double bitmapY)
+        {
+            double u = bitmapX / image.Width, v = bitmapY / image.Height;
+            (u, v) = turns switch { 1 => (v, 1 - u), 2 => (1 - u, 1 - v), 3 => (1 - v, u), _ => (u, v) };
+            double localX = u * width - centerX, localY = v * height - centerY;
+            return (x + centerX + localX * cosine - localY * sine, y + centerY + localX * sine + localY * cosine);
+        }
+        var origin = Map(0, 0); var right = Map(image.Width, 0); var bottom = Map(0, image.Height);
+        var result = new AnnotationRasterTransform((right.X - origin.X) / image.Width, (right.Y - origin.Y) / image.Width,
+            (bottom.X - origin.X) / image.Height, (bottom.Y - origin.Y) / image.Height, origin.X, origin.Y);
+        result.Validate(); return result;
+    }
+
+    private static bool Density(double value) => double.IsFinite(value) && value > 0;
+    /// <summary>Legacy rectangle construction truncates positive physical extents to whole source pixels.</summary>
+    private static int Dimension(double value) => double.IsFinite(value) && value >= 1 && value <= int.MaxValue
+        ? (int)value : throw new UnsupportedDocumentFeaturesException();
+}

@@ -197,3 +197,9 @@ The result preserves straight alpha and applies the same ordinary/DSP color key.
 ICC/HDR/EXIF/animation/16-bit and missing-density inputs remain explicit unsupported
 capabilities; no source copy, guessed physical size or GDI fallback is introduced.
 Native/IPC/pixel acceptance follows the complete B12 logic/visual phase.
+
+StampGeometry maps decoded bitmap edges to original page pixels using verified
+legacy stored-rotation, physical DPI, integer rectangle and stamp-center semantics.
+PDF callers explicitly supply legacy 200-DPI space; viewport dimensions never stand
+in for source units. It has no allocation/native/UI/DB side effects. The compositor
+then applies current crop/flip/rotation through a separate page-to-frame map.
