@@ -122,17 +122,7 @@ internal static class TiffPhysicalPageEncoder
     /// <summary>Integer centre mapping: inverse editor rotation/flips, crop offset, then inverse original TIFF orientation.</summary>
     private static (int X, int Y) ToRawPixel(NativeOutputPage page, int x, int y)
     {
-        int w = (int)page.Crop.Width, h = (int)page.Crop.Height;
-        (int X, int Y) normalized = page.QuarterTurns switch
-        {
-            0 => (x, y),
-            1 => (y, h - 1 - x),
-            2 => (w - 1 - x, h - 1 - y),
-            3 => (w - 1 - y, x),
-            _ => throw new ArgumentException("Invalid TIFF editor rotation.")
-        };
-        int nx = (int)page.Crop.X + (page.Crop.FlipX ? w - 1 - normalized.X : normalized.X);
-        int ny = (int)page.Crop.Y + (page.Crop.FlipY ? h - 1 - normalized.Y : normalized.Y);
+        var (nx, ny) = NativePixelGeometry.ToNormalizedSource(page.Crop, page.QuarterTurns, x, y);
         var original = page.Page.Tiff!;
         return original.Orientation switch
         {

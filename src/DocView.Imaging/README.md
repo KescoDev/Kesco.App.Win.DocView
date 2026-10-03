@@ -221,8 +221,23 @@ ordering and author-group view filters match the Wang path. The preview never
 grants master conversion. Admitted isotropic-DPI JPEG notes can be projected to
 PDF point bounds/stroke widths with unchanged physical font size and vector AP;
 the base JPEG still passes exact encoded-stream verification after output reopen.
-Non-square note conversion, note Burn/mirror, PNG/BMP output and full native
+Non-square note conversion, note Burn/mirror, PNG/broader BMP output and full native
 acceptance remain explicit pending capabilities rather than silently dropped layers.
+
+`BmpTiffDocumentOutputWriter` adds the canonical BMP24 → TIFF path without using a
+preview master. It validates each sealed source's hash/header/native facts, reads
+only the inverse source window per 256x256 tile, swaps BGR to RGB and losslessly
+encodes the exact cropped/flipped/rotated samples. `NativePixelGeometry` is shared
+with the existing TIFF physical writer. No full-page bitmap or unregistered
+temporary artifact is allocated. Its managed TiffStream adapter bounds writes,
+seeks and cancellation while the caller owns durable flush/disposal. Closed-output
+decoding must match each page's prepared tile digest, geometry and native density.
+Supported density uses the legacy binary32 TIFF boundary; unknown DPI stays null.
+An incomplete one-axis density pair remains unsupported because the library's
+paired resolution field would otherwise materialize an invalid zero for the absent axis.
+Pure BMP inputs can produce ordered multipage output. Mixed inputs, broader BMP
+color/alpha/precision and Keep/Burn of new notes remain gated pending their adapters.
+This foundation has not yet passed the new native/independent-reader/GUI corpus.
 
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
 dimensions, palette/stride/offset/length and positive recorded density. It borrows

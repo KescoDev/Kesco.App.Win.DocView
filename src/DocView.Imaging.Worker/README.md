@@ -74,6 +74,12 @@ versioned metadata, native Form AP and closed-output metadata verification.
 Unknown original annotations retain native rendering; own note authoring preserves
 captured text direction after native page rotation. New note fidelity/font/GUI acceptance
 remains pending; see [assignment](../../docs/features/pdf-note-authoring-assignment.md).
+
+Pure raster TIFF output is separately admitted by `BmpTiffDocumentOutputWriter`
+for canonical BMP24 only. The same framed plan, registered parent-owned target,
+job/deadline and complete Ready/exit contract apply. It creates no intermediate
+files, writes bounded lossless tiles and verifies decoded sample digests on reopen.
+Unsupported mixed/profile/annotation conversions fail before output publication.
 No whole-page raster replaces PDF content. Unsupported flags/appearance cases
 still fail; native corpus/GUI/performance acceptance remains pending (DIV-097).
 

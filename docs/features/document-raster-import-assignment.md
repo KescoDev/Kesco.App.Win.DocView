@@ -95,6 +95,50 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Контракт BMP → TIF до реализации (04.10.2026)
+
+Первый native путь — canonical BMP BITMAPINFOHEADER40, BI_RGB 24-bit, offset54,
+без palette/ICC/alpha/extra tail, один frame. Разрешены top-down/bottom-up storage,
+исходные размеры <=32 Mp, crop/flips/quarter-turns, Preserve/Color. Неподдержанные
+header/precision/colour/annotation capabilities отклонять до создания output.
+Чисто BMP включённые страницы могут образовать многостраничный TIFF; mixed TIF/BMP
+остаётся отдельным расширением. Keep/Burn новых заметок здесь пока требует writer;
+явный Remove может исключить заметки, но автоматического Keep→Burn нет.
+
+Использовать уже существующий NativeOutputPlan/owned registered output target,
+отдельный worker-only writer без промежуточных неучтённых файлов. Для каждого
+выходного tile256 найти обратное source window, прочитать только contiguous
+отрезки его строк, поменять BGR→RGB и разместить samples через общий integer
+crop/flip/rotation map. Максимум два RGB tile buffers по192 KiB, без полного
+страничного bitmap, UI кода или preview master. Lossless Deflate, RGB8 contig,
+orientation1; набор всех tile offsets определяется TIFF library. Managed stream
+adapter ограничивает bytes/seek/cancellation и не владеет caller FileStream.
+Каждый исходник защищён read guard с повторной size/SHA256/native-facts проверкой.
+После закрытия output: reopen, точные geometry/layout/DPI/tile count и SHA256
+decoded tiles против подготовленных samples. Затем file SHA256/receipt; ошибка
+оставляет cleanup у provider и не меняет source graph/dirty/save checkpoint.
+
+Точность DPI: legacy `ReadWriteDrawExtensions.SetResolutionInInchTiffTags`
+(1686–1690) принимает **float**; LibTiff `TiffDirectory.td_xresolution/yresolution`
+также float. При BMP conversion писать фактическое single-precision значение.
+Receipt comparison допускает только exact исходный DPI **или** exact
+`(double)(float)expected`, исключительно для TIFF; не произвольный epsilon,
+не guessed density, не null→96. Исходный graph и bytes сохраняют исходную плотность.
+Обе неизвестные оси остаются absent. Только одна неизвестная ось пока отклоняется:
+LibTiff использует общий FieldBit.Resolution для X/Y и через SetField записал бы
+вторую ось как 0; подменять её значением первой или default нельзя. Для такого
+случая требуется расширение native tag writer, а не ослабление проверки receipt.
+TIFF→TIFF raw/native writer продолжает проверять собственные native facts точно;
+pixels/dimensions не масштабируются ради этой границы представления. Provider и
+Application используют единый контракт сравнения, PDF остаётся с прежней point
+tolerance и DPI72. Это воспроизведение native precision legacy, не новая бизнес-логика.
+
+Источники: [LibTiff directory fields](https://github.com/BitMiracle/libtiff.net/blob/master/LibTiff/Internal/TiffDirectory.cs),
+[managed TiffStream ownership](https://github.com/BitMiracle/libtiff.net/blob/master/LibTiff/TiffStream.cs).
+Приёмка: non-square/missing/rounding-boundary DPI, bottom-up, tile edges, all D4,
+source hash, corrupted/truncated header/rows, output budget/cancellation, decoded
+pixel proof; новые tests/GUI следуют завершению всей B12 logic/visual.
+
 Текущее исполнение: source-format contracts, header/density inspection, immutable
 lease import, Skia preview с orientation/crop/flip/rotation и strict IPC projection
 подключены. JPEG/PNG/BMP дают пустой native Wang/PDF layer set после повторной
@@ -102,9 +146,19 @@ lease import, Skia preview с orientation/crop/flip/rotation и strict IPC proje
 reopen и общей output geometry подключена. Новый draft preview Frame/Marker/Text/Note
 для локальных raster подключён через общий compositor; выбранные новые заметки JPEG
 переносятся в PDF по описанному isotropic DPI/Keep контракту и проверяются при reopen.
-PDF writer не запускает flatten на странице без annotations. Mono conversion,
+PDF writer не запускает flatten на странице без annotations. Canonical BMP24 → TIF
+подключён через `BmpTiffDocumentOutputWriter`: source guards/hash, две tile-sized
+RGB/BGR области, общая integer geometry, ограниченный managed stream, decoded-tile
+digest при closed reopen и единая проверка container precision в Application/provider.
+Пока Keep/Burn новых BMP-заметок, другие BMP profiles, mono conversion,
 прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
+
+После подключения canonical BMP24 → TIF (04.10.2026): Release build без warnings/errors,
+focused format/verify, 33 существующих ImagingTests/ProcessRendererTests/ArchitectureTests
+PASS (21 s), plan consistency 42/21. Native BMP corpus и проверка независимым reader
+ещё не выполнены; decoded-tile digest в writer проверяет запись подготовленных samples,
+но сам по себе не доказывает корректность исходного crop/flip/rotation mapping.
 
 После подключения raster note preview/JPEG note output (04.10.2026): Release build
 без warnings/errors, focused format/verify, 33 существующих ImagingTests/

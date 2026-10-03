@@ -52,7 +52,8 @@ public sealed partial class ProcessEditingArtifactProvider
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
         bool jpegPdf = graph.Format == EditingOutputFormat.Pdf && ordered.All(value => value.Lease.SourceFormat is "JPG" or "PDF");
-        if (!jpegPdf && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
+        bool bmpTiff = graph.Format == EditingOutputFormat.Tiff && ordered.All(value => value.Lease.SourceFormat == "BMP");
+        if (!jpegPdf && !bmpTiff && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
             throw new DocumentContentException("Подготовка TIF/PDF из локального растрового файла ещё не подключена. Исходник и черновик сохранены.");
         if (!jpegPdf && ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
             throw new DocumentContentException("Преобразование смешанных форматов ещё не подключено. Черновик сохранён.");
@@ -121,7 +122,7 @@ public sealed partial class ProcessEditingArtifactProvider
             for (int index = 0; index < included.Length; index++)
             {
                 nativePages[index].Validate(); var expected = EditingOutputGeometry.For(included[index], graph.Format);
-                if (!MatchingOutputGeometry(nativePages[index], expected)) throw new InvalidDataException("Prepared output geometry mismatch.");
+                if (!EditingOutputGeometry.MatchesPrepared(nativePages[index], expected, graph.Format)) throw new InvalidDataException("Prepared output geometry mismatch.");
             }
             guard = File.Open(outputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (guard.Length != receipt.Bytes) throw new InvalidDataException("Prepared output changed after inspection.");
@@ -148,12 +149,6 @@ public sealed partial class ProcessEditingArtifactProvider
             finally { for (int index = readers - 1; index >= 0; index--) ordered[index].Lease.ExitReader(); }
         }
     }
-
-    /// <summary>Allows only native float coordinate tolerance; never infers scale or accepts a different coordinate space/DPI.</summary>
-    private static bool MatchingOutputGeometry(EditingPageGeometry actual, EditingPageGeometry expected) =>
-        actual.Space == expected.Space && actual.DpiX == expected.DpiX && actual.DpiY == expected.DpiY &&
-        Math.Abs(actual.Width - expected.Width) <= Math.Max(0.001, Math.Abs(expected.Width) * 0.000001) &&
-        Math.Abs(actual.Height - expected.Height) <= Math.Max(0.001, Math.Abs(expected.Height) * 0.000001);
 
     /// <summary>Captures only complete authoring metadata; native writer rechecks actual source identity and exact representation.</summary>
     private static NativeAnnotationEdit NativeEdit(EditingAnnotation mark)

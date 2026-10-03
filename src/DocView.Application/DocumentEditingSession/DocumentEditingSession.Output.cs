@@ -52,9 +52,7 @@ public sealed partial class DocumentEditingSession
                 token.ThrowIfCancellationRequested();
                 var expected = EditingOutputGeometry.For(included[index], snapshot.Format);
                 var actual = candidate.NativePages[index];
-                if (actual.Space != expected.Space || actual.DpiX != expected.DpiX || actual.DpiY != expected.DpiY ||
-                    Math.Abs(actual.Width - expected.Width) > Math.Max(0.001, expected.Width * 0.000001) ||
-                    Math.Abs(actual.Height - expected.Height) > Math.Max(0.001, expected.Height * 0.000001))
+                if (!EditingOutputGeometry.MatchesPrepared(actual, expected, snapshot.Format))
                     throw new InvalidDataException("Prepared native page geometry differs from the captured output.");
             }
             token.ThrowIfCancellationRequested();
