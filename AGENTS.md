@@ -29,6 +29,20 @@ older branch/publication instructions below:
   formatting focused and avoid unrelated repository-wide churn. Formatting does
   not replace builds/tests; revalidate semantic changes and keep generated files,
   legacy reference code and transient artifacts out of this workflow.
+- **Full-page rendition cache (user clarification 2026-10-03):** reliable bounded
+  caching for repeat page opening from a thumbnail is permitted and enabled by
+  default for adapters that can validate cached source evidence. This supersedes
+  the earlier request to disable it by default. Provide an internal application
+  configuration flag to disable it completely; do not add a UI/menu/settings
+  toggle. Keep a separate bounded thumbnail cache and the current displayed frame.
+  A hit must recheck current authority, exact image revision, effective rotation
+  and physical source evidence; caching grants no access and never substitutes
+  for database/file validation. Unknown/mismatched evidence means decode again,
+  not reuse. No eager document-wide full-frame loading; lazy visible work remains
+  mandatory. Bound entries/bytes, evict deterministically, cancel obsolete work
+  and release references at session close. Disabled mode does not read/populate
+  the full-page cache. Document config defaults and validation limits.
+  Required contract/config details: [Full-page cache](docs/features/document-page-cache.md).
 - **Mandatory execution source for every agent:** perform migration stages only
   according to the detailed assignments in
   [Full migration assignments B00–B20](docs/migration-agent-plan.md), supported by

@@ -13,7 +13,7 @@ namespace DocView.Infrastructure;
 /// a 512 MiB Windows job. Cancellation/invalid transport kills only the owned process; the next call restarts it.
 /// No file reads or codec calls happen on the WPF thread. Composition root disposes after presentation closes.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger) : IImagePageRenderer
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger) : IImagePageRenderer, IImagePageCacheValidator
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -36,7 +36,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             foreach (string root in image.ArchiveRoots.Take(16))
             {
                 var request = new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format), pageIndex, maxWidth, maxHeight,
-                    quarterTurns,image.DeclaredBytes,image.Format,image.DeclaredPages);
+                    quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages);
                 PageProtocol.Validate(request);
                 EnsureStarted();
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
@@ -55,11 +55,15 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 {
                     if (reply.ByteCount != 0) throw new InvalidDataException("Invalid error frame.");
                     if (reply.Error == "MissingFile") continue;
-                    throw new PreviewException(reply.Error switch { "IntegrityViolation" => "Файл изображения не соответствует его данным в БД. Обновите документ и проверьте архивную копию.",
+                    throw new PreviewException(reply.Error switch
+                    {
+                        "IntegrityViolation" => "Файл изображения не соответствует его данным в БД. Обновите документ и проверьте архивную копию.",
                         "UnsupportedContent" => "Изображение содержит аннотации TIFF или формы PDF, просмотр которых ещё не реализован. Используйте исходный DocView.",
                         "Unsupported" => "Формат или размер блока изображения пока не поддерживается.",
-                        "PageRange" => "Страница больше недоступна. Откройте документ заново.", "AccessDenied" => "Нет доступа к файлу изображения.",
-                        _ => "Не удалось прочитать страницу: файл повреждён, защищён паролем или имеет неподдерживаемые данные." });
+                        "PageRange" => "Страница больше недоступна. Откройте документ заново.",
+                        "AccessDenied" => "Нет доступа к файлу изображения.",
+                        _ => "Не удалось прочитать страницу: файл повреждён, защищён паролем или имеет неподдерживаемые данные."
+                    });
                 }
                 if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
                     (long)reply.Width * reply.Height > PageProtocol.MaxPixels || reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= pageIndex)
@@ -68,7 +72,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 linked.Token.ThrowIfCancellationRequested();
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     image.ImageId, pageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
-                return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds);
+                return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
+                    reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null);
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
@@ -82,12 +87,70 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         catch (Exception error)
         {
             if (acquired) await StopAsync().ConfigureAwait(false);
-            logger.LogError(error,"Decoder transport failed: {ExceptionType}", error.GetType().Name);
+            logger.LogError(error, "Decoder transport failed: {ExceptionType}", error.GetType().Name);
             throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
         }
         finally { if (acquired) gate.Release(); }
     }
 
+    /// <summary>Probes the same physical copy before a full-page cache hit; no page raster or whole-file hash is produced.</summary>
+    /// <remarks>One bounded request uses the existing private worker under the same serialized gate/20-second
+    /// deadline. Missing/changed/unknown evidence causes a miss. Invalid framing/access/timeout remains an
+    /// observed failure; the method never silently lends stale pixels. Copy identity is an opaque path digest,
+    /// not a filesystem path, authorization grant or cryptographic content checksum.</remarks>
+    public async Task<bool> IsSourceCurrentAsync(DocumentImage image, PageFrame cached, CancellationToken cancellationToken)
+    {
+        if (cached.SourceEvidence is not { CopyId: var copy, Stamp: { IsValid: true } expected } || copy == Guid.Empty) return false;
+        string? path = image.ArchiveRoots.Take(16).Select(root => ArchiveImagePath.Resolve(root, image.ImageId, image.Format))
+            .FirstOrDefault(candidate => CopyIdentity(candidate) == copy);
+        if (path is null) return false;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
+        bool acquired = false;
+        try
+        {
+            await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true; ObjectDisposedException.ThrowIf(disposed, this);
+            var request = new PageRequest(path, 0, 1, 1, ExpectedBytes: image.DeclaredBytes, ExpectedFormat: image.Format,
+                ExpectedPages: image.DeclaredPages, ProbeOnly: true); PageProtocol.Validate(request); EnsureStarted();
+            byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
+            if (json.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Unbounded cache probe.");
+            byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
+            var input = process!.StandardInput.BaseStream; var output = process.StandardOutput.BaseStream;
+            await input.WriteAsync(prefix, linked.Token).ConfigureAwait(false); await input.WriteAsync(json, linked.Token).ConfigureAwait(false);
+            await input.FlushAsync(linked.Token).ConfigureAwait(false); await output.ReadExactlyAsync(prefix, linked.Token).ConfigureAwait(false);
+            int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+            if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid cache probe reply.");
+            json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
+            var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing cache probe reply.");
+            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0)
+                throw new InvalidDataException("Cache probe returned an unexpected pixel frame.");
+            if (reply.Error == "MissingFile") return false;
+            if (reply.Error is not null) throw new PreviewException("Не удалось проверить исходный файл перед повторным просмотром. Обновите документ.");
+            linked.Token.ThrowIfCancellationRequested();
+            bool same = reply.SourceStamp is { IsValid: true } stamp && stamp == expected;
+            logger.LogDebug("Full-page cache source validated: image {ImageId}, match {Matches}", image.ImageId, same); return same;
+        }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested)
+        {
+            if (acquired) await StopAsync().ConfigureAwait(false);
+            if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
+            throw new PreviewException("Проверка исходного файла превысила время ожидания.");
+        }
+        catch (PreviewException) { throw; }
+        catch (Exception error)
+        {
+            if (acquired) await StopAsync().ConfigureAwait(false);
+            logger.LogWarning("Full-page cache source probe failed with {ExceptionType}", error.GetType().Name);
+            throw new PreviewException("Не удалось проверить кэш страницы. Повторите открытие документа.");
+        }
+        finally { if (acquired) gate.Release(); }
+    }
+    /// <summary>Stable opaque copy identity; no filenames are exposed in rendition evidence or logs.</summary>
+    private static Guid CopyIdentity(string path)
+    {
+        string normalized = Path.GetFullPath(path); if (OperatingSystem.IsWindows()) normalized = normalized.ToUpperInvariant();
+        byte[] hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(normalized)); return new(hash.AsSpan(0, 16));
+    }
     /// <summary>Creates the owned process and assigns resource/lifetime limits before any filename is sent.</summary>
     private void EnsureStarted()
     {

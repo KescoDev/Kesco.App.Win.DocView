@@ -176,10 +176,16 @@ internal static class Program
                 System.Globalization.CultureInfo.InvariantCulture, out int parsed) || parsed <= 0) throw new InvalidOperationException("Invalid archive copy destination.");
             copyDestination = parsed;
         }
+        var documentViewOptions = DocumentViewRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        foreach (string issue in documentViewOptions.Issues)
+            logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache disabled by configuration fallback: {IssueCode}", issue);
+        logging.CreateLogger<DocumentViewRuntimeOptions>().LogInformation("Full-page cache configuration: enabled {Enabled}, budget {CacheBytes}, entries {CacheEntries}",
+            documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
         var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,
             () => logging.CreateLogger<SimulatedContentRenderer>().LogInformation("Demo rendering held until owner cancellation")) :
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
-                logging.CreateLogger<ProcessPageRenderer>()), logging.CreateLogger<DocumentContentCatalog>());
+                logging.CreateLogger<ProcessPageRenderer>()), logging.CreateLogger<DocumentContentCatalog>(),
+            fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled));
         PreviewViewModel CreateContentPreview()
         {
             var view = new PreviewViewModel(documentSessions, logging.CreateLogger<PreviewViewModel>());

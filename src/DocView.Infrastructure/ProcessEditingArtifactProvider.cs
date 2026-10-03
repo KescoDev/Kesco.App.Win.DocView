@@ -31,7 +31,7 @@ public sealed class EditingImportChoice : IDisposable
 /// guard acquisition/release and large metadata mapping run on an owned pool task, never the caller's UI thread.
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
 /// This slice supports TIF/PDF imports; other client raster formats remain an explicit future adapter capability.</remarks>
-public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, IAsyncDisposable
+public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IAsyncDisposable
 {
     /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
@@ -43,6 +43,9 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
     private readonly string workspace;
     // One active copy/inspection controls native memory and transient disk growth across all document owners.
     private readonly SemaphoreSlim preparationGate = new(1, 1);
+    // Across all owners, one native display worker plus eight admitted waits bounds process/frame memory.
+    private readonly SemaphoreSlim renderingGate = new(1, 1);
+    private int admittedRenders;
     private readonly CancellationTokenSource lifetime = new();
     private readonly CancellationToken lifetimeToken;
     // Protects file ownership, retained-byte accounting and unused picker registrations; no IO runs under this lock.
@@ -112,6 +115,63 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
             }
             throw new DocumentContentException("Файл изображения отсутствует в доступных копиях архива.");
         }, token, access.Image.DocumentId, access.Image.ImageId);
+    }
+
+    /// <inheritdoc />
+    public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(page); page.Validate();
+        ArtifactLease artifact; PrivateArtifactCleanupRequest target;
+        lock (resourcesSync)
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+            if (source is not ArtifactLease candidate || !leases.TryGetValue(source.Id, out artifact!) || !ReferenceEquals(candidate, artifact) ||
+                !targets.TryGetValue(source.Id, out target!) || page.ArtifactId != source.Id || !page.IsIncluded ||
+                page.SourcePageIndex >= artifact.NativePages.Length || page.Geometry != artifact.NativePages[page.SourcePageIndex])
+                throw new ArgumentException("Render source is not this adapter's owned native page.");
+        }
+        PageProtocol.Validate(new(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight));
+        if (Interlocked.Increment(ref admittedRenders) > 9)
+        {
+            Interlocked.Decrement(ref admittedRenders);
+            return Task.FromException<PageFrame>(new DocumentContentException("Очередь просмотра черновиков заполнена. Повторите загрузку страницы."));
+        }
+        return RenderCoreAsync(artifact, target, page, maxWidth, maxHeight, token);
+    }
+    /// <summary>Owns one lease read registration and bounded native process through cancellation and actual exit.</summary>
+    private async Task<PageFrame> RenderCoreAsync(ArtifactLease artifact, PrivateArtifactCleanupRequest target, EditingPage page,
+        int maxWidth, int maxHeight, CancellationToken token)
+    {
+        bool reading = false, rendering = false;
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, artifact.ReaderLifetime, limit.Token);
+        try
+        {
+            // Lease gate comes first: a reader waiting on the global native budget is still cancellable/drainable by lease close.
+            await artifact.EnterReaderAsync(linked.Token).ConfigureAwait(false); reading = true;
+            await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); rendering = true;
+            var crop = page.Crop;
+            return await worker.RenderAsync(new(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
+                page.Transform.QuarterTurns, artifact.Bytes, artifact.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.NativePages.Length,
+                new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY)), linked.Token).ConfigureAwait(false);
+        }
+        catch (EditingPageRenderFailureException error)
+        {
+            throw new DocumentContentException(error.Code switch
+            {
+                "UnsupportedContent" => "Просмотр страницы с этими аннотациями TIFF или интерактивными формами PDF ещё не подключён. Исходные данные сохранены.",
+                "Unsupported" => "Страница или область обрезки превышает поддерживаемый бюджет декодера.",
+                "IntegrityViolation" => "Рабочая копия не соответствует проверенным данным изображения.",
+                _ => "Не удалось прочитать страницу рабочей копии. Черновик сохранён."
+            });
+        }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested && !token.IsCancellationRequested &&
+            !lifetimeToken.IsCancellationRequested && !artifact.ReaderLifetime.IsCancellationRequested)
+        { throw new TimeoutException("Editing preview deadline exceeded."); }
+        finally
+        {
+            if (rendering) renderingGate.Release(); if (reading) artifact.ExitReader(); Interlocked.Decrement(ref admittedRenders);
+        }
     }
 
     /// <inheritdoc />
@@ -243,10 +303,16 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
             if (!leases.TryGetValue(lease.Id, out var current) || !ReferenceEquals(current, lease)) return;
             target = targets.GetValueOrDefault(lease.Id);
         }
-        lease.ReleaseGuard();
-        if (target is null) throw new InvalidDataException("Lost editing file ownership.");
-        await CleanupTargetAsync(target).ConfigureAwait(false);
-        lock (resourcesSync) { if (leases.Remove(lease.Id)) retainedBytes -= lease.Bytes; }
+        await lease.StopReadersAsync().ConfigureAwait(false);
+        try
+        {
+            lease.ReleaseGuard();
+            if (target is null) throw new InvalidDataException("Lost editing file ownership.");
+            await CleanupTargetAsync(target).ConfigureAwait(false);
+            lock (resourcesSync) { if (leases.Remove(lease.Id)) retainedBytes -= lease.Bytes; }
+            lease.CompleteRelease();
+        }
+        finally { lease.ExitReader(); }
     }
     /// <summary>Current implemented native input formats; other raster imports must wait for their own conversion adapter.</summary>
     private static string Format(string path) => Path.GetExtension(path).ToUpperInvariant() switch
@@ -294,6 +360,11 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
         private readonly ProcessEditingArtifactProvider owner;
         private readonly FileStream guard;
         private readonly PreparedEditingSource nativeSource;
+        private readonly CancellationTokenSource readers = new();
+        private readonly CancellationToken readerLifetime;
+        // A borrowed render holds this gate through process exit; deletion acquires it only after canceling all readers.
+        private readonly SemaphoreSlim readerGate = new(1, 1);
+        private bool releasing;
         // Repeated window/session release awaits the same observed cleanup, never starts duplicate deletion.
         private readonly object releaseSync = new();
         private Task? release;
@@ -304,8 +375,30 @@ public sealed class ProcessEditingArtifactProvider : IEditingArtifactProvider, I
         public string Sha256 => nativeSource.Sha256;
         internal ArtifactLease(ProcessEditingArtifactProvider owner, Guid id, FileStream guard, PreparedEditingSource nativeSource,
             ImmutableArray<EditingPageGeometry> pages)
-        { this.owner = owner; Id = id; this.guard = guard; this.nativeSource = nativeSource; NativePages = pages; }
+        { this.owner = owner; Id = id; this.guard = guard; this.nativeSource = nativeSource; NativePages = pages; readerLifetime = readers.Token; }
+        internal CancellationToken ReaderLifetime => readerLifetime;
+        internal async Task EnterReaderAsync(CancellationToken token)
+        {
+            lock (releaseSync) { ObjectDisposedException.ThrowIf(releasing, this); }
+            await readerGate.WaitAsync(token).ConfigureAwait(false);
+            lock (releaseSync)
+            {
+                if (!releasing) return;
+                readerGate.Release(); throw new ObjectDisposedException(nameof(ArtifactLease));
+            }
+        }
+        /// <summary>Stops new readers, cancels queued/active native rendering and reserves the gate for observed file cleanup.</summary>
+        internal async Task StopReadersAsync()
+        {
+            lock (releaseSync) releasing = true;
+            try { await readers.CancelAsync().ConfigureAwait(false); }
+            catch (Exception error) { try { owner.logger.LogWarning("Editing reader cancellation failed with {ExceptionType}", error.GetType().Name); } catch { } }
+            await readerGate.WaitAsync().ConfigureAwait(false);
+        }
+        internal void ExitReader() => readerGate.Release();
+        internal void CompleteRelease() => readers.Dispose();
         internal void ReleaseGuard() => guard.Dispose();
-        public ValueTask DisposeAsync() { lock (releaseSync) return new(release ??= Task.Run(() => owner.ReleaseAsync(this))); }
+        public ValueTask DisposeAsync()
+        { lock (releaseSync) { releasing = true; return new(release ??= Task.Run(() => owner.ReleaseAsync(this))); } }
     }
 }

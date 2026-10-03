@@ -1,5 +1,13 @@
 # DocView.Infrastructure
 
+DocumentViewRuntimeOptions reads the internal startup boolean
+`DocumentView.FullPageCacheEnabled` and optional `DOCVIEW_FULL_PAGE_CACHE_ENABLED`
+override. No menu/settings toggle or reload timer. ProcessPageRenderer validates
+cached source evidence through its isolated worker: same opaque copy identity,
+read-only handle size/creation/last-write stamps and bounded header checks, no
+native page decode or whole-file hash. Metadata evidence is not a checksum.
+[Cache contract and limits](../../docs/features/document-page-cache.md).
+
 JsonSignaturePreferencesStore is the bounded local MessageOnEndSign implementation.
 One semaphore serializes genuine async stream I/O and atomic file replacement; blocking
 filesystem metadata starts on one owned worker. Composition disposes it after chooser

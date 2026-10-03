@@ -1,5 +1,13 @@
 # DocView.Application
 
+DocumentFullPageCache is a separate application-lifetime 128 MiB/eight-frame LRU
+for repeated full-page opening. DocumentContentCatalog rechecks current authority,
+exact revision/rotation/copy scope and optional technical source evidence before
+reuse, then rechecks DB state afterwards. Unknown evidence decodes again. Disabled
+mode never reads/populates this cache; visible thumbnail caching remains separate.
+The session registry owns invalidation/shutdown. Configuration and verification:
+[Full-page cache](../../docs/features/document-page-cache.md).
+
 B12 DocumentEditingNotifications publishes at most one latest immutable state per
 borrowed view (maximum sixteen subscriptions). Mutation actions/history remain
 ordered and never coalesced. Command receipts and notifications share a monotonic

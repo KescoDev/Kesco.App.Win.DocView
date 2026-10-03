@@ -6,6 +6,13 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
 
 ## Реализованная логика
 
+- Дополнение 03.10.2026: bounded full-page cache для repeat opening по thumbnail,
+  default enabled, internal startup config only, без UI toggle. Fresh DB/copy
+  scope + worker handle evidence до hit, DB check после; unknown evidence decode.
+  128 MiB/8 frames, close/generation eviction, thumbnails отдельно. 64 focused
+  tests PASS и оба real native GUI режима PASS (2 hits enabled, 0 disabled),
+  TIFF 116737622 bytes/200 pages и actual shutdown/source hashes. Это не B12
+  draft acceptance; details/limits: [Full-page cache](document-page-cache.md).
 - Domain: typed image/data variant identity, metadata, source ordering/main/data
   fallback. Наличие paper original, main и printed — независимые признаки.
 - Application: revalidated exact-image catalog/page/copies, immutable snapshot,

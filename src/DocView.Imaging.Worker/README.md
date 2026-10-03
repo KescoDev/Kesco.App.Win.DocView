@@ -18,4 +18,10 @@ ProcessEditingArtifactProvider owns their jobs, finite deadlines and confirmed
 zero exits. Copy/inspection never rewrites the source and never rasterizes all
 pages. Cleanup runs in a separate process so a filesystem stall is externally
 terminable; it never recursively deletes a directory. New B12 tests/GUI and actual
-editor render/write capabilities remain pending after full logic/visual.
+editor UI/write capabilities remain pending after full logic/visual.
+
+`--stdio` additionally accepts metadata-only cache probes with zero pixel bytes.
+B12 `--render-once-stdio` renders one bounded page from a borrowed private artifact
+using source-coordinate crop/flips/rotation; success requires the actual zero exit.
+The parent observes its deadline, worker exit and lease readers before deleting
+any private file. This does not implement document serialization or B13 saving.

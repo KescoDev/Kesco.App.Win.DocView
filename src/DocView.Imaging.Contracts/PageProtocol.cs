@@ -5,14 +5,39 @@ namespace DocView.Imaging.Contracts;
 /// Optional expected size/format and positive expected page count revalidate an authorized catalog's file facts.
 /// These checks do not claim a cryptographic content checksum; zero expected pages means unknown.</remarks>
 public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0,
-    long? ExpectedBytes=null,string? ExpectedFormat=null,int ExpectedPages=0);
+    long? ExpectedBytes = null, string? ExpectedFormat = null, int ExpectedPages = 0, PageRenderRegion? Region = null, bool ProbeOnly = false);
+
+/// <summary>Native top-left crop and original-axis flips, normalized after the file's own orientation.</summary>
+/// <remarks>TIFF uses integral pixels, PDF native points. QuarterTurns in PageRequest follows these flips.
+/// This is display geometry only; it never rewrites a source file or proves conversion/save fidelity.</remarks>
+public sealed record PageRenderRegion(double X, double Y, double Width, double Height, bool FlipX = false, bool FlipY = false)
+{
+    /// <summary>Rejects nonfinite/out-of-page geometry before decoder sampling or native viewport setup.</summary>
+    public void ValidateWithin(double sourceWidth, double sourceHeight, bool integralPixels)
+    {
+        if (!double.IsFinite(X) || !double.IsFinite(Y) || !double.IsFinite(Width) || !double.IsFinite(Height) ||
+            X < 0 || Y < 0 || Width <= 0 || Height <= 0 || X + Width > sourceWidth || Y + Height > sourceHeight ||
+            integralPixels && (X != Math.Truncate(X) || Y != Math.Truncate(Y) || Width != Math.Truncate(Width) || Height != Math.Truncate(Height)))
+            throw new ArgumentException("Invalid native render crop.");
+    }
+}
 
 /// <summary>Response header preceding tightly packed opaque BGRA32 pixels; errors contain a stable code, never codec text.</summary>
-public sealed record PageReply(int PageCount, int Width, int Height, int ByteCount, string? Error, long DecodeMilliseconds);
+public sealed record PageReply(int PageCount, int Width, int Height, int ByteCount, string? Error, long DecodeMilliseconds, PageFileStamp? SourceStamp = null);
 
 /// <summary>One bounded preview frame; ownership of Pixels transfers to the caller, which must not mutate shared UI data.</summary>
 /// <remarks>Contains a display rendition only. Original files, annotations and document contents are never rewritten.</remarks>
-public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds);
+public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds, PageSourceEvidence? SourceEvidence = null);
+
+/// <summary>Read-handle file evidence for cache reuse; it is metadata, not a cryptographic content checksum.</summary>
+public sealed record PageFileStamp(long Bytes, long CreationUtcTicks, long LastWriteUtcTicks)
+{
+    /// <summary>Whether all evidence fields are meaningful; unknown timestamps must never authorize a cache hit.</summary>
+    public bool IsValid => Bytes > 0 && CreationUtcTicks > 0 && CreationUtcTicks <= DateTime.MaxValue.Ticks &&
+        LastWriteUtcTicks > 0 && LastWriteUtcTicks <= DateTime.MaxValue.Ticks;
+}
+/// <summary>Opaque adapter copy identity plus worker-verified file metadata; no filename enters presentation state.</summary>
+public sealed record PageSourceEvidence(Guid CopyId, PageFileStamp Stamp);
 
 /// <summary>Shared framing and allocation limits enforced on both sides of the decoder process boundary.</summary>
 public static class PageProtocol
@@ -28,8 +53,9 @@ public static class PageProtocol
     {
         if (string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 || request.PageIndex < 0 ||
             request.MaxWidth is < 1 or > MaxDimension || request.MaxHeight is < 1 or > MaxDimension ||
-            request.QuarterTurns is < 0 or > 3||request.ExpectedBytes is <=0||request.ExpectedPages<0||
-            request.ExpectedFormat is not(null or "TIF" or "PDF")) throw new ArgumentException("Invalid render request.");
+            request.QuarterTurns is < 0 or > 3 || request.ExpectedBytes is <= 0 || request.ExpectedPages < 0 ||
+            request.ExpectedFormat is not (null or "TIF" or "PDF")) throw new ArgumentException("Invalid render request.");
+        request.Region?.ValidateWithin(double.MaxValue, double.MaxValue, integralPixels: false);
     }
 
     /// <summary>Fits a display rendition without exceeding dimensions or pixel capacity; source aspect ratio is preserved.</summary>

@@ -19,6 +19,20 @@ public sealed class ProcessRendererTests : IDisposable
         stub ? "Stub" : "Worker", stub ? "DocView.ImagingFixtures.exe" : "DocView.Imaging.Worker.exe"), NullLogger<ProcessPageRenderer>.Instance);
 
     [Fact]
+    public async Task RealCacheProbeAcceptsOnlySameUnmodifiedPhysicalCopyAndLeavesSourceUnchanged()
+    {
+        string path = ArchiveImagePath.Resolve(directory, 1, "PDF"); FixtureCorpus.WritePdf(path);
+        byte[] before = await File.ReadAllBytesAsync(path); var image = Image() with { DeclaredBytes = before.Length };
+        await using var renderer = Renderer(); var frame = await renderer.RenderAsync(image, 0, 100, 100, 0, default);
+        Assert.NotNull(frame.SourceEvidence); Assert.True(await renderer.IsSourceCurrentAsync(image, frame, default));
+        File.SetLastWriteTimeUtc(path, new DateTime(frame.SourceEvidence!.Stamp.LastWriteUtcTicks, DateTimeKind.Utc).AddSeconds(5));
+        Assert.False(await renderer.IsSourceCurrentAsync(image, frame, default));
+        Assert.False(await renderer.IsSourceCurrentAsync(image with { ArchiveRoots = [Path.Combine(directory, "another")] }, frame, default));
+        Assert.Equal(before, await File.ReadAllBytesAsync(path));
+        File.Delete(path); Assert.False(await renderer.IsSourceCurrentAsync(image, frame, default));
+    }
+
+    [Fact]
     public async Task RealWorkerRendersRecoversFromBadFilesAndFallsBackToExistingCopy()
     {
         FixtureCorpus.WritePdf(ArchiveImagePath.Resolve(directory, 1, "PDF"));

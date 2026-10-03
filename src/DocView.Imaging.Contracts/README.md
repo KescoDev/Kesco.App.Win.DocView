@@ -1,5 +1,10 @@
 # DocView.Imaging.Contracts
 
+PageRequest has an optional normalized native region and a probe-only mode;
+PageReply/PageFrame may carry physical handle stamps plus an opaque copy identity.
+Missing evidence always means a cache miss. These additions carry no permission,
+path or pixel payload in a probe reply. Cached pixel buffers remain immutable.
+
 Database/UI-neutral bounded page DTOs and IPC allocation limits. Application,
 Infrastructure and the isolated decoder share these contracts; this assembly
 references only .NET. PageFrame transfers ownership of opaque BGRA bytes to its

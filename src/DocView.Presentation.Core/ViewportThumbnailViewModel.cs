@@ -83,7 +83,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content) :
         var current = await content.RevalidatePageAsync(context, image, page, token);
         token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, 240, 320, (rotation + current.StoredQuarterTurns) % 4);
         if (cache.TryGet(key, out var cached)) return cached!;
-        var frame = await content.RenderAsync(context, image, page, 240, 320, rotation, token);
+        var frame = await content.RenderAsync(context, image, page, 240, 320, rotation, token, DocumentRenderPurpose.Thumbnail);
         var confirmed = await content.RevalidatePageAsync(context, image, page, token);
         token.ThrowIfCancellationRequested();
         if (confirmed.StoredQuarterTurns != current.StoredQuarterTurns) throw new DocumentContentException("Поворот страницы изменился. Обновите миниатюры.");

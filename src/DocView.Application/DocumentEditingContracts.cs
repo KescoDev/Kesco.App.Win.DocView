@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using DocView.Domain;
+using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
@@ -41,12 +42,24 @@ public interface IEditingArtifactProvider
     Task<IEditingArtifactLease> OpenImportAsync(EditingImportSelection selection, CancellationToken token);
 }
 
+/// <summary>Bounded native preview from an immutable editing source; original archive content remains read-only.</summary>
+/// <remarks>Application revalidates authority before/after this call. Adapter accepts only its own borrowed lease,
+/// resolves opaque identity privately and owns/cancels/drains its process/read registration. One successful result
+/// transfers only a bounded BGRA display buffer; this is not encoded file output or a persistence receipt.</remarks>
+public interface IEditingArtifactRenderer
+{
+    /// <summary>Renders one original native page with physical crop/flips/rotation, never the entire document.</summary>
+    Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token);
+}
+
 /// <summary>Captured typed request to the single editing consumer; it contains no callbacks or UI objects.</summary>
 public abstract record EditingRequest;
 /// <summary>Reads private graph state without fetching pixels or granting current permissions.</summary>
 public sealed record ReadEditingState : EditingRequest;
 /// <summary>Checks for revocation/external changes without mutating the page graph.</summary>
 public sealed record RevalidateEditing : EditingRequest;
+/// <summary>Exact graph/page preview; a changed revision is rejected before pixels can be published.</summary>
+public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight) : EditingRequest;
 /// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
 public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;
 /// <summary>Toggles original horizontal axes for one whole selected-page action.</summary>
@@ -112,4 +125,11 @@ public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, 
 /// <param name="State">Detached private metadata at this queue position, when available.</param>
 /// <param name="Error">Sanitized user-facing refusal/failure text, without provider/content details.</param>
 /// <param name="StateVersion">Local publication version shared with view notifications; not database/save authority.</param>
-public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null, long StateVersion = 0);
+/// <param name="Rendered">Owned display buffer only for a successful authorized render; never included in view-state broadcasts.</param>
+public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null,
+    long StateVersion = 0, EditingRenderedPage? Rendered = null);
+
+/// <summary>One authorized draft preview, bound to stable page identity and exact local graph revision.</summary>
+/// <remarks>Caller owns the buffer. Frame.PageCount describes its source artifact, while IncludedPages describes
+/// the output draft. Geometry uses the cropped/oriented native units; pixels never constitute saved content.</remarks>
+public sealed record EditingRenderedPage(Guid Page, long GraphRevision, int IncludedPages, EditingPageGeometry Geometry, PageFrame Frame);

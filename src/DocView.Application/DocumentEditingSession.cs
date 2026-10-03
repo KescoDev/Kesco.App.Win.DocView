@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Threading.Channels;
 using DocView.Domain;
+using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
@@ -25,8 +26,10 @@ public sealed class DocumentEditingSession : IAsyncDisposable
     private readonly DocumentEditingAccess access;
     private readonly DocumentEditingAccessService authorization;
     private readonly IEditingArtifactProvider provider;
+    private readonly IEditingArtifactRenderer renderer;
     private readonly ILogger<DocumentEditingSession> logger;
     private readonly DocumentEditingState graph;
+    private DocumentEditingSnapshot? capturedGraph;
     private readonly Dictionary<Guid, IEditingArtifactLease> artifacts = [];
     private readonly Channel<Pending> queue = Channel.CreateBounded<Pending>(new BoundedChannelOptions(QueueCapacity)
     { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
@@ -50,10 +53,10 @@ public sealed class DocumentEditingSession : IAsyncDisposable
 
     /// <summary>Transfers a validated prepared lease into a queue-owned graph; only the factory calls this constructor.</summary>
     internal DocumentEditingSession(DocumentEditingAccess access, IEditingArtifactLease source, DocumentEditingAccessService authorization,
-        IEditingArtifactProvider provider, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout)
+        IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout)
     {
         ValidateArtifact(source);
-        this.access = access; this.authorization = authorization; this.provider = provider; this.logger = logger;
+        this.access = access; this.authorization = authorization; this.provider = provider; this.renderer = renderer; this.logger = logger;
         this.operationTimeout = operationTimeout;
         lifetimeToken = lifetime.Token;
         graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
@@ -129,6 +132,8 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         {
             pending.Token.ThrowIfCancellationRequested();
             if (pending.Request is ReadEditingState) { outcome = "Unchanged"; return new(EditingRequestOutcome.Unchanged, Capture()); }
+            if (pending.Request is RenderEditingPage requested && requested.ExpectedRevision != graph.Revision)
+            { outcome = "StateChanged"; return new(EditingRequestOutcome.StateChanged, Capture()); }
             if (pending.Request is CloseEditingOwner close)
             {
                 var current = Capture();
@@ -153,6 +158,13 @@ public sealed class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if (pending.Request is RenderEditingPage render)
+            {
+                var rendered = await RenderAsync(render, pending.Token).ConfigureAwait(false);
+                outcome = rendered is null ? "Unavailable" : "Unchanged";
+                return new(rendered is null ? EditingRequestOutcome.Unavailable : EditingRequestOutcome.Unchanged, Capture(),
+                    rendered is null ? AvailabilityMessage() : null, Rendered: rendered);
+            }
             if (pending.Request is InsertEditingPages import)
                 applied = await InsertAsync(import, pending.Token).ConfigureAwait(false);
             else
@@ -173,6 +185,10 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         }
         catch (ArgumentException)
         { outcome = "Invalid"; return new(EditingRequestOutcome.Failed, Capture(), "Недопустимые параметры действия или страницы."); }
+        catch (TimeoutException)
+        { outcome = "TimedOut"; return new(EditingRequestOutcome.TimedOut, Capture(), "Превышено время обработки страницы; черновик сохранён."); }
+        catch (DocumentContentException error)
+        { outcome = "Failed"; return new(EditingRequestOutcome.Failed, Capture(), error.Message); }
         catch (Exception error)
         {
             logger.LogWarning("Editing action failed with {ExceptionType}", error.GetType().Name);
@@ -181,6 +197,24 @@ public sealed class DocumentEditingSession : IAsyncDisposable
             return new(EditingRequestOutcome.Failed, Capture(), "Не удалось подготовить или выполнить действие. Черновик сохранён.");
         }
         finally { logger.LogInformation("Editing action ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+    }
+
+    /// <summary>Renders the exact included page while the queue owns its lease, then rechecks permission before returning pixels.</summary>
+    private async Task<EditingRenderedPage?> RenderAsync(RenderEditingPage request, CancellationToken token)
+    {
+        if (request.Page == Guid.Empty || request.ExpectedRevision < 0 || request.MaxWidth is < 1 or > PageProtocol.MaxDimension ||
+            request.MaxHeight is < 1 or > PageProtocol.MaxDimension) throw new ArgumentException("Invalid editing render request.");
+        var current = Capture().Graph; var page = current.Pages.FirstOrDefault(value => value.Id == request.Page);
+        if (page is null || !page.IsIncluded || !artifacts.TryGetValue(page.ArtifactId, out var artifact))
+            throw new ArgumentException("Editing page is unavailable.");
+        var frame = await renderer.RenderAsync(artifact, page, request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        if (confirmed.Availability != DocumentEditingAvailability.Available) { availability = confirmed.Availability; return null; }
+        if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||
+            (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels is null || frame.Pixels.Length != (long)frame.Width * frame.Height * 4 ||
+            frame.PageCount != artifact.NativePages.Length) throw new InvalidDataException("Invalid editing frame.");
+        return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded), page.Transform.OutputGeometry(page.Geometry, page.Crop), frame);
     }
 
     /// <summary>Typed dispatch contains all domain mutation calls; no UI event can inject arbitrary graph callbacks.</summary>
@@ -266,7 +300,11 @@ public sealed class DocumentEditingSession : IAsyncDisposable
     private static ImmutableArray<Guid> Selection(ImmutableArray<Guid> values) => !values.IsDefault && values.Length <= DocumentEditingState.MaximumPages
         ? values : throw new ArgumentException("Invalid editing page selection.");
     /// <summary>Materializes metadata only on the consumer, so graph/history cannot race a state reader.</summary>
-    private DocumentEditingViewSnapshot Capture() => new(graph.Snapshot(), availability);
+    private DocumentEditingViewSnapshot Capture()
+    {
+        if (capturedGraph is null || capturedGraph.Revision != graph.Revision) capturedGraph = graph.Snapshot();
+        return new(capturedGraph, availability);
+    }
     /// <summary>Explains a frozen baseline without exposing paths, signature contents or hidden identities.</summary>
     private string AvailabilityMessage() => availability switch
     {

@@ -45,7 +45,8 @@ try{
         if($fixtures['DV-TEST-119'].Pages -ne 200 -or $fixtures['DV-TEST-119'].Bytes -lt 100000000){throw 'Expected compressed 100 MB/200 pages'}
     }finally{$connection.Dispose()}
     $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
-    $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.UseShellExecute=$false;$info.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$info.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
+    $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.UseShellExecute=$false;$info.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$info.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs';$info.EnvironmentVariables['DOCVIEW_LOG_LEVEL']='Debug'
+    $cacheEnabled=$env:DOCVIEW_FULL_PAGE_CACHE_ENABLED -ne 'false'
     $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned SQL-backed window created' 60
@@ -58,6 +59,11 @@ try{
         throw $initialFailure
     }
     Act 'select' $pdfId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'real SQL/PDF first page';Snapshot 'native-pdf';CaptureWorkers;$checks.Add('sql-pdf-native-codec-and-pixels')
+    Wait {$null -ne (Find 'Preview.Thumbnail.3')} 'PDF thumbnail targets realized'
+    Act 'select' 'Preview.Thumbnail.3';Wait {(Find 'Preview.Status').Current.Name -match '^Страница 3 из 3'} 'PDF third page selected by thumbnail'
+    Act 'select' 'Preview.Thumbnail.1';Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'PDF first page reopened by thumbnail'
+    Act 'select' 'Preview.Thumbnail.3';Wait {(Find 'Preview.Status').Current.Name -match '^Страница 3 из 3'} 'PDF third page reopened by thumbnail'
+    Snapshot 'native-pdf-repeat-thumbnail';$checks.Add('repeat-full-page-opening-by-real-thumbnail')
     Act 'select' $stressId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 200'} 'real compressed TIFF first page';CaptureWorkers
     $lane=Find 'Preview.Thumbnails';Wait {$null -ne (Find 'Preview.Thumbnail.1')} 'lazy thumbnail lane realized'
     Wait {(Find 'Preview.ThumbnailImage.1').Current.Name -eq 'Миниатюра страницы 1 загружена'} 'actual native thumbnail pixels published'
@@ -74,7 +80,12 @@ try{
     foreach($fixtureRow in $fixtures.Values){if((Get-FileHash -LiteralPath $fixtureRow.Path -Algorithm SHA256).Hash -ne $fixtureRow.Hash){throw 'Source document changed'}};$checks.Add('all-native-fixture-sources-unchanged')
     $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl'|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Fatal')}){throw 'Unexpected native viewer error/fatal'};$checks.Add('no-unexpected-error-or-fatal')
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;RealizedThumbnailContainers=$realized.Count;CompressedTiffBytes=$fixtures['DV-TEST-119'].Bytes;Pages=200;CodecSimulated=$false;MetadataSimulated=$false;ProductionParity=$false;VisualPercentageMeasured=$false})
+    $hits=@($records|Where-Object{$_.Properties.CacheOutcome -eq 'Hit'}).Count
+    if($cacheEnabled -and $hits -lt 2){throw 'Enabled full-page cache did not validate and reuse the repeated native PDF pages'}
+    if(-not $cacheEnabled -and $hits -ne 0){throw 'Disabled full-page cache reported a hit'}
+    if(-not ($records|Where-Object{$_.MessageTemplate -like 'Full-page cache configuration:*' -and $_.Properties.Enabled -eq $cacheEnabled})){throw 'Internal cache startup policy was not observed'}
+    $checks.Add('internal-full-page-cache-policy-and-observed-reuse')
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;FullPageCacheEnabled=$cacheEnabled;FullPageCacheHits=$hits;RealizedThumbnailContainers=$realized.Count;CompressedTiffBytes=$fixtures['DV-TEST-119'].Bytes;Pages=200;CodecSimulated=$false;MetadataSimulated=$false;ProductionParity=$false;VisualPercentageMeasured=$false})
 }catch{
     $failure=$_;if($handle -and $process -and -not $process.HasExited){try{Snapshot 'failure'}catch{}}
     if($handle -and $process -and -not $process.HasExited){try{$inspection=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 5;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'failure-ui.json') $inspection}catch{}}

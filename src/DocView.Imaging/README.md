@@ -1,5 +1,13 @@
 # DocView.Imaging
 
+PageDecoder.Probe checks one read-only physical copy without decoding its page;
+handle metadata is optional cache evidence, not a content checksum. Unknown stamps
+disable reuse. B12 native-region rendering now crops in source coordinates, samples
+bounded TIFF strips/tiles and uses PDFium device clipping without a whole-page
+bitmap, then applies display flips/rotation. Original files remain unchanged;
+this is preview rendering, not text-preserving file writing. New B12 crop/edit
+coverage and GUI remain pending after all stage logic/visual.
+
 B10 adds bounded file header/declared size/page-count validation under a read lease.
 FileMetadataMismatchException becomes a safe worker IntegrityViolation; callers
 must not mask it by trying another copy. This is not a full checksum/DB schema

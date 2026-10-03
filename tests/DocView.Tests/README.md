@@ -1,5 +1,13 @@
 # DocView.Tests
 
+DocumentFullPageCacheTests covers the internal startup flag, validated reuse,
+disabled/unknown-evidence modes, fresh authorization/revision, independent thumbnails,
+bounded LRU, cancellation and generation retirement. ProcessRendererTests additionally
+probes real PDF handles and rejects changed/removed/different archive copies.
+The supervised native-content GUI repeats page selection through thumbnails and
+checks observed cache policy; no UI setting is added. See
+[Full-page cache](../../docs/features/document-page-cache.md) for current evidence.
+
 FoundSearchTests/FoundSearchSqlStandTests/FoundSearchViewModelTests cover DIV-007
 atomic found-set replacement, intersection/addition, authorization, rollback,
 deadline/cancellation, paging and uncertain-write recovery. SQL tests preserve the

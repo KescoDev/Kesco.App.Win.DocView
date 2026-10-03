@@ -11,16 +11,18 @@ geometry, Application access recheck и owned operation session добавлен
 в одном consumer и удерживает leases graph/history; factory повторно проверяет
 baseline после source preparation. Concrete `ProcessEditingArtifactProvider`
 и private preparation/cleanup hosts добавлены и собираются: copy/hash, native
-metadata batches, original geometry facts и owned lease budgets. Composition и
-editor render пока не подключены. `DocumentEditingOwnerRegistry` добавлен: один
-owner на image ID, exact-origin sharing и conditional close в mutation queue;
-portable shared host/View composition ещё pending. Native writing, аннотации, UI/tests пока
+metadata batches, original geometry facts и owned lease budgets. WPF composition
+пока не подключён. `DocumentEditingOwnerRegistry` добавлен: один
+owner на image ID, exact-origin sharing и conditional close в mutation queue.
+Native writing, аннотации, UI/tests пока
 не приняты; эти файлы сами по себе не являются готовым редактором.
 Следующий portable slice добавлен: `DocumentEditingHostService` сериализует
 view lifetime/reviews, `DocumentEditorViewModel` содержит typed commands и window-local
 selection, общий versioned stream state не зависит от WPF. Metadata indexing
-ограничено одним cancellable slot на view и выполняется вне UI. Concrete render,
-native writer и WPF composition по-прежнему pending; signing dirty draft честно
+ограничено одним cancellable slot на view и выполняется вне UI. Concrete bounded
+native renderer добавлен: owner queue, exact graph revision, source crop/flip/rotation,
+single isolated worker, read lease и post-decode authority recheck. Он собирается;
+Core active-frame hookup, native writer и WPF composition pending; signing dirty draft честно
 отказывает до B13, успешный discard не объявляется save.
 
 ## Проверенная логика B12.01
@@ -131,6 +133,26 @@ predicate, но source client image-edit lock всё равно запрещае
    Private source copy
    сохраняет все bytes/tags, но metadata inspection не доказывает возможности
    annotation rewrite/PDF text-preserving save; эти acceptance gates остаются.
+   Следующий render slice: bounded `RenderEditingPage` проходит ту же owner queue,
+   проверяет exact graph revision/page identity и permission до/после decode.
+   `IEditingArtifactRenderer` принимает только borrowed lease + native page intent;
+   adapter сам разрешает GUID в private path. Renderer admission 1 active + 8
+   waiting для всего provider, lease cleanup сначала cancel/drain своих readers.
+   Extend `PageRequest` optional native crop/flips: TIFF source strips/tiles
+   выбираются только в raw ROI с учётом исходной orientation, PDFium рисует native
+   crop в bounded bitmap с viewport offset, затем physical flips/quarter turns.
+   Этот display raster не является file output/conversion. TIFF unknown annotations
+   и interactive PDF forms пока дают explicit unsupported до B12.02 renderer,
+   не success с потерянными overlays. PDF device-coordinate rounding относится
+   только к preview pixels, исходный crop в points не меняется. Selected native
+   API offset/size/annotation contract проверен по
+   [PDFium fpdfview.h](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdfview.h).
+   One-shot `--render-once-stdio` требует bounded frame и actual zero exit;
+   cancellation kills only owned worker. Shared state notifications не удерживают
+   pixels. Core загружает only active/visible page и отклоняет frame другой graph
+   revision, закрытого owner либо отозванного baseline. Native writing, color
+   conversion fidelity и full annotation editing остаются отдельными acceptance
+   gates, не выводятся из похожего preview.
 7. **B12.02 перед implementation:** прочитать полные `TiffAnnotationItem`,
    `DocumentImageTiffAnnotationsModel`, `TiffAnnotationsExtensions`, OIAN/AN/LOGFONT,
    `StampModel`, `PdfAnnotationsExtensions`, relevant ReadWriteDrawExtensions и

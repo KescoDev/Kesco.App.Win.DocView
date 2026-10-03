@@ -16,12 +16,41 @@ internal sealed class SourcePreparationFailureException(string code) : Exception
     internal string Code { get; } = code;
 }
 
+/// <summary>Stable bounded preview failure, without exposing native codec text or the private source filename.</summary>
+internal sealed class EditingPageRenderFailureException(string code) : Exception("Editing preview failed.")
+{
+    internal string Code { get; } = code;
+}
+
 /// <summary>One-shot process/stdio ownership for source preparation and finite private-file cleanup.</summary>
 /// <remarks>Native/filesystem work stays inside a job-limited process. Every task is returned to its artifact
 /// provider, no detached readers/retries. Stdout is bounded framed JSON; filenames travel only in private stdin.
 /// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
 internal sealed class EditingWorkerTransport(string executable, ILogger logger)
 {
+    /// <summary>Renders one private native crop and observes actual worker exit; caller retains the artifact read registration.</summary>
+    internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
+    {
+        PageProtocol.Validate(request);
+        return RunAsync<PageFrame>("--render-once-stdio", request, async (output, ct) =>
+        {
+            var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
+            if (reply.Error is not null)
+            {
+                if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 ||
+                    reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
+                    throw new InvalidDataException("Malformed editing preview failure.");
+                throw new EditingPageRenderFailureException(reply.Error);
+            }
+            if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
+                reply.Width > request.MaxWidth || reply.Height > request.MaxHeight || (long)reply.Width * reply.Height > PageProtocol.MaxPixels ||
+                reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||
+                reply.PageCount != request.ExpectedPages || reply.DecodeMilliseconds < 0)
+                throw new InvalidDataException("Unbounded/inconsistent editing preview.");
+            byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
+            return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds);
+        }, TimeSpan.FromSeconds(30), token);
+    }
     /// <summary>Receives bounded metadata batches and accepts a copy only after a complete receipt and actual zero worker exit.</summary>
     internal Task<PreparedEditingSource> PrepareAsync(SourcePreparationRequest request, CancellationToken token)
     {
@@ -79,6 +108,7 @@ internal sealed class EditingWorkerTransport(string executable, ILogger logger)
         catch (OperationCanceledException) when (limit.IsCancellationRequested)
         { outcome = "TimedOut"; throw new TimeoutException("Editing worker deadline exceeded."); }
         catch (SourcePreparationFailureException error) { outcome = error.Code; throw; }
+        catch (EditingPageRenderFailureException error) { outcome = error.Code; throw; }
         finally
         {
             job?.Dispose();

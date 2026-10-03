@@ -29,21 +29,27 @@ internal static class TiffPageDecoder
         file.SetField(TiffTag.ORIENTATION, Orientation.TOPLEFT);
         bool transposed = orientation >= 5;
         int orientedWidth = transposed ? height : width, orientedHeight = transposed ? width : height;
+        var region = request.Region ?? new(0, 0, orientedWidth, orientedHeight);
+        region.ValidateWithin(orientedWidth, orientedHeight, integralPixels: true);
+        (double firstX, double firstY) = ToRaw(region.X, region.Y, width, height, orientation);
+        (double lastX, double lastY) = ToRaw(region.X + region.Width, region.Y + region.Height, width, height, orientation);
+        int sourceX = (int)Math.Min(firstX, lastX), sourceY = (int)Math.Min(firstY, lastY);
+        int sourceWidth = (int)Math.Abs(firstX - lastX), sourceHeight = (int)Math.Abs(firstY - lastY);
         bool rotate = request.QuarterTurns % 2 != 0;
-        var size = PageProtocol.Fit(rotate ? orientedHeight : orientedWidth, rotate ? orientedWidth : orientedHeight, request.MaxWidth, request.MaxHeight);
+        var size = PageProtocol.Fit(rotate ? region.Height : region.Width, rotate ? region.Width : region.Height, request.MaxWidth, request.MaxHeight);
         bool swapped = transposed ^ rotate;
         int rawWidth = swapped ? size.Height : size.Width, rawHeight = swapped ? size.Width : size.Height;
         byte[] pixels = new byte[checked(rawWidth * rawHeight * 4)];
         var blocks = new Blocks(file, width, height);
         // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
-        if (rawWidth == width && rawHeight == height)
+        if (rawWidth == sourceWidth && rawHeight == sourceHeight)
         {
             // A 1:1 view needs no interpolation. Read each source sample once instead of four
             // identical taps and twelve floating-point channel combinations per output pixel.
             for (int y = 0; y < rawHeight; y++)
                 for (int x = 0; x < rawWidth; x++)
                 {
-                    int rgba = blocks.Pixel(x, y), white = 255 - (int)((uint)rgba >> 24), dest = (y * rawWidth + x) * 4;
+                    int rgba = blocks.Pixel(sourceX + x, sourceY + y), white = 255 - (int)((uint)rgba >> 24), dest = (y * rawWidth + x) * 4;
                     pixels[dest] = (byte)Math.Min(255, ((rgba >> 16) & 255) + white);
                     pixels[dest + 1] = (byte)Math.Min(255, ((rgba >> 8) & 255) + white);
                     pixels[dest + 2] = (byte)Math.Min(255, (rgba & 255) + white);
@@ -57,13 +63,13 @@ internal static class TiffPageDecoder
             var columns = new (int First, int Second, double Fraction)[rawWidth];
             for (int x = 0; x < rawWidth; x++)
             {
-                double sx = Math.Clamp((x + 0.5) / rawWidth * width - 0.5, 0, width - 1);
-                int first = (int)sx; columns[x] = (first, Math.Min(first + 1, width - 1), sx - first);
+                double sx = Math.Clamp(sourceX + (x + 0.5) / rawWidth * sourceWidth - 0.5, sourceX, sourceX + sourceWidth - 1);
+                int first = (int)sx; columns[x] = (first, Math.Min(first + 1, sourceX + sourceWidth - 1), sx - first);
             }
             for (int y = 0; y < rawHeight; y++)
             {
-                double sy = Math.Clamp((y + 0.5) / rawHeight * height - 0.5, 0, height - 1);
-                int y0 = (int)sy, y1 = Math.Min(y0 + 1, height - 1); double fy = sy - y0;
+                double sy = Math.Clamp(sourceY + (y + 0.5) / rawHeight * sourceHeight - 0.5, sourceY, sourceY + sourceHeight - 1);
+                int y0 = (int)sy, y1 = Math.Min(y0 + 1, sourceY + sourceHeight - 1); double fy = sy - y0;
                 for (int x = 0; x < rawWidth; x++)
                 {
                     var (x0, x1, fx) = columns[x];
@@ -81,7 +87,7 @@ internal static class TiffPageDecoder
                 }
             }
         }
-        if (orientation != 1 || request.QuarterTurns != 0)
+        if (orientation != 1 || request.QuarterTurns != 0 || region.FlipX || region.FlipY)
         {
             byte[] transformed = new byte[pixels.Length];
             for (int y = 0; y < rawHeight; y++)
@@ -99,6 +105,8 @@ internal static class TiffPageDecoder
                         _ => (x, y)
                     };
                     int ow = transposed ? rawHeight : rawWidth, oh = transposed ? rawWidth : rawHeight;
+                    if (region.FlipX) ox = ow - 1 - ox;
+                    if (region.FlipY) oy = oh - 1 - oy;
                     (ox, oy) = request.QuarterTurns switch { 1 => (oh - 1 - oy, ox), 2 => (ow - 1 - ox, oh - 1 - oy), 3 => (oy, ow - 1 - ox), _ => (ox, oy) };
                     Buffer.BlockCopy(pixels, (y * rawWidth + x) * 4, transformed, (oy * size.Width + ox) * 4, 4);
                 }
@@ -106,6 +114,19 @@ internal static class TiffPageDecoder
         }
         return new(count, size.Width, size.Height, pixels, 0);
     }
+
+    /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>
+    private static (double X, double Y) ToRaw(double x, double y, int width, int height, int orientation) => orientation switch
+    {
+        2 => (width - x, y),
+        3 => (width - x, height - y),
+        4 => (x, height - y),
+        5 => (y, x),
+        6 => (y, height - x),
+        7 => (width - y, height - x),
+        8 => (width - y, x),
+        _ => (x, y)
+    };
 
     /// <summary>At most 1024 decoded blocks/128 MiB, with recycled evictions; enough to retain a row of tiles.</summary>
     private sealed class Blocks

@@ -24,7 +24,7 @@ public sealed class PageDecoder : IDisposable
         PageProtocol.Validate(request);
         // File access stays inside the disposable worker and reports missing/access-denied separately.
         using var sourceLease = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        ValidateMetadata(sourceLease,request);
+        ValidateMetadata(sourceLease, request);
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
@@ -32,22 +32,43 @@ public sealed class PageDecoder : IDisposable
             ".TIF" or ".TIFF" => TiffPageDecoder.Render(request),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
-        if(request.ExpectedPages>0&&result.PageCount!=request.ExpectedPages)throw new FileMetadataMismatchException();
-        return result with { DecodeMilliseconds = watch.ElapsedMilliseconds };
+        if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException();
+        var evidence = CaptureStamp(sourceLease);
+        return result with { DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
+    }
+
+    /// <summary>Validates current source header/size and reads bounded handle metadata without decoding any page.</summary>
+    /// <remarks>Used by the private worker cache protocol, not as authorization. Caller owns the temporary read
+    /// lease; no handle is retained to block archive writers after this request.</remarks>
+    public PageFileStamp? Probe(PageRequest request)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); PageProtocol.Validate(request);
+        using var source = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        ValidateMetadata(source, request); return CaptureStamp(source);
+    }
+    /// <summary>Captures metadata from the same protected handle; unavailable evidence disables caching, not valid fresh decoding.</summary>
+    private static PageFileStamp? CaptureStamp(FileStream source)
+    {
+        try
+        {
+            var stamp = new PageFileStamp(source.Length, File.GetCreationTimeUtc(source.SafeFileHandle).Ticks, File.GetLastWriteTimeUtc(source.SafeFileHandle).Ticks);
+            return stamp.IsValid ? stamp : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException) { return null; }
     }
 
     /// <summary>Checks bounded file identity evidence before decoding; the read lease prevents concurrent Windows writers/deleters.</summary>
     /// <remarks>Reads at most 1024 bytes. This validates declared size/format/page count, not a cryptographic content
     /// checksum. A mismatch never silently falls through to another archive copy. Native decoding remains the format parser.</remarks>
-    private static void ValidateMetadata(FileStream source,PageRequest request)
+    private static void ValidateMetadata(FileStream source, PageRequest request)
     {
-        if(request.ExpectedBytes is {} bytes&&source.Length!=bytes)throw new FileMetadataMismatchException();
-        if(request.ExpectedFormat is null)return;
-        Span<byte> header=stackalloc byte[1024];int count=source.Read(header);header=header[..count];
-        bool matches=request.ExpectedFormat=="PDF"?header.IndexOf("%PDF-"u8)>=0:
-            count>=4&&(header[0]==(byte)'I'&&header[1]==(byte)'I'&&(header[2] is 42 or 43)&&header[3]==0||
-                header[0]==(byte)'M'&&header[1]==(byte)'M'&&header[2]==0&&(header[3] is 42 or 43));
-        if(!matches)throw new FileMetadataMismatchException();
+        if (request.ExpectedBytes is { } bytes && source.Length != bytes) throw new FileMetadataMismatchException();
+        if (request.ExpectedFormat is null) return;
+        Span<byte> header = stackalloc byte[1024]; int count = source.Read(header); header = header[..count];
+        bool matches = request.ExpectedFormat == "PDF" ? header.IndexOf("%PDF-"u8) >= 0 :
+            count >= 4 && (header[0] == (byte)'I' && header[1] == (byte)'I' && (header[2] is 42 or 43) && header[3] == 0 ||
+                header[0] == (byte)'M' && header[1] == (byte)'M' && header[2] == 0 && (header[3] is 42 or 43));
+        if (!matches) throw new FileMetadataMismatchException();
     }
 
     /// <summary>Releases PDFium after all per-request resources have been closed.</summary>
@@ -74,25 +95,42 @@ public sealed class PageDecoder : IDisposable
             if (page is null) throw new InvalidDataException("PDF page cannot be opened.");
             try
             {
-                double width = fpdfview.FPDF_GetPageWidth(page), height = fpdfview.FPDF_GetPageHeight(page);
+                double sourceWidth = fpdfview.FPDF_GetPageWidth(page), sourceHeight = fpdfview.FPDF_GetPageHeight(page);
+                var region = request.Region;
+                region?.ValidateWithin(sourceWidth, sourceHeight, integralPixels: false);
+                double width = region?.Width ?? sourceWidth, height = region?.Height ?? sourceHeight;
                 if (request.QuarterTurns % 2 != 0) (width, height) = (height, width);
                 var size = PageProtocol.Fit(width, height, request.MaxWidth, request.MaxHeight);
-                byte[] pixels = new byte[checked(size.Width * size.Height * 4)];
+                int bitmapWidth = region is not null && request.QuarterTurns % 2 != 0 ? size.Height : size.Width;
+                int bitmapHeight = region is not null && request.QuarterTurns % 2 != 0 ? size.Width : size.Height;
+                int left = 0, top = 0, fullWidth = size.Width, fullHeight = size.Height;
+                if (region is not null)
+                {
+                    double scaleX = bitmapWidth / region.Width, scaleY = bitmapHeight / region.Height;
+                    // Device viewport integers bound native math; only preview sampling is rounded, not the stored point crop.
+                    double deviceWidth = Math.Round(sourceWidth * scaleX), deviceHeight = Math.Round(sourceHeight * scaleY);
+                    if (!double.IsFinite(deviceWidth) || !double.IsFinite(deviceHeight) || deviceWidth is < 1 or > 100_000_000 || deviceHeight is < 1 or > 100_000_000)
+                        throw new NotSupportedException("PDF crop exceeds bounded device coordinates.");
+                    fullWidth = (int)deviceWidth; fullHeight = (int)deviceHeight;
+                    left = -(int)Math.Round(region.X * scaleX); top = -(int)Math.Round(region.Y * scaleY);
+                }
+                byte[] pixels = new byte[checked(bitmapWidth * bitmapHeight * 4)];
                 // PDFium borrows this pinned output buffer; no native-to-managed full-frame copy is needed.
                 var pin = GCHandle.Alloc(pixels, GCHandleType.Pinned);
                 try
                 {
-                    var bitmap = fpdfview.FPDFBitmapCreateEx(size.Width, size.Height, 4, pin.AddrOfPinnedObject(), size.Width * 4);
+                    var bitmap = fpdfview.FPDFBitmapCreateEx(bitmapWidth, bitmapHeight, 4, pin.AddrOfPinnedObject(), bitmapWidth * 4);
                     if (bitmap is null) throw new InvalidDataException("PDF bitmap allocation failed.");
                     try
                     {
-                        fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, size.Width, size.Height, 0xFFFFFFFF);
+                        fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, bitmapWidth, bitmapHeight, 0xFFFFFFFF);
                         // Render printable annotations. Interactive forms/XFA and editing are outside this read-only preview.
-                        fpdfview.FPDF_RenderPageBitmap(bitmap, page, 0, 0, size.Width, size.Height, request.QuarterTurns, 1);
+                        fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0, 1);
                     }
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
                 }
                 finally { pin.Free(); }
+                if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY);
                 return new(count, size.Width, size.Height, pixels, 0);
             }
             finally { fpdfview.FPDF_ClosePage(page); }

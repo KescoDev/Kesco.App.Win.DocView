@@ -93,6 +93,8 @@ public sealed class DocumentEditingState
 
     /// <summary>Whether current content differs by accepted actions from the initial checkpoint, even after history eviction.</summary>
     public bool IsDirty => marker != 0;
+    /// <summary>Local invalidation version, read by the sole Application owner to reuse unchanged immutable snapshots.</summary>
+    public long Revision => revision;
     /// <summary>Current ordered metadata snapshot, allocated only for an explicit consumer request.</summary>
     public DocumentEditingSnapshot Snapshot() => new(revision, pages.ToImmutableArray(), format, IsDirty, undo.Count > 0, redo.Count > 0, truncated);
 

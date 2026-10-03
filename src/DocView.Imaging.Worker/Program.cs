@@ -16,7 +16,8 @@ internal static class Program
     {
         if (args is ["--delete-private-stdio"]) return PrivateArtifactCleanupHost.Run();
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
-        if (args is not ["--stdio"]) return 2;
+        bool oneShot = args is ["--render-once-stdio"];
+        if (!oneShot && args is not ["--stdio"]) return 2;
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
         Console.SetError(TextWriter.Null);
@@ -33,8 +34,16 @@ internal static class Program
             try
             {
                 var request = JsonSerializer.Deserialize<PageRequest>(json) ?? throw new InvalidDataException();
-                frame = decoder.Render(request);
-                reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds);
+                if (request.ProbeOnly)
+                {
+                    if (oneShot) throw new ArgumentException("One-shot render cannot be a metadata probe.");
+                    reply = new(0, 0, 0, 0, null, 0, decoder.Probe(request));
+                }
+                else
+                {
+                    frame = decoder.Render(request);
+                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp);
+                }
             }
             catch (Exception error)
             {
@@ -54,6 +63,7 @@ internal static class Program
             BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length); output.Write(prefix); output.Write(json);
             if (frame is not null) output.Write(frame.Pixels);
             output.Flush();
+            if (oneShot) return frame is not null ? 0 : 4;
         }
     }
 }
