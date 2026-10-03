@@ -59,7 +59,7 @@ public enum DocumentPropertyEditorState
 /// No timers, WPF types, SQL or async-void workflow. View owns prompts and awaits disposal before closing.
 /// Cancel-edit never writes; close during a write is recorded as reconciliation-required rather than rollback.
 /// Stage logic/visual/test acceptance is tracked separately in the B11 assignment.</remarks>
-public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly DocumentPropertyService service;
     private readonly IDocumentPropertyInteraction interaction;
@@ -91,7 +91,7 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Explicit editor phase driving command and field availability.</summary>
     public DocumentPropertyEditorState State { get; private set; } = DocumentPropertyEditorState.Empty;
     /// <summary>One owner operation is active; all independent command buttons share this exclusion.</summary>
-    public bool IsBusy => State is DocumentPropertyEditorState.Loading or DocumentPropertyEditorState.Confirming or DocumentPropertyEditorState.Saving;
+    public bool IsBusy => selecting || State is DocumentPropertyEditorState.Loading or DocumentPropertyEditorState.Confirming or DocumentPropertyEditorState.Saving;
     /// <summary>The owning workspace must refresh after an attempted write, including an unknown outcome.</summary>
     public bool NeedsRefresh { get; private set; }
     /// <summary>Safe outcome/error message; document input is never copied to operational logs.</summary>
@@ -115,7 +115,7 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Raw number preserved until original server normalization.</summary>
     public string Number { get => Draft?.Values.Number ?? ""; set => Change(DocumentPropertyFields.Number, x => x with { Values = x.Values with { Number = value } }); }
     /// <summary>Explicit no-number choice; the actual save candidate stores an empty number.</summary>
-    public bool NoNumber { get => Draft?.NoNumber ?? false; set => Change(DocumentPropertyFields.Number, x => x with { NoNumber = value }); }
+    public bool NoNumber { get => Draft?.NoNumber ?? false; set => Change(DocumentPropertyFields.Number, x => x with { NoNumber = value, Values = value ? x.Values with { Number = "" } : x.Values }); }
     /// <summary>Nullable business date, independent of framework DatePicker types.</summary>
     public DateOnly? Date { get => Draft?.Values.Date; set => Change(DocumentPropertyFields.Date, x => x with { Values = x.Values with { Date = value } }); }
     /// <summary>Protection against inherited link access.</summary>
@@ -133,7 +133,7 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     public DocumentPropertiesViewModel(DocumentPropertyService service, IDocumentPropertyInteraction interaction,
         DocumentReadContext context, int documentId, ILogger<DocumentPropertiesViewModel> logger,
         WorkHistoryViewModel history, SimilarDocumentService similar, IDocumentSimilarityInteraction similarityInteraction,
-        DocumentPropertyPersonsService persons)
+        DocumentPropertyPersonsService persons, IDocumentPropertySelectionInteraction? selection = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
         this.service = service; this.interaction = interaction; this.logger = logger; Context = context; DocumentId = documentId;
@@ -142,24 +142,28 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
         LoadCommand = new((_, token) => LoadAsync(token), logger, _ => !stopping && !IsBusy,
             () => { if (!stopping) { State = DocumentPropertyEditorState.Empty; Status = "Не удалось загрузить реквизиты."; Changed(); } });
         EditCommand = new((_, _) => { State = DocumentPropertyEditorState.Editing; Status = "Измените реквизиты и нажмите Сохранить."; Changed(); return Task.CompletedTask; },
-            logger, _ => !stopping && State == DocumentPropertyEditorState.Viewing && EditableFields != DocumentPropertyFields.None);
+            logger, _ => !stopping && !IsBusy && State == DocumentPropertyEditorState.Viewing && EditableFields != DocumentPropertyFields.None);
         CancelEditCommand = new((_, _) => { if (Original is { } original) Install(original); Status = "Изменения отменены."; Changed(); return Task.CompletedTask; },
-            logger, _ => !stopping && State == DocumentPropertyEditorState.Editing);
-        SaveCommand = new((_, token) => SaveAsync(token), logger, _ => !stopping && State == DocumentPropertyEditorState.Editing && !history.IsBusy && !history.IsUncertain,
+            logger, _ => !stopping && !IsBusy && State == DocumentPropertyEditorState.Editing);
+        SaveCommand = new((_, token) => SaveAsync(token), logger, _ => !stopping && !IsBusy && !DateInputError && State == DocumentPropertyEditorState.Editing && !history.IsBusy && !history.IsUncertain,
             () => { if (!stopping) { if (State == DocumentPropertyEditorState.Saving) State = DocumentPropertyEditorState.Uncertain; else if (State == DocumentPropertyEditorState.Confirming) State = DocumentPropertyEditorState.Editing; Status = State == DocumentPropertyEditorState.Uncertain ? "Проверьте состояние документа перед повторной записью." : "Не удалось завершить действие. Введённые значения сохранены."; Changed(); } });
-        commands = [LoadCommand, EditCommand, CancelEditCommand, SaveCommand];
+        InitializeSelections(selection);
+        commands = [LoadCommand, EditCommand, CancelEditCommand, SaveCommand, ChooseTypeCommand, ChoosePersonsCommand, ShowRightsCommand, OpenDocumentCommand, LoadLabelsCommand];
         history.PropertyChanged += HistoryChanged;
     }
 
     /// <summary>Applies a detached bounded picker result; derived/signed selections remain immutable.</summary>
     public void SelectPersons(ImmutableArray<int> ids) => Change(DocumentPropertyFields.Persons, x => x with { EditablePersonIds = ids });
     /// <summary>Allows a View to bind each field's editability without copying business rules into control events.</summary>
-    public bool CanEdit(DocumentPropertyFields field) => !stopping && State == DocumentPropertyEditorState.Editing && (EditableFields & field) == field;
+    public bool CanEdit(DocumentPropertyFields field) => !stopping && !selecting && State == DocumentPropertyEditorState.Editing && (EditableFields & field) == field;
 
-    private void Change(DocumentPropertyFields field, Func<DocumentPropertyDraft, DocumentPropertyDraft> change)
+    private void Change(DocumentPropertyFields field, Func<DocumentPropertyDraft, DocumentPropertyDraft> change, bool selectionCommit = false)
     {
-        if (!CanEdit(field) || Draft is null) return;
+        bool ownedSelection = selectionCommit && selecting && !stopping && State == DocumentPropertyEditorState.Editing && (EditableFields & field) == field;
+        if ((!CanEdit(field) && !ownedSelection) || Draft is null) return;
         Draft = change(Draft); Review = null;
+        if (field == DocumentPropertyFields.Date) DateInputError = false;
+        if (field == DocumentPropertyFields.Type) TypeCaption = $"#{TypeId}";
         if (field is DocumentPropertyFields.Persons or DocumentPropertyFields.Date) Persons.Invalidate();
         // A newly selected type requires a server fact read at review; allow its name draft provisionally,
         // while independent signature/origin restrictions still protect original readonly fields.
@@ -273,12 +277,14 @@ public sealed class DocumentPropertiesViewModel : INotifyPropertyChanged, IAsync
     private void Install(DocumentPropertySnapshot snapshot)
     {
         Persons.Invalidate(); Original = snapshot; Draft = CreateDraft(snapshot); Review = null; ConflictingSnapshot = null; PendingMerge = null;
+        DateInputError = false; TypeCaption = $"#{snapshot.Values.TypeId}"; CreatorCaption = $"#{snapshot.SavedBy}"; EditorCaption = $"#{snapshot.ModifiedBy}";
         EditableFields = DocumentPropertyRules.EditableFields(snapshot, new(snapshot.Values.TypeId, snapshot.HasCustomName, false, true));
         State = DocumentPropertyEditorState.Viewing;
     }
     private void Unavailable()
     {
         Persons.Invalidate(); Original = null; Draft = null; Review = null; ConflictingSnapshot = null; PendingMerge = null; EditableFields = DocumentPropertyFields.None;
+        TypeCaption = CreatorCaption = EditorCaption = ""; DateInputError = false;
         State = DocumentPropertyEditorState.Unavailable; Status = "Документ или права этого источника недоступны. Запись не выполнена.";
     }
     private void ReturnToEdit(string message) { State = DocumentPropertyEditorState.Editing; Status = message; }

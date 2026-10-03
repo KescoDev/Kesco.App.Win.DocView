@@ -1,0 +1,132 @@
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Owned electronic type/contract chooser and isolated Chromium editor; a loaded page never means a saved document.</summary>
+/// <remarks>Portable ViewModels own authorization, selection, URI preparation and database observation. This View
+/// owns C# layout, browser HWND/process and actual closure. Lists use bounded explicit pages and virtualized rows;
+/// no browser is started until an allowed server handoff. Deferred server URLs produce the portable capability error.
+/// Close cancels/joins commands and browser shutdown; it cannot promise rollback of a server-side form save.</remarks>
+internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
+    IElectronicFormEditorInteraction, IElectronicFormCreationInteraction
+{
+    private readonly ElectronicFormEditorViewModel? editor;
+    private readonly ElectronicFormCreationViewModel? creation;
+    private readonly ElectronicFormDisplay browser;
+    private readonly Func<int, CancellationToken, Task> selectExisting;
+    private readonly Func<int, CancellationToken, Task> refresh;
+    private readonly bool child;
+    private readonly DataGrid choices;
+    private readonly StackPanel selection;
+    private readonly Button previous, next;
+    private readonly TextBlock status;
+    private readonly ILogger logger;
+    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private Task initial = Task.CompletedTask;
+    private bool closing, allowClose, rendering;
+    internal int? SelectedTypeId => creation?.SelectedTypeId;
+    internal ElectronicFormDirection Direction => creation?.Direction ?? ElectronicFormDirection.None;
+    internal ElectronicFormWorkflowWindow(IReadOnlySet<string> origins, ILogger logger, bool child,
+        Func<IElectronicFormEditorInteraction, ElectronicFormEditorViewModel>? editorFactory,
+        Func<IElectronicFormCreationInteraction, ElectronicFormCreationViewModel>? creationFactory,
+        Func<int, CancellationToken, Task> selectExisting, Func<int, CancellationToken, Task> refresh)
+    {
+        this.logger = logger; this.child = child; this.selectExisting = selectExisting; this.refresh = refresh;
+        Title = editorFactory is not null ? "Электронная форма документа" : child ? "Дочерняя электронная форма" : "Новый документ по электронной форме";
+        Width = 650; Height = 420; MinWidth = 550; MinHeight = 300; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        AutomationProperties.SetAutomationId(this, "EForm.Workflow.Window");
+        var root = new DockPanel { Margin = new Thickness(10) }; Content = root;
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; DockPanel.SetDock(actions, Dock.Bottom); root.Children.Add(actions);
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 5) }; AutomationProperties.SetAutomationId(status, "EForm.Status"); DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
+        selection = new StackPanel(); DockPanel.SetDock(selection, Dock.Top); root.Children.Add(selection);
+        selection.Children.Add(new TextBlock { Text = child ? "Договор обслуживания:" : "Тип документа:", Margin = new Thickness(0, 0, 0, 6) });
+        choices = new DataGrid { Height = 210, IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true, EnableColumnVirtualization = true };
+        choices.Columns.Add(new DataGridTextColumn { Header = child ? "Договор" : "Тип электронной формы", Binding = new Binding("Caption"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        TypeSelectionWindow.Virtualize(choices); AutomationProperties.SetAutomationId(choices, child ? "EForm.Contracts" : "EForm.Types"); selection.Children.Add(choices);
+        var pages = new StackPanel { Orientation = Orientation.Horizontal }; selection.Children.Add(pages);
+        previous = new Button { Content = "Назад", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) }; next = new Button { Content = "Далее", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) };
+        AutomationProperties.SetAutomationId(previous, "EForm.Previous"); AutomationProperties.SetAutomationId(next, "EForm.Next"); pages.Children.Add(previous); pages.Children.Add(next);
+        var web = new ContentControl(); AutomationProperties.SetAutomationId(web, "EForm.Browser"); root.Children.Add(web);
+        browser = new(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
+        editor = editorFactory?.Invoke(this); creation = creationFactory?.Invoke(this); DataContext = (object?)editor ?? creation;
+        if (creation is not null && !child)
+        {
+            var directions = new StackPanel { Orientation = Orientation.Horizontal }; selection.Children.Add(directions);
+            foreach (var (caption, direction) in new[] { ("Без направления", ElectronicFormDirection.None), ("Входящий", ElectronicFormDirection.Incoming), ("Исходящий", ElectronicFormDirection.Outgoing) })
+            {
+                var radio = new RadioButton { Content = caption, Margin = new Thickness(0, 5, 12, 5), GroupName = "FormDirection", IsChecked = creation.Direction == direction };
+                AutomationProperties.SetAutomationId(radio, $"EForm.Direction.{direction}"); radio.Checked += (_, _) => { if (!closing && !rendering) creation.Direction = direction; }; directions.Children.Add(radio);
+            }
+        }
+        choices.SelectionChanged += (_, _) =>
+        {
+            if (closing || rendering || creation is null) return;
+            if (choices.SelectedItem is ElectronicFormType type) creation.SelectedTypeId = type.TypeId;
+            if (choices.SelectedItem is ElectronicFormContract contract) creation.SelectedContractId = contract.DocumentId;
+        };
+        previous.Click += async (_, _) => await PageAsync(-100); next.Click += async (_, _) => await PageAsync(100);
+        void Action(string caption, string id, AsyncUiCommand command)
+        { var button = new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = command }; AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
+        if (editor is not null)
+        { selection.Visibility = Visibility.Collapsed; Action("Открыть", "EForm.Open", editor.OpenCommand); Action("Обновить сохранённую форму", "EForm.Observe", editor.ObserveSavedCommand); editor.PropertyChanged += Changed; }
+        else if (creation is not null)
+        { Action("Открыть форму", "EForm.Open", child ? creation.OpenChildCommand : creation.OpenNewCommand); Action("Обновить список", "EForm.Reload", child ? creation.LoadContractsCommand : creation.LoadTypesCommand); creation.PropertyChanged += Changed; }
+        var close = new Button { Content = "Закрыть", Width = 95, Height = 27, Margin = new Thickness(4), IsCancel = true }; AutomationProperties.SetAutomationId(close, "EForm.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
+        Loaded += async (_, _) => { if (!closing) { initial = InitializeAsync(); await initial; } }; Closed += (_, _) => completion.TrySetResult(); Update();
+    }
+    private Task InitializeAsync() => editor is not null ? editor.OpenCommand.ExecuteAsync() : child ? creation!.OpenChildCommand.ExecuteAsync() : creation!.LoadTypesCommand.ExecuteAsync();
+    private Task PageAsync(int delta)
+    {
+        if (closing || creation is null) return Task.CompletedTask;
+        return (child ? creation.LoadContractsCommand : creation.LoadTypesCommand).ExecuteAsync(Math.Max(0, checked((child ? creation.ContractOffset : creation.TypeOffset) + delta)));
+    }
+    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Update(); if (editor is { PersistedFormObserved: true, EditorOpened: false }) Close(); } }
+    private void Update()
+    {
+        rendering = true;
+        try
+        {
+            status.Text = editor?.Status ?? creation?.Status ?? "";
+            if (creation is not null)
+            {
+                if (!creation.IsBusy && creation.State != ElectronicFormCreationState.EditorOpened) selection.Visibility = Visibility.Visible;
+                choices.ItemsSource = child ? creation.Contracts?.Items : creation.Types?.Items;
+                choices.SelectedValuePath = child ? nameof(ElectronicFormContract.DocumentId) : nameof(ElectronicFormType.TypeId);
+                choices.SelectedValue = child ? creation.SelectedContractId : creation.SelectedTypeId;
+                selection.IsEnabled = !creation.IsBusy;
+                previous.IsEnabled = !creation.IsBusy && (child ? creation.ContractOffset : creation.TypeOffset) > 0;
+                next.IsEnabled = !creation.IsBusy && (child ? creation.Contracts?.HasMore : creation.Types?.HasMore) == true;
+            }
+        }
+        finally { rendering = false; }
+    }
+    /// <inheritdoc />
+    public async Task ShowEditorAsync(Uri address, CancellationToken token)
+    { token.ThrowIfCancellationRequested(); selection.Visibility = Visibility.Collapsed; Width = Math.Max(Width, 1000); Height = Math.Max(Height, 700); await browser.ShowAsync(address, token); }
+    /// <inheritdoc />
+    public Task SelectExistingAsync(int documentId, CancellationToken token) => selectExisting(documentId, token);
+    /// <inheritdoc />
+    public Task RefreshContentAsync(int documentId, CancellationToken token) => refresh(documentId, token);
+    /// <inheritdoc />
+    public Task ClearAsync(CancellationToken token) => browser.ClearAsync(token);
+    /// <summary>Completes after actual closure and command/browser draining.</summary>
+    internal Task ShowOwnedAsync() { Show(); return completion.Task; }
+    /// <inheritdoc />
+    public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
+    protected override async void OnClosing(CancelEventArgs args)
+    {
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
+        try { if (editor is not null) await editor.DisposeAsync(); if (creation is not null) await creation.DisposeAsync(); await initial; await browser.ClearAsync(CancellationToken.None); }
+        catch (Exception error) { logger.LogWarning("Electronic workflow window drain failed: {ExceptionType}", error.GetType().Name); }
+        finally { if (editor is not null) editor.PropertyChanged -= Changed; if (creation is not null) creation.PropertyChanged -= Changed; allowClose = true; Close(); }
+    }
+}

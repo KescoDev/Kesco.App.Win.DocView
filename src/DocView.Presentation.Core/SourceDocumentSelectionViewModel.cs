@@ -30,13 +30,15 @@ public sealed class SourceDocumentSelectionViewModel(SearchEntryDrafts drafts, S
     public bool IsBusy { get; private set; }
     /// <summary>Retained detached editor XML, including the user's latest reviewed query.</summary>
     public string DraftXml { get; private set; } = SearchEntryDrafts.Empty;
+    /// <summary>Exact reviewed query origin of the accepted anchor; null for cancellation/retry/failure.</summary>
+    public AdHocQueryDocumentContext? SelectedContext { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Runs one explicit selection intent; overlapping invocation on the same workflow is rejected.</summary>
     public async Task<DocumentDetails?> ChooseAsync(int employeeId, string text, CancellationToken token)
     {
         if (IsBusy) throw new InvalidOperationException("Selection workflow already active.");
-        IsBusy = true; IDisposable? scope = null; var elapsed = Stopwatch.StartNew();
+        IsBusy = true; SelectedContext = null; IDisposable? scope = null; var elapsed = Stopwatch.StartNew();
         try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "SourceDocumentSelection" }, { "EmployeeId", employeeId } }); } catch {/* Logging cannot prevent navigation or leave the workflow busy. */}
         try
         {
@@ -51,7 +53,7 @@ public sealed class SourceDocumentSelectionViewModel(SearchEntryDrafts drafts, S
                 if (picker.Loaded && picker.Documents.Count == 0)
                 { if (await views.ConfirmRetry(token)) continue; return null; }
                 var decision = await views.Pick(picker, reviewed.Summary, token); token.ThrowIfCancellationRequested();
-                if (decision.Retry) continue; return decision.Selected;
+                if (decision.Retry) continue; if (decision.Selected is not null) SelectedContext = picker.Context; return decision.Selected;
             }
             token.ThrowIfCancellationRequested(); return null;
         }

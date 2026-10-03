@@ -218,7 +218,42 @@ internal static class Program
         if (sendStore is SimulatedMessageSendStore simulatedSend && args.Contains("--demo-missing-recipient", StringComparer.OrdinalIgnoreCase)) simulatedSend.MissingEmployeeId = 3;
         var sendService = new MessageSendService(sendStore, batch, logging.CreateLogger<MessageSendService>());
         var composeService = new MessageComposeService((IMessageComposeReader)sendStore);
-        var history = new WorkHistoryViewModel(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService));
+        MainWindow? main = null;
+        var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());
+        var signatureService = database is null ? null : new DocumentSignatureService(new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentSignatureService>());
+        var linkService = database is null ? null : new DocumentLinkService(new SqlDocumentLinkStore(database), propertyService!, logging.CreateLogger<DocumentLinkService>());
+        var similarity = database is null ? null : new SimilarDocumentService(new SqlSimilarDocumentReader(database), logging.CreateLogger<SimilarDocumentService>());
+        var propertyPersons = database is null ? null : new DocumentPropertyPersonsService(new SqlDocumentPropertyPersonsReader(database), logging.CreateLogger<DocumentPropertyPersonsService>());
+        var documentRights = database is null ? null : new DocumentRightsService(new SqlDocumentRightsReader(database), logging.CreateLogger<DocumentRightsService>());
+        var electronicEditor = database is null ? null : new ElectronicFormEditorService(propertyService!, electronicReader,
+            new ElectronicFormNavigationPolicy(), logging.CreateLogger<ElectronicFormEditorService>());
+        var electronicCreation = database is null ? null : new ElectronicFormCreationService(new SqlElectronicFormCreationReader(database),
+            propertyService!, new ElectronicFormCreationPolicy(), logging.CreateLogger<ElectronicFormCreationService>());
+        var historyInteractions = database is null ? null : new DocumentPropertyInteractions(() => main!, catalogBrowser, documentRights!,
+            (context, id, token) => main!.OpenDocumentAsync(context, id, token), logging);
+        var documentHistory = database is null ? null : new DocumentActionHistoryService(propertyService!, signatureService!,
+            logging.CreateLogger<DocumentActionHistoryService>(), historyInteractions, linkService);
+        var history = new WorkHistoryViewModel(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService, documents: documentHistory), logging.CreateLogger<WorkHistoryViewModel>());
+        using var signaturePreferencesStore = database is null ? null : new JsonSignaturePreferencesStore(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "signature-options.json"));
+        var signaturePreferences = database is null ? null : new SignaturePreferencesService(signaturePreferencesStore!, logging.CreateLogger<SignaturePreferencesService>());
+        var signatureFollowups = database is null ? null : new SignaturePostCommitService(signatureService!, readService, batch, logging.CreateLogger<SignaturePostCommitService>());
+        DocumentSignaturePanelViewModel CreateSignaturePanel(PreviewViewModel content, System.Windows.Window owner) =>
+            new(content, () => main!.SignatureWorkspaceEmployeeId, (scope, employee) => new(signatureService!, signatureFollowups!,
+                new ReadOnlyPreviewSignaturePreparation(content),
+                new DocumentSignatureInteractions(() => owner, signaturePreferences!,
+                    (id, text, token) => main!.OpenSignatureMessageAsync(employee, id, text, owner, token), logging),
+                history, scope, employee, logging.CreateLogger<DocumentSignaturesViewModel>()),
+                logging.CreateLogger<DocumentSignaturePanelViewModel>(), id => main!.PublishDocumentMutation(id));
+        DocumentPropertiesWindow CreateProperties(DocumentReadContext context, int id, System.Windows.Window owner)
+        {
+            DocumentPropertiesWindow? window = null;
+            var interaction = new DocumentPropertyInteractions(() => window!, catalogBrowser, documentRights!,
+                (origin, document, token) => main!.OpenDocumentAsync(origin, document, token), logging);
+            var viewModel = new DocumentPropertiesViewModel(propertyService!, interaction, context, id,
+                logging.CreateLogger<DocumentPropertiesViewModel>(), history, similarity!, interaction, propertyPersons!, interaction);
+            window = new(viewModel, logging.CreateLogger<DocumentPropertiesWindow>()) { Owner = owner }; return window;
+        }
         IFolderRuleReader ruleReader = database is null ? (IFolderRuleReader)reader : new SqlFolderRuleStore(database);
         var ruleService = new FolderRuleService(ruleReader, (IFolderRuleWriter)ruleReader,
             (IFolderRuleApplication)ruleReader, logging.CreateLogger<FolderRuleService>());
@@ -255,7 +290,6 @@ internal static class Program
         FoundSearchViewModel CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
             criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()));
         PreviewViewModel CreateSearchPreview() => CreateContentPreview();
-        MainWindow? main = null;
         var webLookup = new WebSelectionWorkflow(webSelections, webForms, catalogBrowser, logging.CreateLogger<WebSelectionWorkflow>());
         var searchWorkflow = new SourceSearchWorkflow(CreateSearch, new(new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),
             catalogBrowser, searchBrowser, CreateSearchPreview, (context, id, token) => main!.OpenDocumentAsync(context, id, token),
@@ -263,6 +297,24 @@ internal static class Program
             logging.CreateLogger<SourceSearchWorkflow>(), webLookup.ChooseEmployeesAsync, webLookup.ChoosePersonsAsync,
             (view, surface) => main!.RegisterDocumentPicker(view, surface));
         var application = new System.Windows.Application();
+        DocumentLinksViewModel CreateLinks(DocumentLinkScope scope, System.Windows.Window owner)
+        {
+            var interaction = new DocumentLinkInteractions(() => owner, searchWorkflow, () => main!.SignatureWorkspaceEmployeeId);
+            return new(linkService!, interaction, history, scope, logging.CreateLogger<DocumentLinksViewModel>(), interaction);
+        }
+        ElectronicFormWorkflowWindow CreateFormWorkflow(ElectronicFormEntryRequest request, System.Windows.Window owner)
+        {
+            ElectronicFormPreviewService? handoff = request.Scope is { } scope && request.Preview is { } content
+                ? new(content, scope.Origin, scope.DocumentId, ReadContentDetails, logging.CreateLogger<ElectronicFormPreviewService>()) : null;
+            Task SelectExisting(int id, CancellationToken token) => handoff is null ? throw new DocumentContentException("Просмотр документа недоступен.") : handoff.SelectExistingAsync(id, token);
+            return new(webForms.AllowedOrigins, logging.CreateLogger<ElectronicFormWorkflowWindow>(), request.Kind == ElectronicFormEntryKind.Child,
+                request.Kind != ElectronicFormEntryKind.Existing ? null : interaction => new(electronicEditor!, interaction, request.Scope!.Origin,
+                    request.Scope.DocumentId, request.IsMainWindow, false, Guid.Empty, webForms.Fallback, webForms.AllowedOrigins, logging.CreateLogger<ElectronicFormEditorViewModel>()),
+                request.Kind == ElectronicFormEntryKind.Existing ? null : interaction => new(electronicCreation!, interaction, request.CurrentPersonId,
+                    request.IsMainWindow, request.Scope, webForms.AllowedOrigins, logging.CreateLogger<ElectronicFormCreationViewModel>(), request.PreviousTypeId, request.PreviousDirection),
+                SelectExisting, SelectExisting)
+            { Owner = owner };
+        }
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
@@ -276,7 +328,11 @@ internal static class Program
             (destination, caption) => new FolderRulesViewModel(destination, caption, ruleService, browser, history), sharedService,
             demo ? null : publish => new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>()),
             electronicForms, webForms, (context, id, publish) => new DocumentWindow(new(context, id, CreateContentPreview(), ReadContentDetails, () => new MessageViewModel(messageBrowser)),
-                electronicForms, webForms, logging.CreateLogger<DocumentWindow>(), demo ? null : new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>())), webSelections, copyEvents);
+                electronicForms, webForms, logging.CreateLogger<DocumentWindow>(), demo ? null : new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>()),
+                database is null ? null : CreateSignaturePanel, database is null ? null : CreateProperties,
+                database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id)), webSelections, copyEvents,
+            database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
+            database is null ? null : CreateFormWorkflow);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }

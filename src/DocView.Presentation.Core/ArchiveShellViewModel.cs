@@ -6,7 +6,7 @@ namespace DocView.Presentation.Core;
 
 /// <summary>Available adapters captured by composition; capability never substitutes for provider authorization.</summary>
 public sealed record ArchiveShellCapabilities(bool Search, bool DocumentWork, bool WorkBatch, bool Mailing,
-    bool Send, bool FolderRules, bool SharedFolders);
+    bool Send, bool FolderRules, bool SharedFolders, bool DocumentProperties = false);
 
 /// <summary>Physical owned-window state reported by the UI adapter; contains no Window or framework object.</summary>
 public sealed record ArchiveShellViewState(bool Closing = false, bool WorkDialogOpen = false,
@@ -77,6 +77,9 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         Workspace.CaptureWorkSelection().Select(x => x.DocumentId).Distinct().Count() is > 0 and <= 100;
     /// <summary>Work editor is scoped to the actual operator and configured write adapter.</summary>
     public bool CanOpenDocumentWork => WorkIdle && capabilities.DocumentWork && OwnEmployeeId.HasValue;
+    /// <summary>One captured document card with a configured property adapter; provider still decides view/edit authority.</summary>
+    public bool CanOpenDocumentProperties => WorkIdle && !view.CatalogDialogOpen && !Workspace.IsBusy && capabilities.DocumentProperties &&
+        Workspace.SelectedCount == 1 && Workspace.Details is not null && Workspace.ReadContext is not null;
     /// <summary>Read marking is unavailable after uncertain writes until authoritative reconciliation.</summary>
     public bool CanMarkMessages => !view.Closing && !archive.IsBusy && archive.ReadMarks is { IsBusy: false, RequiresRefresh: false } &&
         !view.WorkDialogOpen && folders.ActiveEditor is null && history?.IsBusy != true && Workspace.CaptureWorkSelection().Length > 0;
@@ -130,6 +133,8 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Archive.MarkRead" => CanMarkMessages,
         "Archive.FindDocument" or "Archive.SearchFound" => CanOpenSearch,
         "Archive.WorkPlaces" => CanOpenDocumentWork && Workspace.Details is not null,
+        "Menu.Properties" or "Menu.LinkDocument" or "Menu.AddForm" or "Menu.ChildForm" => CanOpenDocumentProperties,
+        "Menu.NewForm" => WorkIdle && !view.CatalogDialogOpen && capabilities.DocumentProperties,
         "Archive.EditWork" or "Archive.EndWork" => CanEditWork,
         "Archive.UndoWork" => CanUseHistory && history?.CanUndo == true,
         "Archive.RedoWork" => CanUseHistory && history?.CanRedo == true,

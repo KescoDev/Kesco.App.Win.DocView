@@ -9,6 +9,8 @@ public sealed partial class PreviewViewModel
     private readonly LatestOperation variantTransition = new();
     private IContentTransitionGuard transitionGuard = new ReadOnlyContentTransitionGuard();
     private bool guardConfigured, transitionBusy;
+    /// <summary>Readonly B10 preparation is unavailable once any future persistent edit guard has been configured.</summary>
+    internal bool AllowsReadOnlySignaturePreparation => !guardConfigured;
     /// <summary>True while this view is awaiting a save/discard/cancel guard; no old pixels are destroyed yet.</summary>
     public bool IsTransitionBusy => transitionBusy;
     /// <summary>Composition may replace the read-only policy once with the future B12 editor's portable guard.</summary>

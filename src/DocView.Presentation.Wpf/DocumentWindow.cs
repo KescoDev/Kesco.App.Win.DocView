@@ -17,7 +17,7 @@ namespace DocView.Presentation.Wpf;
 /// renderer registry are borrowed. Main's notification queue serializes external refresh, no additional timer.
 /// Closing cancels/drains loaded work, browser, thumbnails and lease before actual HWND closure. Source InfoGrid
 /// remains hidden by default and is created lazily for left/bottom placements; stage GUI acceptance is still pending.</remarks>
-internal sealed class DocumentWindow : Window
+internal sealed partial class DocumentWindow : Window
 {
     private readonly DocumentWindowViewModel controller;
     private readonly DocumentContentSurface surface;
@@ -32,7 +32,11 @@ internal sealed class DocumentWindow : Window
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
     internal DocumentWindow(DocumentWindowViewModel controller, ElectronicFormNavigationService? forms, WebFormConfiguration? configuration,
-        ILogger logger, SelectedImageFileObserver? files = null)
+        ILogger logger, SelectedImageFileObserver? files = null,
+        Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory = null,
+        Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesFactory = null,
+        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formsFactory = null,
+        Action<int>? publish = null)
     {
         this.controller = controller; this.logger = logger; this.files = files;
         Title = $"Документ {controller.DocumentId}"; Width = 1000; Height = 700; MinWidth = 600; MinHeight = 400;
@@ -44,15 +48,17 @@ internal sealed class DocumentWindow : Window
         var placement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
         AutomationProperties.SetAutomationId(placement, "Document.MessagePlacement"); toolbar.Children.Add(placement);
         placement.SelectionChanged += async (_, _) => { if (!closing) await controller.SetMessagePositionAsync(placement.SelectedIndex); };
+        ConfigureActions(toolbar, propertiesFactory, formsFactory, publish);
         DockPanel.SetDock(caption, Dock.Top); root.Children.Add(caption);
-        surface = new(controller.Preview, logger, forms, configuration?.AllowedOrigins, configuration?.Fallback); body.Children.Add(surface); root.Children.Add(body); Content = root;
+        surface = new(controller.Preview, logger, forms, configuration?.AllowedOrigins, configuration?.Fallback,
+            signaturePanel: signaturePanelFactory?.Invoke(controller.Preview, this)); body.Children.Add(surface); root.Children.Add(body); Content = root;
         controller.PropertyChanged += Changed; controller.Preview.PropertyChanged += Changed;
         Loaded += async (_, _) => { if (!closing) { initial = controller.RefreshAsync(); await initial; } };
         PreviewKeyDown += async (_, args) => { if (args.Key == Key.F5 && !closing) { args.Handled = true; await controller.RefreshAsync(); } };
         Closing += OnClosing; Closed += (_, _) => completion.TrySetResult(); Update();
     }
     internal Task RefreshAsync(CancellationToken token) => closing ? Task.CompletedTask : controller.RefreshAsync(token);
-    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) Update(); }
+    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Update(); UpdateActions(); } }
     private void Update()
     {
         caption.Text = controller.Status.Length > 0 ? controller.Status : controller.Details?.Title ?? "Загрузка документа…";
@@ -103,6 +109,8 @@ internal sealed class DocumentWindow : Window
         var failures = new List<Exception>();
         try
         {
+            if (activeAction is IOwnedLookupWindow ownedAction) try { await ownedAction.CloseOwnedAsync(); } catch (Exception error) { failures.Add(error); }
+            try { await actionTask; } catch (Exception error) { failures.Add(error); }
             if (files is not null) try { await files.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await controller.DisposeAsync(); } catch (Exception error) { failures.Add(error); }

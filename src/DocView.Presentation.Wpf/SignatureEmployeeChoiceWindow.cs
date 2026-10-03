@@ -1,0 +1,48 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Domain;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Source signer-button dialog: actor, actor plus remove-work, substitute buttons and message checkbox.</summary>
+/// <remarks>Owns portable choice state; preference I/O and intent validation stay in its ViewModel. Cancel/close
+/// drains the active choice before completing. No signature/database write is performed by this window.</remarks>
+internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
+{
+    private readonly SignatureEmployeeChoiceViewModel viewModel;
+    private readonly TaskCompletionSource<DocumentSignatureIntent?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private bool closing, allowClose;
+    internal SignatureEmployeeChoiceWindow(SignatureEmployeeChoiceViewModel viewModel)
+    {
+        this.viewModel = viewModel; DataContext = viewModel; Title = "Подпись документа"; Width = 400; MaxHeight = 650; SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; AutomationProperties.SetAutomationId(this, "Signatures.Choose.Window");
+        var panel = new StackPanel { Margin = new Thickness(10) }; Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        if (viewModel.Kind != DocumentSignatureKind.Primary)
+            panel.Children.Add(new TextBlock { Text = viewModel.Kind == DocumentSignatureKind.Final ? "Подтвердите завершение работы с электронной формой." : "Подтвердите аннулирование изображения.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+        void Button(string caption, int employeeId, bool remove)
+        {
+            var button = new Button { Content = caption, MinHeight = 29, Margin = new Thickness(0, 0, 0, 5), Command = viewModel.ChooseCommand, CommandParameter = new SignatureEmployeeChoice(employeeId, remove) };
+            AutomationProperties.SetAutomationId(button, $"Signatures.Choose.{employeeId}.{(remove ? "Remove" : "Sign")}"); panel.Children.Add(button);
+        }
+        int actor = viewModel.Snapshot.Properties.ActorId; Button("Подписать", actor, false); Button("Подписать и убрать из работы", actor, true);
+        foreach (var employee in viewModel.Snapshot.Employees.Where(x => x.Id != actor).OrderBy(x => x.Caption)) Button("Подписать за " + employee.Caption, employee.Id, false);
+        var cancel = new Button { Content = "Отмена", MinHeight = 29, IsCancel = true, IsDefault = true }; AutomationProperties.SetAutomationId(cancel, "Signatures.Choose.Cancel"); cancel.Click += (_, _) => Close(); panel.Children.Add(cancel);
+        var message = new CheckBox { Content = "Послать сообщение о подписи", Margin = new Thickness(0, 9, 0, 0) }; message.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(viewModel.SendMessage)) { Mode = BindingMode.TwoWay }); AutomationProperties.SetAutomationId(message, "Signatures.Choose.Message"); panel.Children.Add(message);
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 0) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); panel.Children.Add(status);
+        viewModel.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(viewModel.Result);
+    }
+    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing && viewModel.Result is not null) Close(); }
+    /// <summary>Completes with a selected immutable intent only after actual closure and owned preference-task drain.</summary>
+    internal Task<DocumentSignatureIntent?> PickAsync() { Show(); return completion.Task; }
+    /// <inheritdoc />
+    public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
+    protected override async void OnClosing(CancelEventArgs args)
+    {
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
+        try { await viewModel.DisposeAsync(); } finally { viewModel.PropertyChanged -= Changed; allowClose = true; Close(); }
+    }
+}

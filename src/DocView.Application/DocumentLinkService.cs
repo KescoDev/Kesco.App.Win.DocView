@@ -44,6 +44,7 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
             if (root is null || target is null) return null;
             var check = proposal.ParentId == proposal.ChildId ? DocumentLinkCheck.Self :
                 root.AllowedFields != DocumentPropertyFields.All || target.AllowedFields != DocumentPropertyFields.All ? DocumentLinkCheck.Denied :
+                proposal.FieldId is null && !DocumentLinkRules.CanChooseDirection(root, target, proposal.Direction) ? DocumentLinkCheck.DateOrder :
                 await store.CheckAsync(proposal, ct).ConfigureAwait(false);
             if (!Enum.IsDefined(check)) throw new InvalidDataException("Invalid link check result.");
             return new DocumentLinkReview(proposal, root, target, check);
@@ -79,6 +80,8 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
             if (expected.Check != DocumentLinkCheck.Available || expected.Proposal.ParentId == expected.Proposal.ChildId ||
                 expected.Root.AllowedFields != DocumentPropertyFields.All || expected.Target.AllowedFields != DocumentPropertyFields.All)
                 return Empty(DocumentLinkOutcome.Denied);
+            if (expected.Proposal.FieldId is null && !DocumentLinkRules.CanChooseDirection(expected.Root, expected.Target, expected.Proposal.Direction))
+                return Empty(DocumentLinkOutcome.Obstructed, DocumentLinkCheck.DateOrder);
             var receipt = await store.AddAsync(expected, ct).ConfigureAwait(false); Validate(receipt);
             if (receipt.Outcome == DocumentLinkOutcome.Committed && (receipt.Changes.Count(x => x.After is not null) != 1 ||
                 receipt.Changes.Any(x => (x.After ?? x.Before) is not { } row || row.ParentId != expected.Proposal.ParentId || row.ChildId != expected.Proposal.ChildId) ||

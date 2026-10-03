@@ -30,7 +30,9 @@ public enum DocumentLinkCheck
     /// <summary>The bounded graph could not be fully checked; this is never permission to insert.</summary>
     TooComplex,
     /// <summary>A document cannot be related to itself.</summary>
-    Self
+    Self,
+    /// <summary>Source general-link role chooser forbids a later basis for an earlier derived document.</summary>
+    DateOrder
 }
 
 /// <summary>Complete persisted relation revision, including both source order fields and server audit.</summary>
@@ -78,6 +80,13 @@ public sealed record DocumentLinkReceipt(DocumentLinkOutcome Outcome, ImmutableA
 /// <summary>Provider-neutral input rules shared by Application and the SQL adapter.</summary>
 public static class DocumentLinkRules
 {
+    /// <summary>Preserves LinkTypeDialog's disabled chronological role; unknown/equal dates permit either direction.</summary>
+    public static bool CanChooseDirection(DocumentPropertySnapshot root, DocumentPropertySnapshot target, CatalogLinkDirection direction)
+    {
+        if (direction is not (CatalogLinkDirection.Bases or CatalogLinkDirection.Results)) return false;
+        var rootDate = root.PersistedDate; var targetDate = target.PersistedDate;
+        return rootDate is null || targetDate is null || (direction == CatalogLinkDirection.Results ? rootDate <= targetDate : targetDate <= rootDate);
+    }
     /// <summary>Validates the two captured endpoints and explicit basis/result direction.</summary>
     public static void Validate(DocumentLinkProposal proposal)
     {

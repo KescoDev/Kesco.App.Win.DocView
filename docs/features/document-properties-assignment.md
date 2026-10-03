@@ -15,8 +15,13 @@ content bodies. Добавлены Core link/signature commands, Similar decisio
 общая history reservation/lifetime и link/order replay (DIV-078). Person names и
 dated-card validity загружаются viewport pages через bounded coalescing queue.
 Existing/new-type/child EForm handoffs отделены от actual server save; DIV-079
-исправляет выбор договора/URL. WPF/composition, real dirty-save/confirmation adapters
-и stage tests/SQL/GUI ещё не приняты. До завершения этих частей B11 остаётся InProgress.
+исправляет выбор договора/URL. SQL composition подключает source-shaped WPF свойства,
+подтверждения, Similar/rights, lazy подписи, general links и EForm handoffs. Главное
+и отдельные окна используют один history engine; names/dated cards/signature rows
+ленивые. Sign chooser хранит MessageOnEndSign через отдельный local JSON port.
+Readonly B10 save guard проверяет actual identity и отказывает после подключения
+B12 dirty guard до реального image-save workflow. Stage tests/SQL/GUI ещё не приняты.
+До завершения этой проверки B11 остаётся InProgress, не production-ready.
 Проверка этого increment: Release build 0 warnings/errors, focused dotnet format
 и verify-no-changes; plan consistency 21 areas / 42 scenarios. SQL runtime нового
 store ещё не проверен; это не stage acceptance и не parity evidence. Read-only
@@ -166,6 +171,19 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
 
 ## c/f — уточнённый клиентский контракт веб-форм и бухгалтерии
 
+Sign chooser дополнение: SelectSignEmployeeDialog располагает отдельные кнопки
+подписи текущего сотрудника, «подписать и убрать из работы» только для него,
+кнопки замещаемых и checkbox сообщения. В chooser checkbox по умолчанию равен
+local MessageOnEndSign; только final/annul сохраняют новую настройку до попытки
+SQL signature. Primary без chooser (один сотрудник) использует sendMessage=true.
+Перенести настройку через Application port и bounded local JSON adapter; импорт
+старого профиля относится к B19, default нового профиля false. Не писать настройку
+в document transaction/history. DocControl.signDocumentPanel_AddingDocSign также
+проверяет совпадение displayed doc/variant; force-save нужен только modified image.
+B10 viewer не имеет persistent image edits: его guarded readonly preparation
+проверяет текущую identity. При подключении B12 dirty guard readonly fallback
+должен отказать до внедрения настоящего save-before-sign workflow, не обходить его.
+
 - Полностью прочитаны DocControl.CreateEForm overloads, browser_DocumentCompleted,
   MainFormDialog.On_AddDocData / On_AddEForm / docControl_DocChanged, DocDataDALC,
   DocTypeDALC.GetSlaveType, URLsDALC и BuhParamDocDALC. DocDataDALC читает наличие
@@ -188,6 +206,44 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
   badges сохраняются. В B11 финансовая запись — только явно подтверждённое удаление
   confirmation transactions совместно со снятием final signature (DIV-073).
   Другие внешние бухгалтерские записи не изобретать.
+- Кнопка «Права» в PropertiesDBDocDialog.buttonLook_Click открывает именно
+  Kesco.Lib.Win.Document.Dialogs.DocUserListDialog, не stamp RightsListDialog.
+  DocumentDALC.GetDocRights вызывает sp_ПраваНаДокумент: ПраваДокументы.ТипПрав>0,
+  employee Login<>'' и employee!=143, плюс EXISTS raw ДокументыВРаботе для колонки
+  «В работе». Перенести read-only точную семантику через bounded authorized pages;
+  перед каждой страницей проверять captured document origin. Не превращать список
+  в редактор grants и не применять фильтр B06 recipients к этому каталогу.
+
+## Исходная компоновка для следующей visual-фазы
+
+Дополнительный полный call path Links: MainFormDialog.SearchAndLink →
+read-only XmlSearchForm/SelectDocUniversalDialog → LinkTypeDialog → CheckLinkDoc /
+AddDocLink. LinkTypeDialog показывает два документа вертикально и две роли между
+ними: первый является основанием второго либо вытекает из второго. Если обе даты
+заданы, более поздний документ не может быть выбран основанием более раннего;
+SetToolTip именно отключает кнопку, не просто предупреждает. Null/equal dates не
+ограничивают роли. Сохранить правило в Domain/Application для general creation,
+не навязывать его form-owned field links. Picker возвращает captured AdHocQuery
+origin вместе с revalidated card, а не произвольный ID/direct-access fallback.
+MenuList up/down доступны только при LinkSort=0 и видимом соседнем leaf в той же
+direct field/type группе. WPF передаёт exact link ID и group, Core/provider
+проверяют текущие ревизии; поле формы не удаляется общим popup. Owned chooser/
+confirmation удерживают popup от auto-close на deactivation и отменяются при
+закрытии владельца. Default sort=2 не должен показывать работающие up/down.
+SignDocumentPanel.GetLocalDateTime явно трактует server date как UTC и отображает
+локальное время; использовать display converter, не изменять SQL/history дату.
+
+PropertiesDBDocDialog.InitializeComponent и .resx/.ru.resx: client 594×376;
+«Документ» слева 266×208 (тип, custom-name checkbox/name, номер, без номера, дата),
+справа «Описание» 313×70 и «Лица» 312×132; ниже «Имеют права» на полную ширину,
+protection checkbox, две колонки creator/editor + dates, нижние Изменить /
+Подтверждаю / Отмена и отдельное открытие документа. В WPF допускается немного
+увеличить размеры для современных контролов при сохранении этой иерархии.
+Тип/лица выбираются через portable selection ports; retained roles отдельно
+защищены. Видимые имена/dated cards ленивые, списки виртуализированы. View не
+копирует validation/permission/history правила и не связывает SQL с controls.
+После всей логики подключить actual confirmations, Similar, signature chooser,
+rights list, Chromium handoffs и stage composition, затем tests/GUI/debug.
 
 ## Оставшиеся обязательные задания этого этапа
 
@@ -199,27 +255,45 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
   deletion запрещает field links; source sp_MakeDocsLink + trigger выполняются
   внутри outer transaction, receipt читает actual post-trigger relation.
 - Properties: Core Similar warning до write и typed merge handoff в B13 добавлены;
-  role/historical-validity display и lazy directory names реализованы. Нужны actual
-  source-shaped View/selection adapters и stage composition.
+  role/historical-validity display и lazy directory names реализованы. Source-shaped
+  View, detached selection/confirmation adapters и SQL stage composition подключены;
+  local person chooser явно заменяет только отложенный stand lookup, не server form.
 - Signatures: Core dirty/save port, employee/options/remove confirmation ports,
   registration/replay actual IDs и post-write field/capability refresh реализованы.
-  Нужны реальные View adapters и сохранение несохранённых изменений до подписи;
-  fake preparation success запрещён. Stamp geometry editor/move принадлежит B12.
+  Sign chooser/removal/panel View adapters подключены в Main/SubForm. Реальный dirty
+  save обязателен при B12 image editing; текущий readonly guard не изображает сохранение.
+  Stamp/internal geometry editor/move принадлежит B12, B11 add/remove provider готов.
 - Общий history: реквизиты+editable persons — одно атомарное replay action; recheck
   current rights и full expected committed revision реализованы. Core reservation
-  блокирует overlapping history actions; actual composition/async confirmation
-  adapter ещё требуется. Наличие service methods не завершает undo workflow.
+  блокирует overlapping history actions; SQL composition и async confirmation
+  adapter подключены. Runtime replay ещё требует отдельной stage проверки.
   Решения DIV-076/077: целое property action, current visible card для Catalog/Search
   при сохранении Work/Shared origin; explicit replay confirmations. Own-sign undo
   сохраняет scope/employee-for/geometry, новый ID/date при redo; financial/foreign
   remove не записывается в undo и всегда инвалидирует redo. Post-trigger snapshot
   подписи возвращается из той же transaction для защиты последующего replay.
 - EForm: source analysis и existing/new/child editor handoffs добавлены; actual
-  View/browser composition остаётся заданием. Server editor — deferred URL gate,
+  chooser/View/isolated Chromium composition подключена. Server editor — deferred URL gate,
   локальный HTML не подменяет save contract. New-document callback/work placement
   выполняются B13, существующая форма проверяется по фиксированному ID в БД.
-- После всех этих logic tasks: source-based WPF layout → tests/SQL/simulation/GUI
-  → debug/commit. Сейчас build-only; автоматически следующий этап не принимается.
+- Следующая обязательная фаза: tests/SQL/simulation/GUI → debug/commit. Source layout
+  перенесён программным WPF, но ещё не осмотрен в stage GUI; build-only не доказывает
+  visual parity и не принимает автоматически следующий этап.
+
+Дополнительные source entry points проверены: SubFormDialog.ShowProperties /
+PropertiesDBDocDialog_DialogEvent и AddEForm вызывают те же документные workflows.
+Современный DocumentWindow передаёт свой immutable origin и independent preview,
+владеет child dialogs и дожидается их закрытия до signature/browser/lease disposal.
+Main shutdown сначала закрывает эти child workflows/panels, затем общий history.
+Signature attempted mutations сигналят в существующую notification queue даже при
+смене scope во время отмены; завершённая подпись не повторяется ради обновления.
+
+Текущие visual differences: WPF DataGrid вместо старых ListView/DocBlock, раскрываемая
+панель подписей для lazy reads, bounded form-type/contract pages, modern controls/
+немного увеличенные размеры. Link role chooser сохраняет две вертикальные карточки
+и выбор роли; fresh final review отдельно подтверждается по DIV-075. Explicit child
+editor доступен в меню связей; automatic post-save child suggestion остаётся B13.
+Ни процент совпадения, ни runtime screenshot parity пока не измерены/подтверждены.
 
 ## Архитектура и последовательность всей логики
 

@@ -75,6 +75,22 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
     public bool IsBusy { get; private set; }
     /// <summary>Initial read completed without a provider error; failure must not masquerade as no links.</summary>
     public bool Initialized { get; private set; }
+    /// <summary>Source popup permits manual adjacent exchange only in persisted link-order sorting.</summary>
+    public bool CanManualOrder => settings.Sort == 0;
+    /// <summary>Translates only a currently retained direct leaf to its exact relation/group identity.</summary>
+    public DocumentLinkSelection? SelectionFor(DocumentLinkPopupNode node)
+    {
+        if (closed || node.Item is not { Key.Kind: DocumentLinkNodeKind.Document } item) return null;
+        var parent = Flatten().FirstOrDefault(x => x.Children.Contains(node));
+        return parent is null ? null : new(item.Key.Id, parent.Item?.Key);
+    }
+    /// <summary>Returns only an adjacent visible sibling in source order; page boundaries and group headings never become neighbors.</summary>
+    public DocumentLinkSelection? NeighborFor(DocumentLinkPopupNode node, int delta)
+    {
+        if (!CanManualOrder || delta is not (-1 or 1) || SelectionFor(node) is null) return null;
+        var parent = Flatten().First(x => x.Children.Contains(node)); int index = parent.Children.IndexOf(node) + delta;
+        return index >= 0 && index < parent.Children.Count ? SelectionFor(parent.Children[index]) : null;
+    }
     /// <summary>Safe popup loading/empty/failure status.</summary>
     public string Status { get; private set; } = "Загрузка связей…";
     /// <inheritdoc />

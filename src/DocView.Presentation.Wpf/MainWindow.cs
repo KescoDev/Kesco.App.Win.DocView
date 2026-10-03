@@ -81,13 +81,21 @@ internal sealed partial class MainWindow : Window
         Func<Action<DatabaseNotification>, SelectedImageFileObserver>? imageFileObserverFactory = null,
         ElectronicFormNavigationService? electronicForms = null, WebFormConfiguration? webForms = null,
         Func<DocumentReadContext, int, Action<DatabaseNotification>, DocumentWindow>? documentWindowFactory = null,
-        DesktopWebSelectionRuntime? webSelections = null, ArchiveCopyEvents? copyEvents = null)
+        DesktopWebSelectionRuntime? webSelections = null, ArchiveCopyEvents? copyEvents = null,
+        Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesWindowFactory = null,
+        Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory = null,
+        Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory = null,
+        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
         this.documentWindowFactory = documentWindowFactory;
         this.webSelections = webSelections;
         this.copyEvents = copyEvents;
+        this.propertiesWindowFactory = propertiesWindowFactory;
+        this.signaturePanelFactory = signaturePanelFactory;
+        this.linkEditorFactory = linkEditorFactory;
+        this.formWorkflowFactory = formWorkflowFactory;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
         workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
@@ -113,7 +121,7 @@ internal sealed partial class MainWindow : Window
         folderViewModel = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         shell = new(workspace, model, folderViewModel, history,
             new(searchWorkflow is not null, documentWorkFactory is not null, workBatchFactory is not null,
-                mailingFactory is not null, sendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null), logger);
+                mailingFactory is not null, sendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null, propertiesWindowFactory is not null), logger);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 350;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -445,7 +453,8 @@ internal sealed partial class MainWindow : Window
     private FrameworkElement CreatePreviewPane()
     {
         if (model.Preview is null) return new TextBlock { Text = "Просмотр документа недоступен." };
-        return contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback, mainWindow: true);
+        return contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
+            mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this));
     }
 
     private void UpdatePreview()
@@ -715,6 +724,8 @@ internal sealed partial class MainWindow : Window
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
             logger.LogDebug("Main window child workflow shutdown completed");
+            // Signature panels borrow shared history; drain them before history or the preview registry closes.
+            if (contentSurface is not null) await contentSurface.DisposeAsync();
             await shell.DisposeAsync();
             if (model.ReadMarks is { } reads) { await reads.DisposeAsync(); reads.PropertyChanged -= ModelChanged; }
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderViewModel.DisposeAsync(); editor.Close(); }
@@ -722,7 +733,6 @@ internal sealed partial class MainWindow : Window
             if (history is not null) { await history.DisposeAsync(); history.PropertyChanged -= ModelChanged; }
             if (columnsWindow is { } columns) await columns.CloseOwnedAsync();
             await display.DisposeAsync();
-            if (contentSurface is not null) await contentSurface.DisposeAsync();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;

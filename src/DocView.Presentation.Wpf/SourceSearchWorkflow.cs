@@ -32,7 +32,12 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchViewModel> controller
     internal Task<DocumentDetails?> ChooseFolderRuleDocumentAsync(Window owner, int employeeId, string text, CancellationToken token) =>
         ChooseAsync(owner, employeeId, text, token);
     /// <summary>Runs DocBlock's read-only search, explicit zero/retry decisions and one revalidated choice.</summary>
-    private async Task<DocumentDetails?> ChooseAsync(Window owner, int employeeId, string text, CancellationToken token)
+    private async Task<DocumentDetails?> ChooseAsync(Window owner, int employeeId, string text, CancellationToken token) =>
+        (await ChooseScopedAsync(owner, employeeId, text, token))?.Document;
+    /// <summary>Captures the accepted source query with its card so B11 mutations independently recheck the same origin.</summary>
+    internal Task<ScopedDocumentChoice?> ChooseScopedAsync(Window owner, int employeeId, string text, CancellationToken token)
+        => ChooseScopedCoreAsync(owner, employeeId, text, token);
+    private async Task<ScopedDocumentChoice?> ChooseScopedCoreAsync(Window owner, int employeeId, string text, CancellationToken token)
     {
         var views = new DocumentSelectionViews(async (employee, xml, cancellation) =>
         {
@@ -56,6 +61,10 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchViewModel> controller
             finally { await view.CloseOwnedAsync(); }
         });
         var model = new SourceDocumentSelectionViewModel(drafts, results, views, logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
-        return await model.ChooseAsync(employeeId, text, token);
+        var selected = await model.ChooseAsync(employeeId, text, token);
+        return selected is not null && model.SelectedContext is { } context ? new(context, selected) : null;
     }
 }
+
+/// <summary>One freshly accepted query card and its exact origin; display labels never confer mutation authority.</summary>
+internal sealed record ScopedDocumentChoice(DocumentReadContext Context, DocumentDetails Document);

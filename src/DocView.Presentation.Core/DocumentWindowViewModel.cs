@@ -32,6 +32,8 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
     public DocumentDetails? Details => details;
     /// <summary>Current owned read/preview task remains active.</summary>
     public bool IsBusy => busy;
+    /// <summary>Only a loaded captured card may initiate a child editor; Application still decides every write capability.</summary>
+    public bool CanOpenActions => !closed && !busy && details is not null;
     /// <summary>Safe capability/authorization error; no driver detail.</summary>
     public string Status => status;
     /// <inheritdoc />

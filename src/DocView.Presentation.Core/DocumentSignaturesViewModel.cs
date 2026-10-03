@@ -95,6 +95,8 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     public AsyncUiCommand RemoveCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Post-attempt invalidation signal for the owning notification queue; subscribers must not run blocking I/O.</summary>
+    public event EventHandler? RefreshRequested;
 
     /// <summary>Captures dependencies without I/O. Workspace employee is distinct from employee-for and is reauthorized by work ports.</summary>
     public DocumentSignaturesViewModel(DocumentSignatureService service, SignaturePostCommitService followups,
@@ -193,7 +195,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
         }
         catch (Exception)
         { if (attempted && !committed || following) reservation.MarkUncertain(); State = committed ? DocumentSignatureEditorState.FollowupsIncomplete : attempted ? DocumentSignatureEditorState.Uncertain : DocumentSignatureEditorState.Viewing; throw; }
-        finally { Changed(); }
+        finally { Changed(); if (attempted) RequestRefresh(); }
     }
 
     /// <summary>Preserves source own-removal behavior; foreign/financial removal uses an immutable explicit confirmation.</summary>
@@ -222,7 +224,9 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
         { if (attempted) reservation.MarkUncertain(); State = attempted ? DocumentSignatureEditorState.Uncertain : DocumentSignatureEditorState.Viewing; Status = attempted ? "Результат снятия подписи требует проверки." : "Снятие подписи отменено."; }
         catch (DocumentSignatureException error)
         { if (error.MayHaveCommitted) reservation.MarkUncertain(); State = error.MayHaveCommitted ? DocumentSignatureEditorState.Uncertain : DocumentSignatureEditorState.Viewing; Status = error.Message; }
-        finally { Changed(); }
+        catch (Exception)
+        { if (attempted && !commandCommitted) reservation.MarkUncertain(); State = commandCommitted ? DocumentSignatureEditorState.Viewing : attempted ? DocumentSignatureEditorState.Uncertain : DocumentSignatureEditorState.Viewing; throw; }
+        finally { Changed(); if (attempted) RequestRefresh(); }
     }
     private bool Apply(DocumentSignatureReceipt receipt)
     {
@@ -238,9 +242,14 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     private void ReadFailed() { if (!stopping) { Snapshot = null; State = DocumentSignatureEditorState.Empty; Status = "Не удалось загрузить подписи."; Changed(); } }
     private void WriteFailed() { if (!stopping) { if (State is not (DocumentSignatureEditorState.FollowupsIncomplete or DocumentSignatureEditorState.Uncertain)) State = DocumentSignatureEditorState.Conflict; Status = commandCommitted ? "Подпись изменена. Проверьте обновление и последующие действия." : "Не удалось завершить действие. Обновите подписи."; Changed(); } }
     private void HistoryChanged(object? sender, PropertyChangedEventArgs args) { if (!stopping) { AddCommand.NotifyCanExecuteChanged(); RemoveCommand.NotifyCanExecuteChanged(); } }
+    private void RequestRefresh()
+    {
+        // Invalidation must never obscure an actual database receipt or change a write into an apparent failure.
+        try { RefreshRequested?.Invoke(this, EventArgs.Empty); } catch { }
+    }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
     /// <summary>Cancels prompts/I/O, joins all commands and releases history subscriptions before its View disappears.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
-    { stopping = true; history.PropertyChanged -= HistoryChanged; await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask())); State = DocumentSignatureEditorState.Closed; PropertyChanged = null; }
+    { stopping = true; history.PropertyChanged -= HistoryChanged; await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask())); State = DocumentSignatureEditorState.Closed; PropertyChanged = null; RefreshRequested = null; }
 }

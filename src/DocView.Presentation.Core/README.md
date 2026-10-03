@@ -228,7 +228,7 @@ simple-list enablement rule. Names/hints are bounded latest reads; explicit
 selection and recent-use writes run through one owned capacity-one queue.
 History failures preserve the detached choice and never trigger automatic retries.
 
-SearchLinkedDocumentDraft/Controller implement the one-anchor source search editor:
+SearchLinkedDocumentDraft/ViewModel implement the one-anchor source search editor:
 an authorized read-only ID context resolves its caption, without rewriting XML.
 SearchDocumentPickerViewModel owns bounded result/card/acceptance reads for a
 reviewed AdHocQueryDocumentContext. Acceptance rechecks the complete predicate and
@@ -275,5 +275,14 @@ WorkHistoryViewModel.DocumentActions serializes these actions with ordinary hist
 records receipts before the next await, and blocks replay after uncertain writes.
 ElectronicFormEditorViewModel and ElectronicFormCreationViewModel distinguish
 editor opening from actual saved data; they use configured browser ports only.
-All new state is framework-neutral. WPF composition and complete B11 tests/SQL/GUI
-acceptance are not yet implemented.
+DocumentSignaturePanelViewModel creates one exact-scope owner only while expanded;
+obsolete scopes cancel immediately and a bounded queue observes their drain before
+replacement. SignatureEmployeeChoiceViewModel persists only the original final/annul
+message option before a signature attempt. ReadOnlyPreviewSignaturePreparation
+checks real B10 identity and refuses when a persistent-edit guard is configured.
+DocumentRightsViewModel owns explicitly requested read-only employee pages.
+SourceDocumentSelectionViewModel retains the accepted query origin for link mutation;
+popup selection/neighbor helpers retain actual relation IDs and source sort/group rules.
+ElectronicFormPreviewService rechecks and selects actual persisted content, never a
+placeholder or a document inferred from a browser URL. All new state is framework-neutral.
+WPF SQL composition is connected; full B11 tests/SQL/GUI acceptance is pending.

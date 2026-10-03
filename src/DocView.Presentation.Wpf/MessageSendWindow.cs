@@ -34,6 +34,7 @@ internal sealed class MessageSendWindow : Window
         DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
         var commonPanel = new StackPanel(); commonPanel.Children.Add(new TextBlock { Text = "Общее сообщение выбранным адресатам", Margin = new Thickness(0, 0, 0, 6) });
         common = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = 1000, Height = 115 };
+        common.Text = controller.CommonText;
         AutomationProperties.SetAutomationId(common, "Send.Common"); common.TextChanged += (_, _) => controller.CommonText = common.Text; commonPanel.Children.Add(common);
         DockPanel.SetDock(commonPanel, Dock.Top); layout.Children.Add(commonPanel);
         // Recipient intent stays on the left; explicit directory/list pickers on the right never preload all employees.

@@ -17,6 +17,11 @@ SqlSimilarDocumentReader preserves sp_ПохожиеДокументы predicate
 IDs, Unicode normalization and authorized page projection (DIV-070/074). These new
 queries are build-checked only; SQL runtime and full B11 acceptance remain pending.
 
+SqlDocumentRightsReader provides exact-origin authorized pages of the source rights
+list, preserving Login/excluded-employee/work indicators. It grants no rights and
+shares no recipient-directory filter. ROW_NUMBER paging targets SQL Server 2008 R2;
+local SQL runtime/production compatibility remain separately unverified.
+
 B10 in progress: SqlDocumentContentReader reads complete authorized metadata,
 exact-page rotation, read-only copy roots and electronic form URL via DataAccess.
 SqlArchiveCopyRequester is disabled by default; only explicitly enabled production

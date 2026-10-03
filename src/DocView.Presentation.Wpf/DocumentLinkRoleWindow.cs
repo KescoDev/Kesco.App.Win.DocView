@@ -1,0 +1,45 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using DocView.Domain;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Source LinkTypeDialog: two frozen document captions with the basis/result choices between them.</summary>
+internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
+{
+    private readonly TaskCompletionSource<CatalogLinkDirection?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private CatalogLinkDirection? selected;
+    internal DocumentLinkRoleWindow(DocumentPropertySnapshot root, DocumentPropertySnapshot target)
+    {
+        Title = "Роли документов в связи"; Width = 570; SizeToContent = SizeToContent.Height; MinHeight = 220; MaxHeight = 550;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Links.Role.Window");
+        var panel = new StackPanel { Margin = new Thickness(12) }; Content = panel;
+        panel.Children.Add(new TextBlock { Text = "Выберите правильный вариант:", Margin = new Thickness(0, 0, 0, 8) });
+        panel.Children.Add(Card(root));
+        var roles = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 12) }; panel.Children.Add(roles);
+        void Role(string caption, string id, CatalogLinkDirection direction)
+        {
+            var button = new Button
+            {
+                Content = caption,
+                Height = 28,
+                Margin = new Thickness(4),
+                Padding = new Thickness(9, 0, 9, 0),
+                IsEnabled = root.DocumentId != target.DocumentId && DocumentLinkRules.CanChooseDirection(root, target, direction),
+                ToolTip = "Основание не может быть датировано позже вытекающего документа."
+            };
+            AutomationProperties.SetAutomationId(button, id); button.Click += (_, _) => { selected = direction; Close(); }; roles.Children.Add(button);
+        }
+        Role("является основанием для", "Links.Role.Results", CatalogLinkDirection.Results); Role("вытекает из", "Links.Role.Bases", CatalogLinkDirection.Bases);
+        panel.Children.Add(Card(target)); var cancel = new Button { Content = "Отмена", Width = 90, Height = 26, IsCancel = true, IsDefault = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        AutomationProperties.SetAutomationId(cancel, "Links.Role.Cancel"); cancel.Click += (_, _) => Close(); panel.Children.Add(cancel);
+        Closed += (_, _) => completion.TrySetResult(selected);
+    }
+    private static TextBox Card(DocumentPropertySnapshot snapshot) => new()
+    { Text = $"{snapshot.DocumentId}: {snapshot.Values.Name} {snapshot.Values.Number} {snapshot.Values.Date:dd.MM.yyyy}\n{snapshot.Values.Description}", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    /// <summary>Completes only after actual window closure; closing without a choice returns null.</summary>
+    internal Task<CatalogLinkDirection?> PickAsync() { Show(); return completion.Task; }
+    /// <inheritdoc />
+    public Task CloseOwnedAsync() { Close(); return completion.Task; }
+}

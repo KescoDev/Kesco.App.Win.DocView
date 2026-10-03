@@ -24,7 +24,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
     private readonly TaskCompletionSource<DocumentTypeLookupChoice?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private DocumentTypeLookupChoice? result;
     private bool changing, closing, allowClose;
-    internal DocumentTypePickerWindow(DocumentTypePickerViewModel controller)
+    internal DocumentTypePickerWindow(DocumentTypePickerViewModel controller, bool showSearchOptions = true)
     {
         this.controller = controller; Title = "Выбор типа документа"; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -49,6 +49,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 13, 3, 12) }; footer.Children.Add(buttons);
         apply = Action("OK", "Lookup.TypePicker.Apply", () => { result = controller.BuildChoice(); Close(); return Task.CompletedTask; }); apply.IsDefault = true; buttons.Children.Add(apply);
         var cancel = Action("Отмена", "Lookup.TypePicker.Cancel", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; cancel.Margin = new Thickness(10, 0, 0, 0); buttons.Children.Add(cancel);
+        if (!showSearchOptions) descendantsCheck.Visibility = similarCheck.Visibility = Visibility.Collapsed;
         controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(result); Loaded += async (_, _) => await controller.SearchAsync(""); Update();
     }
     private ListBox List(string id, string rowPrefix, DocumentTypeLookupSection section)

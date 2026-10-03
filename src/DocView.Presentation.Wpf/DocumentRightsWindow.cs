@@ -1,0 +1,61 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Application;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Read-only DocUserListDialog replacement: employee and In work columns, source purpose and explicit close.</summary>
+/// <remarks>Owns its portable page ViewModel. Lists virtualize; navigation requests only one hundred-row page.
+/// Closing drains the read before completion. No grant/recipient mutations or directory names in operational logs.</remarks>
+internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
+{
+    private readonly DocumentRightsViewModel viewModel;
+    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private bool closing, allowClose;
+    internal DocumentRightsWindow(DocumentRightsViewModel viewModel)
+    {
+        this.viewModel = viewModel; DataContext = viewModel; Title = $"Права на документ ({viewModel.DocumentId})";
+        Width = 410; Height = 410; MinWidth = 320; MinHeight = 220; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        AutomationProperties.SetAutomationId(this, "Properties.Rights.Window");
+        var panel = new DockPanel { Margin = new Thickness(10) }; Content = panel;
+        var caption = new TextBlock { Text = "Сотрудники, имеющие права на этот документ", Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+        DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
+        var previous = new Button { Content = "←", Width = 36, Height = 26 }; previous.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
+        previous.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(-100) }); AutomationProperties.SetAutomationId(previous, "Properties.Rights.Previous"); actions.Children.Add(previous);
+        var next = new Button { Content = "→", Width = 36, Height = 26, Margin = new Thickness(4, 0, 12, 0) }; next.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
+        next.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(100) }); next.SetBinding(IsEnabledProperty, new Binding("Page.HasMore")); AutomationProperties.SetAutomationId(next, "Properties.Rights.Next"); actions.Children.Add(next);
+        var close = new Button { Content = "OK", Width = 85, Height = 26, IsDefault = true, IsCancel = true }; AutomationProperties.SetAutomationId(close, "Properties.Rights.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
+        var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, HeadersVisibility = DataGridHeadersVisibility.Column };
+        AutomationProperties.SetAutomationId(grid, "Properties.Rights.Employees"); TypeSelectionWindow.Virtualize(grid);
+        grid.Columns.Add(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(DocumentRightEmployee.Caption)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        grid.Columns.Add(new DataGridTextColumn { Header = "В работе", Binding = new Binding(nameof(DocumentRightEmployee.InWork)) { Converter = new YesNo() }, Width = 85 });
+        grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Page.Items")); panel.Children.Add(grid);
+        Loaded += async (_, _) => await viewModel.LoadCommand.ExecuteAsync(); Closed += (_, _) => completion.TrySetResult();
+    }
+    /// <summary>Shows the owned list and completes after read drain and actual closure.</summary>
+    internal Task ShowOwnedAsync() { Show(); return completion.Task; }
+    /// <inheritdoc />
+    public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
+    protected override async void OnClosing(CancelEventArgs args)
+    {
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
+        try { await viewModel.DisposeAsync(); } finally { allowClose = true; Close(); }
+    }
+    private sealed class Offset(int delta) : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => Math.Max(0, checked((int)value + delta));
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+    private sealed class YesNo : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is true ? "Да" : "";
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+}

@@ -139,6 +139,8 @@ relation mutations and electronic-editor handoffs use framework-neutral ViewMode
 Names/dated-person cards load through a bounded coalescing queue. Common history
 reserves one accepted document action, observes actual receipts and drains its
 lifetime before shutdown; uncertain writes block replay. Browser/editor objects
-remain UI ports, SQL and URI adapters remain outside portable state. WPF composition,
-real interaction/preparation adapters and B11 tests/SQL/GUI acceptance are pending;
+remain UI ports, SQL and URI adapters remain outside portable state. SQL WPF composition,
+source interaction adapters and guarded readonly preparation are connected. Lazy signature
+ownership, dated persons, rights pages and exact link selection stay portable; WPF owns
+windows/bindings/browser lifetime. Real B12 dirty save and B11 tests/SQL/GUI acceptance are pending;
 the successful Release build/format check does not establish runtime parity.

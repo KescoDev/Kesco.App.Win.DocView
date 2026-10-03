@@ -181,7 +181,7 @@ Saved-query name pages and exact XML snapshots are read independently. Main tree
 actions forward save/rename/delete plus explicit confirmation to portable MVVM state;
 loading a saved node does not replace the persisted Found set.
 
-Program connects CatalogBrowser/Controller and the detached lookup factory.
+Program connects CatalogBrowser/ViewModel and the detached lookup factory.
 CurrentOrganizationWindow and CatalogPreferencesWindow follow audited source
 dialog layouts; settings/grants/pins write only through portable controllers.
 MainWindow.DocumentMenu owns lazy document-person submenu reads and rejects stale
@@ -241,3 +241,18 @@ GUI and native codec measurements pass on the local stand. Thumbnail image state
 is bound explicitly to its visual panel because recycled containers own page-index
 DataContext. GUI checks require actual loaded pixels, not only realized rows.
 See [B10 evidence and production gates](../../docs/features/document-content-progress.md).
+
+B11 property Views retain source requisite/person/description/protection/audit groups,
+with owned warning, Similar and read-only rights windows. Program connects SQL services
+to the shared document-action history; the demo has no invented B11 persistence adapter.
+DocumentSignaturesPane expands lazily in main and standalone content surfaces; chooser
+and financial-removal dialogs use frozen portable state. Closing drains these owners
+before borrowed history/preview services. Sign follow-ups open the ordinary explicit
+recipient composer and publish invalidations through the existing root queue.
+DocumentLinksWindow holds deactivation while its source picker/role/confirmation is
+open, uses exact relation/group identities, and offers manual order only for sort=0.
+ElectronicFormWorkflowWindow owns paged type/contract selection and the isolated CEF
+host. Opened pages are distinct from persisted forms; production URLs remain deferred,
+new server-save callbacks/work placement belong to B13. DocumentWindow uses its own
+immutable origin for Properties/AddEForm. Stage SQL/GUI runtime acceptance is pending;
+see [B11 assignment and validation limits](../../docs/features/document-properties-assignment.md).

@@ -25,9 +25,17 @@ internal sealed class DocumentLinksWindow : Window
     private readonly TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool result, closing, allowClose;
     private readonly Func<int, Task>? openDocument;
-    internal DocumentLinksWindow(DocumentLinkPopupViewModel controller, FrameworkElement anchor, Func<int, Task>? openDocument = null)
+    private readonly DocumentLinksViewModel? editor;
+    private readonly Action<int>? publish;
+    private readonly Button? create;
+    private readonly CancellationTokenSource lifetime = new();
+    private Task mutation = Task.CompletedTask;
+    private bool holding;
+    internal DocumentLinksWindow(DocumentLinkPopupViewModel controller, FrameworkElement anchor, Func<int, Task>? openDocument = null,
+        Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false)
     {
         this.controller = controller; this.openDocument = openDocument; Title = "Связи документа"; Width = 296; Height = 200; FontSize = 11;
+        this.publish = publish; editor = editorFactory?.Invoke(this);
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.Manual;
         AutomationProperties.SetAutomationId(this, "Links.Window");
         var point = anchor.PointToScreen(new Point(0, anchor.ActualHeight));
@@ -38,6 +46,13 @@ internal sealed class DocumentLinksWindow : Window
         add = new Button { Content = "Показать в каталоге", Height = 23, Margin = new Thickness(0) };
         AutomationProperties.SetAutomationId(add, "Pinned.Add"); DockPanel.SetDock(add, Dock.Bottom); panel.Children.Add(add);
         add.Click += (_, _) => { if (controller.Initialized && !controller.IsBusy) { result = true; Close(); } };
+        if (editor is not null)
+        {
+            create = new Button { Content = "Создать связь…", Height = 23 }; AutomationProperties.SetAutomationId(create, "Links.Create");
+            // View owns the workflow task as well as the command: deactivation by its chooser must not close the popup.
+            create.Click += async (_, _) => await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync());
+            DockPanel.SetDock(create, Dock.Bottom); panel.Children.Add(create); editor.PropertyChanged += Changed; editor.CreateCommand.CanExecuteChanged += CommandAvailability;
+        }
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(status, "Links.Status");
         DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         tree = new TreeView { BorderThickness = new Thickness(0), Background = SystemColors.ControlLightBrush, ContextMenu = menu };
@@ -58,18 +73,29 @@ internal sealed class DocumentLinksWindow : Window
         tree.PreviewKeyDown += async (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; await OpenSelectedAsync(); } };
         tree.ContextMenuOpening += (_, args) =>
         {
-            menu.Items.Clear(); if (closing || controller.IsBusy || tree.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) { args.Handled = true; return; }
+            menu.Items.Clear(); if (closing || holding || controller.IsBusy || tree.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) { args.Handled = true; return; }
             void Item(string caption, string id, Func<Task> action, bool enabled = true)
             { var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await action(); menu.Items.Add(item); }
             if (node.Item?.DocumentId is not null) Item("Открыть в новом окне", "Links.OpenDocument", OpenSelectedAsync, openDocument is not null);
+            if (editor is not null && controller.SelectionFor(node) is { } selected)
+            {
+                Item("Удалить связь…", "Links.Delete", () => RunMutationAsync(async () =>
+                { await editor.SelectCommand.ExecuteAsync(selected); lifetime.Token.ThrowIfCancellationRequested(); await editor.DeleteCommand.ExecuteAsync(); }));
+                foreach (int delta in new[] { -1, 1 })
+                {
+                    var neighbor = controller.NeighborFor(node, delta);
+                    Item(delta < 0 ? "Выше" : "Ниже", delta < 0 ? "Links.MoveUp" : "Links.MoveDown", () => RunMutationAsync(async () =>
+                    { await editor.SelectCommand.ExecuteAsync(selected); lifetime.Token.ThrowIfCancellationRequested(); await editor.SwapCommand.ExecuteAsync(neighbor); }), neighbor is not null);
+                }
+            }
             if (node.Offset > 0) Item("Предыдущие элементы", "Links.Previous", () => controller.PageAsync(node, Math.Max(0, node.Offset - 100)));
             if (node.HasMore) Item("Следующие элементы", "Links.Next", () => controller.PageAsync(node, checked(node.Offset + 100)));
             if (menu.Items.Count == 0) args.Handled = true;
         };
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
-        Deactivated += async (_, _) => await Dispatcher.InvokeAsync(() => { if (!closing && !menu.IsOpen) Close(); }, System.Windows.Threading.DispatcherPriority.Background);
-        menu.Closed += async (_, _) => await Dispatcher.InvokeAsync(() => { if (!closing && !IsActive) Close(); }, System.Windows.Threading.DispatcherPriority.Background);
-        controller.PropertyChanged += Changed; Loaded += async (_, _) => await controller.LoadAsync();
+        Deactivated += async (_, _) => await Dispatcher.InvokeAsync(() => { if (!closing && !holding && !menu.IsOpen) Close(); }, System.Windows.Threading.DispatcherPriority.Background);
+        menu.Closed += async (_, _) => await Dispatcher.InvokeAsync(() => { if (!closing && !holding && !IsActive) Close(); }, System.Windows.Threading.DispatcherPriority.Background);
+        controller.PropertyChanged += Changed; Loaded += async (_, _) => { await controller.LoadAsync(); if (!closing && startCreate && editor is not null) await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync()); };
         Closed += (_, _) => completion.TrySetResult(result); Update();
     }
     /// <summary>Shows the owned popup; true means only an explicit Show in catalog choice after actual closure.</summary>
@@ -82,18 +108,40 @@ internal sealed class DocumentLinksWindow : Window
         if (closing || controller.IsBusy || openDocument is null || tree.SelectedItem is not DocumentLinkPopupNode { Item.DocumentId: { } id }) return;
         await openDocument(id); Close();
     }
+    private Task RunMutationAsync(Func<Task> action)
+    {
+        if (closing || holding || controller.IsBusy || editor is null) return mutation;
+        holding = true; mutation = RunMutationCoreAsync(action); return mutation;
+    }
+    private async Task RunMutationCoreAsync(Func<Task> action)
+    {
+        try
+        {
+            Update(); await action(); lifetime.Token.ThrowIfCancellationRequested();
+            if (editor!.NeedsRefresh) { publish?.Invoke(controller.DocumentId); await controller.LoadAsync(); }
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        finally { holding = false; if (!closing) { Activate(); Update(); } }
+    }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
+    private void CommandAvailability(object? sender, EventArgs args) { if (!closing) Update(); }
     /// <summary>Projects bounded read state into the existing virtualized tree and bottom action; it never loads a new branch.</summary>
     private void Update()
     {
-        tree.ItemsSource = controller.Roots; status.Text = controller.Status; status.Visibility = status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        add.IsEnabled = !closing && controller.Initialized && !controller.IsBusy; tree.IsEnabled = !closing;
+        tree.ItemsSource = controller.Roots; status.Text = editor?.Status is { Length: > 0 } message ? message : controller.Status; status.Visibility = status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        add.IsEnabled = !closing && !holding && controller.Initialized && !controller.IsBusy; tree.IsEnabled = !closing && !holding;
+        if (create is not null) create.IsEnabled = !closing && !holding && !controller.IsBusy && editor!.CreateCommand.CanExecute(null);
     }
     /// <summary>The view never abandons decoder/database-independent popup reads on deactivation or owner close.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        try { await controller.DisposeAsync(); controller.PropertyChanged -= Changed; }
+        lifetime.Cancel();
+        try
+        {
+            if (editor is not null) { await editor.DisposeAsync(); editor.PropertyChanged -= Changed; editor.CreateCommand.CanExecuteChanged -= CommandAvailability; }
+            await controller.DisposeAsync(); await mutation; controller.PropertyChanged -= Changed; lifetime.Dispose();
+        }
         finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }, System.Windows.Threading.DispatcherPriority.Background); }
     }
 }

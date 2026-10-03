@@ -141,16 +141,16 @@ internal sealed partial class MainWindow
         }
         void Separator(MenuItem owner) => owner.Items.Add(new Separator());
         var doc = Group("Документ", "Menu.Document");
-        Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", null); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
+        Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.New)); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
         Item(doc, "Найти…", "Menu.Search", OpenSearchAsync, searchDocuments); Item(doc, "Найти по коду…", "Menu.FindDocument", OpenIdSearchAsync, findDocument); Separator(doc);
-        Item(doc, "Сохранить…", "Menu.Save", null); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", null); Separator(doc);
+        Item(doc, "Сохранить…", "Menu.Save", null); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
         Item(doc, "Размещение в рабочих папках…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(workspace.Details?.DocumentId), workPlaces);
         Item(doc, "Изменить расположения…", "Archive.EditWork", () => OpenWorkBatchAsync(false), editWork);
         Item(doc, "Завершить работу с документом", "Archive.EndWork", () => OpenWorkBatchAsync(true), endWork); Separator(doc);
         Item(doc, "Добавить в общую папку…", "SharedFolder.Add", () => OpenSharedMembershipAsync(true), sharedAddCommand);
         Item(doc, "Удалить из общей папки…", "SharedFolder.Remove", () => OpenSharedMembershipAsync(false), sharedRemoveCommand); Separator(doc);
         Item(doc, "Открыть в новом окне (Ctrl+W)", "Menu.NewWindow", documentWindowFactory is null ? null : OpenCurrentDocumentAsync);
-        Item(doc, "Свойства…", "Menu.Properties", null); Separator(doc); Item(doc, "Выход из программы", "Menu.Exit", () => { Close(); return Task.CompletedTask; });
+        Item(doc, "Свойства…", "Menu.Properties", propertiesWindowFactory is null ? null : OpenPropertiesAsync); Separator(doc); Item(doc, "Выход из программы", "Menu.Exit", () => { Close(); return Task.CompletedTask; });
         var view = Group("Вид", "Menu.View"); Item(view, "Обновить", "Menu.Refresh", workspace.RefreshAsync, refresh);
         Item(view, "Очистить выделение", "Menu.ClearSelection", () => { workspace.ClearSelection(); return Task.CompletedTask; });
         Item(view, "Группировка…", "Menu.Grouping", OpenCatalogGroupingAsync); Item(view, "Фильтр…", "Menu.Filter", OpenCatalogFilterAsync); Separator(view);
@@ -178,7 +178,8 @@ internal sealed partial class MainWindow
         var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print", null);
         Item(send, "сообщение сотруднику…", "Archive.SendMessage", OpenSendAsync, sendMessage);
         Item(send, "выделенные документы по эл.почте…", "Menu.Email", null); var links = Group("Связать…", "Menu.Link");
-        Item(links, "Выбрать документ…", "Menu.LinkDocument", null);
+        Item(links, "Выбрать документ…", "Menu.LinkDocument", linkEditorFactory is null ? null : () => OpenLinksCoreAsync(true));
+        Item(links, "Создать дочернюю эл. форму…", "Menu.ChildForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Child));
         var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", null);
         var help = Group("?", "Menu.Help");
         if (simulateNotificationAction is not null) Item(help, "Тестовый стенд: внешнее изменение", "Notifications.Simulate", simulateNotificationAction);
@@ -190,11 +191,14 @@ internal sealed partial class MainWindow
     /// <summary>Opens the source-shaped document-date radio editor; untouched archive date is preserved.</summary>
     private Task OpenCatalogFilterAsync() => OpenCatalogPreferencesAsync(CatalogPreferencesPage.DocumentDate);
     /// <summary>Opens the source MenuList workflow; add is applied only after the popup has drained and actually closed.</summary>
-    private async Task OpenLinksAsync()
+    private Task OpenLinksAsync() => OpenLinksCoreAsync(false);
+    private readonly Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory;
+    private async Task OpenLinksCoreAsync(bool create)
     {
-        if (closing || catalogDialog is not null || workWindow is not null || !workspace.HasDocumentLinks || workspace.Details is not { } details || workspace.ReadContext is not { } context || linksButton is null) return;
+        if (closing || catalogDialog is not null || workWindow is not null || (create ? !shell.CanOpenDocumentProperties : !workspace.HasDocumentLinks) || workspace.Details is not { } details || workspace.ReadContext is not { } context || linksButton is null) return;
         var dialog = new DocumentLinksWindow(workspace.Catalog.CreateLinkPopup(context, details.DocumentId), linksButton,
-            documentWindowFactory is null ? null : id => OpenDocumentAsync(new DocumentNodeContext(details.DocumentId), id))
+            documentWindowFactory is null ? null : id => OpenDocumentAsync(new DocumentNodeContext(details.DocumentId), id),
+            linkEditorFactory is null ? null : owner => linkEditorFactory(new(context, details.DocumentId), owner), PublishDocumentMutation, create)
         { Owner = this }; catalogDialog = dialog; UpdateState();
         bool pin = await dialog.PickAsync(); catalogDialog = null;
         if (!closing && pin) await workspace.PinAndSelectAsync(details.DocumentId); UpdateState();

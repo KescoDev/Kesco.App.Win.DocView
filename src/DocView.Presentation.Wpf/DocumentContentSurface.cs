@@ -38,6 +38,7 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
     private readonly ContentControl web = new();
     private readonly Button? requestCopy;
     private readonly ElectronicFormViewModel? electronic;
+    private readonly DocumentSignaturesPane? signatures;
     private PageFrame? displayed;
     private IReadOnlyList<DocumentVariantChoice>? displayedVariants;
     private DispatcherOperation? restoreScroll;
@@ -45,7 +46,8 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
     private Task? disposal;
 
     internal DocumentContentSurface(PreviewViewModel preview, ILogger logger, ElectronicFormNavigationService? forms = null,
-        IReadOnlySet<string>? origins = null, Uri? fallback = null, bool mainWindow = false)
+        IReadOnlySet<string>? origins = null, Uri? fallback = null, bool mainWindow = false,
+        DocumentSignaturePanelViewModel? signaturePanel = null)
     {
         this.preview = preview; this.logger = logger; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
         AutomationProperties.SetAutomationId(this, "Preview.Surface"); AutomationProperties.SetAutomationId(variants, "Preview.Variants");
@@ -89,6 +91,8 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         }
         SetDock(toolbar, Dock.Top); Children.Add(toolbar);
         AutomationProperties.SetAutomationId(status, "Preview.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
+        if (signaturePanel is not null)
+        { signatures = new(signaturePanel); SetDock(signatures, Dock.Bottom); Children.Add(signatures); }
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(124) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         thumbnails = new(preview, logger); imageArea.Children.Add(thumbnails);
@@ -171,5 +175,9 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         return new(disposal = CloseAsync());
     }
-    private async Task CloseAsync() { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); page.Source = null; variants.ItemsSource = null; } }
+    private async Task CloseAsync()
+    {
+        try { if (signatures is not null) await signatures.DisposeAsync(); }
+        finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); page.Source = null; variants.ItemsSource = null; } }
+    }
 }

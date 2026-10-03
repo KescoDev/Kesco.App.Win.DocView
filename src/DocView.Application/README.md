@@ -227,6 +227,13 @@ persisted-data observation. ElectronicFormCreationService supplies named form ty
 and visible related service contracts; ambiguous contracts require explicit selection.
 URI construction is an Infrastructure port. No server fields/save operation is
 invented in B11; B13 owns the separately correlated new-document save/work workflow.
+
+DocumentRightsService preserves the separate read-only sp_ПраваНаДокумент list and
+its exclusions, not message-recipient/grant-editor semantics. SignaturePreferencesService
+owns finite read/write access to MessageOnEndSign outside database/history transactions;
+failure stops the chooser before signing, read degradation uses the documented default.
+General link reviews preserve the source chronological role restriction for known
+dates; field links retain their separate server contracts. Runtime B11 acceptance is pending.
 Production web URLs remain deferred. All services use common structured logging,
 cancellation and finite deadlines; no URI/page contents enter diagnostics.
 

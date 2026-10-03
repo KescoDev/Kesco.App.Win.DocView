@@ -36,6 +36,11 @@ internal sealed partial class MainWindow
                     remove.Click += async (_, _) => await RunAsync(() => workspace.ReadContext == context && ReferenceEquals(documents.SelectedItem, row)
                         ? workspace.RemoveFoundAsync(row.DocumentId) : Task.CompletedTask); menu.Items.Add(remove);
                 }
+                if (propertiesWindowFactory is not null)
+                {
+                    var properties = new MenuItem { Header = "Свойства…", Command = shell.Register("Menu.Properties", OpenPropertiesAsync), Icon = CommandIcons.Create("Menu.Properties") };
+                    AutomationProperties.SetAutomationId(properties, "Document.Properties"); menu.Items.Add(properties);
+                }
                 var personMenu = new MenuItem { Header = "Перейти к папке…" }; AutomationProperties.SetAutomationId(personMenu, "Catalog.PersonFolder"); menu.Items.Add(personMenu);
                 personMenu.Items.Add(new MenuItem { Header = "Загрузка…", IsEnabled = false });
                 personMenu.SubmenuOpened += async (_, _) => await RunAsync(async () =>

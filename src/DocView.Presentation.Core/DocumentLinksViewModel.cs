@@ -14,6 +14,15 @@ public interface IDocumentLinkInteraction
     Task<bool> ConfirmDeleteAsync(DocumentLinkSnapshot snapshot, CancellationToken token);
 }
 
+/// <summary>Read-only source document picker and frozen role chooser; neither interaction performs a database write.</summary>
+public interface IDocumentLinkCreationInteraction
+{
+    /// <summary>Returns the revalidated selected anchor's captured origin or null on cancel.</summary>
+    Task<DocumentLinkScope?> ChooseTargetAsync(DocumentLinkScope root, CancellationToken token);
+    /// <summary>Selects source basis/result role for the two immutable current baselines.</summary>
+    Task<CatalogLinkDirection?> ChooseDirectionAsync(DocumentPropertySnapshot root, DocumentPropertySnapshot target, CancellationToken token);
+}
+
 /// <summary>Exact visible leaf selection with its source field/type group; captions are not identities.</summary>
 public sealed record DocumentLinkSelection(int LinkId, DocumentLinkNodeKey? Group = null);
 
@@ -76,12 +85,15 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
     public AsyncUiCommand DeleteCommand { get; }
     /// <summary>Parameter is the frozen visible neighbor ID/group from a source order-sorted sibling section.</summary>
     public AsyncUiCommand SwapCommand { get; }
+    /// <summary>Runs read-only selection and source roles before the normal fresh guarded add workflow.</summary>
+    public AsyncUiCommand CreateCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Creates commands without I/O; the opener captures scope and the View translates source leaf/picker input.</summary>
     public DocumentLinksViewModel(DocumentLinkService service, IDocumentLinkInteraction interaction,
-        WorkHistoryViewModel history, DocumentLinkScope scope, ILogger<DocumentLinksViewModel> logger)
+        WorkHistoryViewModel history, DocumentLinkScope scope, ILogger<DocumentLinksViewModel> logger,
+        IDocumentLinkCreationInteraction? creation = null)
     {
         DocumentLinkRules.Validate(scope); this.service = service; this.interaction = interaction; this.history = history; Scope = scope;
         SelectCommand = new(async (parameter, token) =>
@@ -102,7 +114,23 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
             _ => CanMutate && Selected is not null && DocumentLinkRules.CanDelete(Selected), WriteFailed);
         SwapCommand = new((parameter, token) => MutateAsync(null, (DocumentLinkSelection)parameter!, false, token), logger,
             parameter => CanMutate && Selected is not null && parameter is DocumentLinkSelection other && other.LinkId != Selected.Relation.Id && other.Group == Selected.Group, WriteFailed);
-        commands = [SelectCommand, AddCommand, DeleteCommand, SwapCommand]; history.PropertyChanged += HistoryChanged;
+        CreateCommand = new(async (_, token) =>
+        {
+            var previous = Selected; NeedsRefresh = false; commandCommitted = false; State = DocumentLinkEditorState.Confirming; Changed();
+            try
+            {
+                var target = await creation!.ChooseTargetAsync(Scope, token); token.ThrowIfCancellationRequested();
+                if (target is null) { Return(previous, "Выбор документа отменён."); return; }
+                var roleReview = await service.ReviewAsync(new(Scope, target, CatalogLinkDirection.Results), token);
+                if (roleReview is null) { Unavailable(); return; }
+                var direction = await creation.ChooseDirectionAsync(roleReview.Root, roleReview.Target, token); token.ThrowIfCancellationRequested();
+                if (direction is null) { Return(previous, "Создание связи отменено."); return; }
+                await MutateAsync(new(Scope, target, direction.Value), null, false, token);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { if (!NeedsRefresh) Return(previous, "Создание связи отменено."); }
+            finally { if (State == DocumentLinkEditorState.Confirming) Return(previous, "Создание связи не завершено."); Changed(); }
+        }, logger, _ => creation is not null && CanMutate, WriteFailed);
+        commands = [SelectCommand, AddCommand, DeleteCommand, SwapCommand, CreateCommand]; history.PropertyChanged += HistoryChanged;
     }
 
     private bool CanMutate => !stopping && !IsBusy && State is DocumentLinkEditorState.Idle or DocumentLinkEditorState.Viewing && !history.IsBusy && !history.IsUncertain;
@@ -111,7 +139,7 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
     {
         using var reservation = history.TryBeginDocumentAction(); if (reservation is null) return;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, reservation.Token); token = linked.Token;
-        var selected = Selected; bool attempted = false; commandCommitted = false;
+        var selected = Selected; bool attempted = false; commandCommitted = false; NeedsRefresh = false;
         State = DocumentLinkEditorState.Confirming; Changed();
         try
         {
@@ -165,6 +193,7 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
         DocumentLinkCheck.Cycle => "Связь создаст цикл через другие документы.",
         DocumentLinkCheck.TooComplex => "Граф связей превышает предел полной проверки. Связь не создана.",
         DocumentLinkCheck.Self => "Нельзя связать документ с самим собой.",
+        DocumentLinkCheck.DateOrder => "Дата основания позже даты вытекающего документа. Выберите другую роль.",
         _ => "Создание связи недоступно."
     };
     private void ReadFailed() { if (!stopping) { Selected = null; State = DocumentLinkEditorState.Idle; Status = "Не удалось загрузить выбранную связь."; Changed(); } }

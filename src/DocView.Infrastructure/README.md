@@ -1,5 +1,10 @@
 # DocView.Infrastructure
 
+JsonSignaturePreferencesStore is the bounded local MessageOnEndSign implementation.
+One semaphore serializes genuine async stream I/O and atomic file replacement; blocking
+filesystem metadata starts on one owned worker. Composition disposes it after chooser
+shutdown. Legacy profile import belongs to B19; it does not modify database/history.
+
 B10: LoopbackWebSelectionListener owns bounded HTTP routes/capabilities;
 its WebSelectionEndpoint also validates embedded-channel proposals through the same
 Application session. OwnedBrowserProcess owns private bounded stdio, Chromium job,
