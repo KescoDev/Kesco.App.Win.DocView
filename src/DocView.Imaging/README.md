@@ -198,7 +198,7 @@ ICC/HDR/EXIF/animation/16-bit and missing-density inputs remain explicit unsuppo
 capabilities; no source copy, guessed physical size or GDI fallback is introduced.
 Native/IPC/pixel acceptance follows the complete B12 logic/visual phase.
 
-StampGeometry maps decoded bitmap edges to original page pixels using verified
+StampGeometry (now shared in Imaging.Contracts) maps decoded bitmap edges to original page pixels using verified
 legacy stored-rotation, physical DPI, integer rectangle and stamp-center semantics.
 PDF uses the legacy integer DPI (200, reduced above 24 inches); viewport dimensions never stand
 in for source units. It has no allocation/native/UI/DB side effects. The compositor

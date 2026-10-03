@@ -303,6 +303,30 @@ composition, placement/move/output и приёмка незавершены. Э�
    Static move audit also found `DocSignatureDALC.StampReplace/UpdateStampDSP`
    definitions but no C# callsites in this checkout. Do not invent a new move UI
    merely to expose those adapters; finish the actual editor undo/output route audit.
+   Pointer assignment before code: share pure stamp geometry in Imaging.Contracts
+   between the isolated compositor and portable placement state; it must not require
+   PDFium/LibTiff/native loading in Presentation. Preserve the legacy float bitmap
+   inch division before double page-DPI multiplication and integer truncation.
+   Invert the same-render page-to-frame map, truncate source pointer coordinates,
+   correct the top-left corner for quarter turns and clamp that corner (not the
+   entire stamp) to the original page. This initial placement path admits a clean
+   complete page, not an unsaved physical crop/flip. Zoom regions remain display
+   transforms only. Retain the unclipped bitmap affine transform and signed DB X/Y.
+   The portable state captures the prepared draft, page review and geometry; pointer
+   motion performs no I/O, pixel copies, rerender or mutation. Explicit capture yields
+   only an immutable proposal. Source/page/viewport changes invalidate that state.
+   A temporary viewer rotation differing from stored rotation cannot authorize a
+   write: its persistence/dirty-save route remains a separate unfinished gate.
+   Final commit must recheck authority/clean reservation and guards independently.
+   New corner, DPI, viewport, invalidation and GUI coverage follows full stage logic.
+   Implemented shared `Imaging.Contracts/StampGeometry` and portable
+   `DocumentStampPlacementViewModel`: source-space integer pointer mapping,
+   legacy physical size/corner clamp, zero-I/O transient transform, one captured
+   proposal and permanent invalidation. Temporary rotation different from the
+   reviewed stored rotation cannot produce a proposal. This clean complete-page
+   path does not implement dirty crop/flip saving, actual commit or WPF wiring.
+   Focused format/verify and Release build pass without warnings/errors; 33 existing
+   imaging/renderer/architecture regressions pass. No new pointer/GUI acceptance yet.
 5. **Move/remove/output:** закончить source audit; CAS по реальным строкам и
    authority, одна транзакция для выбранного действия, штатные server restrictions.
    Внешний DB overlay и выбранный Burn/Remove при экспорте — разные действия;

@@ -324,3 +324,10 @@ rows preserve required approvals. Superseded/source-invalidated/closed requests
 cannot publish late pixels. Owned commands accept a placement draft or cancel;
 neither writes a signature or confirms a save. Accepted draft ownership survives
 chooser disposal. WPF layout and stage acceptance remain pending.
+
+DocumentStampPlacementViewModel borrows one prepared bitmap and same-render source
+geometry. Pointer movement produces only an affine overlay transform; it never
+decodes, writes or copies the page. Capture transfers one proposal, invalidation
+releases borrowed state. The initial complete-page path requires stored rotation
+to match the displayed rotation; dirty-save/commit reservation and WPF wiring are
+separate unfinished work. Shared coordinate math lives in Imaging.Contracts.

@@ -12,7 +12,7 @@ internal static class StampPageViewFactory
     {
         StampPageSpace page;
         try { page = StampGeometry.PdfPageSpace(sourceWidth, sourceHeight); }
-        catch (UnsupportedDocumentFeaturesException) { return null; }
+        catch (NotSupportedException) { return null; }
         var region = request.Region ?? new(0, 0, sourceWidth, sourceHeight);
         var points = AnnotationPageGeometry.Map(region, request.QuarterTurns, frame.Width, frame.Height);
         double xScale = sourceWidth / page.Width, yScale = sourceHeight / page.Height;

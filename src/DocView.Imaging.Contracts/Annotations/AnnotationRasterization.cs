@@ -1,7 +1,7 @@
 namespace DocView.Imaging.Contracts;
 
 /// <summary>Source edge-coordinate to display-pixel affine map, independent of GDI/WPF/Avalonia.</summary>
-/// <remarks>Used only inside the isolated worker. Source orientation/crop/flips/rotation are composed once
+/// <remarks>Shared with portable pointer mapping and the isolated worker. Source orientation/crop/flips/rotation are composed once
 /// by the imaging adapter; this contract never rewrites native coordinates or authorizes editing.</remarks>
 public readonly record struct AnnotationRasterTransform(double XX, double XY, double YX, double YY, double X, double Y)
 {

@@ -30,6 +30,11 @@ nullable TIFF source codepage means unknown, not an inferred process default.
 The owning adapter requires EOF and an actual zero worker exit before accepting
 metadata; unsupported layers stay explicitly opaque in the private artifact.
 
+StampGeometry is pure shared coordinate math for the worker compositor and portable
+pointer placement. It reconstructs the legacy PDF pixel grid, physical stamp size,
+quarter-turn corner correction and source-to-frame mapping without loading native
+code. Placement proposals carry source units and never constitute write permission.
+
 B12 NativeOutputPlan is immutable worker-only PDF/TIFF included-page/source metadata, without
 native/UI/Domain dependencies; it is not itself a single IPC frame or a save request.
 It separates explicit output/removal policy from view visibility and unknown appearance
