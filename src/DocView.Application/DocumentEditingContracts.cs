@@ -108,4 +108,8 @@ public enum EditingRequestOutcome
 public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, DocumentEditingAvailability Availability);
 /// <summary>Completion of one owned queue request; a safe error omits filenames, content and provider details.</summary>
 /// <remarks>Rejected queue requests may have no snapshot. Consumers retain their last known state in that case.</remarks>
-public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null);
+/// <param name="Outcome">Actual apply/rejection result; cancellation after apply cannot claim no mutation.</param>
+/// <param name="State">Detached private metadata at this queue position, when available.</param>
+/// <param name="Error">Sanitized user-facing refusal/failure text, without provider/content details.</param>
+/// <param name="StateVersion">Local publication version shared with view notifications; not database/save authority.</param>
+public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null, long StateVersion = 0);

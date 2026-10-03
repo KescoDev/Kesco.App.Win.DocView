@@ -34,6 +34,7 @@ public sealed class DocumentEditingSession : IAsyncDisposable
     private readonly CancellationToken lifetimeToken;
     private readonly TimeSpan operationTimeout;
     private readonly Task consumer;
+    private readonly DocumentEditingNotifications notifications;
     private DocumentEditingAvailability availability = DocumentEditingAvailability.Available;
     private int closing;
     // Concurrent disposal callers must observe the same fully drained cleanup, rather than only an admission flag.
@@ -57,9 +58,13 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         lifetimeToken = lifetime.Token;
         graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
         artifacts.Add(source.Id, source); InitialState = Capture();
+        notifications = new(InitialState);
         // This owned worker offloads potentially large metadata batches and then awaits genuinely asynchronous ports.
         consumer = Task.Run(ConsumeAsync);
     }
+
+    /// <summary>Registers a bounded borrowed view observer without exposing graph mutation or resource ownership.</summary>
+    internal DocumentEditingSubscription Subscribe() => notifications.Subscribe();
 
     /// <summary>Submits an immutable typed action; the returned task observes its real apply/cancellation outcome.</summary>
     /// <remarks>Never waits for queue capacity and does not invoke providers on the caller thread.
@@ -84,14 +89,18 @@ public sealed class DocumentEditingSession : IAsyncDisposable
         {
             await foreach (var pending in queue.Reader.ReadAllAsync().ConfigureAwait(false))
             {
-                EditingRequestResult result;
+                EditingRequestResult result = new(EditingRequestOutcome.Failed, Error: "Не удалось выполнить действие редактора.");
                 try { result = await ProcessAsync(pending).ConfigureAwait(false); }
                 catch (Exception error)
                 {
-                    logger.LogError("Editing consumer rejected a request after {ExceptionType}", error.GetType().Name);
-                    result = new(EditingRequestOutcome.Failed, Error: "Не удалось выполнить действие редактора.");
+                    try { logger.LogError("Editing consumer rejected a request after {ExceptionType}", error.GetType().Name); } catch { }
                 }
-                pending.Completion.TrySetResult(result); pending.Dispose();
+                finally
+                {
+                    // Even a faulty publication/log sink cannot strand this already accepted producer task.
+                    try { result = notifications.Publish(result, Volatile.Read(ref closing) != 0); }
+                    finally { pending.Completion.TrySetResult(result); pending.Dispose(); }
+                }
             }
         }
         finally
@@ -100,6 +109,7 @@ public sealed class DocumentEditingSession : IAsyncDisposable
             Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
             while (queue.Reader.TryRead(out var pending))
             { pending.Completion.TrySetResult(new(EditingRequestOutcome.Closed)); pending.Dispose(); }
+            notifications.Complete();
         }
     }
 

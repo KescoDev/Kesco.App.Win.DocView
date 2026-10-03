@@ -16,6 +16,12 @@ editor render пока не подключены. `DocumentEditingOwnerRegistry`
 owner на image ID, exact-origin sharing и conditional close в mutation queue;
 portable shared host/View composition ещё pending. Native writing, аннотации, UI/tests пока
 не приняты; эти файлы сами по себе не являются готовым редактором.
+Следующий portable slice добавлен: `DocumentEditingHostService` сериализует
+view lifetime/reviews, `DocumentEditorViewModel` содержит typed commands и window-local
+selection, общий versioned stream state не зависит от WPF. Metadata indexing
+ограничено одним cancellable slot на view и выполняется вне UI. Concrete render,
+native writer и WPF composition по-прежнему pending; signing dirty draft честно
+отказывает до B13, успешный discard не объявляется save.
 
 ## Проверенная логика B12.01
 
@@ -142,6 +148,24 @@ predicate, но source client image-edit lock всё равно запрещае
    selection/page list and invalidation version. WPF только section layout,
    bindings/input coordinate translation/window/frame lifetime. No provider/codec
    calls в событиях мыши. Independent preview и physical edit transforms различны.
+   Следующий implementation slice: `DocumentEditingNotifications` выдаёт максимум
+   16 view subscriptions, по одному latest snapshot + monotonic version в каждой;
+   graph mutations не теряются, coalescing применяется только к view state. Version
+   одинаков для command receipt и notification, чтобы delayed observer не заменял
+   более свежий результат. Закрытие завершает все subscriptions, без UI callbacks
+   из Application. `DocumentEditingHostService` в Core сериализует attach/leave/
+   signature preparation/shutdown через одну owned очередь (16 waiting slots).
+   View leases заимствуют общий owner; последний leave проходит conditional close
+   с captured revision и save/discard/cancel. Уход одного из нескольких Views
+   оставляет черновик остальным. Dispose без пользовательского discard отказывает
+   dirty/unknown state. Save choice до настоящего B13 receipt возвращает отказ,
+   не очищает dirty. Signature preparation не подписывает dirty image и не
+   подменяет ForceSave удалением черновика. `DocumentEditorViewModel` владеет
+   selection/active-page, typed portable commands, version checks и observed
+   subscription pump; Page metadata не требует eager row/bitmap creation. Host
+   и ViewModel вызываются на serialized presentation context; их owned consumers
+   возвращаются в этот context, не требуют WPF Dispatcher/CommandManager. Concrete
+   renderer и WPF composition остаются отдельными следующими logic/visual slices.
 10. **Visual после всей logic:** recognizable legacy editor toolbar, thumbnails
     сбоку, большая страница, page/scale/order/selection, undo/redo, context crop,
     output/color/extra-object policies, Save/Cancel. C# only, existing pack PNG
@@ -158,6 +182,11 @@ owner registry или B12 GUI. Их tests следуют завершению в
 publication, removed/disposed owner не возвращается как Available, reopen после
 retirement, одинаковый image ID в другой authority, dirty/stale close и retry
 application shutdown без implicit discard.
+Для host/Core coverage после всей logic: последний/непоследний view, simultaneous
+close/open, общий undo из разных windows, Cancel последнего shutdown review до
+первого discard, unsupported Save choice, dirty signing refusal, snapshot/receipt
+version race, excluded-page restore selection, ближайшая included страница после
+удаления, no eager page visuals и observed pump/task cleanup.
 
 ## Приёмка
 

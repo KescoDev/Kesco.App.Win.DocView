@@ -19,6 +19,8 @@ public sealed class DocumentEditingOwner
     internal DocumentEditingOwner(DocumentEditingOwnerKey key, DocumentEditingSession session) { Key = key; Session = session; }
     /// <summary>Runs a captured typed action through the shared permission-checking queue; caller observes completion.</summary>
     public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token) => Session.ExecuteAsync(request, token);
+    /// <summary>Lends a latest-state stream; only its registration belongs to the requesting view.</summary>
+    public DocumentEditingSubscription Subscribe() => Session.Subscribe();
 }
 
 /// <summary>Opening availability; only Available lends one registry-owned shared draft.</summary>

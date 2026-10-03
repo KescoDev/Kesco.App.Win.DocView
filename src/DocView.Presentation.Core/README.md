@@ -1,5 +1,15 @@
 # DocView.Presentation.Core
 
+B12 foundations: DocumentEditingHostService owns one bounded asynchronous queue
+for shared editor view attach/leave/signing/shutdown decisions. Last-view close
+compares the reviewed graph revision through the Application owner; another view
+keeps the shared draft. DocumentEditorViewModel contains portable page selection,
+typed commands, current state/version and one observed subscription/projection
+slot. Metadata indexing runs away from the UI, never eagerly creates page visuals.
+No WPF/Dispatcher/provider code or fake save receipt; dirty signing and unavailable
+B13 Save are refused. Renderer/writer/WPF composition and new stage tests/GUI remain
+pending in [the B12 assignment](../../docs/features/document-editing-assignment.md).
+
 B10 stand implementation: PreviewViewModel.Content owns typed variants and window-local
 viewport restoration; ViewportThumbnailViewModel loads only bounded visible pages,
 with explicit small prefetch/cache and fresh authorization. WebSelectionViewModel

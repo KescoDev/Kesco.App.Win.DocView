@@ -1,5 +1,11 @@
 # DocView.Application
 
+B12 DocumentEditingNotifications publishes at most one latest immutable state per
+borrowed view (maximum sixteen subscriptions). Mutation actions/history remain
+ordered and never coalesced. Command receipts and notifications share a monotonic
+local version; no UI callbacks or pixel buffers travel through this state stream.
+Session close completes all readers; each view disposes only its registration.
+
 B10 ports in progress: DocumentContentCatalog revalidates exact image/rotation/
 copies, DocumentSessionRegistry owns bounded shared renderers and per-view leases,
 DocumentRenditionCache owns a managed byte LRU. WebSelectionBroker/Session serialize

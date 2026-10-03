@@ -1593,6 +1593,11 @@ Undo до доступной границы не означает возвращ
 включая retained redo. Operation queue имеет 8 ожидающих slots + один consumer;
 при заполнении новое действие явно отклоняется, не создаются pending producer
 tasks без лимита. Bytes/bitmaps в history не хранятся.
+Application registry удерживает максимум 8 owners; каждый owner имеет максимум
+16 view subscriptions с capacity 1 latest snapshot. Coalescing не относится к
+mutation queue/history и не теряет business actions. Portable host имеет 16
+waiting attach/leave/review slots; переполнение явно отклоняется. Эти bounds
+предотвращают неограниченные pending tasks и eager view copies.
 Последствие: oldest undo может стать недоступен после достижения лимита, вместо
 неограниченного удержания памяти/файлов. Save/discard/cancel и own resource cleanup
 сохраняются. Статус: Domain delta graph + Application bounded operation owner
