@@ -1,3 +1,5 @@
+using DocView.Imaging.Contracts;
+
 namespace DocView.Imaging;
 
 /// <summary>Exact bounded BGRA preview permutation; never modifies or converts original document pixels.</summary>
@@ -5,9 +7,10 @@ namespace DocView.Imaging;
 /// clockwise quarter turns. Owns at most one additional display buffer; the input remains caller-owned.</remarks>
 internal static class PreviewPixelTransform
 {
-    internal static byte[] Apply(byte[] source, int width, int height, int quarterTurns, bool flipX, bool flipY)
+    internal static byte[] Apply(byte[] source, int width, int height, int quarterTurns, bool flipX, bool flipY, IPreviewPixelAccelerator? accelerator = null)
     {
         if (quarterTurns == 0 && !flipX && !flipY) return source;
+        if (accelerator?.TryTransform(source, width, height, 1, quarterTurns, flipX, flipY, out var accelerated) == true) return accelerated!;
         int outputWidth = quarterTurns % 2 == 0 ? width : height;
         var output = new byte[source.Length];
         for (int y = 0; y < height; y++)

@@ -17,10 +17,11 @@ public sealed class PageDecoder : IDisposable
     private readonly IAnnotationRasterizer? annotationRasterizer;
     private readonly IRasterPageDecoder? rasterDecoder;
     private readonly IPdfAnnotationAppearance? pdfAppearance;
+    private readonly IPreviewPixelAccelerator? previewAccelerator;
     /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
     public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null,
-        IPdfAnnotationAppearance? pdfAppearance = null)
-    { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; this.pdfAppearance = pdfAppearance; }
+        IPdfAnnotationAppearance? pdfAppearance = null, IPreviewPixelAccelerator? previewAccelerator = null)
+    { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; this.pdfAppearance = pdfAppearance; this.previewAccelerator = previewAccelerator; }
 
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
@@ -39,7 +40,7 @@ public sealed class PageDecoder : IDisposable
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
             ".PDF" => RenderPdf(request, annotations),
-            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations),
+            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations, previewAccelerator),
             ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations, sourceLease),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
@@ -174,7 +175,7 @@ public sealed class PageDecoder : IDisposable
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
                 }
                 finally { pin.Free(); }
-                if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY);
+                if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
                 return frame with { StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame) };
             }

@@ -21,6 +21,7 @@
     <ProjectReference Include="../../tools/DocView.ImagingFixtures/DocView.ImagingFixtures.csproj" />
     <ProjectReference Include="../../src/DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/DocView.Application/DocView.Application.csproj" />
+    <ProjectReference Include="../../src/DocView.Imaging.Rasterization/DocView.Imaging.Rasterization.csproj" />
     <ProjectReference Include="../../src/DocView.DataAccess/DocView.DataAccess.csproj" />
     <ProjectReference Include="../../src/DocView.Persistence.SqlServer/DocView.Persistence.SqlServer.csproj" />
     <ProjectReference Include="../../src/DocView.Presentation.Core/DocView.Presentation.Core.csproj" />

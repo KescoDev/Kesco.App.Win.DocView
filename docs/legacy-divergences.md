@@ -2422,3 +2422,25 @@ Cancel не открывает dialog и не меняет read marks/распо
 Проверить cancelled entry, повторный вход во время dialog, send-next, завершение
 работы, folder refresh и общий undo при dirty draft в итоговом B12 GUI/service
 наборе. DB schema, stored procedures и правила прав этим решением не меняются.
+
+## DIV-120 — аппаратный display backend и один CPU retry после аварии worker
+
+**Источник:** legacy отображает изображения через Windows/GDI-based ImageControl;
+у новой реализации до этого решения `PageDecoder`, `TiffPageDecoder` и
+`SkiaRasterPageDecoder` строили preview на CPU, а transport после native crash
+возвращал ошибку. Пользователь 04.10.2026 потребовал Skia GPU с CPU fallback.
+
+**Решение агента по делегированию:** использовать проверенный Skia GPU для
+доступных display-операций, сохраняя CPU декодирование PDF/TIFF и native output.
+Nearest pixel permutations должны совпадать точно; линейная GPU интерполяция
+может отличаться округлением каналов от CPU, что проверяется на display corpus.
+Файлы и исходные samples не меняются. После разрыва preview transport или
+превышения его deadline выполнить не более одного повторного read-only рендера
+в новом CPU-only worker. Cancellation, валидные ошибки содержимого и операции
+записи не повторять. CPU-only latch живёт до пересоздания владельца transport.
+
+**Последствия/проверка:** первая авария драйвера может увеличить ожидание до двух
+ограниченных попыток; UI остаётся отменяемым. Повтор не доказывает, что виноват
+именно GPU: лог сообщает о transport recovery. Проверить crash/hang, отмену
+между попытками, повторный CPU failure, неизменность исходника и полное завершение
+обоих процессов. Детали: [GPU assignment](features/skia-gpu-rendering-assignment.md).

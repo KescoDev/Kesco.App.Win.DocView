@@ -28,18 +28,21 @@ internal sealed class EditingPageRenderFailureException(string code) : Exception
 /// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
 internal sealed partial class EditingWorkerTransport(string executable, ILogger logger)
 {
+    // A transport fault disables optional GPU initialization for subsequent workers owned here.
+    private int forceCpu;
     /// <summary>Renders one private native crop and observes actual worker exit; caller retains the artifact read registration.</summary>
     internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
     {
         PageProtocol.Validate(request);
         string mode = request.Color is NativePixelColor.Grayscale or NativePixelColor.BlackWhite ? "--render-color-v2-stdio" : "--render-once-stdio";
-        return RunAsync<PageFrame>(mode, request, (output, ct) => ReadRenderedFrameAsync(request, output, ct), TimeSpan.FromSeconds(30), token);
+        return RunPreviewWithFallbackAsync(() => RunAsync<PageFrame>(mode, request, (output, ct) => ReadRenderedFrameAsync(request, output, ct), TimeSpan.FromSeconds(30), token), token);
     }
 
     /// <summary>Shares strict bounded pixel/error validation between original preview and the explicit annotation protocol.</summary>
-    private static async Task<PageFrame> ReadRenderedFrameAsync(PageRequest request, Stream output, CancellationToken ct)
+    private async Task<PageFrame> ReadRenderedFrameAsync(PageRequest request, Stream output, CancellationToken ct)
     {
         var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
+        PreviewAccelerationLogging.Write(logger, reply.Acceleration);
         if (reply.Error is not null)
         {
             if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null ||
@@ -63,7 +66,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     internal Task<PageFrame> RenderAnnotationsAsync(AnnotationRenderPlan plan, CancellationToken token)
     {
         var begin = AnnotationRenderProtocol.Validate(plan);
-        return RunAsync("--render-annotations-v1-stdio", async (input, ct) =>
+        return RunPreviewWithFallbackAsync(() => RunAsync("--render-annotations-v1-stdio", async (input, ct) =>
         {
             await WriteRequestAsync(input, new AnnotationRenderInput("Begin", Begin: begin), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
             for (int index = 0; index < begin.GroupCount; index++)
@@ -73,7 +76,24 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             for (int index = 0; index < begin.EditCount; index++)
                 await WriteRequestAsync(input, new AnnotationRenderInput("Edit", index, Edit: plan.Edits[index]), AnnotationRenderProtocol.MaximumEditBytes, ct).ConfigureAwait(false);
             await WriteRequestAsync(input, new AnnotationRenderInput("Finish"), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
-        }, (output, ct) => ReadRenderedFrameAsync(plan.Request, output, ct), TimeSpan.FromSeconds(30), token);
+        }, (output, ct) => ReadRenderedFrameAsync(plan.Request, output, ct), TimeSpan.FromSeconds(30), token), token);
+    }
+
+    /// <summary>Retries only reproducible read-only previews after a completed worker teardown, once without GPU.</summary>
+    /// <remarks>Both attempts retain the caller's source lease and cancellation; each has its own 30-second
+    /// process deadline. Structured content errors and caller cancellation are not transport failures. Native
+    /// output/preparation/mutations never call this wrapper and therefore cannot be duplicated.</remarks>
+    private async Task<PageFrame> RunPreviewWithFallbackAsync(Func<Task<PageFrame>> render, CancellationToken token)
+    {
+        bool mayRetry = Volatile.Read(ref forceCpu) == 0 &&
+            !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
+        try { return await render().ConfigureAwait(false); }
+        catch (Exception error) when (mayRetry && !token.IsCancellationRequested && error is IOException or TimeoutException)
+        {
+            Interlocked.Exchange(ref forceCpu, 1); token.ThrowIfCancellationRequested();
+            logger.LogWarning("Preview worker transport failed; retrying once on CPU: {ExceptionType}", error.GetType().Name);
+            return await render().ConfigureAwait(false);
+        }
     }
     /// <summary>Receives bounded metadata batches and accepts a copy only after a complete receipt and actual zero worker exit.</summary>
     internal Task<PreparedEditingSource> PrepareAsync(SourcePreparationRequest request, CancellationToken token)
@@ -117,6 +137,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             }
         };
         process.StartInfo.ArgumentList.Add(mode); DecoderJob? job = null; bool started = false;
+        if (Volatile.Read(ref forceCpu) != 0) process.StartInfo.Environment["DOCVIEW_RENDER_BACKEND"] = "cpu";
         try
         {
             linked.Token.ThrowIfCancellationRequested(); started = process.Start();

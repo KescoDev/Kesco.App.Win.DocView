@@ -28,7 +28,8 @@ internal static class Program
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
         Console.SetError(TextWriter.Null);
-        using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(), new SkiaPdfAnnotationAppearance());
+        using var renderer = PreviewRenderingHost.Create();
+        using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(renderer), new SkiaPdfAnnotationAppearance(), renderer);
         byte[] prefix = new byte[4];
         while (true)
         {
@@ -48,8 +49,9 @@ internal static class Program
                 }
                 else
                 {
+                    renderer.BeginRequest();
                     frame = decoder.Render(request);
-                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView);
+                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView, renderer.Outcome);
                 }
             }
             catch (Exception error)

@@ -10,17 +10,29 @@ internal static class Program
 {
     private static async Task<int> Main(string[] args)
     {
-        if (args is ["--stdio"])
+        if (args is ["probe-gpu"]) return GpuProbe.Run();
+        if (args is ["--stdio"] or ["--render-once-stdio"])
         {
             // Deliberately unresponsive test adapter: the marker proves the parent sent a request
             // before cancellation/timeout. Only ProcessRendererTests launch this as a worker.
-            using var input = Console.OpenStandardInput(); byte[] prefix = new byte[4]; input.ReadExactly(prefix);
-            int count = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(prefix);
-            if (count is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
-            byte[] json = new byte[count]; input.ReadExactly(json);
-            var request = JsonSerializer.Deserialize<PageRequest>(json)!;
-            File.WriteAllText(request.FilePath + ".started", Environment.ProcessId.ToString());
-            return input.ReadByte(); // Parent is waiting for a reply and must terminate this owned child.
+            using var input = Console.OpenStandardInput(); byte[] prefix = new byte[4];
+            while (true)
+            {
+                int first = input.ReadByte(); if (first < 0) return 0;
+                prefix[0] = (byte)first; input.ReadExactly(prefix.AsSpan(1));
+                int count = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(prefix);
+                if (count is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
+                byte[] json = new byte[count]; input.ReadExactly(json);
+                var request = JsonSerializer.Deserialize<PageRequest>(json)!;
+                if (Path.GetFileNameWithoutExtension(request.FilePath) is "00009901" or "00009902")
+                {
+                    int code = PreviewRecoveryStub.Run(request);
+                    if (code != 0 || args[0] != "--stdio") return code;
+                    continue;
+                }
+                File.WriteAllText(request.FilePath + ".started", Environment.ProcessId.ToString());
+                return input.ReadByte(); // Parent is waiting for a reply and must terminate this owned child.
+            }
         }
         if (args is ["create", var directory]) { Console.WriteLine(JsonSerializer.Serialize(FixtureCorpus.Create(directory))); return 0; }
         if (args is ["create-stress", var stressDirectory]) { Console.WriteLine(JsonSerializer.Serialize(StressCorpus.Create(stressDirectory))); return 0; }

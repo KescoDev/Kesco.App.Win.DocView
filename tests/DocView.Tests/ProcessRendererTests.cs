@@ -116,8 +116,39 @@ public sealed class ProcessRendererTests : IDisposable
         await using var renderer = Renderer(stub: true);
         var task = renderer.RenderAsync(Image(), 0, 100, 100, 0, default);
         using var child = await WaitForStarted(ArchiveImagePath.Resolve(directory, 1, "PDF") + ".started");
-        var error = await Assert.ThrowsAsync<PreviewException>(() => task.WaitAsync(TimeSpan.FromSeconds(27)));
-        Assert.Contains("время ожидания", error.Message); Assert.DoesNotContain(directory, error.Message); Assert.True(child.HasExited);
+        var error = await Assert.ThrowsAsync<PreviewException>(() => task.WaitAsync(TimeSpan.FromSeconds(50)));
+        Assert.Contains("без аппаратного ускорения", error.Message); Assert.DoesNotContain(directory, error.Message); Assert.True(child.HasExited);
+        int lastPid = int.Parse(await File.ReadAllTextAsync(ArchiveImagePath.Resolve(directory, 1, "PDF") + ".started"));
+        Assert.NotEqual(child.Id, lastPid);
+        Assert.Throws<ArgumentException>(() => Process.GetProcessById(lastPid));
+    }
+
+    [Fact]
+    public async Task NativePreviewCrashRetriesOnceOnCpuAndKeepsCpuForFutureRequests()
+    {
+        await using var renderer = Renderer(stub: true);
+        var frame = await renderer.RenderAsync(Image(9901), 0, 100, 100, 0, default).WaitAsync(TimeSpan.FromSeconds(15));
+        Assert.Equal(new byte[] { 19, 73, 151, 255 }, frame.Pixels);
+        string[] attempts = await File.ReadAllLinesAsync(ArchiveImagePath.Resolve(directory, 9901, "PDF") + ".attempts");
+        Assert.Equal(2, attempts.Length); Assert.EndsWith(":auto", attempts[0]); Assert.EndsWith(":cpu", attempts[1]);
+        var second = await renderer.RenderAsync(Image(9901), 0, 100, 100, 0, default).WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(frame.Pixels, second.Pixels);
+        attempts = await File.ReadAllLinesAsync(ArchiveImagePath.Resolve(directory, 9901, "PDF") + ".attempts");
+        Assert.Equal(3, attempts.Length); Assert.Equal(attempts[1], attempts[2]);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        // CPU fixture has already sent its frame; disposal must terminate its remaining private pipe wait.
+        await renderer.DisposeAsync().AsTask().WaitAsync(timeout.Token);
+        foreach (string attempt in attempts) Assert.Throws<ArgumentException>(() => Process.GetProcessById(int.Parse(attempt.Split(':')[0])));
+    }
+
+    [Fact]
+    public async Task SecondPreviewCrashFailsWithoutAnUnboundedRetryLoop()
+    {
+        await using var renderer = Renderer(stub: true);
+        var error = await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image(9902), 0, 100, 100, 0, default).WaitAsync(TimeSpan.FromSeconds(15)));
+        Assert.DoesNotContain(directory, error.Message);
+        string[] attempts = await File.ReadAllLinesAsync(ArchiveImagePath.Resolve(directory, 9902, "PDF") + ".attempts");
+        Assert.Equal(2, attempts.Length); Assert.EndsWith(":auto", attempts[0]); Assert.EndsWith(":cpu", attempts[1]);
     }
 
     private static async Task<Process> WaitForStarted(string marker)

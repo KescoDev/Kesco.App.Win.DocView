@@ -12,7 +12,8 @@ namespace DocView.Imaging;
 internal static class TiffPageDecoder
 {
     /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
-    internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview)
+    internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
+        IPreviewPixelAccelerator? accelerator = null)
     {
         using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
         int count = file.NumberOfDirectories();
@@ -106,28 +107,33 @@ internal static class TiffPageDecoder
         }
         if (orientation != 1 || request.QuarterTurns != 0 || region.FlipX || region.FlipY)
         {
-            byte[] transformed = new byte[pixels.Length];
-            for (int y = 0; y < rawHeight; y++)
-                for (int x = 0; x < rawWidth; x++)
-                {
-                    (int ox, int oy) = orientation switch
+            if (accelerator?.TryTransform(pixels, rawWidth, rawHeight, orientation, request.QuarterTurns, region.FlipX, region.FlipY, out var accelerated) == true)
+                pixels = accelerated!;
+            else
+            {
+                byte[] transformed = new byte[pixels.Length];
+                for (int y = 0; y < rawHeight; y++)
+                    for (int x = 0; x < rawWidth; x++)
                     {
-                        2 => (rawWidth - 1 - x, y),
-                        3 => (rawWidth - 1 - x, rawHeight - 1 - y),
-                        4 => (x, rawHeight - 1 - y),
-                        5 => (y, x),
-                        6 => (rawHeight - 1 - y, x),
-                        7 => (rawHeight - 1 - y, rawWidth - 1 - x),
-                        8 => (y, rawWidth - 1 - x),
-                        _ => (x, y)
-                    };
-                    int ow = transposed ? rawHeight : rawWidth, oh = transposed ? rawWidth : rawHeight;
-                    if (region.FlipX) ox = ow - 1 - ox;
-                    if (region.FlipY) oy = oh - 1 - oy;
-                    (ox, oy) = request.QuarterTurns switch { 1 => (oh - 1 - oy, ox), 2 => (ow - 1 - ox, oh - 1 - oy), 3 => (oy, ow - 1 - ox), _ => (ox, oy) };
-                    Buffer.BlockCopy(pixels, (y * rawWidth + x) * 4, transformed, (oy * size.Width + ox) * 4, 4);
-                }
-            pixels = transformed;
+                        (int ox, int oy) = orientation switch
+                        {
+                            2 => (rawWidth - 1 - x, y),
+                            3 => (rawWidth - 1 - x, rawHeight - 1 - y),
+                            4 => (x, rawHeight - 1 - y),
+                            5 => (y, x),
+                            6 => (rawHeight - 1 - y, x),
+                            7 => (rawHeight - 1 - y, rawWidth - 1 - x),
+                            8 => (y, rawWidth - 1 - x),
+                            _ => (x, y)
+                        };
+                        int ow = transposed ? rawHeight : rawWidth, oh = transposed ? rawWidth : rawHeight;
+                        if (region.FlipX) ox = ow - 1 - ox;
+                        if (region.FlipY) oy = oh - 1 - oy;
+                        (ox, oy) = request.QuarterTurns switch { 1 => (oh - 1 - oy, ox), 2 => (ow - 1 - ox, oh - 1 - oy), 3 => (oy, ow - 1 - ox), _ => (ox, oy) };
+                        Buffer.BlockCopy(pixels, (y * rawWidth + x) * 4, transformed, (oy * size.Width + ox) * 4, 4);
+                    }
+                pixels = transformed;
+            }
         }
         var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
         if (annotations is not null)

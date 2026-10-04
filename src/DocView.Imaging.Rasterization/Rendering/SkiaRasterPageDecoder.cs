@@ -12,6 +12,9 @@ namespace DocView.Imaging.Rasterization;
 /// The separate native decode port borrows admitted device-color samples/scratch without preview resampling.</remarks>
 public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeRasterPixelDecoder
 {
+    private readonly SkiaPreviewRenderer? previewRenderer;
+    /// <summary>Borrows an optional worker-owned display accelerator; native output decoding always remains CPU.</summary>
+    public SkiaRasterPageDecoder(SkiaPreviewRenderer? previewRenderer = null) { this.previewRenderer = previewRenderer; }
     /// <inheritdoc/>
     public RasterEncodedPage Inspect(string filePath, string expectedFormat)
     {
@@ -66,9 +69,6 @@ public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeR
             {
                 using var pixmap = new SKPixmap(info, inputPin.AddrOfPinnedObject(), checked(decoded.Width * 4));
                 using var image = SKImage.FromPixels(pixmap) ?? throw new NotSupportedException("Raster image unavailable.");
-                using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Opaque, srgb),
-                    outputPin.AddrOfPinnedObject(), checked(size.Width * 4)) ?? throw new NotSupportedException("Raster surface unavailable.");
-                var canvas = surface.Canvas; canvas.Clear(SKColors.White);
                 // Raw decoder pixels → declared orientation → selected crop/flips → user rotation → fitted viewport.
                 (double X, double Y) Map(double x, double y)
                 {
@@ -96,10 +96,20 @@ public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeR
                     return (x * size.Width / (transpose ? region.Height : region.Width), y * size.Height / (transpose ? region.Width : region.Height));
                 }
                 var origin = Map(0, 0); var axisX = Map(1, 0); var axisY = Map(0, 1);
-                canvas.SetMatrix(new SKMatrix((float)(axisX.X - origin.X), (float)(axisY.X - origin.X), (float)origin.X,
-                    (float)(axisX.Y - origin.Y), (float)(axisY.Y - origin.Y), (float)origin.Y, 0, 0, 1));
-                canvas.DrawImage(image, new SKRect(0, 0, decoded.Width, decoded.Height), new SKSamplingOptions(SKFilterMode.Linear));
-                canvas.Flush();
+                void Draw(SKCanvas canvas)
+                {
+                    canvas.SetMatrix(new SKMatrix((float)(axisX.X - origin.X), (float)(axisY.X - origin.X), (float)origin.X,
+                        (float)(axisX.Y - origin.Y), (float)(axisY.Y - origin.Y), (float)origin.Y, 0, 0, 1));
+                    canvas.DrawImage(image, new SKRect(0, 0, decoded.Width, decoded.Height), new SKSamplingOptions(SKFilterMode.Linear));
+                }
+                var outputInfo = new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Opaque, srgb);
+                if (previewRenderer is not null) previewRenderer.Draw(outputInfo, outputPin.AddrOfPinnedObject(), decoded.Width, decoded.Height, Draw);
+                else
+                {
+                    using var surface = SKSurface.Create(outputInfo, outputPin.AddrOfPinnedObject(), checked(size.Width * 4)) ??
+                        throw new NotSupportedException("Raster surface unavailable.");
+                    surface.Canvas.Clear(SKColors.White); Draw(surface.Canvas); surface.Canvas.Flush();
+                }
             }
             finally { outputPin.Free(); }
         }

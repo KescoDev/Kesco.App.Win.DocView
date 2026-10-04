@@ -1,5 +1,14 @@
 # DocView.Imaging.Rasterization
 
+`SkiaPreviewRenderer` optionally accelerates display resampling and exact bounded
+orientation/flip/rotation. It owns one lazy, thread-affine, actually probed Skia
+GPU context with a 32 MiB resource cache. `WindowsWglContext` is an isolated
+Windows adapter using an invisible private window; no WPF/WinForms/GDI+ image
+processing is introduced. Unsupported platforms/devices use CPU. Target/readback
+failure disables GPU and a complete CPU redraw replaces partial output. Native
+output and PDFium/LibTiff decoding do not become GPU operations.
+See [GPU assignment](../../docs/features/skia-gpu-rendering-assignment.md).
+
 `SkiaRasterPageDecoder` is the worker-only local JPEG/PNG/BMP inspector/preview
 backend. Seekable file-backed codecs retain no source-byte clone. Source admission
 is 32 million pixels; JPEG may use native downsampling while PNG/BMP can require

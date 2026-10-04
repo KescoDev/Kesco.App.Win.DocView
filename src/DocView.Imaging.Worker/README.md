@@ -1,5 +1,16 @@
 # DocView.Imaging.Worker
 
+Display hosts compose the optional Skia GPU renderer, lazily probing hardware;
+`DOCVIEW_RENDER_BACKEND=cpu` disables driver initialization for diagnostics and
+parent recovery. This internal environment override introduces no UI setting.
+GPU failure/unavailability returns the same bounded CPU display contract. A
+closed `PageReply.Acceleration` outcome reaches the parent's structured logger.
+No driver identifiers or document text appear in diagnostics. The parent retries
+a failed read-only preview transport once in a CPU-only worker (DIV-120), never
+native output/mutations or caller cancellation. Graphics resources live only on
+the synchronous worker thread. Hardware performance remains unverified on the
+current CPU-only test stand.
+
 Source preparation/selected-page preview also compose `SkiaRasterPageDecoder` for
 local JPEG/PNG/BMP. The sealed working copy retains the original encoding. The
 native-output host separately admits full Gray/RGB JPEG with known DPI into PDF,

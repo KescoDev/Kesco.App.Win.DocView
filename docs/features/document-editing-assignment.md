@@ -29,6 +29,9 @@ publication gate против stale frames, reuse metadata indexes для тог
 
 ## Проверенная логика B12.01
 
+Дополнение пользователя: [GPU-слой Skia с CPU fallback](skia-gpu-rendering-assignment.md)
+входит в B12 до его приёмки и перехода к B13.
+
 Актуальная карта contracts/scope перед WPF:
 [logic inventory 04.10.2026](document-editing-logic-inventory.md).
 Подключение WPF и конечных owned окон:

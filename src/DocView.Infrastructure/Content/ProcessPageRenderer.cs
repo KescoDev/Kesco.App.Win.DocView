@@ -24,9 +24,31 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private Process? process;
     private DecoderJob? job;
     private bool disposed;
+    private int forceCpu;
+    private bool processUsesCpu;
+
+    /// <summary>Signals a completed transport teardown eligible for one read-only CPU recovery attempt.</summary>
+    private sealed class PreviewTransportFailureException : Exception { }
 
     /// <inheritdoc />
     public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
+    {
+        bool mayRetry = Volatile.Read(ref forceCpu) == 0 &&
+            !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
+        try { return await RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken).ConfigureAwait(false); }
+        catch (PreviewTransportFailureException)
+        {
+            cancellationToken.ThrowIfCancellationRequested(); lifetime.Token.ThrowIfCancellationRequested();
+            if (!mayRetry) throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
+            Interlocked.Exchange(ref forceCpu, 1);
+            logger.LogWarning("Preview worker transport failed; retrying once on CPU");
+            try { return await RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken).ConfigureAwait(false); }
+            catch (PreviewTransportFailureException) { throw new PreviewException("Не удалось отобразить страницу даже без аппаратного ускорения."); }
+        }
+    }
+
+    /// <summary>Owns one finite attempt and its serialized worker; a transport failure fully tears it down before retry.</summary>
+    private async Task<PageFrame> RenderCoreAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
@@ -36,6 +58,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
             ObjectDisposedException.ThrowIf(disposed, this);
+            if (Volatile.Read(ref forceCpu) != 0 && process is not null && !processUsesCpu) await StopAsync().ConfigureAwait(false);
             foreach (string root in image.ArchiveRoots.Take(16))
             {
                 var request = new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format), pageIndex, maxWidth, maxHeight,
@@ -54,6 +77,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid decoder response.");
                 json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
                 var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
+                PreviewAccelerationLogging.Write(logger, reply.Acceleration);
                 if (reply.Error is not null)
                 {
                     if (reply.ByteCount != 0 || reply.StampView is not null) throw new InvalidDataException("Invalid error frame.");
@@ -87,13 +111,15 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         {
             if (acquired) await StopAsync().ConfigureAwait(false);
             if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
-            throw new PreviewException("Декодирование страницы превысило время ожидания.");
+            if (!acquired) throw new PreviewException("Рабочий процесс просмотра занят. Повторите открытие страницы.");
+            throw new PreviewTransportFailureException();
         }
         catch (PreviewException) { throw; }
         catch (Exception error)
         {
             if (acquired) await StopAsync().ConfigureAwait(false);
             logger.LogError(error, "Decoder transport failed: {ExceptionType}", error.GetType().Name);
+            if (error is IOException) throw new PreviewTransportFailureException();
             throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
         }
         finally { if (acquired) gate.Release(); }
@@ -163,6 +189,9 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         if (process is not null && !process.HasExited) return;
         job?.Dispose(); process?.Dispose(); job = null; process = null;
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true };
+        processUsesCpu = Volatile.Read(ref forceCpu) != 0 ||
+            string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
+        if (processUsesCpu) start.Environment["DOCVIEW_RENDER_BACKEND"] = "cpu";
         start.ArgumentList.Add("--stdio");
         process = Process.Start(start) ?? throw new InvalidOperationException("Decoder did not start.");
         job = new DecoderJob(process);

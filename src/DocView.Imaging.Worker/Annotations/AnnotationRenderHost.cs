@@ -38,8 +38,10 @@ internal static class AnnotationRenderHost
             var plan = new AnnotationRenderPlan(begin.Request, begin.HasModifiedLayers, edits.MoveToImmutable(), removed.MoveToImmutable(),
                 begin.Mode, begin.CurrentGroup, groups.MoveToImmutable());
             AnnotationRenderProtocol.Validate(plan);
-            using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(), new SkiaPdfAnnotationAppearance()); var frame = decoder.Render(begin.Request, plan);
-            Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, StampView: frame.StampView));
+            using var renderer = PreviewRenderingHost.Create();
+            using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(renderer), new SkiaPdfAnnotationAppearance(), renderer);
+            var frame = decoder.Render(begin.Request, plan);
+            Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, StampView: frame.StampView, Acceleration: renderer.Outcome));
             output.Write(frame.Pixels); output.Flush(); return 0;
 
             void Charge(int count)
