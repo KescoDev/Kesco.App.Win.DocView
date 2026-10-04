@@ -93,6 +93,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             InsertEditingPages => TimeSpan.FromMinutes(2),
             ReadEditingAnnotationGroups => TimeSpan.FromMinutes(2),
             PrepareEditingOutput => TimeSpan.FromMinutes(5),
+            PrepareEditingSave => TimeSpan.FromMinutes(5),
             _ => operationTimeout
         });
         if (queue.Writer.TryWrite(pending)) return pending.Completion.Task;
@@ -182,6 +183,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if (pending.Request is PrepareEditingSave save)
+            {
+                var output = await PrepareSaveOutputAsync(save, pending.Token).ConfigureAwait(false);
+                outcome = "PreparedSave";
+                return new(EditingRequestOutcome.Unchanged, Capture()) { SavePrepared = output };
+            }
             if (pending.Request is ReadEditingAnnotationGroups)
             {
                 var groups = await ReadAnnotationGroupsAsync(pending.Token).ConfigureAwait(false);
@@ -227,6 +234,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 pending.Caller.IsCancellationRequested ? EditingRequestOutcome.Cancelled : EditingRequestOutcome.TimedOut;
             outcome = result.ToString(); return new(result, Capture());
         }
+        catch (DocumentSaveOperationException error)
+        { outcome = "SavePreparationRejected"; return new(EditingRequestOutcome.Failed, Capture()) { SaveIssue = error.Issue }; }
         catch (ArgumentException)
         { outcome = "Invalid"; return new(EditingRequestOutcome.Failed, Capture(), "Недопустимые параметры действия или страницы."); }
         catch (TimeoutException)

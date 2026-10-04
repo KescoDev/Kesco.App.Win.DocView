@@ -8,7 +8,8 @@ B13 находится в фазе **логики**, до visual и нового
 | Часть | Реализовано | Оставшееся / границы |
 | --- | --- | --- |
 | Neutral контракты | Mode/target/property/person draft, full source/destination/link baselines, captured subset/fragment/output, inspected artifact, actual IDs, printed/original/main receipt facts, phase/required/optional result | Подключение конкретных подготовки/preflight/finalization adapters |
-| Local preparation | One-shot picker → isolated import → selected native page graph/crop/options → existing TIF/PDF writer and independent geometry evidence;16 retained operations, alias-safe lease ownership/observed cleanup; closed Application issue types не меняют SQL errors | Shared editing reservation и durable staging/recovery transfer ещё pending; desktop Save не подключён. Новый adapter проверен пока только сборкой |
+| Preparation | DocumentSavePreparation: one-shot local picker либо exact shared editing draft → captured native page graph/crop/options → existing TIF/PDF writer and independent geometry evidence;16 retained operations, alias-safe lease ownership/observed cleanup; closed Application issue types не меняют SQL errors | Durable staging/recovery transfer ещё pending; desktop Save не подключён. Новый adapter проверен пока только сборкой |
+| Shared editing source | DraftId + exact origin/full baseline/revision, registry preparation reservation, internal typed queue request, independent output ownership before validation, original annotations/selected page order preserved | Нет checkpoint/reset dirty. Race/cancellation/shutdown acceptance tests входят в общую test phase B13 |
 | Save queue | Один consumer,16 waiting, bounded duplicate cache, deadline включая очередь, current recheck, durable intent до единственного dispatch | Stage fault/race/cancellation acceptance после всей логики и visual |
 | Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint | Concrete original-boundary adapters и fault tests ещё pending |
 | Receipt/recovery | Exact IDs/archive/format/pages/bytes/hash, canonical image/actor/printed/original/main and properties, actual required-step mask; probe без resend, typed safe logging. Failure с наблюдёнными положительными output IDs сохраняет их без автоматических probe/finalization/cleanup | Explicit required-finalization review after lost response; startup/event wiring; unknown new IDs требуют operator reconciliation |
@@ -26,8 +27,8 @@ B13 находится в фазе **логики**, до visual и нового
 вся миграция не завершены. Отдельная тестовая публикация не обновляется этим кодом.
 
 Проверка первого logic-среза 05.10.2026: focused `dotnet format` и verify прошли;
-Release build всей solution — 0 warnings/errors (последний прогон9.60s); четыре существующих
-architecture tests — PASS (0 SKIP). Migration-plan consistency — 21 областей,
+Release build всей solution — 0 warnings/errors (последний прогон8.83s); 28 существующих
+architecture/session/host regressions — PASS (0 SKIP). Migration-plan consistency — 21 областей,
 42 сценария,30 StandVerified/0 production parity. Новые B13 functional tests/GUI
 не выполнены и этими результатами не заменяются.
 

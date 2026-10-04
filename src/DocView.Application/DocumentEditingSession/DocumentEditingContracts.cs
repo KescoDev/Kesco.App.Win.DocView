@@ -18,10 +18,12 @@ public interface IEditingImportRegistration : IDisposable
     EditingImportSelection Selection { get; }
 }
 
-/// <summary>Inspected immutable working source owned by exactly one editing session.</summary>
+/// <summary>Inspected immutable working source or output owned by exactly one Application artifact owner.</summary>
 /// <remarks>Implementations own private files/streams/native workers; the Application borrows metadata only.
 /// NativePages are normalized top-left extents, raster/TIFF pixels with optional independent DPI or PDF points at 72 DPI.
 /// The adapter must retain the original orientation/boxes needed to map these units back during writing.
+/// Editing sessions own borrowed preparation outputs; B13's separate preparation owner retains transferred
+/// save outputs until a proven abort or required completion. ViewModels never own either lease.
 /// SHA256 is integrity evidence, never logged content. Disposal has a finite adapter deadline, drains all
 /// readers and deletes only its own uncommitted private files. No source archive file may be overwritten.</remarks>
 public interface IEditingArtifactLease : IAsyncDisposable
@@ -167,6 +169,10 @@ public sealed record EditingRequestResult(EditingRequestOutcome Outcome, Documen
     public ImmutableHashSet<string>? AnnotationGroups { get; init; }
     /// <summary>Private registry-to-session completion; never part of a view notification or a general UI request.</summary>
     internal DocumentStampCommitResult? StampCommit { get; init; }
+    /// <summary>Internal B13 result; the preparation receiver already owns this lease, which never enters view broadcasts.</summary>
+    internal IEditingArtifactLease? SavePrepared { get; init; }
+    /// <summary>Closed internal preparation failure, never a raw provider message or changed SQL error contract.</summary>
+    internal DocumentSaveIssue? SaveIssue { get; init; }
 }
 
 /// <summary>One authorized draft preview, bound to stable page identity and exact local graph revision.</summary>

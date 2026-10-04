@@ -16,6 +16,8 @@ public sealed class DocumentEditingOwner
     public DocumentEditingOwnerKey Key { get; }
     /// <summary>Shared owner lifetime for borrowed visible render requests; presentation also links its own view lifetime.</summary>
     public CancellationToken Lifetime => Session.Lifetime;
+    /// <summary>Stable private draft identity for exact B13 capture, without exposing graph/resource ownership.</summary>
+    public Guid DraftId => Session.DraftId;
     internal DocumentEditingOwner(DocumentEditingOwnerKey key, DocumentEditingSession session) { Key = key; Session = session; }
     /// <summary>Runs a captured typed action through the shared permission-checking queue; caller observes completion.</summary>
     public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token) => Session.ExecuteAsync(request, token);
@@ -118,7 +120,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
             await gate.WaitAsync(token).ConfigureAwait(false);
             try
             {
-                if (stampReservations.ContainsKey(key.Image.ImageId)) return new(EditingRequestOutcome.Busy);
+                if (stampReservations.ContainsKey(key.Image.ImageId) || savePreparations.ContainsKey(key.Image.ImageId)) return new(EditingRequestOutcome.Busy);
                 if (!owners.TryGetValue(key.Image.ImageId, out entry)) return new(EditingRequestOutcome.Closed);
                 if (entry.Key != key) throw new DocumentContentException("Редактор принадлежит другой версии или области доступа.");
                 retiring = entry.Retiring?.Task;
@@ -216,7 +218,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         {
             Task[] stampTasks;
             await gate.WaitAsync().ConfigureAwait(false);
-            try { stampTasks = stampReservations.Values.Select(value => value.Task).ToArray(); }
+            try { stampTasks = stampReservations.Values.Concat(savePreparations.Values).Select(value => value.Task).ToArray(); }
             finally { gate.Release(); }
             await Task.WhenAll(stampTasks).ConfigureAwait(false);
             while (true)

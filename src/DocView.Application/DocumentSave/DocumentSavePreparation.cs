@@ -4,26 +4,27 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Prepares an explicitly picked local file for the B13 archive protocol through the existing isolated codecs.</summary>
+/// <summary>Prepares an explicit local file or exact shared editing draft for B13 through owned isolated output codecs.</summary>
 /// <remarks>Called by DocumentSaveCoordinator after admission and journal creation. The picker token is consumed
 /// once; source/output leases remain owned until ReleaseAsync after a proven abort or required completion.
 /// An unknown dispatch retains them. Sixteen operations bound retained metadata/leases; the injected artifact
 /// provider independently bounds files, bytes and native processes. This adapter never touches SQL or clears dirty.
 /// Composition must keep the provider alive while unresolved operations remain, and provide durable recovery
-/// transfer before enabling desktop/native Save. Shared editing graphs need their own reservation adapter.</remarks>
-public sealed class LocalDocumentSavePreparation(IEditingArtifactProvider artifacts, IEditingArtifactOutputPreparer outputs,
-    ILogger<LocalDocumentSavePreparation> logger) : IDocumentSavePreparation
+/// transfer before enabling desktop/native Save. Shared drafts use their existing queue/registry reservation;
+/// no borrowed PreparedOutput, graph mutation or late revision is treated as the captured source.</remarks>
+public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, IEditingArtifactOutputPreparer outputs,
+    ILogger<DocumentSavePreparation> logger, DocumentEditingOwnerRegistry? editingOwners = null) : IDocumentSavePreparation
 {
     private const int MaximumOperations = 16;
     private readonly IEditingArtifactProvider artifactProvider = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
     private readonly IEditingArtifactOutputPreparer outputPreparer = outputs ?? throw new ArgumentNullException(nameof(outputs));
-    private readonly ILogger<LocalDocumentSavePreparation> diagnostics = logger ?? throw new ArgumentNullException(nameof(logger));
+    private readonly ILogger<DocumentSavePreparation> diagnostics = logger ?? throw new ArgumentNullException(nameof(logger));
     // Protects operation admission, cleanup ownership and alias detection; no IO or callbacks execute under this lock.
     private readonly object sync = new();
     private readonly Dictionary<Guid, Entry> entries = [];
     private readonly HashSet<IEditingArtifactLease> owned = new(ReferenceEqualityComparer.Instance);
 
-    private sealed class Entry(DocumentSaveRequest request)
+    private sealed class Entry(DocumentSavePreparation owner, DocumentSaveRequest request) : IDocumentSaveArtifactReceiver
     {
         internal DocumentSaveRequest Request { get; } = request;
         internal TaskCompletionSource<DocumentSaveArtifact> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -31,13 +32,15 @@ public sealed class LocalDocumentSavePreparation(IEditingArtifactProvider artifa
         internal Task Execution { get; set; } = Task.CompletedTask;
         internal Task? Cleanup { get; set; }
         internal bool Releasing { get; set; }
+        public void Retain(IEditingArtifactLease lease) => owner.Register(this, lease);
     }
 
     /// <inheritdoc />
     public Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); token.ThrowIfCancellationRequested();
-        if (request.Source is not LocalDocumentSaveSource) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        if (request.Source is EditingDocumentSaveSource && editingOwners is null)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         lock (sync)
         {
             if (entries.TryGetValue(request.OperationId, out var previous))
@@ -47,7 +50,7 @@ public sealed class LocalDocumentSavePreparation(IEditingArtifactProvider artifa
                 return previous.Completion.Task;
             }
             if (entries.Count >= MaximumOperations) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-            var entry = new Entry(request); entries.Add(request.OperationId, entry);
+            var entry = new Entry(this, request); entries.Add(request.OperationId, entry);
             // The owned task also builds potentially 100,000 page metadata records away from a caller's UI context.
             // It always runs its completion handler, including cancellation before the first native request.
             entry.Execution = Task.Run(() => PrepareOwnedAsync(entry, token));
@@ -80,6 +83,13 @@ public sealed class LocalDocumentSavePreparation(IEditingArtifactProvider artifa
         try
         {
             token.ThrowIfCancellationRequested();
+            if (entry.Request.Source is EditingDocumentSaveSource)
+            {
+                var sharedOutput = await editingOwners!.PrepareSaveOutputAsync(entry.Request, entry, token).ConfigureAwait(false);
+                Validate(sharedOutput, token);
+                var artifact = new DocumentSaveArtifact(sharedOutput.Id, sharedOutput.PreferredOutput, sharedOutput.NativePages.Length, sharedOutput.Bytes, sharedOutput.Sha256);
+                artifact.Validate(); token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(artifact); return;
+            }
             var source = await artifactProvider.OpenImportAsync(((LocalDocumentSaveSource)entry.Request.Source).Selection, token).ConfigureAwait(false);
             Register(entry, source); Validate(source, token);
             var graph = CreateGraph(entry.Request.Selection, source, token);
@@ -166,7 +176,7 @@ public sealed class LocalDocumentSavePreparation(IEditingArtifactProvider artifa
             catch (Exception error)
             {
                 failed = true;
-                try { diagnostics.LogWarning("Local save cleanup deferred for {OperationId} after {ExceptionType}", entry.Request.OperationId, error.GetType().Name); }
+                try { diagnostics.LogWarning("Save preparation cleanup deferred for {OperationId} after {ExceptionType}", entry.Request.OperationId, error.GetType().Name); }
                 catch { }
             }
         }

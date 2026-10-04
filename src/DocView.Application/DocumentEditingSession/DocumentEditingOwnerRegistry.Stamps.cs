@@ -21,7 +21,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         try
         {
             if (uncertainStamps.ContainsKey(imageId)) return new(DocumentStampCommitOutcome.Unknown);
-            if (disposed || Volatile.Read(ref closing) != 0 || stampReservations.ContainsKey(imageId) ||
+            if (disposed || Volatile.Read(ref closing) != 0 || stampReservations.ContainsKey(imageId) || savePreparations.ContainsKey(imageId) ||
                 stampReservations.Count + uncertainStamps.Count >= MaximumOwners)
                 return new(DocumentStampCommitOutcome.Busy);
             if (owners.TryGetValue(imageId, out entry))

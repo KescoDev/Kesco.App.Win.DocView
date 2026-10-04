@@ -385,12 +385,17 @@ pixel geometry to Domain; no codec, UI, IO or output-derived sizing enters the
 policy. Existing formats retain their density/crop/rotation rules. Prepared output
 still requires current authority and sealed-source checks and is not a DB save.
 
-LocalDocumentSavePreparation consumes one explicit picker registration, builds only
-selected-page metadata and calls the existing native output preparer. It retains
+DocumentSavePreparation consumes one explicit picker registration or the exact
+already-published shared editing draft, builds selected-page metadata and calls
+the existing native output preparer. It retains
 source/output ownership through sixteen bounded operations until a proven abort or
 required save completion; no SQL or editing checkpoint is performed. Unknown outcomes
 require the provider lifetime to remain owned until durable recovery transfer.
-Shared editing drafts need a separate reservation adapter and are rejected here.
+Shared drafts transfer a newly owned output through their existing queue. Registry
+reservation prevents close/stamp during preparation; the original graph/history/dirty
+stay intact. Prepared output then survives newer edits and owner close; it cannot
+checkpoint those newer revisions. DraftId is private draft identity, never permission.
+[Transfer assignment](../../docs/features/document-save-editing-preparation.md).
 
 ApplyEditingOutputOptions is one revision-bound request for one draft's checked
 page settings and document format. The existing access-checked single-consumer

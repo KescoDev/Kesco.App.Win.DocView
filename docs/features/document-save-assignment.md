@@ -110,6 +110,13 @@ partial outcomes. Required-step receipt и повторное чтение не 
 9. Recovery: startup event/user action → bounded queue → exact probe; no new
    timer. Неизвестные new IDs требуют явного reconciliation, не fuzzy lookup.
    Compensation только own verified object, никогда production data по сходству.
+   Новые подтверждённые partial required-step bits сохранять монотонно в journal,
+   не только в возвращаемом UI result. Probe не может молча потерять ранее
+   подтверждённые bits; это InvalidReceipt, без cleanup или нового dispatch.
+   Запись наблюдений после successful probe имеет отдельный конечный deadline,
+   даже если caller отменил ожидание. Mask — подтверждённый exact completion,
+   не вывод из наличия любых persons/links/fax. После restart без private candidate
+   нужна отдельная current finalization review, а не догадка о желаемых данных.
 10. Полная логика всех routes → source-shaped AddDBDoc/save/Similar/progress/
     recovery visual → stage unit/integration/simulator + supervised GUI → debug.
 
