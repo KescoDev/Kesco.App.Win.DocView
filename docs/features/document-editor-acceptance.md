@@ -10,10 +10,10 @@ Builds and existing tests do not close these entries.
 | Page graph/history | Atomic batch, soft deletion/restore, order/import branch disposal, crop/axes, history budget | 14 DocumentEditingStateTests passed, including atomic annotation style/history and ordinal group identity |
 | Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Wider font/embedded-image/bidi matrix pending |
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
-| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 13 EditingNativeWorkerTests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed-format/embedded-image corpus and wider fidelity matrix pending |
-| Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 8 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/stale drag. Remaining dialogs/output/interaction matrix pending |
-| DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog tests and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards. Application commit races and chooser GUI pending |
-| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen supervised checks passed: inline/standalone editor, PDF/TIFF note CRUD/undo, group-dialog cancellation, 200-page TIFF navigation, native picker/menu cancellation and standalone clean/dirty closure. Simultaneous multi-view and busy-close scenarios pending |
+| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 17 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed BMP/TIFF/PDF output and explicit grayscale/bilevel TIFF passed. PNG/JPEG, embedded-note images and wider fidelity matrix pending |
+| Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 14 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks and detached dialogs/author filter |
+| DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; actual pointer placement GUI pending |
+| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen full-run checks plus seven targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime and empty stamp chooser. Busy-close and actual import/output scenarios pending |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
@@ -101,3 +101,27 @@ constraints checked and without FireTriggers for dbo.Штампы only: its orig
 administration trigger hardcodes two historical Windows logins. This is a test
 fixture, not catalog-administration parity. Placement/deletion use the unchanged
 original signature triggers; no schema, trigger definitions or credentials changed.
+
+Further acceptance: 103 new focused B12 tests pass. Eight Application stamp tests
+cover known-geometry restore without decoding, late cancellation after confirmation,
+lost/malformed receipts, quarantine and explicit reconciliation, concurrent Busy,
+dirty-owner refusal and changed-source cancellation. These use deterministic ports;
+they do not replace the four real SQL cases above. Four native cases combine a
+client BMP, archive TIFF and cropped vector PDF into ordered TIFF/PDF outputs,
+retain source hashes, preserve PDF text/vector content and independently read
+TIFF page dimensions. Explicit grayscale/bilevel TIFF has the requested sample
+depth and original DPI. Six further Core tests cover detached dialog cancellation,
+invalid text, stale captures, checked output masks/original targets, current-author
+visibility and one-action note resize/undo. No archive save is implied.
+
+`Test-DocViewEditor.ps1 -ViewsOnly` completed all seven targeted checks in 39 seconds
+(`%TEMP%/docview-editor-ui-cb925b91f76a4bbbb82a713e14f81af7`),
+including simultaneous inline/standalone shared undo and independent lifetimes,
+reopening, picker/menu cancellation, dirty Cancel/Discard, empty stamp chooser
+load/cancel and real process exit. Earlier attempts reached the shared-state
+assertions but UIA Invoke on the background child raised ElementNotEnabled despite
+its reported enabled state. Waiting for enabled alone did not resolve it; explicitly
+activating the intended child before reopening did. This is an automation adjustment,
+not a claimed application defect fix. The targeted option retains the same external
+supervisor, deadlines, source hashes and process cleanup, and reports ViewsOnly=true
+instead of claiming a repeat of the full native/notes/performance run.

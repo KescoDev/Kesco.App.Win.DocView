@@ -7,9 +7,15 @@ Records semantic navigation, realized thumbnails, source hashes and actual nativ
 The window may perform normal authorized read-mark behavior. Production data and cold-disk performance are not tested.
 #>
 [CmdletBinding()]
-param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-editor-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker)
+param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-editor-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker,
+    [switch]$ViewsOnly=($env:DOCVIEW_TEST_EDITOR_VIEWS_ONLY -eq '1'))
 $ErrorActionPreference='Stop'
-if(-not $ScenarioWorker){& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 480 -StepTimeoutSeconds 70;return}
+if(-not $ScenarioWorker){
+    $previous=[Environment]::GetEnvironmentVariable('DOCVIEW_TEST_EDITOR_VIEWS_ONLY','Process')
+    try{$env:DOCVIEW_TEST_EDITOR_VIEWS_ONLY=if($ViewsOnly){'1'}else{'0'};& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 480 -StepTimeoutSeconds 70}
+    finally{[Environment]::SetEnvironmentVariable('DOCVIEW_TEST_EDITOR_VIEWS_ONLY',$previous,'Process')}
+    return
+}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
@@ -122,6 +128,7 @@ try{
         Act 'invoke' 'Editor.Undo';Editable;Act 'invoke' 'Editor.Undo';Editable
         $checks.Add($Format+'-note-create-edit-delete-undo-and-dialog-closure')
     }
+    if(-not $ViewsOnly){
     Act 'select' $pdfId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'native PDF selected'
     Wait {(Find 'Preview.Edit').Current.IsEnabled} 'PDF edit admission'
     Act 'invoke' 'Preview.Edit';Editable;Snapshot 'inline-pdf-clean';$checks.Add('main-inline-editor-created')
@@ -167,6 +174,7 @@ try{
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-performance.json') ([pscustomobject]@{CompressedBytes=$fixtures['DV-TEST-119'].Bytes;Pages=200;OpenWorkflowMs=$openMs;JumpWorkflowMs=$jumpMs;TimingIncludesAutomation=$true;ColdDisk=$false;RealizedThumbnailRows=$realized.Count;FullPageCacheEnabled=$false;UiWorkingSetBytes=$process.WorkingSet64;UiPeakWorkingSetBytes=$process.PeakWorkingSet64;Workers=$memory})
     $checks.Add('large-editor-lazy-200-pages-and-last-page-pixels')
     Act 'invoke' 'Editor.ReturnToPreview';Wait {$null -eq (Find 'Editor.ReturnToPreview') -and (Find 'Preview.Edit').Current.IsEnabled} 'large editor clean leave'
+    }
     Act 'select' $pdfId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'PDF restored before standalone editor scenario'
     Step 'open owned document window through Ctrl+W'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Archive.Documents' -Key 'CTRL+W' -TimeoutSeconds 8
@@ -177,9 +185,16 @@ try{
     $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
     Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'standalone editor ready'
     Act 'invoke' 'Editor.RotateRight' $editorHandle;Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'standalone physical action recorded'
+    Act 'invoke' 'Preview.Edit';Wait {$null -ne (Find 'Editor.ReturnToPreview') -and (Find 'Editor.Undo').Current.IsEnabled} 'inline view shares standalone dirty history'
     Act 'invoke' 'Editor.Undo' $editorHandle;Wait {-not (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Redo').Current.IsEnabled} 'standalone undo returned to clean state'
+    Wait {-not (Find 'Editor.Undo').Current.IsEnabled -and (Find 'Editor.Redo').Current.IsEnabled} 'shared undo propagated to inline view'
     Act 'close' '' $editorHandle;Wait {$null -eq (Dialog 'Editor.Window')} 'standalone clean window actually closed'
+    Wait {(Find 'Editor.RotateRight').Current.IsEnabled} 'remaining inline view still usable after sibling closes'
+    Act 'invoke' 'Editor.ReturnToPreview';Wait {$null -eq (Find 'Editor.ReturnToPreview')} 'last shared editor view leaves cleanly'
+    $checks.Add('simultaneous-inline-standalone-shared-history-and-lifetime')
     $checks.Add('standalone-undo-and-clean-actual-close')
+    Act 'focus' '' $documentHandle
+    Wait {(InWindow $documentHandle 'Preview.Edit').Current.IsEnabled} 'independent preview ready after shared-owner teardown'
     Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'standalone reopened after owned teardown'
     $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
     Wait {(InWindow $editorHandle 'Editor.Import').Current.IsEnabled} 'standalone import ready'
@@ -211,13 +226,19 @@ try{
     Wait {$null -eq (Dialog 'Editor.Window')} 'standalone Discard actually closes editor'
     Act 'close' '' $documentHandle;Wait {$null -eq (Dialog 'Document.Window')} 'owned document preview actually closed'
     $checks.Add('standalone-dirty-cancel-discard-and-owner-close')
+    Wait {(Find 'Preview.Stamp').Current.IsEnabled} 'stamp chooser entry ready'
+    Act 'invoke' 'Preview.Stamp';Wait {$null -ne (Dialog 'Stamp.Choice.Window')} 'stamp chooser actually opened'
+    Wait {(InWindow ([long](Dialog 'Stamp.Choice.Window').Current.NativeWindowHandle) 'Stamp.Choice.Reload').Current.IsEnabled} 'stamp metadata load completed'
+    DialogAction 'Stamp.Choice.Window' 'Stamp.Choice.Cancel'
+    Wait {(Find 'Preview.Stamp').Current.IsEnabled} 'stamp command usable after chooser cancellation'
+    $checks.Add('stamp-chooser-load-cancel-and-actual-close')
     CaptureWorkers
     Act 'close' '';Step 'actual application and decoder exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Editor owner did not exit cleanly'}
     foreach($child in $children){if(-not $child.WaitForExit(5000)){throw 'Owned decoder survived editor close'}};$checks.Add('actual-process-and-worker-shutdown')
     foreach($fixtureRow in $fixtures.Values){if((Get-FileHash -LiteralPath $fixtureRow.Path -Algorithm SHA256).Hash -ne $fixtureRow.Hash){throw 'Source document changed'}};$checks.Add('all-fixture-sources-unchanged')
     $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl' -Recurse|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Critical','Fatal')}){throw 'Unexpected editor error/critical log'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;ProductionParity=$false;HardwareGpuVerified=$false;ArchiveSaveTested=$false})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;ViewsOnly=[bool]$ViewsOnly;ProductionParity=$false;HardwareGpuVerified=$false;ArchiveSaveTested=$false})
 }catch{
     $failure=$_;if($handle -and $process -and -not $process.HasExited){try{Snapshot 'failure'}catch{}}
     if($handle -and $process -and -not $process.HasExited){try{$inspection=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 5;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'failure-ui.json') $inspection}catch{}}

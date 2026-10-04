@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
 
-public sealed class DocumentEditorViewModelTests
+public sealed partial class DocumentEditorViewModelTests
 {
     [Fact]
     public Task NavigationNeverMutatesDraftAndRejectsInvalidPageNumber() => Serialized(async () =>
