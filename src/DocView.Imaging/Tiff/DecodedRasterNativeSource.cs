@@ -36,6 +36,12 @@ internal sealed class DecodedRasterNativeSource(FileStream guard, string format,
     internal static DecodedRasterNativeSource Borrow(FileStream guard, string format, INativeRasterPixelDecoder decoder, CancellationToken token)
         => ReadSource(guard, format, decoder, null, ownsGuard: false, token);
 
+    /// <summary>Lends the PDF writer's already hash-verified guard and shared scratch for explicit cropped/mono JPEG embedding.</summary>
+    /// <remarks>Caller keeps both guard and scratch alive through output verification. This adapter rechecks
+    /// codec/color/density but owns neither borrowed resource; ReleasePixels ends each sequential page borrow.</remarks>
+    internal static DecodedRasterNativeSource Borrow(FileStream guard, string format, INativeRasterPixelDecoder decoder,
+        RasterTiffDecodeBuffer scratch, CancellationToken token) => ReadSource(guard, format, decoder, scratch, ownsGuard: false, token);
+
     /// <summary>Shared codec/density/color admission; PNG container/profile gates precede codec construction, JPEG retains raw EXIF facts.</summary>
     private static DecodedRasterNativeSource ReadSource(FileStream guard, string format, INativeRasterPixelDecoder decoder,
         RasterTiffDecodeBuffer? scratch, bool ownsGuard, CancellationToken token)

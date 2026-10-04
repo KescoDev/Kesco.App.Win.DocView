@@ -12,7 +12,7 @@ namespace DocView.Imaging;
 /// database write. A prepared receipt grants no permissions, contains no actual DB IDs and is not a B13 save.
 /// Admitted static AP may be explicitly burned into native page contents; supported DocView notes use a
 /// separate vector appearance backend. DB stamps remain a separate capability. JPEG input has an exact-stream/physical-DPI gate;
-/// canonical BMP/opaque PNG8 use source-row lossless embedding with bounded physical crop/mono. Production fidelity
+/// canonical BMP/opaque PNG8 and explicitly cropped/mono JPEG use bounded source-row lossless embedding. Production fidelity
 /// acceptance and broader raster/profile conversion remain separate capabilities.</remarks>
 public static class PdfDocumentOutputWriter
 {
@@ -85,11 +85,13 @@ public static class PdfDocumentOutputWriter
             if (page.Page.Raster is not null)
             {
                 var source = plan.Sources[page.Source];
-                if (NativeSourceFormat.FromPath(source.FilePath) == "JPG")
+                string? format = NativeSourceFormat.FromPath(source.FilePath);
+                if (format == "JPG")
                 {
-                    PdfJpegSource.Validate(page, source); jpegBytes += source.ExpectedBytes;
+                    jpegBytes += source.ExpectedBytes;
                     if (jpegBytes > PdfJpegSource.MaximumIncludedBytes) throw new UnsupportedDocumentFeaturesException();
                 }
+                if (format == "JPG" && !PdfRasterSource.RequiresSamples(page)) PdfJpegSource.Validate(page, source);
                 else
                 {
                     generatedPixels += PdfRasterSource.Validate(page, source);
@@ -291,14 +293,19 @@ public static class PdfDocumentOutputWriter
 
     /// <summary>Owns a guarded PDF/JPEG document or a guarded row adapter; source access remains read-only through output reopen.</summary>
     private sealed class Source(FileStream? guard, FpdfDocumentT? document, NativeEditingPage? originalPage = null,
-        NativeEditingPage? convertedPage = null, IRasterTiffOutputSource? raster = null) : IDisposable
+        NativeEditingPage? convertedPage = null, IRasterTiffOutputSource? raster = null,
+        INativeRasterPixelDecoder? jpegPixels = null, RasterTiffDecodeBuffer? jpegScratch = null) : IDisposable
     {
         internal FileStream Guard => guard ?? throw new InvalidOperationException("Row-based source has no passthrough guard.");
 
         /// <summary>Lends a native PDF/JPEG page or transfers one temporary cropped raster page to the sequential writer.</summary>
         internal SelectedPage Select(NativeOutputPage intent, CancellationToken token)
         {
-            if (raster is not null)
+            bool decodedJpeg = convertedPage is not null && PdfRasterSource.RequiresSamples(intent);
+            if (decodedJpeg && raster is null)
+                raster = DecodedRasterNativeSource.Borrow(Guard, "JPG", jpegPixels ?? throw new UnsupportedDocumentFeaturesException(),
+                    jpegScratch ?? throw new InvalidOperationException("JPEG decode scratch ownership is missing."), token);
+            if (raster is not null && (convertedPage is null || decodedJpeg))
             {
                 var created = PdfRasterSource.Create(raster, intent, token);
                 try { return new(created.Document, PdfRasterPageConversion.ConvertIntent(intent, created.Page), created.Proof, ownsDocument: true); }
@@ -333,7 +340,8 @@ public static class PdfDocumentOutputWriter
                 {
                     var created = PdfJpegSource.Create(guard, descriptor.FilePath, expected,
                         rasterDecoder ?? throw new UnsupportedDocumentFeaturesException(), token);
-                    document = created.Document; return new(guard, document, expected, created.Page);
+                    document = created.Document; return new(guard, document, expected, created.Page,
+                        jpegPixels: rasterDecoder as INativeRasterPixelDecoder, jpegScratch: scratch);
                 }
                 document = fpdfview.FPDF_LoadDocument(descriptor.FilePath, null) ?? throw new InvalidDataException("Native PDF source cannot be opened.");
                 if (fpdfview.FPDF_GetPageCount(document) != descriptor.ExpectedPages) throw new FileMetadataMismatchException();

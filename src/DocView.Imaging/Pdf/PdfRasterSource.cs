@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only lossless BMP/opaque PNG8 embedding using admitted source samples and actual physical density.</summary>
+/// <summary>Worker-only lossless BMP/opaque PNG8 and explicit cropped/mono JPEG embedding from admitted physical source samples.</summary>
 /// <remarks>Requires the writer's exclusive PDFium lifetime. Rows are normalized before physical crop;
 /// preview buffers and caches are never borrowed. One native BGR bitmap is copied into the page image and
 /// destroyed before transfer. Caller owns the returned document and its source adapter/guard/scratch.
@@ -18,14 +18,19 @@ internal static class PdfRasterSource
     /// <summary>Private sample evidence for closed-output comparison; never persisted in operational logs.</summary>
     internal sealed record PixelProof(int Width, int Height, string Sha256);
 
+    /// <summary>Explicit crop/mono requires actual pixel extraction; a full color JPEG keeps its original compressed bytes.</summary>
+    internal static bool RequiresSamples(NativeOutputPage intent) => NativePixelColorConversion.IsMonochrome(intent.Color) ||
+        intent.Crop.X != 0 || intent.Crop.Y != 0 || intent.Crop.Width != intent.Page.Width || intent.Crop.Height != intent.Page.Height;
+
     /// <summary>Validates all source-independent capabilities before any output or native decode allocation.</summary>
     internal static long Validate(NativeOutputPage intent, NativeOutputSource source)
     {
         var page = intent.Page; var raw = page.Raster ?? throw new ArgumentException("Missing raster PDF source facts."); raw.Validate(page);
         string? format = NativeSourceFormat.FromPath(source.FilePath);
-        if (format is not ("BMP" or "PNG") || source.ExpectedPages != 1 || page.SourcePageIndex != 0 ||
+        if (format is not ("BMP" or "PNG" or "JPG") || source.ExpectedPages != 1 || page.SourcePageIndex != 0 ||
             page.DpiX is null || page.DpiY is null || !intent.RemovedOrdinals.IsDefaultOrEmpty ||
-            format == "PNG" && source.ExpectedBytes > NativeRasterDecodeLimits.MaximumPngBytes)
+            format == "PNG" && source.ExpectedBytes > NativeRasterDecodeLimits.MaximumPngBytes ||
+            format == "JPG" && (source.ExpectedBytes > NativeRasterDecodeLimits.MaximumJpegBytes || !RequiresSamples(intent)))
             throw new UnsupportedDocumentFeaturesException();
         intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
         long pixels = checked((long)intent.Crop.Width * (long)intent.Crop.Height);

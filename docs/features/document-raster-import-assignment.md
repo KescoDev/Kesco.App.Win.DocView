@@ -20,7 +20,7 @@ crop-sized bitmap. Новая реализация использует исхо
    User flip/rotation затем применяет общий PDF transform, один раз. Color/Preserve
    оставляет samples; Gray/BW использует общий DIV-091 до embedding. PDF хранит
    такие результаты как RGB8 (Gray/BW — равные компоненты), без lossy encoder.
-   Текущие native PDF Gray/BW и cropped/mono JPEG остаются unsupported.
+   Native PDF Gray/BW остаётся отдельной capability; JPEG crop/mono описан ниже.
 3. Существующие source adapters дают normalized BGR rows. Один writer-scoped
    decode scratch ≤128 MB используется последовательно; BMP читает строки файла.
    Одна временная PDFium BGR bitmap заполняется строками ≤600 KB. SetBitmap копирует
@@ -51,6 +51,37 @@ Backend contracts: [FPDF bitmap ownership/formats](https://pdfium.googlesource.c
 [SetImage sample copy](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/core/fpdfapi/page/cpdf_image.cpp).
 Source inspection informs the design; pinned PDFiumCore/native compatibility
 requires actual corpus verification during the B12 test phase.
+
+## Контракт cropped/mono JPEG → PDF (04.10.2026, до реализации)
+
+После BMP/PNG sample embedding использовать тот же backend для JPEG только если
+явный crop удаляет пиксели или явно выбран Gray/BW. Full color JPEG сохраняет
+exact-DCT fast path; неподдержанный профиль не разрешает decoded fallback.
+Это не новое правило mono: preview/TIFF/PDF следуют DIV-091 и source gates.
+
+1. Full-source Color/Preserve проверяется прежним PdfJpegSource и сохраняет SHA
+   encoded bytes; user flip/quarter turn не требуют JPEG re-encoding. Cropped/mono
+   intent проверяется PdfRasterSource и считается в 12M/page, 24M/request pixels.
+   Все включённые JPEG, включая decoded/repeated, остаются в 64 MiB encoded budget.
+2. Sealed source guard/hash/color/density используется тем же Source owner.
+   Native decoded adapter lazily borrows этот guard и общий writer scratch;
+   normalized EXIF 1–8 → crop rows → optional shared mono → lossless native PDF RGB.
+   Crop удаляет исходные невидимые pixels. Decoded adapter не создаётся для exact-only request.
+3. Cache only native exact-DCT source container уже имеет writer lifetime; этот
+   контейнер не display/full-page cache. Decoded rows живут только текущую page,
+   ReleasePixels в finally, одно scratch очищается при teardown. Generated temp
+   document закрывается после import; borrowed raster adapter не закрывает guard.
+4. Full-page isotropic ordinal-free notes Keep допускаются поверх mono base,
+   цвет/physical font/stroke сохраняются отдельно от base conversion. Crop с notes,
+   non-square notes, retained mirror и Burn остаются explicit unsupported. Explicit
+   Remove не создаёт AP. Native PDF mono здесь не добавляется.
+5. Reopen различает pixel proof generated JPEG и encoded proof exact JPEG,
+   также при разных intents одного source и при их повторном включении. Ошибка,
+   cancellation/worker kill не сбрасывают draft/dirty и не изменяют источник.
+
+Приёмка B12 после всей logic/visual: mixed exact/decoded intents одного JPEG,
+EXIF1–8/corner pixels/DPI/crop/mono/new notes, limits, kill/cleanup, independent
+reader. Сборка и существующие регрессии не доказывают новую native fidelity.
 
 ## Проверенные исходные пути
 
@@ -119,8 +150,9 @@ bytes по включённым страницам с учётом повтор�
 
 Допустить JPEG вместе с native PDF pages в существующем writer. Физический размер
 в points только из известных XY DPI, затем declared orientation и user flip/rotate.
-Crop не полного JPEG пока отклонять: embedding целого JPEG не должен сохранять
-невидимые за crop пиксели вместо их удаления. Mono остаётся отдельной capability.
+Начальный exact-stream контракт отклоняет crop/mono: целый JPEG не должен сохранять
+невидимые за crop пиксели вместо их удаления. Для этих intents теперь подключён
+отдельный source-sample контракт выше; профили не обходятся через decoded fallback.
 До подключения заметок к JPEG output установлен контракт: только новый ordinal-free
 draft, Keep при известных одинаковых X/Y DPI. Bounds из normalized source pixels
 переводятся в фактические native page points; line width — по физическому масштабу,
@@ -430,7 +462,9 @@ Full-page isotropic новые notes Keep используют общую raster
 Native PDF/JPEG/BMP/PNG composition сохраняет guards и одноразовое владение
 generated native page; XY DPI явно независимы (DIV-104). Per-page/request pixels
 ограничены указанным контрактом. Source scratch общий с TIFF, full-page cache
-не включается. JPEG crop/mono, другие BMP profiles, broader PNG, TIFF↔PDF и GIF
+не включается. Explicit JPEG crop/mono также подключён к общему sample backend,
+full color сохраняет exact encoded path; shared scratch и guard допускают разные
+intents одного source без display cache. Другие BMP profiles, broader PNG, TIFF↔PDF и GIF
 остаются explicit unsupported. Новый native/independent-reader/GUI корпус ещё
 не проверен; B12 остаётся InProgress.
 
@@ -438,6 +472,11 @@ generated native page; XY DPI явно независимы (DIV-104). Per-page/
 0 warnings/errors, 33 существующих imaging/process/architecture теста PASS (25 s).
 Это существующие регрессии, не приёмка нового image API/decoded proof/native
 geometry/notes. Новые tests/GUI выполняются после полной logic/visual B12.
+
+После подключения JPEG crop/mono → PDF (04.10.2026): focused format/verify,
+Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
+PASS (26 s). Новые mixed-intent/EXIF/native sample/notes/performance и GUI acceptance
+ещё не выполнены и следуют полной logic/visual B12.
 
 После подключения mixed classic TIFF/BMP (04.10.2026): focused format/verify,
 Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
