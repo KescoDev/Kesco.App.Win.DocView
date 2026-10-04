@@ -52,10 +52,10 @@ public sealed partial class ProcessEditingArtifactProvider
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
         bool rasterPdf = graph.Format == EditingOutputFormat.Pdf && ordered.All(value => value.Lease.SourceFormat is "BMP" or "PNG" or "JPG" or "PDF" or "TIF");
-        bool rasterTiff = graph.Format == EditingOutputFormat.Tiff && ordered.All(value => value.Lease.SourceFormat is "BMP" or "JPG" or "PNG" or "TIF");
+        bool rasterTiff = graph.Format == EditingOutputFormat.Tiff && ordered.All(value => value.Lease.SourceFormat is "BMP" or "JPG" or "PNG" or "TIF" or "PDF");
         if (!rasterPdf && !rasterTiff && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
             throw new DocumentContentException("Подготовка TIF/PDF из локального растрового файла ещё не подключена. Исходник и черновик сохранены.");
-        if (!rasterPdf && ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
+        if (!rasterPdf && !rasterTiff && ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
             throw new DocumentContentException("Преобразование смешанных форматов ещё не подключено. Черновик сохранён.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ordered.Select(value => value.Lease.ReaderLifetime).Prepend(token).ToArray());
         int readers = 0; PrivateArtifactCleanupRequest? outputTarget = null; FileStream? guard = null; bool transferred = false, registered = false;
@@ -106,7 +106,7 @@ public sealed partial class ProcessEditingArtifactProvider
             }
             string outputPath = PrivateArtifactCleanupProtocol.Resolve(outputTarget);
             int? firstSave = null;
-            if (format == "TIF" && pages.Any(page => page.Edits.Any(edit => edit.SourceOrdinal is null)))
+            if (format == "TIF" && (pages.Any(page => page.Edits.Any(edit => edit.SourceOrdinal is null)) || pages.Any(page => page.Page.Pdf is not null)))
             {
                 long seconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 if (seconds is <= 0 or > int.MaxValue) throw new DocumentContentException("Время создания аннотаций не представимо в формате TIFF.");

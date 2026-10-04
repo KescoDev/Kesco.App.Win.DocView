@@ -364,3 +364,8 @@ rounding and original author/style are explicit. Stale frame/selection/filter,
 Esc/capture loss and disposal release the capture/listener (DIV-108). WPF wiring
 and new whole-stage acceptance remain pending; see the annotation interaction
 assignment.
+The editor's OutputFormatNotice comes from its detached graph metadata index,
+explaining explicit PDF-to-TIFF rasterization without scanning pages on pointer or
+thumbnail updates. It grants no save permission and keeps source/draft identities
+unchanged. WPF format-choice wiring follows the B12 logic phase; see
+[conversion assignment](../../docs/features/document-pdf-tiff-assignment.md).

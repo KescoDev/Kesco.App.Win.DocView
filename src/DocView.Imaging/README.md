@@ -350,3 +350,14 @@ original Wang layers still require source orientation 1, while empty/removed sou
 layers and new normalized notes use the broader pixel route. See
 [assignment](../../docs/features/document-tiff-pdf-assignment.md) and DIV-111;
 native orientation, independent-reader and compressed-read measurements are pending.
+
+Explicit PDF-to-TIFF uses PdfBaseRaster, shared with native PDF monochrome: one
+annotation-free legacy-grid ROI, at most 12M pixels/page and 24M included PDF pixels/
+request. PdfTiffOutputSource resolves complete supported note profiles into Wang
+Keep or portable coloured Burn; source ordinals, timestamps and numeric stacking
+are rechecked before conversion. Mixed TIFF output uses the existing tile/tag/
+layout reopen checks. Source PDF guards/documents survive verification; the bitmap
+is destroyed after each page and never enters display caches. Unknown retained
+notes/forms/security/signatures are unsupported, with no automatic loss. See
+[assignment](../../docs/features/document-pdf-tiff-assignment.md) and DIV-112;
+native fidelity and GUI acceptance remain pending the complete B12 logic/visual.

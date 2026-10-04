@@ -35,6 +35,8 @@ publication gate против stale frames, reuse metadata indexes для тог
 с legacy grid, layer ownership и предупреждением о растеризации.
 TIFF → PDF из native rows: [задание conversion](document-tiff-pdf-assignment.md)
 с явными границами original Wang/metadata/profile capabilities.
+PDF → TIFF из legacy native grid: [задание conversion](document-pdf-tiff-assignment.md)
+с отдельными поддерживаемыми заметками и общей bounded raster/tile ownership.
 
 Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
 

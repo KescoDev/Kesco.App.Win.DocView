@@ -2227,3 +2227,27 @@ unmodified original passthrough остаётся возможен. Статус:
 - После B12 logic/visual — source block read counts, orientations/corners,
   cache-band edges, cancel/memory and independent-reader/finite GUI. Пока
   не проведено; [задание](features/document-tiff-pdf-assignment.md).
+
+## DIV-112 — PDF → TIFF: явная растеризация и сохранение поддерживаемых заметок
+
+**Источник:** `ReadWriteDrawExtensions.WritePageModelToTiffDirectory` 2181–2201,
+`GetRGBByteRasterFromPageModel`, `WriteRGBRasterAsTiffDirectory`,
+`ImageModel.TryReadPdf` и PDF constructor `PageModel`. Legacy выводит PDF в TIFF
+через preview/GDI raster и whole-document buffers; original PDF annotations
+проходят отдельную неполную отрисовку, отдельные Wang notes зависят от ветки.
+
+**Решение агента в делегированных пользователем полномочиях, до кода:** явный
+TIFF format rasterizes base on the same source 200/reduced-DPI grid, not viewport.
+Share bounded native ROI rendering/tiles; show format notice. Fractional point
+crop/note bounds become outward pixel edges; stroke rounds nearest positive pixel,
+font stays physical points. Keep preserves only exactly representable complete
+DocView notes as editable Wang, original author/order/date preserved. Missing PDF
+date uses captured first TIFF preparation instant. Foreign/unknown retained layers
+are explicit unsupported, never silently burned/removed; native-AP Burn extension
+has its own later contract. Global Remove remains explicit. Pixel/metadata budgets
+and source immutability remain mandatory; full-page cache stays OFF.
+
+**Последствия/проверка:** TIFF is inherently raster and integer; text searchability
+is lost by chosen format, point rounding limited to source-grid precision. New
+native/independent-reader/crop/notes/date/codepage/mixed/budget/deadline/GUI acceptance
+follows all B12 logic/visual. Build/existing regressions are not parity evidence.

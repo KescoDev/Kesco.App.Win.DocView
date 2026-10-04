@@ -1,0 +1,105 @@
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Sealed PDF source with one page-local base raster borrowed by the mixed TIFF tile writer.</summary>
+/// <remarks>The writer owns this guard/document through closed TIFF verification and initializes PDFium.
+/// Preflight resolves metadata without pixels. Select borrows immutable original/converted intents;
+/// first window read renders one bounded ROI, and ReleasePixels destroys it after that page's tiles.
+/// No concurrency, source mutation, display cache or intermediate conversion file is allowed.</remarks>
+internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
+{
+    private readonly FileStream guard;
+    private readonly FpdfDocumentT document;
+    private NativeOutputPage? original, converted;
+    private PdfBaseRaster? pixels;
+    private bool disposed;
+
+    private PdfTiffOutputSource(FileStream guard, FpdfDocumentT document) { this.guard = guard; this.document = document; }
+
+    /// <summary>Opens only a hash-verified PDF with exact page count, without forms, encryption or signatures.</summary>
+    internal static PdfTiffOutputSource Open(NativeOutputSource facts, byte[] buffer, CancellationToken token)
+    {
+        var guard = File.Open(facts.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read); FpdfDocumentT? document = null;
+        try
+        {
+            if (guard.Length != facts.ExpectedBytes ||
+                !StringComparer.OrdinalIgnoreCase.Equals(ClassicTiffOutputSource.Hash(guard, buffer, token), facts.Sha256))
+                throw new FileMetadataMismatchException();
+            document = fpdfview.FPDF_LoadDocument(facts.FilePath, null) ?? throw new InvalidDataException("PDF TIFF source cannot be opened.");
+            if (fpdfview.FPDF_GetPageCount(document) != facts.ExpectedPages) throw new FileMetadataMismatchException();
+            if (fpdf_formfill.FPDF_GetFormType(document) != 0 || fpdf_signature.FPDF_GetSignatureCount(document) != 0 ||
+                fpdfview.FPDF_GetSecurityHandlerRevision(document) >= 0) throw new UnsupportedDocumentFeaturesException();
+            token.ThrowIfCancellationRequested(); return new(guard, document);
+        }
+        catch { if (document is not null) fpdfview.FPDF_CloseDocument(document); guard.Dispose(); throw; }
+    }
+
+    /// <summary>Admits one original point-space intent without allocation; the writer also charges all included PDF pixel windows.</summary>
+    internal static long Validate(NativeOutputPage intent)
+    {
+        if (intent.Page.Pdf is null || intent.Page.Tiff is not null || intent.Page.Raster is not null ||
+            intent.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(intent.Annotations) || !Enum.IsDefined(intent.Color))
+            throw new ArgumentException("Invalid PDF TIFF conversion intent.");
+        return PdfBaseRaster.Describe(intent.Page, intent.Crop).Pixels;
+    }
+
+    /// <summary>Confirms source facts and resolves retained notes into normalized legacy-grid metadata before output creation.</summary>
+    internal NativeOutputPage Resolve(NativeOutputPage intent, NativeConvertedLayerBudget budget, CancellationToken token)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); _ = Validate(intent); token.ThrowIfCancellationRequested();
+        var page = fpdfview.FPDF_LoadPage(document, intent.Page.SourcePageIndex) ?? throw new FileMetadataMismatchException();
+        try
+        {
+            if (PdfNativeGeometry.Read(page) != intent.Page.Pdf || fpdfview.FPDF_GetPageWidthF(page) != intent.Page.Width ||
+                fpdfview.FPDF_GetPageHeightF(page) != intent.Page.Height) throw new FileMetadataMismatchException();
+            var window = PdfBaseRaster.Describe(intent.Page, intent.Crop);
+            var notes = ResolveLayers(page, intent, budget, window, token);
+            var raster = new NativeRasterPage(window.GridWidth, window.GridHeight, 1, window.Dpi, window.Dpi);
+            return intent with
+            {
+                Page = new(0, window.GridWidth, window.GridHeight, window.Dpi, window.Dpi, Raster: raster),
+                Crop = new(window.Left, window.Top, window.Width, window.Height, intent.Crop.FlipX, intent.Crop.FlipY),
+                Edits = notes,
+                RemovedOrdinals = [],
+                HasModifiedLayers = !notes.IsDefaultOrEmpty
+            };
+        }
+        finally { fpdfview.FPDF_ClosePage(page); }
+    }
+
+    /// <summary>Selects one sequential page without rendering; source points and converted grid have separate immutable identities.</summary>
+    internal void Select(NativeOutputPage source, NativeOutputPage resolved)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); ReleasePixels(); original = source; converted = resolved;
+    }
+
+    /// <inheritdoc/>
+    public bool SupportsMonochrome => true;
+    /// <inheritdoc/>
+    public void Confirm(NativeEditingPage page)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (converted?.Page != page || original is null) throw new FileMetadataMismatchException();
+        page.Raster!.Validate(page);
+    }
+    /// <inheritdoc/>
+    public void ReadWindow(int left, int top, int columns, int rows, byte[] target, CancellationToken token)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); token.ThrowIfCancellationRequested();
+        if (original is not { } intent) throw new InvalidOperationException("PDF TIFF source page is not selected.");
+        if (pixels is null)
+        {
+            var page = fpdfview.FPDF_LoadPage(document, intent.Page.SourcePageIndex) ?? throw new FileMetadataMismatchException();
+            try { pixels = PdfBaseRaster.Create(page, intent.Page, intent.Crop, token); }
+            finally { fpdfview.FPDF_ClosePage(page); }
+        }
+        pixels.ReadWindow(left, top, columns, rows, target, token);
+    }
+    /// <inheritdoc/>
+    public void ReleasePixels() { pixels?.Dispose(); pixels = null; }
+    /// <summary>Destroys page pixels/document before closing the sealed source guard; PDFium lifetime belongs to the writer.</summary>
+    public void Dispose()
+    { if (disposed) return; disposed = true; ReleasePixels(); original = converted = null; fpdfview.FPDF_CloseDocument(document); guard.Dispose(); }
+}

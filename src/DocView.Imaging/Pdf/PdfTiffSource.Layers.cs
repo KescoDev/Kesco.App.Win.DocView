@@ -6,31 +6,9 @@ namespace DocView.Imaging;
 /// <summary>Canonical Wang-to-PDF note projection; unknown retained source data never becomes a guessed editable note.</summary>
 internal sealed partial class PdfTiffSource
 {
-    /// <summary>Request-wide additional retained-note budget, seeded by every already admitted input edit.</summary>
-    /// <remarks>One sequential PDF writer owns it; repeated included source pages reserve independently.
-    /// String charges contain counts only. Appearance allocation has its own tighter native authoring budget.</remarks>
-    internal sealed class LayerBudget
-    {
-        private long marks, characters;
-        /// <summary>Charges already validated input metadata once; source-only notes reserve later when their page is selected.</summary>
-        internal LayerBudget(NativeOutputPlan plan)
-        {
-            foreach (var page in plan.Pages)
-                if (!page.Edits.IsDefaultOrEmpty)
-                    foreach (var edit in page.Edits) { marks++; characters += edit.Characters; }
-        }
-        /// <summary>Reserves an original note absent from input edits, before it can enter converted output metadata.</summary>
-        internal void Reserve(NativeAnnotationEdit edit)
-        {
-            marks++; characters += edit.Characters;
-            if (marks > NativeOutputProtocol.MaximumAnnotationEdits || characters > AnnotationInspectionProtocol.MaximumCharacters)
-                throw new UnsupportedDocumentFeaturesException();
-        }
-    }
-
     /// <summary>Owns one selected payload until canonical fields transfer into immutable native-note values; no tag-wide rewrite or raw bytes transfer.</summary>
     private ImmutableArray<NativeAnnotationEdit> ResolveLayers(ClassicTiffOutputSource.Directory directory,
-        NativeOutputPage intent, LayerBudget budget, int? sourceCodePage, CancellationToken token)
+        NativeOutputPage intent, NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
     {
         if (intent.Annotations == NativeAnnotationOutput.Remove) return [];
         var tag = directory.Tags.SingleOrDefault(value => value.Number == 32932);

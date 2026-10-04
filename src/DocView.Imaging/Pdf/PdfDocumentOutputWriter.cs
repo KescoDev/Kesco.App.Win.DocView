@@ -157,7 +157,7 @@ public static class PdfDocumentOutputWriter
         IPdfAnnotationAppearance? pdfAppearance, CancellationToken token)
     {
         var appearanceBudget = new PdfAnnotationAuthoring.Budget();
-        var layerBudget = new PdfTiffSource.LayerBudget(plan);
+        var layerBudget = new NativeConvertedLayerBudget(plan);
         var outputDocument = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF output allocation failed.");
         try
         {
@@ -330,7 +330,7 @@ public static class PdfDocumentOutputWriter
         internal FileStream Guard => guard ?? throw new InvalidOperationException("Row-based source has no passthrough guard.");
 
         /// <summary>Lends a native PDF/JPEG page or transfers one temporary cropped raster/TIFF page to the sequential writer.</summary>
-        internal SelectedPage Select(NativeOutputPage intent, PdfTiffSource.LayerBudget budget, int? sourceCodePage, CancellationToken token)
+        internal SelectedPage Select(NativeOutputPage intent, NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
         {
             if (tiff is not null)
             {

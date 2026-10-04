@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using BitMiracle.LibTiff.Classic;
 using DocView.Imaging.Contracts;
+using PDFiumCore;
 
 namespace DocView.Imaging;
 
@@ -13,9 +14,11 @@ namespace DocView.Imaging;
 /// Gray/BW use the same raw-sample conversion as preview. Supported Wang patches/new marks/explicit ordinal
 /// removals preserve unrelated records. Known Wang geometry composes into that same bounded tag rewrite.
 /// Alpha/colour-managed conversion, unknown/native-orientation Wang geometry,
-/// PDF conversion, heterogeneous TIFF byte order and linked unknown tag graphs remain unsupported.
+/// Foreign PDF layers, heterogeneous TIFF byte order and linked unknown tag graphs remain unsupported.
 /// Inserted BMP/JPEG pages share the same tile core as pure raster output. JPEG reuses one bounded decode scratch;
 /// TIFF/BMP remain tile/row-based without a complete decoded page. No temporary conversion files.
+/// PDF neighbors use the legacy source grid with one <=12M-pixel native ROI, separate canonical notes
+/// and the same generated tile proof; foreign retained layers are refused rather than discarded.
 /// Explicit TIFF Burn composes admitted RGB8 samples and all retained layers in bounded tiles;
 /// Preserve refuses precision/alpha/colour-management loss. The caller supplies the portable worker rasterizer.
 /// Pixel/tag/codec fidelity and large-file acceptance require the subsequent complete B12 testing phase.</remarks>
@@ -28,13 +31,17 @@ public static partial class TiffDocumentOutputWriter
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan); var sources = new ClassicTiffOutputSource?[plan.Sources.Length];
         var rasterSources = new IRasterTiffOutputSource?[plan.Sources.Length]; using var scratch = new RasterTiffDecodeBuffer(plan);
+        var pdfSources = new PdfTiffOutputSource?[plan.Sources.Length]; var resolved = plan.Pages.ToArray();
+        var layerBudget = new NativeConvertedLayerBudget(plan); bool hasPdf = plan.Pages.Any(page => page.Page.Pdf is not null);
         byte[] buffer = new byte[128 * 1024]; var layouts = new TiffSampleLayout?[plan.Pages.Length];
         var tags = new TagEvidence?[plan.Pages.Length];
         var rasterDigests = new byte[]?[plan.Pages.Length];
+        if (hasPdf) fpdfview.FPDF_InitLibrary();
         try
         {
             ClassicTiffOutputSource Borrow(int index) => sources[index] ??= ClassicTiffOutputSource.Open(plan.Sources[index], buffer, token);
             IRasterTiffOutputSource BorrowRaster(int index) => rasterSources[index] ??= RasterTiffOutputSource.Open(plan.Sources[index], buffer, rasterPixels, scratch, token);
+            PdfTiffOutputSource BorrowPdf(int index) => pdfSources[index] ??= PdfTiffOutputSource.Open(plan.Sources[index], buffer, token);
             if (passthrough)
             {
                 var source = Borrow(0);
@@ -49,6 +56,13 @@ public static partial class TiffDocumentOutputWriter
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
                     token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
+                    if (page.Page.Pdf is not null)
+                    {
+                        var pdfSource = BorrowPdf(page.Source); var converted = pdfSource.Resolve(page, layerBudget, token); resolved[index] = converted;
+                        pdfSource.Select(page, converted); layouts[index] = RasterTiffDocumentOutputWriter.ValidateRasterPage(converted);
+                        RasterTiffDocumentOutputWriter.Preflight(pdfSource, converted, plan, rasterizer, token);
+                        continue;
+                    }
                     if (page.Page.Raster is not null)
                     {
                         layouts[index] = RasterTiffDocumentOutputWriter.ValidateRasterPage(page);
@@ -72,7 +86,12 @@ public static partial class TiffDocumentOutputWriter
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
                     token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
-                    if (page.Page.Raster is not null)
+                    if (page.Page.Pdf is not null)
+                    {
+                        var source = BorrowPdf(page.Source); source.Select(page, resolved[index]);
+                        nextPointer = writer.RasterPage(source, resolved[index], index, plan.Pages.Length, nextPointer, out tags[index], out rasterDigests[index]);
+                    }
+                    else if (page.Page.Raster is not null)
                         nextPointer = writer.RasterPage(BorrowRaster(page.Source), page, index, plan.Pages.Length, nextPointer, out tags[index], out rasterDigests[index]);
                     else
                     {
@@ -82,9 +101,17 @@ public static partial class TiffDocumentOutputWriter
                 }
                 output.Flush(true);
             }
-            token.ThrowIfCancellationRequested(); return Reopen(plan, passthrough, layouts, tags, rasterDigests, buffer, token);
+            token.ThrowIfCancellationRequested(); return Reopen(plan with { Pages = resolved.ToImmutableArray() }, passthrough, layouts, tags, rasterDigests, buffer, token);
         }
-        finally { foreach (var source in sources) source?.Dispose(); foreach (var source in rasterSources) source?.Dispose(); }
+        finally
+        {
+            try
+            {
+                foreach (var source in sources) source?.Dispose(); foreach (var source in rasterSources) source?.Dispose();
+                foreach (var source in pdfSources) source?.Dispose();
+            }
+            finally { if (hasPdf) fpdfview.FPDF_DestroyLibrary(); }
+        }
     }
 
     /// <summary>Rejects unsupported geometry/format/layer policy and invalid ownership before source/output IO.</summary>
@@ -101,20 +128,28 @@ public static partial class TiffDocumentOutputWriter
                 source.ExpectedBytes is < 1 or > SourcePreparationProtocol.MaximumSourceBytes || source.ExpectedPages is < 1 or > short.MaxValue ||
                 source.Sha256?.Length != 64 || source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new ArgumentException("Invalid private TIFF output source.");
             string? format = NativeSourceFormat.FromPath(source.FilePath);
-            if (format is not ("TIF" or "BMP" or "JPG" or "PNG") || format == "BMP" && (source.ExpectedPages != 1 || source.ExpectedBytes < 54) ||
+            if (format is not ("TIF" or "BMP" or "JPG" or "PNG" or "PDF") || format == "BMP" && (source.ExpectedPages != 1 || source.ExpectedBytes < 54) ||
                 format is "JPG" or "PNG" && (source.ExpectedPages != 1 || source.ExpectedBytes > NativeRasterDecodeLimits.MaximumEncodedBytes(format)))
                 throw new UnsupportedDocumentFeaturesException();
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid TIFF output ownership.");
-        int edits = 0, removed = 0; long characters = 0, jpegIncludedBytes = 0, pngIncludedBytes = 0;
+        int edits = 0, removed = 0; long characters = 0, jpegIncludedBytes = 0, pngIncludedBytes = 0, pdfPixels = 0;
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is not null ||
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
                 !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private TIFF output page.");
             string? format = NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath);
-            if (page.Page.Raster is not null)
+            if ((page.Page.Raster is not null ? 1 : 0) + (page.Page.Pdf is not null ? 1 : 0) + (page.Page.Tiff is not null ? 1 : 0) != 1)
+                throw new ArgumentException("Ambiguous native TIFF output page.");
+            if (page.Page.Pdf is not null)
+            {
+                if (format != "PDF") throw new ArgumentException("PDF source format mismatch.");
+                pdfPixels += PdfTiffOutputSource.Validate(page);
+                if (pdfPixels > PdfRasterSource.MaximumIncludedPixels) throw new UnsupportedDocumentFeaturesException();
+            }
+            else if (page.Page.Raster is not null)
             {
                 if (format is not ("BMP" or "JPG" or "PNG")) throw new ArgumentException("Raster source format mismatch.");
                 if (format == "JPG" && (jpegIncludedBytes += plan.Sources[page.Source].ExpectedBytes) > PdfJpegSource.MaximumIncludedBytes)

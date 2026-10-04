@@ -36,7 +36,7 @@ internal sealed partial class PdfTiffSource : IDisposable
 
     /// <summary>Transfers a private generated native page/proof; the selected native TIFF decoder and its caches end before transfer.</summary>
     internal (FpdfDocumentT Document, NativeOutputPage Intent, PdfRasterSource.PixelProof Proof) Create(NativeOutputPage intent,
-        LayerBudget budget, int? sourceCodePage, CancellationToken token)
+        NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
     {
         var directory = source.ReadDirectory(intent.Page.SourcePageIndex, token);
         if (directory.Tags.Any(tag => !PixelTags.Contains(tag.Number))) throw new UnsupportedDocumentFeaturesException();

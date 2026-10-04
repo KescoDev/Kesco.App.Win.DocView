@@ -94,6 +94,12 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     { IsIncluded: true, Geometry.Space: EditingCoordinateSpace.PdfPoints })
         ? "В PDF при выборе оттенков серого или чёрно-белого режима текст и векторная графика станут изображением. Заметки останутся отдельными; исходный файл сохранится."
         : null;
+    /// <summary>Explains explicit PDF-to-TIFF source-grid rasterization beside output-format choices.</summary>
+    /// <remarks>Presentation state only: native source/draft remain immutable, while TIFF cannot retain
+    /// searchable base text or vectors. Unknown retained layers are refused by the worker rather than lost.</remarks>
+    public string? OutputFormatNotice => projection?.HasIncludedPdf == true
+        ? "При выборе TIFF страницы PDF станут изображениями: поиск по тексту и векторная графика не сохранятся. Поддерживаемые заметки останутся отдельными; исходный файл сохранится."
+        : null;
     /// <summary>Clockwise physical rotation for all selected included pages, one shared undo action.</summary>
     public AsyncUiCommand RotateClockwiseCommand { get; }
     /// <summary>Counterclockwise physical rotation for the selected batch.</summary>
@@ -299,7 +305,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         finally { resolving = false; Changed(); }
     }
     /// <summary>Detached metadata index created outside UI; storage is bounded by the shared graph's page cap.</summary>
-    private sealed record Projection(DocumentEditingChange Change, Dictionary<Guid, int> Indices, ImmutableArray<Guid> Included, ImmutableArray<int> IncludedIndices)
+    private sealed record Projection(DocumentEditingChange Change, Dictionary<Guid, int> Indices, ImmutableArray<Guid> Included, ImmutableArray<int> IncludedIndices,
+        bool HasIncludedPdf)
     {
         internal EditingPage? Page(Guid id) => Indices.TryGetValue(id, out int index) ? Change.State.Graph.Pages[index] : null;
         /// <summary>Next retained page in current order, or its preceding neighbour when deletion removed the final page.</summary>
@@ -312,14 +319,18 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         internal static Projection Create(DocumentEditingChange change, CancellationToken token)
         {
             var index = new Dictionary<Guid, int>(change.State.Graph.Pages.Length); var included = ImmutableArray.CreateBuilder<Guid>();
-            var includedIndices = ImmutableArray.CreateBuilder<int>(); int position = 0;
+            var includedIndices = ImmutableArray.CreateBuilder<int>(); int position = 0; bool hasIncludedPdf = false;
             foreach (var page in change.State.Graph.Pages)
             {
                 token.ThrowIfCancellationRequested(); index.Add(page.Id, position);
-                if (page.IsIncluded) { included.Add(page.Id); includedIndices.Add(position); }
+                if (page.IsIncluded)
+                {
+                    included.Add(page.Id); includedIndices.Add(position);
+                    hasIncludedPdf |= page.Geometry.Space == EditingCoordinateSpace.PdfPoints;
+                }
                 position++;
             }
-            return new(change, index, included.ToImmutable(), includedIndices.ToImmutable());
+            return new(change, index, included.ToImmutable(), includedIndices.ToImmutable(), hasIncludedPdf);
         }
     }
 }
