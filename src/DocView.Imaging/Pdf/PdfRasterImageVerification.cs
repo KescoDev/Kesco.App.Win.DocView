@@ -3,7 +3,7 @@ using PDFiumCore;
 namespace DocView.Imaging;
 
 /// <summary>Locates the only base raster image in a closed-output page, allowing just the native Burn appearance Form.</summary>
-/// <remarks>Only generated raster/exact-JPEG output verification calls this, never arbitrary source PDF
+/// <remarks>Only generated raster/explicit mono PDF/exact-JPEG output verification calls this, never arbitrary source PDF
 /// inspection. Caller owns the loaded page and borrows objects until it closes. No recursive AP/image decode:
 /// the existing Burn sentinel verifies appearances, while this bounded shape gate protects sample evidence.</remarks>
 internal static class PdfRasterImageVerification

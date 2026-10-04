@@ -305,3 +305,14 @@ frames. PDF uses original SizeF/int rounding before mapping that grid into PDF p
 TIFF currently admits orientation=1 and known physical density; unknown coordinate
 capability leaves metadata absent without disabling ordinary preview. Parent IPC
 validates geometry. A stamp caller must reject missing metadata rather than infer DPI.
+
+PdfMonochromePage replaces native PDF base content only for explicit Gray/BW,
+sharing the legacy SizeF/int 200/reduced-DPI grid and DIV-091 conversion before
+viewport resampling. It keeps original boxes/rotation and separate annotation
+ordinals/AP/metadata, with a ≤12M-pixel native BGRx ROI and one hash row. Output
+shares the ≤24M generated-pixel request cap, excludes mono from exact passthrough
+and verifies closed image RGB identity. This loses base text/vector searchability
+by design; the portable editor exposes a colour-choice notice. No source file,
+DB/save permission or full-page cache changes. Native/independent-reader/GUI
+acceptance remains pending the full B12 logic/visual and test phase; see
+[assignment](../../docs/features/document-pdf-monochrome-assignment.md) and DIV-107.

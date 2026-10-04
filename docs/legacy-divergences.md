@@ -2114,3 +2114,28 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка после всей logic/visual B12: fraction/boundary/full-crop/zero/reverse drag,
   all D4/nonzero crop, fractional PDF points, stale frame/revision, lost capture,
   native output corner pixels и finite GUI. Пока не выполнена.
+
+## DIV-107 — явная растеризация PDF Gray/BW с сохранением слоёв
+
+- Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: `ImageModel.TryReadPdf` 1595–1613 и
+  `ReadWriteDrawExtensions.GetImageModelPdfBytes` 1559–1639 /
+  `GetItstImageFromPdfPageModel` 1411+: Gray/BW вывод PDF через BitmapForView
+  теряет исходный text/vector base. Указанные пути не предоставляют modern
+  editable note metadata/AP contract и ограниченные source/ROI allocations.
+- Решение: сохранить именно явную base rasterization по legacy 200/reduced
+  integer DPI grid, использовать общую DIV-091 luma до viewport resampling.
+  Показать это последствие пользователю при выборе Gray/BW; Preserve/Color
+  никогда не rasterize в качестве fallback. Annotation слои не смешиваются с
+  base: Keep сохраняет редактируемые notes/metadata/AP, Burn отдельно явный,
+  Remove отдельно явный. Исходный source immutable; undo возвращает исходную
+  colour intent, temp generation не называется DB save.
+- Отличия: layer persistence по DIV-084 сохраняется при mono PDF; bounded ROI
+  вместо full-page Bitmap clone/whole-file buffering, exact fractional crop
+  после outward sample window. Gray/BW losslessly embedded opaque RGB values;
+  PDF storage layout не обязан повторять legacy indexed bitmap/JPEG encoding.
+  Превышение budget/unsupported означает явный отказ, не silent quality loss.
+- Приёмка после всей B12 logic/visual — source SHA, integer grid/threshold,
+  rotations/boxes/crop, editable coloured notes Keep/Burn/Remove, independent
+  reader/reopen, cancel/limits и finite GUI. Пока не проведена. Подробности:
+  [задание](features/document-pdf-monochrome-assignment.md).

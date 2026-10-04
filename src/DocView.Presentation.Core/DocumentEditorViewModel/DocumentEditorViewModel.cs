@@ -86,6 +86,14 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     public bool IsResolving => resolving;
     /// <summary>Safe status, separate from native/provider exceptions and document contents.</summary>
     public string Status => status;
+    /// <summary>Explains PDF mono rasterization before a selected-page colour choice; the View shows it beside those choices.</summary>
+    /// <remarks>Only captured source geometry is examined. This is display state, not a save/permission receipt:
+    /// PDF notes remain separate layers, while explicit Gray/BW replaces searchable text/vector base on output.
+    /// Changing the colour intent back or undoing it retains the untouched original source.</remarks>
+    public string? ColorConversionNotice => selection.Any(id => projection?.Page(id) is
+    { IsIncluded: true, Geometry.Space: EditingCoordinateSpace.PdfPoints })
+        ? "В PDF при выборе оттенков серого или чёрно-белого режима текст и векторная графика станут изображением. Заметки останутся отдельными; исходный файл сохранится."
+        : null;
     /// <summary>Clockwise physical rotation for all selected included pages, one shared undo action.</summary>
     public AsyncUiCommand RotateClockwiseCommand { get; }
     /// <summary>Counterclockwise physical rotation for the selected batch.</summary>

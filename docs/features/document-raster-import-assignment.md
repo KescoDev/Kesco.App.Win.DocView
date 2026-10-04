@@ -20,7 +20,8 @@ crop-sized bitmap. Новая реализация использует исхо
    User flip/rotation затем применяет общий PDF transform, один раз. Color/Preserve
    оставляет samples; Gray/BW использует общий DIV-091 до embedding. PDF хранит
    такие результаты как RGB8 (Gray/BW — равные компоненты), без lossy encoder.
-   Native PDF Gray/BW остаётся отдельной capability; JPEG crop/mono описан ниже.
+   Native PDF Gray/BW имеет [отдельное задание](document-pdf-monochrome-assignment.md)
+   и shared worker logic; JPEG crop/mono описан ниже. Их native corpus ещё не принят.
 3. Существующие source adapters дают normalized BGR rows. Один writer-scoped
    decode scratch ≤128 MB используется последовательно; BMP читает строки файла.
    Одна временная PDFium BGR bitmap заполняется строками ≤600 KB. SetBitmap копирует

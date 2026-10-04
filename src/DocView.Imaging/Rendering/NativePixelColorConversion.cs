@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Shared deterministic raw-sample luminance for TIFF output and pre-resampling editor previews.</summary>
+/// <summary>Shared deterministic sample luminance for TIFF/PDF output and pre-resampling editor previews.</summary>
 /// <remarks>DIV-091 replaces differing legacy GDI display/serialization paths. This is an explicit luma
 /// conversion, not ICC colour management or alpha compositing. Preserve/Color never call this helper.</remarks>
 internal static class NativePixelColorConversion

@@ -31,6 +31,8 @@ publication gate против stale frames, reuse metadata indexes для тог
 
 Локальные JPEG/PNG/BMP: [задание импорта](document-raster-import-assignment.md)
 с decoder paths, source/output boundary и отдельной конверсией при сохранении.
+Явное Gray/BW исходной PDF-страницы: [native monochrome задание](document-pdf-monochrome-assignment.md)
+с legacy grid, layer ownership и предупреждением о растеризации.
 
 Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
 

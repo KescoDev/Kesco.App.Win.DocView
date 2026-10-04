@@ -110,7 +110,6 @@ public sealed class PageDecoder : IDisposable
     /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
     private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
-        if (NativePixelColorConversion.IsMonochrome(request.Color)) throw new UnsupportedDocumentFeaturesException();
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
@@ -125,18 +124,23 @@ public sealed class PageDecoder : IDisposable
             try
             {
                 double sourceWidth = fpdfview.FPDF_GetPageWidth(page), sourceHeight = fpdfview.FPDF_GetPageHeight(page);
+                var region = request.Region;
+                region?.ValidateWithin(sourceWidth, sourceHeight, integralPixels: false);
+                NativeEditingPage? prepared = null;
+                if (annotations is not null || NativePixelColorConversion.IsMonochrome(request.Color))
+                    prepared = new(request.PageIndex, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page),
+                        72, 72, Pdf: PdfNativeGeometry.Read(page));
+                if (NativePixelColorConversion.IsMonochrome(request.Color))
+                    _ = PdfMonochromePage.Apply(document, page, prepared!, region ?? new(0, 0, sourceWidth, sourceHeight),
+                        request.Color, CancellationToken.None);
                 if (annotations is not null)
                 {
                     int originalLayers = fpdf_annot.FPDFPageGetAnnotCount(page);
                     if (!annotations.Removed.IsDefault && annotations.Removed.Any(ordinal => ordinal >= originalLayers))
                         throw new FileMetadataMismatchException();
-                    var prepared = new NativeEditingPage(request.PageIndex, fpdfview.FPDF_GetPageWidthF(page),
-                        fpdfview.FPDF_GetPageHeightF(page), 72, 72, Pdf: PdfNativeGeometry.Read(page));
-                    PdfAnnotationAuthoring.Apply(document, page, prepared, annotations.Edits, pdfAppearance, new(), CancellationToken.None);
+                    PdfAnnotationAuthoring.Apply(document, page, prepared!, annotations.Edits, pdfAppearance, new(), CancellationToken.None);
                     PdfAnnotationPreview.Apply(page, annotations);
                 }
-                var region = request.Region;
-                region?.ValidateWithin(sourceWidth, sourceHeight, integralPixels: false);
                 double width = region?.Width ?? sourceWidth, height = region?.Height ?? sourceHeight;
                 if (request.QuarterTurns % 2 != 0) (width, height) = (height, width);
                 var size = PageProtocol.Fit(width, height, request.MaxWidth, request.MaxHeight);
