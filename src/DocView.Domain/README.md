@@ -1,5 +1,11 @@
 # DocView.Domain
 
+DocumentSave models explicit target modes, inspected PDF/TIFF artifact evidence,
+positive actual identities, required completion and truthful uncertain outcomes.
+Simulator provenance is distinct from native archive authority. Its invariants
+contain no filesystem/DB/logging/UI dependency; Application owns phase orchestration.
+[B13 assignment/status](../../docs/features/document-save-progress.md).
+
 B10 stand verified: DocumentContentKey/Variant/Snapshot preserve image versus electronic
 data identity, source ordering, paper-original/printed/main meaning and retained
 selection/fallback independently of DB/UI/files. Tests, supervised GUI and native

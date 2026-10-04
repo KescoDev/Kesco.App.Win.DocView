@@ -1,0 +1,103 @@
+using DocView.Domain;
+
+namespace DocView.Application;
+
+/// <summary>Strict recovery-record shape checks shared by orchestration and durable technical adapters.</summary>
+/// <remarks>A valid record proves recorded observations only; it does not grant current access or server idempotency.</remarks>
+public static class DocumentSaveJournalRules
+{
+    /// <summary>Whether the record crosses the durable dispatch barrier and forbids automatic resubmission.</summary>
+    public static bool MayHaveDispatched(DocumentSaveJournalEntry entry) => entry.Phase is
+        DocumentSavePhase.DispatchIntent or DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
+        DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
+
+    /// <summary>Rejects impossible or partial identity/phase combinations before recovery uses their evidence.</summary>
+    public static void Validate(DocumentSaveJournalEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        const DocumentSaveRequiredSteps all = DocumentSaveRequiredSteps.PropertiesAndPersons |
+            DocumentSaveRequiredSteps.Links | DocumentSaveRequiredSteps.FaxAssociation;
+        bool staged = entry.Phase is DocumentSavePhase.Staged || MayHaveDispatched(entry);
+        bool returned = entry.Phase is DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
+            DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
+        if (entry.OperationId == Guid.Empty || entry.Revision < 0 || entry.ActorId <= 0 || entry.ArchiveId <= 0 ||
+            !Enum.IsDefined(entry.Mode) || !Enum.IsDefined(entry.Phase) || !Enum.IsDefined(entry.Backend) || entry.ExpectedImage is null ||
+            entry.TargetDocumentId is <= 0 || entry.TargetImageId is <= 0 ||
+            (entry.Mode == DocumentSaveMode.NewDocument ? entry.TargetDocumentId is not null : entry.TargetDocumentId is null) ||
+            (entry.Mode == DocumentSaveMode.ReplaceImage ? entry.TargetImageId is null : entry.TargetImageId is not null) ||
+            (entry.Required & ~all) != 0 || (entry.Required & DocumentSaveRequiredSteps.PropertiesAndPersons) == 0 ||
+            (entry.Completed & ~entry.Required) != 0 || entry.StageToken == Guid.Empty ||
+            staged && (entry.StageToken is null || entry.Artifact is null) ||
+            returned && entry.Identities is null || !returned && entry.Identities is not null ||
+            entry.Phase == DocumentSavePhase.Prepared && (entry.Artifact is null || entry.StageToken is not null) ||
+            entry.Phase == DocumentSavePhase.Accepted && (entry.Artifact is not null || entry.StageToken is not null) ||
+            entry.Phase is DocumentSavePhase.Finalized or DocumentSavePhase.Completed && entry.Completed != entry.Required ||
+            entry.Phase is DocumentSavePhase.Accepted or DocumentSavePhase.Prepared or DocumentSavePhase.Staged or
+                DocumentSavePhase.DispatchIntent or DocumentSavePhase.ServerReturned or DocumentSavePhase.Aborted &&
+                entry.Completed != DocumentSaveRequiredSteps.None)
+            throw new InvalidDataException("Invalid save recovery record.");
+        entry.Artifact?.Validate(); entry.Identities?.Validate();
+        entry.ExpectedImage.Validate();
+        // Preserve even unexpected positive response IDs as observations for reconciliation.
+        // Only ConfirmsContent may bind them to the approved destination/source.
+    }
+
+    /// <summary>Checks an exact authorized probe against all physical staged facts and positive canonical identities.</summary>
+    public static bool ConfirmsContent(DocumentSaveJournalEntry entry, DocumentSaveProbe? probe)
+    {
+        Validate(entry);
+        if (probe is null) return false;
+        probe.Identities.Validate(); probe.Artifact.Validate();
+        if (probe.Image is null || probe.Properties is null) return false;
+        return MayHaveDispatched(entry) && entry.Backend == probe.Backend && entry.Identities == probe.Identities && probe.ArchiveId == entry.ArchiveId &&
+            (entry.TargetDocumentId is null || entry.TargetDocumentId == probe.Identities.DocumentId) &&
+            (entry.TargetImageId is null || entry.TargetImageId == probe.Identities.ImageId) &&
+            entry.Artifact is { } expected && probe.ContentConfirmed && expected.Format == probe.Artifact.Format &&
+            expected.Pages == probe.Artifact.Pages && expected.Bytes == probe.Artifact.Bytes &&
+            string.Equals(expected.Sha256, probe.Artifact.Sha256, StringComparison.OrdinalIgnoreCase) &&
+            probe.Image.ImageId == probe.Identities.ImageId && probe.Image.DocumentId == probe.Identities.DocumentId &&
+            probe.Image.Format == (expected.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF") &&
+            probe.Image.Pages == expected.Pages && probe.Image.Bytes == expected.Bytes && probe.Image.ModifiedBy == entry.ActorId &&
+            probe.Properties.DocumentId == probe.Identities.DocumentId && probe.Properties.ActorId == entry.ActorId &&
+            probe.Image.PrintedFormId == entry.ExpectedImage.PrintedFormId && probe.Image.OriginalStorageId == entry.ExpectedImage.OriginalStorageId &&
+            (!entry.ExpectedImage.MustBeMain || probe.MainImageId == probe.Image.ImageId) &&
+            (probe.Completed & ~entry.Required) == 0;
+    }
+
+    /// <summary>Checks forward-only conditional updates without altering immutable request/provenance/integrity facts.</summary>
+    /// <remarks>Only a caller with proven no-effects may request DispatchIntent→Aborted. The journal does not
+    /// establish that proof itself; this edge cannot be used to infer retry permission after a transport error.</remarks>
+    public static void ValidateTransition(DocumentSaveJournalEntry? before, DocumentSaveJournalEntry next)
+    {
+        Validate(next);
+        if (before is null)
+        {
+            if (next.Revision != 0 || next.Phase != DocumentSavePhase.Accepted)
+                throw new InvalidDataException("Journal creation must precede preparation.");
+            return;
+        }
+        Validate(before);
+        bool allowed = (before.Phase, next.Phase) switch
+        {
+            (DocumentSavePhase.Accepted, DocumentSavePhase.Prepared or DocumentSavePhase.Aborted) => true,
+            (DocumentSavePhase.Prepared, DocumentSavePhase.Staged or DocumentSavePhase.Aborted) => true,
+            (DocumentSavePhase.Staged, DocumentSavePhase.DispatchIntent or DocumentSavePhase.Aborted) => true,
+            (DocumentSavePhase.DispatchIntent, DocumentSavePhase.ServerReturned or DocumentSavePhase.Aborted) => true,
+            (DocumentSavePhase.ServerReturned, DocumentSavePhase.ContentConfirmed) => true,
+            (DocumentSavePhase.ContentConfirmed, DocumentSavePhase.Finalized) => true,
+            (DocumentSavePhase.ContentConfirmed, DocumentSavePhase.ContentConfirmed) =>
+                next.Completed != before.Completed,
+            (DocumentSavePhase.Finalized, DocumentSavePhase.Completed) => true,
+            _ => false
+        };
+        if (!allowed || before.OperationId != next.OperationId || next.Revision != checked(before.Revision + 1) ||
+            before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
+            before.ArchiveId != next.ArchiveId || before.TargetDocumentId != next.TargetDocumentId ||
+            before.TargetImageId != next.TargetImageId || before.Required != next.Required ||
+            (before.Completed & ~next.Completed) != 0 ||
+            before.Artifact is not null && before.Artifact != next.Artifact ||
+            before.StageToken is not null && before.StageToken != next.StageToken ||
+            before.Identities is not null && before.Identities != next.Identities)
+            throw new InvalidDataException("Invalid conditional journal transition.");
+    }
+}

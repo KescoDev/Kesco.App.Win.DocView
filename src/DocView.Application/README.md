@@ -1,5 +1,13 @@
 # DocView.Application
 
+DocumentSave owns the B13 phase/receipt ports and one bounded save/recovery queue.
+DocumentSaveCoordinator requires durable intent before its single nontransactional
+dispatch, independent exact content confirmation and separate required finalization;
+unknown outcomes retain ownership and recovery never resends. Backend provenance
+prevents simulator results from checkpointing native archive sources. No UI/SQL/file
+APIs enter these use cases. Concrete adapters, visual and stage acceptance remain
+in progress: [B13 status](../../docs/features/document-save-progress.md).
+
 Display/IPhysicalDisplayReader is the optional platform port used by editor Views
 for manufacturer-reported physical sizing. Only a device-pixel rectangle and
 independent densities cross the boundary; no HWND, device identity or UI dependency.

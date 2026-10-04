@@ -1,0 +1,97 @@
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Private B13 recovery store using externally bounded filesystem jobs; no synchronous IO reaches WPF.</summary>
+/// <remarks>Composition supplies the existing document worker and owns this adapter. One active operation and
+/// at most32 waiting calls bound process demand; coordinator normally supplies one producer. Ten-second
+/// admission/operation cancellation propagates to the process/job, whose transport observes finite teardown.
+/// Conditional full-record hashes close the cross-process read/write race; phase semantics stay Application-owned.
+/// Unknown/unfinished files survive restart. Journal contains no user property values or replayable request.</remarks>
+public sealed class ProcessDocumentSaveJournal : IDocumentSaveJournal
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true,
+        MaxDepth = 16,
+        Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
+    };
+    private readonly string root;
+    private readonly EditingWorkerTransport transport;
+    // Protects one journal protocol operation, including conditional read/write, not domain request admission.
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private int waiting;
+
+    /// <summary>Validates only trusted configuration; actual directory/ACL/file work stays inside the owned worker.</summary>
+    public ProcessDocumentSaveJournal(string workerExecutable, ILogger<ProcessDocumentSaveJournal> logger, string? root = null)
+    {
+        this.root = PrivateJournalProtocol.ValidateRoot(root ?? PrivateJournalProtocol.DefaultRoot);
+        if (!Path.IsPathFullyQualified(workerExecutable)) throw new ArgumentException("Use a trusted absolute worker executable.");
+        transport = new(workerExecutable, logger ?? throw new ArgumentNullException(nameof(logger)));
+    }
+
+    /// <inheritdoc />
+    public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => RunAsync(async ct =>
+    {
+        var reply = await transport.JournalAsync(new(root, "Read", operationId), ct).ConfigureAwait(false);
+        return reply.Record is null ? null : Parse(reply.Record, operationId);
+    }, token);
+
+    /// <inheritdoc />
+    public Task WriteAsync(DocumentSaveJournalEntry entry, long? expectedRevision, CancellationToken token) => RunAsync(async ct =>
+    {
+        DocumentSaveJournalRules.Validate(entry);
+        var current = await transport.JournalAsync(new(root, "Read", entry.OperationId), ct).ConfigureAwait(false);
+        var before = current.Record is null ? null : Parse(current.Record, entry.OperationId);
+        if (before?.Revision != expectedRevision) throw new InvalidDataException("Journal revision conflict.");
+        DocumentSaveJournalRules.ValidateTransition(before, entry);
+        string record = JsonSerializer.Serialize(entry, Json);
+        string? expectedHash = current.Record is null ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(current.Record)));
+        await transport.JournalAsync(new(root, "Write", entry.OperationId, record, expectedHash,
+            entry.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted), ct).ConfigureAwait(false);
+        return true;
+    }, token);
+
+    /// <inheritdoc />
+    public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int maximum, CancellationToken token) => RunAsync(async ct =>
+    {
+        var reply = await transport.JournalAsync(new(root, "Pending", Guid.Empty, Maximum: maximum), ct).ConfigureAwait(false);
+        var records = reply.Records!.Select(record => Parse(record.Record, record.OperationId)).ToImmutableArray();
+        if (records.Select(entry => entry.OperationId).Distinct().Count() != records.Length)
+            throw new InvalidDataException("Repeated pending operation identity.");
+        return records.Where(entry => entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).ToImmutableArray();
+    }, token);
+
+    /// <summary>Strictly validates bounded private scalar records before exposing recovery facts to Application.</summary>
+    private static DocumentSaveJournalEntry Parse(string record, Guid? operationId)
+    {
+        if (Encoding.UTF8.GetByteCount(record) is < 1 or > PrivateJournalProtocol.MaximumRecordBytes)
+            throw new InvalidDataException("Unbounded save journal record.");
+        var entry = JsonSerializer.Deserialize<DocumentSaveJournalEntry>(record, Json) ?? throw new InvalidDataException("Empty save journal record.");
+        DocumentSaveJournalRules.Validate(entry);
+        if (operationId is { } expected && entry.OperationId != expected) throw new InvalidDataException("Cross-operation journal record.");
+        return entry;
+    }
+
+    /// <summary>Bounds queue demand and owns a finite deadline spanning gate wait and protocol calls.</summary>
+    private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken token)
+    {
+        if (Interlocked.Increment(ref waiting) > 33) { Interlocked.Decrement(ref waiting); throw new IOException("Private journal is busy."); }
+        bool entered = false;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        try { await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true; return await operation(linked.Token).ConfigureAwait(false); }
+        finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }
+    }
+}

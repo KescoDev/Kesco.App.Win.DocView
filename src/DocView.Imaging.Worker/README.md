@@ -1,5 +1,13 @@
 # DocView.Imaging.Worker
 
+PrivateFiles/PrivateJournalHost is a business-agnostic metadata filesystem command
+for the B13 recovery store (`--private-journal-v1-stdio`). It does not initialize
+codecs/GPU or reference Domain/DB. Opaque scalar records, per-user/unique-TEMP scope,
+marker/ACL, GUID targets, cross-process exclusive lock, conditional hashes and
+flush/atomic replace stay in this disposable job. Parent owns10s/finite teardown;
+unknown acknowledgements require exact read/CAS, never server-file resend.
+Integration/crash/storage acceptance is pending with the complete B13 stage.
+
 Display hosts compose the optional Skia GPU renderer, lazily probing hardware;
 `DOCVIEW_RENDER_BACKEND=cpu` disables driver initialization for diagnostics and
 parent recovery. This internal environment override introduces no UI setting.

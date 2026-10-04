@@ -1,0 +1,125 @@
+# Аудит DIV и контрактов DocView ↔ SQL Server
+
+05.10.2026. Проверка по прямому поручению пользователя после введения запрета
+изменять DataAccess-контракты решениями агента. Legacy baseline `cda8bc4`, modern
+HEAD начала проверки `51f52bb`, плюс незакоммиченная B13-логика.
+
+**Результат: соответствие всей истории новому ограничению не подтверждается.**
+Найдены 17 DIV с реализованными изменениями границ транзакций, подменой процедур
+или изменением серверных эффектов. Ещё 21 SQL-связанный DIV требует отдельного
+сопоставления wire-параметров/результатов и эффектов. Неизменность DDL и успешные
+тесты стенда не являются доказательством неизменности DataAccess-контракта.
+
+Проверены учёт и история всех DIV-001–123: 123 уникальных текущих ID, без пропусков;
+в Git-истории есть 120 ID, отсутствующих в текущем реестре нет. DIV-121–123 на момент
+аудита ещё не закоммичены. Персональная карточка каждого ID, категория и доказательства
+находятся в [инвентаризации](div-dataaccess-contracts.csv). Это отчёт аудита, не второй
+реестр решений: единственный реестр остаётся [legacy-divergences](../legacy-divergences.md).
+
+## Граница и метод проверки
+
+Контракт включает объект/процедуру и последовательность вызовов, имена, SQL-типы,
+размеры, NULL/default и смысл входных/выходных параметров, return code, наборы и
+структуру результатов, mapping, ошибки, autocommit/транзакции и внешние эффекты.
+Асинхронный .NET API, иной внутренний DTO или фильтрация уже полученных разрешённых
+данных в Application сами по себе не изменяют этот серверный контракт.
+
+Проверка состоит из полного учёта текущих и исторических DIV, классификации по
+границе ответственности и углублённого чтения SQL-зависимых исходников. Сопоставлены
+legacy DALC/диалоги, современные DataAccess/provider-файлы, Git-история их появления
+и предоставленный SQL-снимок. Сам baseline не изменялся. Не запускались DDL,
+проверки полной схемы/колонок, production процедуры или mutations БД.
+
+Это **статический аудит**. Для client-only записей проверена принадлежность
+решения UI/Application/imaging, а не повторены все GUI/fidelity-тесты. Реальное
+исполнение на SQL Server 2008 R2, production master/native procedures и полный
+production corpus здесь не проверены. Общая смена sync DALC на async ADO.NET/Dapper
+явно ранее заказана пользователем; она не разрешает менять исходный SQL-контракт.
+
+## Подтверждённые нарушения / несовместимые реализации
+
+| DIV | Установленное изменение | Код / исходный контракт | Исправление в рамках действующего запрета |
+| --- | --- | --- | --- |
+| 028 | Удаление конфликта, rename/save объединены в новую клиентскую транзакцию | `Search/SqlSavedQueryStore.cs`; legacy `QueryDALC.Save` и два самостоятельных действия диалога | Сохранить исходные команды и границы, truthful partial/unknown и review в Application; не выдавать agent atomicity за разрешение |
+| 031 | `sp_TreeSubNodes/sp_DocsList` заменены собственным SQL; снят исходный TOP 1001 | `SqlCatalogStore/CatalogSql.cs`, `SqlCatalogStore.cs` | Отдельный исходный adapter; paging в клиенте над исходным результатом. Расширение серверной выборки требует отдельного указания |
+| 032 | Собственный resolve/filter меняет семантику `sp_DocFullPath` и его settings-эффектов | `SqlCatalogStore.cs:ResolveAsync`, `CatalogSql.cs` | Восстановить исходный resolve-контракт; объяснять результат в UI, без скрытой новой серверной семантики |
+| 033 | Собственная вставка grants/новая transaction вместо `sp_ПередатьАрхивнуюПапку` | `SqlCatalogStore.Writes.cs:ShareAsync` | Вызвать исходную процедуру с исходными параметрами/return count, сохранить её транзакционные и server-effect границы |
+| 034 | Устранены insert/fallback и обновление активности `sp_Настройки` | `SqlCatalogStore.cs:ReadSessionAsync` | Восстановить первоначальный server operation; read-only UI-модель не разрешает удалять его эффекты |
+| 057 | Исправленный predicate исполняется собственным SQL вместо серверного ручного применения | `FolderRuleSql.Apply.cs`; legacy `FolderRuleDALC.ApplyFolderRule` | Исходная процедура остаётся authority. Исправленный simulator/preview не является разрешением заменить реальный apply |
+| 058 | Новые compare/locks/receipt/delete объединены в клиентскую write transaction | `SqlFolderRuleStore.cs`, `FolderRuleSql.cs` | Сохранить исходные DML/границы; нет требования автоматически переносить CAS в контракт сервера |
+| 059 | Изменены employee scope, matching/root removal и transaction ручного применения | `SqlFolderRuleStore.Apply.cs`, `FolderRuleSql.Apply.cs` | Вернуть original `sp_ПрименитьПравилоПапкиДокументов` contract; опасный scope не исправлять подменой процедуры |
+| 061 | Самостоятельные grant writes заменены одной пакетной transaction | `SqlSharedFolderStore.Grants.cs`; legacy `ShareWorkFolder` | Исходные индивидуальные операции, реальные receipts и честный partial result; owner guard в Application |
+| 063 | Убран implicit replication при открытии; опциональный adapter добавляет outer transaction и всегда Wait=0 | `Content/SqlDocumentContentReader.cs`, `Archive/SqlArchiveCopyRequester.cs` | Сохранить исходный replication contract и его Wait/effects; native adapter сейчас disabled по умолчанию, это не доказывает корректность enabled path |
+| 067 | Metadata и persons, ранее отдельные операции, объединены в serializable transaction | `DocumentProperties/SqlDocumentPropertyStore.cs`, `DocumentPropertySql.cs`; `DocumentDALC.SetDocProperties/SetDocPersons` | Раздельные исходные операции; partial/unknown result не превращать в якобы атомарный успех |
+| 073 | Financial confirmation removal и signature delete объединены | `Signatures/SqlDocumentSignatureStore.cs:Remove`; legacy `TransactionDALC` и `DeleteSignItem` | Сохранить original financial/signature contracts и их границы; не обещать rollback уже committed financial rows |
+| 074 | `sp_ПохожиеДокументы` с CSV `nvarchar(100)` и номером `varchar(50)` подменена query с XML и Unicode-нормализацией | `Search/SqlSimilarDocumentReader.cs`; `DocumentDALC.GetSimilarDocs` | Исходный SP/result set; client-side bounds/диагностика и authorized projection после original result. Не расширять wire-вход до XML |
+| 075 | Preflight `sp_CheckDocsLink` подменён own graph algorithm; original `sp_MakeDocsLink` обёрнут в новую transaction | `DocumentLinks/SqlDocumentLinkStore.cs`, `DocumentLinkSql.cs` | Исходный preflight/return/result set, чтение output после закрытия reader; original mutation без новой общей transaction |
+| 076 | История metadata/person replay использует изменённый контракт 067 | `Application/DocumentProperties`, `SqlDocumentPropertyStore.cs` | Whole-action история допустима, но запись должна использовать исходные server boundaries и учитывать partial outcome |
+| 077 | Canonical signature receipt/guards требуют расширенной transaction вокруг исходной mutation | `SqlDocumentSignatureStore.cs`, `.Stamps.cs` | Scope/employee-for/геометрию хранить в Application; receipt/reconciliation не изменяют original write contract |
+| 078 | Link history наследует изменённый write/preflight контракт 075 | `SqlDocumentLinkStore.cs` | История actual IDs остаётся Application-функцией; replay исполняет исходную операцию, не новый SQL-протокол |
+
+Пути provider в таблице относительны `src/DocView.Persistence.SqlServer/`.
+Источники legacy DALC относительны `C:\docView_migration\docView_old\Kesco.Lib.Win.Data\DALC\Documents`.
+Замена stored procedure собственным похожим SELECT не считается сохранением
+контракта только потому, что процедура на сервере осталась неизменной.
+
+Эти реализации уже присутствуют в checkout. **В рамках этого аудита они не
+переписаны и не отключены.** Не следует выдавать отчёт за исправление кода.
+Автоматическое снятие транзакций без адаптации partial/unknown outcomes опасно;
+такой массовый rollback также не выполнялся. Исправления требуют отдельных
+source-based заданий и повторной проверки зависимых Application/UI сценариев.
+
+## Ранее явные указания пользователя
+
+26 записей отнесены к `ExplicitInstruction`: DIV-001–024, 052, 056. Основание
+проверено по тексту реестра и доступной истории разговора. Это классификация
+полномочий, **не** автоматическое признание всех SQL-параметров/эффектов корректными.
+
+В частности, DIV-002 пользователь отдельно потребовал переделать на whole-action
+undo/redo; DIV-003 отдельно принят; DIV-006 отдельно разрешил existing-table SQL
+subscription adapter; DIV-007 явно заказан «делай в одной транзакции».
+Последний запрет адресован самостоятельным решениям **агента** и не используется
+для молчаливой отмены этих прямых пользовательских указаний. Новых исключений
+этот аудит не создаёт. Условие DIV-005 «слой БД не меняется» ограничено явно
+разрешённым затем DIV-006, не любым будущим notification write.
+
+Учтены заменённые решения: DIV-002 (старые ограничения undo отменены), DIV-008
+(whole-request rejection не принят), DIV-013/014/015 (обработка integrity и AND
+уточнена), DIV-017 (даты без догадок), DIV-056 (рисунки сохранены, ресурсный механизм
+заменён). Старую запись/тестовый отчёт нельзя использовать как новое разрешение.
+
+## SQL-связанные записи без окончательного заключения
+
+21 запись имеет статус `NeedsContractEvidence`: 025–027, 029–030, 035–036, 039,
+042, 044, 046–047, 053, 060, 066, 070–071, 079, 099–100, 122.
+Причины указаны по ID в CSV. Для predicates, lookup/paging, guarded single-row
+writes и client projection следует отделить допустимую client-функцию от
+изменения исходного wire/result/side-effect контракта; отсутствие DDL здесь
+ничего не решает. Не присваивать этим записям PASS без такого сопоставления.
+
+DIV-080, 121, 123 — `PendingNativeBoundary`: receipt/recovery/cancel в Application
+не изменяют SQL сейчас, но concrete B13 native calls ещё не подключены. DIV-122
+дополнительный guard не разрешает обход исходного delete/master contract.
+Остальные 56 записей — `ClientOnlyScreened`: по заявленному решению и границе
+реализации это UI, draft/history, metadata файлов, codec/rendering и portable
+imaging, без нового SQL server operation. Это не повторная fidelity/parity приёмка.
+
+## Дальнейшая работа и контроль
+
+1. Использовать эту инвентаризацию при подготовке source-based исправлений B05,
+   B08–B11; ссылки и outstanding contract review добавлены в реестр миграции.
+   Предыдущие `StandVerified` означают фактическую проверку тогдашнего поведения,
+   не подтверждение соответствия новому ограничению. Production parity по-прежнему 0.
+2. В B13 сохранить один вызов original file procedure через nontransactional
+   DataAccess, исходные output IDs и server effects. Не переиспользовать 067/075
+   как якобы допустимый transactional native finalizer. Сначала исходные contracts,
+   затем truthful receipts/reconciliation; simulator не является SQL contract.
+3. Исправления отдельно проверить параметрами/размерами/NULL, всеми результатами и
+   return/output codes, последовательностью команд и исходными границами effects.
+   Успех simulator/unit tests не доказывает preservation server contract.
+4. Не включать build schema/column checks. Этот аудит не заменяется DDL-сверкой;
+   это сопоставление контрактов операций и client call paths.
+
+Полный список ошибок/решений остаётся в legacy-divergences. Этот файл не разрешает
+новый контракт, не обозначает рекомендованные fixes как реализованные и не
+превращает пользовательское поручение «проверить» в массовую смену SQL поведения.

@@ -1,0 +1,178 @@
+using System.Collections.Immutable;
+using DocView.Domain;
+
+namespace DocView.Application;
+
+/// <summary>Captured file-save source; implementations hold its exact read origin and immutable baseline.</summary>
+public abstract record DocumentSaveSource;
+/// <summary>B12 draft/revision capture; the save preparer must reserve its owner, not fetch a later graph.</summary>
+public sealed record EditingDocumentSaveSource(Guid DraftId, long GraphRevision, DocumentEditingAccess Baseline) : DocumentSaveSource;
+/// <summary>Explicit registered client file; choosing it grants no archive authority or permission to delete it.</summary>
+public sealed record LocalDocumentSaveSource(EditingImportSelection Selection) : DocumentSaveSource;
+
+/// <summary>Captured direct-link target to finalize with the saved identity; no synthetic source document ID.</summary>
+public sealed record DocumentSaveLink(DocumentLinkScope Target, DocumentPropertySnapshot Baseline,
+    CatalogLinkDirection Direction, int? FieldId);
+/// <summary>Captured acquisition fax identity, distinct from image identity and physical source ownership.</summary>
+public sealed record DocumentSaveFax(int FaxId, bool Incoming);
+
+/// <summary>Immutable accepted user action; the operation ID identifies local recovery, not server idempotency.</summary>
+/// <remarks>PII in Properties stays in the owned draft and never enters the recovery journal or operational log.
+/// The root owns the task; preparation obtains a source lease for the exact captured revision.</remarks>
+public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, DocumentReadContext? DestinationOrigin,
+    DocumentPropertySnapshot? DestinationBaseline,
+    DocumentSaveSource Source, DocumentSaveIntent Intent, DocumentSaveSelection Selection, ImmutableArray<DocumentSaveLink> Links,
+    DocumentSaveFax? Fax, ImmutableArray<DocumentPropertyIssue> Confirmations)
+{
+    /// <summary>Known required completion; an optional UI follow-up can never remove these obligations.</summary>
+    public DocumentSaveRequiredSteps Required => DocumentSaveRequiredSteps.PropertiesAndPersons |
+        (Links.IsEmpty ? DocumentSaveRequiredSteps.None : DocumentSaveRequiredSteps.Links) |
+        (Fax is null ? DocumentSaveRequiredSteps.None : DocumentSaveRequiredSteps.FaxAssociation);
+
+    /// <summary>Rejects malformed or mixed-origin identities before queue admission without IO.</summary>
+    public void Validate()
+    {
+        ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Intent); Intent.Validate();
+        ArgumentNullException.ThrowIfNull(Selection); Selection.Validate();
+        if (OperationId == Guid.Empty || ActorId <= 0 || Links.IsDefault || Links.Length > 1024 ||
+            Links.Any(x => x is null || x.Target is null || x.Target.Origin is null || x.Target.DocumentId <= 0 ||
+                x.Baseline is null || x.Baseline.DocumentId != x.Target.DocumentId || x.Baseline.ActorId != ActorId ||
+                x.Direction is not (CatalogLinkDirection.Bases or CatalogLinkDirection.Results) || x.FieldId is <= 0) ||
+            Links.Distinct().Count() != Links.Length || Confirmations.IsDefault ||
+            Confirmations.Any(x => !Enum.IsDefined(x)) || Fax is { FaxId: <= 0 } ||
+            (Intent.DocumentId is not null ? DestinationOrigin is null || DestinationBaseline is null ||
+                DestinationBaseline.DocumentId != Intent.DocumentId || DestinationBaseline.ActorId != ActorId : DestinationBaseline is not null))
+            throw new ArgumentException("Invalid captured save request.");
+        switch (Source)
+        {
+            case EditingDocumentSaveSource edit when edit.DraftId != Guid.Empty && edit.GraphRevision >= 0 &&
+                edit.Baseline is not null && edit.Baseline.Properties.ActorId == ActorId:
+                if (!Selection.ClientPageIndices.IsEmpty) throw new ArgumentException("An editing source requires stable page identities.");
+                if (Intent.Mode == DocumentSaveMode.ReplaceImage &&
+                    (edit.Baseline.Image.ImageId != Intent.ImageId || edit.Baseline.Image.DocumentId != Intent.DocumentId))
+                    throw new ArgumentException("Replacement must target its captured source.");
+                break;
+            case LocalDocumentSaveSource local when local.Selection is { Id: var id } && id != Guid.Empty:
+                if (!Selection.EditingPages.IsEmpty) throw new ArgumentException("A client source requires inspected source indices.");
+                if (Intent.Mode == DocumentSaveMode.ReplaceImage) throw new ArgumentException("Replacement needs a full captured archive baseline.");
+                break;
+            default: throw new ArgumentException("Invalid captured save source.");
+        }
+    }
+}
+
+/// <summary>Current server capability and source review; no preflight grants atomic replacement on its own.</summary>
+public sealed record DocumentSaveAdmission(DocumentSaveIssue Issue, bool ServerFileAvailable, bool AtomicReplacementAvailable,
+    ImmutableArray<DocumentPropertyIssue> RequiredConfirmations, DocumentSaveBackend Backend)
+{
+    /// <summary>Checks the explicit capabilities and confirmations for exactly the reviewed immutable request.</summary>
+    public DocumentSaveIssue Check(DocumentSaveRequest request)
+    {
+        if (!Enum.IsDefined(Issue) || !Enum.IsDefined(Backend) || RequiredConfirmations.IsDefault || RequiredConfirmations.Any(x => !Enum.IsDefined(x)))
+            throw new InvalidDataException("Invalid save admission.");
+        if (Issue != DocumentSaveIssue.None) return Issue;
+        if (!ServerFileAvailable || request.Intent.Mode == DocumentSaveMode.ReplaceImage && !AtomicReplacementAvailable)
+            return DocumentSaveIssue.CapabilityUnavailable;
+        return RequiredConfirmations.All(request.Confirmations.Contains) ? DocumentSaveIssue.None : DocumentSaveIssue.ReviewRequired;
+    }
+}
+
+/// <summary>Current rights, type/person/country/Similar/fax facts and whole source/destination revision checks.</summary>
+/// <remarks>Called before preparation and immediately before dispatch. DIV-121 requires explicit accepted
+/// confirmations; preflight is not a substitute for source-compatible server CAS. Adapter has a finite deadline.</remarks>
+public interface IDocumentSaveAdmission
+{
+    /// <summary>Reads exact current facts for this request; no staging, schema mutation or file dispatch.</summary>
+    Task<DocumentSaveAdmission> CheckAsync(DocumentSaveRequest request, CancellationToken token);
+}
+
+/// <summary>Prepares/reopens a captured source to PDF/TIFF and retains its exact immutable working lease.</summary>
+/// <remarks>Borrowed B12 source owner remains reserved for this request. Success returns opaque inspected metadata;
+/// partial cleanup and bounded native worker ownership belong to the adapter. Never clears dirty state.</remarks>
+public interface IDocumentSavePreparation
+{
+    /// <summary>Returns independently inspected output for the exact captured graph/client selection.</summary>
+    Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token);
+    /// <summary>Releases only this operation's preparation ownership after no dispatch or confirmed completion.</summary>
+    Task ReleaseAsync(Guid operationId, CancellationToken token);
+}
+
+/// <summary>Closed archive Temp lease; staging registers its operation ownership before creating physical files.</summary>
+public sealed record DocumentSaveStage(Guid Token, int ArchiveId, DocumentSaveArtifact Artifact);
+
+/// <summary>Exclusive archive staging without arbitrary paths in Application or guesses during cleanup.</summary>
+/// <remarks>Root comes from the trusted archive catalog. Stage copies with bounded buffers, verifies bytes/hash,
+/// closes streams before return and durably registers ownership. Unknown dispatch retains staged/prepared files.
+/// Production/native and explicit test archive adapters remain separate; no timer is required.</remarks>
+public interface IDocumentSaveStaging
+{
+    /// <summary>Returns a sealed owned stage in the requested archive; never a live stream or suffix-only proof.</summary>
+    Task<DocumentSaveStage> StageAsync(Guid operationId, int archiveId, DocumentSaveArtifact artifact, CancellationToken token);
+    /// <summary>Deletes only this operation's stage after pre-dispatch abort or confirmed required completion.</summary>
+    Task ReleaseAsync(Guid operationId, CancellationToken token);
+}
+
+/// <summary>Small non-PII recovery record; it deliberately cannot replay a user request after restart.</summary>
+/// <remarks>Journal contains exact IDs, opaque tokens, scalar integrity facts and phase. It does not store property
+/// values, persons, descriptions, source paths, raw provider errors or document content. DispatchIntent is a
+/// one-way barrier: restart probes only, never resends. Revision protects conditional durable updates.</remarks>
+public sealed record DocumentSaveJournalEntry(Guid OperationId, long Revision, int ActorId, DocumentSaveMode Mode,
+    int ArchiveId, int? TargetDocumentId, int? TargetImageId, DocumentSavePhase Phase,
+    DocumentSaveArtifact? Artifact, Guid? StageToken, DocumentSaveIdentities? Identities,
+    DocumentSaveRequiredSteps Required, DocumentSaveRequiredSteps Completed)
+{
+    /// <summary>Receipt provenance; persisted before preparation and immutable across every phase.</summary>
+    public required DocumentSaveBackend Backend { get; init; }
+    /// <summary>Printed/original/main intent is safe scalar recovery evidence, not inferred from the saved caption.</summary>
+    public required DocumentSaveExpectedImage ExpectedImage { get; init; }
+}
+
+/// <summary>Durable conditional phase storage used before dispatch, on response and at recovery startup.</summary>
+public interface IDocumentSaveJournal
+{
+    /// <summary>Reads one exact operation; null permits first admission, not reuse of an aborted/completed ID.</summary>
+    Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token);
+    /// <summary>Writes/fsyncs a complete record if the previous revision matches; null is exclusive creation.</summary>
+    /// <remarks>Return only after durable intent; failure forbids starting the server dispatch.</remarks>
+    Task WriteAsync(DocumentSaveJournalEntry entry, long? expectedRevision, CancellationToken token);
+    /// <summary>Returns a bounded set for startup/event/user recovery; incomplete records are never automatically executed.</summary>
+    Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int maximum, CancellationToken token);
+}
+
+/// <summary>Observed one-shot response; only explicit ProvenNoEffects can reject a post-dispatch action.</summary>
+public sealed record DocumentSaveDispatchResult(DocumentSaveIdentities? Identities, bool ProvenNoEffects);
+/// <summary>Exact current authorized server metadata and independently inspected physical content result.</summary>
+public sealed record DocumentSaveProbe(DocumentSaveIdentities Identities, int ArchiveId, DocumentSaveArtifact Artifact,
+    bool ContentConfirmed, DocumentSaveRequiredSteps Completed, DocumentSaveBackend Backend,
+    DocumentImageMetadata Image, int? MainImageId, DocumentPropertySnapshot Properties);
+
+/// <summary>Original nontransactional archive-file boundary and exact-identity recovery.</summary>
+/// <remarks>SQL adapter uses DataAccess INonTransactionalDatabaseExecutor once, without outer transaction/retry.
+/// master/native implementation and atomic replacement must be proven before admission. Simulator is explicit.
+/// All operations own finite dependency deadlines; cancellation/error after dispatch never proves no effects.</remarks>
+public interface IDocumentSaveServer
+{
+    /// <summary>Dispatches exactly once after durable intent; result IDs still require an authorized physical probe.</summary>
+    Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage, CancellationToken token);
+    /// <summary>Probes only known IDs with exact staged-content evidence; never searches by title, date or similar size.</summary>
+    Task<DocumentSaveProbe?> ProbeAsync(DocumentSaveJournalEntry entry, CancellationToken token);
+}
+
+/// <summary>Required completion through original persons/link/fax operations, separate from server-file writes.</summary>
+/// <remarks>Preserves each original SQL operation, its parameters, results and transaction/effect boundaries.
+/// Agent DIV decisions cannot combine these operations into a new database transaction. A failure can leave
+/// partial confirmed effects; the coordinator retains the journal and probes rather than claiming rollback or retrying.</remarks>
+public interface IDocumentSaveFinalization
+{
+    /// <summary>Rechecks current IDs/permissions and invokes original operations, returning only verified completed steps.</summary>
+    /// <remarks>No invented outer transaction, EForm delete or master/native file action. No implicit retries;
+    /// callers must reconcile partial completion after failure or cancellation.</remarks>
+    Task<DocumentSaveRequiredSteps> CompleteAsync(DocumentSaveRequest request, DocumentSaveProbe content, CancellationToken token);
+}
+
+/// <summary>Optional work/message/window/electronic-form actions after confirmed required completion.</summary>
+public interface IDocumentSaveFollowUps
+{
+    /// <summary>Runs each captured optional action once and reports safe failures; never resends file content or clears unconfirmed dirty state.</summary>
+    Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveIdentities identities, CancellationToken token);
+}

@@ -1,5 +1,12 @@
 # DocView.Infrastructure
 
+ProcessDocumentSaveJournal owns the B13 private phase store through bounded
+document-worker filesystem commands. It validates every scalar record/transition,
+uses whole-record CAS and never replays PII-bearing requests. Worker root/ACL/lock/
+flush/rename work stays outside the desktop; it shares the existing process/job
+transport without preview fallback or new executable. Not yet wired to production
+Save; [remaining stage acceptance](../../docs/features/document-save-progress.md).
+
 Display/WindowsPhysicalDisplayReader binds a viewport to one current monitor,
 reads a bounded exact-instance EDID and requires consistent digital preferred/native
 geometry before returning manufacturer-reported density. Identifiable remote/mirrored

@@ -11,6 +11,20 @@
 а не создают отдельные реестры. Неутверждённые варианты остаются открытыми вопросами
 в карточке сценария и не обозначаются здесь как принятые решения.
 
+## Повторный аудит DataAccess-контрактов, 05.10.2026
+
+Прямой запрет пользователя: решения агента по DIV не должны влиять на контракты
+DocView ↔ SQL Server. Неизменности schema/procedures/triggers недостаточно:
+подмена процедуры query, новые wire-параметры и транзакционные границы также
+затрагивают контракт. [Аудит всех 123 DIV](audits/div-dataaccess-contracts.md) и
+[карточки каждого ID](audits/div-dataaccess-contracts.csv) фиксируют 17 подтверждённых
+несовместимых реализаций и 21 требующую contract evidence запись. Старые stand
+результаты не являются подтверждением нового ограничения. Исправления ещё не
+выполнены аудитом; самостоятельные рекомендации не разрешают эти SQL-различия.
+Ранее прямые указания пользователя, включая DIV-002/003/006/007, не отменяются
+молча. Этот раздел переопределяет трактовку «схема не менялась — контракт сохранён»
+во всех предыдущих записях, без нового DIV и без переписывания истории решений.
+
 ## DIV-001 — пустая отправка не удаляет документы из работы (B06.02)
 
 Legacy: `SendMessageDialog.CheckCanSend` проверяет длину исходного текста.
@@ -2444,3 +2458,62 @@ Nearest pixel permutations должны совпадать точно; лине�
 именно GPU: лог сообщает о transport recovery. Проверить crash/hang, отмену
 между попытками, повторный CPU failure, неизменность исходника и полное завершение
 обоих процессов. Детали: [GPU assignment](features/skia-gpu-rendering-assignment.md).
+
+## DIV-121 — отмена и запрет подписанного источника останавливают AddDBDoc
+
+**Источник:** `Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs:buttonOK_Click`,
+проверки CheckPersons/CheckPersonsCountry перед DocImageInsert. YesNoCancel и
+country dialog проверяют только No; Cancel/закрытие могут продолжить запись.
+В ветке oldImageID signed сообщение, Close и Owner=null не сопровождаются return,
+после чего код продолжает staging и DocImageInsert. Legacy baseline cda8bc4.
+
+**Решение агента по делегированию, до B13-кода:** любые required confirmations
+должны быть явно приняты для того же immutable review; Cancel/close/No сохраняют
+draft и не запускают staging/dispatch. Утрата current rights, signature или
+source revision возвращает отказ до dispatch. Невалидные/недоступные persons
+не превращаются в разрешённые только после предупреждения. Country и single-person
+warnings сохраняются, разрешённые значения по-прежнему проверяются сервером.
+
+**Последствия/проверка:** операция, которая могла продолжиться после Cancel или
+Close, теперь остаётся незаписанной. Проверить отмену каждого prompt, смену input
+после review, signature/revocation перед dispatch и отсутствие mutation/file output.
+Schema и original procedures не изменяются; source working copy сохраняется.
+
+## DIV-122 — запрет удаления изображения по фактической связи отправленного факса
+
+**Источник:** snapshot `sp_Delete_ИзображениеДокумента` сопоставляет
+`log.КодФакса = Факсы_ИзображенияДокументов.КодИзображенияДокумента`, вместо
+fax identity. Поэтому история может пропустить отправку либо запретить чужое
+совпавшее image ID. Проверены body и `FaxDALC.CheckFax/FaxHasDocImage`.
+
+**Решение агента по делегированию, до B13 adapter:** дополнительный provider guard
+использует actual association fax/image и его отправочную историю. Guard не
+разрешает обход original procedure: если исходный сервер запрещает удаление,
+операция также не считается выполненной. Не менять procedure/trigger/schema.
+Отсутствие доказуемого race-safe server contract не заменяется одним pre-read.
+
+**Последствия/проверка:** новая реализация не удаляет действительно отправленное
+изображение, пропущенное дефектным JOIN. Старый ложный отказ может сохраниться
+до отдельной серверной корректировки. Fixture matrix проверяет разные fax/image
+IDs, отсутствие истории, конкуренцию и отказ исходного сервера; production
+delete/merge с отсутствующим master implementation остаются capability gate.
+
+## DIV-123 — отмена merge review и отсутствие подтверждённого merge receipt
+
+**Источник:** `Kesco.App.Win.DocView/Dialogs/MergeDocsDialog.cs:buttonOK_Click`
+останавливает YesNoCancel предупреждение о конфликтующих forms/types только
+при No. `PropertiesDialogs/PropertiesDBDocDialog.cs:SaveDoc` сохраняет properties/
+persons, затем игнорирует bool `DeleteDoc(main, secondary, true)` и закрывает
+dialog через End(OK). Baseline cda8bc4; оба call paths прочитаны полностью.
+
+**Решение агента по делегированию, до B13.02-кода:** Cancel/close/No не допускают
+merge. Preview/подтверждения связаны с обоими captured full revisions и явным
+surviving ID. Сохранение реквизитов не считается receipt объединения; при ошибке
+или неизвестном master outcome окно сохраняет draft и показывает partial/unknown
+без автоматического retry. Current rights и signatures recheck остаются обязательны.
+
+**Последствия/проверка:** dialog не выдаёт успешный merge после неуспешного
+wrapper и не продолжает после Cancel. Уже сохранённые допустимые properties
+не объявляются автоматически откатившимися. Проверить prompts, stale captures,
+metadata success→merge failure/lost response и повторное открытие. Отсутствующий
+master/native контракт остаётся gate; financial transfer не придумывается.

@@ -116,6 +116,34 @@ Exact-ID authorized read + physical fingerprint остаются обязате�
 
 ## Порядок реализации после закрытия B12
 
+### Дополнение: полностью прочитанные зависимые triggers, 05.10.2026
+
+- `tДокументы_InsUpd`: специальные номер/дата/type правила, ограничения
+  signature/EForm/autonumber, stock/service date consistency, conditional
+  bank-client unlink, server normalization, current-SID/UTC audit, access grants
+  и UDP14. Canonical реквизиты получаются re-read, не вычисляются клиентом.
+  Закомментированная синхронизация вагонов не является действующей side effect.
+- `tДокументыДанные_InsUpd`: signed dependent invoice/basis, printed rendition
+  и correcting-document guards, current SID audit; Money1 update типов
+  2145/2078/2176 может изменить ровно один dependent form по полям791/1145.
+  Browser callback не имеет права обходить эти server-owned правила.
+- `tДокументыДанные_InsteadofDel` сначала затрагивает bank-client/MTR rows,
+  затем запрещает printed/signature/basis deletion. Для form-only документа
+  делает **ROLLBACK ambient transaction → BEGIN → master delete**. Это не
+  generic DB-only atomic DELETE и не операция для finalization transaction.
+  `tДокументыДанные_Del` дополнительно нормализует links/person positions и UDP14.
+- `tИзображенияДокументовСтраницы_InsUpd`: visible image/current employee,
+  page1..count, angle0/90/180/270, signature-or-later-form requirement; angle0
+  удаляет stored row, audit/UDP15 остаются server-owned. Это virtual rotation,
+  не физическая page mutation нового редактора.
+- `tИзображенияДокументовНаОтправкуВПапках_InsUpd`: visible image/employee/folder,
+  folder принадлежит получателю, current-SID audit. Folder selection не заменяет
+  конечную проверку и не доказывает выпуск файла в destination.
+
+Ни один trigger не изменён и не отключён. Source SQLService bypass не даёт
+обычному desktop-процессу такой authority. Новые guards сохраняют исходную
+процедуру и её неизвестные внешние effects; симулятор остаётся отдельным adapter.
+
 1. Дополнить анализ dependent triggers, fax association и remaining save/Similar
    defaults. Зафиксировать каждый выбранный DIV в едином реестре до поведения.
 2. Neutral immutable request/receipt/phase/ownership, current authorization и
@@ -125,7 +153,8 @@ Exact-ID authorized read + physical fingerprint остаются обязате�
 4. Separate explicit archive-file simulator с фазовыми faults, independent reopen,
    owned lease cleanup/restart; он не меняет legacy SQL или исходный archive.
 5. Original SQL adapter через DataAccess, one nontransactional dispatch; recovery
-   только exact known IDs. Метаданные/лица/links finalization отдельной transaction.
+   только exact known IDs. Метаданные/лица/links/fax finalization сохраняет исходные
+   отдельные SQL операции и их границы; agent DIV не разрешает новую общую transaction.
 6. Source-shaped AddDBDoc/SavePart/Similar/recovery visual и shared dirty guard.
 7. После всей stage logic/visual — phase/race/SQL/fidelity tests, finite simulator
    GUI, profiling и debug; затем локальный коммит и следующий этап. Недоступные

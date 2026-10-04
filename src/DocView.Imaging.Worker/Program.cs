@@ -6,7 +6,7 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Private binary-stdio decoder host; one request at a time, owned and terminated by the parent application.</summary>
+/// <summary>Private binary-stdio document/owned-files host; requests are owned and terminated by the parent application.</summary>
 /// <remarks>
 /// Synchronous codec work is intentionally isolated here. Stdout contains length-prefixed JSON plus BGRA only.
 /// EOF exits and closes resources; cancellation/deadline kills this process. It has no database or UI access.
@@ -15,6 +15,7 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args is ["--private-journal-v1-stdio"]) return PrivateJournalHost.Run();
         if (args is ["--delete-private-stdio"]) return PrivateArtifactCleanupHost.Run();
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
         if (args is ["--prepare-output-stdio"]) return NativeOutputHost.Run();

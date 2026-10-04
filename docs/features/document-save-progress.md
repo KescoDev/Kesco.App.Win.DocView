@@ -1,0 +1,33 @@
+# B13 — текущая реализация и оставшиеся задачи
+
+Срез 05.10.2026. B12 завершил supported-capability stand acceptance;
+B13 находится в фазе **логики**, до visual и нового stage test/GUI corpus.
+Работать только по [save assignment](document-save-assignment.md) и
+[прочитанным source routes/triggers](document-save-routes-analysis.md).
+
+| Часть | Реализовано | Оставшееся / границы |
+| --- | --- | --- |
+| Neutral контракты | Mode/target/property/person draft, full source/destination/link baselines, captured subset/fragment/output, inspected artifact, actual IDs, printed/original/main receipt facts, phase/required/optional result | Подключение конкретных подготовки/preflight/finalization adapters |
+| Save queue | Один consumer,16 waiting, bounded duplicate cache, deadline включая очередь, current recheck, durable intent до единственного dispatch | Stage fault/race/cancellation acceptance после всей логики и visual |
+| Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint | Concrete original-boundary adapters и fault tests ещё pending |
+| Receipt/recovery | Exact IDs/archive/format/pages/bytes/hash, canonical image/actor/printed/original/main and properties, actual required-step mask; probe без resend, typed safe logging | Explicit required-finalization review after lost response; startup/event wiring; unknown new IDs требуют operator reconciliation |
+| Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
+| Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
+| Production file save | Контракт original procedure/nontransactional DataAccess установлен | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
+| Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
+| Desktop | B12 dirty guard сохраняет рабочую копию; Prepare не считается Save | Source-shaped AddDBDoc/SavePart/Similar/recovery MVVM views после всей логики; затем полный stage tests/finite GUI/debug |
+
+Сборка этих classes не доказывает работоспособность сохранения. Новые B13 tests
+ещё не пишутся: сохраняется установленный порядок stage logic → visual → tests/GUI.
+Существующие architecture regressions разрешены. Реестр B13 InProgress; B20 и
+вся миграция не завершены. Отдельная тестовая публикация не обновляется этим кодом.
+
+Проверка первого logic-среза 05.10.2026: focused `dotnet format` и verify прошли;
+Release build всей solution — 0 warnings/errors (последний прогон5.54s); четыре существующих
+architecture tests — PASS (0 SKIP). Migration-plan consistency — 21 областей,
+42 сценария,30 StandVerified/0 production parity. Новые B13 functional tests/GUI
+не выполнены и этими результатами не заменяются.
+
+[Аудит DIV/DataAccess](../audits/div-dataaccess-contracts.md) выполнен до продолжения
+этапа. Он содержит выявленные, пока не исправленные изменения earlier SQL adapters;
+B13 native adapter не должен наследовать их как допустимый server contract.

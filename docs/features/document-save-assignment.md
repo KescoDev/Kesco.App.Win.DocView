@@ -7,6 +7,22 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 порта/сохранения и acceptance pending. B12 может опираться на этот контракт,
 но не объявляет сохранение рабочим до реализации adapter и receipt verification.
 
+Текущий срез после перехода от B12: [реализация и остаток B13](document-save-progress.md).
+
+Уточнение пользователя 05.10.2026: **решения агента по DIV не меняют контракт
+DataAccess между DocView и SQL Server**, включая параметры/типы, результаты,
+mapping/errors, transaction boundaries и server side effects. Новые нейтральные
+порты ниже не разрешают изменять этот контракт. Finalization/atomic-replacement
+capability должна опираться на доказанный действующий контракт; если предлагаемая
+реализация требует его изменения, фиксировать ограничение и не выполнять её.
+Симулятор также не подменяет original SQL/native operation.
+
+[Повторный аудит всех DIV](../audits/div-dataaccess-contracts.md) обнаружил
+изменённые B11 properties/link/signature boundaries. Не использовать эти
+transactional adapters как доказательство допустимости native B13 finalization:
+original persons/links/fax steps сохраняют свои исходные границы и реальные
+partial outcomes. Required-step receipt и повторное чтение не расширяют SQL contract.
+
 ## Проверенные источники и оставшееся чтение
 
 Повторное чтение active save/scan/fax/subset routes, procedure и merge callers:
@@ -70,9 +86,11 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 6. Actual receipt из output IDs + exact authorized re-read + independent physical
    inspection. Content confirmation до cleanup, history reset, work/navigation.
    Неполный/несогласованный receipt — unknown; journal/working copy сохраняются.
-7. Required DB-only metadata/persons/links finalization под одной conditional
-   transaction, original views/triggers; отдельный status в receipt. Повтор только
-   явно выбранного незавершённого шага с current recheck, не самого file write.
+7. Required metadata/persons/links/fax finalization сохраняет **исходные отдельные
+   SQL операции, параметры/результаты и транзакционные границы**. Не объединять их
+   в новую client transaction по DIV. Подтверждённые шаги записывать отдельной
+   маской receipt/journal; ошибка следующего шага не откатывает прежний commit.
+   Повтор только явно выбранного незавершённого шага с current recheck, не file write.
    EForm save только по validated fixed-ID server callback/re-read, никогда по URL.
 8. Follow-ups: existing work/message/link/editor use cases и finite owned UI;
    failed optional action не повторяет save. Post-save draft/view updates только
@@ -85,6 +103,59 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
     recovery visual → stage unit/integration/simulator + supervised GUI → debug.
 
 ## Приёмка после логики и visual
+
+### Следующий logic-срез: explicit local-file preparation
+
+Application adapter потребляет one-shot `EditingImportSelection` существующего
+isolated provider; файл пользователя не удаляется/не переименовывается. Только
+`LocalDocumentSaveSource`: shared editing draft требует отдельной queue-owned
+reservation и не подменяется более поздним graph. По inspected native pages
+строится metadata-only snapshot выбранных zero-based indices в захваченном порядке;
+crop/output options используют существующие Domain rules, не новые codec paths.
+Подготовка и independent reopen выполняются существующим native output preparer;
+проверяются format/count/bytes/hash и каждая ожидаемая physical geometry.
+
+Максимум16 retained operations, source/output leases зарегистрированы до validation,
+duplicate operation ID разделяет только тот же request/task, а не повторно потребляет
+picker token. Failed cleanup сохраняет ownership для наблюдаемого retry cleanup;
+unknown dispatch никогда не вызывает Release. Нет checkpoint или SQL operation.
+Composition не закрывает общий artifact provider при retained unresolved operations;
+перенос private artifacts под durable recovery/staging lifetime должен быть выполнен
+до подключения desktop/native Save. Новые functional tests — после всей B13 logic/visual.
+
+### Техническое задание private journal — до adapter-кода, 05.10.2026
+
+Приватный bounded metadata-only журнал сохраняет opaque tokens, actual IDs,
+phase/revision/backend и file integrity facts, без реквизитов/лиц/содержимого.
+В нём нельзя автоматически реконструировать финализацию после restart.
+Simulator receipt явно отличается от NativeArchive и не сбрасывает реальный
+SQL/archive draft. Повторный Submit существующего operation ID не выдаёт
+checkpoint для нового draft; recovery — отдельное explicit действие.
+
+Filesystem flush/rename может зависнуть на уровне ОС. Использовать существующий
+job-limited document worker для **отдельной business-agnostic private journal
+команды**: один bounded framed stdin request, root только private LocalAppData
+DocView/SaveJournal либо уникальный TEMP fixture, owned marker, GUID filenames,
+exclusive process-safe lock, scalar JSON до8KiB, conditional whole-record hash.
+Parent transport имеет10s deadline + конечное завершение собственного процесса.
+Нет DB/Domain dependencies в worker; phase-transition validation остаётся Application.
+Это продолжает существующую изоляцию private artifact filesystem housekeeping,
+не вызывает decoder/GPU и не требует нового executable/dependency.
+
+Перед подтверждением write: exclusive-create own temp, write/flush-to-disk,
+closed stream, same-directory atomic replace. Active journal ограничен256
+records; terminal записи хранятся отдельно и не участвуют в startup scan.
+Partial worker response/crash не доказывает отсутствие journal write; повторная
+phase запись требует exact read/CAS, не запускает повторный server dispatch.
+Terminal flag находится в technical envelope; после crash между replace и
+relocation очередной read/pending scan завершает перенос, без knowledge of Domain.
+Identity envelope и inner record проверяются раздельно; strict JSON отвергает
+duplicate/unknown/missing required fields. Журнал не принимает пропущенный backend
+за NativeArchive. [Required constructor fields](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions.respectrequiredconstructorparameters?view=net-10.0)
+и [duplicate policy](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions.allowduplicateproperties?view=net-10.0).
+Подтверждение process-crash durability и storage/power-loss guarantees — разные
+проверки. [NET flush-to-disk](https://devblogs.microsoft.com/dotnet/file-io-improvements-in-dotnet-6/)
+обосновывает explicit disk flush; durability VM/storage остаётся acceptance gate.
 
 - Нет document ID 0, повторной automatic save, PII в logs/journal или schema DDL.
 - До dispatch: cancel/render/staging/journal failure не меняют источник/БД.

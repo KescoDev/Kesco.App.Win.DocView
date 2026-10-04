@@ -15,6 +15,11 @@
 - [Команды](migration-command-map.csv), [контексты](migration-context-map.csv),
   [parity](parity-plan.md), [архитектура](architecture.md).
 - [Единый реестр DIV](legacy-divergences.md) — все изменения поведения.
+- [Аудит DIV и DataAccess-контрактов](audits/div-dataaccess-contracts.md) — 05.10.2026:
+  запрет подменять original SQL операции, wire-параметры/результаты, ошибки,
+  транзакционные границы и server effects самостоятельным решением агента.
+  При дальнейшей SQL-работе учитывать индивидуальные outstanding findings;
+  прошлый StandVerified не означает соответствие этому ограничению.
 - [Общий движок логирования](logging.md) — сквозное требование к каждой новой
   области; приоритетное задание пользователя 02.10.2026 выполняется перед
   продолжением текущего B10 по [детальному заданию](features/logging-assignment.md).

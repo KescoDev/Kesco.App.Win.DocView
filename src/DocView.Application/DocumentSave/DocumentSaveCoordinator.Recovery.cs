@@ -1,0 +1,52 @@
+using DocView.Domain;
+
+namespace DocView.Application;
+
+/// <summary>Exact-ID recovery in the same serialized queue as accepted saves; no hidden resubmission path.</summary>
+public sealed partial class DocumentSaveCoordinator
+{
+    /// <summary>Probes durable identities and content without reconstructing PII-bearing user input or replaying writes.</summary>
+    /// <remarks>Lost new identities require explicit reconciliation outside this API. Missing required metadata/persons
+    /// need a fresh current review in a separately assigned finalization action; restart cannot guess those values.</remarks>
+    private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token)
+    {
+        var entry = await journal.ReadAsync(operationId, token).ConfigureAwait(false);
+        if (entry is null) return Empty(operationId, DocumentSaveIssue.ReconciliationRequired);
+        DocumentSaveJournalRules.Validate(entry);
+        if (entry.Phase == DocumentSavePhase.Aborted) return FromEntry(entry, DocumentSaveIssue.None);
+        if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)
+            return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
+        try
+        {
+            var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
+            if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe))
+                return FromEntry(entry, DocumentSaveIssue.InvalidReceipt, DocumentSaveOutcome.OutcomeUnknown);
+            if (entry.Phase is DocumentSavePhase.ServerReturned)
+                entry = await AdvanceAsync(entry, entry with
+                {
+                    Phase = DocumentSavePhase.ContentConfirmed,
+                    Completed = probe!.Completed
+                }, token).ConfigureAwait(false);
+            if (probe!.Completed != entry.Required)
+                return FromEntry(entry, DocumentSaveIssue.FinalizationIncomplete) with { Completed = probe.Completed };
+            if (entry.Phase != DocumentSavePhase.Completed)
+            {
+                if (entry.Phase != DocumentSavePhase.Finalized)
+                    entry = await AdvanceAsync(entry, entry with
+                    {
+                        Phase = DocumentSavePhase.Finalized,
+                        Completed = probe.Completed
+                    }, token).ConfigureAwait(false);
+                entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, token).ConfigureAwait(false);
+            }
+            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            return FromEntry(entry, DocumentSaveIssue.None);
+        }
+        catch (Exception error)
+        {
+            DiagnosticFailure(entry.OperationId, entry.Phase, error);
+            return FromEntry(entry, error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed,
+                DocumentSaveOutcome.OutcomeUnknown);
+        }
+    }
+}

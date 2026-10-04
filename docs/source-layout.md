@@ -24,17 +24,17 @@ src/DocView.Application/CatalogBrowser/
 
 | Проект | Основные группы |
 | --- | --- |
-| Application | Archive, CatalogBrowser, Content, DocumentEditingSession, DocumentProperties, DocumentLinks, DocumentRights, Folders, Messages, Notifications, Search, Signatures, Work, Workspace, ElectronicForms, WebSelection, Diagnostics |
-| Domain | Archive, Catalog, Content, DocumentEditingState, DocumentProperties, DocumentLinks, Folders, Messages, Search, Signatures, Work, Workspace |
+| Application | Archive, CatalogBrowser, Content, DocumentEditingSession, DocumentSave, DocumentProperties, DocumentLinks, DocumentRights, Folders, Messages, Notifications, Search, Signatures, Work, Workspace, ElectronicForms, WebSelection, Diagnostics |
+| Domain | Archive, Catalog, Content, DocumentEditingState, DocumentSave, DocumentProperties, DocumentLinks, Folders, Messages, Search, Signatures, Work, Workspace |
 | DataAccess | Contracts, SqlServer, Configuration |
 | Persistence.SqlServer | SqlCatalogStore, SqlFolderRuleStore, SqlSharedFolderStore, FolderRuleSql; остальные файлы по функциональным областям |
 | Presentation.Core | CatalogViewModel, DocumentEditorViewModel, DocumentPropertiesViewModel, FoundSearchViewModel, PreviewViewModel, WorkHistoryViewModel; остальные модели по функциональным областям |
 | Presentation.Wpf | MainWindow, DocumentWindow, FoundSearchWindow; остальные диалоги/controls по функциональным областям; Assets без переноса |
-| Infrastructure | Logging, Configuration, Browser, Content, EditingWorkerTransport, ProcessEditingArtifactProvider, ElectronicForms, Notifications, Preferences, Search, WebSelection |
+| Infrastructure | Logging, Configuration, Browser, Content, DocumentSave, EditingWorkerTransport, ProcessEditingArtifactProvider, ElectronicForms, Notifications, Preferences, Search, WebSelection |
 | Imaging | Pdf, Tiff, Wang, WangAnnotationValueWriter, Annotations, Rendering, Preparation, Errors |
-| Imaging.Contracts | Annotations, Output, Preparation, Rendering |
+| Imaging.Contracts | Annotations, Output, Preparation, PrivateFiles, Rendering |
 | Imaging.Rasterization | Annotations |
-| Imaging.Worker | Annotations, Output, Preparation; Program — точка композиции |
+| Imaging.Worker | Annotations, Output, Preparation, PrivateFiles; Program — точка композиции |
 | Browser.Contracts / Browser.Host / Browser.Wpf | Protocol / Hosting / Controls |
 | Simulation | SimulatedArchiveReader, SimulatedCatalogStore, SimulatedFoundSearchStore, SimulatedSubstitutionArchive; остальные симуляторы по функциональным областям |
 

@@ -1,0 +1,319 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Threading.Channels;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>One owned B13 save/recovery queue with durable dispatch barriers and exact physical receipts.</summary>
+/// <remarks>Presentation awaits each admitted task without a Dispatcher dependency. One consumer preserves
+/// phase ordering, sixteen waiting jobs bound admission, and at most128 completed task references support
+/// in-process duplicate detection; the durable journal remains authoritative after eviction/restart.
+/// Cancellation before dispatch aborts; after dispatch it retains artifacts/journal and reports uncertainty.
+/// Startup/user recovery probes known identities only. No server write, finalization or optional action retries
+/// automatically. Every adapter must honor the finite caller deadline and own/drain its external work.
+/// Dispose closes admission, cancels/drains the accepted queue and awaits its one consumer; no timer/polling.</remarks>
+public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
+{
+    private readonly IDocumentSaveAdmission admission;
+    private readonly IDocumentSavePreparation preparation;
+    private readonly IDocumentSaveStaging staging;
+    private readonly IDocumentSaveJournal journal;
+    private readonly IDocumentSaveServer server;
+    private readonly IDocumentSaveFinalization finalization;
+    private readonly IDocumentSaveFollowUps followUps;
+    private readonly ILogger<DocumentSaveCoordinator> logger;
+    private readonly TimeSpan timeout;
+    private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(16)
+    { SingleReader = true, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
+    // Protects admission, duplicate tasks and shutdown; no dependency calls or awaits occur while held.
+    private readonly object admissionSync = new();
+    private readonly Dictionary<Guid, Job> known = [];
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly Task consumer;
+    private bool closing;
+
+    /// <summary>Creates the application-lifetime queue; composition owns this coordinator and all supplied adapters.</summary>
+    public DocumentSaveCoordinator(IDocumentSaveAdmission admission, IDocumentSavePreparation preparation,
+        IDocumentSaveStaging staging, IDocumentSaveJournal journal, IDocumentSaveServer server,
+        IDocumentSaveFinalization finalization, IDocumentSaveFollowUps followUps,
+        ILogger<DocumentSaveCoordinator> logger, TimeSpan? timeout = null)
+    {
+        this.admission = admission ?? throw new ArgumentNullException(nameof(admission));
+        this.preparation = preparation ?? throw new ArgumentNullException(nameof(preparation));
+        this.staging = staging ?? throw new ArgumentNullException(nameof(staging));
+        this.journal = journal ?? throw new ArgumentNullException(nameof(journal));
+        this.server = server ?? throw new ArgumentNullException(nameof(server));
+        this.finalization = finalization ?? throw new ArgumentNullException(nameof(finalization));
+        this.followUps = followUps ?? throw new ArgumentNullException(nameof(followUps));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.timeout = timeout ?? TimeSpan.FromMinutes(5);
+        if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(timeout));
+        consumer = Task.Run(ConsumeAsync);
+    }
+
+    /// <summary>Admits one immutable action or returns busy/closed without effects; repeated same-ID input shares the original task.</summary>
+    /// <remarks>The first caller's cancellation owns the accepted job. A duplicate does not replace that token
+    /// or retarget the action; changed same-ID input is rejected. Completion remains observed by this owner.</remarks>
+    public Task<DocumentSaveResult> SubmitAsync(DocumentSaveRequest request, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request); request.Validate();
+        return Enqueue(new(request.OperationId, request, token));
+    }
+
+    /// <summary>Queues explicit exact-ID recovery; never dispatches a file write or replays optional actions.</summary>
+    public Task<DocumentSaveResult> RecoverAsync(Guid operationId, CancellationToken token)
+    {
+        if (operationId == Guid.Empty) throw new ArgumentException("Recovery requires an exact operation ID.");
+        return Enqueue(new(operationId, null, token));
+    }
+
+    /// <summary>Serializes bounded admission and duplicate handling without executing user/dependency callbacks.</summary>
+    private Task<DocumentSaveResult> Enqueue(Job job)
+    {
+        lock (admissionSync)
+        {
+            if (closing || job.Token.IsCancellationRequested)
+                return Task.FromResult(Empty(job.Id, DocumentSaveIssue.Cancelled));
+            if (known.TryGetValue(job.Id, out var previous))
+            {
+                if (job.Request is not null)
+                {
+                    if (previous.Request != job.Request) throw new ArgumentException("An operation ID cannot retarget a save.");
+                    return previous.Completion.Task;
+                }
+                if (!previous.Completion.Task.IsCompleted) return previous.Completion.Task;
+            }
+            if (!queue.Writer.TryWrite(job)) return Task.FromResult(Empty(job.Id, DocumentSaveIssue.Busy));
+            known[job.Id] = job;
+            foreach (var id in known.Where(pair => pair.Key != job.Id && pair.Value.Completion.Task.IsCompleted)
+                .Take(Math.Max(0, known.Count - 128)).Select(pair => pair.Key).ToArray()) known.Remove(id);
+            return job.Completion.Task;
+        }
+    }
+
+    /// <summary>Single consumer owns each finite task/error and completes every admitted caller, including shutdown cancellation.</summary>
+    private async Task ConsumeAsync()
+    {
+        await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
+        {
+            var remaining = timeout - Stopwatch.GetElapsedTime(job.AcceptedAt);
+            if (remaining <= TimeSpan.Zero)
+            {
+                job.Completion.TrySetResult(Empty(job.Id, DocumentSaveIssue.TimedOut));
+                continue;
+            }
+            using var deadline = new CancellationTokenSource(remaining);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(job.Token, lifetime.Token, deadline.Token);
+            var watch = Stopwatch.StartNew(); DocumentSaveResult result;
+            try
+            {
+                result = job.Request is { } request ? await SaveAsync(request, linked.Token).ConfigureAwait(false) :
+                    await RecoverCoreAsync(job.Id, linked.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                var issue = deadline.IsCancellationRequested ? DocumentSaveIssue.TimedOut : DocumentSaveIssue.Cancelled;
+                result = job.Request is not null ? Empty(job.Id, issue) :
+                    new(job.Id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
+                        DocumentSaveRequiredSteps.None, DocumentSaveRequiredSteps.None, issue, []);
+            }
+            catch (Exception error)
+            {
+                DiagnosticFailure(job.Id, DocumentSavePhase.Accepted, error);
+                // SaveAsync contains all failures after creation of an owned operation, including dispatch uncertainty.
+                // This outer failure is admission/recovery read failure and cannot authorize another write.
+                result = new(job.Id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
+                    job.Request?.Required ?? DocumentSaveRequiredSteps.None, DocumentSaveRequiredSteps.None,
+                    DocumentSaveIssue.JournalUnavailable, []);
+            }
+            if (deadline.IsCancellationRequested && !job.Token.IsCancellationRequested && !lifetime.IsCancellationRequested &&
+                result.Issue == DocumentSaveIssue.Cancelled) result = result with { Issue = DocumentSaveIssue.TimedOut };
+            try { DocumentSaveDiagnosticEvents.Ended(logger, job.Id, result.Outcome, result.Issue, watch.ElapsedMilliseconds); } catch { }
+            job.Completion.TrySetResult(result);
+        }
+    }
+
+    /// <summary>Runs the whole phase workflow; only a verified complete receipt allows source/dirty cleanup.</summary>
+    private async Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var existing = await journal.ReadAsync(request.OperationId, token).ConfigureAwait(false);
+        if (existing is not null)
+        {
+            DocumentSaveJournalRules.Validate(existing);
+            // A reused ID with a fresh draft is not a checkpoint receipt, even when an older save completed.
+            // Only the original in-process task or explicit authorized recovery can return completion.
+            return FromEntry(existing, DocumentSaveIssue.ReconciliationRequired, DocumentSaveOutcome.OutcomeUnknown);
+        }
+        var entry = new DocumentSaveJournalEntry(request.OperationId, 0, request.ActorId, request.Intent.Mode,
+            request.Intent.ArchiveId, request.Intent.DocumentId, request.Intent.ImageId, DocumentSavePhase.Accepted,
+            null, null, null, request.Required, DocumentSaveRequiredSteps.None)
+        {
+            Backend = DocumentSaveBackend.NativeArchive,
+            ExpectedImage = new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+                request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument)
+        };
+        bool owned = false, dispatched = false;
+        try
+        {
+            var admitted = await admission.CheckAsync(request, token).ConfigureAwait(false);
+            var check = admitted.Check(request);
+            entry = entry with { Backend = admitted.Backend };
+            if (check != DocumentSaveIssue.None) return FromEntry(entry, check, DocumentSaveOutcome.Rejected);
+            DocumentSaveJournalRules.Validate(entry);
+            await journal.WriteAsync(entry, null, token).ConfigureAwait(false); owned = true;
+            var artifact = await preparation.PrepareAsync(request, token).ConfigureAwait(false); artifact.Validate();
+            int selectedCount = request.Selection.EditingPages.Length + request.Selection.ClientPageIndices.Length;
+            if (artifact.Format != request.Selection.Format || selectedCount != 0 && artifact.Pages != selectedCount)
+                throw new InvalidDataException("Prepared output differs from its captured selection.");
+            entry = await AdvanceAsync(entry, entry with { Artifact = artifact, Phase = DocumentSavePhase.Prepared }, token).ConfigureAwait(false);
+            var stage = await staging.StageAsync(request.OperationId, request.Intent.ArchiveId, artifact, token).ConfigureAwait(false);
+            if (stage.Token == Guid.Empty || stage.ArchiveId != entry.ArchiveId || stage.Artifact != artifact)
+                throw new InvalidDataException("Staging differs from inspected output.");
+            entry = await AdvanceAsync(entry, entry with { StageToken = stage.Token, Phase = DocumentSavePhase.Staged }, token).ConfigureAwait(false);
+            admitted = await admission.CheckAsync(request, token).ConfigureAwait(false);
+            check = admitted.Backend == entry.Backend ? admitted.Check(request) : DocumentSaveIssue.Conflict;
+            if (check != DocumentSaveIssue.None) return await AbortAsync(entry, check, DocumentSaveOutcome.Rejected).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.DispatchIntent }, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            dispatched = true;
+            var returned = await server.DispatchAsync(request, stage, token).ConfigureAwait(false);
+            if (returned.ProvenNoEffects)
+            {
+                if (returned.Identities is not null) throw new InvalidDataException("Rejection cannot include effect identities.");
+                return await AbortAsync(entry, DocumentSaveIssue.DependencyFailed, DocumentSaveOutcome.Rejected).ConfigureAwait(false);
+            }
+            if (returned.Identities is null) return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
+            returned.Identities.Validate();
+            // Preserve actual IDs after a response even if the caller cancelled while it was delivered.
+            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+                entry = await AdvanceAsync(entry, entry with { Identities = returned.Identities, Phase = DocumentSavePhase.ServerReturned },
+                    recordDeadline.Token).ConfigureAwait(false);
+            var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
+            if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe)) return FromEntry(entry, DocumentSaveIssue.InvalidReceipt);
+            entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.ContentConfirmed, Completed = probe!.Completed }, token).ConfigureAwait(false);
+            var completed = await finalization.CompleteAsync(request, probe!, token).ConfigureAwait(false);
+            if ((completed & ~entry.Required) != 0 || (completed & entry.Completed) != entry.Completed)
+                throw new InvalidDataException("Finalization returned inconsistent completed steps.");
+            if (completed != entry.Required)
+            {
+                // Original persons/link/fax operations can commit separately. Persist known progress without
+                // claiming rollback, checkpointing the draft or automatically replaying any server operation.
+                if (completed != entry.Completed)
+                {
+                    using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    entry = await AdvanceAsync(entry, entry with { Completed = completed }, partialDeadline.Token).ConfigureAwait(false);
+                }
+                return FromEntry(entry, DocumentSaveIssue.FinalizationIncomplete);
+            }
+            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+            {
+                entry = await AdvanceAsync(entry, entry with { Completed = completed, Phase = DocumentSavePhase.Finalized }, recordDeadline.Token).ConfigureAwait(false);
+                entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
+            }
+            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            ImmutableArray<DocumentSaveIssue> optional;
+            try
+            {
+                optional = await followUps.RunAsync(request, entry.Identities!, token).ConfigureAwait(false);
+                if (optional.IsDefault || optional.Length > 64 || optional.Any(issue => !Enum.IsDefined(issue)))
+                    throw new InvalidDataException("Invalid optional action outcomes.");
+            }
+            catch (Exception error)
+            {
+                DiagnosticFailure(entry.OperationId, entry.Phase, error);
+                optional = [error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed];
+            }
+            return FromEntry(entry, DocumentSaveIssue.None) with { FollowUpIssues = optional };
+        }
+        catch (Exception error)
+        {
+            DiagnosticFailure(entry.OperationId, entry.Phase, error);
+            var issue = error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed;
+            if (dispatched) return FromEntry(entry, issue);
+            if (owned) return await AbortAsync(entry, issue, DocumentSaveOutcome.NotStarted).ConfigureAwait(false);
+            return FromEntry(entry, DocumentSaveIssue.JournalUnavailable, DocumentSaveOutcome.NotStarted);
+        }
+    }
+
+    /// <summary>Conditionally records one complete durable observation before publishing its phase to callers/logs.</summary>
+    private async Task<DocumentSaveJournalEntry> AdvanceAsync(DocumentSaveJournalEntry before,
+        DocumentSaveJournalEntry next, CancellationToken token)
+    {
+        next = next with { Revision = checked(before.Revision + 1) }; DocumentSaveJournalRules.ValidateTransition(before, next);
+        await journal.WriteAsync(next, before.Revision, token).ConfigureAwait(false);
+        try { DocumentSaveDiagnosticEvents.Phase(logger, next.OperationId, next.Phase); } catch { }
+        return next;
+    }
+
+    /// <summary>Records known no-effects completion before deleting any own evidence; failed persistence retains resources.</summary>
+    private async Task<DocumentSaveResult> AbortAsync(DocumentSaveJournalEntry entry, DocumentSaveIssue issue, DocumentSaveOutcome outcome)
+    {
+        try
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var durable = await journal.ReadAsync(entry.OperationId, deadline.Token).ConfigureAwait(false);
+            if (durable is null) throw new InvalidDataException("Owned save journal disappeared.");
+            DocumentSaveJournalRules.Validate(durable);
+            if (durable.ActorId != entry.ActorId || durable.Mode != entry.Mode || durable.ArchiveId != entry.ArchiveId ||
+                durable.Identities is not null) throw new InvalidDataException("Owned save journal changed.");
+            entry = await AdvanceAsync(durable, durable with { Phase = DocumentSavePhase.Aborted }, deadline.Token).ConfigureAwait(false);
+            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+        }
+        catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.JournalUnavailable; }
+        return FromEntry(entry, issue, outcome);
+    }
+
+    /// <summary>Separately drains/deletes each adapter's own registered files; cleanup failure cannot revoke a confirmed save.</summary>
+    private async Task ReleaseOwnedAsync(Guid operationId)
+    {
+        foreach (var release in new Func<CancellationToken, Task>[]
+            { token => staging.ReleaseAsync(operationId, token), token => preparation.ReleaseAsync(operationId, token) })
+        {
+            try { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await release(deadline.Token).ConfigureAwait(false); }
+            catch (Exception error) { DiagnosticFailure(operationId, DocumentSavePhase.Completed, error); }
+        }
+    }
+
+    /// <summary>Reports only fixed phase/type diagnostics; sink failure cannot change save ownership or its original result.</summary>
+    private void DiagnosticFailure(Guid id, DocumentSavePhase phase, Exception error)
+    {
+        try { DocumentSaveDiagnosticEvents.Failure(logger, id, phase, error.GetType().Name); } catch { }
+    }
+
+    /// <summary>Maps recorded evidence without inventing IDs or completing missing required steps.</summary>
+    private static DocumentSaveResult FromEntry(DocumentSaveJournalEntry entry, DocumentSaveIssue issue, DocumentSaveOutcome? outcome = null) =>
+        new(entry.OperationId, outcome ?? (entry.Phase is DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed
+            ? DocumentSaveOutcome.Committed : entry.Phase == DocumentSavePhase.Aborted ? DocumentSaveOutcome.NotStarted : DocumentSaveOutcome.OutcomeUnknown),
+            entry.Phase, entry.Identities, entry.Required, entry.Completed, issue, [])
+        { Backend = entry.Backend };
+
+    /// <summary>Returns a no-effects queue/admission result with no fabricated target identities.</summary>
+    private static DocumentSaveResult Empty(Guid id, DocumentSaveIssue issue) =>
+        new(id, DocumentSaveOutcome.NotStarted, DocumentSavePhase.Accepted, null, DocumentSaveRequiredSteps.None,
+            DocumentSaveRequiredSteps.None, issue, []);
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        bool cancel;
+        lock (admissionSync) { cancel = !closing; if (cancel) { closing = true; queue.Writer.TryComplete(); } }
+        // External cancellation callbacks must not run under the admission invariant or on the caller's UI context.
+        if (cancel) await lifetime.CancelAsync().ConfigureAwait(false);
+        await consumer.ConfigureAwait(false);
+        lifetime.Dispose();
+    }
+
+    /// <summary>One bounded queue item; the coordinator owns completion and the caller supplies cancellation only.</summary>
+    private sealed record Job(Guid Id, DocumentSaveRequest? Request, CancellationToken Token)
+    {
+        /// <summary>Monotonic admission instant includes waiting time in the operation deadline.</summary>
+        internal long AcceptedAt { get; } = Stopwatch.GetTimestamp();
+        /// <summary>Owned asynchronous completion; producers cannot execute continuations inside admission/consumer state.</summary>
+        internal TaskCompletionSource<DocumentSaveResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+}

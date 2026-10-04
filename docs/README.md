@@ -11,6 +11,15 @@
 [Тестовая Windows x64 публикация](deployment-stand.md) описывает single-file
 apphosts и общий private .NET runtime; это ранняя упаковка, не полная приёмка B20.
 
+[Текущий B13 save/recovery](features/document-save-progress.md) разделяет уже
+реализованную логику, оставшиеся adapters/visual/tests и production master gates.
+После supported-capability B12 приёмки миграция продолжается по этому заданию.
+
+[Аудит DIV-001–123 и DataAccess-контрактов](audits/div-dataaccess-contracts.md)
+содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
+source-based задачи восстановления. Предыдущий `StandVerified` не доказывает
+соответствие новому ограничению неизменности контрактов DocView ↔ SQL Server.
+
 Новый DocView разрабатывается с нуля на C# / .NET 10 / WPF без XAML.
 Правила поведения устанавливает legacy, архитектурные ограничения —
 [AGENTS.md](../AGENTS.md). Выполнен первоначальный анализ и реализован первый
