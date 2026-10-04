@@ -12,7 +12,7 @@ public static partial class BmpTiffDocumentOutputWriter
     {
         int edits = 0; long characters = 0;
         if (plan.SourceCodePage is <= 0 || plan.FirstSaveUnixSeconds is <= 0) throw new ArgumentException("Invalid raster annotation profile.");
-        foreach (var page in plan.Pages)
+        foreach (var page in plan.Pages.Where(page => page.Page.Raster is not null))
         {
             if (!page.RemovedOrdinals.IsDefaultOrEmpty || page.HasModifiedLayers != !page.Edits.IsDefaultOrEmpty)
                 throw new UnsupportedDocumentFeaturesException();

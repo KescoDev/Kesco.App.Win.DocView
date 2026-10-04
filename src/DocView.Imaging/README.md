@@ -240,7 +240,13 @@ serializer/geometry for Keep, with the captured encoding/time, or the existing t
 compositor for explicit Burn. Registration of tag32932 is local to each writer;
 closed reopen checks the raw payload digest or absence alongside the pixel digest.
 Burn adds only one BGRA tile; filters in the viewer do not remove saved notes.
-Mixed inputs and broader BMP color/alpha/precision remain gated pending their adapters.
+Inserted canonical BMP pages can now share a classic TIFF output with native TIFF
+pages. RawOutput keeps existing TIFF chunks/metadata and directly writes BMP Deflate
+tiles using this same generation core. First included TIFF chooses container endian;
+heterogeneous TIFF endian stays unsupported. BMP native binary32 DPI is written as
+an exact RATIONAL. Each inserted page has independent decoded tile/tag evidence;
+no intermediate files or BMP passthrough are used. Broader BMP color/alpha/precision
+and other raster conversion routes remain gated pending their adapters.
 Canonical BMP Gray/BW now share DIV-091 integer conversion with native output and
 preview before resampling. Unburned output is Gray8 or MSB-first BW1 MINISBLACK;
 explicit Burn converts the base first, then retains coloured notes in RGB8. Reopen

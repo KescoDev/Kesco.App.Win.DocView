@@ -13,22 +13,26 @@ namespace DocView.Imaging;
 /// Gray/BW use the same raw-sample conversion as preview. Supported Wang patches/new marks/explicit ordinal
 /// removals preserve unrelated records. Known Wang geometry composes into that same bounded tag rewrite.
 /// Alpha/colour-managed conversion, unknown/native-orientation Wang geometry,
-/// PDF/mixed-format Burn, mixed byte order and linked unknown tag graphs remain unsupported.
+/// PDF conversion, heterogeneous TIFF byte order and linked unknown tag graphs remain unsupported.
+/// Inserted canonical BMP pages share the same tile generation core as pure BMP output, without temporary files.
 /// Explicit TIFF Burn composes admitted RGB8 samples and all retained layers in bounded tiles;
 /// Preserve refuses precision/alpha/colour-management loss. The caller supplies the portable worker rasterizer.
 /// Pixel/tag/codec fidelity and large-file acceptance require the subsequent complete B12 testing phase.</remarks>
-public static class TiffDocumentOutputWriter
+public static partial class TiffDocumentOutputWriter
 {
     /// <summary>Copies included unchanged raster pages or an exact original source; streams, closes and independently reopens output.</summary>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan); var sources = new ClassicTiffOutputSource?[plan.Sources.Length];
+        var rasterSources = new BmpNativeOutputSource?[plan.Sources.Length];
         byte[] buffer = new byte[128 * 1024]; var layouts = new TiffSampleLayout?[plan.Pages.Length];
         var tags = new TagEvidence?[plan.Pages.Length];
+        var rasterDigests = new byte[]?[plan.Pages.Length];
         try
         {
             ClassicTiffOutputSource Borrow(int index) => sources[index] ??= ClassicTiffOutputSource.Open(plan.Sources[index], buffer, token);
+            BmpNativeOutputSource BorrowRaster(int index) => rasterSources[index] ??= BmpNativeOutputSource.Open(plan.Sources[index], buffer, token);
             if (passthrough)
             {
                 var source = Borrow(0);
@@ -37,11 +41,19 @@ public static class TiffDocumentOutputWriter
             }
             else
             {
-                bool little = Borrow(plan.Pages[0].Source).LittleEndian;
+                var firstTiff = plan.Pages.FirstOrDefault(page => page.Page.Tiff is not null);
+                bool little = firstTiff is null || Borrow(firstTiff.Source).LittleEndian;
                 // Admission validates every selected tag/chunk graph before private output creation. Guards keep this second-pass plan stable.
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
-                    token.ThrowIfCancellationRequested(); var page = plan.Pages[index]; var source = Borrow(page.Source);
+                    token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
+                    if (page.Page.Raster is not null)
+                    {
+                        layouts[index] = BmpTiffDocumentOutputWriter.ValidateRasterPage(page);
+                        BmpTiffDocumentOutputWriter.Preflight(BorrowRaster(page.Source), page, plan, rasterizer, token);
+                        continue;
+                    }
+                    var source = Borrow(page.Source);
                     if (source.LittleEndian != little) throw new UnsupportedDocumentFeaturesException();
                     var directory = source.ReadDirectory(page.Page.SourcePageIndex, token);
                     layouts[index] = TiffPhysicalPageEncoder.NeedsEncoding(page)
@@ -57,14 +69,20 @@ public static class TiffDocumentOutputWriter
                 writer.Header(); long nextPointer = 4;
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
-                    token.ThrowIfCancellationRequested(); var page = plan.Pages[index]; var source = Borrow(page.Source);
-                    nextPointer = writer.Page(source, source.ReadDirectory(page.Page.SourcePageIndex, token), page, index, plan.Pages.Length, nextPointer, out tags[index]);
+                    token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
+                    if (page.Page.Raster is not null)
+                        nextPointer = writer.BmpPage(BorrowRaster(page.Source), page, index, plan.Pages.Length, nextPointer, out tags[index], out rasterDigests[index]);
+                    else
+                    {
+                        var source = Borrow(page.Source);
+                        nextPointer = writer.Page(source, source.ReadDirectory(page.Page.SourcePageIndex, token), page, index, plan.Pages.Length, nextPointer, out tags[index]);
+                    }
                 }
                 output.Flush(true);
             }
-            token.ThrowIfCancellationRequested(); return Reopen(plan, passthrough, layouts, tags, buffer, token);
+            token.ThrowIfCancellationRequested(); return Reopen(plan, passthrough, layouts, tags, rasterDigests, buffer, token);
         }
-        finally { foreach (var source in sources) source?.Dispose(); }
+        finally { foreach (var source in sources) source?.Dispose(); foreach (var source in rasterSources) source?.Dispose(); }
     }
 
     /// <summary>Rejects unsupported geometry/format/layer policy and invalid ownership before source/output IO.</summary>
@@ -80,16 +98,29 @@ public static class TiffDocumentOutputWriter
             if (source is null || !PrivatePath(source.FilePath) || !paths.Add(Path.GetFullPath(source.FilePath)) ||
                 source.ExpectedBytes is < 1 or > SourcePreparationProtocol.MaximumSourceBytes || source.ExpectedPages is < 1 or > short.MaxValue ||
                 source.Sha256?.Length != 64 || source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new ArgumentException("Invalid private TIFF output source.");
+            string? format = NativeSourceFormat.FromPath(source.FilePath);
+            if (format is not ("TIF" or "BMP") || format == "BMP" && (source.ExpectedPages != 1 || source.ExpectedBytes < 54))
+                throw new UnsupportedDocumentFeaturesException();
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid TIFF output ownership.");
         int edits = 0, removed = 0; long characters = 0;
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is null || page.Page.Pdf is not null || page.Page.Raster is not null ||
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is not null ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
                 !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private TIFF output page.");
-            ValidateNativeGeometry(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
+            string? format = NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath);
+            if (page.Page.Raster is not null)
+            {
+                if (format != "BMP") throw new ArgumentException("Raster source format mismatch.");
+                _ = BmpTiffDocumentOutputWriter.ValidateRasterPage(page);
+            }
+            else
+            {
+                if (format != "TIF" || page.Page.Tiff is null) throw new ArgumentException("TIFF source format mismatch.");
+                ValidateNativeGeometry(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
+            }
             if (page.QuarterTurns is < 0 or > 3)
                 throw new UnsupportedDocumentFeaturesException();
             if (!page.RemovedOrdinals.IsDefaultOrEmpty)
@@ -113,10 +144,11 @@ public static class TiffDocumentOutputWriter
             }
         }
         if (plan.SourceCodePage is <= 0 || plan.FirstSaveUnixSeconds is <= 0) throw new ArgumentException("Invalid TIFF annotation preparation profile.");
+        BmpTiffDocumentOutputWriter.ValidateRasterAnnotations(plan);
     }
 
     private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
-    private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
+    private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Pages[0].Page.Tiff is not null && plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
         plan.Pages.Select((page, index) => page.Source == 0 && page.Page.SourcePageIndex == index && page.Annotations == NativeAnnotationOutput.Keep &&
             !WangNativeOutput.HasChanges(page) && !TiffPhysicalPageEncoder.NeedsEncoding(page)).All(value => value);
 
@@ -149,7 +181,7 @@ public static class TiffDocumentOutputWriter
 
     /// <summary>Owns a fresh output read guard/native TIFF until count, exact geometry/DPI/orientation and fingerprint agree.</summary>
     private static PreparedNativeOutput Reopen(NativeOutputPlan plan, bool passthrough, TiffSampleLayout?[] layouts,
-        TagEvidence?[] tags, byte[] buffer, CancellationToken token)
+        TagEvidence?[] tags, byte[]?[] rasterDigests, byte[] buffer, CancellationToken token)
     {
         using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (guard.Length is < 8 || guard.Length > plan.MaximumBytes) throw new FileMetadataMismatchException();
@@ -161,7 +193,8 @@ public static class TiffDocumentOutputWriter
         for (int index = 0; index < plan.Pages.Length; index++)
         {
             token.ThrowIfCancellationRequested(); var intent = plan.Pages[index];
-            var expected = TiffPhysicalPageEncoder.NeedsEncoding(intent) ? TiffPhysicalPageEncoder.OutputGeometry(intent) : intent.Page.Tiff!;
+            var expected = intent.Page.Raster is not null ? BmpTiffDocumentOutputWriter.OutputGeometry(intent) :
+                TiffPhysicalPageEncoder.NeedsEncoding(intent) ? TiffPhysicalPageEncoder.OutputGeometry(intent) : intent.Page.Tiff!;
             int width = file.GetField(TiffTag.IMAGEWIDTH)?[0].ToInt() ?? 0, height = file.GetField(TiffTag.IMAGELENGTH)?[0].ToInt() ?? 0;
             int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt(), unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
             double? x = Resolution(file, TiffTag.XRESOLUTION), y = Resolution(file, TiffTag.YRESOLUTION);
@@ -171,6 +204,7 @@ public static class TiffDocumentOutputWriter
             var actual = new NativeEditingPage(index, transpose ? height : width, transpose ? width : height,
                 transpose ? dy : dx, transpose ? dx : dy, tiff);
             if (tiff != expected || layouts[index] is { } layout && TiffSampleLayout.Read(file) != layout) throw new FileMetadataMismatchException();
+            if (rasterDigests[index] is { } digest) VerifyRasterTiles(file, actual, layouts[index]!, digest, token);
             if (tags[index] is { } tag)
             {
                 // Direct current-directory offset avoids quadratic tag scans for many edited pages.
@@ -178,7 +212,8 @@ public static class TiffDocumentOutputWriter
                 if (actualTag is null || actualTag.Length != tag.Bytes || Convert.ToHexString(SHA256.HashData(actualTag)) != tag.Sha256)
                     throw new FileMetadataMismatchException();
             }
-            if (intent.Annotations != NativeAnnotationOutput.Keep && WangTiffTagReader.ReadDirectory(guard, file.CurrentDirOffset(), token) is not null)
+            if ((intent.Annotations != NativeAnnotationOutput.Keep || intent.Page.Raster is not null && tags[index] is null) &&
+                WangTiffTagReader.ReadDirectory(guard, file.CurrentDirOffset(), token) is not null)
                 throw new FileMetadataMismatchException();
             pages.Add(actual);
             if (index < plan.Pages.Length - 1 && !file.ReadDirectory()) throw new FileMetadataMismatchException();
@@ -196,7 +231,7 @@ public static class TiffDocumentOutputWriter
     /// <summary>Borrows the exclusive output and one copy buffer; writes only selected payloads and its own sorted directory links.</summary>
     private sealed record TagEvidence(int Bytes, string Sha256);
 
-    private sealed class RawOutput(Stream output, bool little, long maximum, byte[] buffer, CancellationToken token, NativeOutputPlan plan,
+    private sealed partial class RawOutput(Stream output, bool little, long maximum, byte[] buffer, CancellationToken token, NativeOutputPlan plan,
         IAnnotationRasterizer? rasterizer)
     {
         private sealed record Entry(ushort Tag, ushort Type, uint Count, byte[] Value);
@@ -295,6 +330,12 @@ public static class TiffDocumentOutputWriter
                 entries.Add(new(32932, directory.Tags.SingleOrDefault(tag => tag.Number == 32932)?.Type ?? 1,
                     (uint)rewrittenTag.Length, pointer));
             }
+            return FinishDirectory(entries, page, count, previousPointer);
+        }
+
+        /// <summary>Links one complete sorted IFD for either original TIFF or inserted BMP; caller owns payload/chunk evidence.</summary>
+        private long FinishDirectory(List<Entry> entries, int page, int count, long previousPointer)
+        {
             entries.Add(new(254, 4, 1, Value(2))); // Source SetPageTiffTags sets NewSubfileType.PAGE for rewritten page containers.
             byte[] pageNumber = new byte[4]; Put16(pageNumber, checked((ushort)page)); Put16(pageNumber.AsSpan(2), checked((ushort)count));
             entries.Add(new(297, 3, 2, pageNumber));

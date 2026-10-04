@@ -27,10 +27,7 @@ public static partial class BmpTiffDocumentOutputWriter
             BmpNativeOutputSource Borrow(int index) => sources[index] ??= BmpNativeOutputSource.Open(plan.Sources[index], buffer, token);
             foreach (var page in plan.Pages)
             {
-                token.ThrowIfCancellationRequested(); Borrow(page.Source).Confirm(page.Page);
-                if (page.Edits.IsDefaultOrEmpty) continue;
-                if (page.Annotations == NativeAnnotationOutput.Keep) _ = WangNativeOutput.PrepareNewRaster(page, plan, token);
-                else TiffBurnAnnotations.ForRaster(page, plan, rasterizer, token).Preflight(token);
+                Preflight(Borrow(page.Source), page, plan, rasterizer, token);
             }
             using (var output = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, buffer.Length))
             {
@@ -41,31 +38,13 @@ public static partial class BmpTiffDocumentOutputWriter
                     for (int index = 0; index < plan.Pages.Length; index++)
                     {
                         token.ThrowIfCancellationRequested(); var intent = plan.Pages[index]; var geometry = Geometry(intent, index);
-                        var layout = Layout(intent); byte[] encoded = layout.Channels == 3 ? pixels : new byte[Tile * Tile * layout.Bits / 8];
+                        var layout = Layout(intent);
                         SetTags(tiff, geometry.Tiff!, layout, index, plan.Pages.Length);
                         tags[index] = WriteAnnotations(tiff, intent, plan, token);
-                        var burn = intent.Annotations == NativeAnnotationOutput.Burn && !intent.Edits.IsDefaultOrEmpty
-                            ? TiffBurnAnnotations.ForRaster(intent, plan, rasterizer, token) : null;
-                        var frame = burn is null ? null : new PageFrame(1, Tile, Tile, new byte[Tile * Tile * 4], 0);
-                        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                        int across = ((int)geometry.Width + Tile - 1) / Tile, down = ((int)geometry.Height + Tile - 1) / Tile;
-                        for (int tile = 0; tile < across * down; tile++)
-                        {
-                            FillTile(Borrow(intent.Source), intent, tile % across * Tile, tile / across * Tile,
-                                (int)geometry.Width, (int)geometry.Height, window, pixels, token);
-                            int left = tile % across * Tile, top = tile / across * Tile;
-                            int columns = Math.Min(Tile, (int)geometry.Width - left), rows = Math.Min(Tile, (int)geometry.Height - top);
-                            ConvertBase(pixels, intent.Color, columns, rows, token);
-                            if (burn is not null)
-                            {
-                                BurnTile(burn, frame!, pixels, left, top, columns, rows, token);
-                            }
-                            if (layout.Channels == 1) PackMonochrome(pixels, encoded, layout.Bits, columns, rows, token);
-                            digest.AppendData(encoded);
-                            if (tiff.WriteEncodedTile(tile, encoded, encoded.Length) < 0) throw new IOException("TIFF conversion tile write failed.");
-                        }
+                        digests[index] = EncodeTiles(Borrow(intent.Source), intent, plan, window, pixels, rasterizer, token,
+                            (tile, encoded) => { if (tiff.WriteEncodedTile(tile, encoded, encoded.Length) < 0) throw new IOException("TIFF conversion tile write failed."); });
                         if (!tiff.WriteDirectory()) throw new IOException("TIFF conversion directory write failed.");
-                        pages.Add(geometry); digests[index] = digest.GetHashAndReset();
+                        pages.Add(geometry);
                     }
                 }
                 token.ThrowIfCancellationRequested(); output.Flush(flushToDisk: true);
@@ -93,12 +72,8 @@ public static partial class BmpTiffDocumentOutputWriter
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid BMP output ownership.");
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page?.Raster is not { } raster ||
-                page.Crop is null || page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid BMP output page.");
-            raster.Validate(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
-            // LibTiff's paired resolution field cannot represent one absent axis through SetField.
-            if (raster.Orientation != 1 || (page.Page.DpiX is null) != (page.Page.DpiY is null))
-                throw new UnsupportedDocumentFeaturesException();
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length) throw new ArgumentException("Invalid BMP output page.");
+            ValidateRasterPage(page);
         }
         ValidateAnnotations(plan);
     }

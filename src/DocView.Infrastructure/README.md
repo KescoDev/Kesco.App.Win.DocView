@@ -3,8 +3,9 @@
 Editing artifacts distinguish actual `SourceFormat` from preferred TIF/PDF output.
 Local JPG/PNG/BMP imports keep an immutable original-format lease through graph/
 undo ownership and render through the isolated raster backend. Native output admits
-PDF/JPEG sets through a separate exact-JPEG stream/physical-DPI gate, and canonical
-BMP24-only sets through the bounded TIFF writer with explicit note Keep/Burn/Remove.
+PDF/JPEG sets through a separate exact-JPEG stream/physical-DPI gate, and
+canonical BMP24 alone or mixed with classic TIFF through bounded TIFF writers with
+explicit note Keep/Burn/Remove.
 Other local raster conversions still return explicit unsupported. Both adapter and Application
 validate output coordinates with `EditingOutputGeometry`; pixels and PDF points are
 never equated. No preview substitutes for the save master.

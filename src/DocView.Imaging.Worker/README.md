@@ -84,7 +84,10 @@ compositor for explicit tiled Burn; unsupported encoding/geometry fails in admis
 Canonical BMP Gray/BW uses the same raw-sample conversion for preview and output;
 unburned output is Gray8/BW1 and Burn retains layer colours in RGB8. Its mono preview
 holds two crop rows and bounded viewport buffers under the existing job/deadline.
-Unsupported mixed/profile conversions fail before output publication.
+Mixed classic TIFF/BMP pages use the raw TIFF writer, which writes generated BMP
+tiles directly while preserving surrounding native TIFF pages. Same source admission,
+layer policy and reopen evidence apply; heterogeneous TIFF endian and broader
+profile/format conversions fail before output publication.
 No whole-page raster replaces PDF content. Unsupported flags/appearance cases
 still fail; native corpus/GUI/performance acceptance remains pending (DIV-097).
 

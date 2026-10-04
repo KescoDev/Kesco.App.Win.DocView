@@ -51,7 +51,7 @@ internal static class TiffPhysicalPageEncoder
         int channels = burn ? 3 : monochrome ? 1 : samples.Channels;
         int stride = checked(TileSize * bits * channels / 8); var pixels = new byte[stride * TileSize];
         var frame = burn ? new PageFrame(1, TileSize, TileSize, new byte[TileSize * TileSize * 4], 0) : null;
-        using var bounded = new LimitedStream(output, maximumBytes, token);
+        using var bounded = new BoundedTiffOutputStream(output, maximumBytes, token);
         for (int tile = 0; tile < count; tile++)
         {
             token.ThrowIfCancellationRequested(); Array.Clear(pixels); int left = tile % across * TileSize, top = tile / across * TileSize;
@@ -138,21 +138,4 @@ internal static class TiffPhysicalPageEncoder
         };
     }
 
-    /// <summary>Borrows the exclusive file without disposing it; codecs cannot exceed byte/cancellation bounds, including final flush.</summary>
-    private sealed class LimitedStream(Stream output, long maximum, CancellationToken token) : Stream
-    {
-        public override bool CanRead => false;
-        public override bool CanSeek => false;
-        public override bool CanWrite => true;
-        public override long Length => output.Length;
-        public override long Position { get => output.Position; set => throw new NotSupportedException(); }
-        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
-        public override void Write(ReadOnlySpan<byte> buffer)
-        { token.ThrowIfCancellationRequested(); if (output.Position > maximum - buffer.Length) throw new UnsupportedDocumentFeaturesException(); output.Write(buffer); }
-        public override void WriteByte(byte value) { Span<byte> one = stackalloc byte[1]; one[0] = value; Write(one); }
-        public override void Flush() { token.ThrowIfCancellationRequested(); output.Flush(); }
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-        public override void SetLength(long value) => throw new NotSupportedException();
-    }
 }

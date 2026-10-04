@@ -95,6 +95,34 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Контракт mixed classic TIFF/BMP до реализации (04.10.2026)
+
+Разрешить вставленные canonical BMP24 вместе с classic TIFF в один выбранный TIF
+output. Использовать existing RawOutput: выбранные исходные TIFF chunks/tags
+сохраняются/преобразуются прежним путём, BMP samples записываются через тот же
+tile generation core, что pure-BMP writer, непосредственно в зарегистрированный
+итоговый файл. Нет промежуточных файлов, whole-page raster или повторного открытия
+нового файла как исходника. Admission всех выбранных source hash/facts/слоёв
+предшествует созданию output. Owned BMP/TIFF guards остаются открыты до receipt.
+
+Порядок/page numbers — текущий graph. Byte order определяется первым включённым
+TIFF; прочие TIFF должны иметь тот же порядок (прежнее ограничение raw writer).
+BMP RGB8/Gray8/BW1 samples/Deflate endian-neutral. Собственные directory values/DPI
+записывать в выбранном порядке; density — exact binary32, представимый RATIONAL,
+без скрытого default/rounding вне существующей TIFF границы. Wang envelope имеет
+свой codec и не меняет byte order из-за контейнера.
+
+Для BMP Keep/Burn/Remove и layout — прежний контракт. Closed reopen дополнительно
+сверяет BMP tile count/layout, digest decoded samples и tag presence/length/hash;
+существующие TIFF остаются под их native metadata/geometry/tag проверкой. TIFF
+passthrough разрешён лишь whole unchanged real TIFF, никогда mixed или BMP.
+Неподдержанный BMP profile, source format/hash, heterogeneous TIFF endian или native
+annotation capability сохраняет draft и даёт отказ до publication. PDF/TIF merge,
+JPEG/PNG→TIF и broader format conversion остаются отдельными возможностями.
+Приёмка после всей logic/visual: оба порядка BMP/TIFF, reorder/repeats/selected subset,
+all D4/crop, known/missing/asymmetric DPI, Keep/Burn/Remove, TIFF tags/raw chunks,
+II/MM output, mixed-endian rejection, output limits/kill/cleanup, independent reader.
+
 ### Контракт canonical BMP Gray/BW до реализации (04.10.2026)
 
 Расширить только проверенный BMP24 путь, сохраняя пределы geometry/profile/bytes.
@@ -206,9 +234,19 @@ Codepage явно передаётся provider из startup `DocumentAnnotation
 unknown, угадывания по локали ОС нет. Config/IPC acceptance ещё не выполнена.
 Canonical BMP mono preview/output подключены: общий integer luma/threshold до
 viewport interpolation, Gray8/BW1 либо RGB8 после явного Burn цветных слоёв,
-actual layout/digest reopen. Другие BMP profiles и JPEG/PNG mono,
-прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
+actual layout/digest reopen.
+Mixed classic TIFF/BMP output подключён через direct raw writer/common BMP tile core;
+byte order выбирает первая TIFF page, existing TIFF metadata сохраняется прежним
+путём, inserted BMP page имеет отдельные decoded tile/tag доказательства reopen.
+Это native preparation; independent-reader/новые tests/GUI ещё не приняты.
+Другие BMP profiles, JPEG/PNG mono, прочие raster→TIF/PDF и GIF остаются
+explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
+
+После подключения mixed classic TIFF/BMP (04.10.2026): focused format/verify,
+Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
+PASS (25 s), plan consistency 42/21. Это не новые mixed native/II-MM/DPI/tag/sample
+vectors или GUI; они следуют полной logic/visual B12.
 
 После подключения canonical BMP Gray/BW (04.10.2026): focused format/verify,
 Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
