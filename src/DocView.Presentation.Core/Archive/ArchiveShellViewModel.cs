@@ -101,6 +101,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public async Task ReplayHistoryAsync(bool forward, int count = 1)
     {
         if (!CanUseHistory || history is null || !(forward ? history.CanRedo : history.CanUndo)) return;
+        if (!await Workspace.PrepareNavigationAsync()) return;
         if (Workspace.IsShared) { await history.ReplayAsync(forward, count); if (!view.Closing) await Workspace.RefreshAsync(); }
         else await new ArchiveInteractionService(archive).ReplayHistoryAsync(history, forward, count, () => !view.Closing);
         Workspace.ReconcileSelection();
@@ -115,7 +116,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         commands.Add(key, command); return command;
     }
     /// <summary>Central policy shared by toolbar/menu/key adapters; unknown presentation-only actions are enabled until close.</summary>
-    public bool CanExecute(string key) => !view.Closing && (key switch
+    public bool CanExecute(string key) => !view.Closing && !Workspace.IsPreparingNavigation && (key switch
     {
         "Archive.Refresh" => !Workspace.IsBusy && folders.ActiveEditor is null && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true,
         "Archive.Cancel" => Workspace.IsBusy || Workspace.IsCardBusy || archive.Preview?.IsBusy == true || archive.Messages?.IsBusy == true || archive.ReadMarks?.IsBusy == true,

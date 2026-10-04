@@ -152,7 +152,7 @@ internal sealed partial class MainWindow
         Item(doc, "Открыть в новом окне (Ctrl+W)", "Menu.NewWindow", documentWindowFactory is null ? null : OpenCurrentDocumentAsync);
         Item(doc, "Свойства…", "Menu.Properties", propertiesWindowFactory is null ? null : OpenPropertiesAsync); Separator(doc); Item(doc, "Выход из программы", "Menu.Exit", () => { Close(); return Task.CompletedTask; });
         var view = Group("Вид", "Menu.View"); Item(view, "Обновить", "Menu.Refresh", workspace.RefreshAsync, refresh);
-        Item(view, "Очистить выделение", "Menu.ClearSelection", () => { workspace.ClearSelection(); return Task.CompletedTask; });
+        Item(view, "Очистить выделение", "Menu.ClearSelection", workspace.ClearSelectionAsync);
         Item(view, "Группировка…", "Menu.Grouping", OpenCatalogGroupingAsync); Item(view, "Фильтр…", "Menu.Filter", OpenCatalogFilterAsync); Separator(view);
         Item(view, "Отображать сообщения", "Menu.ShowMessages", () => model.Messages?.SetVisibleAsync(!model.Messages.IsVisible) ?? Task.CompletedTask);
         var page = new MenuItem { Header = "Страница" }; view.Items.Add(page);
@@ -213,7 +213,7 @@ internal sealed partial class MainWindow
         try
         {
             var selected = await dialog.EditAsync(); catalogDialog = null;
-            if (!closing && selected is not null) { model.DeactivateReadContext(); workspace.Catalog.ConfigureSort(display.Profile(DocView.Application.DocumentListStyle.Catalog).Sort); await workspace.Catalog.SavePreferencesAsync(selected, prefs); workspace.ShowCatalogState(); }
+            if (!closing && selected is not null) await workspace.SaveCatalogPreferencesAsync(selected, prefs);
         }
         finally { catalogDialog = null; UpdateState(); }
     }
@@ -233,7 +233,7 @@ internal sealed partial class MainWindow
             if (closing || choice is null) return;
             var prefs = snapshot ?? new CatalogPreferences(choice == 0 ? null : choice);
             var changed = new CatalogPreferences(choice == 0 ? null : choice, prefs.Grouping, prefs.IncludeSublevels, prefs.DocumentDateFilter, prefs.ArchiveDateFilter);
-            model.DeactivateReadContext(); workspace.Catalog.ConfigureSort(display.Profile(DocView.Application.DocumentListStyle.Catalog).Sort); await workspace.Catalog.SavePreferencesAsync(changed, snapshot); workspace.ShowCatalogState();
+            await workspace.SaveCatalogPreferencesAsync(changed, snapshot);
         }
         finally { catalogDialog = null; UpdateState(); }
     }

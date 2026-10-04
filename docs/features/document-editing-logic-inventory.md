@@ -65,7 +65,9 @@ GUI corpus, debug и только затем отметить проверенн
 Следующее подключение вводит common UI-context host, explicit readonly editor
 entry, independent captured editor windows, pre-teardown shutdown review и
 root-queue file/UDP revalidation. Shared signing preparation дополнена DIV-117.
-Это interim visual adapter; main embedded transition, monitor physical metadata,
-import/groups/stamps/context menus ещё впереди. Existing 4 architecture tests и
-build не заменяют новые B12 functional/native/GUI/performance cases; статус и
-Tests в реестре по-прежнему InProgress/blank.
+Последующие изменения подключили main embedded transition, conservative monitor
+metadata, import/groups/stamps/context menus. Общий guard выполняется до замены
+workspace/variant, отказ восстанавливает выбранную строку/реализованный узел;
+контекстные рабочие dialogs используют DIV-119. Existing regressions/build не
+заменяют новые B12 functional/native/GUI/performance cases; статус пока
+InProgress, этап приёмки должен отдельно подтвердить все строки inventory.

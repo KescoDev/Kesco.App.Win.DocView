@@ -13,7 +13,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>Initial desktop entry hosts the source-shaped editor independently of readonly navigation.
 /// It owns its VM, surface and source observer; registry/artifact ownership remains with the common host.
 /// A refused leave retains the window/resources. Actual closure follows accepted leave and observed drain,
-/// never a fake save or a finally block that closes after dirty Cancel. Full main-panel hookup is still pending.</remarks>
+/// never a fake save or a finally block that closes after dirty Cancel. Main-panel views use the same host through the inline pane.</remarks>
 internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
 {
     private readonly DocumentEditorSurface surface;

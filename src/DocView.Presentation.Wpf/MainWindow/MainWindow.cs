@@ -56,6 +56,8 @@ internal sealed partial class MainWindow : Window
     private readonly Button undoWork, redoWork, clearHistory;
     private readonly TextBlock historyStatus;
     private readonly DataGrid documents;
+    private TreeView? navigationTree;
+    private bool restoringTreeSelection;
     private IAsyncDisposable? workViewModel;
     private Window? workWindow;
     private readonly MessagePane? messagePane;
@@ -168,7 +170,7 @@ internal sealed partial class MainWindow : Window
         }
         historyStatus = new TextBlock { Margin = new Thickness(8, 2, 8, 2), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(historyStatus, "Archive.HistoryStatus");
-        var tree = new TreeView { Margin = new Thickness(0), BorderBrush = Brushes.LightGray };
+        var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = Brushes.LightGray };
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Folders)));
         var treeStyle = new Style(typeof(TreeViewItem));
@@ -184,13 +186,22 @@ internal sealed partial class MainWindow : Window
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
         tree.SelectedItemChanged += async (_, e) =>
         {
-            if (model.IsReconcilingSelection || workspace.IsApplyingState) return;
-            if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
-            if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
-            { await RunAsync(() => SelectSearchNodeAsync(found)); return; }
-            if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) await RunAsync(() => workspace.SelectAsync(folder));
-            else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) await RunAsync(() => workspace.SelectAsync(catalogNode));
-            else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) await RunAsync(() => workspace.SelectAsync(pinned));
+            if (model.IsReconcilingSelection || workspace.IsApplyingState || restoringTreeSelection) return;
+            long refusal = workspace.NavigationRefusalVersion; var origin = workspace.ReadContext;
+            try
+            {
+                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
+                if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
+                { await RunAsync(() => SelectSearchNodeAsync(found)); return; }
+                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) await RunAsync(() => workspace.SelectAsync(folder));
+                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) await RunAsync(() => workspace.SelectAsync(catalogNode));
+                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) await RunAsync(() => workspace.SelectAsync(pinned));
+            }
+            finally
+            {
+                if (workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
+                    RestoreTreeSelection(tree, e.OldValue, e.NewValue);
+            }
         };
         tree.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(async (_, e) =>
         {
@@ -317,7 +328,7 @@ internal sealed partial class MainWindow : Window
             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
             if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; await RunAsync(OpenCurrentDocumentAsync); }
             if (Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
-            { e.Handled = true; await ((AsyncUiCommand)(e.Key == Key.Y ? redoWork : undoWork).Command).ExecuteAsync(); }
+            { if (contentSurface?.InlineEditorHasKeyboardFocus == true) return; e.Handled = true; await ((AsyncUiCommand)(e.Key == Key.Y ? redoWork : undoWork).Command).ExecuteAsync(); }
         };
         UpdateState();
     }
@@ -427,6 +438,10 @@ internal sealed partial class MainWindow : Window
     }
     private void UpdateState()
     {
+        contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
+            workWindow is not null || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
+        if (navigationTree is not null) navigationTree.IsEnabled = !workspace.IsPreparingNavigation;
+        if (documents is not null) documents.IsEnabled = !workspace.IsPreparingNavigation;
         ApplyDisplayProfile();
         SyncVisibleSelection();
         shell.UpdateViewState(new(closing, workWindow is not null, catalogDialog is not null, searchActionBusy));
@@ -461,10 +476,12 @@ internal sealed partial class MainWindow : Window
     private FrameworkElement CreatePreviewPane()
     {
         if (model.Preview is null) return new TextBlock { Text = "Просмотр документа недоступен." };
-        return contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
+        contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
-            editingEntry: (editingResources as DocumentEditingRuntime)?.CreateEntry(model.Preview, this),
-            stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null);
+            stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null,
+            embeddedRuntime: editingResources as DocumentEditingRuntime);
+        if (contentSurface.InlineEditor is { } pane) workspace.ConfigureNavigationGuard(pane.PrepareNavigationAsync, logger);
+        return contentSurface;
     }
 
     private void UpdatePreview()
@@ -476,9 +493,9 @@ internal sealed partial class MainWindow : Window
     private bool CanRenameFolder() => shell.CanRenameFolder;
 
     /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
-    private Task OpenRenameAsync()
+    private async Task OpenRenameAsync()
     {
-        if (!CanRenameFolder()) return Task.CompletedTask;
+        if (!CanRenameFolder() || !await workspace.PrepareNavigationAsync() || !CanRenameFolder()) return;
         var edit = folderViewModel.BeginRename();
         folderEditor = new FolderNameWindow(edit, logger: logger) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -488,7 +505,7 @@ internal sealed partial class MainWindow : Window
             UpdateState();
         };
         folderEditor.Show(); UpdateState();
-        return Task.CompletedTask;
+        return;
     }
 
     private bool CanCreateFolder() => shell.CanCreateFolder;
@@ -513,6 +530,7 @@ internal sealed partial class MainWindow : Window
             if (!workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanMove || source?.Key != model.SelectedFolder?.Key) return;
             await RunAsync(async () =>
             {
+                if (!await workspace.PrepareNavigationAsync() || !folderViewModel.CanMove) return;
                 var operation = folderViewModel.BeginMove(); drag = operation; destination = null; UpdateState();
                 try
                 {
@@ -550,9 +568,10 @@ internal sealed partial class MainWindow : Window
     }
 
     /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
-    private Task OpenMoveAsync()
+    private async Task OpenMoveAsync()
     {
-        if (closing || !workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanMove) return Task.CompletedTask;
+        if (closing || !workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanMove) return;
+        if (!await workspace.PrepareNavigationAsync() || !folderViewModel.CanMove) return;
         var operation = folderViewModel.BeginMove();
         folderEditor = new FolderMoveWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -561,13 +580,14 @@ internal sealed partial class MainWindow : Window
             if (!closing) await RunAsync(() => folderViewModel.CompleteAsync(operation));
             UpdateState();
         };
-        folderEditor.Show(); UpdateState(); return Task.CompletedTask;
+        folderEditor.Show(); UpdateState();
     }
 
     /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
-    private Task OpenDeleteAsync()
+    private async Task OpenDeleteAsync()
     {
-        if (closing || !workspace.IsWork || workWindow is not null || catalogDialog is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanDelete) return Task.CompletedTask;
+        if (closing || !workspace.IsWork || workWindow is not null || catalogDialog is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanDelete) return;
+        if (!await workspace.PrepareNavigationAsync() || !folderViewModel.CanDelete) return;
         var operation = folderViewModel.BeginDelete();
         folderEditor = new FolderDeleteWindow(operation) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -576,13 +596,13 @@ internal sealed partial class MainWindow : Window
             if (!closing) await RunAsync(() => folderViewModel.CompleteAsync(operation));
             UpdateState();
         };
-        folderEditor.Show(); UpdateState(); return Task.CompletedTask;
+        folderEditor.Show(); UpdateState();
     }
 
     /// <summary>Captures the destination once; confirmed creation selects its new child even if navigation moved during the write.</summary>
-    private Task OpenCreateAsync()
+    private async Task OpenCreateAsync()
     {
-        if (!CanCreateFolder()) return Task.CompletedTask;
+        if (!CanCreateFolder() || !await workspace.PrepareNavigationAsync() || !CanCreateFolder()) return;
         var edit = folderViewModel.BeginCreate();
         folderEditor = new FolderNameWindow(edit, create: true, logger: logger) { Owner = this };
         folderEditor.Closed += async (_, _) =>
@@ -592,7 +612,7 @@ internal sealed partial class MainWindow : Window
             UpdateState();
         };
         folderEditor.Show(); UpdateState();
-        return Task.CompletedTask;
+        return;
     }
 
     private int? OwnEmployeeId => shell.OwnEmployeeId;
@@ -602,7 +622,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Forwards captured selection to the shared controller and owns the asynchronous composer window lifetime.</summary>
     private async Task OpenSendAsync()
     {
-        if (!CanOpenSend) return;
+        if (!CanOpenSend || !await workspace.PrepareNavigationAsync() || !CanOpenSend) return;
         var source = model.SelectedFolder!.Key;
         var context = await interactions.PrepareCapturedSendAsync(source, CapturedDocuments());
         if (closing || workWindow is not null || !workspace.IsWork || model.SelectedFolder?.Key != context.Source) return;
@@ -635,10 +655,10 @@ internal sealed partial class MainWindow : Window
     private Task MarkMessagesAsync(bool readOnly) => shell.MarkSelectedAsync(readOnly);
 
     /// <summary>Opens the queued batch controller with immutable document identities and reconciles the owner after any attempted write.</summary>
-    private Task OpenWorkBatchAsync(bool ending)
+    private async Task OpenWorkBatchAsync(bool ending)
     {
+        if (!shell.CanEditWork || !await workspace.PrepareNavigationAsync() || !shell.CanEditWork) return;
         var ids = CapturedDocumentIds();
-        if (!shell.CanEditWork) return Task.CompletedTask;
         var operation = workBatchFactory!(model.SelectedFolder!.Key, ids, ending); workViewModel = operation;
         workWindow = new WorkBatchWindow(operation, logger) { Owner = this };
         workWindow.Closed += async (_, _) =>
@@ -647,13 +667,13 @@ internal sealed partial class MainWindow : Window
             if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
             UpdateState();
         };
-        workWindow.Show(); UpdateState(); return Task.CompletedTask;
+        workWindow.Show(); UpdateState();
     }
 
     /// <summary>Captures a code or opens an empty lookup; the controller owns document actions and owner reconciliation.</summary>
-    private Task OpenDocumentWorkAsync(int? documentId)
+    private async Task OpenDocumentWorkAsync(int? documentId)
     {
-        if (!CanOpenDocumentWork) return Task.CompletedTask;
+        if (!CanOpenDocumentWork || !await workspace.PrepareNavigationAsync() || !CanOpenDocumentWork) return;
         var operation = documentWorkFactory!(shell.WorkEmployeeId!.Value); workViewModel = operation;
         workWindow = new DocumentWorkWindow(operation, documentId, logger) { Owner = this };
         workWindow.Closed += async (_, _) =>
@@ -662,7 +682,7 @@ internal sealed partial class MainWindow : Window
             if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
             UpdateState();
         };
-        workWindow.Show(); UpdateState(); return Task.CompletedTask;
+        workWindow.Show(); UpdateState();
     }
 
     /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
@@ -711,12 +731,12 @@ internal sealed partial class MainWindow : Window
             {
                 using var reviewDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
                 var decision = await editorRuntime.PrepareShutdownAsync(reviewDeadline.Token);
-                if (!decision.Allowed) { closing = false; IsEnabled = true; return; }
+                if (!decision.Allowed) { closing = false; IsEnabled = true; UpdateState(); return; }
             }
             catch (Exception error)
             {
                 logger.LogWarning("Editor shutdown review failed with {ExceptionType}", error.GetType().Name);
-                closing = false; IsEnabled = true; return;
+                closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
         shell.UpdateViewState(new(Closing: true)); workspace.Cancel();

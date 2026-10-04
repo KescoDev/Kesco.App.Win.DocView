@@ -9,8 +9,9 @@ namespace DocView.Presentation.Core;
 public sealed class EditorAwareSignaturePreparation(PreviewViewModel preview,
     Func<DocumentSignatureScope, CancellationToken, Task<EditingHostDecision>> prepare) : ISignatureDocumentPreparation
 {
-    private readonly ReadOnlyPreviewSignaturePreparation displayed = new(preview);
     /// <inheritdoc />
     public async Task<bool> PrepareAsync(DocumentSignatureScope scope, CancellationToken token) =>
-        await displayed.PrepareAsync(scope, token) && (await prepare(scope, token)).Allowed;
+        !token.IsCancellationRequested && ReadOnlyPreviewSignaturePreparation.MatchesScope(preview, scope) &&
+        (await prepare(scope, token)).Allowed && !token.IsCancellationRequested &&
+        ReadOnlyPreviewSignaturePreparation.MatchesScope(preview, scope);
 }

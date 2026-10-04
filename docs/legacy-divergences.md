@@ -2397,3 +2397,28 @@ Catalog ACL и final commit unchanged. Это intentional visual control replace
 декодирует весь каталог. Disabled choice показывает approvals и не читает blob.
 Новые selected-only/cancel/race/visual/GUI проверки в полном B12 acceptance;
 [задание](features/document-stamps-assignment.md).
+
+## DIV-119 — разрешение встроенного черновика до контекстных рабочих действий
+
+**Источник:** `MainFormDialog.cs:On_SendMessage` 1727–1760 открывает composer
+через `SendMessage` 8470; `MessageSend` 8510 вызывает SaveActiveForm уже в
+уведомлении об отправке, затем обновляет список/переходит к следующему документу.
+`On_EndWork` 3205–3317 отдельно вызывает SaveFile до удаления расположений.
+Общие row/folder guards 3801–3906 реагируют на изменение выбора. Таким образом,
+порядок сохранения/навигации зависит от конкретной команды.
+
+**Решение агента по общему делегированию, до изменения этих входов:** единый
+Save/Discard/Cancel review встроенного редактора перед открытием sender,
+work-placement/batch и folder-operation dialogs, а также перед replay общей
+истории. Эти workflows могут записать данные и затем заменить контекст; нельзя
+откладывать решение о черновике до уже совершённой записи. Пока такой dialog
+открыт, новый inline editor не открывается. Независимые окна сохраняют свои
+собственные leases/guards. До B13 подтверждённый Save недоступен; PrepareOutput
+не заменяет его и не сбрасывает dirty.
+
+**Последствия/проверка:** review может появиться раньше, даже если пользователь
+потом закроет рабочий dialog без записи. Discard остаётся явным решением,
+Cancel не открывает dialog и не меняет read marks/расположения/selection.
+Проверить cancelled entry, повторный вход во время dialog, send-next, завершение
+работы, folder refresh и общий undo при dirty draft в итоговом B12 GUI/service
+наборе. DB schema, stored procedures и правила прав этим решением не меняются.

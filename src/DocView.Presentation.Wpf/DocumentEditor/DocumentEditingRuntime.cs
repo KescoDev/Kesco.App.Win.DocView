@@ -74,6 +74,8 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
         if (host is not null) await host.DisposeAsync().ConfigureAwait(false);
         await Owners.DisposeAsync().ConfigureAwait(false);
         await artifacts.DisposeAsync().ConfigureAwait(false);
+        foreach (var pane in panes) pane.PropertyChanged -= PaneChanged;
+        panes.Clear();
         disposed = true;
     }
 }

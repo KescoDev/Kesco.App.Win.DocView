@@ -287,8 +287,10 @@ DocumentEditorSurface provides legacy toolbar groups, recycled thumbnail rows,
 scrollable editing canvas and finite owned note/output/group dialogs. The group
 dialog loads a complete metadata-only catalog through Core/Application and never
 decodes offscreen pages; Retry is explicit and stale choices are rejected after
-actual closure. Independent application-owned editor windows remain an interim
-adapter before main-panel integration; final stage tests/GUI are still pending.
+actual closure. The main surface embeds the same editor under its variant strip;
+independent application-owned editor windows share its host. Workspace/variant
+guards resolve the draft before switching, and teardown drains visuals before the
+borrowed model. Final stage tests/GUI are still pending.
 [Visual assignment](../../docs/features/document-editor-wpf-assignment.md).
 
 DocumentStampChoiceWindow retains the source left-list/right-command grouping with

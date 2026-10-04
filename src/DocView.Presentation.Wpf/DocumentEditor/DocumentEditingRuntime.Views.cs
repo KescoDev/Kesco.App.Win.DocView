@@ -19,7 +19,8 @@ internal sealed partial class DocumentEditingRuntime
     private bool reviewingShutdown;
     internal event EventHandler? ViewsChanged;
     /// <summary>Bounded captured origins for notification subscriptions; they never grant present access.</summary>
-    internal IEnumerable<DocumentEditingOwnerKey> ViewKeys => windows.Keys.Concat(opening.Keys).Distinct();
+    internal IEnumerable<DocumentEditingOwnerKey> ViewKeys => windows.Keys.Concat(opening.Keys).Concat(embedded.Keys.Select(model => model.Key))
+        .Concat(panes.Select(pane => pane.OpeningKey).OfType<DocumentEditingOwnerKey>()).Distinct();
 
     /// <summary>Registers borrowed desktop context without starting the host before Dispatcher synchronization is installed.</summary>
     internal void ConfigureDesktop(Window owner, Func<SelectedImageFileObserver?> fileObserver)
@@ -33,7 +34,7 @@ internal sealed partial class DocumentEditingRuntime
     private Task<EditingHostDecision> PrepareScopeSignatureAsync(DocumentSignatureScope scope, CancellationToken token)
     {
         VerifyDesktop(); token.ThrowIfCancellationRequested();
-        if (reviewingShutdown || disposed || opening.Keys.Any(key => key.Image.DocumentId == scope.DocumentId &&
+        if (reviewingShutdown || disposed || opening.Keys.Concat(panes.Select(pane => pane.OpeningKey).OfType<DocumentEditingOwnerKey>()).Any(key => key.Image.DocumentId == scope.DocumentId &&
             (scope.ImageId is null || key.Image.ImageId == scope.ImageId)))
             return Task.FromResult(new EditingHostDecision(false, "Сначала завершите открытие или закрытие редактора."));
         return host is null ? Task.FromResult(new EditingHostDecision(true)) : host.PrepareScopeSignatureAsync(scope, token);
@@ -70,7 +71,7 @@ internal sealed partial class DocumentEditingRuntime
         }
         if (opening.TryGetValue(key, out var pending))
         { await pending.WaitAsync(token); if (windows.TryGetValue(key, out displayed)) Activate(displayed); return; }
-        if (windows.Count + opening.Count >= DocumentEditingOwnerRegistry.MaximumOwners)
+        if (windows.Count + opening.Count + embedded.Count + panes.Count(pane => pane.OpeningKey is not null) >= DocumentEditingOwnerRegistry.MaximumOwners)
             throw new DocumentContentException("Достигнут предел открытых редакторов.");
         var operation = OpenCoreAsync(key, owner, token); opening.Add(key, operation); ViewsChanged?.Invoke(this, EventArgs.Empty);
         try { await operation; }
@@ -117,6 +118,8 @@ internal sealed partial class DocumentEditingRuntime
         reviewingShutdown = true; bool approved = false;
         try
         {
+            foreach (var pane in panes) pane.SetSuspended(true);
+            await Task.WhenAll(panes.Select(pane => pane.DrainOpeningAsync()));
             try { await Task.WhenAll(opening.Values.ToArray()).WaitAsync(token); }
             catch (Exception failure) when (!token.IsCancellationRequested)
             { logging.CreateLogger<DocumentEditingRuntime>().LogWarning("Editor opening ended during shutdown with {ExceptionType}", failure.GetType().Name); }
@@ -131,7 +134,7 @@ internal sealed partial class DocumentEditingRuntime
         finally
         {
             // Accepted shutdown keeps admission closed while the main window tears down other still-visible children.
-            if (!approved) { reviewingShutdown = false; foreach (var window in windows.Values) window.IsEnabled = true; }
+            if (!approved) { reviewingShutdown = false; foreach (var pane in panes) pane.SetSuspended(false); foreach (var window in windows.Values) window.IsEnabled = true; }
         }
     }
 
@@ -139,12 +142,12 @@ internal sealed partial class DocumentEditingRuntime
     internal async Task ReconcileAsync(NotificationBatch batch, CancellationToken token)
     {
         VerifyDesktop(); if (reviewingShutdown || disposed) return;
-        foreach (var window in windows.Values.ToArray())
+        foreach (var model in windows.Values.Select(window => window.ViewModel).Concat(embedded.Keys).ToArray())
         {
-            var key = window.ViewModel.Key;
+            var key = model.Key;
             var dependencies = DocumentNotificationDependencies.For(key.Origin, key.Image.DocumentId);
             if (batch.RequiresReconciliation || batch.Notifications.Any(value => value.DocumentId == 0 || dependencies.Contains(value.DocumentId)))
-                await window.ViewModel.RevalidateAsync(token);
+                await model.RevalidateAsync(token);
         }
     }
 }

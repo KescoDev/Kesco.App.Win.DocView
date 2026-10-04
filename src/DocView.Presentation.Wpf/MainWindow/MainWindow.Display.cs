@@ -12,6 +12,29 @@ internal sealed partial class MainWindow
     private readonly WorkspaceDisplayViewModel display;
     private DocumentListProfile? appliedProfile;
     private bool applyingDisplay, displayReady;
+    /// <summary>Restores only already-realized tree containers after a refused guard; no timer, source read or eager expansion.</summary>
+    private void RestoreTreeSelection(TreeView tree, object? previous, object? rejected)
+    {
+        restoringTreeSelection = true;
+        try
+        {
+            TreeViewItem? old = null, next = null;
+            var pending = new Stack<DependencyObject>(); pending.Push(tree); int remaining = 16384;
+            while (pending.TryPop(out var current) && remaining-- > 0)
+            {
+                if (current is TreeViewItem item)
+                {
+                    if (ReferenceEquals(item.DataContext, previous)) old = item;
+                    if (ReferenceEquals(item.DataContext, rejected)) next = item;
+                }
+                for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(current); i++)
+                    pending.Push(System.Windows.Media.VisualTreeHelper.GetChild(current, i));
+            }
+            next?.SetCurrentValue(TreeViewItem.IsSelectedProperty, false);
+            old?.SetCurrentValue(TreeViewItem.IsSelectedProperty, true); old?.BringIntoView();
+        }
+        finally { restoringTreeSelection = false; }
+    }
     private DocumentColumnsWindow? columnsWindow;
     /// <summary>Restores current-page containers from portable selection while suppressing binding-generated commands.</summary>
     private void SyncVisibleSelection()

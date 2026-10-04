@@ -1,5 +1,13 @@
 # DocView.Presentation.Core
 
+DocumentEditorPaneViewModel owns lazy inline entry and shared-host leave before
+workspace/variant replacement. It cancels stale opening, retains a conflicted draft,
+and awaits visual drain before runtime releases its VM/lease. ArchiveWorkspaceViewModel.Navigation
+admits one finite review before clearing selection/media; Cancel/error/stale result
+preserves the context. Provider authority remains separate. Editor-aware signing
+checks the displayed scope before and after common-host preparation, including when
+the inline transition guard is installed. [Assignment](../../docs/features/document-editor-wpf-assignment.md).
+
 B12 foundations: DocumentEditingHostService owns one bounded asynchronous queue
 for shared editor view attach/leave/signing/shutdown decisions. Last-view close
 compares the reviewed graph revision through the Application owner; another view

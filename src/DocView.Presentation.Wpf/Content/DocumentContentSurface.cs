@@ -35,6 +35,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly TextBlock status = new() { Padding = new Thickness(4), TextWrapping = TextWrapping.Wrap };
     private readonly TextBox number = new() { Width = 48, MaxLength = 10, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly List<Button> commands = [];
+    private readonly WrapPanel toolbar = new() { Margin = new Thickness(0, 2, 0, 2) };
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea = new();
     private readonly ContentControl web = new();
@@ -52,9 +53,16 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     internal DocumentContentSurface(PreviewViewModel preview, ILogger logger, ElectronicFormNavigationService? forms = null,
         IReadOnlySet<string>? origins = null, Uri? fallback = null, bool mainWindow = false,
         DocumentSignaturePanelViewModel? signaturePanel = null, DocumentEditorEntryViewModel? editingEntry = null,
-        Func<DocumentContentSurface, DocumentStampEntryViewModel>? stampEntryFactory = null)
+        Func<DocumentContentSurface, DocumentStampEntryViewModel>? stampEntryFactory = null, DocumentEditingRuntime? embeddedRuntime = null)
     {
         this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
+        this.embeddedRuntime = embeddedRuntime;
+        if (embeddedRuntime is not null)
+        {
+            inlineEditor = embeddedRuntime.CreatePane(preview, DrainEmbeddedEditorAsync);
+            this.editingEntry = editingEntry = embeddedRuntime.CreatePaneEntry(preview, inlineEditor);
+            inlineEditor.PropertyChanged += Changed;
+        }
         stamps = stampEntryFactory?.Invoke(this);
         AutomationProperties.SetAutomationId(this, "Preview.Surface"); AutomationProperties.SetAutomationId(variants, "Preview.Variants");
         variants.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
@@ -72,7 +80,6 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             CaptureScroll(); await preview.SelectVariantCommand.ExecuteAsync(selected);
         };
         SetDock(variants, Dock.Top); Children.Add(variants);
-        var toolbar = new WrapPanel { Margin = new Thickness(0, 2, 0, 2) };
         Button Add(string caption, string id, AsyncUiCommand command)
         {
             var button = new Button { Content = CommandContent(caption, id), ToolTip = caption, Padding = new Thickness(5, 2, 5, 2), Margin = new Thickness(0, 0, 2, 0) };
@@ -125,7 +132,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
         scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
-        var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); Children.Add(body);
+        var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); body.Children.Add(editingBody); Children.Add(body);
         if (forms is not null && origins is not null)
         {
             var display = new ElectronicFormDisplay(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
@@ -150,9 +157,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             if (!ReferenceEquals(displayedVariants, preview.VariantChoices))
             { displayedVariants = preview.VariantChoices; variants.ItemsSource = displayedVariants; }
             variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.SelectedVariant);
+            bool editing = RenderEmbeddedEditor();
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
-            web.Visibility = isWeb ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb ? Visibility.Collapsed : Visibility.Visible;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            toolbar.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
+            web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
+            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {
@@ -195,6 +204,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         closing = true; IsEnabled = false; restoreScroll?.Abort(); preview.PropertyChanged -= Changed;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
+        if (inlineEditor is not null) inlineEditor.PropertyChanged -= Changed;
         if (stamps is not null) stamps.PropertyChanged -= Changed;
         return new(disposal = CloseAsync());
     }
@@ -203,6 +213,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         if (stamps is not null) await stamps.DisposeAsync();
         pointer?.Cancel();
         if (editingEntry is not null) await editingEntry.DisposeAsync();
+        if (inlineEditor is not null) await inlineEditor.DisposeAsync();
         try { if (signatures is not null) await signatures.DisposeAsync(); }
         finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); page.Source = null; variants.ItemsSource = null; } }
     }

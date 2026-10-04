@@ -12,11 +12,15 @@ public sealed class ReadOnlyPreviewSignaturePreparation(PreviewViewModel preview
     public Task<bool> PrepareAsync(DocumentSignatureScope scope, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        return Task.FromResult(preview.AllowsReadOnlySignaturePreparation && MatchesScope(preview, scope));
+    }
+    /// <summary>Checks displayed identity only; editor-aware composition must additionally consult its common draft host.</summary>
+    internal static bool MatchesScope(PreviewViewModel preview, DocumentSignatureScope scope)
+    {
         var selected = preview.SelectedVariant;
-        bool matches = preview.AllowsReadOnlySignaturePreparation && !preview.IsContentBusy && !preview.IsTransitionBusy &&
+        return !preview.IsContentBusy && !preview.IsTransitionBusy &&
             preview.ContentContext == scope.Origin && preview.ContentDocumentId == scope.DocumentId && selected is not null &&
             (scope.ImageId is { } image ? selected == new DocumentContentKey(ContentVariantKind.Image, image) :
                 selected == new DocumentContentKey(ContentVariantKind.ElectronicData, scope.DocumentId));
-        return Task.FromResult(matches);
     }
 }

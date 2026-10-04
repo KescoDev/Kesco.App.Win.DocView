@@ -66,8 +66,8 @@ opacity, font и толщину; отображение/группы — исх�
 
 ## Владение и конечность
 
-Каждый surface owns its Core VM, coordinator, subscriptions, local interaction
-models и child requests; lease/artifact/session resources принадлежат host/registry.
+Окно/inline pane owns its Core VM; surface owns coordinator, subscriptions, local
+interaction models и child requests; lease/artifact/session resources принадлежат host/registry.
 Child windows — modeless Show + observed Closed task, не скрытые sync waits.
 Cancellation закрывает реально открытое окно и await его drain. Все child
 requests имеют конечный deadline и допускают explicit Cancel; никакое раскрытое
@@ -79,6 +79,39 @@ safe errors; нет detached background tasks или UI-blocking cleanup.
 вместе с borrowed frame identity. Полноразмерный повторный page cache default OFF.
 
 ## После полного visual pass
+
+### Встраивание и переходы — уточнение перед реализацией
+
+Проверен `MainFormDialog.cs:3801–3906`: выход из текущей строки вызывает
+PromptToSaveCurrentImage, Cancel восстанавливает строку; Folder.BeforeSelect
+отменяет переход. Новый workspace выполняет общий asynchronous guard **до**
+изменения selection/context/preview. Восстановление selection идёт из прежней
+portable projection, без legacy reselect timer и RunSynchronously.
+
+Guard охватывает явные document/folder/variant transitions, clear selection,
+page/sort/back/go-to, ручной refresh, принятие сохранённого поиска и изменение
+настроек каталога. Контекст меняющие work/folder/send действия проходят тот же
+вход до мутации. Одновременно допускается одно решение; дополнительные нажатия
+во время review не создают очередь старых переходов. Cancel/timeout/ошибка
+сохраняют прежний контекст. После await проверяются generation и исходная область.
+Notifications/revocation не запрашивают разрешение показывать старые pixels:
+readonly surface очищается немедленно, общий editing owner удерживает черновик
+с явным конфликтом и актуальной проверкой прав.
+
+Основная панель сохраняет variant strip; явная команда Edit размещает тот же
+DocumentEditorSurface внутри неё. Переносимый pane ViewModel владеет входом,
+выходом и borrowed editor lease через общий Host. Runtime создаёт/отслеживает
+source observer и включает embedded owner в notification/shutdown accounting.
+Порядок выхода: review → drain визуальных операций/диалогов → освобождение
+observer/VM/lease → публикация readonly panel. Ошибка cleanup не разрешает
+незаметно заменить документ. Отдельные окна используют тот же host/историю.
+Подтверждённый archive Save остаётся B13; PrepareOutput не снимает dirty state.
+
+Acceptance после всей visual phase: dirty Cancel сохраняет документ/строку/
+папку/variant и изменённые pixels; Discard разрешает ровно captured переход;
+повторные нажатия/notification во время review не перенаправляют старый ответ;
+open cancellation/close/shutdown дожидаются всех своих ресурсов. Проверить
+сценарии из Work/Catalog/Found/Shared, selection across pages и separate views.
 
 Написать B12 domain/service/provider/native/independent-reader/SQL/cancellation/
 race/performance и finite supervised GUI acceptance по основным assignments.
@@ -116,10 +149,11 @@ File/UDP hints и дополнительные подписки проходят
 revalidate active owners. [DIV-117](../legacy-divergences.md#div-117--подпись-учитывает-открытые-общие-черновики)
 связывает readonly signing с active shared drafts.
 
-**Ещё не подключены** финальный main-panel/transition adapter, monitor physical
-metadata и groups/stamp dialogs. Import picker и captured context menus
-подключены; их новые GUI/cancellation acceptance ещё не выполнены. Визуал ещё не
-полный; новые tests/GUI не начаты. Physical mode не получает guessed density.
+**Обновление подключения:** main inline pane и workspace/variant guards,
+conservative monitor metadata, full-document groups и stamp chooser/placement
+подключены. Import picker и captured context menus также подключены; новые
+GUI/cancellation/native acceptance ещё не выполнены. Physical mode не получает
+guessed density. Наличие адаптеров не доказывает visual/runtime parity.
 
 Проверка промежуточного среза: focused format/verify; whole solution Release —
 0 warnings/errors (8.84s); 4 existing ArchitectureTests PASS (21ms). Это проверка

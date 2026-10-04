@@ -37,7 +37,7 @@ public sealed class WorkspaceListTests
         var send = await new ArchiveInteractionService(work).PrepareCapturedSendAsync(work.SelectedFolder!.Key, workspace.CaptureWorkSelection());
         Assert.Equal(2, send.Documents.Count); Assert.Null(send.NextDocumentId);
         await workspace.PageAsync(-1); Assert.Equal(first.DocumentId, Assert.Single(workspace.VisibleSelection).DocumentId); Assert.Null(workspace.Details);
-        var capture = workspace.CaptureWorkSelection(); workspace.ClearSelection(); Assert.Equal(2, capture.Length); Assert.Empty(workspace.VisibleSelection);
+        var capture = workspace.CaptureWorkSelection(); await workspace.ClearSelectionAsync(); Assert.Equal(2, capture.Length); Assert.Empty(workspace.VisibleSelection);
         await Assert.ThrowsAsync<InvalidOperationException>(() => new ArchiveInteractionService(work).PrepareCapturedSendAsync(new(99), capture));
     }
 

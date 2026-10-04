@@ -11,10 +11,13 @@ namespace DocView.Presentation.Core;
 public sealed class DocumentEditorEntryViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly PreviewViewModel preview;
+    private readonly DocumentEditorPaneViewModel? pane;
     private bool disposed;
     /// <summary>Creates the explicit command; no draft/source is opened until invocation.</summary>
-    public DocumentEditorEntryViewModel(PreviewViewModel preview, Func<DocumentEditingOwnerKey, CancellationToken, Task> open, ILogger<DocumentEditorEntryViewModel> logger)
+    public DocumentEditorEntryViewModel(PreviewViewModel preview, Func<DocumentEditingOwnerKey, CancellationToken, Task> open, ILogger<DocumentEditorEntryViewModel> logger,
+        DocumentEditorPaneViewModel? pane = null)
     {
+        this.pane = pane;
         this.preview = preview ?? throw new ArgumentNullException(nameof(preview)); ArgumentNullException.ThrowIfNull(open);
         OpenCommand = new(async (_, token) =>
         {
@@ -26,11 +29,12 @@ public sealed class DocumentEditorEntryViewModel : INotifyPropertyChanged, IAsyn
             finally { Status = linked.IsCancellationRequested ? "Открытие редактора отменено." : ""; Changed(); }
         }, logger, _ => CanOpen, () => { Status = "Редактор недоступен. Проверьте права, подписи и состояние исходного изображения."; Changed(); });
         preview.PropertyChanged += PreviewChanged;
+        if (pane is not null) pane.PropertyChanged += PreviewChanged;
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Metadata availability only; the Application factory rechecks real edit authority/source identity.</summary>
-    public bool CanOpen => !disposed && !preview.IsContentBusy && !preview.IsTransitionBusy && preview.ContentContext is not null && preview.SelectedImage is not null;
+    public bool CanOpen => !disposed && pane?.CanEnterEditor != false && !preview.IsContentBusy && !preview.IsTransitionBusy && preview.ContentContext is not null && preview.SelectedImage is not null;
     /// <summary>Observed explicit opening; the window/session owns its lifetime after successful attachment.</summary>
     public AsyncUiCommand OpenCommand { get; }
     /// <summary>Safe opening feedback without source paths, document title or native exception messages.</summary>
@@ -38,5 +42,5 @@ public sealed class DocumentEditorEntryViewModel : INotifyPropertyChanged, IAsyn
     private void PreviewChanged(object? sender, PropertyChangedEventArgs args) { OpenCommand.NotifyCanExecuteChanged(); Changed(); }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
     /// <summary>Cancels and joins a pending entry before disposing the borrowed preview; already opened windows remain runtime-owned.</summary>
-    public async ValueTask DisposeAsync() { if (disposed) return; disposed = true; preview.PropertyChanged -= PreviewChanged; await OpenCommand.DisposeAsync(); }
+    public async ValueTask DisposeAsync() { if (disposed) return; disposed = true; preview.PropertyChanged -= PreviewChanged; if (pane is not null) pane.PropertyChanged -= PreviewChanged; await OpenCommand.DisposeAsync(); }
 }
