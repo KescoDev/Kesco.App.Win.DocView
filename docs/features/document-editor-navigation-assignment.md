@@ -15,6 +15,14 @@ input bounded 12 chars и не логируется. После порядка/s
 актуальный ordinal, без сброса ввода на каждом loading notification.
 
 Навигация — window-local selection, без Domain mutation/history/dirty.
+WPF-lane должна доводить активную страницу в видимую область при её смене,
+перестановке страниц и повторном показе ленты, как legacy
+`DocumentImageEditorControl.ScrollListViewThumbnailsToPageSafeTread` (EnsureVisible).
+Один coalesced Dispatcher callback вызывает ScrollIntoView для текущего stable
+page, без UpdateLayout, таймера или загрузки промежуточных страниц. Уведомления
+рендера не прокручивают ленту обратно после ручного scroll. Pending callback
+отменяется при unload/dispose. Проверка: прямой переход 1→200 с ограниченным
+числом realized rows и реальными pixels выбранной миниатюры.
 Команды наблюдаются общим AsyncUiCommand/ILogger lifetime и parent notifications;
 собственная синхронная selection выполняется до возврата Task.CompletedTask.
 Навигация разрешена во время passive inspection/render, чтобы отменить старый

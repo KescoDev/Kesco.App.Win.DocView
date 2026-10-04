@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../../tools/Read-DocViewTiffFixture.ps1" Link="Read-DocViewTiffFixture.ps1" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../tools/DocView.SchemaGuard/DocView.SchemaGuard.csproj" />
     <ProjectReference Include="../../tools/DocView.ImagingFixtures/DocView.ImagingFixtures.csproj" />
     <ProjectReference Include="../../src/DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" />

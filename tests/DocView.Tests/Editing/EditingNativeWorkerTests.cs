@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Security.Cryptography;
+using System.Text.Json;
 using DocView.Application;
 using DocView.Domain;
 using DocView.ImagingFixtures;
@@ -126,6 +128,58 @@ public sealed class EditingNativeWorkerTests : IDisposable
         using var valid = provider.RegisterImport(good); await using var lease = await provider.OpenImportAsync(valid.Selection, default);
         Assert.Single(lease.NativePages); Assert.Equal(32, lease.NativePages[0].Width);
     }
+
+    [Fact]
+    public async Task IndependentWicReaderConfirmsOutputPageOrderCropRotationPixelsAndDensity()
+    {
+        string path = Path.Combine(directory, "independent-source.tif"); FixtureCorpus.WriteTiff(path, 64, 96, 2);
+        var input = await ReadWic(path);
+        await using var provider = Provider(); using var choice = provider.RegisterImport(path);
+        await using var source = await provider.OpenImportAsync(choice.Selection, default);
+        var first = Page(source); var second = Page(source, 1);
+        var state = new DocumentEditingState([first, second], EditingOutputFormat.Tiff);
+        state.Shift(second.Id, -1); state.Crop(second.Id, new(8, 12, 32, 48)); state.Rotate([second.Id], 1);
+        await using var output = await provider.PrepareNativeOutputAsync(state.Snapshot(), [source], default);
+        // Resolve only our private fixture output by its verified receipt; production lease paths stay encapsulated.
+        string prepared = Assert.Single(Directory.GetFiles(Path.Combine(directory, "work"), "*", SearchOption.AllDirectories),
+            file => new FileInfo(file).Length == output.Bytes &&
+                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))).Equals(output.Sha256, StringComparison.OrdinalIgnoreCase));
+        var actual = await ReadWic(prepared); Assert.Equal(2, actual.Length);
+        Assert.Equal(48, actual[0].Width); Assert.Equal(32, actual[0].Height);
+        Assert.Equal(300, actual[0].DpiX, 4); Assert.Equal(300, actual[0].DpiY, 4);
+        byte[] original = Convert.FromBase64String(input[1].Pixels), rotated = Convert.FromBase64String(actual[0].Pixels);
+        for (int y = 0; y < 32; y++)
+            for (int x = 0; x < 48; x++)
+            {
+                // A clockwise quarter-turn maps the output's top-left to the cropped source's bottom-left.
+                int sourceOffset = ((12 + 47 - x) * 64 + 8 + y) * 4, targetOffset = (y * 48 + x) * 4;
+                Assert.Equal(original.AsSpan(sourceOffset, 4).ToArray(), rotated.AsSpan(targetOffset, 4).ToArray());
+            }
+        Assert.Equal(input[0], actual[1]);
+    }
+
+    private static async Task<WicFrame[]> ReadWic(string path)
+    {
+        var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (string argument in new[] { "-NoProfile", "-NonInteractive", "-File", Path.Combine(AppContext.BaseDirectory, "Read-DocViewTiffFixture.ps1"), "-Path", path })
+            start.ArgumentList.Add(argument);
+        using var process = Process.Start(start)!;
+        var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
+        try
+        {
+            await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.True(process.ExitCode == 0, await stderr);
+            using var report = JsonDocument.Parse(await stdout);
+            Assert.Equal("Windows WIC", report.RootElement.GetProperty("Reader").GetString());
+            return report.RootElement.GetProperty("Frames").Deserialize<WicFrame[]>()!;
+        }
+        finally
+        {
+            if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)); }
+            await Task.WhenAll(stdout, stderr);
+        }
+    }
+    private sealed record WicFrame(int Width, int Height, double DpiX, double DpiY, string Pixels);
 
     private sealed class NoArchiveReads : IArchiveLocationProvider
     {

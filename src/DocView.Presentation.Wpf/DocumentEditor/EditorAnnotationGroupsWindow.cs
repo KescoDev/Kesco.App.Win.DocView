@@ -64,6 +64,10 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
         try { await model.DisposeAsync(); }
-        finally { allowClose = true; Close(); }
+        finally
+        {
+            // An already completed load may dispose synchronously. WPF forbids Close inside the original OnClosing stack.
+            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        }
     }
 }

@@ -238,12 +238,23 @@ Run separately from heavy suites. Details: [B10 validation](../docs/features/doc
 `Test-DocViewEditor.ps1` checks the real B12 inline editor with guarded local
 synthetic SQL fixtures: PDF rotate/undo/redo, dirty-leave Cancel/Discard,
 output-options cancellation and TIFF flip/navigation/delete/undo. Its independent
-300/70-second overall/step supervisor treats an unclosed dialog or menu as a
+480/70-second overall/step supervisor treats an unclosed dialog or menu as a
 failure. Success requires actual application/native-worker exit, clean logs and
 unchanged source hashes. Run on the interactive desktop separately from heavy
 suites; screenshots/reports remain in TEMP. Archive save, hardware GPU, broader
-notes/multi-view/picker scenarios and legacy visual parity are separate checks:
+multi-view/picker scenarios and legacy visual parity are separate checks:
 [B12 acceptance](../docs/features/document-editor-acceptance.md).
+The scenario also creates/edits/deletes/undoes notes in PDF and TIFF, verifies
+actual group-dialog cancellation, and measures the guarded 100 MB/200-page TIFF
+editor with full-page cache explicitly off. Timing includes UI automation and
+does not represent cold-disk throughput; realized visual count and process
+memory are saved beside screenshots.
+
+`Read-DocViewTiffFixture.ps1` is a bounded independent Windows WIC test reader,
+used only for small private `docview-edit-native-*` TEMP fixtures. A test-owned
+child-process deadline covers its decoding; it checks native TIFF output pixels,
+page order and density independently of LibTiff.NET. It is not an application
+codec or PDF/annotation interoperability proof.
 
 `Test-DocViewTypeLookup.ps1` follows selected-types → three-section chooser →
 return/cancel/OK, flags/duplicate removal and close of all nested owned windows.

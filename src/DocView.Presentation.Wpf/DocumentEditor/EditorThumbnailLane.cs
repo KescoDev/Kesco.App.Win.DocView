@@ -24,6 +24,8 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     private ImmutableArray<EditingPage> indexed;
     private ScrollViewer? scroll;
     private DispatcherOperation? measure;
+    private DispatcherOperation? reveal;
+    private Guid? activePage;
     private bool updating, disposed;
     internal event EventHandler? ViewportChanged;
 
@@ -35,7 +37,8 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         VirtualizingPanel.SetIsVirtualizing(this, true); VirtualizingPanel.SetVirtualizationMode(this, VirtualizationMode.Recycling);
         VirtualizingPanel.SetScrollUnit(this, ScrollUnit.Pixel); VirtualizingPanel.SetCacheLength(this, new VirtualizationCacheLength(0));
         ScrollViewer.SetCanContentScroll(this, true); ScrollViewer.SetHorizontalScrollBarVisibility(this, ScrollBarVisibility.Disabled);
-        Loaded += OnLoaded; Unloaded += OnUnloaded; SizeChanged += (_, _) => ScheduleMeasure(); IsVisibleChanged += (_, _) => ScheduleMeasure();
+        Loaded += OnLoaded; Unloaded += OnUnloaded; SizeChanged += (_, _) => ScheduleMeasure();
+        IsVisibleChanged += (_, _) => { ScheduleMeasure(); if (IsVisible) ScheduleReveal(); };
         SelectionChanged += (_, args) =>
         {
             if (disposed || updating) return;
@@ -62,7 +65,10 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         try
         {
             var pages = editor.State?.Graph.Pages ?? ImmutableArray<EditingPage>.Empty;
-            if (indexed != pages) { indexed = pages; ItemsSource = editor.Pages; ScheduleMeasure(); }
+            bool reordered = indexed != pages;
+            if (reordered) { indexed = pages; ItemsSource = editor.Pages; ScheduleMeasure(); }
+            var current = editor.ActivePage?.Id;
+            if (activePage != current || reordered) { activePage = current; ScheduleReveal(); }
             // SelectedItems retains metadata for offscreen rows; recycled containers must not truncate selection.
             foreach (var page in SelectedItems.Cast<EditingPage>().ToArray())
                 if (!editor.SelectedPages.Contains(page.Id) || editor.FindPage(page.Id) != page) SelectedItems.Remove(page);
@@ -80,13 +86,26 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        DetachScroll(); scroll = FindScroll(this); if (scroll is not null) scroll.ScrollChanged += Scrolled; ScheduleMeasure();
+        DetachScroll(); scroll = FindScroll(this); if (scroll is not null) scroll.ScrollChanged += Scrolled; ScheduleMeasure(); ScheduleReveal();
     }
     private void OnUnloaded(object sender, RoutedEventArgs args)
-    { DetachScroll(); measure?.Abort(); measure = null; ViewportChanged?.Invoke(this, EventArgs.Empty); }
+    { DetachScroll(); measure?.Abort(); measure = null; reveal?.Abort(); reveal = null; ViewportChanged?.Invoke(this, EventArgs.Empty); }
     private void Scrolled(object sender, ScrollChangedEventArgs args)
     { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0) ScheduleMeasure(); }
     private void DetachScroll() { if (scroll is not null) scroll.ScrollChanged -= Scrolled; scroll = null; }
+
+    /// <summary>Follows explicit page navigation after layout, preserving manual scroll during passive render notifications.</summary>
+    /// <remarks>Legacy EnsureVisible semantics with one coalesced callback. WPF realizes the destination viewport;
+    /// the common viewport queue subsequently loads only those rows, never every intermediate page.</remarks>
+    private void ScheduleReveal()
+    {
+        if (disposed || !IsLoaded || !IsVisible || reveal is { Status: DispatcherOperationStatus.Pending }) return;
+        reveal = Dispatcher.InvokeAsync(() =>
+        {
+            reveal = null;
+            if (!disposed && IsLoaded && IsVisible && editor.ActivePage is { } current) ScrollIntoView(current);
+        }, DispatcherPriority.Loaded);
+    }
 
     /// <summary>Coalesces container/scroll/layout events into one finite post-layout notification, without IO.</summary>
     private void ScheduleMeasure()
@@ -118,7 +137,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     public void Dispose()
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= Changed;
-        DetachScroll(); measure?.Abort(); measure = null;
+        DetachScroll(); measure?.Abort(); measure = null; reveal?.Abort(); reveal = null;
         foreach (var row in realized) row.Bind(null); realized.Clear(); ItemsSource = null;
     }
 
@@ -154,7 +173,9 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
             var frame = thumbnail?.Frame;
             if (!ReferenceEquals(frame, displayed)) { displayed = frame; image.Source = frame is null ? null : EditorFrameImage.Create(frame); }
             caption.Text = thumbnail is { } row ? (row.IsIncluded ? $"{row.PageNumber}" : $"{row.PageNumber} — исключена") : Page?.IsIncluded == false ? "Исключена" : "Страница";
-            ToolTip = thumbnail?.AccessibleDescription; AutomationProperties.SetName(image, thumbnail?.AccessibleDescription ?? "Миниатюра не загружена");
+            ToolTip = thumbnail?.AccessibleDescription;
+            string description = thumbnail?.AccessibleDescription ?? "Миниатюра не загружена";
+            AutomationProperties.SetName(this, description); AutomationProperties.SetName(image, description);
         }
     }
 }

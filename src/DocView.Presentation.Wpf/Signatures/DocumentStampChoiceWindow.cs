@@ -74,6 +74,11 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
         try { await model.DisposeAsync(); }
-        finally { model.PropertyChanged -= Changed; preview.Source = null; displayed = null; allowClose = true; Close(); }
+        finally
+        {
+            model.PropertyChanged -= Changed; preview.Source = null; displayed = null;
+            // Completed reads need no asynchronous drain; still leave WPF's first closing callback before final closure.
+            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        }
     }
 }
