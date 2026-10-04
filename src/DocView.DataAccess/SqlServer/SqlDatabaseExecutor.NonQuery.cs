@@ -1,0 +1,104 @@
+using System.Collections.Immutable;
+using System.Data;
+using System.Diagnostics;
+using System.Transactions;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.DataAccess;
+
+public sealed partial class SqlDatabaseExecutor
+{
+    /// <inheritdoc />
+    public async Task<DatabaseNonQueryResult> ExecuteProcedureAsync(string operationName, string procedureName,
+        ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(operationName); ArgumentException.ThrowIfNullOrWhiteSpace(procedureName);
+        if (parameters.IsDefault || parameters.Any(parameter => parameter is null) ||
+            parameters.Select(parameter => parameter.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != parameters.Length)
+            throw new ArgumentException("Invalid original procedure parameter descriptors.", nameof(parameters));
+        if (Transaction.Current is not null) throw new InvalidOperationException("Original nontransactional RPC cannot enlist in an ambient transaction.");
+        token.ThrowIfCancellationRequested();
+        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); bool dispatched = false;
+        string outcome = "Failed";
+        IDisposable? diagnosticScope = null;
+        try
+        {
+            diagnosticScope = logger.BeginScope(new Dictionary<string, object>
+            { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" });
+        }
+        catch { }
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
+        // The outer owner deliberately outlives the catch blocks so observations are captured before disposal.
+        var connection = new SqlConnection(connectionString);
+        var command = connection.CreateCommand();
+        try
+        {
+            command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure;
+            command.CommandTimeout = commandTimeoutSeconds;
+            foreach (var descriptor in parameters)
+            {
+                var parameter = new SqlParameter(descriptor.Name, descriptor.Type)
+                { Direction = descriptor.Direction, Value = descriptor.Value };
+                if (descriptor.Size is { } size) parameter.Size = size;
+                if (descriptor.Precision is { } precision) parameter.Precision = precision;
+                if (descriptor.Scale is { } scale) parameter.Scale = scale;
+                command.Parameters.Add(parameter);
+            }
+            try { logger.LogDebug("Original database nonquery started on thread {ThreadId}", Environment.CurrentManagedThreadId); } catch { }
+            await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
+            deadline.Token.ThrowIfCancellationRequested();
+            dispatched = true;
+            int affected = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
+            // A cancellation that arrives after the driver's confirmed completion must not erase that response.
+            var result = new DatabaseNonQueryResult(id, affected, Observe(command));
+            outcome = "Completed"; return result;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            outcome = "Cancelled";
+            throw new DatabaseNonQueryCanceledException(id, dispatched, Observe(command), token);
+        }
+        catch (Exception error)
+        {
+            var kind = error is OperationCanceledException && deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
+                error is SqlException sqlError ? Classify(sqlError.Number) : DatabaseFailureKind.Execution;
+            outcome = kind.ToString();
+            // Common logging redacts the exception chain; only reviewed safe error metadata is supplied here.
+            try
+            {
+                if (error is SqlException sql)
+                    logger.LogError(error, "Original database nonquery failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
+                        kind, sql.Number, sql.Class, sql.State, sql.ClientConnectionId);
+                else logger.LogError(error, "Original database nonquery failed: {Kind}, type {ExceptionTypeName}", kind, error.GetType().Name);
+            }
+            catch { }
+            throw new DatabaseNonQueryException(new(kind, id, dispatched), Observe(command));
+        }
+        finally
+        {
+            // Cleanup/logging cannot replace a confirmed response or the failed RPC's retained observations.
+            foreach (IAsyncDisposable resource in new IAsyncDisposable[] { command, connection })
+            {
+                try { await resource.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception cleanupError)
+                {
+                    try { logger.LogWarning("Original database nonquery cleanup failed after {ExceptionTypeName}", cleanupError.GetType().Name); } catch { }
+                }
+            }
+            try
+            {
+                logger.LogInformation("Original database nonquery ended: {Outcome}; dispatch attempted {DispatchAttempted}; elapsed {ElapsedMs} ms",
+                outcome, dispatched, watch.ElapsedMilliseconds);
+            }
+            catch { }
+            try { diagnosticScope?.Dispose(); } catch { }
+        }
+    }
+
+    /// <summary>Copies scalar observations while the command still owns them, without mapping DBNull or trusting initial IDs.</summary>
+    private static ImmutableArray<DatabaseParameterObservation> Observe(SqlCommand? command) => command is null ? [] :
+        command.Parameters.Cast<SqlParameter>().Where(parameter => parameter.Direction != ParameterDirection.Input)
+            .Select(parameter => new DatabaseParameterObservation(parameter.ParameterName, parameter.Value)).ToImmutableArray();
+}

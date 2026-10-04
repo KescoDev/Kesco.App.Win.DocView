@@ -15,6 +15,8 @@ B13 находится в фазе **логики**, до visual и нового
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
+| Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
+| Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
 | Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
 | Desktop | B12 dirty guard сохраняет рабочую копию; Prepare не считается Save | Source-shaped AddDBDoc/SavePart/Similar/recovery MVVM views после всей логики; затем полный stage tests/finite GUI/debug |
 
@@ -24,7 +26,7 @@ B13 находится в фазе **логики**, до visual и нового
 вся миграция не завершены. Отдельная тестовая публикация не обновляется этим кодом.
 
 Проверка первого logic-среза 05.10.2026: focused `dotnet format` и verify прошли;
-Release build всей solution — 0 warnings/errors (последний прогон12.94s); четыре существующих
+Release build всей solution — 0 warnings/errors (последний прогон9.60s); четыре существующих
 architecture tests — PASS (0 SKIP). Migration-plan consistency — 21 областей,
 42 сценария,30 StandVerified/0 production parity. Новые B13 functional tests/GUI
 не выполнены и этими результатами не заменяются.

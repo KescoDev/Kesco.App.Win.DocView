@@ -1,5 +1,17 @@
 # DocView.Persistence.SqlServer
 
+B13 SqlArchiveImageProcedure builds the exact original DocImageInsert or reduced
+DocImageFileUpdate descriptors; no SQL is executed by this builder. Optional fields
+remain omitted, original wire types/default size inference and unqualified procedure
+name remain unchanged. Observed positive IDs are not content completion evidence.
+DataAccess supplies the separate original nonquery execution API; production/native
+dispatch remains unavailable until master/CAS contracts and exact receipts are proven.
+[Assignment](../../docs/features/document-save-dataaccess-assignment.md).
+
+The [DIV contract audit](../../docs/audits/div-dataaccess-contracts.md) found outstanding
+contract changes in earlier adapters described below. Their previous stand acceptance
+does not establish conformity to the current original DataAccess-contract rule.
+
 B11 SqlDocumentPropertyStore reads an exact-origin full snapshot and conditionally
 saves requisites plus editable people in one DataAccess transaction. Serializable
 reads and raw-dependency locks compensate for legacy authorization NOLOCK functions;

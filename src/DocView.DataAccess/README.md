@@ -14,8 +14,8 @@ ReadCommitted-транзакции, материализует результа�
 транзакцию при освобождении. Запись не повторяется автоматически; потеря ответа
 во время commit требует перечитать состояние. PostgreSQL-провайдера пока нет.
 
-При сборке этого проекта Directory.Build.targets запускает быстрый schema self-test.
-Служебный проект SchemaGuard не входит в зависимости приложения во время исполнения.
+Schema/column checks не запускаются при сборке, restore или publish по текущему
+указанию пользователя. Служебный проект SchemaGuard не входит в runtime dependencies.
 
 Решение и оценка Clayzor: [ADR](../../docs/adr/0002-data-access.md).
 Проверки: PersistenceTests, opt-in SqlStandTests и FolderSqlStandTests в DocView.Tests.
@@ -26,3 +26,12 @@ cancellation and conservatively marks failed execution as possibly committed.
 It is not a general replacement for WriteAsync transactions or QueryAsync reads.
 MessageSendSqlStandTests verifies prepare rollback and partial autocommit effects.
 See [ADR](../../docs/adr/message-dispatch-boundary.md).
+
+INonQueryDatabaseExecutor adds original ADO.NET stored-procedure execution for B13:
+one ExecuteNonQueryAsync, exact SqlDbType/directions/omissions, no outer/ambient
+transaction, no SQL wrapper or retry. A finite deadline covers open and execution.
+Output/InputOutput/ReturnValue values remain observable before command disposal on
+failure/cancellation, without coercion or a claim that unchanged IDs are new receipts.
+Exceptions expose only safe failure metadata and private observations to Persistence;
+these values must never be logged. SQL/native save is not enabled by this technical API.
+[Source-based assignment](../../docs/features/document-save-dataaccess-assignment.md).

@@ -46,6 +46,14 @@ FileName varchar(100), Name nvarchar(100), Number varchar(50), Description
 nvarchar(500), Type char(3). ScanDate wrapper принимает, но **не отправляет**.
 Оmission, DBNull, пустая строка и явно переданный zero — разные значения.
 
+`DALC.AddParam` (строки973–990) подтверждён: `new SqlParameter(name,type)` и Value,
+без Size/Precision/Scale. Wire procedure name в active wrapper — unqualified
+`sp_ИзображенияДокументов_InsUpd`; не менять его schema resolution молча.
+Отдельный `DocImageFileUpdate` (499–528) посылает только archive/file/type/pages,
+оба InputOutput ID и **ОсновноеИзображение=Int32 0 (Bit)**. Metadata/date/printed/
+storage/protection там **omitted**, а не обнулены; этот маршрут не заменять
+полным DocImageInsert с default values.
+
 ## Задание на техническую сборку
 
 1. Additive `INonQueryDatabaseExecutor` внутри DataAccess: exact stored-procedure
@@ -74,6 +82,13 @@ nvarchar(500), Type char(3). ScanDate wrapper принимает, но **не о
    exact authorized content probe и required original-boundary finalization.
    Новый executor не создаёт DDL, не запускает отсутствующую процедуру и не
    доказывает исправление 17 прежних audit findings.
+
+Pure provider builder разрешён до native capability: полная matrix только для
+NewDocument/NewImage/PrintedForm, минимальная — для ReplaceImage, без EXEC.
+Replacement request с MakeMain=true или явным новым storage/printed target не
+превращается в другую SQL operation. CopyImage/move/replication не объединять
+под одной matrix без source-based route evidence. Поведение original input-output
+ID при failure остаётся observation, не proof нового ID.
 
 Legacy CMD_Exec содержит повтор deadlock/connection failure и modal error UI.
 Они не воспроизводятся в новой централизованной execution boundary: accepted

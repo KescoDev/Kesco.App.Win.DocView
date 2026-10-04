@@ -14,7 +14,7 @@ namespace DocView.DataAccess;
 /// SQL Server 2008 R2 query compatibility belongs to the provider; driver interoperability still needs real-server validation.
 /// Inspired by Clayzor.Lib.DALC's execution boundary; no source code is copied from that project.
 /// </remarks>
-public sealed class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor
+public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor
 {
     private readonly string connectionString;
     private readonly ILogger<SqlDatabaseExecutor> logger;
@@ -40,13 +40,13 @@ public sealed class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTr
         => ExecuteAsync<T>(operationName, sql, parameters, cancellationToken, commandType, true);
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string operationName,string sql,object? parameters,
-        CancellationToken token,CommandType commandType=CommandType.Text)
-        => ExecuteAsync<T>(operationName,sql,parameters,token,commandType,false,true);
+    public Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string operationName, string sql, object? parameters,
+        CancellationToken token, CommandType commandType = CommandType.Text)
+        => ExecuteAsync<T>(operationName, sql, parameters, token, commandType, false, true);
 
     /// <summary>Owns optional transaction disposal/rollback and preserves confirmed commits even if cancellation arrives afterwards.</summary>
     private async Task<IReadOnlyList<T>> ExecuteAsync<T>(string operationName, string sql, object? parameters,
-        CancellationToken cancellationToken, CommandType commandType, bool write, bool nonAtomicWrite=false)
+        CancellationToken cancellationToken, CommandType commandType, bool write, bool nonAtomicWrite = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Guid id = Guid.NewGuid();
@@ -63,10 +63,10 @@ public sealed class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTr
                 ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;
             var command = new CommandDefinition(sql, parameters, transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
-            if(nonAtomicWrite)committing=true; // Any statement may commit; later failure cannot establish rollback.
+            if (nonAtomicWrite) committing = true; // Any statement may commit; later failure cannot establish rollback.
             var rows = await connection.QueryAsync<T>(command).ConfigureAwait(false);
             var result = rows.AsList().AsReadOnly();
-            if(!nonAtomicWrite)cancellationToken.ThrowIfCancellationRequested();
+            if (!nonAtomicWrite) cancellationToken.ThrowIfCancellationRequested();
             if (transaction is not null)
             {
                 committing = true;
@@ -86,7 +86,7 @@ public sealed class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTr
             var kind = Classify(error.Number);
             outcome = kind.ToString();
             // The common engine captures safe frames/chain, excluding SQL error messages, parameters and connection strings.
-            logger.LogError(error,"SQL operation failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
+            logger.LogError(error, "SQL operation failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
                 kind, error.Number, error.Class, error.State, error.ClientConnectionId);
             throw new DatabaseFailureException(kind, id, committing);
         }
