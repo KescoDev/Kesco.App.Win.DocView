@@ -6,18 +6,25 @@ namespace DocView.Imaging;
 /// <summary>Explicit native PDF-appearance Burn before the resulting source-grid samples enter TIFF encoding.</summary>
 internal sealed partial class PdfTiffOutputSource
 {
-    /// <summary>Owns one imported page/AP admission copy, discarding it without rendering the base or writing a file.</summary>
+    /// <summary>Returns whether native AP remain; empty valid Burn avoids a copy, otherwise owns one transient admission page.</summary>
     /// <remarks>Appearance generation is bounded and repeated at write, with separate cumulative budgets.
     /// This avoids retaining every page/AP between passes. Late flatten/decode failures still belong to
     /// the output owner's registered cleanup and do not alter the source or switch layer policy.</remarks>
-    private void PreflightBurn(NativeOutputPage intent, PdfAnnotationAuthoring.Budget budget, CancellationToken token)
+    private bool PreflightBurn(FpdfPageT sourcePage, NativeOutputPage intent, PdfAnnotationAuthoring.Budget budget, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested(); int originalCount = fpdf_annot.FPDFPageGetAnnotCount(sourcePage);
+        if (originalCount is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
+        var removed = intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.ToHashSet();
+        if (removed.Any(ordinal => ordinal < 0 || ordinal >= originalCount)) throw new FileMetadataMismatchException();
+        // No edit is ignored here: any target/new mark must pass the ordinary native authoring path.
+        if (originalCount == removed.Count && intent.Edits.IsDefaultOrEmpty) return false;
         var copy = CreateBurnCopy(intent, budget, monochromeBase: false, token, out int count);
         try
         {
             var page = fpdfview.FPDF_LoadPage(copy, 0) ?? throw new FileMetadataMismatchException();
             try { PdfAnnotationBurn.Preflight(page, count, token); }
             finally { fpdfview.FPDF_ClosePage(page); }
+            return count != 0;
         }
         finally { fpdfview.FPDF_CloseDocument(copy); }
     }

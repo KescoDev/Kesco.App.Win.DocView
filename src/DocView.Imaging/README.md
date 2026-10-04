@@ -352,18 +352,22 @@ layers and new normalized notes use the broader pixel route. See
 native orientation, independent-reader and compressed-read measurements are pending.
 
 Explicit PDF-to-TIFF uses PdfBaseRaster, shared with native PDF monochrome: one
-annotation-free legacy-grid ROI, at most 12M pixels/page and 24M included PDF pixels/
-request. PdfTiffOutputSource resolves complete supported note profiles into Wang
+annotation-free legacy-grid ROI, at most 12M pixels/page with cumulative work bounded
+by the enclosing five-minute job. TIFF streams/disposes each ROI, so it does not
+share PDF output's separate 24M retained generated-image cap.
+PdfTiffOutputSource resolves complete supported note profiles into Wang
 Keep; source ordinals, timestamps and numeric stacking are rechecked before
 conversion. Explicit Burn instead retains admitted original native AP on one
 private PDF copy, applies supported edits/removals and the shared flatten sentinel.
 Mono base conversion precedes coloured AP, and final RGB samples are not converted
 or burned twice. Separate bounded AP budgets cover preflight and writing without
-retaining every page. Mixed TIFF output uses the existing tile/tag/
+retaining every page.
+Empty valid Burn avoids copy/AP/duplicate mono work and can use base-only Gray8/
+BW1; graph/source are unchanged. Mixed TIFF output uses the existing tile/tag/
 layout reopen checks. Source PDF guards/documents survive verification; the bitmap
 is destroyed after each page and never enters display caches. Unknown retained
 Keep notes or unsupported native AP/forms/security/signatures fail without automatic
 loss. PdfRasterGeometry in Contracts predetermines the same ROI for Application's
 receipt; Domain accepts only explicitly supplied cropped pixel geometry. See
-[assignment](../../docs/features/document-pdf-tiff-assignment.md) and DIV-112/113;
+[assignment](../../docs/features/document-pdf-tiff-assignment.md) and DIV-112–114;
 native fidelity and GUI acceptance remain pending the complete B12 logic/visual.

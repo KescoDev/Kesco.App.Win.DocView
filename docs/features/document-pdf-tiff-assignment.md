@@ -22,8 +22,9 @@ Decision: [DIV-112](../legacy-divergences.md#div-112--pdf--tiff-явная-ра�
    remain unchanged. User flips/quarter turns run once in TIFF tile mapping.
 3. New worker-local owned base raster borrows initialized PDF document/page,
    renders normalized source ROI without annotations/scripts via PDFium into
-   opaque BGRx native bitmap. ≤12M pixels/page, ≤24M selected PDF pixels/request,
-   including duplicates; native bitmap ≤48 MB. One page lives at a time and is
+   opaque BGRx native bitmap. ≤12M pixels/page; TIFF cumulative work has the existing
+   five-minute deadline (DIV-114), not PDF output's retained-image pixel cap.
+   Native bitmap ≤48 MB. One page lives at a time and is
    destroyed in success/error/cancel finally. No preview or full-page display
    cache. Native render is protected by enclosing finite worker job/deadline.
    Share this source-grid raster with PdfMonochromePage, avoiding a second renderer.
@@ -136,3 +137,33 @@ One earlier cancellation regression failed in the group, passed alone (371 ms)
 and in the complete repeated group (479 ms); cause not established, no timeout/
 assertion weakening. Observe during final stage acceptance. Native conversion,
 AP fidelity, independent-reader, performance and GUI corpus remain untested.
+
+## Следующий streaming контракт: whole-request TIFF work и empty Burn (до кода)
+
+TIFF tiles are written immediately and decoded ROI is destroyed per page, unlike
+PDF output's retained image resources. Remove the copied 24M cumulative PDF-pixel
+limit from **TIFF** admission; retain ≤12M pixels per PDF ROI, page/source/output/
+metadata/AP bounds and the existing five-minute enclosing job/queue deadline.
+This permits selected multipage sources to stream without raising peak buffers or
+lowering resolution. No guarantee of handling every 100 MB compressed file before
+performance/fault corpus; unsupported per-page/native decode remains explicit.
+PDF output's separate 24M generated-image cap is unchanged. Decision DIV-114.
+
+For explicit PDF Burn with no retained/new layers, validate removal/target metadata
+and return no native Burn copy when the result is empty. Converted internal TIFF
+intent uses Remove with original colour mode; base is sampled/converted once by
+the tile pipeline, Gray8/BW1 are allowed. User graph still says Burn, source remains
+immutable. Actual nonempty native Burn retains the RGB/base-before-coloured-AP
+route. Never drop a targeted/new layer to enable this path. Tests after full
+logic/visual: empty/all-explicitly-removed notes, invalid ordinals/conflicting
+targets, Gray/BW sample layout, source SHA, multipage decoded peak memory,
+deadline/cancel/cleanup and independent-reader/finite GUI.
+
+Streaming correction implemented: TIFF admission retains only per-PDF-page ROI
+allocation cap; the five-minute owned job bounds cumulative work. PDF output's
+separate generated-resource cap is unchanged. Empty valid Burn skips native copy/
+AP/repeated mono render and selects base-only Gray8/BW1 where requested; original
+graph/source stay unchanged. Focused format/verify, Release 0 warnings/errors and
+33 existing imaging/worker/architecture regressions PASS (26 s). Multipage peak
+memory/throughput, empty-Burn sample/fault/native-reader and GUI acceptance remain
+pending the final B12 testing phase; no measured speedup is claimed yet.

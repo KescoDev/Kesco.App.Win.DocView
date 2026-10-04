@@ -135,7 +135,7 @@ public static partial class TiffDocumentOutputWriter
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid TIFF output ownership.");
-        int edits = 0, removed = 0; long characters = 0, jpegIncludedBytes = 0, pngIncludedBytes = 0, pdfPixels = 0;
+        int edits = 0, removed = 0; long characters = 0, jpegIncludedBytes = 0, pngIncludedBytes = 0;
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null ||
@@ -147,8 +147,8 @@ public static partial class TiffDocumentOutputWriter
             if (page.Page.Pdf is not null)
             {
                 if (format != "PDF") throw new ArgumentException("PDF source format mismatch.");
-                pdfPixels += PdfTiffOutputSource.Validate(page);
-                if (pdfPixels > PdfRasterSource.MaximumIncludedPixels) throw new UnsupportedDocumentFeaturesException();
+                // TIFF streams/disposes one PDF ROI per page; cumulative work is bounded by the enclosing deadline.
+                _ = PdfTiffOutputSource.Validate(page);
             }
             else if (page.Page.Raster is not null)
             {

@@ -62,7 +62,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
                 fpdfview.FPDF_GetPageHeightF(page) != intent.Page.Height) throw new FileMetadataMismatchException();
             var window = PdfBaseRaster.Describe(intent.Page, intent.Crop);
             var notes = intent.Annotations == NativeAnnotationOutput.Burn ? [] : ResolveLayers(page, intent, budget, window, token);
-            if (intent.Annotations == NativeAnnotationOutput.Burn) PreflightBurn(intent, preflightBudget, token);
+            bool nativeBurn = intent.Annotations == NativeAnnotationOutput.Burn && PreflightBurn(page, intent, preflightBudget, token);
             var raster = new NativeRasterPage(window.GridWidth, window.GridHeight, 1, window.Dpi, window.Dpi);
             return intent with
             {
@@ -71,8 +71,9 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
                 Edits = notes,
                 RemovedOrdinals = [],
                 HasModifiedLayers = !notes.IsDefaultOrEmpty,
-                // Native Burn converts only the base; TIFF must retain coloured AP and not burn twice.
-                Color = intent.Annotations == NativeAnnotationOutput.Burn ? NativePixelColor.Color : intent.Color
+                // Empty Burn has no layers to flatten; keep original mono mode and sample the base once.
+                Annotations = intent.Annotations == NativeAnnotationOutput.Burn && !nativeBurn ? NativeAnnotationOutput.Remove : intent.Annotations,
+                Color = nativeBurn ? NativePixelColor.Color : intent.Color
             };
         }
         finally { fpdfview.FPDF_ClosePage(page); }
@@ -100,7 +101,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         if (original is not { } intent) throw new InvalidOperationException("PDF TIFF source page is not selected.");
         if (pixels is null)
         {
-            if (intent.Annotations == NativeAnnotationOutput.Burn) pixels = CreateBurnRaster(intent, token);
+            if (intent.Annotations == NativeAnnotationOutput.Burn && converted?.Annotations == NativeAnnotationOutput.Burn) pixels = CreateBurnRaster(intent, token);
             else
             {
                 var page = fpdfview.FPDF_LoadPage(document, intent.Page.SourcePageIndex) ?? throw new FileMetadataMismatchException();

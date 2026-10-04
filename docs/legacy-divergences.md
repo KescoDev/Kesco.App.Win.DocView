@@ -2274,3 +2274,26 @@ opacity/widgets/profiles remain explicit. New native/independent-reader/mono/AP/
 fault/deadline/memory and finite GUI acceptance follows all B12 logic/visual;
 preflight appearance generation cost must be measured, not called faster without
 evidence. [Задание](features/document-pdf-tiff-assignment.md).
+
+## DIV-114 — streaming PDF → TIFF без искусственного лимита общего decoded объёма
+
+**Источник:** legacy `GetImageModelTiffBytes` selected pages loop; new TIFF tile
+writer disposes one PDF ROI after writing each page. Initial PDF→TIFF capability
+copied PDF output's cumulative 24M image-pixel guard although TIFF retains no
+document-wide image objects. This prevented larger multipage conversions despite
+constant per-page scratch. Legacy also takes the full RGB path for PDF pages.
+
+**Решение агента в делегированных полномочиях, до кода:** TIFF uses per-page 12M
+PDF ROI bound, existing page/source/metadata/AP/output limits and the enclosing
+five-minute deadline; remove only its cumulative 24M pixel guard. PDF output's
+retained generated-image limit is unchanged. Empty explicit Burn (no retained/new
+notes after valid removals) uses base-only source raster/tile conversion, no
+native copy/AP or duplicate mono rendering; output can use exact Gray8/BW1.
+Graph/user intent remains Burn; target/new notes must never be silently omitted.
+
+**Последствия/проверка:** supports streaming beyond the initial small request cap,
+without increasing ROI allocation or lowering resolution. Empty Burn changes only
+lossless sample representation/processing. Constant peak follows ownership design,
+is not a measured claim; large compressed 100 MB, mixed pages, caps, native peaks,
+deadline/cancel/cleanup/source identity and final GUI tests follow complete logic/
+visual. [Задание](features/document-pdf-tiff-assignment.md).
