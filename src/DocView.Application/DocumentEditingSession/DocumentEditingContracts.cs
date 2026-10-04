@@ -98,6 +98,11 @@ public sealed record ShiftEditingPage(Guid Page, int Direction) : EditingRequest
 public sealed record ColorEditingPages(ImmutableArray<Guid> Pages, EditingColorMode Color) : EditingRequest;
 /// <summary>Undoable stored output choice; it does not create or publish a file.</summary>
 public sealed record ChangeEditingOutput(EditingOutputFormat Format) : EditingRequest;
+/// <summary>One captured checked settings batch and document format; stale revision cannot retarget dialog confirmation.</summary>
+/// <remarks>Handled by the same access-checked single-writer queue and Domain page/history delta. This does not
+/// prepare/persist a file or apply options to any other document owner; no checked value may be inferred from null.</remarks>
+public sealed record ApplyEditingOutputOptions(ImmutableArray<Guid> Pages, long ExpectedRevision,
+    EditingOutputOptions Options) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Prepares a captured local import and inserts its selected source indices as one whole action.</summary>
 /// <remarks>Indices are zero-based, unique and retained in the captured user order; empty means all inspected pages.
 /// The provider selection remains opaque. A failed/denied insertion releases only the newly prepared lease.</remarks>

@@ -61,6 +61,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             parameter => parameter is EditorImportIntent);
         InitializeAnnotationCommands();
         InitializeOutputCommands();
+        InitializeOutputOptionsCommand();
         InitializeNavigationCommands();
         InitializeDisplayCommands();
         observer = ObserveAsync();

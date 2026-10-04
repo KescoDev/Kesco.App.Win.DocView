@@ -37,6 +37,8 @@ publication gate против stale frames, reuse metadata indexes для тог
 [navigation assignment](document-editor-navigation-assignment.md).
 Масштаб/physical density/viewport coordinate mapping:
 [display assignment](document-editor-display-assignment.md).
+Пакет параметров одной рабочей копии:
+[output options assignment](document-editor-output-options-assignment.md).
 Явное Gray/BW исходной PDF-страницы: [native monochrome задание](document-pdf-monochrome-assignment.md)
 с legacy grid, layer ownership и предупреждением о растеризации.
 TIFF → PDF из native rows: [задание conversion](document-tiff-pdf-assignment.md)

@@ -2329,3 +2329,25 @@ its native metadata handles; portable geometry never uses GDI/OS APIs.
 actual save density, dirty/history и full-page cache policy неизменны. Новые
 zoom/XY-DPI/crop/rotation/mapping/monitor/GUI проверки после всей B12 logic/visual;
 build не доказывает calibrated physical display. [Задание](features/document-editor-display-assignment.md).
+
+## DIV-116 — явный пакет настроек вывода как одно действие
+
+**Источник:** `ImageModel.ApplyChanges` 1477–1554 меняет поля/format отдельно,
+без общего undo, и пропускает colour choice для IsBWColorOrigin.
+`ReadWriteDrawExtensions.IsBWColorViaWindowsMedia/SystemDrawing` 254–356
+считает BW также grayscale/gray palette, поэтому explicit BW choice может
+не затронуть исходную grayscale страницу. Existing modern single-field commands
+уже имеют явный conversion intent; compound Apply не должен неявно менять его.
+
+**Решение агента по общему делегированию, до кода:** checked values/null untouched
+применять одним validated page/format delta и одной shared queue/history action.
+Explicit colour mode применяется ко всем captured target pages независимо от
+source grey classification; native capability/fidelity отдельно проверяется
+при preparation. Cancel/stale/invalid target ничего не меняют. Multi-document
+mail/export Apply остаётся B14/B15 orchestration, не областью чужих open Views.
+
+**Последствия/проверка:** можно явно перевести grayscale source в BW; Color/Gray
+выбор может расширить sample representation и объём файла. Нет automatic
+conversion/colour fallback; source не меняется. One undo восстанавливает весь
+пакет, включая формат. Новые atomic/grey/native/permissions/revision/GUI cases
+после всей B12 logic/visual; [задание](features/document-editor-output-options-assignment.md).

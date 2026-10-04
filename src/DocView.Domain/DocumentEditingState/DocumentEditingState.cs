@@ -191,7 +191,8 @@ public sealed partial class DocumentEditingState
             new[] { change.Before.ArtifactId, change.After.ArtifactId }))).ToHashSet();
 
     /// <summary>Builds an entire batch before publishing it; invalid targets/crops never leave a partially modified graph.</summary>
-    private bool ChangePages(IEnumerable<Guid> targets, Func<EditingPage, EditingPage> change, bool includedOnly = false)
+    private bool ChangePages(IEnumerable<Guid> targets, Func<EditingPage, EditingPage> change, bool includedOnly = false,
+        EditingOutputFormat? afterFormat = null)
     {
         ArgumentNullException.ThrowIfNull(targets);
         var selected = targets.Take(MaximumPages + 1).ToArray();
@@ -204,7 +205,7 @@ public sealed partial class DocumentEditingState
             var result = change(pages[index]); result.Validate();
             if (result != pages[index]) changes.Add(new(index, pages[index], result));
         }
-        return Record(changes.ToImmutable(), format);
+        return Record(changes.ToImmutable(), afterFormat ?? format);
     }
     /// <summary>Registers one meaningful delta, resets redo and evicts only oldest history without changing graph/source ownership.</summary>
     private bool Record(ImmutableArray<Change> changes, EditingOutputFormat afterFormat, ImmutableArray<AnnotationChange> annotationChanges = default)

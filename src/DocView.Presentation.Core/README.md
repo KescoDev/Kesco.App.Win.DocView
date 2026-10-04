@@ -410,3 +410,9 @@ calculates centre zoom without dirty/history or a pixel cache. Scale is bounded
 1–10000% (DIV-115); high zoom does not promise unlimited native rendition detail.
 Views supply measured metrics/offsets and own their platform rendering adapter.
 [Assignment](../../docs/features/document-editor-display-assignment.md).
+
+DocumentEditorViewModel.OutputOptions captures selected/all included IDs and
+revision before the Apply dialog. Confirmation changes only checked options on
+that intent and uses the common observed command; immediate owner publication
+rejects stale actions. Format and page policies are one undo operation, not save
+or cross-document export. [Assignment](../../docs/features/document-editor-output-options-assignment.md).

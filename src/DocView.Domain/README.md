@@ -212,3 +212,9 @@ predetermined cropped pixel geometry/density before user rotation. Domain valida
 that input and transforms it once, without selecting DPI or referencing imaging.
 Default calls still reject implicit rasterization; Application owns the current
 explicit legacy-grid policy and independently validates native receipts.
+
+EditingOutputOptions represents explicitly checked page output choices plus the
+document format. DocumentEditingState.ApplyOutputOptions validates the complete
+target batch and records one combined delta in shared undo/redo, leaving null
+fields unchanged. It performs no encoding/save/signature operation and never
+silently skips an explicit colour choice because the source is grayscale (DIV-116).

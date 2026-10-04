@@ -368,3 +368,9 @@ uses only Imaging.Contracts source-grid metadata and explicitly supplies cropped
 pixel geometry to Domain; no codec, UI, IO or output-derived sizing enters the
 policy. Existing formats retain their density/crop/rotation rules. Prepared output
 still requires current authority and sealed-source checks and is not a DB save.
+
+ApplyEditingOutputOptions is one revision-bound request for one draft's checked
+page settings and document format. The existing access-checked single-consumer
+session calls one Domain delta/history operation; stale/invalid targets cannot
+produce partial settings. It neither persists a file nor applies choices to
+another open document. Multi-document export/mail options remain B14/B15.

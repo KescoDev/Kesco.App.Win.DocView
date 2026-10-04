@@ -288,6 +288,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         ShiftEditingPage action => graph.Shift(action.Page, action.Direction),
         ColorEditingPages action => graph.SetColor(Selection(action.Pages), action.Color),
         ChangeEditingOutput action => graph.SetOutputFormat(action.Format),
+        ApplyEditingOutputOptions action => graph.ApplyOutputOptions(Selection(action.Pages), action.Options),
         ChangeEditingAnnotationOutput action => graph.SetAnnotationOutput(Selection(action.Pages), action.Output),
         ChangeEditingStampOutput action => graph.SetStampOutput(Selection(action.Pages), action.Output),
         MoveEditingAnnotation action => MoveAnnotation(action),
