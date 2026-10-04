@@ -95,6 +95,31 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Контракт canonical BMP Gray/BW до реализации (04.10.2026)
+
+Расширить только проверенный BMP24 путь, сохраняя пределы geometry/profile/bytes.
+Использовать DIV-091: integer luma floor((30R+59G+11B)/100), BW white при >=128.
+Native output без Burn: Gray8 или packed BW1, MINISBLACK/UINT/CONTIG, MSB-first
+bits и zero padding, lossless Deflate. Keep Wang остаётся независимым цветным слоем.
+Для явного Burn сначала преобразовать базовые samples в Gray/BW, затем нарисовать
+слои; итог RGB8 сохраняет выбранные цвета заметок (тот же порядок, что TIFF Burn).
+Не преобразовывать цвета заметок вместе с основой и не подменять sample layout
+одними dimensions receipt. Closed reopen проверяет actual bits/channels/photo
+и digest decoded tiles в фактически записанном представлении.
+
+Preview только canonical BMP mono: тот же bounded header/window reader под borrowed
+guard, максимум две полные BGR строки source crop (≤1.2 MB), precomputed viewport X
+taps и bounded BGRA frame. Читать source rows в порядке y, преобразовывать sample
+до bilinear interpolation, затем применять crop flips/user quarter-turns и общий
+annotation compositor. Никакого full-source bitmap или персэмплового file seek.
+Другие BMP profiles и JPEG/PNG mono пока explicit unsupported. В source reader
+явно различать owned output guard и borrowed preview guard; dispose borrowed
+wrapper не закрывает handle владельца PageDecoder. Crop/rotation/DPI сохраняют
+прежний контракт, дополнительные backend/UI dependencies не нужны.
+Приёмка после полной logic/visual: RGB threshold vectors, bit order/tile-edge
+padding, top-/bottom-up, D4/crop, retained colour marks, Burn policy, unknown DPI,
+output caps/cancellation, preview↔output/independent-reader proof.
+
 ### Следующий контракт: заметки BMP → TIF (04.10.2026)
 
 Для canonical BMP новые Frame/Marker/Text/Note не имеют исходных ordinal. Keep
@@ -179,9 +204,16 @@ compositor; reopen сверяет raw tag digest для Keep и отсутств
 Codepage явно передаётся provider из startup `DocumentAnnotations.SourceCodePage`
 или `DOCVIEW_ANNOTATION_SOURCE_CODE_PAGE`; отсутствие настройки оставляет профиль
 unknown, угадывания по локали ОС нет. Config/IPC acceptance ещё не выполнена.
-Другие BMP profiles, mono conversion,
+Canonical BMP mono preview/output подключены: общий integer luma/threshold до
+viewport interpolation, Gray8/BW1 либо RGB8 после явного Burn цветных слоёв,
+actual layout/digest reopen. Другие BMP profiles и JPEG/PNG mono,
 прочие raster→TIF/PDF и GIF остаются explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
+
+После подключения canonical BMP Gray/BW (04.10.2026): focused format/verify,
+Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
+PASS (25 s), plan consistency 42/21. Новые bit-order/threshold/native-preview
+vectors и GUI ещё не выполнены, следуют полной logic/visual B12.
 
 После подключения BMP notes Keep/Burn (04.10.2026): focused format/verify, Release
 build без warnings/errors, 33 существующих регрессии PASS (25 s), plan consistency

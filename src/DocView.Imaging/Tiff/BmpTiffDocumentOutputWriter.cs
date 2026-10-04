@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Prepares lossless RGB8 TIFF pages directly from sealed canonical BMP sources in bounded tiles.</summary>
+/// <summary>Prepares RGB8 or explicitly converted Gray/BW TIFF pages from sealed canonical BMP sources in bounded tiles.</summary>
 /// <remarks>Used only by NativeOutputHost, under the existing job/deadline and caller-registered output
 /// ownership. No intermediate files, whole-page raster or UI/DB access. Each tile is compared by decoded
 /// sample digest after closing/reopening output. This is private preparation, not B13 archive publication.
@@ -41,7 +41,8 @@ public static partial class BmpTiffDocumentOutputWriter
                     for (int index = 0; index < plan.Pages.Length; index++)
                     {
                         token.ThrowIfCancellationRequested(); var intent = plan.Pages[index]; var geometry = Geometry(intent, index);
-                        SetTags(tiff, geometry.Tiff!, index, plan.Pages.Length);
+                        var layout = Layout(intent); byte[] encoded = layout.Channels == 3 ? pixels : new byte[Tile * Tile * layout.Bits / 8];
+                        SetTags(tiff, geometry.Tiff!, layout, index, plan.Pages.Length);
                         tags[index] = WriteAnnotations(tiff, intent, plan, token);
                         var burn = intent.Annotations == NativeAnnotationOutput.Burn && !intent.Edits.IsDefaultOrEmpty
                             ? TiffBurnAnnotations.ForRaster(intent, plan, rasterizer, token) : null;
@@ -52,14 +53,16 @@ public static partial class BmpTiffDocumentOutputWriter
                         {
                             FillTile(Borrow(intent.Source), intent, tile % across * Tile, tile / across * Tile,
                                 (int)geometry.Width, (int)geometry.Height, window, pixels, token);
+                            int left = tile % across * Tile, top = tile / across * Tile;
+                            int columns = Math.Min(Tile, (int)geometry.Width - left), rows = Math.Min(Tile, (int)geometry.Height - top);
+                            ConvertBase(pixels, intent.Color, columns, rows, token);
                             if (burn is not null)
                             {
-                                int left = tile % across * Tile, top = tile / across * Tile;
-                                BurnTile(burn, frame!, pixels, left, top, Math.Min(Tile, (int)geometry.Width - left),
-                                    Math.Min(Tile, (int)geometry.Height - top), token);
+                                BurnTile(burn, frame!, pixels, left, top, columns, rows, token);
                             }
-                            digest.AppendData(pixels);
-                            if (tiff.WriteEncodedTile(tile, pixels, pixels.Length) < 0) throw new IOException("TIFF conversion tile write failed.");
+                            if (layout.Channels == 1) PackMonochrome(pixels, encoded, layout.Bits, columns, rows, token);
+                            digest.AppendData(encoded);
+                            if (tiff.WriteEncodedTile(tile, encoded, encoded.Length) < 0) throw new IOException("TIFF conversion tile write failed.");
                         }
                         if (!tiff.WriteDirectory()) throw new IOException("TIFF conversion directory write failed.");
                         pages.Add(geometry); digests[index] = digest.GetHashAndReset();
@@ -91,11 +94,10 @@ public static partial class BmpTiffDocumentOutputWriter
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page?.Raster is not { } raster ||
-                page.Crop is null || page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations)) throw new ArgumentException("Invalid BMP output page.");
+                page.Crop is null || page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid BMP output page.");
             raster.Validate(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
             // LibTiff's paired resolution field cannot represent one absent axis through SetField.
-            if (raster.Orientation != 1 || (page.Page.DpiX is null) != (page.Page.DpiY is null) ||
-                page.Color is not (NativePixelColor.Preserve or NativePixelColor.Color))
+            if (raster.Orientation != 1 || (page.Page.DpiX is null) != (page.Page.DpiY is null))
                 throw new UnsupportedDocumentFeaturesException();
         }
         ValidateAnnotations(plan);
@@ -119,12 +121,12 @@ public static partial class BmpTiffDocumentOutputWriter
     }
 
     /// <summary>Defines explicit sample/layout/physical facts for each rewritten page; no source strings are added to TIFF tags.</summary>
-    private static void SetTags(Tiff file, NativeTiffPage geometry, int index, int count)
+    private static void SetTags(Tiff file, NativeTiffPage geometry, TiffSampleLayout layout, int index, int count)
     {
         void Set(TiffTag tag, params object[] values)
         { if (!file.SetField(tag, values)) throw new IOException("TIFF conversion tag write failed."); }
         Set(TiffTag.IMAGEWIDTH, geometry.RawWidth); Set(TiffTag.IMAGELENGTH, geometry.RawHeight);
-        Set(TiffTag.BITSPERSAMPLE, 8); Set(TiffTag.SAMPLESPERPIXEL, 3); Set(TiffTag.PHOTOMETRIC, Photometric.RGB);
+        Set(TiffTag.BITSPERSAMPLE, layout.Bits); Set(TiffTag.SAMPLESPERPIXEL, layout.Channels); Set(TiffTag.PHOTOMETRIC, (Photometric)layout.Photometric);
         Set(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG); Set(TiffTag.SAMPLEFORMAT, SampleFormat.UINT);
         Set(TiffTag.ORIENTATION, Orientation.TOPLEFT); Set(TiffTag.COMPRESSION, Compression.ADOBE_DEFLATE);
         Set(TiffTag.TILEWIDTH, Tile); Set(TiffTag.TILELENGTH, Tile); Set(TiffTag.RESOLUTIONUNIT, ResUnit.INCH);
@@ -171,7 +173,8 @@ public static partial class BmpTiffDocumentOutputWriter
             double? Density(TiffTag tag) => file.GetField(tag)?[0].ToDouble();
             var actual = new NativeTiffPage(file.GetField(TiffTag.IMAGEWIDTH)?[0].ToInt() ?? 0, file.GetField(TiffTag.IMAGELENGTH)?[0].ToInt() ?? 0,
                 file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt(), Density(TiffTag.XRESOLUTION), Density(TiffTag.YRESOLUTION), file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt());
-            if (actual != page.Tiff || TiffSampleLayout.Read(file) != new TiffSampleLayout(8, 3, 2, 1, 1) ||
+            var layout = Layout(plan.Pages[index]); int bytes = Tile * Tile * layout.Channels * layout.Bits / 8;
+            if (actual != page.Tiff || TiffSampleLayout.Read(file) != layout ||
                 file.GetField(TiffTag.TILEWIDTH)?[0].ToInt() != Tile || file.GetField(TiffTag.TILELENGTH)?[0].ToInt() != Tile || !file.IsTiled())
                 throw new FileMetadataMismatchException();
             int count = ((int)page.Width + Tile - 1) / Tile * (((int)page.Height + Tile - 1) / Tile);
@@ -180,8 +183,8 @@ public static partial class BmpTiffDocumentOutputWriter
             for (int tile = 0; tile < count; tile++)
             {
                 token.ThrowIfCancellationRequested();
-                if (file.ReadEncodedTile(tile, pixels, 0, pixels.Length) != pixels.Length) throw new FileMetadataMismatchException();
-                hash.AppendData(pixels);
+                if (file.ReadEncodedTile(tile, pixels, 0, bytes) != bytes) throw new FileMetadataMismatchException();
+                hash.AppendData(pixels.AsSpan(0, bytes));
             }
             if (!hash.GetHashAndReset().AsSpan().SequenceEqual(digests[index])) throw new FileMetadataMismatchException();
             VerifyAnnotations(guard, file.CurrentDirOffset(), tags[index], token);

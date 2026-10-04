@@ -83,6 +83,13 @@ public sealed class PageDecoder : IDisposable
     /// <summary>Local-raster draft layers use the common portable compositor; preview never grants native conversion/save capability.</summary>
     private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations, Stream source)
     {
+        if (NativePixelColorConversion.IsMonochrome(request.Color))
+        {
+            if (NativeSourceFormat.FromPath(request.FilePath) != "BMP") throw new UnsupportedDocumentFeaturesException();
+            using var bmp = BmpNativeOutputSource.Borrow(source, CancellationToken.None);
+            return annotations is null ? BmpMonochromePreview.Render(request, bmp) :
+                RasterAnnotationPreview.Composite(request, annotations, source, bmp.Encoded, () => BmpMonochromePreview.Render(request, bmp), annotationRasterizer);
+        }
         var decoder = rasterDecoder ?? throw new NotSupportedException("Raster backend unavailable.");
         return annotations is null ? decoder.Render(request) : RasterAnnotationPreview.Render(request, annotations, source, decoder, annotationRasterizer);
     }

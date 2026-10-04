@@ -241,6 +241,12 @@ compositor for explicit Burn. Registration of tag32932 is local to each writer;
 closed reopen checks the raw payload digest or absence alongside the pixel digest.
 Burn adds only one BGRA tile; filters in the viewer do not remove saved notes.
 Mixed inputs and broader BMP color/alpha/precision remain gated pending their adapters.
+Canonical BMP Gray/BW now share DIV-091 integer conversion with native output and
+preview before resampling. Unburned output is Gray8 or MSB-first BW1 MINISBLACK;
+explicit Burn converts the base first, then retains coloured notes in RGB8. Reopen
+checks the selected sample layout as well as decoded digests. Mono preview borrows
+the same canonical source reader and retains only two crop rows plus viewport
+buffers, without a full source bitmap or per-pixel seek. JPEG/PNG mono remains gated.
 This foundation has not yet passed the new native/independent-reader/GUI corpus.
 
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
