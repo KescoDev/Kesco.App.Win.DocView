@@ -3,13 +3,13 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Opaque native-size decode for the JPEG TIFF writer, with no preview scaling or color-space conversion.</summary>
+/// <summary>Opaque native-size JPEG/PNG8 decode for the TIFF/mono pipeline, with no preview scaling or color-space conversion.</summary>
 public sealed partial class SkiaRasterPageDecoder
 {
     /// <inheritdoc/>
     public RasterEncodedPage Inspect(Stream source, string expectedFormat)
     {
-        ValidateStream(source); source.Position = 0;
+        ValidateStream(source, expectedFormat); source.Position = 0;
         using var stream = new SKManagedStream(source, disposeManagedStream: false);
         using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException("Raster codec unavailable.");
         return Inspect(codec, expectedFormat);
@@ -18,8 +18,8 @@ public sealed partial class SkiaRasterPageDecoder
     /// <inheritdoc/>
     public unsafe void Decode(Stream source, string expectedFormat, RasterEncodedPage expected, Memory<byte> target, CancellationToken token)
     {
-        ArgumentNullException.ThrowIfNull(expected); expected.Validate(); ValidateStream(source);
-        if (expectedFormat != "JPG" || target.Length != checked(expected.Width * expected.Height * 4))
+        ArgumentNullException.ThrowIfNull(expected); expected.Validate(); ValidateStream(source, expectedFormat);
+        if (target.Length != checked(expected.Width * expected.Height * 4))
             throw new NotSupportedException("Unsupported native raster decode admission.");
         token.ThrowIfCancellationRequested(); source.Position = 0;
         using var stream = new SKManagedStream(source, disposeManagedStream: false);
@@ -34,10 +34,10 @@ public sealed partial class SkiaRasterPageDecoder
         token.ThrowIfCancellationRequested();
     }
 
-    private static void ValidateStream(Stream source)
+    private static void ValidateStream(Stream source, string format)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (!source.CanRead || !source.CanSeek || source.Length is <= 0 or > 16 * 1024 * 1024)
+        if (!source.CanRead || !source.CanSeek || source.Length <= 0 || source.Length > NativeRasterDecodeLimits.MaximumEncodedBytes(format))
             throw new NotSupportedException("Unsupported native raster stream.");
     }
 }

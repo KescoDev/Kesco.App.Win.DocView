@@ -13,3 +13,15 @@ public interface INativeRasterPixelDecoder
     /// <summary>Fills exactly width×height×4 borrowed BGRA8 bytes at native size; failure transfers no valid partial result.</summary>
     void Decode(Stream source, string expectedFormat, RasterEncodedPage expected, Memory<byte> target, CancellationToken token);
 }
+
+/// <summary>Shared encoded-source admission for native sample decoding; protects both adapters and callers before codec allocation.</summary>
+public static class NativeRasterDecodeLimits
+{
+    /// <summary>Existing baseline/progressive JPEG capability, independent of TIFF's larger source limit.</summary>
+    public const long MaximumJpegBytes = 16 * 1024 * 1024;
+    /// <summary>Static PNG8 native capability under the worker memory/deadline, including possible encoded stream snapshots.</summary>
+    public const long MaximumPngBytes = 64 * 1024 * 1024;
+    /// <summary>Admits only implemented formats; never guesses a broader decoder/metadata capability.</summary>
+    public static long MaximumEncodedBytes(string format) => format switch
+    { "JPG" => MaximumJpegBytes, "PNG" => MaximumPngBytes, _ => throw new NotSupportedException("Unsupported native raster encoding.") };
+}

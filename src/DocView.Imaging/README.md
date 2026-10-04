@@ -253,7 +253,9 @@ explicit Burn converts the base first, then retains coloured notes in RGB8. Reop
 checks the selected sample layout as well as decoded digests. Mono preview borrows
 the same canonical source reader and retains only two crop rows plus viewport
 buffers, without a full source bitmap or per-pixel seek. JPEG mono now uses the same
-row/luma/resampling core over its bounded native-size decode; PNG mono remains gated.
+row/luma/resampling core over its bounded native-size decode. Opaque PNG8 now uses
+the same native/mono path after streaming chunk/CRC/profile admission; broader
+alpha/precision/animation/profile PNG capabilities remain explicitly unsupported.
 This foundation has not yet passed the new native/independent-reader/GUI corpus.
 
 RasterTiffDocumentOutputWriter also admits bounded Gray/RGB JPEG through
@@ -261,7 +263,10 @@ INativeRasterPixelDecoder. Shared NativeJpegColorAdmission preserves the exact
 existing PDF color/profile gates. Canonical BMP keeps direct window reads; JPEG
 uses one output-scoped lazy decode scratch, with source EXIF normalization once
 and layer-only normalized helper facts after source verification. Pure/mixed
-TIFF/BMP/JPEG tiles and tags receive closed-output evidence. This is preparation,
+TIFF/BMP/JPEG/opaque PNG8 tiles and tags receive closed-output evidence. PNG container
+checks precede codec construction, share one 128 MB scratch with JPEG, and retain
+unknown physical DPI; unequal unitless aspect is refused rather than discarded.
+This is preparation,
 not DB publication, native corpus proof or completed B12 parity.
 
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native

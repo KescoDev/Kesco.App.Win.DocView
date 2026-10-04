@@ -70,18 +70,21 @@ public static partial class RasterTiffDocumentOutputWriter
                 source.ExpectedPages != 1 || source.ExpectedBytes is < 4 or > SourcePreparationProtocol.MaximumSourceBytes ||
                 source.Sha256?.Length != 64 || source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new ArgumentException("Invalid raster output source.");
             string? format = NativeSourceFormat.FromPath(source.FilePath);
-            if (format is not ("BMP" or "JPG") || format == "BMP" && source.ExpectedBytes < 54 ||
-                format == "JPG" && source.ExpectedBytes > PdfJpegSource.MaximumEncodedBytes) throw new UnsupportedDocumentFeaturesException();
+            if (format is not ("BMP" or "JPG" or "PNG") || format == "BMP" && source.ExpectedBytes < 54 ||
+                format is "JPG" or "PNG" && source.ExpectedBytes > NativeRasterDecodeLimits.MaximumEncodedBytes(format)) throw new UnsupportedDocumentFeaturesException();
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid raster output ownership.");
-        long jpegIncludedBytes = 0;
+        long jpegIncludedBytes = 0, pngIncludedBytes = 0;
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length) throw new ArgumentException("Invalid raster output page.");
             ValidateRasterPage(page);
             if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "JPG" &&
                 (jpegIncludedBytes += plan.Sources[page.Source].ExpectedBytes) > PdfJpegSource.MaximumIncludedBytes)
+                throw new UnsupportedDocumentFeaturesException();
+            if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "PNG" &&
+                (pngIncludedBytes += plan.Sources[page.Source].ExpectedBytes) > NativePngColorAdmission.MaximumIncludedBytes)
                 throw new UnsupportedDocumentFeaturesException();
         }
         ValidateAnnotations(plan);

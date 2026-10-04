@@ -10,7 +10,7 @@ capabilities, animation and unsupported color/output paths fail explicitly.
 See [local raster assignment](../../docs/features/document-raster-import-assignment.md).
 
 Its separate `INativeRasterPixelDecoder` port inspects/decodes a borrowed sealed
-JPEG stream into the native TIFF writer's bounded shared BGRA8 scratch. Raw size
+JPEG/PNG stream into the native TIFF writer's bounded shared BGRA8 scratch. Raw size
 and orientation are rechecked; no downsampling, premultiplication, alpha/profile
 flattening or color-space conversion. Codec/stream wrappers/pins end before return;
 caller owns source/buffer and discards partial data on error. Container/profile

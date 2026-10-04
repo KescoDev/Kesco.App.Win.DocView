@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 namespace DocView.Imaging;
 
 /// <summary>Owned sealed raster source borrowed sequentially by the native TIFF tile writer.</summary>
-/// <remarks>BMP reads bounded file windows; JPEG borrows one writer-scoped decode scratch. No authority,
+/// <remarks>BMP reads bounded file windows; JPEG/PNG borrow one writer-scoped decode scratch. No authority,
 /// display frame or cache enters this contract. Writer releases page pixels in finally and disposes all
 /// source guards only after closed-output verification. Streams/buffers cannot be used concurrently.</remarks>
 internal interface IRasterTiffOutputSource : IDisposable
@@ -18,20 +18,20 @@ internal interface IRasterTiffOutputSource : IDisposable
     void ReleasePixels();
 }
 
-/// <summary>One lazily allocated native decode buffer per writer, reused across JPEG pages rather than retaining a buffer for every source.</summary>
+/// <summary>One lazily allocated native decode scratch per writer or preview, reused across selected JPEG/PNG pages.</summary>
 internal sealed class RasterTiffDecodeBuffer : IDisposable
 {
     private readonly int capacity;
     private byte[]? pixels;
     private bool disposed;
 
-    /// <summary>One writer's maximum selected JPEG allocation, determined only after all plan facts have been validated.</summary>
+    /// <summary>One writer's maximum selected JPEG/PNG allocation, determined only after all plan facts have been validated.</summary>
     internal RasterTiffDecodeBuffer(NativeOutputPlan plan) : this(plan.Pages
-        .Where(page => NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "JPG")
+        .Where(page => NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) is "JPG" or "PNG")
         .Select(page => checked(page.Page.Raster!.RawWidth * page.Page.Raster.RawHeight * 4)).DefaultIfEmpty(0).Max())
     { }
 
-    /// <summary>One render's exact JPEG allocation; zero capacity is allowed only for a writer with no JPEG source.</summary>
+    /// <summary>One render's exact decoded allocation; zero capacity is allowed only for a writer with no decoded raster source.</summary>
     internal RasterTiffDecodeBuffer(int capacity)
     {
         if (capacity < 0 || capacity > RasterEncodedPage.MaximumPixels * 4) throw new UnsupportedDocumentFeaturesException();
@@ -59,7 +59,7 @@ internal static class RasterTiffOutputSource
         RasterTiffDecodeBuffer scratch, CancellationToken token) => NativeSourceFormat.FromPath(source.FilePath) switch
         {
             "BMP" => BmpNativeOutputSource.Open(source, buffer, token),
-            "JPG" when decoder is not null => JpegNativeOutputSource.Open(source, buffer, decoder, scratch, token),
+            "JPG" or "PNG" when decoder is not null => DecodedRasterNativeSource.Open(source, buffer, decoder, scratch, token),
             _ => throw new UnsupportedDocumentFeaturesException()
         };
 }

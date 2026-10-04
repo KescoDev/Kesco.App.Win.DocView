@@ -88,7 +88,8 @@ public sealed class PageDecoder : IDisposable
             using IRasterMonochromeSource samples = NativeSourceFormat.FromPath(request.FilePath) switch
             {
                 "BMP" => BmpNativeOutputSource.Borrow(source, CancellationToken.None),
-                "JPG" when rasterDecoder is INativeRasterPixelDecoder nativeDecoder => JpegNativeOutputSource.Borrow(source, nativeDecoder, CancellationToken.None),
+                "JPG" or "PNG" when rasterDecoder is INativeRasterPixelDecoder nativeDecoder =>
+                    DecodedRasterNativeSource.Borrow(source, NativeSourceFormat.FromPath(request.FilePath)!, nativeDecoder, CancellationToken.None),
                 _ => throw new UnsupportedDocumentFeaturesException()
             };
             return annotations is null ? RasterMonochromePreview.Render(request, samples) :

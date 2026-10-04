@@ -101,13 +101,13 @@ public static partial class TiffDocumentOutputWriter
                 source.ExpectedBytes is < 1 or > SourcePreparationProtocol.MaximumSourceBytes || source.ExpectedPages is < 1 or > short.MaxValue ||
                 source.Sha256?.Length != 64 || source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new ArgumentException("Invalid private TIFF output source.");
             string? format = NativeSourceFormat.FromPath(source.FilePath);
-            if (format is not ("TIF" or "BMP" or "JPG") || format == "BMP" && (source.ExpectedPages != 1 || source.ExpectedBytes < 54) ||
-                format == "JPG" && (source.ExpectedPages != 1 || source.ExpectedBytes > PdfJpegSource.MaximumEncodedBytes))
+            if (format is not ("TIF" or "BMP" or "JPG" or "PNG") || format == "BMP" && (source.ExpectedPages != 1 || source.ExpectedBytes < 54) ||
+                format is "JPG" or "PNG" && (source.ExpectedPages != 1 || source.ExpectedBytes > NativeRasterDecodeLimits.MaximumEncodedBytes(format)))
                 throw new UnsupportedDocumentFeaturesException();
             total += source.ExpectedBytes;
         }
         if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid TIFF output ownership.");
-        int edits = 0, removed = 0; long characters = 0, jpegIncludedBytes = 0;
+        int edits = 0, removed = 0; long characters = 0, jpegIncludedBytes = 0, pngIncludedBytes = 0;
         foreach (var page in plan.Pages)
         {
             if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Pdf is not null ||
@@ -116,8 +116,10 @@ public static partial class TiffDocumentOutputWriter
             string? format = NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath);
             if (page.Page.Raster is not null)
             {
-                if (format is not ("BMP" or "JPG")) throw new ArgumentException("Raster source format mismatch.");
+                if (format is not ("BMP" or "JPG" or "PNG")) throw new ArgumentException("Raster source format mismatch.");
                 if (format == "JPG" && (jpegIncludedBytes += plan.Sources[page.Source].ExpectedBytes) > PdfJpegSource.MaximumIncludedBytes)
+                    throw new UnsupportedDocumentFeaturesException();
+                if (format == "PNG" && (pngIncludedBytes += plan.Sources[page.Source].ExpectedBytes) > NativePngColorAdmission.MaximumIncludedBytes)
                     throw new UnsupportedDocumentFeaturesException();
                 _ = RasterTiffDocumentOutputWriter.ValidateRasterPage(page);
             }

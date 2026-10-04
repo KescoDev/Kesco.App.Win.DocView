@@ -95,6 +95,51 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Контракт opaque PNG8 → TIF/mono до реализации (04.10.2026)
+
+Следующий native source использует существующий Skia backend и общий TIFF/mono
+row pipeline, а не PNG stamp's smaller/alpha-specific policy. Не вводить второй
+pixel codec и не превращать белый display thumbnail в master.
+
+- Source ≤64 MiB, included PNG bytes≤256 MiB с учётом повторов; максимум32M
+  decoded pixels и **один** общий native scratch≤128 MB для JPEG/PNG.
+- Strict native admission: magic/true codec/facts, full source hash для output,
+  каждый chunk CRC потоково одним≤128 KiB buffer, checked length/order/duplicates,
+  contiguous IDAT, IEND/exact EOF, ≤4096 chunks и≤1 MiB non-IDAT metadata.
+- Только static 8-bit Gray/RGB (color types0/2), opaque без tRNS; interlace0/1
+  декодируется native library. Indexed/alpha/16-bit/APNG/EXIF/ICC/HDR/significant
+  bits и unknown chunks пока explicit unsupported. Не обрезать их молча.
+- sRGB и только canonical gAMA=45455/cHRM принимаются так же, как существующий
+  stamp admission. pHYs остаётся actual known/unknown XY density, не обязательным
+  guessed DPI. Допустимые text/time chunks инертны, их содержимое не логируется;
+  original source bytes остаются неизменными. Конверсия не сохраняет произвольную
+  textual PNG metadata в TIF (legacy common-image conversion также переписывает bitmap).
+  Подтверждён source: `WriteRGBRasterAsTiffDirectory`, 1850–1890, пишет размер,
+  DPI, явные notes/description и samples; `PageModel(BitmapFrame)`, 304–315,
+  захватывает только pixel/DPI/origin facts, без PNG textual metadata.
+  Unequal unitless pHYs aspect пока отклоняется: current native facts не могут
+  представить этот ratio без догадки о physical DPI.
+- Обобщить DecodedRasterNativeSource в DecodedRasterNativeSource с explicit format;
+  shared decoder borrowing, normalized rows, mono conversion и Keep/Burn/reopen
+  не меняют своих contracts. BMP остаётся прямым file/window reader. PNG native
+  codec получает null destination color space, opaque BGRA8, no resampling.
+- Pure/mixed TIF/BMP/JPEG/PNG output; PNG → PDF не включать как побочный эффект.
+  Preview mono заимствует existing PageDecoder guard, повторяет тот же color gate,
+  scratch и исходные данные очищаются по прежним ownership правилам.
+
+Приёмка после полной logic/visual: static RGB/Gray/noninterlaced/Adam7, exact CRC
+и source pixels, unknown/paired DPI, rejected formats/color/alpha/animation/chunks,
+crop/mono/notes/pure/mixed native reopen, limits/cleanup/cancel/job memory/time.
+Primary format reference:
+[PNG3 recommendation](https://www.w3.org/TR/2025/REC-png-3-20250624/).
+
+Opaque PNG8 native/mono wiring implemented, with a managed streaming CRC/parser
+before codec construction and shared JPEG/PNG scratch. Source admission and pure/
+mixed TIFF guards are connected; Keep/Burn/source facts/reopen contracts retained.
+Focused format/verify, Release build (0 warnings/errors), 33 existing imaging/
+process/architecture regressions PASS (25 s). New container/native/pixel/memory/
+GUI acceptance remains pending after complete B12 logic/visual.
+
 ### Контракт JPEG Gray/BW до реализации (04.10.2026)
 
 Общий NativePixelColorConversion/DIV-091 применяется к native decoded RGB
@@ -232,7 +277,7 @@ guard, максимум две полные BGR строки source crop (≤1.2
 taps и bounded BGRA frame. Читать source rows в порядке y, преобразовывать sample
 до bilinear interpolation, затем применять crop flips/user quarter-turns и общий
 annotation compositor. Никакого full-source bitmap или персэмплового file seek.
-Другие BMP profiles и JPEG/PNG mono пока explicit unsupported. В source reader
+Другие BMP profiles пока explicit unsupported; JPEG/opaque PNG8 mono подключены по отдельным контрактам выше. В source reader
 явно различать owned output guard и borrowed preview guard; dispose borrowed
 wrapper не закрывает handle владельца PageDecoder. Crop/rotation/DPI сохраняют
 прежний контракт, дополнительные backend/UI dependencies не нужны.
@@ -331,7 +376,7 @@ Mixed classic TIFF/BMP output подключён через direct raw writer/co
 byte order выбирает первая TIFF page, existing TIFF metadata сохраняется прежним
 путём, inserted BMP page имеет отдельные decoded tile/tag доказательства reopen.
 Это native preparation; independent-reader/новые tests/GUI ещё не приняты.
-Другие BMP profiles, JPEG/PNG mono, прочие raster→TIF/PDF и GIF остаются
+Другие BMP profiles, broader PNG capabilities, прочие raster→PDF и GIF остаются
 explicit unsupported. Сборка прошла, новый корпус/
 native output/GUI ещё не проверены; B12 остаётся InProgress.
 

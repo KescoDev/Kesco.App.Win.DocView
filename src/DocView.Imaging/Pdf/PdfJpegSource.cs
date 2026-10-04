@@ -16,7 +16,7 @@ namespace DocView.Imaging;
 /// capabilities fail rather than stripping profiles or retaining cropped-out pixels. No decoder raster is allocated.</remarks>
 internal static class PdfJpegSource
 {
-    internal const long MaximumEncodedBytes = 16 * 1024 * 1024;
+    internal const long MaximumEncodedBytes = NativeRasterDecodeLimits.MaximumJpegBytes;
     internal const long MaximumIncludedBytes = 64 * 1024 * 1024;
 
     /// <summary>Validates the immutable page intent before any output file is created; source metadata is checked again when opened.</summary>

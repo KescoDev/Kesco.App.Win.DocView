@@ -22,7 +22,7 @@ internal static class RasterAnnotationPreview
         return Composite(request, plan, source, decoder.Inspect(request.FilePath, format), () => decoder.Render(request), rasterizer);
     }
 
-    /// <summary>Shares new-layer validation/drawing with native BMP/JPEG mono preview; the caller lends the base-render function and sealed stream.</summary>
+    /// <summary>Shares new-layer validation/drawing with native BMP/JPEG/PNG mono preview; the caller lends the base-render function and sealed stream.</summary>
     internal static PageFrame Composite(PageRequest request, AnnotationRenderPlan plan, Stream source,
         RasterEncodedPage encoded, Func<PageFrame> render, IAnnotationRasterizer? rasterizer)
     {

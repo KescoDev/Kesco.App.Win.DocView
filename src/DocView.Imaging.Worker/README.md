@@ -76,7 +76,8 @@ captured text direction after native page rotation. New note fidelity/font/GUI a
 remains pending; see [assignment](../../docs/features/pdf-note-authoring-assignment.md).
 
 Pure raster TIFF output is separately admitted by `RasterTiffDocumentOutputWriter`
-for canonical BMP24 and admitted baseline/progressive Gray/RGB JPEG. The same framed plan, registered parent-owned target,
+for canonical BMP24, admitted baseline/progressive Gray/RGB JPEG and static opaque
+PNG8 Gray/RGB. The same framed plan, registered parent-owned target,
 job/deadline and complete Ready/exit contract apply. It creates no intermediate
 files, writes bounded lossless tiles and verifies decoded sample digests on reopen.
 New BMP notes reuse Wang Keep with exact tag evidence or the injected portable
@@ -91,7 +92,11 @@ facts/color admission precede output; EXIF1–8 is normalized once in source win
 JPEG Gray/BW uses the same native-size sample decoder and normalized row source
 before viewport interpolation. Gray8/BW1 output remains separate from colored
 Burn layers. Preview scratch lasts one request and never enters a page cache.
-Mixed classic TIFF/BMP/JPEG pages use the raw TIFF writer, which writes generated raster
+PNG native/mono uses streaming CRC/container/profile admission before codec
+construction: ≤64 MiB/source, ≤256 MiB included encoded bytes, shared native scratch
+≤128 MB, metadata≤1 MiB. Unsupported alpha/palette/16-bit/EXIF/HDR/animation/profile
+features are refused; mono and colored Keep/Burn layers share the existing pipeline.
+Mixed classic TIFF/BMP/JPEG/PNG pages use the raw TIFF writer, which writes generated raster
 tiles directly while preserving surrounding native TIFF pages. Same source admission,
 layer policy and reopen evidence apply; heterogeneous TIFF endian and broader
 profile/format conversions fail before output publication.
