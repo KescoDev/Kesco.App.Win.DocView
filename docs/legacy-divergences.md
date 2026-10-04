@@ -2308,3 +2308,24 @@ per-page; total native process peak, including source-document internal caches,
 has not been measured. Large compressed 100 MB, mixed pages, caps, native peaks,
 deadline/cancel/cleanup/source identity and final GUI tests follow complete logic/
 visual. [Задание](features/document-pdf-tiff-assignment.md).
+
+## DIV-115 — безопасная граница экранного масштаба редактора
+
+**Источник:** `DocumentImageEditorControl.ZoomOut` 2698–2705 уменьшает scale
+без нижней границы; `PageModel.GetDrawSize` 477–513 округляет размер до нуля и
+в PhysicalSize делит на source resolution/monitor millimetres. Source
+`DisplayTools.GetPhysicalDisplaySize` использует desktop GDI facts без проверки
+нулей и владения Graphics/HDC; physical metrics на VM могут быть недостоверны.
+
+**Решение агента в делегированных полномочиях, до кода:** ограничить custom
+scale диапазоном 1–10000%, сохранить presets/fit modes/1.1 step. Native rendering
+остаётся bounded отдельно от logical display size. Physical mode требует
+positive finite source DPI и explicit current-monitor density, иначе показывает
+safe unavailable, не подставляет вымышленный physical DPI. UI adapter owns only
+its native metadata handles; portable geometry never uses GDI/OS APIs.
+
+**Последствия/проверка:** нельзя довести изображение до zero-size/underflow;
+неизвестный physical size не выдаётся за измеренный. Page/source content,
+actual save density, dirty/history и full-page cache policy неизменны. Новые
+zoom/XY-DPI/crop/rotation/mapping/monitor/GUI проверки после всей B12 logic/visual;
+build не доказывает calibrated physical display. [Задание](features/document-editor-display-assignment.md).

@@ -89,7 +89,9 @@ public sealed partial class DocumentEditorViewModel
         if (projection is not { } current || includedIndex < 0 || includedIndex >= current.Included.Length) return;
         Guid target = current.Included[includedIndex];
         if (activePage != target) { selectedAnnotation = null; InvalidateRenderedPage(); }
+        var previous = activePage;
         activePage = target; selection.Clear(); selection.Add(target); pageNumberInput = null;
+        DisplaySelectionChanged(previous, activePage);
         status = IsDirty ? "Есть несохранённые изменения изображения." : "Изображение не изменено."; Changed();
     }
 }

@@ -62,6 +62,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         InitializeAnnotationCommands();
         InitializeOutputCommands();
         InitializeNavigationCommands();
+        InitializeDisplayCommands();
         observer = ObserveAsync();
     }
     /// <inheritdoc />
@@ -144,6 +145,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         var previous = activePage;
         selection.Clear(); selection.UnionWith(values); activePage = active ?? values.Cast<Guid?>().FirstOrDefault();
         pageNumberInput = null;
+        DisplaySelectionChanged(previous, activePage);
         if (previous != activePage) { selectedAnnotation = null; InvalidateRenderedPage(); }
         Changed();
     }
@@ -275,6 +277,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
                 selection.Clear(); if (activePage is { } selected) selection.Add(selected);
             }
             if (old != activePage) selectedAnnotation = null;
+            DisplaySelectionChanged(old, activePage, previous?.Change.State.Graph.Pages != result.Change.State.Graph.Pages);
             status = result.Change.State.Availability != DocumentEditingAvailability.Available ?
                 "Исходное изображение изменилось или стало недоступно. Черновик сохранён." :
                 result.Change.State.Graph.IsDirty ? "Есть несохранённые изменения изображения." : "Изображение не изменено.";
@@ -309,7 +312,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         try
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
-            await view.DisposeAsync(); closed = true;
+            await view.DisposeAsync(); closed = true; pageDisplays.Clear();
             foreach (var command in commands) command.PropertyChanged -= CommandChanged;
             await lifetime.CancelAsync(); await Task.WhenAll(commands.Select(command => command.DisposeAsync().AsTask()));
             await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync();

@@ -401,3 +401,12 @@ restore rows without scanning the entire page graph; selection is view-local and
 never changes dirty/history/source identities. Commands share normal logging and
 observed lifetime; passive viewport loads remain navigable and accepted physical
 actions cannot retarget selection. [Assignment](../../docs/features/document-editor-navigation-assignment.md).
+
+EditorDisplayGeometry supplies portable legacy fit/percentage/physical layout,
+independent XY pointer mapping and bounded renderer demand. Physical sizing uses
+explicit source/current-monitor density, not logical UI DPI. DocumentEditorViewModel.Display
+remembers only visited current-graph page metadata, restores zoom/scroll and
+calculates centre zoom without dirty/history or a pixel cache. Scale is bounded
+1–10000% (DIV-115); high zoom does not promise unlimited native rendition detail.
+Views supply measured metrics/offsets and own their platform rendering adapter.
+[Assignment](../../docs/features/document-editor-display-assignment.md).

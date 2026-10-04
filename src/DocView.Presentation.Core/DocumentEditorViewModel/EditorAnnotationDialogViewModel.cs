@@ -70,42 +70,42 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
     public bool HasPrimaryColor => Kind != EditingAnnotationKind.Text;
     /// <summary>Relative thickness belongs to the frame dialog; notes keep their existing/fixed creation width.</summary>
     public bool HasThickness => Kind == EditingAnnotationKind.Frame;
-    /// <summary>Complete local metadata for optional detached preview; it owns no appearance or source resources.</summary>
-    public EditingAnnotation Draft => captured.Mark with { Style = style, Text = text };
+    /// <summary>Complete local metadata for optional detached preview, hidden after scope change/confirmation/cancel; owns no appearance resources.</summary>
+    public EditingAnnotation? Draft => Active && IsCurrent ? DraftValue : null;
     /// <summary>Last synchronous local text input; the View also limits its editor to the Domain character budget.</summary>
     /// <remarks>NUL may remain visible as invalid draft input, but confirmation is disabled. Excess length
     /// is refused before retention rather than truncated, and document contents never enter diagnostic text.</remarks>
     public string Text
     {
-        get => text ?? "";
+        get => Active && IsCurrent ? text ?? "" : "";
         set
         {
             ArgumentNullException.ThrowIfNull(value);
             if (!HasText || value.Length > DocumentEditingState.MaximumAnnotationTextCharacters)
                 throw new ArgumentException("Invalid annotation text input.", nameof(value));
-            if (!Active || text == value) return;
+            if (!Active || !IsCurrent || text == value) return;
             text = value; Changed();
         }
     }
     /// <summary>Packed ARGB primary appearance; updating it preserves every other style field exactly.</summary>
     public uint PrimaryColor
     {
-        get => style.PrimaryColor;
-        set { if (!Active || !HasPrimaryColor || value == style.PrimaryColor) return; style = style with { PrimaryColor = value }; Changed(); }
+        get => Active && IsCurrent ? style.PrimaryColor : 0;
+        set { if (!Active || !IsCurrent || !HasPrimaryColor || value == style.PrimaryColor) return; style = style with { PrimaryColor = value }; Changed(); }
     }
     /// <summary>Primary alpha slider, independent of RGB and unrelated to permissions or output policy.</summary>
     public byte PrimaryOpacity
     {
-        get => (byte)(style.PrimaryColor >> 24);
+        get => (byte)(PrimaryColor >> 24);
         set => PrimaryColor = (style.PrimaryColor & 0x00FFFFFFu) | ((uint)value << 24);
     }
     /// <summary>Text foreground; explicit changes reproduce legacy opaque text, while untouched source alpha is retained.</summary>
     public uint TextColor
     {
-        get => style.SecondaryColor;
+        get => Active && IsCurrent ? style.SecondaryColor : 0;
         set
         {
-            if (!Active || !HasText) return;
+            if (!Active || !IsCurrent || !HasText) return;
             uint opaque = value | 0xFF000000u;
             if (opaque == style.SecondaryColor) return;
             style = style with { SecondaryColor = opaque }; Changed();
@@ -114,11 +114,12 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
     /// <summary>Portable point-size font choice; the native writer, not this dialog, proves actual font capability.</summary>
     public EditingAnnotationFont? Font
     {
-        get => style.Font;
+        get => Active && IsCurrent ? style.Font : null;
         set
         {
+            if (!Active || !IsCurrent || !HasText) return;
             ArgumentNullException.ThrowIfNull(value); value.Validate();
-            if (!Active || !HasText || value == style.Font) return;
+            if (value == style.Font) return;
             style = style with { Font = value }; Changed();
         }
     }
@@ -131,7 +132,7 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
         set
         {
             if (!HasThickness || value is < 0 or > 1000) throw new ArgumentOutOfRangeException(nameof(value));
-            if (!Active) return;
+            if (!Active || !IsCurrent) return;
             double width = SourceWidth(value, thicknessBasePixels, sourceUnitsPerPixel);
             if (relativeThickness == value && style.LineWidth == width) return;
             relativeThickness = value; style = style with { LineWidth = width }; Changed();
@@ -165,7 +166,8 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
     }
 
     private AsyncUiCommand Command => creating ? editor.AddAnnotationCommand : editor.EditAnnotationCommand;
-    private EditorAnnotationIntent Intent => captured with { Mark = Draft };
+    private EditingAnnotation DraftValue => captured.Mark with { Style = style, Text = text };
+    private EditorAnnotationIntent Intent => captured with { Mark = DraftValue };
     private bool Active => !disposed && !invalidated && !completed;
     /// <summary>Also checks the owner's immediate publication through ActiveAnnotations, before delayed view indexing.</summary>
     private bool IsCurrent => editor.IsCurrentAnnotationIntent(captured.Page, captured.Revision) &&
@@ -174,7 +176,7 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
     {
         get
         {
-            try { Draft.Validate(); return ""; }
+            try { DraftValue.Validate(); return ""; }
             catch (ArgumentException) { return "Проверьте текст и параметры заметки."; }
         }
     }

@@ -68,3 +68,8 @@ Portable model/defaults/source-grid mapping реализованы; новый �
 temporary busy только отключает OK; dispose отписывается. Focused format/verify,
 Release build 0 warnings/errors, 4 existing ArchitectureTests PASS (21 ms), plan
 consistency 42/21. WPF, новые dialog/domain/race/native/GUI cases ещё не выполнены.
+Дополнение current-publication guard: Draft возвращает null, а text/font/colour
+getters скрывают данные после scope change/confirmation/cancel; private bounded
+draft остаётся только у владельца model. Late notification не разрешает старый
+текст к отображению; stale binding cleanup не меняет Font. Новая regression
+проверка revocation/late projection следует всей B12 logic/visual.
