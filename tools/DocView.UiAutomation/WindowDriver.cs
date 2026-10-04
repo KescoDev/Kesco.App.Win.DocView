@@ -10,7 +10,7 @@ namespace DocView.UiAutomation;
 
 /// <summary>Targets one explicit HWND/PID, preferring UIA patterns and validating native input before dispatch.</summary>
 /// <remarks>
-/// Only executable files beneath this checkout or its sibling docView_old are eligible.
+/// Only executables beneath this checkout/legacy or a receipt-validated sibling stand publication are eligible.
 /// No windows, automation elements, processes, streams or GDI handles are retained between commands.
 /// Keyboard/mouse actions require foreground ownership; point actions additionally reject an occluding window.
 /// UIA calls run synchronously in this disposable tool process, bounded by the launcher deadline.
@@ -36,9 +36,42 @@ internal static class WindowDriver
             string path = Path.GetFullPath(process.MainModule?.FileName ?? "");
             string root = CheckoutRoot;
             string baseline = Path.Combine(Directory.GetParent(root)!.FullName, "docView_old");
-            return new[] { root, baseline }.Any(x => path.StartsWith(x.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+            return new[] { root, baseline }.Any(x => path.StartsWith(x.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                || IsStandPublication(path, root);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
+    }
+
+    /// <summary>Allows only the main executable of a known x64 test publication in the dedicated sibling publish directory.</summary>
+    /// <remarks>No arbitrary external path is accepted. The bounded receipt, exact file identity/size and ordinary directory
+    /// protect the test scope; this is not a signature/trust decision for production distribution.</remarks>
+    private static bool IsStandPublication(string executable, string checkout)
+    {
+        try
+        {
+            var folder = new DirectoryInfo(Path.GetDirectoryName(executable)!);
+            string publishRoot = Path.Combine(Directory.GetParent(checkout)!.FullName, "publish");
+            if (!Path.GetFileName(executable).Equals("DocView.Presentation.Wpf.exe", StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(folder.Parent?.FullName, publishRoot, StringComparison.OrdinalIgnoreCase)
+                || !folder.Name.StartsWith("DocView-win-x64-", StringComparison.Ordinal)
+                || folder.Attributes.HasFlag(FileAttributes.ReparsePoint)
+                || new DirectoryInfo(publishRoot).Attributes.HasFlag(FileAttributes.ReparsePoint)) return false;
+            string receipt = Path.Combine(folder.FullName, "publish-receipt.json");
+            if (new FileInfo(receipt).Length > 4096) return false;
+            using var stream = File.OpenRead(receipt);
+            using var document = System.Text.Json.JsonDocument.Parse(stream, new() { MaxDepth = 4 });
+            var facts = document.RootElement;
+            return facts.GetProperty("RuntimeIdentifier").GetString() == "win-x64"
+                && (facts.GetProperty("MainSelfContained").GetBoolean()
+                    || (facts.TryGetProperty("PrivateSharedRuntime", out var shared) && shared.GetBoolean()
+                        && File.Exists(Path.Combine(folder.FullName, "Runtime", "docview-private-runtime.json"))))
+                && facts.GetProperty("MainSingleFile").GetBoolean()
+                && facts.GetProperty("MainExecutable").GetString() == "DocView.Presentation.Wpf.exe"
+                && facts.GetProperty("MainBytes").GetInt64() == new FileInfo(executable).Length;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException
+            or InvalidOperationException or KeyNotFoundException or ArgumentException)
+        { return false; }
     }
 
     /// <summary>Runs a single request. Returned descriptions omit textbox values and supplied input text.</summary>

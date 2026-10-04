@@ -1,0 +1,10 @@
+<Project>
+  <!-- Stand packaging excludes vendor debugging symbols, not executable assets.
+       Our managed symbols are embedded by Publish-DocViewStand.ps1. Ordinary
+       builds and publications keep their previous behavior. -->
+  <Target Name="ExcludeStandNativeSymbols" BeforeTargets="_ComputeFilesToBundle" AfterTargets="ComputeFilesToPublish" Condition="'$(DocViewStandPublish)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

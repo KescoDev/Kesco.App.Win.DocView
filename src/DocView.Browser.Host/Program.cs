@@ -16,6 +16,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args.Length != 1 || args[0] != "--stdio") return 2;
+        ConfigurePrivateSubprocessRuntime();
         CefSharpSettings.ShutdownOnExit = false;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var state = new HostLifetime();
@@ -23,6 +24,19 @@ internal static class Program
         try { app.Run(); return state.ExitCode; }
         catch { return 1; }
         finally { if (Cef.IsInitialized == true) Cef.Shutdown(); }
+    }
+
+    /// <summary>Lets CEF's packaged apphost inherit the same private runtime already chosen by our own apphost.</summary>
+    /// <remarks>Only the current browser-host process environment changes. Ordinary builds keep system discovery.
+    /// The runtime marker is distributed with our stand package; paths are never accepted over IPC or logged.</remarks>
+    private static void ConfigurePrivateSubprocessRuntime()
+    {
+        string runtime = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+        var frameworkVersion = new DirectoryInfo(runtime);
+        string? root = frameworkVersion.Parent?.Parent?.Parent?.FullName;
+        if (root is null || !File.Exists(Path.Combine(root, "docview-private-runtime.json"))) return;
+        Environment.SetEnvironmentVariable("DOTNET_ROOT", root);
+        Environment.SetEnvironmentVariable("DOTNET_ROOT_X64", root);
     }
 
     /// <summary>Processes at most one command at a time; queue pressure or malformed IPC ends this host.</summary>

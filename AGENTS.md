@@ -108,6 +108,7 @@
 | БД/тестовые данные/изображения/скачивание корпуса | [Ограничения стенда](docs/agent-reference/stand-data.md), [fixtures](docs/test-stand-data.md), [импорт](docs/database-import-result.md), [бухгалтерский симулятор](docs/accounting-simulator.md) |
 | Legacy hangs/ThreadReanimator/исследование старого кода | [Правила исследования](docs/agent-reference/legacy-investigation.md) |
 | Git/baseline/старые команды/границы согласований | [Workflow/Git](docs/agent-reference/workflow-and-git.md), с приоритетом текущих запретов выше |
+| Тестовая публикация, single-file/private runtime и B20 packaging | [Поставочный стенд](docs/deployment-stand.md), [ADR общего runtime](docs/adr/0010-private-application-runtime.md) |
 | История конкретных принятых решений и переопределений | [Решения рабочего checkout](docs/agent-reference/workspace-decisions.md); фактический статус смотреть в реестре |
 
 Полный навигатор документации: [docs/README.md](docs/README.md).

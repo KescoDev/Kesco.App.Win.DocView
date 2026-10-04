@@ -12,4 +12,14 @@
     <None Include="../../licenses/CefSharp-152.0.100.txt" Link="licenses/CefSharp-152.0.100.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../licenses/CEF-152.0.10.txt" Link="licenses/CEF-152.0.10.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- CEF dependency checks and mixed-mode loading require physical third-party
+       files. Only our managed host/contracts enter the bundle; the private
+       runtime is selected by the published apphost, not extracted with CEF. -->
+  <Target Name="KeepCefSingleFileAssetsPhysical" BeforeTargets="_ComputeFilesToBundle" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)" Condition="!$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('DocView.')) And '%(ResolvedFileToPublish.Filename)' != 'apphost'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 </Project>

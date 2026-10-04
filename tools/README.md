@@ -3,6 +3,23 @@
 Run these commands from `C:\docView_migration\docView` in Windows PowerShell.
 The .NET 10 SDK and Windows Desktop runtime are already available on this stand.
 
+`Publish-DocViewStand.ps1 -SharedRuntime` creates a new separate Windows x64
+distribution with single-file main/imaging EXEs and one private Core/Desktop
+runtime. BrowserHost retains the native CEF resources/subprocess. It refuses
+non-empty destinations, does not touch system .NET/env or run schema checks.
+`Test-DocViewNativeContent.ps1` and `Test-DocViewContent.ps1` accept `-Executable`
+only for receipt-validated packages in the dedicated sibling `publish` folder;
+their supervisor and UI driver retain process/window identity and finite deadlines.
+`Test-DocViewPublishedRuntime.ps1` checks loaded runtime origin on owned processes.
+See [publication contract and evidence](../docs/deployment-stand.md).
+
+`Test-DocViewEditorConflict.ps1` checks the guarded synthetic PDF's full revision
+against an actual conditional metadata change. Original audit triggers remain on;
+the parent restores only its own original/changed description and verifies the
+source hash after success, failure or timeout. Five GUI checks cover dirty freeze,
+Cancel, explicit Discard, fresh reopen and actual owner/worker shutdown. No DDL or
+production objects are used. See [B12 acceptance](../docs/features/document-editor-acceptance.md).
+
 `Initialize-DocViewSmbStand.ps1` prepares a separate save-simulator SMB share;
 run it in elevated Windows PowerShell. It uses the already enabled SMB2/3 server,
 restricted share/NTFS access and a marked isolated directory, without sharing

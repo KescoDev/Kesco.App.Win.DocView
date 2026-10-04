@@ -12,9 +12,27 @@ param(
     [Parameter(Mandatory)][string]$ScriptPath,
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [ValidateRange(1,3600)][int]$TimeoutSeconds=240,
-    [ValidateRange(1,120)][int]$StepTimeoutSeconds=65
+    [ValidateRange(1,120)][int]$StepTimeoutSeconds=65,
+    [string]$Executable
 )
 $ErrorActionPreference='Stop'
+$expectedExe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+if($Executable){
+    $candidateExe=[IO.Path]::GetFullPath($Executable)
+    $candidateFolder=Get-Item -LiteralPath ([IO.Path]::GetDirectoryName($candidateExe))
+    $publishRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\publish'))
+    if($candidateFolder.Parent.FullName -ne $publishRoot -or $candidateFolder.Name -notlike 'DocView-win-x64-*' -or
+       [IO.Path]::GetFileName($candidateExe) -ne 'DocView.Presentation.Wpf.exe' -or
+       ($candidateFolder.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+       ((Get-Item -LiteralPath $publishRoot).Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Executable is outside the dedicated stand publication scope.'}
+    $receiptFile=Join-Path $candidateFolder.FullName 'publish-receipt.json'
+    if((Get-Item -LiteralPath $receiptFile).Length -gt 4096){throw 'Invalid publication receipt.'}
+    $receipt=Get-Content -LiteralPath $receiptFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $runtimeSupplied=$receipt.MainSelfContained -or ($receipt.PrivateSharedRuntime -and (Test-Path -LiteralPath (Join-Path $candidateFolder.FullName 'Runtime\docview-private-runtime.json') -PathType Leaf))
+    if($receipt.RuntimeIdentifier -ne 'win-x64' -or -not $runtimeSupplied -or -not $receipt.MainSingleFile -or
+       $receipt.MainExecutable -ne 'DocView.Presentation.Wpf.exe' -or $receipt.MainBytes -ne (Get-Item -LiteralPath $candidateExe).Length){throw 'Publication receipt does not match the executable.'}
+    $expectedExe=$candidateExe
+}
 $scenarioPath=[IO.Path]::GetFullPath($ScriptPath)
 $toolsRoot=[IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')+'\'
 if(-not $scenarioPath.StartsWith($toolsRoot,[StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $scenarioPath -PathType Leaf)){
@@ -46,7 +64,6 @@ function Get-OwnedApplication{
     $candidate=Get-Process -Id $identity.Id -ErrorAction SilentlyContinue
     if($null -eq $candidate){return $null}
     try{
-        $expectedExe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
         if($candidate.StartTime.ToUniversalTime().Ticks -eq [long]$identity.StartTimeUtcTicks -and $candidate.Path -eq $expectedExe){return $candidate}
     }catch{}
     $candidate.Dispose()
@@ -59,6 +76,7 @@ try{
     $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
     $start.UseShellExecute=$false;$start.CreateNoWindow=$true
     $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
+    $start.EnvironmentVariables['DOCVIEW_TEST_EXECUTABLE']=$expectedExe
     $worker=[Diagnostics.Process]::Start($start)
     # Drain both pipes concurrently so progress output cannot block the scenario.
     $outputTask=$worker.StandardOutput.ReadToEndAsync();$errorTask=$worker.StandardError.ReadToEndAsync()

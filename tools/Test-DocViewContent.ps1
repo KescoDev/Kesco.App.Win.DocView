@@ -6,13 +6,15 @@ Metadata/pixels are the demo adapter. Chromium uses an explicitly configured syn
 This never asserts production form, replication or codec fidelity. Large native TIFF measurements are separate.
 #>
 [CmdletBinding()]
-param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-content-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker)
+param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-content-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker,[string]$Executable)
 $ErrorActionPreference='Stop'
-if(-not $ScenarioWorker){& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 300 -StepTimeoutSeconds 70;return}
+if(-not $ScenarioWorker){& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 300 -StepTimeoutSeconds 70 -Executable $Executable;return}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
+. "$PSScriptRoot\Test-DocViewPublishedRuntime.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+if($env:DOCVIEW_TEST_EXECUTABLE){$exe=$env:DOCVIEW_TEST_EXECUTABLE}
 $script:process=$null;$script:root=$null;$script:handle=0;$script:version=0;$fixture=$null;$fixtureOutput=$null;$fixtureError=$null
 $checks=[Collections.Generic.List[string]]::new();$children=[Collections.Generic.List[Diagnostics.Process]]::new()
 function Step([string]$Action){$script:version++;Write-Host "GUI B10: $Action";Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$script:handle})}
@@ -50,6 +52,7 @@ function StartApp([string]$Page,[string]$LogName,[bool]$PendingRender=$false){
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned maximized application window created' 60
     $script:handle=[long]$process.MainWindowHandle;$script:root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
+    if($env:DOCVIEW_TEST_EXECUTABLE -like '*\publish\DocView-win-x64-*'){Assert-DocViewPublishedRuntime $process $exe}
     Wait {$null -ne (Find $root 'Document.1') -and (Find $root 'Archive.Refresh').Current.IsEnabled} 'initial work list ready'
     Act 'select' 'Document.1';if(-not $PendingRender){Wait {(Find $root 'Preview.Next').Current.IsEnabled} 'main image ready'}
 }
@@ -87,6 +90,7 @@ try{
     Step 'open captured document one through Ctrl+W';$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Archive.Documents' -Key 'CTRL+W' -TimeoutSeconds 8
     Wait {@(OwnedWindows).Count -eq 1} 'first owned document window ready';$firstWindow=@(OwnedWindows)[0];$firstHandle=[long]$firstWindow.Current.NativeWindowHandle
     Wait {(Find $firstWindow 'Preview.Next').Current.IsEnabled} 'first child preview ready'
+    Wait {(Find $firstWindow 'Preview.Last').Current.IsEnabled} 'first child last-page command ready'
     Act 'invoke' 'Preview.Last' $firstHandle;Wait {(Find $firstWindow 'Preview.Status').Current.Name -match 'Страница 3 из 3'} 'first child page three'
     Act 'select' 'Document.2';Wait {(Find $root 'Preview.Next').Current.IsEnabled} 'document two selected in owner'
     Step 'open captured document two through Ctrl+W';$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Archive.Documents' -Key 'CTRL+W' -TimeoutSeconds 8
@@ -100,6 +104,7 @@ try{
     Wait {(Find $secondWindow 'Preview.Status').Current.Name -notmatch 'Загрузка|ошибк|не настроен'} 'electronic-form adapter has no error'
     CaptureChildren
     if(@($children|Where-Object{$_.ProcessName -eq 'DocView.Browser.Host' -and -not $_.HasExited}).Count -lt 1){throw 'No owned Chromium host'}
+    if($env:DOCVIEW_TEST_EXECUTABLE -like '*\publish\DocView-win-x64-*'){foreach($hostProcess in @($children|Where-Object{$_.ProcessName -eq 'DocView.Browser.Host' -and -not $_.HasExited})){Assert-DocViewPublishedRuntime $hostProcess $exe};$checks.Add('main-and-browser-self-contained-runtime-origin')}
     Snapshot 'chromium-document-window' $secondHandle;$checks.Add('real-chromium-runtime-on-explicit-synthetic-page')
     CloseApp;$checks.Add('owner-closes-document-windows-and-chromium-descendants')
     StartApp '/pending' 'pending-logs';Act 'select' 'Preview.Variant.ElectronicData.1001'

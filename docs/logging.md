@@ -99,8 +99,9 @@ Debug console — отдельная bounded async ветвь того же об
 Заблокированная консоль не задерживает UI или независимый файловый consumer;
 оставшийся после shutdown deadline drain остаётся наблюдаемым.
 
-Self-contained single-file поставка ещё не проверена: B20 сохраняет отдельные
-ImagingWorker/BrowserHost/CEF deployment units. Путь к журналам не использует
+Тестовая x64 single-file поставка с общим private runtime проверена на этой VM:
+[структура и фактические GUI/runtime проверки](deployment-stand.md). B20 сохраняет
+отдельные ImagingWorker/BrowserHost/CEF deployment units. Путь к журналам не использует
 Assembly.Location/extraction directory: [официальный контракт .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview).
 
 ## Production email
@@ -176,4 +177,5 @@ CLI priority/cache/console/actual exit 0, main screenshot reviewed; source Nativ
 PDF/TIFF GUI — PASS, compressed 116737622 bytes / 200 pages, two cache hits и
 bounded lazy visuals, source hashes unchanged. Подробные artifacts и исправленная
 asynchronous test readiness: [assignment](features/logging-assignment.md).
-Реальная SMTP-доставка, single-file publish и production эксплуатация не проверены.
+Реальная SMTP-доставка и production эксплуатация не проверены. Ранняя stand
+single-file/private-runtime публикация не заменяет production acceptance B20.

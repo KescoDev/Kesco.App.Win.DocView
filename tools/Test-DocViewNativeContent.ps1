@@ -7,11 +7,12 @@ Records semantic navigation, realized thumbnails, source hashes and actual nativ
 The window may perform normal authorized read-mark behavior. Production data and cold-disk performance are not tested.
 #>
 [CmdletBinding()]
-param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-native-content-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker)
+param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-native-content-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$ScenarioWorker,[string]$Executable)
 $ErrorActionPreference='Stop'
-if(-not $ScenarioWorker){& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 240 -StepTimeoutSeconds 70;return}
+if(-not $ScenarioWorker){& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 240 -StepTimeoutSeconds 70 -Executable $Executable;return}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
+. "$PSScriptRoot\Test-DocViewPublishedRuntime.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $script:version=0;$script:handle=0;$process=$null;$children=[Collections.Generic.List[Diagnostics.Process]]::new();$checks=[Collections.Generic.List[string]]::new()
 function Step([string]$Action){$script:version++;Write-Host "GUI native B10: $Action";Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$script:handle})}
@@ -22,7 +23,7 @@ function Text([string]$Value){Step "set page $Value";$null=& "$PSScriptRoot\Invo
 function Snapshot([string]$Name){Step "checkpoint $Name";$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory ($Name+'.png')) -TimeoutSeconds 5}
 function CaptureWorkers{
     Step 'capture owned native decoder identities';foreach($row in @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id))){
-        if($row.Name -eq 'DocView.Imaging.Worker.exe'){$child=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId);$null=$child.Handle;$children.Add($child)}
+        if($row.Name -eq 'DocView.Imaging.Worker.exe'){$child=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId);$null=$child.Handle;$children.Add($child);if($Executable -or $env:DOCVIEW_TEST_EXECUTABLE -like '*\publish\DocView-win-x64-*'){Assert-DocViewPublishedRuntime $child $exe}}
     }
 }
 try{
@@ -45,12 +46,14 @@ try{
         if($fixtures['DV-TEST-119'].Pages -ne 200 -or $fixtures['DV-TEST-119'].Bytes -lt 100000000){throw 'Expected compressed 100 MB/200 pages'}
     }finally{$connection.Dispose()}
     $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    if($env:DOCVIEW_TEST_EXECUTABLE){$exe=$env:DOCVIEW_TEST_EXECUTABLE}
     $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.UseShellExecute=$false;$info.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$info.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs';$info.EnvironmentVariables['DOCVIEW_LOG_LEVEL']='Debug'
     $cacheEnabled=$env:DOCVIEW_FULL_PAGE_CACHE_ENABLED -eq 'true'
     $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned SQL-backed window created' 60
     $script:handle=[long]$process.MainWindowHandle;$root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
+    if($env:DOCVIEW_TEST_EXECUTABLE -like '*\publish\DocView-win-x64-*'){Assert-DocViewPublishedRuntime $process $exe;$checks.Add('main-packaged-runtime-origin')}
     $pdfId='Document.'+$fixtures['DV-TEST-125'].WorkId;$stressId='Document.'+$fixtures['DV-TEST-119'].WorkId;$colorId='Document.'+$fixtures['DV-TEST-124'].WorkId
     Step ('expected synthetic work rows '+$pdfId+', '+$stressId+', '+$colorId)
     try{Wait {$null -ne (Find $pdfId) -and (Find 'Archive.Refresh').Current.IsEnabled} 'authorized SQL work page ready' 60}catch{

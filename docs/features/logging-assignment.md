@@ -121,7 +121,9 @@ diagnostic console creation/drain/exit 0. Artifact directory только TEMP:
 `docview-native-content-ui-ebac24de480649fa9fd2239323d95c44`, PDF repeat cache hits 2,
 TIFF 116737622 bytes / 200 pages / 9 realized containers, hashes unchanged,
 actual app/worker exit 0. SMTP simulated; single-file distribution/production
-stand parity пока не проверены. После локального коммита продолжить B12.
+stand parity на момент этого historical run не проверены. Поздняя stand x64
+single-file/private-runtime публикация подтверждена отдельно в
+[deployment ledger](../deployment-stand.md), без production parity.
 
 Проверки 02.10.2026: 32 focused PASS; full regression with local SQL enabled
 1166 PASS/0 SKIP до добавленного directory-failure теста, после него 32 focused

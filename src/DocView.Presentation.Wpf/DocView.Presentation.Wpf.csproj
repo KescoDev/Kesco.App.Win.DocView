@@ -19,32 +19,41 @@
     <ProjectReference Include="../DocView.Simulation/DocView.Simulation.csproj" />
     <ProjectReference Include="../DocView.Infrastructure/DocView.Infrastructure.csproj" />
     <ProjectReference Include="../DocView.Browser.Wpf/DocView.Browser.Wpf.csproj" />
-    <ProjectReference Include="../DocView.Browser.Host/DocView.Browser.Host.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../DocView.Browser.Host/DocView.Browser.Host.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
+    <ProjectReference Include="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
   </ItemGroup>
-  <Target Name="CopyImagingWorker" AfterTargets="Build">
+  <Target Name="CopyImagingWorker" AfterTargets="Build" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
       <ImagingWorkerFiles Include="../DocView.Imaging.Worker/bin/$(Configuration)/net10.0/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(ImagingWorkerFiles)" DestinationFiles="@(ImagingWorkerFiles->'$(OutDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
-  <Target Name="PublishImagingWorker" AfterTargets="Publish">
+  <!-- Stand publication publishes both helpers independently with their own runtime packs. -->
+  <Target Name="PublishImagingWorker" AfterTargets="Publish" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
       <PublishedWorkerFiles Include="../DocView.Imaging.Worker/bin/$(Configuration)/net10.0/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedWorkerFiles)" DestinationFiles="@(PublishedWorkerFiles->'$(PublishDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
-  <Target Name="CopyBrowserHost" AfterTargets="Build">
+  <Target Name="CopyBrowserHost" AfterTargets="Build" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
       <BrowserHostFiles Include="../DocView.Browser.Host/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(BrowserHostFiles)" DestinationFiles="@(BrowserHostFiles->'$(OutDir)BrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
-  <Target Name="PublishBrowserHost" AfterTargets="Publish">
+  <Target Name="PublishBrowserHost" AfterTargets="Publish" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
       <PublishedBrowserHostFiles Include="../DocView.Browser.Host/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedBrowserHostFiles)" DestinationFiles="@(PublishedBrowserHostFiles->'$(PublishDir)BrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- The main process never initializes CEF. Its transitive locale files belong
+       exclusively to the independently published BrowserHost, which retains them all. -->
+  <Target Name="ExcludeExternalHostPublishAssets" BeforeTargets="_ComputeFilesToBundle" AfterTargets="ComputeFilesToPublish" Condition="'$(DocViewStandPublish)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('locales'))" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.Host.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Imaging.Worker.runtimeconfig.json'" />
+    </ItemGroup>
   </Target>
 </Project>
