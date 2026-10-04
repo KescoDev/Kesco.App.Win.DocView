@@ -29,6 +29,11 @@ publication gate против stale frames, reuse metadata indexes для тог
 
 ## Проверенная логика B12.01
 
+Актуальная карта contracts/scope перед WPF:
+[logic inventory 04.10.2026](document-editing-logic-inventory.md).
+Исторические foundation-status paragraphs ниже не заменяют эту карту/реестр;
+их build-only validation не означает приёмку B12.
+
 Локальные JPEG/PNG/BMP: [задание импорта](document-raster-import-assignment.md)
 с decoder paths, source/output boundary и отдельной конверсией при сохранении.
 Событийная lazy загрузка active page/visible rows:
