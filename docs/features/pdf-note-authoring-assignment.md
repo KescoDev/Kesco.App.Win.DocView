@@ -75,6 +75,9 @@ PDFium `FPDFAnnot_AppendObject` поддерживает Stamp/Ink, а публ�
 
 ## Приёмка после logic/visual
 
+Общий renderer текста следует [bidi/tab заданию](annotation-text-layout-assignment.md)
+и DIV-103, с тем же font embedding gate и сохранением исходной Unicode строки.
+
 Создать/редактировать/переместить/resize/delete/undo/redo для PDF и TIF; Unicode
 и оформление; native rotations 0/90/180/270, crop/nonzero origin; соседние чужие
 аннотации и исходный searchable text; Keep/Burn/Remove и hidden view; reopening
@@ -114,7 +117,10 @@ safe worker error codes продолжают охватывать вызов.
 собственная заметка вне обрезанной области не регенерируется и не мешает добавлению
 другой заметки. Проверка всех native combinations ещё впереди.
 
-Осталось: полные bidi/tab/font capabilities; WPF editor wiring и save B13;
+Общий bidi/tab layout добавлен по отдельному заданию: полный paragraph resolve,
+explicit direction/script runs, grapheme-safe fitting, line reorder и tab stops.
+Приёмка Unicode/font/native AP и производительности пока не выполнена.
+Осталось: font capabilities acceptance; WPF editor wiring и save B13;
 весь новый native/service/GUI corpus после logic/visual. Существующие исходные
 сторонние FreeText/Stamp не объявлены полностью редактируемыми. Новый backend
 ещё не проверен независимым reader и не является доказанной production parity.

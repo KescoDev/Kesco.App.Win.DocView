@@ -41,3 +41,13 @@ Primary references checked 03.10.2026:
 [SkiaSharp source/licensing](https://github.com/mono/SkiaSharp).
 Pin compatible native assets and ship their actual third-party notices.
 Linux/macOS execution and servicing validation remain explicit release gates.
+
+04.10.2026: shared text layout adds only the internal managed bidi core from
+RichTextKit (pinned Apache-2.0 source) and embedded Unicode17 direction/bracket
+properties. Full RichTextKit would duplicate the existing font/Skia pipeline;
+ICU would introduce another native deployment boundary. Explicit HarfBuzz
+direction/script remains the glyph backend; one paragraph owns mutable bidi
+buffers, and the existing shared work/native deadline budgets remain in force.
+See [assignment](../features/annotation-text-layout-assignment.md), DIV-103 and
+[provenance](../../src/DocView.Imaging.Rasterization/Annotations/Bidi/Vendor/README.md).
+Build/regression success does not establish Unicode conformance or GDI parity.

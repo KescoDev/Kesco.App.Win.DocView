@@ -2035,3 +2035,23 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка: [подробное задание](features/pdf-note-authoring-assignment.md), native
   reopen и независимый reader, права, все команды, transforms, finite GUI.
   Реализация/приёмка ещё не завершены; решение не означает подтверждённой parity.
+
+## DIV-103 — детерминированный bidi/tab layout заметок без GDI+
+
+- Дата: 04.10.2026. Решение Codex по делегированию для любого DIV, до реализации.
+- Источник: `ReadWriteDrawExtensions.DrawTiffAnnotationSimpleTextData`, 748–765:
+  GDI+ DrawString с обычным rectangle/default StringFormat, без explicit tab stops
+  и RightToLeft. Фактические Windows bidi/metrics/tab corpus пока не измерены.
+- Решение: общий TIF/PDF renderer сохраняет исходную Unicode строку, применяет
+  UAX9 paragraph levels с base=0, explicit direction/script HarfBuzz runs и line
+  reorder; tab advance к следующей позиции через ширину восьми пробелов выбранного
+  font от начала строки. Это layout view, не изменение сохранённого текста.
+  Использовать pinned Apache-2.0 managed bidi core и Unicode17 property data;
+  существующий строгий family/embedding/no-fallback contract сохраняется.
+- Следствие: wrapping, bidi order и tab positions могут отличаться от GDI+.
+  Изменения должны быть предсказуемы между portable renderers и vector PDF AP;
+  не утверждать pixel parity или Unicode conformance по одной сборке. Форматные
+  controls не являются printable glyph, а ZWJ/ZWNJ не вырезаются из shaping.
+- Приёмка: [задание](features/annotation-text-layout-assignment.md), official
+  conformance corpus, native/independent-reader text/pixel, memory/time и GUI
+  после всей B12 logic/visual. Пока не выполнена.

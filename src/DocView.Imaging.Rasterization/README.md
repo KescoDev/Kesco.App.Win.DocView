@@ -25,6 +25,15 @@ See [ADR 0009](../../docs/adr/0009-annotation-rasterizer.md), DIV-094 and
 New native pixel/font/rotation/fault/performance coverage follows all B12
 logic/visual. Windows builds do not prove Linux/macOS execution or fidelity.
 
+`AnnotationBidiParagraph` resolves each bounded source paragraph once using an
+internal managed bidi core and pinned embedded Unicode17 properties. Line fitting
+keeps paragraph context; explicit direction/script HarfBuzz runs, grapheme-safe
+wrapping and eight-space tab advances share the same TIF/PDF layout. Original
+text remains immutable. Bidi arrays belong to one operation; only the immutable
+property table survives requests. See [assignment](../../docs/features/annotation-text-layout-assignment.md)
+and [vendor provenance](Annotations/Bidi/Vendor/README.md). Unicode conformance,
+font corpus and throughput acceptance are pending, rather than implied by build.
+
 `SkiaPdfAnnotationAppearance` implements `IPdfAnnotationAppearance` for new
 DocView PDF notes. It reuses the TIFF clipping/shaping layout on a vector PDF
 canvas, with exact font selection and version-aware OS/2 editable-subset admission.

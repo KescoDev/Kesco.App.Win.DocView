@@ -1,7 +1,5 @@
-using System.Buffers;
-using System.Globalization;
-using System.Text;
 using DocView.Imaging.Contracts;
+using HarfBuzzSharp;
 using SkiaSharp;
 using SkiaSharp.HarfBuzz;
 
@@ -10,16 +8,17 @@ namespace DocView.Imaging.Rasterization;
 /// <summary>Bounded source-text wrapping/shaping for annotation previews, independent of WPF and native font fallbacks.</summary>
 /// <remarks>Used by the sequential Skia compositor. Source text is immutable; layout uses grapheme boundaries,
 /// explicit newlines and whitespace wrap opportunities. Every shaped prefix consumes a shared work budget,
-/// preventing narrow boxes/long strings from producing quadratic unbounded native work. Mixed-direction
-/// paragraphs and control characters need a full bidi/tab-layout contract and currently fail explicitly.</remarks>
+/// preventing narrow boxes/long strings from producing quadratic unbounded native work. Paragraph UAX9 levels,
+/// explicit script/direction shaping and eight-space tab stops are shared by TIF and PDF (DIV-103).</remarks>
 internal static class AnnotationTextLayout
 {
     /// <summary>One frame's cumulative shaping admission, preventing per-mark limits from multiplying without bound.</summary>
     internal sealed class WorkBudget
     {
         private int remaining = 16 * 1024 * 1024;
+        /// <summary>Charges source resolution and every measured glyph view before native work; the frame owns this budget.</summary>
         internal void Charge(int characters)
-        { if (characters > remaining) throw new NotSupportedException("Annotation text work budget exceeded."); remaining -= characters; }
+        { if (characters < 0 || characters > remaining) throw new NotSupportedException("Annotation text work budget exceeded."); remaining -= characters; }
     }
 
     /// <summary>Draws clipped point-font text with the source mark's orientation and opaque secondary color.</summary>
@@ -43,34 +42,43 @@ internal static class AnnotationTextLayout
         using var paint = new SKPaint { Color = new SKColor(layer.Style.SecondaryColor | 0xff000000u), IsAntialias = true };
         var metrics = font.Metrics; float lineHeight = metrics.Descent - metrics.Ascent + metrics.Leading;
         if (!float.IsFinite(lineHeight) || lineHeight <= 0) throw new NotSupportedException("Invalid annotation font metrics.");
+        float tabInterval = 0;
+        if (layer.Text.Contains('\t'))
+        {
+            budget.Charge(8); tabInterval = ShapeRun("        ", Script.Common, Direction.LeftToRight, 0, font, shaper, token).Width;
+            if (tabInterval <= 0) throw new NotSupportedException("Annotation tab metrics are unavailable.");
+        }
         int saved = canvas.Save();
         try
         {
             int angle = layer.TextOrientation / 10;
             canvas.Translate(angle is 0 or 90 ? 0 : width, angle is 0 or 270 ? 0 : height); canvas.RotateDegrees(-angle);
             float baseline = -metrics.Ascent;
-            // Split only the detached layout view. CRLF is one paragraph break; the source string never changes.
-            foreach (string paragraph in layer.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n'))
+            // Split only the detached layout view. CRLF is one break; Unicode separators also end layout lines.
+            foreach (string sourceParagraph in layer.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n')
+                .Replace('\u2028', '\n').Replace('\u2029', '\n').Split('\n'))
             {
                 token.ThrowIfCancellationRequested(); if (baseline + metrics.Ascent >= height) break;
-                ValidateParagraph(paragraph);
-                var starts = StringInfo.ParseCombiningCharacters(paragraph);
-                if (starts.Length == 0) { baseline += lineHeight; continue; }
+                if (sourceParagraph.Length == 0) { baseline += lineHeight; continue; }
+                var paragraph = new AnnotationBidiParagraph(sourceParagraph, budget, token);
                 int position = 0;
-                while (position < starts.Length && baseline + metrics.Ascent < height)
+                while (position < paragraph.Count && baseline + metrics.Ascent < height)
                 {
                     token.ThrowIfCancellationRequested();
-                    int end = Fit(paragraph, starts, position, width, font, shaper, budget, token);
+                    int end = Fit(paragraph, position, width, tabInterval, font, shaper, budget, token);
                     // Prefer the last whitespace within the fitted grapheme span, without dropping source characters.
-                    if (end < starts.Length)
+                    if (end < paragraph.Count)
                         for (int index = end - 1; index > position; index--)
-                            if (char.IsWhiteSpace(paragraph, starts[index])) { end = index + 1; break; }
-                    string line = Slice(paragraph, starts, position, end);
-                    var shaped = Shape(line, font, shaper, budget, token);
-                    using var builder = new SKTextBlobBuilder(); var run = builder.AllocateRawPositionedRun(font, shaped.Codepoints.Length, null);
-                    for (int index = 0; index < shaped.Codepoints.Length; index++)
-                    { run.Glyphs[index] = checked((ushort)shaped.Codepoints[index]); run.Positions[index] = shaped.Points[index]; }
-                    using var blob = builder.Build(); if (blob is not null) canvas.DrawText(blob, 0, baseline, paint);
+                            if (paragraph.IsWhitespace(index)) { end = index + 1; break; }
+                    var shaped = Shape(paragraph, position, end, tabInterval, font, shaper, budget, token, captureGlyphs: true);
+                    foreach (var result in shaped.Glyphs!)
+                    {
+                        token.ThrowIfCancellationRequested(); if (result.Codepoints.Length == 0) continue;
+                        using var builder = new SKTextBlobBuilder(); var run = builder.AllocateRawPositionedRun(font, result.Codepoints.Length, null);
+                        for (int index = 0; index < result.Codepoints.Length; index++)
+                        { run.Glyphs[index] = checked((ushort)result.Codepoints[index]); run.Positions[index] = result.Points[index]; }
+                        using var blob = builder.Build(); if (blob is not null) canvas.DrawText(blob, 0, baseline, paint);
+                    }
                     if (value.Underline || value.Strikeout)
                     {
                         paint.StrokeWidth = Math.Max(1, font.Size / 16);
@@ -85,48 +93,64 @@ internal static class AnnotationTextLayout
     }
 
     /// <summary>Exponential then binary prefix search bounds shaping work by the line width instead of repeatedly shaping the full remaining paragraph.</summary>
-    private static int Fit(string text, int[] starts, int position, float width, SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token)
+    private static int Fit(AnnotationBidiParagraph paragraph, int position, float width, float tabInterval,
+        SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token)
     {
-        int available = starts.Length - position, lower = 0, upper = 1;
+        int available = paragraph.Count - position, lower = 0, upper = 1;
         while (true)
         {
-            float measured = Shape(Slice(text, starts, position, position + upper), font, shaper, budget, token).Width;
+            float measured = Shape(paragraph, position, position + upper, tabInterval, font, shaper, budget, token).Width;
             if (measured > width) break;
-            lower = upper; if (upper == available) return starts.Length;
+            lower = upper; if (upper == available) return paragraph.Count;
             upper = Math.Min(available, checked(upper * 2));
         }
         while (upper - lower > 1)
         {
             int mid = lower + (upper - lower) / 2;
-            if (Shape(Slice(text, starts, position, position + mid), font, shaper, budget, token).Width <= width) lower = mid; else upper = mid;
+            if (Shape(paragraph, position, position + mid, tabInterval, font, shaper, budget, token).Width <= width) lower = mid; else upper = mid;
         }
         // A single overwide grapheme is clipped by the mark rectangle, never split or dropped.
         return position + Math.Max(1, lower);
     }
-    private static string Slice(string text, int[] starts, int begin, int end) => text[starts[begin]..(end == starts.Length ? text.Length : starts[end])];
-    private static SKShaper.Result Shape(string text, SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token)
+    /// <summary>One line's visual advances; measurement discards each native result immediately instead of cloning a combined glyph buffer.</summary>
+    private static ShapedLine Shape(AnnotationBidiParagraph paragraph, int begin, int end, float tabInterval,
+        SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token, bool captureGlyphs = false)
     {
-        token.ThrowIfCancellationRequested(); budget.Charge(text.Length); var result = shaper.Shape(text, font);
+        token.ThrowIfCancellationRequested(); budget.Charge(paragraph.Characters(begin, end));
+        List<SKShaper.Result>? glyphs = captureGlyphs ? [] : null; float x = 0;
+        foreach (var run in paragraph.Runs(begin, end, token))
+        {
+            token.ThrowIfCancellationRequested();
+            if (run.Tab)
+            {
+                if (tabInterval <= 0) throw new NotSupportedException("Annotation tab interval is unavailable.");
+                x = (MathF.Floor(x / tabInterval) + 1) * tabInterval;
+            }
+            else
+            {
+                string value = paragraph.GlyphText(run);
+                if (value.Length == 0) continue;
+                var result = ShapeRun(value, run.Script, (run.Level & 1) == 0 ? Direction.LeftToRight : Direction.RightToLeft,
+                    x, font, shaper, token);
+                x += result.Width; glyphs?.Add(result);
+            }
+            if (!float.IsFinite(x) || x < 0) throw new NotSupportedException("Invalid annotation line advance.");
+        }
+        return new(x, glyphs);
+    }
+
+    /// <summary>Shapes a borrowed glyph string with explicit paragraph-derived direction; owns/disposes its native buffer before returning managed glyphs.</summary>
+    private static SKShaper.Result ShapeRun(string text, Script script, Direction direction, float x,
+        SKFont font, SKShaper shaper, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested(); using var buffer = new HarfBuzzSharp.Buffer();
+        buffer.AddUtf16(text); buffer.GuessSegmentProperties(); buffer.Direction = direction; buffer.Script = script;
+        var result = shaper.Shape(buffer, x, 0, font); token.ThrowIfCancellationRequested();
         if (!float.IsFinite(result.Width) || result.Width < 0 || result.Codepoints.Any(glyph => glyph is 0 or > ushort.MaxValue) ||
             result.Points.Any(point => !float.IsFinite(point.X) || !float.IsFinite(point.Y)))
             throw new NotSupportedException("Annotation glyph or shaping result is unsupported.");
         return result;
     }
-    /// <summary>Rejects malformed/control/mixed-direction input until a full bidi contract exists; never displays a guessed order.</summary>
-    private static void ValidateParagraph(string paragraph)
-    {
-        bool rtl = false, ltr = false;
-        for (int position = 0; position < paragraph.Length;)
-        {
-            if (Rune.DecodeFromUtf16(paragraph.AsSpan(position), out var rune, out int consumed) != OperationStatus.Done)
-                throw new NotSupportedException("Malformed annotation Unicode.");
-            var category = Rune.GetUnicodeCategory(rune);
-            if (category is UnicodeCategory.Control or UnicodeCategory.Format)
-                throw new NotSupportedException("Annotation text control layout is unsupported.");
-            if (Rune.IsLetter(rune))
-            { if (rune.Value is >= 0x0590 and <= 0x08ff or >= 0xfb1d and <= 0xfdff or >= 0xfe70 and <= 0xfeff) rtl = true; else ltr = true; }
-            position += consumed;
-        }
-        if (rtl && ltr) throw new NotSupportedException("Mixed-direction annotation layout requires bidi support.");
-    }
+
+    private sealed record ShapedLine(float Width, List<SKShaper.Result>? Glyphs);
 }

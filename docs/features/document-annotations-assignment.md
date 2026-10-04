@@ -5,6 +5,8 @@
 с B12.01: полная logic → source visual → tests/finite GUI → debug. Анализ ниже
 относится к baseline cda8bc4; наблюдения source не являются runtime parity.
 
+Общий текст TIF/PDF: [детальное bidi/tab задание](annotation-text-layout-assignment.md).
+
 ## Обязательное управление заметками PDF и TIF
 
 Требование пользователя от 03.10.2026: в новом проекте управление заметками PDF
@@ -324,8 +326,9 @@ new AP unsupported» ниже описывают только текущую н�
    explicit unsupported. BI_RGB reserved alpha is ignored, bottom-left color key
    matches the source helper. Skia paragraph layout uses grapheme-safe bounded
    exponential/binary width search, whitespace wrapping and source line breaks.
-   Mixed-direction paragraphs, tabs/format controls and missing glyphs currently
-   fail explicitly pending full bidi/tab contracts; no silent character replacement.
+   Mixed-direction paragraphs and tab/bidi controls now use the shared
+   [bidi/tab contract](annotation-text-layout-assignment.md) and DIV-103; missing
+   glyphs still fail explicitly. Native conformance/font acceptance remains pending.
    A shared 16 Mi-character shaping-work budget bounds repeated prefix measurements.
    Dirty-layer/filter transport, full text capability and Burn remain next logic
    slices. Release build passes; native pixel/fidelity/GUI proof is still pending.

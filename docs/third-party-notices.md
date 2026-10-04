@@ -1,5 +1,18 @@
 # Dependencies and notices
 
+## Annotation bidi properties and managed core
+
+Only the font/UI-independent bidi core/helpers from RichTextKit revision
+`e28a3f583a0d9b2221baab25b730f3bc5a863d35` are vendored in Imaging.Rasterization.
+Apache-2.0 headers remain; `licenses/RichTextKit-Apache-2.0.txt` and
+`licenses/RichTextKit-Notice.txt` retain the matching license/notice. Source hashes,
+local adaptations and pinned Unicode17 data hashes are recorded in the
+[vendor README](../src/DocView.Imaging.Rasterization/Annotations/Bidi/Vendor/README.md).
+Official UCD direction/bracket files retain their headers and Unicode License V3
+in `licenses/Unicode-License.txt`. There is no additional native engine or NuGet
+package. [Layout assignment](features/annotation-text-layout-assignment.md) and
+DIV-103 define usage and pending conformance/performance acceptance.
+
 Pinned selection, 2026-09-30:
 
 | Component | Version | License / primary source |
