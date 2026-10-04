@@ -75,8 +75,8 @@ Unknown original annotations retain native rendering; own note authoring preserv
 captured text direction after native page rotation. New note fidelity/font/GUI acceptance
 remains pending; see [assignment](../../docs/features/pdf-note-authoring-assignment.md).
 
-Pure raster TIFF output is separately admitted by `BmpTiffDocumentOutputWriter`
-for canonical BMP24 only. The same framed plan, registered parent-owned target,
+Pure raster TIFF output is separately admitted by `RasterTiffDocumentOutputWriter`
+for canonical BMP24 and admitted baseline/progressive Gray/RGB JPEG. The same framed plan, registered parent-owned target,
 job/deadline and complete Ready/exit contract apply. It creates no intermediate
 files, writes bounded lossless tiles and verifies decoded sample digests on reopen.
 New BMP notes reuse Wang Keep with exact tag evidence or the injected portable
@@ -84,7 +84,12 @@ compositor for explicit tiled Burn; unsupported encoding/geometry fails in admis
 Canonical BMP Gray/BW uses the same raw-sample conversion for preview and output;
 unburned output is Gray8/BW1 and Burn retains layer colours in RGB8. Its mono preview
 holds two crop rows and bounded viewport buffers under the existing job/deadline.
-Mixed classic TIFF/BMP pages use the raw TIFF writer, which writes generated BMP
+JPEG native decode uses one writer-owned lazy ≤128 MB BGRA scratch, shared across
+selected pages, without preview resampling or profile conversion. One page's borrow
+ends in finally; the scratch is cleared at teardown. Sealed source hash/native
+facts/color admission precede output; EXIF1–8 is normalized once in source windows.
+JPEG mono remains unsupported until its shared preview/native contract is wired.
+Mixed classic TIFF/BMP/JPEG pages use the raw TIFF writer, which writes generated raster
 tiles directly while preserving surrounding native TIFF pages. Same source admission,
 layer policy and reopen evidence apply; heterogeneous TIFF endian and broader
 profile/format conversions fail before output publication.

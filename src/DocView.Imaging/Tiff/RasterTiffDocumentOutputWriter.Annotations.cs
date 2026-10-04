@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 namespace DocView.Imaging;
 
 /// <summary>Explicit new-note policy for canonical BMP conversion, sharing Wang serialization and the TIFF tile compositor.</summary>
-public static partial class BmpTiffDocumentOutputWriter
+public static partial class RasterTiffDocumentOutputWriter
 {
     /// <summary>Rejects invented source ordinals and incomplete intent before admission; budgets cover the entire worker request.</summary>
     private static void ValidateAnnotations(NativeOutputPlan plan)
@@ -32,6 +32,7 @@ public static partial class BmpTiffDocumentOutputWriter
     private static TagEvidence? WriteAnnotations(Tiff file, NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
     {
         if (page.Annotations != NativeAnnotationOutput.Keep || page.Edits.IsDefaultOrEmpty) return null;
+        page = LayerIntent(page);
         byte[] tag = WangNativeOutput.PrepareNewRaster(page, plan, token);
         file.MergeFieldInfo([new TiffFieldInfo((TiffTag)32932, -3, -3, TiffType.BYTE, FieldBit.Custom, true, true, "OIAN_MARK_ATTRIBUTES")], 1);
         if (!file.SetField((TiffTag)32932, tag.Length, tag)) throw new IOException("TIFF annotation write failed.");

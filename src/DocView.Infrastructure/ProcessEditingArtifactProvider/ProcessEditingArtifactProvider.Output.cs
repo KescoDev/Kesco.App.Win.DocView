@@ -52,8 +52,8 @@ public sealed partial class ProcessEditingArtifactProvider
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
         bool jpegPdf = graph.Format == EditingOutputFormat.Pdf && ordered.All(value => value.Lease.SourceFormat is "JPG" or "PDF");
-        bool bmpTiff = graph.Format == EditingOutputFormat.Tiff && ordered.All(value => value.Lease.SourceFormat is "BMP" or "TIF");
-        if (!jpegPdf && !bmpTiff && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
+        bool rasterTiff = graph.Format == EditingOutputFormat.Tiff && ordered.All(value => value.Lease.SourceFormat is "BMP" or "JPG" or "TIF");
+        if (!jpegPdf && !rasterTiff && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
             throw new DocumentContentException("Подготовка TIF/PDF из локального растрового файла ещё не подключена. Исходник и черновик сохранены.");
         if (!jpegPdf && ordered.Any(value => value.Lease.PreferredOutput != graph.Format))
             throw new DocumentContentException("Преобразование смешанных форматов ещё не подключено. Черновик сохранён.");

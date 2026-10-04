@@ -1,0 +1,51 @@
+using DocView.Imaging.Contracts;
+
+namespace DocView.Imaging;
+
+/// <summary>Owned sealed raster source borrowed sequentially by the native TIFF tile writer.</summary>
+/// <remarks>BMP reads bounded file windows; JPEG borrows one writer-scoped decode scratch. No authority,
+/// display frame or cache enters this contract. Writer releases page pixels in finally and disposes all
+/// source guards only after closed-output verification. Streams/buffers cannot be used concurrently.</remarks>
+internal interface IRasterTiffOutputSource : IDisposable
+{
+    /// <summary>Whether the source has a shared preview/native monochrome contract; false forbids output-only conversion.</summary>
+    bool SupportsMonochrome { get; }
+    /// <summary>Rechecks captured native geometry/density against the sealed source before output creation.</summary>
+    void Confirm(NativeEditingPage page);
+    /// <summary>Fills a borrowed top-down normalized BGR window of at most 256×256 samples.</summary>
+    void ReadWindow(int left, int top, int columns, int rows, byte[] target, CancellationToken token);
+    /// <summary>Ends one page's pixel borrow on success/error/cancellation; source guard remains owned through reopen.</summary>
+    void ReleasePixels();
+}
+
+/// <summary>One lazily allocated native decode buffer per writer, reused across JPEG pages rather than retaining a buffer for every source.</summary>
+internal sealed class RasterTiffDecodeBuffer(NativeOutputPlan plan) : IDisposable
+{
+    private readonly int capacity = plan.Pages.Where(page => NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "JPG")
+        .Select(page => checked(page.Page.Raster!.RawWidth * page.Page.Raster.RawHeight * 4)).DefaultIfEmpty(0).Max();
+    private byte[]? pixels;
+
+    /// <summary>Lends one exact prefix for native decode; the caller must finish its page before another source borrows the same memory.</summary>
+    internal Memory<byte> Borrow(int bytes)
+    {
+        if (bytes < 1 || bytes > capacity || capacity > RasterEncodedPage.MaximumPixels * 4)
+            throw new UnsupportedDocumentFeaturesException();
+        pixels ??= new byte[capacity]; return pixels.AsMemory(0, bytes);
+    }
+
+    /// <summary>Clears private samples at writer teardown, drops the only scratch owner and never enters the display/full-page cache.</summary>
+    public void Dispose() { if (pixels is not null) Array.Clear(pixels); pixels = null; }
+}
+
+/// <summary>Selects an exact source adapter after plan validation; no format fallback or temporary intermediary.</summary>
+internal static class RasterTiffOutputSource
+{
+    /// <summary>Transfers one sealed adapter after validation; caller owns the guard and the separate shared scratch.</summary>
+    internal static IRasterTiffOutputSource Open(NativeOutputSource source, byte[] buffer, INativeRasterPixelDecoder? decoder,
+        RasterTiffDecodeBuffer scratch, CancellationToken token) => NativeSourceFormat.FromPath(source.FilePath) switch
+        {
+            "BMP" => BmpNativeOutputSource.Open(source, buffer, token),
+            "JPG" when decoder is not null => JpegNativeOutputSource.Open(source, buffer, decoder, scratch, token),
+            _ => throw new UnsupportedDocumentFeaturesException()
+        };
+}

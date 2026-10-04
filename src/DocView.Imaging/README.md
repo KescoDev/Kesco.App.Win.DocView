@@ -224,7 +224,7 @@ the base JPEG still passes exact encoded-stream verification after output reopen
 Non-square note conversion, note Burn/mirror, PNG/broader BMP output and full native
 acceptance remain explicit pending capabilities rather than silently dropped layers.
 
-`BmpTiffDocumentOutputWriter` adds the canonical BMP24 → TIFF path without using a
+`RasterTiffDocumentOutputWriter` adds the canonical BMP24 → TIFF path without using a
 preview master. It validates each sealed source's hash/header/native facts, reads
 only the inverse source window per 256x256 tile, swaps BGR to RGB and losslessly
 encodes the exact cropped/flipped/rotated samples. `NativePixelGeometry` is shared
@@ -254,6 +254,14 @@ checks the selected sample layout as well as decoded digests. Mono preview borro
 the same canonical source reader and retains only two crop rows plus viewport
 buffers, without a full source bitmap or per-pixel seek. JPEG/PNG mono remains gated.
 This foundation has not yet passed the new native/independent-reader/GUI corpus.
+
+RasterTiffDocumentOutputWriter also admits bounded Gray/RGB JPEG through
+INativeRasterPixelDecoder. Shared NativeJpegColorAdmission preserves the exact
+existing PDF color/profile gates. Canonical BMP keeps direct window reads; JPEG
+uses one output-scoped lazy decode scratch, with source EXIF normalization once
+and layer-only normalized helper facts after source verification. Pure/mixed
+TIFF/BMP/JPEG tiles and tags receive closed-output evidence. This is preparation,
+not DB publication, native corpus proof or completed B12 parity.
 
 StampBitmapDecoder initially admits exact BMP/40-byte BI_RGB with checked native
 dimensions, palette/stride/offset/length and positive recorded density. It borrows

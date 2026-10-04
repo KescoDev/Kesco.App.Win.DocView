@@ -4,8 +4,8 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Shared canonical BMP page generation for pure LibTiff output and the mixed raw TIFF container.</summary>
-public static partial class BmpTiffDocumentOutputWriter
+/// <summary>Shared BMP/JPEG page generation for pure LibTiff output and the mixed raw TIFF container.</summary>
+public static partial class RasterTiffDocumentOutputWriter
 {
     /// <summary>Admits one selected raster intent; the owning writer separately validates all source paths/counts/budgets.</summary>
     internal static TiffSampleLayout ValidateRasterPage(NativeOutputPage page)
@@ -13,7 +13,7 @@ public static partial class BmpTiffDocumentOutputWriter
         if (page.Page?.Raster is not { } raster || page.Crop is null || page.QuarterTurns is < 0 or > 3 ||
             !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid BMP output page.");
         raster.Validate(page.Page); page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: true);
-        if (raster.Orientation != 1 || (page.Page.DpiX is null) != (page.Page.DpiY is null)) throw new UnsupportedDocumentFeaturesException();
+        if ((page.Page.DpiX is null) != (page.Page.DpiY is null)) throw new UnsupportedDocumentFeaturesException();
         return Layout(page);
     }
 
@@ -21,11 +21,13 @@ public static partial class BmpTiffDocumentOutputWriter
     internal static void ValidateRasterAnnotations(NativeOutputPlan plan) => ValidateAnnotations(plan);
 
     /// <summary>Confirms sealed source geometry and every selected annotation capability before either writer creates output.</summary>
-    internal static void Preflight(BmpNativeOutputSource source, NativeOutputPage page, NativeOutputPlan plan,
+    internal static void Preflight(IRasterTiffOutputSource source, NativeOutputPage page, NativeOutputPlan plan,
         IAnnotationRasterizer? rasterizer, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); source.Confirm(page.Page); _ = Geometry(page, 0);
+        if (!source.SupportsMonochrome && NativePixelColorConversion.IsMonochrome(page.Color)) throw new UnsupportedDocumentFeaturesException();
         if (page.Edits.IsDefaultOrEmpty) return;
+        page = LayerIntent(page);
         if (page.Annotations == NativeAnnotationOutput.Keep) _ = WangNativeOutput.PrepareNewRaster(page, plan, token);
         else TiffBurnAnnotations.ForRaster(page, plan, rasterizer, token).Preflight(token);
     }
@@ -33,10 +35,18 @@ public static partial class BmpTiffDocumentOutputWriter
     /// <summary>Actual binary32 TIFF geometry used by mixed-container directory writing and closed-output verification.</summary>
     internal static NativeTiffPage OutputGeometry(NativeOutputPage page) => Geometry(page, 0).Tiff!;
 
-    /// <summary>Streams one selected BMP page's deflated tiles directly into the caller's bounded raw TIFF, returning only offsets/lengths/digest.</summary>
+    /// <summary>Projects fresh raster layers onto the already EXIF-normalized pixel grid without changing captured source facts or applying EXIF to notes twice.</summary>
+    /// <remarks>Only used after sealed source Confirm, for ordinal-free Wang/Burn helper input. Actual source
+    /// admission retains raw orientation/density. New layer bounds and XY DPI already use normalized coordinates.</remarks>
+    internal static NativeOutputPage LayerIntent(NativeOutputPage page) => page.Page.Raster?.Orientation == 1 ? page : page with
+    {
+        Page = page.Page with { Raster = new((int)page.Page.Width, (int)page.Page.Height, 1, page.Page.DpiX, page.Page.DpiY) }
+    };
+
+    /// <summary>Streams one selected raster page's deflated tiles directly into the caller's bounded raw TIFF, returning only offsets/lengths/digest.</summary>
     /// <remarks>The caller owns the output directory, source guard and final flush/disposal. No temporary container
     /// or whole page is created. Tile buffers are reused synchronously, and cancellation bounds every codec write.</remarks>
-    internal static TiffPhysicalPageEncoder.Chunks WriteRaw(BmpNativeOutputSource source, NativeOutputPage page,
+    internal static TiffPhysicalPageEncoder.Chunks WriteRaw(IRasterTiffOutputSource source, NativeOutputPage page,
         NativeOutputPlan plan, Stream output, IAnnotationRasterizer? rasterizer, CancellationToken token, out byte[] digest)
     {
         var geometry = OutputGeometry(page); int across = (geometry.RawWidth + Tile - 1) / Tile, down = (geometry.RawHeight + Tile - 1) / Tile;
@@ -53,26 +63,30 @@ public static partial class BmpTiffDocumentOutputWriter
     }
 
     /// <summary>Produces identical samples for both containers; the synchronous consumer must finish borrowing each tile before the next call.</summary>
-    private static byte[] EncodeTiles(BmpNativeOutputSource source, NativeOutputPage intent, NativeOutputPlan plan,
+    private static byte[] EncodeTiles(IRasterTiffOutputSource source, NativeOutputPage intent, NativeOutputPlan plan,
         byte[] window, byte[] pixels, IAnnotationRasterizer? rasterizer, CancellationToken token, Action<int, byte[]> write)
     {
         var geometry = OutputGeometry(intent); var layout = Layout(intent);
         byte[] encoded = layout.Channels == 3 ? pixels : new byte[Tile * Tile * layout.Bits / 8];
         var burn = intent.Annotations == NativeAnnotationOutput.Burn && !intent.Edits.IsDefaultOrEmpty
-            ? TiffBurnAnnotations.ForRaster(intent, plan, rasterizer, token) : null;
+            ? TiffBurnAnnotations.ForRaster(LayerIntent(intent), plan, rasterizer, token) : null;
         var frame = burn is null ? null : new PageFrame(1, Tile, Tile, new byte[Tile * Tile * 4], 0);
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int across = (geometry.RawWidth + Tile - 1) / Tile, down = (geometry.RawHeight + Tile - 1) / Tile;
-        for (int tile = 0; tile < across * down; tile++)
+        try
         {
-            int left = tile % across * Tile, top = tile / across * Tile;
-            int columns = Math.Min(Tile, geometry.RawWidth - left), rows = Math.Min(Tile, geometry.RawHeight - top);
-            FillTile(source, intent, left, top, geometry.RawWidth, geometry.RawHeight, window, pixels, token);
-            ConvertBase(pixels, intent.Color, columns, rows, token);
-            if (burn is not null) BurnTile(burn, frame!, pixels, left, top, columns, rows, token);
-            if (layout.Channels == 1) PackMonochrome(pixels, encoded, layout.Bits, columns, rows, token);
-            digest.AppendData(encoded); write(tile, encoded);
+            for (int tile = 0; tile < across * down; tile++)
+            {
+                int left = tile % across * Tile, top = tile / across * Tile;
+                int columns = Math.Min(Tile, geometry.RawWidth - left), rows = Math.Min(Tile, geometry.RawHeight - top);
+                FillTile(source, intent, left, top, geometry.RawWidth, geometry.RawHeight, window, pixels, token);
+                ConvertBase(pixels, intent.Color, columns, rows, token);
+                if (burn is not null) BurnTile(burn, frame!, pixels, left, top, columns, rows, token);
+                if (layout.Channels == 1) PackMonochrome(pixels, encoded, layout.Bits, columns, rows, token);
+                digest.AppendData(encoded); write(tile, encoded);
+            }
+            return digest.GetHashAndReset();
         }
-        return digest.GetHashAndReset();
+        finally { source.ReleasePixels(); }
     }
 }

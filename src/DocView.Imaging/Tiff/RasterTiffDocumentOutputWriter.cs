@@ -5,26 +5,28 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Prepares RGB8 or explicitly converted Gray/BW TIFF pages from sealed canonical BMP sources in bounded tiles.</summary>
+/// <summary>Prepares selected canonical BMP/admitted JPEG TIFF pages through a shared bounded tile pipeline.</summary>
 /// <remarks>Used only by NativeOutputHost, under the existing job/deadline and caller-registered output
-/// ownership. No intermediate files, whole-page raster or UI/DB access. Each tile is compared by decoded
+/// ownership. BMP needs no full source raster; JPEG reuses one bounded native decode scratch. No intermediate files or UI/DB access. Each tile is compared by decoded
 /// sample digest after closing/reopening output. This is private preparation, not B13 archive publication.
 /// New notes use the common Wang writer for Keep or the borrowed compositor for explicit Burn. Unknown
 /// BMP colour/alpha/depth and unrepresentable annotation capabilities fail before output creation.</remarks>
-public static partial class BmpTiffDocumentOutputWriter
+public static partial class RasterTiffDocumentOutputWriter
 {
     private const int Tile = 256, TileBytes = Tile * Tile * 3;
 
     /// <summary>Returns closed-output evidence after source admission, bounded writing and independent TIFF decoding.</summary>
-    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null)
+    public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null,
+        INativeRasterPixelDecoder? rasterPixels = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
-        var sources = new BmpNativeOutputSource?[plan.Sources.Length]; byte[] buffer = new byte[128 * 1024];
+        var sources = new IRasterTiffOutputSource?[plan.Sources.Length]; byte[] buffer = new byte[128 * 1024];
+        using var scratch = new RasterTiffDecodeBuffer(plan);
         var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(plan.Pages.Length); var digests = new byte[plan.Pages.Length][];
         var tags = new TagEvidence?[plan.Pages.Length];
         try
         {
-            BmpNativeOutputSource Borrow(int index) => sources[index] ??= BmpNativeOutputSource.Open(plan.Sources[index], buffer, token);
+            IRasterTiffOutputSource Borrow(int index) => sources[index] ??= RasterTiffOutputSource.Open(plan.Sources[index], buffer, rasterPixels, scratch, token);
             foreach (var page in plan.Pages)
             {
                 Preflight(Borrow(page.Source), page, plan, rasterizer, token);
@@ -54,26 +56,33 @@ public static partial class BmpTiffDocumentOutputWriter
         finally { foreach (var source in sources) source?.Dispose(); }
     }
 
-    /// <summary>Admits a bounded pure-BMP plan and explicit layer policy before creating any private output.</summary>
+    /// <summary>Admits bounded BMP/JPEG sources and explicit layer policy before creating any private output.</summary>
     private static void Validate(NativeOutputPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Format != "TIF" || plan.Sources.IsDefaultOrEmpty || plan.Sources.Length > NativeOutputProtocol.MaximumSources ||
             plan.Pages.IsDefaultOrEmpty || plan.Pages.Length > short.MaxValue || plan.MaximumBytes is < 8 or > SourcePreparationProtocol.MaximumSourceBytes ||
-            !PrivatePath(plan.OutputPath)) throw new ArgumentException("Invalid BMP TIFF output plan.");
+            !PrivatePath(plan.OutputPath)) throw new ArgumentException("Invalid raster TIFF output plan.");
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase); long total = 0;
         foreach (var source in plan.Sources)
         {
-            if (source is null || !PrivatePath(source.FilePath) || !paths.Add(Path.GetFullPath(source.FilePath)) || NativeSourceFormat.FromPath(source.FilePath) != "BMP" ||
-                source.ExpectedPages != 1 || source.ExpectedBytes is < 54 or > SourcePreparationProtocol.MaximumSourceBytes ||
-                source.Sha256?.Length != 64 || source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new ArgumentException("Invalid BMP output source.");
+            if (source is null || !PrivatePath(source.FilePath) || !paths.Add(Path.GetFullPath(source.FilePath)) ||
+                source.ExpectedPages != 1 || source.ExpectedBytes is < 4 or > SourcePreparationProtocol.MaximumSourceBytes ||
+                source.Sha256?.Length != 64 || source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new ArgumentException("Invalid raster output source.");
+            string? format = NativeSourceFormat.FromPath(source.FilePath);
+            if (format is not ("BMP" or "JPG") || format == "BMP" && source.ExpectedBytes < 54 ||
+                format == "JPG" && source.ExpectedBytes > PdfJpegSource.MaximumEncodedBytes) throw new UnsupportedDocumentFeaturesException();
             total += source.ExpectedBytes;
         }
-        if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid BMP output ownership.");
+        if (total > 4L * 1024 * 1024 * 1024 || paths.Contains(Path.GetFullPath(plan.OutputPath))) throw new ArgumentException("Invalid raster output ownership.");
+        long jpegIncludedBytes = 0;
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length) throw new ArgumentException("Invalid BMP output page.");
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length) throw new ArgumentException("Invalid raster output page.");
             ValidateRasterPage(page);
+            if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "JPG" &&
+                (jpegIncludedBytes += plan.Sources[page.Source].ExpectedBytes) > PdfJpegSource.MaximumIncludedBytes)
+                throw new UnsupportedDocumentFeaturesException();
         }
         ValidateAnnotations(plan);
     }
@@ -111,7 +120,7 @@ public static partial class BmpTiffDocumentOutputWriter
     }
 
     /// <summary>Reads only the inverse source rectangle needed for one output tile, including quarter turns without per-pixel file seeks.</summary>
-    private static void FillTile(BmpNativeOutputSource source, NativeOutputPage intent, int left, int top, int width, int height,
+    private static void FillTile(IRasterTiffOutputSource source, NativeOutputPage intent, int left, int top, int width, int height,
         byte[] window, byte[] pixels, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); Array.Clear(pixels);

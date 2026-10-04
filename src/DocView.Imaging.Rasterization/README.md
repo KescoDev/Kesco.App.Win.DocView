@@ -9,6 +9,13 @@ depth/profile/alpha are not converted into an output master. Unknown native
 capabilities, animation and unsupported color/output paths fail explicitly.
 See [local raster assignment](../../docs/features/document-raster-import-assignment.md).
 
+Its separate `INativeRasterPixelDecoder` port inspects/decodes a borrowed sealed
+JPEG stream into the native TIFF writer's bounded shared BGRA8 scratch. Raw size
+and orientation are rechecked; no downsampling, premultiplication, alpha/profile
+flattening or color-space conversion. Codec/stream wrappers/pins end before return;
+caller owns source/buffer and discards partial data on error. Container/profile
+gates belong to Imaging, not this codec. New native conversion acceptance is pending.
+
 Portable SkiaSharp/HarfBuzz implementation of the worker-only
 `IAnnotationRasterizer` contract. Draw ordered source primitives into a borrowed
 bounded BGRA display frame, without full-page/mark intermediate bitmaps.

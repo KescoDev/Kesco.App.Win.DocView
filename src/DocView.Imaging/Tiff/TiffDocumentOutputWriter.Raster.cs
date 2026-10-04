@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Inserted canonical BMP pages in the raw classic-TIFF container, retaining surrounding TIFF pages under their existing contracts.</summary>
+/// <summary>Inserted BMP/JPEG pages in the raw classic-TIFF container, retaining surrounding TIFF pages under their existing contracts.</summary>
 public static partial class TiffDocumentOutputWriter
 {
     /// <summary>Independently decodes each inserted page's emitted tile representation; only one tile and one digest are owned at a time.</summary>
@@ -28,16 +28,16 @@ public static partial class TiffDocumentOutputWriter
 
     private sealed partial class RawOutput
     {
-        /// <summary>Writes native BMP-generated tiles and a self-contained IFD in the chosen TIFF byte order; returns only tag/pixel evidence.</summary>
-        internal long BmpPage(BmpNativeOutputSource source, NativeOutputPage intent, int page, int count,
+        /// <summary>Writes native raster-generated tiles and a self-contained IFD in the chosen TIFF byte order; returns only tag/pixel evidence.</summary>
+        internal long RasterPage(IRasterTiffOutputSource source, NativeOutputPage intent, int page, int count,
             long previousPointer, out TagEvidence? tagEvidence, out byte[]? digest)
         {
-            var geometry = BmpTiffDocumentOutputWriter.OutputGeometry(intent);
-            var layout = BmpTiffDocumentOutputWriter.ValidateRasterPage(intent);
+            var geometry = RasterTiffDocumentOutputWriter.OutputGeometry(intent);
+            var layout = RasterTiffDocumentOutputWriter.ValidateRasterPage(intent);
             var tag = intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty
-                ? WangNativeOutput.PrepareNewRaster(intent, plan, token) : null;
+                ? WangNativeOutput.PrepareNewRaster(RasterTiffDocumentOutputWriter.LayerIntent(intent), plan, token) : null;
             tagEvidence = tag is null ? null : new(tag.Length, Convert.ToHexString(SHA256.HashData(tag)));
-            var chunks = BmpTiffDocumentOutputWriter.WriteRaw(source, intent, plan, output, rasterizer, token, out var pixelDigest);
+            var chunks = RasterTiffDocumentOutputWriter.WriteRaw(source, intent, plan, output, rasterizer, token, out var pixelDigest);
             digest = pixelDigest;
             var entries = new List<Entry>
             {

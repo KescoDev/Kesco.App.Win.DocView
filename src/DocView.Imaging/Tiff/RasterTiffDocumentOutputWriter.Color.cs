@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 namespace DocView.Imaging;
 
 /// <summary>Explicit sample conversion/packing for BMP TIFF output; Keep notes remain separate and Burn notes retain their own colours.</summary>
-public static partial class BmpTiffDocumentOutputWriter
+public static partial class RasterTiffDocumentOutputWriter
 {
     /// <summary>Burn requires RGB8 to represent coloured layers after mono base conversion; unburned mono uses native gray/packed bits.</summary>
     private static TiffSampleLayout Layout(NativeOutputPage page) =>

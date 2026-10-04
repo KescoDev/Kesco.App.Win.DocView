@@ -9,7 +9,7 @@ namespace DocView.Imaging;
 /// alpha, compressed/extended headers and hidden trailing data instead of silently reducing them to RGB8.
 /// Window reads retain at most one tile's BGR samples; mono preview retains two source crop rows.
 /// Neither path allocates a complete source page or treats a display buffer as the save master.</remarks>
-internal sealed class BmpNativeOutputSource : IDisposable
+internal sealed class BmpNativeOutputSource : IRasterTiffOutputSource
 {
     private readonly Stream guard;
     private readonly bool ownsGuard;
@@ -65,14 +65,14 @@ internal sealed class BmpNativeOutputSource : IDisposable
     }
 
     /// <summary>Rechecks previously inspected facts; storage row order is not a second EXIF rotation.</summary>
-    internal void Confirm(NativeEditingPage page)
+    public void Confirm(NativeEditingPage page)
     {
         if (page.Raster != new NativeRasterPage(width, height, 1, dpiX, dpiY)) throw new FileMetadataMismatchException();
         page.Raster.Validate(page);
     }
 
     /// <summary>Fills a top-down BGR window; caller owns the bounded buffer and must not retain unfilled trailing bytes as pixels.</summary>
-    internal void ReadWindow(int left, int top, int columns, int rows, byte[] target, CancellationToken token)
+    public void ReadWindow(int left, int top, int columns, int rows, byte[] target, CancellationToken token)
     {
         if (left < 0 || top < 0 || columns is < 1 or > 256 || rows is < 1 or > 256 || left + columns > width || top + rows > height ||
             target.Length < checked(columns * rows * 3)) throw new ArgumentException("Invalid BMP source window.");
@@ -91,6 +91,11 @@ internal sealed class BmpNativeOutputSource : IDisposable
         token.ThrowIfCancellationRequested(); int sourceY = bottomUp ? height - 1 - top : top;
         guard.Position = 54 + (long)sourceY * stride + left * 3L; guard.ReadExactly(target);
     }
+
+    /// <inheritdoc/>
+    public bool SupportsMonochrome => true;
+    /// <summary>Direct file-window reads own no decoded page buffer; the source guard remains open.</summary>
+    public void ReleasePixels() { }
 
     /// <summary>Releases only an owned conversion guard; the preview borrow remains open for its PageDecoder owner. No file mutation.</summary>
     public void Dispose() { if (ownsGuard) guard.Dispose(); }

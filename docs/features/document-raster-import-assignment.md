@@ -95,6 +95,62 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Контракт JPEG → TIF до реализации (04.10.2026)
+
+Legacy `WritePageModelToTiffDirectory/GetImageModelTiffBytes` декодирует common
+raster и переписывает bitmap в TIFF. Новая техническая замена использует тот же
+portable Skia decoder, отдельный worker и общий tile writer; display thumbnail
+никогда не является source master. Отдельного изменения бизнес-правил здесь нет;
+DIV-094/101 продолжают фиксировать backend/orientation отличия.
+
+1. Обобщить pure-BMP tile writer в RasterTiffDocumentOutputWriter и использовать
+   общий внутренний raster-source contract также в mixed classic TIFF writer.
+   Канонический BMP сохраняет прямые row/window reads без полного page bitmap.
+2. JPEG guard проверяет полный SHA256/size, true codec/single frame, captured raw
+   width/height/EXIF orientation и actual density до output creation. Общий
+   NativeJpegColorAdmission извлекается из действующего PDF helper без изменения
+   его parser/gates: 8-bit baseline/progressive Gray/RGB, no ICC/Adobe/MPO,
+   unknown/calibrated color не удаляется молча. JPEG source ≤16 MiB, included
+   compressed bytes ≤64 MiB с учётом повторов. Эти лимиты не сужают TIFF/BMP.
+3. Новый worker-only INativeRasterPixelDecoder принимает borrowed sealed stream,
+   проверяет encoding/facts/opaque capability и заполняет borrowed BGRA8
+   scratch без resampling, profile conversion, premultiplication или EXIF transform.
+   Skia streams/codecs завершаются до возврата; parent job/deadline ограничивает
+   native calls, включая возможный bounded encoded snapshot stream fork.
+4. Единственный writer-owned scratch создаётся лениво на первой tile JPEG
+   (≤32 млн pixels/128 MB) и переиспользуется для следующих страниц. Source
+   освобождает borrow в finally после страницы; writer очищает scratch при teardown.
+   Нет одновременных buffers всех источников, bitmap cache, tempfile или второго
+   полного source raster. Guard живёт до closed output verification.
+5. ReadWindow нормализует EXIF 1–8 ровно один раз; общий crop/flips/rotation writer
+   читает ≤256×256 BGR window, пишет RGB8 с lossless Deflate. Gray source levels
+   сохраняются в равных RGB channels; исходный JPEG stream не меняется. Native
+   TIFF DPI уже normalized, смена осей после user rotation остаётся общей.
+   Оба unknown DPI допустимы для base TIFF; отдельная text capability не угадывает
+   density. Неполная XY density pair пока explicit unsupported.
+6. В этом slice JPEG только Preserve/Color. Gray/BW — отдельный общий native/
+   preview contract, до него явный отказ. Keep/Burn новых ordinal-free notes
+   идут через тот же Wang/Skia preflight и tile compositor; actual profile/font/
+   timestamp/geometry требования сохраняются. Исходных Wang/PDF ordinals у JPEG нет.
+   После source Confirm отдельно спроецировать helper intent на уже normalized
+   orientation=1 raster grid, чтобы EXIF не применялся к новым notes повторно;
+   original native source facts и их byte/hash verification не менять.
+7. Pure BMP/JPEG и mixed TIFF/BMP/JPEG идут напрямую в один выбранный TIF output.
+   Independent closed reopen проверяет native geometry/layout, tile digests и
+   note tags; receipt остаётся private preparation, не server save B13.
+
+Приёмка после всей logic/visual: baseline/progressive Gray/RGB, EXIF1–8, crop/
+flip/rotate and density, mixed order/repeated sources, source hash, decoded sample
+evidence, Keep/Burn/reopen, exact profile rejection, incomplete decode/cleanup,
+cancellation/job kill and max-source memory/time. WIC/independent decoder pixel
+comparison needed; сборка не доказывает JPEG→TIFF fidelity.
+
+Logic wiring implemented: shared tile writer/source/decoder contract, one lazy
+scratch, common color admission extracted unchanged, normalized layer helper
+intent and native pure/mixed writer. Focused format/verify, Release build without
+warnings/errors, 33 existing imaging/process/architecture regressions PASS (25 s).
+No new JPEG/native/GUI corpus is claimed before complete B12 logic/visual.
+
 ### Контракт mixed classic TIFF/BMP до реализации (04.10.2026)
 
 Разрешить вставленные canonical BMP24 вместе с classic TIFF в один выбранный TIF
@@ -224,7 +280,7 @@ reopen и общей output geometry подключена. Новый draft prev
 для локальных raster подключён через общий compositor; выбранные новые заметки JPEG
 переносятся в PDF по описанному isotropic DPI/Keep контракту и проверяются при reopen.
 PDF writer не запускает flatten на странице без annotations. Canonical BMP24 → TIF
-подключён через `BmpTiffDocumentOutputWriter`: source guards/hash, две tile-sized
+подключён через `RasterTiffDocumentOutputWriter`: source guards/hash, две tile-sized
 RGB/BGR области, общая integer geometry, ограниченный managed stream, decoded-tile
 digest при closed reopen и единая проверка container precision в Application/provider.
 Keep/Burn новых BMP-заметок подключены через общие Wang writer/transform/tile

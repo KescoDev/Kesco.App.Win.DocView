@@ -8,8 +8,9 @@ namespace DocView.Imaging.Rasterization;
 /// <remarks>No WPF/GDI dependency or source rewrite. Owns file streams/codecs/color spaces/images/pins for one
 /// synchronous call. Parent job/deadline bounds native allocations and cancellation; it must not run in a UI
 /// process. JPEG may downsample in the codec; PNG/BMP can require a full admitted source raster (≤128 MB),
-/// never claimed to be arbitrary-size streaming. Output is only a white-backed sRGB preview, not a save master.</remarks>
-public sealed class SkiaRasterPageDecoder : IRasterPageDecoder
+/// never claimed to be arbitrary-size streaming. Render returns only a white-backed sRGB preview.
+/// The separate native decode port borrows admitted device-color samples/scratch without preview resampling.</remarks>
+public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeRasterPixelDecoder
 {
     /// <inheritdoc/>
     public RasterEncodedPage Inspect(string filePath, string expectedFormat)
