@@ -13,7 +13,8 @@ namespace DocView.Imaging;
 /// Admitted static AP may be explicitly burned into native page contents; supported DocView notes use a
 /// separate vector appearance backend. DB stamps remain a separate capability. JPEG input has an exact-stream/physical-DPI gate;
 /// canonical BMP/opaque PNG8 and explicitly cropped/mono JPEG use bounded source-row lossless embedding. Production fidelity
-/// acceptance is separate; explicit native PDF mono uses the shared legacy-grid base rasterizer without flattening Keep notes.
+/// is separate; admitted TIFF rows share that path, with an explicit retained-Wang/metadata/profile capability boundary.
+/// Explicit native PDF mono uses the shared legacy-grid base rasterizer without flattening Keep notes.
 /// Broader raster/profile conversion remains a separate capability.</remarks>
 public static class PdfDocumentOutputWriter
 {
@@ -79,8 +80,8 @@ public static class PdfDocumentOutputWriter
         long removedOrdinals = 0, jpegBytes = 0, generatedPixels = 0, pngBytes = 0, editCount = 0, editCharacters = 0;
         foreach (var page in plan.Pages)
         {
-            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null || page.Page.Tiff is not null ||
-                (page.Page.Pdf is null) == (page.Page.Raster is null) ||
+            if (page is null || page.Source < 0 || page.Source >= plan.Sources.Length || page.Page is null ||
+                (page.Page.Pdf is null ? 0 : 1) + (page.Page.Raster is null ? 0 : 1) + (page.Page.Tiff is null ? 0 : 1) != 1 ||
                 page.Page.SourcePageIndex < 0 || page.Page.SourcePageIndex >= plan.Sources[page.Source].ExpectedPages || page.Crop is null ||
                 page.QuarterTurns is < 0 or > 3 || !Enum.IsDefined(page.Annotations) || !Enum.IsDefined(page.Color)) throw new ArgumentException("Invalid private PDF output page.");
             if (page.Page.Raster is not null)
@@ -101,10 +102,15 @@ public static class PdfDocumentOutputWriter
                         throw new UnsupportedDocumentFeaturesException();
                 }
             }
+            else if (page.Page.Tiff is not null)
+            {
+                generatedPixels += PdfTiffSource.Validate(page, plan.Sources[page.Source]);
+                if (generatedPixels > PdfRasterSource.MaximumIncludedPixels) throw new UnsupportedDocumentFeaturesException();
+            }
             else if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) != "PDF" || PdfSourceGeometry.TryCreate(page.Page) is null)
                 throw new UnsupportedDocumentFeaturesException();
             page.Crop.ValidateWithin(page.Page.Width, page.Page.Height, integralPixels: false);
-            if (page.Page.Raster is null && NativePixelColorConversion.IsMonochrome(page.Color))
+            if (page.Page.Pdf is not null && NativePixelColorConversion.IsMonochrome(page.Color))
             {
                 generatedPixels += PdfMonochromePage.PixelCount(page.Page, page.Crop);
                 if (generatedPixels > PdfRasterSource.MaximumIncludedPixels) throw new UnsupportedDocumentFeaturesException();
@@ -137,7 +143,7 @@ public static class PdfDocumentOutputWriter
 
     /// <summary>Preserves the exact whole original only when every included output fact requests unchanged content.</summary>
     private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
-        plan.Pages.Select((page, index) => page.Page.Raster is null && page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
+        plan.Pages.Select((page, index) => page.Page.Pdf is not null && page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
             !page.Crop.FlipX && !page.Crop.FlipY && page.Crop.X == 0 && page.Crop.Y == 0 && page.Crop.Width == page.Page.Width && page.Crop.Height == page.Page.Height &&
             page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers &&
             !NativePixelColorConversion.IsMonochrome(page.Color)).All(value => value);
@@ -164,7 +170,7 @@ public static class PdfDocumentOutputWriter
                     int sourceIndex = intent.Page.SourcePageIndex;
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(onePage, selected.Document, ref sourceIndex, 1, 0) == 0)
                         throw new IOException("Native PDF page import failed.");
-                    if (original.Page.Raster is null && NativePixelColorConversion.IsMonochrome(intent.Color))
+                    if (original.Page.Pdf is not null && NativePixelColorConversion.IsMonochrome(intent.Color))
                     {
                         var page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new IOException("Imported mono PDF page missing.");
                         try { rasterProofs[index] = PdfMonochromePage.Apply(onePage, page, intent.Page, intent.Crop, intent.Color, token); }
@@ -254,16 +260,16 @@ public static class PdfDocumentOutputWriter
                 try
                 {
                     double width = intent.Crop.Width, height = intent.Crop.Height;
-                    if (intent.Page.Raster is not null)
+                    if (intent.Page.Pdf is null)
                         (width, height) = (width * 72 / intent.Page.DpiX!.Value, height * 72 / intent.Page.DpiY!.Value);
                     if (intent.QuarterTurns % 2 != 0) (width, height) = (height, width);
                     if (!PdfSourceGeometry.NearlyEqual(width, fpdfview.FPDF_GetPageWidthF(page)) || !PdfSourceGeometry.NearlyEqual(height, fpdfview.FPDF_GetPageHeightF(page)) ||
                         !passthrough && fpdf_annot.FPDFPageGetAnnotCount(page) != counts[index]) throw new IOException("Prepared PDF page facts disagree.");
-                    if (intent.Page.Raster is { } raster)
+                    if (intent.Page.Pdf is null)
                     {
                         if (PdfNativeGeometry.Read(page).QuarterTurns != intent.QuarterTurns) throw new IOException("Prepared raster rotation differs.");
                         if (rasterProofs[index] is { } proof) PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn);
-                        else if (NativeSourceFormat.FromPath(plan.Sources[intent.Source].FilePath) == "JPG")
+                        else if (intent.Page.Raster is { } raster && NativeSourceFormat.FromPath(plan.Sources[intent.Source].FilePath) == "JPG")
                             PdfJpegSource.Verify(page, plan.Sources[intent.Source], raster, token, intent.Annotations == NativeAnnotationOutput.Burn);
                         else throw new IOException("Prepared raster PDF sample evidence is missing.");
                     }
@@ -276,7 +282,7 @@ public static class PdfDocumentOutputWriter
                         PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn);
                     }
                     if (intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty)
-                        VerifyEditedLayers(page, intent, authored[index], token);
+                        VerifyEditedLayers(page, intent.Page.Tiff is null ? intent : intent with { RemovedOrdinals = [] }, authored[index], token);
                     metadata.Add(new(index, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page), 72, 72,
                         Pdf: PdfNativeGeometry.Read(page)));
                 }
@@ -311,16 +317,21 @@ public static class PdfDocumentOutputWriter
         token.ThrowIfCancellationRequested(); return Convert.ToHexString(hash.GetHashAndReset());
     }
 
-    /// <summary>Owns a guarded PDF/JPEG document or a guarded row adapter; source access remains read-only through output reopen.</summary>
+    /// <summary>Owns a guarded PDF/JPEG document, raster row adapter or indexed TIFF source through closed output inspection.</summary>
     private sealed class Source(FileStream? guard, FpdfDocumentT? document, NativeEditingPage? originalPage = null,
         NativeEditingPage? convertedPage = null, IRasterTiffOutputSource? raster = null,
-        INativeRasterPixelDecoder? jpegPixels = null, RasterTiffDecodeBuffer? jpegScratch = null) : IDisposable
+        INativeRasterPixelDecoder? jpegPixels = null, RasterTiffDecodeBuffer? jpegScratch = null, PdfTiffSource? tiff = null) : IDisposable
     {
         internal FileStream Guard => guard ?? throw new InvalidOperationException("Row-based source has no passthrough guard.");
 
-        /// <summary>Lends a native PDF/JPEG page or transfers one temporary cropped raster page to the sequential writer.</summary>
+        /// <summary>Lends a native PDF/JPEG page or transfers one temporary cropped raster/TIFF page to the sequential writer.</summary>
         internal SelectedPage Select(NativeOutputPage intent, CancellationToken token)
         {
+            if (tiff is not null)
+            {
+                var created = tiff.Create(intent, token);
+                return new(created.Document, created.Intent, created.Proof, ownsDocument: true);
+            }
             bool decodedJpeg = convertedPage is not null && PdfRasterSource.RequiresSamples(intent);
             if (decodedJpeg && raster is null)
                 raster = DecodedRasterNativeSource.Borrow(Guard, "JPG", jpegPixels ?? throw new UnsupportedDocumentFeaturesException(),
@@ -345,6 +356,7 @@ public static class PdfDocumentOutputWriter
         internal static Source Open(NativeOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough,
             NativeEditingPage expected, IRasterPageDecoder? rasterDecoder, RasterTiffDecodeBuffer scratch)
         {
+            if (expected.Tiff is not null) return new(null, null, tiff: new(descriptor, buffer, token));
             if (expected.Raster is not null && NativeSourceFormat.FromPath(descriptor.FilePath) is "BMP" or "PNG")
             {
                 var raster = RasterTiffOutputSource.Open(descriptor, buffer, rasterDecoder as INativeRasterPixelDecoder, scratch, token);
@@ -373,7 +385,7 @@ public static class PdfDocumentOutputWriter
             catch { if (document is not null) fpdfview.FPDF_CloseDocument(document); guard.Dispose(); throw; }
         }
         /// <summary>Releases the native document before allowing its guarded file to be retired by the caller.</summary>
-        public void Dispose() { if (document is not null) fpdfview.FPDF_CloseDocument(document); raster?.Dispose(); guard?.Dispose(); }
+        public void Dispose() { if (document is not null) fpdfview.FPDF_CloseDocument(document); raster?.Dispose(); tiff?.Dispose(); guard?.Dispose(); }
     }
 
     /// <summary>One sequential import borrow; generated cropped raster documents are destroyed after the page is copied.</summary>

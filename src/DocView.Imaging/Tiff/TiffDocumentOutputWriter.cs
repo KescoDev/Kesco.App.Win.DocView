@@ -160,7 +160,8 @@ public static partial class TiffDocumentOutputWriter
             !WangNativeOutput.HasChanges(page) && !TiffPhysicalPageEncoder.NeedsEncoding(page)).All(value => value);
 
     /// <summary>Checks native normalized geometry before trusting inverse coordinates; no DPI/extent or orientation is guessed.</summary>
-    private static void ValidateNativeGeometry(NativeEditingPage page)
+    /// <remarks>Shared by the native TIFF writer and admitted TIFF-to-PDF row bridge after confirming a TIFF fact record.</remarks>
+    internal static void ValidateNativeGeometry(NativeEditingPage page)
     {
         var tiff = page.Tiff!;
         if (tiff.RawWidth is < 1 or > 200000 || tiff.RawHeight is < 1 or > 200000 || tiff.Orientation is < 1 or > 8 || tiff.Unit is < 1 or > 3 ||

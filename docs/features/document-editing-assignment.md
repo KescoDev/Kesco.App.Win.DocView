@@ -33,6 +33,8 @@ publication gate против stale frames, reuse metadata indexes для тог
 с decoder paths, source/output boundary и отдельной конверсией при сохранении.
 Явное Gray/BW исходной PDF-страницы: [native monochrome задание](document-pdf-monochrome-assignment.md)
 с legacy grid, layer ownership и предупреждением о растеризации.
+TIFF → PDF из native rows: [задание conversion](document-tiff-pdf-assignment.md)
+с явными границами original Wang/metadata/profile capabilities.
 
 Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
 

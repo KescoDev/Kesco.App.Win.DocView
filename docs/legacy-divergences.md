@@ -2163,3 +2163,26 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка после B12 logic/visual: gesture races/cancel/no-op/edges/grid/D4,
   history/group/style и finite PDF/TIF GUI. Пока не выполнена;
   [детальное задание](features/document-annotation-interaction-assignment.md).
+
+## DIV-109 — TIFF → PDF: исходные samples и явная граница conversion capability
+
+- Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: `ReadWriteDrawExtensions.GetImageModelPdfBytes` 1559–1640 и
+  `FillPdfMemoryStreamFromTiffStream` 1298–1330: TIFF/PDF промежуточные потоки
+  либо BitmapForView, T2P ZIP output. Этот путь сам не задаёт новый editable PDF
+  note/profile/opaque metadata contract, native ownership и конечные ROI budgets.
+- Решение: source-row lossless RGB embedding admitted TIFF crop без промежуточных
+  TIFF/PDF/preview buffers, независимые XY DPI (DIV-104), общий mono (DIV-091),
+  per-page strip/tile cache и closed RGB proof. Exact samples важнее повторения
+  TIFF compressed stream/PDF storage encoding. Unknown profiles/precision/
+  metadata не отбрасывать. Initial unsupported orientations остаются явными.
+- Annotation boundary: не считать Wang tag пустым/перенесённым из-за успешного
+  raster output. Пока faithful original-layer conversion не реализована,
+  retained Wang layer даёт explicit unsupported до output file publication.
+  Absent/exact empty source или явное удаление всех known ordinals допускают
+  новые PDF notes; Global Remove — самостоятельный destructive intent.
+  Никакого автоматического Lose/Burn или удаления чужого/hidden payload.
+- Это первая ограниченная capability, не полный TIFF→PDF parity и не готовый
+  B12. Профили/orientations/metadata/original notes остаются в Remaining; после
+  всей logic/visual нужны independent-reader/pixel/memory/cancel/finite GUI.
+  [Детальное задание](features/document-tiff-pdf-assignment.md).

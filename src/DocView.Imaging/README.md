@@ -22,9 +22,22 @@ image samples are embedded, then page boxes clip display without deleting notes
 sentinel before crop/mirror/rotation; reopen allows only the base image plus one
 flatten Form and retains exact base pixel/DCT checks. Mirror with retained Keep
 notes and unsupported profiles preserve the draft. No preview becomes
-a master. TIFF→PDF and broader conversions remain separate capabilities;
+a master. The first admitted TIFF→PDF row capability is described below; broader conversions remain gated;
 new native acceptance has not yet run. DIV-104 records legacy's DpiY-only scale.
 Details/acceptance: [raster import](../../docs/features/document-raster-import-assignment.md).
+
+PdfTiffSource adds selected/mixed classic-TIFF rows with original orientation=1,
+known independent physical density and admitted opaque exact-RGB8 or explicit
+mono samples. A source guard/index survives output inspection; each page owns
+only its bounded TiffNativeSamples strip/tile decoder/cache. The same ROI embedder
+and closed RGB proof serve TIFF/raster input. No intermediate TIFF/PDF file,
+viewport-master or source mutation. Absent/exact empty Wang payload or explicitly
+removed whole original mark set allows new PDF notes; retained original Wang,
+unsupported metadata/profile/orientation fails before output publication rather
+than silently dropping data. New notes use the existing Keep/Burn authoring and
+physical crop contract. This is a first bounded capability, with broader cases
+still in B12 Remaining; [assignment](../../docs/features/document-tiff-pdf-assignment.md), DIV-109.
+New native/independent-reader/GUI acceptance is pending.
 
 PageDecoder.Probe checks one read-only physical copy without decoding its page;
 handle metadata is optional cache evidence, not a content checksum. Unknown stamps

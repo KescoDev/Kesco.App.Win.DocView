@@ -51,7 +51,7 @@ public sealed partial class ProcessEditingArtifactProvider
         }
         if (sourceMap.Count != selected.Count) throw new ArgumentException("Missing included output source.");
         var ordered = sourceMap.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
-        bool rasterPdf = graph.Format == EditingOutputFormat.Pdf && ordered.All(value => value.Lease.SourceFormat is "BMP" or "PNG" or "JPG" or "PDF");
+        bool rasterPdf = graph.Format == EditingOutputFormat.Pdf && ordered.All(value => value.Lease.SourceFormat is "BMP" or "PNG" or "JPG" or "PDF" or "TIF");
         bool rasterTiff = graph.Format == EditingOutputFormat.Tiff && ordered.All(value => value.Lease.SourceFormat is "BMP" or "JPG" or "PNG" or "TIF");
         if (!rasterPdf && !rasterTiff && ordered.Any(value => NativeSourceFormat.IsRaster(value.Lease.SourceFormat)))
             throw new DocumentContentException("Подготовка TIF/PDF из локального растрового файла ещё не подключена. Исходник и черновик сохранены.");

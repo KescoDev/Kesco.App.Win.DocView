@@ -5,13 +5,15 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only lossless BMP/opaque PNG8 and explicit cropped/mono JPEG embedding from admitted physical source samples.</summary>
+/// <summary>Worker-only lossless admitted raster/TIFF source-row embedding, including explicitly cropped/mono JPEG.</summary>
 /// <remarks>Requires the writer's exclusive PDFium lifetime. Rows are normalized before physical crop;
 /// preview buffers and caches are never borrowed. One native BGR bitmap is copied into the page image and
 /// destroyed before transfer. Caller owns the returned document and its source adapter/guard/scratch.
 /// Parent job memory/deadline remains mandatory for non-cooperative native allocation/serialization.</remarks>
 internal static class PdfRasterSource
 {
+    /// <summary>Fills one borrowed opaque BGR source-crop row; the provider owns its guard/decoder and retains no caller buffer.</summary>
+    internal delegate void ReadSourceRow(int left, int top, int width, Span<byte> row, CancellationToken token);
     internal const long MaximumPagePixels = 12_000_000;
     internal const long MaximumIncludedPixels = 24_000_000;
 
@@ -50,6 +52,17 @@ internal static class PdfRasterSource
     {
         token.ThrowIfCancellationRequested(); source.Confirm(intent.Page);
         var rows = source as IRasterMonochromeSource ?? throw new UnsupportedDocumentFeaturesException();
+        try { return Create(intent, rows.ReadRow, token); }
+        finally { source.ReleasePixels(); }
+    }
+
+    /// <summary>Embeds source rows independently of their single-frame-raster or TIFF container; caller owns row-provider lifetime.</summary>
+    /// <remarks>Called only after provider-specific admission/geometry/profile/layer validation. It owns the
+    /// native temporary page and bitmap until the document transfers; errors close all partial native state.</remarks>
+    internal static (FpdfDocumentT Document, NativeEditingPage Page, PixelProof Proof) Create(NativeOutputPage intent,
+        ReadSourceRow readRow, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
         int width = checked((int)intent.Crop.Width), height = checked((int)intent.Crop.Height);
         var physical = PdfRasterPageConversion.PhysicalSize(intent.Page);
         var document = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Raster PDF allocation failed.");
@@ -65,7 +78,7 @@ internal static class PdfRasterSource
                     var bitmap = fpdfview.FPDFBitmapCreateEx(width, height, 2, IntPtr.Zero, 0) ?? throw new IOException("Raster PDF bitmap allocation failed.");
                     try
                     {
-                        proof = Fill(bitmap, rows, intent, width, height, token);
+                        proof = Fill(bitmap, readRow, intent, width, height, token);
                         if (fpdf_edit.FPDFImageObjSetBitmap(null!, 0, image, bitmap) == 0) throw new IOException("Raster PDF sample embedding failed.");
                     }
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
@@ -89,11 +102,10 @@ internal static class PdfRasterSource
             token.ThrowIfCancellationRequested(); return (document, metadata, proof);
         }
         catch { fpdfview.FPDF_CloseDocument(document); throw; }
-        finally { source.ReleasePixels(); }
     }
 
     /// <summary>Fills only bounded normalized rows and hashes the RGB bytes that PDFium's opaque BGR embedding must preserve.</summary>
-    private static unsafe PixelProof Fill(FpdfBitmapT bitmap, IRasterMonochromeSource source, NativeOutputPage intent,
+    private static unsafe PixelProof Fill(FpdfBitmapT bitmap, ReadSourceRow readRow, NativeOutputPage intent,
         int width, int height, CancellationToken token)
     {
         int rowBytes = checked(width * 3), stride = fpdfview.FPDFBitmapGetStride(bitmap);
@@ -108,7 +120,7 @@ internal static class PdfRasterSource
             for (int y = 0; y < height; y++)
             {
                 token.ThrowIfCancellationRequested();
-                source.ReadRow(checked((int)intent.Crop.X), checked((int)intent.Crop.Y + y), width, row, token);
+                readRow(checked((int)intent.Crop.X), checked((int)intent.Crop.Y + y), width, row, token);
                 if (NativePixelColorConversion.IsMonochrome(intent.Color))
                     for (int x = 0; x < rowBytes; x += 3)
                     {
