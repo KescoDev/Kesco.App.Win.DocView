@@ -17,7 +17,7 @@ SMB2/3 enabled, SMB1 disabled; дополнительных компоненто
 | Права | Invoking Windows account: Modify/Change; administrators/SYSTEM: управление; без Everyone/guest |
 | Протокол | Имеющийся SMB2/3; тестовая share требует SMB3 encryption |
 | Изоляция | Legacy, repository и `TestArchive\v1` не расшариваются; SQL schema/configuration не меняются |
-| Состояние | Скрипт подготовлен; elevated creation и actual UNC IO ещё не подтверждены |
+| Состояние | Пользователь выполнил elevated creation; actual UNC IO под обычным терминалом подтверждено |
 
 Скрипт не включает SMB1, не меняет firewall/service/protocol settings, отказывается
 от foreign directory/share/reparse target и не удаляет тестовые файлы. Marker
@@ -32,3 +32,10 @@ operation GUID-каталоге под UNC через конечный внеш�
 server write или удалить unknown staging. Локальная loopback-share проверяет
 UNC/filesystem поведение, **не** удалённую сеть, SMB outage, SQL2008R2/native archive
 или production privileges. File-fault simulator и реальные SMB проверки разделять.
+
+04.10.2026: конечный внешний powershell process (15-second deadline) проверил
+ownership marker, CreateNew/write/Flush(true)/exact SHA256 readback/rename/re-read/
+delete/remove-own-empty-directory через UNC. Все восемь операций PASS, 105 ms
+worker elapsed. Тестовый GUID-каталог удалён; fixture archive/SQL не затрагивались.
+Безопасный receipt вне Git: `%TEMP%/docview-smb-probe-263486609f274ee6ae3f22f93da14d49/result.json`.
+Это tiny-file loopback IO; throughput, outage/reconnect и production parity не измерены.

@@ -9,6 +9,10 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 
 ## Проверенные источники и оставшееся чтение
 
+Повторное чтение active save/scan/fax/subset routes, procedure и merge callers:
+[анализ маршрутов B13](document-save-routes-analysis.md). Он перечисляет
+неподтверждённые external contracts; существование wrapper не означает parity.
+
 | Source | Установленный контракт/задание |
 | --- | --- |
 | `SaveToArchiveComponent.Save/CreateDialog/dialog_DialogEvent` | Один pending dialog на рабочий файл; save result до work/links/messages/window/EForm; сохранить сценарии явно, убрать globals/modal synchronization |
