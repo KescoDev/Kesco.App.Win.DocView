@@ -22,6 +22,7 @@ internal sealed class EditorOutputOptionsWindow : Window
         var panel = new StackPanel { Margin = new Thickness(12) }; Content = panel;
         Add("Цвет страницы", nameof(model.Color)); Add("Сохранение заметок", nameof(model.Annotations));
         Add("Сохранение штампов", nameof(model.Stamps)); Add("Формат документа", nameof(model.Format));
+        if (model.CanChooseAllPages) Add("Ко всем страницам", nameof(model.ApplyToAll));
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); panel.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; panel.Children.Add(buttons);

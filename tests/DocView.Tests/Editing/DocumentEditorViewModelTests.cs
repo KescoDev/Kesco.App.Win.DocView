@@ -62,6 +62,8 @@ public sealed partial class DocumentEditorViewModelTests
         Assert.Equal(1, fixture.Data.RenderCalls); Assert.Single(editor.VisibleThumbnails);
         Assert.Equal(second, editor.VisibleThumbnails[0].Page); Assert.NotNull(editor.VisibleThumbnails[0].Frame);
         editor.SetSelection([first]); await editor.DeleteCommand.ExecuteAsync();
+        // The owner notification can already own the newer projection; wait for that publication before requesting its viewport.
+        await Until(editor, () => editor.CanEdit && editor.FindPage(first)?.IsIncluded == false);
         int before = fixture.Data.RenderCalls; await editor.SetThumbnailViewportAsync([first]);
         Assert.Equal(before, fixture.Data.RenderCalls); Assert.False(editor.VisibleThumbnails[0].IsIncluded);
         Assert.Null(editor.VisibleThumbnails[0].Frame);

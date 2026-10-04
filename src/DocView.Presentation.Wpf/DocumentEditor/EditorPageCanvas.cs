@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -18,6 +19,15 @@ namespace DocView.Presentation.Wpf;
 /// gestures; one observed move command commits after mouse-up. No native/file/DB operations live here.</remarks>
 internal sealed class EditorPageCanvas : Grid, IDisposable
 {
+    /// <summary>Exposes the page as a focusable keyboard/context-menu target without exposing document pixels.</summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new PagePeer(this);
+    private sealed class PagePeer(EditorPageCanvas owner) : FrameworkElementAutomationPeer(owner)
+    {
+        protected override string GetClassNameCore() => nameof(EditorPageCanvas);
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+        protected override bool IsControlElementCore() => true;
+        protected override bool IsContentElementCore() => true;
+    }
     private readonly DocumentEditorViewModel editor;
     private readonly Image image = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
     private readonly Canvas overlay = new() { IsHitTestVisible = false };

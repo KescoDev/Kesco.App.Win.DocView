@@ -7,7 +7,7 @@
 
 ## Подключение и владение
 
-Оригинальные PNG находятся в `Assets/Icons` в WPF-проекте (26 общих и 13 рисунков редактора).
+Оригинальные PNG находятся в `Assets/Icons` в WPF-проекте (26 общих и 14 рисунков редактора).
 В csproj они включены как `Resource`, а не `EmbeddedResource`/Content.
 `CommandIcons` сопоставляет известные command AutomationIds с фиксированными
 именами. Каждый контрол получает собственный Image; его Source — общий immutable
@@ -18,7 +18,8 @@ BitmapSource из pack URI `/DocView.Presentation.Wpf;component/Assets/Icons/...
 использованный из C# без XAML.
 
 OnLoad полностью декодирует маленький PNG до закрытия stream; loader проверяет
-размер до 64 KiB, единственную frame и 16×16 pixels (исходный fragment — 17×17). BitmapSource заморожен Freeze;
+размер до 64 KiB, единственную frame и 16×16 pixels (исходный fragment — 17×17,
+стрелка multiple selection — 11×13). BitmapSource заморожен Freeze;
 источники можно разделять между контролами. Кэш ограничен набором packaged файлов;
 пользовательские paths, URI и данные не участвуют. Loader вызывается при создании
 WPF UI на Dispatcher. Нет старых DLL, десериализации объектов или сетевых запросов.
@@ -59,10 +60,11 @@ native mouse click в этом прогоне не проверялся.
 
 ## Компактная панель DocumentImageEditor
 
-Добавлены 13 оригинальных рисунков из Resources/Images редактора; несмотря на
+Добавлены 14 оригинальных рисунков из Resources/Images редактора; несмотря на
 суффикс .bmp исходные файлы уже содержат PNG. В Assets/Icons сохранены исходные
 байты без конверсии/масштабирования, checked signature/size/hash; отдельный
 editor-manifest.json фиксирует submodule commit, исходные имена и SHA-256.
 Runtime по-прежнему не использует RESX/legacy assemblies. Единственное явно
-разрешённое исключение размеров — editor-fragment.png 17×17; остальные 16×16.
+разрешённые исключения размеров — editor-fragment.png 17×17 и editor-dropdown.png
+11×13 из ImageDropDownArrow.bmp; остальные 16×16.
 Иконки показываются в исходном размере DIP с общими frozen источниками.

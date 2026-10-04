@@ -13,7 +13,9 @@ internal sealed partial class DocumentEditorSurface
     private void ConfigureMenus()
     {
         var menu = new ContextMenu(); page.ContextMenu = menu;
+        AutomationProperties.SetAutomationId(menu, "Editor.PageMenu");
         var rows = new ContextMenu(); thumbnails.ContextMenu = rows;
+        AutomationProperties.SetAutomationId(rows, "Editor.ThumbnailMenu");
         Guid? capturedPage = null, capturedAnnotation = null; long revision = -1; ImmutableHashSet<Guid> selected = [];
         EditorCropIntent? fragment = null;
         bool Current() => editor.IsRevisionCurrent(revision) && editor.ActivePage?.Id == capturedPage &&
@@ -38,6 +40,7 @@ internal sealed partial class DocumentEditorSurface
             var command = Local(async token =>
             {
                 if (fragment is not { } captured) return;
+                page.FragmentMode = false; page.CancelGesture();
                 using var model = EditorAnnotationDialogViewModel.Create(editor, kind, captured.SourceBounds);
                 var window = new EditorAnnotationWindow(model); await ShowChildAsync(window, window.PickAsync, token);
                 if (window.Result is { } intent) await editor.AddAnnotationCommand.ExecuteAsync(intent);
@@ -52,6 +55,19 @@ internal sealed partial class DocumentEditorSurface
         Action(menu, "Убрать обрезку", "Editor.Menu.Uncrop", editor.UncropCommand);
         Action(menu, "Повернуть влево", "Editor.Menu.RotateLeft", editor.RotateCounterclockwiseCommand); Action(menu, "Повернуть вправо", "Editor.Menu.RotateRight", editor.RotateClockwiseCommand);
         Action(menu, "Отразить по горизонтали", "Editor.Menu.FlipHorizontal", editor.FlipHorizontalCommand); Action(menu, "Отразить по вертикали", "Editor.Menu.FlipVertical", editor.FlipVerticalCommand);
+        menu.Items.Add(new Separator());
+        void ViewAction(string caption, string id, Func<CancellationToken, Task> action, Func<bool> enabled)
+        {
+            var item = new MenuItem { Header = caption, Command = Local(action, () => Current() && enabled()) };
+            AutomationProperties.SetAutomationId(item, id); menu.Items.Add(item);
+        }
+        ViewAction("Выбирать заметки", "Editor.Menu.Annotation.Select", _ => { page.FragmentMode = false; page.CancelGesture(); return Task.CompletedTask; }, () => !editor.IsClosed);
+        ViewAction("Показать все заметки", "Editor.Menu.Annotation.Show", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.All)); return Task.CompletedTask; }, () => !editor.IsClosed);
+        ViewAction("Скрыть заметки", "Editor.Menu.Annotation.Hide", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.Hidden)); return Task.CompletedTask; }, () => !editor.IsClosed);
+        if (createGroups is not null) ViewAction("Группы заметок…", "Editor.Menu.Annotation.Groups", GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null);
+        ViewAction("Обновить отображение", "Editor.Menu.Refresh", RetryViewportAsync, () => !editor.IsClosed);
+        menu.Items.Add(new Separator());
+        Action(menu, "Подготовить файл", "Editor.Prepare", editor.PrepareOutputCommand);
         Action(rows, "Раньше", "Editor.Menu.Earlier", editor.EarlierCommand); Action(rows, "Позже", "Editor.Menu.Later", editor.LaterCommand);
         Action(rows, "Удалить страницу", "Editor.Menu.Delete", editor.DeleteCommand); Action(rows, "Восстановить страницу", "Editor.Menu.Restore", editor.RestoreCommand);
         if (registerImport is not null)

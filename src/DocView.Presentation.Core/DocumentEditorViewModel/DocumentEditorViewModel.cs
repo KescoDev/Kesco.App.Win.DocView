@@ -287,6 +287,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             DisplaySelectionChanged(old, activePage, previous?.Change.State.Graph.Pages != result.Change.State.Graph.Pages);
             status = result.Change.State.Availability != DocumentEditingAvailability.Available ?
                 "Исходное изображение изменилось или стало недоступно. Черновик сохранён." :
+                // Passive access/annotation publications do not invalidate a still-current physical preparation receipt.
+                PreparedOutput is not null ? PreparedOutputStatus :
                 result.Change.State.Graph.IsDirty ? "Есть несохранённые изменения изображения." : "Изображение не изменено.";
             Changed();
         }, _ => { status = "Не удалось обновить состояние редактора. Повторите загрузку состояния."; Changed(); },

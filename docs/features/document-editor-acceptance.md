@@ -11,9 +11,9 @@ Builds and existing tests do not close these entries.
 | Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Official Unicode17 bidi corpus and sampled native typography passed; wider font/embedded-image matrix pending |
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
 | Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 24 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed/client raster conversion, grayscale/bilevel TIFF and DSP/ordinary stamp decode/transparency/recovery passed. Embedded-note images and wider fidelity matrix pending |
-| Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 15 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks, detached dialogs/author filter and leave deadline without orphaning accepted work |
+| Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 22 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks/scopes, legacy range selection, detached dialogs/author filter, prepared receipt after passive publication and leave deadline without orphaning accepted work |
 | DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; five actual DSP pointer/SQL/history/removal/shutdown GUI checks passed |
-| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | 19 full-run checks after compact legacy layout plus nine earlier targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
+| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | 21 full-run checks using actual legacy-shaped context menus, with no bottom action panel, plus nine earlier targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
@@ -191,3 +191,55 @@ native-worker exit, no error logs, zero remaining fixture signatures and unchang
 source SHA256 were verified. Cleanup is independently owned by the parent supervisor,
 scoped to new DSP identities on the guarded fixture, and uses original SQL triggers.
 This is not ordinary-catalog pointer coverage, physical stamped export or production parity.
+User-directed composition correction: the additional bottom action panel and its
+toolbar toggle were removed. Source InitializeComponent leaves only information/
+progress below the viewport; crop and notes belong to BuildPagePanelContextMenu,
+while deletion/order/import belong to BuildThumbnailContextMenu. Existing commands
+are now reached through those actual context menus. The temporary Prepare action initially
+sat in the upper document group; the final source correction below moves it into the page menu. Both editor
+hosts reject the former panel/toggle in GUI layout assertions. No legacy code changed.
+
+The complete 21-check run passed in ~293 seconds after this correction:
+%TEMP%/docview-editor-ui-7707616b0a3643859408ec54ff1c24a2.
+It includes reverse-fragment/Escape/crop/undo/redo in PDF and TIFF, note CRUD via
+context menus, thumbnail deletion and real import, group/picker/menu cancellation,
+shared inline/standalone windows and busy-close of 200 rotated TIFF pages. All own
+processes exited, source hashes stayed exact and no error/critical logs occurred.
+The preceding 21-check run before removing the panel also passed, but is not evidence
+for the final visual layout. Global Escape now defers to the focused inline editor,
+whose surface clears local gestures even with toolbar focus; it does not clear the card.
+
+Three additional portable fragment tests passed: PDF fractional reverse selection
+and one crop history entry, zero-area/cancel without mutations, outside endpoint
+clamping and stale intent rejection on navigation. All 18 focused editor ViewModel
+tests passed; total focused B12 acceptance is now 138 tests. Focused format/verify
+and whole Release build passed with zero warnings/errors. Hardware GPU, wider
+fidelity/performance gates and archive Save remain outside these results.
+
+Full-source toolbar correction: one Apply action with two pre-captured scopes,
+editable page/scale combos, range field/menu with the original 11x13 arrow and
+fragment toggle. The extra Go, Apply and percentage fields are removed. Prepare
+is explicit in the page menu; an unavailable archive rename action is omitted.
+Format, colour and the short footer have no new instruction tooltips. Core range
+tests cover clamping, overlaps, malformed input, removed pages and stable active
+page/history; the output dialog retains original targets despite later selection.
+
+The final-layout attempt reached real mixed output, but its prepared status was
+overwritten by passive state publication. Native preparation itself completed in
+865 ms; the owned supervisor reported failure and cleaned up. A new regression
+test reproduced this before the fix, then passed after retaining still-valid
+preparation evidence during same-graph publications; undo/revocation still invalidate
+it. All 46 focused session/host/ViewModel regressions passed (22 ViewModel cases),
+bringing focused B12 acceptance to 142. The earlier thumbnail test now waits for
+the actual newer projection before requesting its viewport, as the UI does.
+Final-layout full GUI completed all 21 checks in ~295 seconds:
+`%TEMP%/docview-editor-ui-9c8dce07686741af8dada4ef445071ba`.
+Inline/standalone screenshots were inspected. Native mixed preparation, its
+status after passive updates and one-action undo now pass; the actual range field
+and Enter select all 200 metadata pages. Close during preparation through explicit
+Discard took 10792 ms; owned windows/workers exited, source hashes were exact and
+no Error/Critical logs occurred. Full-page cache stayed off. For the 116737622-byte
+TIFF, opening took 5280 ms and page-200 navigation 5490 ms including automation;
+8 rows were realized. Observed UI working set/peak: 408633344/503648256 bytes;
+the surviving worker: 74952704/75497472 bytes. This does not capture exited
+editing-worker peaks, cold storage or independent PDF pixel/hardware-GPU parity.

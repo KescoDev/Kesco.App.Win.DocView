@@ -274,3 +274,14 @@ new actor-owned DSP rows for the exact fixture image may be removed; existing
 signatures cause refusal. Source hash and actual process/worker shutdown are
 required. Screenshots, results and cleanup receipt stay in TEMP. No ordinary
 stamp catalog is seeded and no physical export or production parity is claimed.
+Editor scenarios use the actual legacy-shaped page and thumbnail context menus
+for crop, notes, deletion and import. There is no alternate bottom action panel.
+A page AutomationPeer supplies the keyboard Shift+F10 target; owned menu opening,
+enabled item, invocation and actual dismissal are checked under the independent
+scenario deadline. Both inline and standalone layout assertions reject the former
+bottom panel/toggle. PDF/TIFF reverse-fragment, Escape and crop undo/redo are included.
+The source toolbar uses one Apply action, editable page/scale combos and a compact
+multiple-selection range field/menu. Page entry is confirmed by Enter; the final
+200-page selection uses `1-200` without decoding all selected pages. Prepare is
+an explicit page-menu action, separate from archive Save. Layout assertions also
+reject extra Go/Apply buttons and format/colour/status instruction tooltips.

@@ -14,7 +14,7 @@ pass; его выполнение не означает завершение B12
 ## Источники и компоновка
 
 Legacy `Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.cs`,
-`InitializeComponent:1054–1107`: верхняя строка document/output format и
+`InitializeComponent:887–1194`: верхняя строка document/output format и
 page colour/annotations/stamps/Apply; следующая строка undo/redo, thumbnails,
 previous/page number/next, scale/zoom, rotate/flip, multiple selection/fragment.
 Ниже — информация/прогресс, слева миниатюры со splitter, справа большая страница.
@@ -131,8 +131,8 @@ Checkpoints screenshots transient; сравнить с legacy composition. Ка�
 
 ## Промежуточная реализация визуала
 
-`DocumentEditorSurface` содержит две исходные toolbar groups и раскрываемую область
-действий со страницами/заметками, pixel-scroll recycling lane, splitter, scrollable current page, status,
+`DocumentEditorSurface` содержит две исходные toolbar groups и контекстные меню
+страницы/миниатюр, pixel-scroll recycling lane, splitter, scrollable current page, status,
 crop/move/resize и observed finite style/Apply requests. Core сохраняет offscreen
 selection по indexed metadata; WPF не создаёт decode очередь поверх coordinator.
 Scroll restoration coalesced через Dispatcher после layout, без timer и повторных
@@ -145,10 +145,9 @@ Scroll restoration coalesced через Dispatcher после layout, без tim
 `EditingDraftInteraction` закрывает реальное окно по host cancellation, а не
 возвращает default Discard. Save disabled до B13.
 
-Desktop entry теперь подключён из main и separate readonly surface к одному
-lazy host; начальный adapter открывает independent application-owned editor
-window exact origin/revision. Это **промежуточное подключение**, не финальная
-parity размещения редактора в main panel. Закрытие readonly child не уничтожает
+Desktop entry подключён из main inline и separate readonly surface к одному
+lazy host; adapter открывает independent application-owned editor
+window exact origin/revision. Закрытие readonly child не уничтожает
 его независимо открытый draft. Main shutdown review precedes workspace/transport
 teardown; Cancel сохраняет приложение, accepted shutdown закрывает admission.
 File/UDP hints и дополнительные подписки проходят через existing root queue и
@@ -157,8 +156,8 @@ revalidate active owners. [DIV-117](../legacy-divergences.md#div-117--подпи
 
 **Обновление подключения:** main inline pane и workspace/variant guards,
 conservative monitor metadata, full-document groups и stamp chooser/placement
-подключены. Import picker и captured context menus также подключены; новые
-GUI/cancellation/native acceptance ещё не выполнены. Physical mode не получает
+подключены. Import picker и captured context menus также подключены; актуальные
+GUI/cancellation/native результаты находятся в acceptance ledger. Physical mode не получает
 guessed density. Наличие адаптеров не доказывает visual/runtime parity.
 
 Проверка промежуточного среза: focused format/verify; whole solution Release —
@@ -268,18 +267,49 @@ undo/redo, thumbnails, previous/number/next, scale/zoom, rotate/flip и fragment
 150-DIP splitter lane и обе области AliceBlue. Оригинальные рисунки редактора
 подключены как WPF PNG resources; 17×17 fragment сохранён без масштабирования.
 Длинные captions остаются в tooltips/Automation.Name, а не расширяют кнопки.
-Контекстные меню сохраняются. Дополнительный доступ к действиям страниц/заметок
-раскрывается кнопкой «Страницы и заметки» снизу; по умолчанию скрыт и не съедает
-высоту страницы. Это намеренное удобство новой реализации, а не третья постоянная
-legacy toolbar. Две Apply-кнопки, отдельные Go/проценты и временный Prepare внизу
-остаются явными отличиями; filename/archive Save относится к B13.
-
+После уточнения пользователя нижняя панель дополнительных действий и её
+переключатель полностью удалены. Прямые исходные references:
+`BuildPagePanelContextMenu:2143` — обрезка/создание и изменение заметок;
+`BuildThumbnailContextMenu:2084` — удаление, порядок и импорт страниц.
+Эти команды доступны через фактические контекстные меню страницы/миниатюр.
+Снизу остаётся только короткая информация без tooltip; временная подготовка файла
+доступна из контекстного меню страницы. Она не выдаётся за архивный Save (B13)
+или исходное переименование. Одна Apply-кнопка открывает диалог с выбором
+заранее захваченных selected/all targets; отдельной Go-кнопки нет.
 Сценарий проверяет реальные UIA bounds, оригинальные иконки, компактную ширину
-кнопок, фактическое раскрытие действий, CRUD заметок и завершение окон/worker.
+кнопок, отсутствие нижней панели, фактические контекстные меню, CRUD заметок и завершение окон/worker.
 Скриншоты inline/standalone сохраняются только в TEMP. Масштабирование большого DPI
 и сравнение загруженного документа с legacy остаются отдельной проверкой.
 
-Строка состояния занимает одну строку с полным текстом в tooltip и UIA; поле
-процентов показывается только в режиме ручного масштаба. Ошибки и ограничения
-не удаляются. Скрытые действия по-прежнему доступны в существующих context menus;
-переключатель дополнительной области имеет TogglePattern и явное accessible name.
+Строка состояния занимает одну строку без tooltip и конкатенации инструкций.
+Режимы и проценты объединены в editable scale ComboBox; page ComboBox принимает
+Enter/выбор. Ошибки и ограничения сохраняются как краткое состояние. Обрезка,
+действия страниц и заметок доступны в контекстных меню.
+## Повторная сверка полного состава (по уточнению пользователя)
+
+Перед дальнейшими правками полностью прочитаны InitializeComponent:887–1194,
+SetToolTip/SetupInfoLabelSafeThread:1396, ApplyChangedSaveParameters:3546,
+PanelSelectionMultiple.InitializeComponent и SelectMultipleHandler.
+Снимок baseline пустого контрола остаётся reference расположения, не DB parity.
+
+- На format/color combobox и нижней labelInfo в legacy нет tooltip. Не переносить
+  туда новые инструкции. Нижняя строка — имя/краткое состояние/прогресс без tooltip.
+- Верхнее document-действие — переименование, условно canChangeFileName, а не
+  подготовка/Save. Пока B13 не предоставляет переименование, кнопка отсутствует;
+  временная подготовка доступна явно из контекстного меню, не маскируется под Save.
+- Одна Apply-кнопка; выбор уже поддерживаемых selected/all targets внутри диалога.
+  Оба immutable набора захватываются до открытия, без recapture после ожидания.
+- Editable page ComboBox между previous/next; Enter/выбор подтверждают навигацию,
+  отдельного Go нет. Editable scale ComboBox объединяет режим и проценты.
+- После flip — поле диапазонов множественного выбора с небольшой кнопкой/меню,
+  затем toggle фрагмента. Парсинг/формат диапазонов принадлежит переносимому Core,
+  bounded metadata only; выбранные страницы не меняют history/dirty.
+- Страницы/заметки остаются в реальных context menus, две верхние строки и слева
+  150 DIP miniatures; внизу только короткая информационная строка.
+- GUI должен работать через эти элементы, а не сохранённые скрытые кнопки.
+
+Окончательный полный GUI — 21 PASS (~295 s), focused session/host/Core — 46 PASS,
+Release — 0 warnings/errors. Подробные результаты/границы в
+[acceptance ledger](document-editor-acceptance.md). Реальные окна и workers
+закрылись, source hashes не изменились; это не production archive save или
+полная loaded-document pixel parity.

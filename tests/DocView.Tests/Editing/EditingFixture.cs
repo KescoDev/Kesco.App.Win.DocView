@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Deterministic B12 ports with real Application authorization/queue and observable borrowed-resource lifetimes.</summary>
-internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifactRenderer,
+internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactOutputPreparer,
     IEditingArtifactAnnotationReader, IEditingAnnotationAuthorReader
 {
     internal readonly DocumentPropertyServiceTests.Store Properties = new();
@@ -45,6 +45,17 @@ internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifac
     public async Task<IEditingArtifactLease> OpenImportAsync(EditingImportSelection selection, CancellationToken token)
     { if (BeforeImport is not null) await BeforeImport(token); token.ThrowIfCancellationRequested(); return NewLease(); }
     private Lease NewLease() { var lease = new Lease(); Leases.Add(lease); return lease; }
+    public Task<IEditingArtifactLease> PrepareNativeOutputAsync(DocumentEditingSnapshot graph, ImmutableArray<IEditingArtifactLease> sources, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var output = new Lease
+        {
+            PreferredOutput = graph.Format,
+            NativePages = graph.Pages.Where(page => page.IsIncluded)
+            .Select(page => EditingOutputGeometryPolicy.For(page, graph.Format)).ToImmutableArray()
+        };
+        Leases.Add(output); return Task.FromResult<IEditingArtifactLease>(output);
+    }
     public async Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations,
         EditingAnnotationView view, int maxWidth, int maxHeight, CancellationToken token)
     {
@@ -61,8 +72,8 @@ internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifac
     internal sealed class Lease : IEditingArtifactLease
     {
         public Guid Id { get; } = Guid.NewGuid();
-        public ImmutableArray<EditingPageGeometry> NativePages { get; } = [new(600, 800, 72, 72, EditingCoordinateSpace.PdfPoints), new(400, 700, 72, 72, EditingCoordinateSpace.PdfPoints)];
-        public EditingOutputFormat PreferredOutput => EditingOutputFormat.Pdf;
+        public ImmutableArray<EditingPageGeometry> NativePages { get; init; } = [new(600, 800, 72, 72, EditingCoordinateSpace.PdfPoints), new(400, 700, 72, 72, EditingCoordinateSpace.PdfPoints)];
+        public EditingOutputFormat PreferredOutput { get; init; } = EditingOutputFormat.Pdf;
         public long Bytes => 1000;
         public string Sha256 => new('A', 64);
         internal bool Disposed; internal int Disposals;

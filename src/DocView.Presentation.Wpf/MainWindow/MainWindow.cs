@@ -326,6 +326,8 @@ internal sealed partial class MainWindow : Window
             if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; if (filterButton?.Command is AsyncUiCommand filter) await filter.ExecuteAsync(); }
             if (e.Key == Key.Escape)
             {
+                // The embedded editor owns fragment/annotation cancellation, including toolbar focus.
+                if (contentSurface?.InlineEditorHasKeyboardFocus == true) return;
                 e.Handled = true;
                 // Window preview routing precedes the child gesture handler; Escape must not clear its document/frame.
                 if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();

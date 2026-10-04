@@ -44,3 +44,21 @@ undo/redo и Esc/lost capture. Новые tests/GUI пока не писать �
 focused format/verify, Release 0 warnings/errors, четыре существующих
 ArchitectureTests PASS. WPF coordinate adapter и новый native/service/GUI corpus
 ещё не реализованы/не выполнены; это не complete visual/editor parity.
+
+## Подключённый WPF и приёмка (04.10.2026)
+
+`EditorPageCanvas` подключает capture/move/up/lost capture к переносимой модели,
+а общий `DocumentEditorSurface` обслуживает main inline и отдельное окно.
+Историческая пометка об отсутствии WPF adapter выше больше не актуальна.
+При GUI-проверке обнаружено, что глобальный MainWindow PreviewKeyDown перехватывал
+Escape раньше редактора: завершённая рамка оставалась активной. Главное окно
+теперь оставляет Escape редактору, когда фокус внутри него; сама поверхность
+очищает жест и с фокусом на странице, и с фокусом на собственной панели инструментов.
+Отмена не изменяет Domain, историю или текущий кадр. Отдельные дочерние диалоги
+сохраняют собственные Escape handlers.
+
+`Test-DocViewEditor.ps1` дополнен обратным выделением, Escape, обрезкой и undo/redo
+в обоих форматах. Portable regression corpus проверяет дробные PDF bounds,
+отсутствие изменений от transient/zero-area/cancel, ограничение внешнего endpoint
+страницей и запрет использования старого intent после навигации. Актуальные
+результаты запуска: [acceptance ledger](document-editor-acceptance.md).

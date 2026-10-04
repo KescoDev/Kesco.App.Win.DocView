@@ -90,15 +90,45 @@ try{
     function Editable{
         Wait {$null -ne (Find 'Editor.RotateRight') -and (Find 'Editor.RotateRight').Current.IsEnabled} 'editor command state ready' 40
     }
-    function EditorActions([bool]$Visible,[long]$Window=$script:handle){
-        $toggle=InWindow $Window 'Editor.Actions.Toggle'
-        $state=$toggle.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
-        $desired=if($Visible){[Windows.Automation.ToggleState]::On}else{[Windows.Automation.ToggleState]::Off}
-        if($state -ne $desired){Act 'toggle' 'Editor.Actions.Toggle' $Window}
-        Wait {(InWindow $Window 'Editor.Actions.Toggle').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq $desired} 'requested editor action panel state reached'
+    function OpenEditorMenu([string]$Kind='Page',[long]$Window=$script:handle){
+        $target=if($Kind -eq 'Page'){'Editor.Page'}else{'Editor.Thumbnails'}
+        $menuId=if($Kind -eq 'Page'){'Editor.PageMenu'}else{'Editor.ThumbnailMenu'}
+        Step ('open legacy '+$Kind+' context menu')
+        $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $Window -AutomationId $target -Key SHIFT+F10 -TimeoutSeconds 8
+        Wait {$null -ne (Dialog $menuId)} ('actual '+$Kind+' menu opened')
+    }
+    function MenuItem([string]$Id){
+        foreach($menuId in @('Editor.PageMenu','Editor.ThumbnailMenu')){
+            $menu=Dialog $menuId
+            if($menu){$item=$menu.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id));if($item){return $item}}
+        };return $null
+    }
+    function DismissEditorMenu([long]$Window=$script:handle){
+        Step 'dismiss actual editor context menu'
+        $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $Window -Key ESC -TimeoutSeconds 8
+        Wait {$null -eq (Dialog 'Editor.PageMenu') -and $null -eq (Dialog 'Editor.ThumbnailMenu')} 'editor context menu closed'
+    }
+    function MenuAction([string]$Id,[string]$Kind='Page',[long]$Window=$script:handle){
+        OpenEditorMenu $Kind $Window
+        Wait {$null -ne (MenuItem $Id) -and (MenuItem $Id).Current.IsEnabled} ('enabled context action '+$Id)
+        Step ('invoke actual legacy context action '+$Id)
+        # The independent scenario supervisor also bounds a blocked UIA provider invocation.
+        (MenuItem $Id).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Wait {$null -eq (Dialog 'Editor.PageMenu') -and $null -eq (Dialog 'Editor.ThumbnailMenu')} 'invoked context menu actually closed'
     }
     function EditorLayout([long]$Window,[string]$Name){
         Step 'verify compact legacy editor composition'
+        $status=(InWindow $Window 'Editor.Status').Current
+        if($status.Name -match 'В PDF при выборе|При выборе TIFF' -or -not [string]::IsNullOrEmpty($status.HelpText)){throw 'Editor status contains a long conversion paragraph or tooltip'}
+        foreach($removed in @('Editor.Go','Editor.Apply.All','Editor.Apply.Selected','Editor.ZoomPercent','Editor.Prepare')){
+            if($null -ne (InWindow $Window $removed)){throw ('Non-legacy toolbar control remains: '+$removed)}
+        }
+        foreach($setting in @('Editor.Format','Editor.Color')){
+            if(-not [string]::IsNullOrEmpty((InWindow $Window $setting).Current.HelpText)){throw 'Unexpected conversion tooltip'}
+        }
+        $ranges=(InWindow $Window 'Editor.PageRanges').Current.BoundingRectangle
+        if($ranges.Left -lt (InWindow $Window 'Editor.FlipVertical').Current.BoundingRectangle.Right -or $ranges.Right -gt (InWindow $Window 'Editor.Fragment').Current.BoundingRectangle.Left){throw 'Legacy range field order violated'}
+        if($null -ne (InWindow $Window 'Editor.Actions') -or $null -ne (InWindow $Window 'Editor.Actions.Toggle')){throw 'Non-legacy bottom action panel remains'}
         $output=(InWindow $Window 'Editor.OutputToolbar').Current.BoundingRectangle
         $tools=(InWindow $Window 'Editor.ViewToolbar').Current.BoundingRectangle
         $lane=(InWindow $Window 'Editor.Thumbnails').Current.BoundingRectangle
@@ -125,37 +155,59 @@ try{
         Step 'set synthetic annotation text'
         $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $dialogHandle -AutomationId 'Editor.Annotation.Text' -Text $Value -TimeoutSeconds 8
     }
+    function SelectFragmentMode{
+        if((Find 'Editor.Fragment').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -ne [Windows.Automation.ToggleState]::On){Act 'toggle' 'Editor.Fragment'}
+    }
+    function GoEditorPage([long]$Window=$script:handle){
+        Step 'confirm page number with legacy Enter'
+        $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $Window -AutomationId 'Editor.PageNumber' -Key ENTER -TimeoutSeconds 8
+    }
+    function FragmentScenario([string]$Format){
+        SelectFragmentMode;PageMouse 'drag' 220 150 40 40
+        OpenEditorMenu;Wait {(MenuItem 'Editor.Menu.Crop').Current.IsEnabled} ($Format+' reverse fragment enables crop');DismissEditorMenu
+        if((Find 'Editor.Undo').Current.IsEnabled){throw 'Transient fragment changed the clean graph'}
+        Step 'Escape cancels fragment without clearing the inline document'
+        $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $handle -Key ESC -TimeoutSeconds 8
+        Editable;OpenEditorMenu
+        Wait {-not (MenuItem 'Editor.Menu.Crop').Current.IsEnabled} ($Format+' Escape clears only fragment');DismissEditorMenu
+        if((Find 'Editor.Undo').Current.IsEnabled){throw 'Fragment cancellation created history'}
+        PageMouse 'drag' 220 150 40 40;Snapshot ($Format+'-reverse-fragment')
+        MenuAction 'Editor.Menu.Crop';Wait {(Find 'Editor.Undo').Current.IsEnabled} ($Format+' crop entered history');Editable
+        Snapshot ($Format+'-cropped')
+        Act 'invoke' 'Editor.Undo';Wait {-not (Find 'Editor.Undo').Current.IsEnabled -and (Find 'Editor.Redo').Current.IsEnabled} ($Format+' crop undo returns clean graph');Editable
+        Act 'invoke' 'Editor.Redo';Wait {(Find 'Editor.Undo').Current.IsEnabled} ($Format+' crop redo');Editable
+        Act 'invoke' 'Editor.Undo';Wait {-not (Find 'Editor.Undo').Current.IsEnabled} ($Format+' crop final undo');Editable
+        $checks.Add($Format+'-context-menu-reverse-fragment-escape-crop-undo-redo')
+    }
     function NoteScenario([string]$Format){
-        EditorActions $true
-        Wait {(Find 'Editor.Create.Note').Current.IsEnabled} ($Format+' note metadata ready')
-        Act 'invoke' 'Editor.Create.Note';PageMouse 'drag' 40 40 220 150
+        SelectFragmentMode;PageMouse 'drag' 40 40 220 150
+        MenuAction 'Editor.Menu.Create.Note'
         AnnotationText 'B12 synthetic note';DialogAction 'Editor.Annotation.Window' 'Editor.Annotation.OK';Editable
         Wait {(Find 'Editor.Undo').Current.IsEnabled} ($Format+' note entered shared history')
         PageMouse 'click' 110 90
-        Wait {(Find 'Editor.Annotation.Edit').Current.IsEnabled} ($Format+' authored note selected')
-        Act 'invoke' 'Editor.Annotation.Edit';AnnotationText 'B12 edited note';DialogAction 'Editor.Annotation.Window' 'Editor.Annotation.OK';Editable
+        MenuAction 'Editor.Menu.Annotation.Edit';AnnotationText 'B12 edited note';DialogAction 'Editor.Annotation.Window' 'Editor.Annotation.OK';Editable
         Snapshot ($Format+'-note-edited')
-        Act 'invoke' 'Editor.Annotation.Groups';DialogAction 'Editor.Groups.Window' 'Editor.Groups.Cancel';Editable
-        PageMouse 'click' 110 90;Wait {(Find 'Editor.Annotation.Delete').Current.IsEnabled} ($Format+' note can be explicitly deleted')
-        Act 'invoke' 'Editor.Annotation.Delete';Editable
-        if((Find 'Editor.Annotation.Delete').Current.IsEnabled){throw 'Deleted note remains selected for deletion'}
+        MenuAction 'Editor.Menu.Annotation.Groups';DialogAction 'Editor.Groups.Window' 'Editor.Groups.Cancel';Editable
+        PageMouse 'click' 110 90;MenuAction 'Editor.Menu.Annotation.Delete';Editable
+        OpenEditorMenu
+        if((MenuItem 'Editor.Menu.Annotation.Delete').Current.IsEnabled){throw 'Deleted note remains selected for deletion'}
+        DismissEditorMenu
         Act 'invoke' 'Editor.Undo';Editable;PageMouse 'click' 110 90
-        Wait {(Find 'Editor.Annotation.Edit').Current.IsEnabled} ($Format+' undo restored editable note')
-        Act 'invoke' 'Editor.Annotation.Edit'
+        MenuAction 'Editor.Menu.Annotation.Edit'
         Wait {$null -ne (Dialog 'Editor.Annotation.Window')} 'restored note dialog opened'
         $noteText=(Dialog 'Editor.Annotation.Window').FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'Editor.Annotation.Text'))
-        $value=$noteText.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
-        if($value.Current.Value -ne 'B12 edited note'){throw 'Undo failed to retain edited note text'}
+        $currentText=$noteText.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+        if($currentText.Current.Value -ne 'B12 edited note'){throw 'Undo failed to retain edited note text'}
         DialogAction 'Editor.Annotation.Window' 'Editor.Annotation.Cancel';Editable
         Act 'invoke' 'Editor.Undo';Editable;Act 'invoke' 'Editor.Undo';Editable
-        EditorActions $false
-        $checks.Add($Format+'-note-create-edit-delete-undo-and-dialog-closure')
+        $checks.Add($Format+'-context-note-create-edit-delete-undo-and-dialog-closure')
     }
     if(-not $ViewsOnly){
     Act 'select' $pdfId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'native PDF selected'
     Wait {(Find 'Preview.Edit').Current.IsEnabled} 'PDF edit admission'
     Act 'invoke' 'Preview.Edit';Editable;EditorLayout $handle 'inline-pdf-clean';$checks.Add('main-inline-editor-created')
     if((Find 'Editor.Undo').Current.IsEnabled){throw 'Clean editor unexpectedly has undo'}
+    FragmentScenario 'pdf'
     Act 'invoke' 'Editor.RotateRight';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'physical rotation recorded'
     Editable;Snapshot 'inline-pdf-rotated'
     Act 'invoke' 'Editor.Undo';Wait {(Find 'Editor.Redo').Current.IsEnabled -and -not (Find 'Editor.Undo').Current.IsEnabled} 'rotation undone to clean checkpoint'
@@ -163,18 +215,18 @@ try{
     Act 'invoke' 'Editor.ReturnToPreview';DialogAction 'Editor.Draft.Window' 'Editor.Draft.Cancel'
     Editable;if($null -eq (Find 'Editor.ReturnToPreview')){throw 'Cancel discarded the inline editor'};$checks.Add('dirty-leave-cancel-retains-editor')
     NoteScenario 'pdf'
-    Act 'invoke' 'Editor.Apply.All';DialogAction 'Editor.Apply.Window' 'Editor.Apply.Cancel';Editable;$checks.Add('output-options-cancel-closes-dialog')
+    Act 'invoke' 'Editor.Apply';DialogAction 'Editor.Apply.Window' 'Editor.Apply.Cancel';Editable;$checks.Add('output-options-cancel-closes-dialog')
     Act 'invoke' 'Editor.ReturnToPreview';DialogAction 'Editor.Draft.Window' 'Editor.Draft.Discard'
     Wait {$null -eq (Find 'Editor.ReturnToPreview') -and (Find 'Preview.Edit').Current.IsEnabled} 'discard returns to preview'
     Snapshot 'inline-pdf-discarded';$checks.Add('dirty-discard-drains-editor')
     Act 'select' $colorId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'native TIFF selected'
     Wait {(Find 'Preview.Edit').Current.IsEnabled} 'TIFF edit admission';Act 'invoke' 'Preview.Edit';Editable
+    FragmentScenario 'tiff'
     NoteScenario 'tiff'
     Wait {-not (Find 'Editor.Undo').Current.IsEnabled} 'TIFF notes undone to clean checkpoint'
     Act 'invoke' 'Editor.FlipHorizontal';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'TIFF physical flip';Editable
     Act 'invoke' 'Editor.Next';Editable
-    EditorActions $true
-    Act 'invoke' 'Editor.Delete';Editable
+    MenuAction 'Editor.Menu.Delete' 'Thumbnail';Editable
     Snapshot 'inline-tiff-deleted-page';$checks.Add('tiff-edit-navigation-delete')
     Act 'invoke' 'Editor.Undo';Editable;Act 'invoke' 'Editor.Undo';Editable
     Wait {-not (Find 'Editor.Undo').Current.IsEnabled} 'TIFF edits undone to clean checkpoint'
@@ -192,7 +244,7 @@ try{
     if($realized.Count -lt 1 -or $realized.Count -gt 32){throw 'Large editor must realize only bounded visible thumbnail rows'}
     $stressWatch.Restart();Step 'direct editor jump to page 200'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Editor.PageNumber' -Text '200' -TimeoutSeconds 8
-    Act 'invoke' 'Editor.Go';Wait {-not (Find 'Editor.Next').Current.IsEnabled -and (EditorPixels 200)} 'large editor last-page pixels ready' 50
+    GoEditorPage;Wait {-not (Find 'Editor.Next').Current.IsEnabled -and (EditorPixels 200)} 'large editor last-page pixels ready' 50
     $jumpMs=$stressWatch.ElapsedMilliseconds;Snapshot 'large-editor-page-200';CaptureWorkers;$process.Refresh()
     $memory=@(foreach($child in $children){if(-not $child.HasExited){$child.Refresh();[pscustomobject]@{ProcessId=$child.Id;WorkingSetBytes=$child.WorkingSet64;PeakWorkingSetBytes=$child.PeakWorkingSet64}}})
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-performance.json') ([pscustomobject]@{CompressedBytes=$fixtures['DV-TEST-119'].Bytes;Pages=200;OpenWorkflowMs=$openMs;JumpWorkflowMs=$jumpMs;TimingIncludesAutomation=$true;ColdDisk=$false;RealizedThumbnailRows=$realized.Count;FullPageCacheEnabled=$false;UiWorkingSetBytes=$process.WorkingSet64;UiPeakWorkingSetBytes=$process.PeakWorkingSet64;Workers=$memory})
@@ -222,9 +274,8 @@ try{
     Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'standalone reopened after owned teardown'
     $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
     EditorLayout $editorHandle 'standalone-editor-clean'
-    EditorActions $true $editorHandle
-    Wait {(InWindow $editorHandle 'Editor.Import').Current.IsEnabled} 'standalone import ready'
-    Act 'invoke' 'Editor.Import' $editorHandle
+    Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'standalone import ready'
+    MenuAction 'Editor.Menu.Import' 'Thumbnail' $editorHandle
     function Picker{
         $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Добавить страницы из файла'))
         [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
@@ -232,7 +283,7 @@ try{
     Wait {$null -ne (Picker)} 'owned native file picker opened'
     $pickerHandle=[long](Picker).Current.NativeWindowHandle;Step 'cancel native file picker with Escape'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $pickerHandle -Key 'ESC' -TimeoutSeconds 8
-    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.Import').Current.IsEnabled} 'native picker actually closed and editor enabled'
+    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'native picker actually closed and editor enabled'
     if((InWindow $editorHandle 'Editor.Undo').Current.IsEnabled){throw 'Cancelled picker changed the draft'}
     function EditorMenu{
         $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'Editor.Menu.Delete'))
@@ -245,7 +296,7 @@ try{
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -Key 'ESC' -TimeoutSeconds 8
     Wait {$null -eq (EditorMenu)} 'context menu actually closed'
     $checks.Add('native-picker-and-context-menu-cancel-complete')
-    Act 'invoke' 'Editor.Import' $editorHandle;Wait {$null -ne (Picker)} 'native picker reopened for actual TIFF import'
+    MenuAction 'Editor.Menu.Import' 'Thumbnail' $editorHandle;Wait {$null -ne (Picker)} 'native picker reopened for actual TIFF import'
     $pickerHandle=[long](Picker).Current.NativeWindowHandle
     Step 'choose guarded synthetic TIFF through native filename control'
     $pickerTree=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $pickerHandle -TimeoutSeconds 8
@@ -254,12 +305,12 @@ try{
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $pickerHandle -AutomationId '1148' -ControlType 'Edit' -Text $fixtures['DV-TEST-124'].Path -TimeoutSeconds 8
     Step 'confirm owned native file choice'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $pickerHandle -AutomationId '1' -ControlType 'Button' -TimeoutSeconds 8
-    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'three TIFF pages imported into PDF draft' 40
+    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'three TIFF pages imported into PDF draft' 40
     Step 'navigate to sixth page of mixed-format draft'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.PageNumber' -Text '6' -TimeoutSeconds 8
-    Act 'invoke' 'Editor.Go' $editorHandle
-    Wait {(InWindow $editorHandle 'Editor.Previous').Current.IsEnabled -and -not (InWindow $editorHandle 'Editor.Next').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'sixth mixed page reached and navigation completed'
-    Act 'invoke' 'Editor.Prepare' $editorHandle
+    GoEditorPage $editorHandle
+    Wait {(InWindow $editorHandle 'Editor.Previous').Current.IsEnabled -and -not (InWindow $editorHandle 'Editor.Next').Current.IsEnabled -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'sixth mixed page reached and navigation completed'
+    MenuAction 'Editor.Prepare' 'Page' $editorHandle
     Wait {(InWindow $editorHandle 'Editor.Status').Current.Name -match 'Файл подготовлен' -and (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'native mixed PDF prepared while draft stays dirty' 50
     Act 'invoke' 'Editor.Undo' $editorHandle
     Wait {-not (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Redo').Current.IsEnabled} 'one undo removes entire import and invalidates prepared output'
@@ -289,17 +340,18 @@ try{
     Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'large standalone editor opened'
     $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
     Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'large standalone editor ready'
-    Step 'select all 200 pages for a measurable native preparation'
-    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.Thumbnails' -Key 'CTRL+A' -TimeoutSeconds 8
+    Step 'select all 200 pages using the legacy range field'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.PageRanges' -Text '1-200' -TimeoutSeconds 8
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.PageRanges' -Key 'ENTER' -TimeoutSeconds 8
     $selected=(InWindow $editorHandle 'Editor.Thumbnails').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
     if(@($selected).Count -ne 200){throw 'Expected all 200 page metadata selections'}
     Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'all-page selection and active-page transition completed'
     Act 'invoke' 'Editor.RotateRight' $editorHandle
-    Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'large page rotation admitted'
-    Act 'invoke' 'Editor.Prepare' $editorHandle
-    Wait {-not (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'native output action still running before close' 5
+    Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'large page rotation admitted'
+    MenuAction 'Editor.Prepare' 'Page' $editorHandle
+    Wait {-not (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'native output action still running before close' 5
     CaptureWorkers
-    if((InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled){throw 'Preparation finished before busy-close request'}
+    if((InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled){throw 'Preparation finished before busy-close request'}
     $closeRequestedUtc=[DateTime]::UtcNow;$closeWatch=[Diagnostics.Stopwatch]::StartNew()
     Act 'close' '' $editorHandle
     Wait {$null -ne (Dialog 'Editor.Draft.Window')} 'busy close drains accepted native action then reviews draft' 60

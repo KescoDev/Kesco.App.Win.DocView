@@ -7,6 +7,7 @@ public sealed partial class DocumentEditorViewModel
 {
     // Only opaque display evidence is borrowed; the Application session owns the actual output lease and cleanup.
     private EditingPreparedOutput? preparedOutput;
+    private const string PreparedOutputStatus = "Файл подготовлен. Изменения в архиве ещё не сохранены.";
 
     /// <summary>Prepares one captured graph revision through the common owned command/queue; does not save to the archive.</summary>
     /// <remarks>Registered with the same cancel/drain lifetime as page/note commands. Application owns its
@@ -39,7 +40,7 @@ public sealed partial class DocumentEditorViewModel
         preparedOutput = result.Prepared;
         if (result.Prepared is null) return null;
         return PreparedOutput is not null
-            ? "Файл подготовлен. Изменения в архиве ещё не сохранены."
+            ? PreparedOutputStatus
             : "Черновик уже изменён. Подготовьте файл заново.";
     }
 }

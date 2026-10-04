@@ -105,6 +105,14 @@
                       "Width":  16,
                       "Height":  16,
                       "Sha256":  "D1794C257AF27981EC4C1E0C3566C15843D57A49E5B57D1026A0FDE312D811B9"
+                  },
+                  {
+                      "File":  "editor-dropdown.png",
+                      "Resource":  "ImageDropDownArrow",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageDropDownArrow.bmp",
+                      "Width":  11,
+                      "Height":  13,
+                      "Sha256":  "7B21F629586540B7AA1DC421C1CCDD5F551FB8F007B49C460D1E0AE29C9329A2"
                   }
               ]
 }

@@ -50,7 +50,7 @@ internal static class CommandIcons
         ["Editor.FlipVertical"] = "editor-flip-y.png",
         ["Editor.ShowThumbnails"] = "editor-thumbnails.png",
         ["Editor.Fragment"] = "editor-fragment.png",
-        ["Editor.Actions.Toggle"] = "editor-selection.png",
+        ["Editor.PageRanges.Menu"] = "editor-dropdown.png",
         ["Editor.Prepare"] = "toolbar-12.png",
         ["Preview.Previous"] = "toolbar-09.png",
         ["Preview.Next"] = "toolbar-10.png",
@@ -88,8 +88,8 @@ internal static class CommandIcons
             {
                 if (stream.Length > 65536) throw new InvalidDataException("Packaged command icon exceeds bounds.");
                 var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
-                int expectedSize = file == "editor-fragment.png" ? 17 : 16;
-                if (decoder.Frames.Count != 1 || decoder.Frames[0].PixelWidth != expectedSize || decoder.Frames[0].PixelHeight != expectedSize)
+                var expected = file switch { "editor-fragment.png" => (Width: 17, Height: 17), "editor-dropdown.png" => (Width: 11, Height: 13), _ => (Width: 16, Height: 16) };
+                if (decoder.Frames.Count != 1 || decoder.Frames[0].PixelWidth != expected.Width || decoder.Frames[0].PixelHeight != expected.Height)
                     throw new InvalidDataException("Invalid packaged command icon dimensions.");
                 source = decoder.Frames[0]; source.Freeze();
             }
