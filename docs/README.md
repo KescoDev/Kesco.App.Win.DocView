@@ -172,3 +172,6 @@ dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
 
 B08 current evidence: [search validation](features/search-validation.md), [90 criterion matrix](features/search-criterion-matrix.md).
 
+
+После B20 обязательны [полный аудит визуальных макетов и профилирование тяжёлых
+сценариев](audits/post-b20-ui-performance-plan.md), включая исправления и повторные проверки.
