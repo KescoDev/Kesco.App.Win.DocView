@@ -91,7 +91,7 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
     public uint PrimaryColor
     {
         get => Active && IsCurrent ? style.PrimaryColor : 0;
-        set { if (!Active || !IsCurrent || !HasPrimaryColor || value == style.PrimaryColor) return; style = style with { PrimaryColor = value }; Changed(); }
+        set { if (!Active || !IsCurrent || !HasPrimaryColor || value == style.PrimaryColor) return; if ((value & 0xFFFFFFu) != (style.PrimaryColor & 0xFFFFFFu)) primaryRgbInput = null; style = style with { PrimaryColor = value }; Changed(); }
     }
     /// <summary>Primary alpha slider, independent of RGB and unrelated to permissions or output policy.</summary>
     public byte PrimaryOpacity
@@ -108,6 +108,7 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
             if (!Active || !IsCurrent || !HasText) return;
             uint opaque = value | 0xFF000000u;
             if (opaque == style.SecondaryColor) return;
+            textRgbInput = null;
             style = style with { SecondaryColor = opaque }; Changed();
         }
     }
@@ -120,6 +121,8 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
             if (!Active || !IsCurrent || !HasText) return;
             ArgumentNullException.ThrowIfNull(value); value.Validate();
             if (value == style.Font) return;
+            if (value.Family != style.Font?.Family) fontFamilyInput = null;
+            if (value.PointSize != style.Font?.PointSize) fontSizeInput = null;
             style = style with { Font = value }; Changed();
         }
     }
@@ -176,6 +179,8 @@ public sealed partial class EditorAnnotationDialogViewModel : INotifyPropertyCha
     {
         get
         {
+            if (!Active) return "";
+            if (HasInvalidStyleInput) return "Проверьте семейство, размер шрифта и RGB-цвет (6 шестнадцатеричных цифр).";
             try { DraftValue.Validate(); return ""; }
             catch (ArgumentException) { return "Проверьте текст и параметры заметки."; }
         }

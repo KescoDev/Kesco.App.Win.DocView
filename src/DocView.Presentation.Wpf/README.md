@@ -9,6 +9,13 @@ visuals. SourceSearchWorkflow is a window adapter for the portable read-only
 selection/retry workflow, with OwnedWindowRequest closing cancelled navigation.
 Audit and validation: [MVVM](../../docs/audits/mvvm-intermediate.md).
 
+`DocumentEditor/` contains the B12 programmatic surface, recycled thumbnail lane,
+bounded frame copies and fragment/annotation input adapters. Style, Apply and dirty
+prompts are modeless owned requests with actual closure and finite cancellation;
+Application alone commits captured revision-bound intents. Desktop runtime entry,
+remaining visual groups and new stage acceptance are still pending. See the
+[visual assignment](../../docs/features/document-editor-wpf-assignment.md).
+
 SharedFolderAccessWindow preserves the immediate owner employee/right list and
 full checkbox. SharedFolderMembershipWindow provides rechecked recipient properties
 or one-folder FullAccess mutations. C#-only Views own/drain lookup/confirmation

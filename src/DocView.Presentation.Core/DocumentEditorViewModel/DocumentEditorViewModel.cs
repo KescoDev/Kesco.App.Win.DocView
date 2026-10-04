@@ -74,6 +74,10 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     public DocumentEditingViewSnapshot? State => projection?.Change.State;
     /// <summary>Metadata rows only; the View must virtualize and request visible page frames separately.</summary>
     public IReadOnlyList<EditingPage> Pages => projection?.Change.State.Graph.Pages ?? ImmutableArray<EditingPage>.Empty;
+    /// <summary>Indexed borrowed metadata for a stable ID, used to preserve virtualized offscreen selection.</summary>
+    /// <remarks>Lookup performs no loading and grants no current editing/pixel authority. Commands and
+    /// frame getters retain their immediate owner-publication checks; absent pages return null.</remarks>
+    public EditingPage? FindPage(Guid id) => projection?.Page(id);
     /// <summary>Independent stable page identity; its source index does not change after reorder.</summary>
     public EditingPage? ActivePage => activePage is { } id && projection is { } current ? current.Page(id) : null;
     /// <summary>Independent selected stable IDs; changing selection creates no content/history mutation.</summary>

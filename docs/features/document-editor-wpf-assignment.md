@@ -1,0 +1,115 @@
+# B12 — подключение WPF-редактора
+
+Продолжение [основного задания](document-editing-assignment.md) после
+[инвентаризации логики](document-editing-logic-inventory.md). Это задание visual
+pass; его выполнение не означает завершение B12. Новые acceptance tests/GUI
+пишутся после подключения всей перечисленной визуальной части.
+
+## Источники и компоновка
+
+Legacy `Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.cs`,
+`InitializeComponent:1054–1107`: верхняя строка document/output format и
+page colour/annotations/stamps/Apply; следующая строка undo/redo, thumbnails,
+previous/page number/next, scale/zoom, rotate/flip, multiple selection/fragment.
+Ниже — информация/прогресс, слева миниатюры со splitter, справа большая страница.
+Контекстное меню страницы содержит marker/frame/text/note и операции выделения.
+Сохранить эти группы и порядок примерно на80%; main window maximized/25% left
+pane preference не менять. PrepareOutput обозначать подготовкой файла,
+**не** сохранением в архив: подтверждённый commit/dirty checkpoint — B13.
+
+Стили заметок: отдельные legacy EditText/Note/Marker/Frame dialogs, включая цвет,
+opacity, font и толщину; отображение/группы — исходный annotation workflow.
+Использовать portable detached dialog/interaction state, без 500ms timer.
+Иконки — allowlisted PNG pack resources через новый WPF Image для каждого
+элемента; не подключать resx/serialized resources или legacy UI assemblies.
+
+## Последовательность реализации
+
+1. **Lifetime и dirty prompt.** Один Core host на весь desktop runtime,
+   созданный на Dispatcher context; окна получают borrowed view lease.
+   IEditingDraftInteraction возвращает Cancel/Discard/Save только после закрытия
+   реально показанного owned окна. Close/Esc/deadline = Cancel. До B13 Save
+   недоступен, подготовка файла не разрешает закрытие dirty draft. Shutdown
+   собирает решения до начала необратимого teardown; отказ оставляет приложение
+   и ресурсы доступными. Дедупликация окон учитывает exact origin/revision.
+2. **Основная поверхность.** Верхние группы команд, статус/error/busy, слева
+   recycled pixel-scroll ListBox и splitter, справа ScrollViewer с одним Image
+   и bounded interaction overlay. Bindings и Core commands; в handlers нет
+   SQL, codecs, файловых запросов или бизнес-правил.
+3. **Demand и геометрия.** Единственный EditorViewportLoadCoordinator получает
+   caps из DisplayLayout и только реально видимые stable page IDs, до32, без
+   eager offscreen loading. Frame/thumbnail references очищаются при утрате
+   authority/revision/close. Не дублировать очередь readonly ThumbnailLane.
+   Визуал переводит logical positions через independent XY DisplayLayout;
+   portable selection/annotation models выполняют source inverse transform.
+   Размеры/DPI меняются событиями; monitor metadata в Windows adapter, с явным
+   владением DC, без GDI+ renderer и подстановки отсутствующей physical density.
+4. **Ввод и команды.** Navigation/number/zoom, rotate/flip/order/delete/restore,
+   crop/uncrop, selection, undo/redo. Pointer capture/escape/lost capture
+   завершают или отменяют локальное действие; immutable captured intent не
+   перенацеливается поздним menu/dialog на новую страницу/ревизию.
+5. **Параметры/импорт.** Output settings и checked Apply dialog вызывают один
+   captured ApplyOutputOptions. Capture page IDs/revision до открытия, OK меняет
+   только local choices. File picker регистрирует opaque import token через
+   runtime/provider boundary; источник читает owned Application/native workflow.
+   Отмена/ошибка/timeout освобождают регистрацию и собственное окно.
+6. **Заметки TIF/PDF.** Marker/frame/text/note creation, selected edit/move/resize/
+   delete, visibility/group filter, font/color/opacity/thickness, whole-action
+   undo. Detached EditorAnnotationDialogViewModel отменяется без изменения graph;
+   OK передаёт captured intent в owning command. Payload/text не логировать.
+7. **Штампы и интеграция.** Existing portable chooser/placement/workflow,
+   pointer preview и initial commit/history B11 controls; source/permissions
+   повторно проверяет Application. Не обходить stamped/signed preparation
+   guards. File/UDP hints запускают owned revalidation, не grant permissions.
+   Main preview и separate windows используют тот же host и transition/signing
+   guard; close сначала разрешает draft и drains visual tasks.
+
+## Владение и конечность
+
+Каждый surface owns its Core VM, coordinator, subscriptions, local interaction
+models и child requests; lease/artifact/session resources принадлежат host/registry.
+Child windows — modeless Show + observed Closed task, не скрытые sync waits.
+Cancellation закрывает реально открытое окно и await его drain. Все child
+requests имеют конечный deadline и допускают explicit Cancel; никакое раскрытое
+меню не считается успешным завершением workflow. Async event boundary catches
+safe errors; нет detached background tasks или UI-blocking cleanup.
+
+Общая очередь и frame guard сохраняются при busy/navigation/revision changes;
+пиксельная копия WPF владеет своим bounded frozen BitmapSource и очищает её
+вместе с borrowed frame identity. Полноразмерный повторный page cache default OFF.
+
+## После полного visual pass
+
+Написать B12 domain/service/provider/native/independent-reader/SQL/cancellation/
+race/performance и finite supervised GUI acceptance по основным assignments.
+GUI: открыть/навигация/zoom/scroll, crop/undo/redo, import/order/delete/restore,
+PDF и TIF note styles/move/resize/filter, output Apply, prepare/discard/cancel,
+external stale/source conflict, close во время worker, shared views/shutdown.
+Checkpoints screenshots transient; сравнить с legacy composition. Каждый сценарий
+имеет общий supervisor deadline и реальное завершение; неожиданный dialog/menu
+даёт failure с owned cleanup. Build и существующие architecture regressions
+не доказывают acceptance новой логики. B12 остаётся InProgress до этих проверок.
+
+## Промежуточная реализация визуала
+
+`DocumentEditorSurface` содержит две исходные toolbar groups и отдельную строку
+заметок, pixel-scroll recycling lane, splitter, scrollable current page, status,
+crop/move/resize и observed finite style/Apply requests. Core сохраняет offscreen
+selection по indexed metadata; WPF не создаёт decode очередь поверх coordinator.
+Scroll restoration coalesced через Dispatcher после layout, без timer и повторных
+восстановлений на каждое событие загрузки.
+
+Вместо WinForms FontDialog/ColorDialog — WPF family/point input, style flags,
+палитра и RGB hex input полного диапазона. Invalid local input блокирует OK,
+сохраняя прежний valid draft; unchanged font/alpha/thickness не округляются.
+Границы writer font/fidelity остаются прежними и проверяются до native output.
+`EditingDraftInteraction` закрывает реальное окно по host cancellation, а не
+возвращает default Discard. Save disabled до B13.
+
+**Ещё не подключены** desktop runtime/editor window entry, shutdown review,
+monitor physical metadata, import picker, groups/stamp dialogs, context menus и
+source-hint routing. Визуал ещё не полный; новые tests/GUI не начаты.
+
+Проверка промежуточного среза: focused format/verify; whole solution Release —
+0 warnings/errors (8.84s); 4 existing ArchitectureTests PASS (21ms). Это проверка
+сборки и прежних границ, не новые функциональные/GUI/native/performance доказательства.

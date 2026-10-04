@@ -31,6 +31,8 @@ publication gate против stale frames, reuse metadata indexes для тог
 
 Актуальная карта contracts/scope перед WPF:
 [logic inventory 04.10.2026](document-editing-logic-inventory.md).
+Подключение WPF и конечных owned окон:
+[visual assignment](document-editor-wpf-assignment.md).
 Исторические foundation-status paragraphs ниже не заменяют эту карту/реестр;
 их build-only validation не означает приёмку B12.
 
