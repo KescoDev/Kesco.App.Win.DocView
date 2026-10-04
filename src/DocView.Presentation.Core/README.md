@@ -394,3 +394,10 @@ explicit refresh/input change. Exact publication/filter keys and actual command
 completion notifications prevent stale pixels, retry loops or disabled peer
 commands. This is viewport scheduling, not full-page caching or new parity
 evidence; see [assignment](../../docs/features/document-editor-viewport-assignment.md).
+
+DocumentEditorViewModel.Navigation uses the current included-page index for
+First/Previous/Next/Last and bounded one-based input. Binary lookup skips excluded
+restore rows without scanning the entire page graph; selection is view-local and
+never changes dirty/history/source identities. Commands share normal logging and
+observed lifetime; passive viewport loads remain navigable and accepted physical
+actions cannot retarget selection. [Assignment](../../docs/features/document-editor-navigation-assignment.md).

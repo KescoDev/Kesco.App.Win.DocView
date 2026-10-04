@@ -33,6 +33,8 @@ publication gate против stale frames, reuse metadata indexes для тог
 с decoder paths, source/output boundary и отдельной конверсией при сохранении.
 Событийная lazy загрузка active page/visible rows:
 [viewport coordinator assignment](document-editor-viewport-assignment.md).
+Навигация по текущему included order:
+[navigation assignment](document-editor-navigation-assignment.md).
 Явное Gray/BW исходной PDF-страницы: [native monochrome задание](document-pdf-monochrome-assignment.md)
 с legacy grid, layer ownership и предупреждением о растеризации.
 TIFF → PDF из native rows: [задание conversion](document-tiff-pdf-assignment.md)

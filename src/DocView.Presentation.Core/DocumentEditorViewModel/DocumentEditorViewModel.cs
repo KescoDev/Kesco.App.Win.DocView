@@ -61,6 +61,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             parameter => parameter is EditorImportIntent);
         InitializeAnnotationCommands();
         InitializeOutputCommands();
+        InitializeNavigationCommands();
         observer = ObserveAsync();
     }
     /// <inheritdoc />
@@ -135,13 +136,14 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Sets one bounded window-local selection; invalid IDs leave the previous selection intact.</summary>
     public void SetSelection(IEnumerable<Guid> pages, Guid? active = null)
     {
-        if (IsClosed || resolving || projection is null) return;
+        if (IsClosed || resolving || IsCommandRunning || projection is null) return;
         ArgumentNullException.ThrowIfNull(pages);
         var values = pages.Take(DocumentEditingState.MaximumPages + 1).ToArray();
         if (values.Length > DocumentEditingState.MaximumPages || values.Any(id => !projection.Indices.ContainsKey(id)) ||
             active is { } target && !projection.Indices.ContainsKey(target)) throw new ArgumentException("Invalid editor selection.", nameof(pages));
         var previous = activePage;
         selection.Clear(); selection.UnionWith(values); activePage = active ?? values.Cast<Guid?>().FirstOrDefault();
+        pageNumberInput = null;
         if (previous != activePage) { selectedAnnotation = null; InvalidateRenderedPage(); }
         Changed();
     }
@@ -207,7 +209,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     private bool CanShift(int direction)
     {
         if (ActivePage is not { IsIncluded: true } page || projection is null) return false;
-        int index = projection.Included.IndexOf(page.Id); return index + direction >= 0 && index + direction < projection.Included.Length;
+        int index = ActiveIncludedIndex; return index >= 0 && index + direction >= 0 && index + direction < projection.Included.Length;
     }
     /// <summary>Creates a command owned by this view; availability changes are explicit, never WPF global requery.</summary>
     private AsyncUiCommand Command(Func<object?, EditingRequest> request, Predicate<object?> available)
@@ -264,6 +266,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             var old = activePage; var previous = projection;
             bool wasIncluded = old is { } previousId && previous?.Page(previousId)?.IsIncluded == true;
             projection = result; stateVersion = result.Change.Version;
+            if (previous?.Change.State.Graph.Pages != result.Change.State.Graph.Pages) pageNumberInput = null;
             selection.RemoveWhere(id => !result.Indices.ContainsKey(id));
             if (old is not { } id || result.Page(id) is not { } current || wasIncluded && !current.IsIncluded)
             {
