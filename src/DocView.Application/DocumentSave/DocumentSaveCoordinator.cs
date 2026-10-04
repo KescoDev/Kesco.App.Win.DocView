@@ -233,7 +233,27 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         catch (Exception error)
         {
             DiagnosticFailure(entry.OperationId, entry.Phase, error);
-            var issue = error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed;
+            if (dispatched && entry.Phase == DocumentSavePhase.DispatchIntent && error is DocumentSaveDispatchException failed)
+            {
+                // Original RPC failure can follow committed metadata and still return positive IDs. Observe
+                // them without auto-finalization, success, cleanup or a second dispatch, even if recording fails.
+                try
+                {
+                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    entry = await AdvanceAsync(entry, entry with { Identities = failed.Identities, Phase = DocumentSavePhase.ServerReturned },
+                        recordDeadline.Token).ConfigureAwait(false);
+                }
+                catch (Exception journalError) { DiagnosticFailure(entry.OperationId, entry.Phase, journalError); }
+                return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired, DocumentSaveOutcome.OutcomeUnknown)
+                    with
+                { Identities = failed.Identities };
+            }
+            var issue = error switch
+            {
+                OperationCanceledException => DocumentSaveIssue.Cancelled,
+                DocumentSaveOperationException applicationError => applicationError.Issue,
+                _ => DocumentSaveIssue.DependencyFailed
+            };
             if (dispatched) return FromEntry(entry, issue);
             if (owned) return await AbortAsync(entry, issue, DocumentSaveOutcome.NotStarted).ConfigureAwait(false);
             return FromEntry(entry, DocumentSaveIssue.JournalUnavailable, DocumentSaveOutcome.NotStarted);

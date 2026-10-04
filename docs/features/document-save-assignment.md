@@ -9,6 +9,9 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 
 Текущий срез после перехода от B12: [реализация и остаток B13](document-save-progress.md).
 
+Следующий execution-срез выполняется по [точному nonquery RPC заданию](document-save-dataaccess-assignment.md):
+ADO.NET output parameters, исходные omissions и failure observations без нового SQL contract.
+
 Уточнение пользователя 05.10.2026: **решения агента по DIV не меняют контракт
 DataAccess между DocView и SQL Server**, включая параметры/типы, результаты,
 mapping/errors, transaction boundaries и server side effects. Новые нейтральные
@@ -86,6 +89,11 @@ partial outcomes. Required-step receipt и повторное чтение не 
 6. Actual receipt из output IDs + exact authorized re-read + independent physical
    inspection. Content confirmation до cleanup, history reset, work/navigation.
    Неполный/несогласованный receipt — unknown; journal/working copy сохраняются.
+   `DocImageDALC.DocImageInsert` читает оба output IDs и при false от CMD_Exec.
+   Native failure с фактически наблюдёнными положительными IDs передаётся как
+   отдельная failure, IDs сохраняются в journal; нельзя считать её успешным
+   dispatch или выполнять finalization автоматически. Exact probe — только по
+   отдельной recovery операции, без повторения исходного RPC.
 7. Required metadata/persons/links/fax finalization сохраняет **исходные отдельные
    SQL операции, параметры/результаты и транзакционные границы**. Не объединять их
    в новую client transaction по DIV. Подтверждённые шаги записывать отдельной

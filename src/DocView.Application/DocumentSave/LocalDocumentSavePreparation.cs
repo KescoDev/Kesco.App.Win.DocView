@@ -1,0 +1,176 @@
+using System.Collections.Immutable;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Prepares an explicitly picked local file for the B13 archive protocol through the existing isolated codecs.</summary>
+/// <remarks>Called by DocumentSaveCoordinator after admission and journal creation. The picker token is consumed
+/// once; source/output leases remain owned until ReleaseAsync after a proven abort or required completion.
+/// An unknown dispatch retains them. Sixteen operations bound retained metadata/leases; the injected artifact
+/// provider independently bounds files, bytes and native processes. This adapter never touches SQL or clears dirty.
+/// Composition must keep the provider alive while unresolved operations remain, and provide durable recovery
+/// transfer before enabling desktop/native Save. Shared editing graphs need their own reservation adapter.</remarks>
+public sealed class LocalDocumentSavePreparation(IEditingArtifactProvider artifacts, IEditingArtifactOutputPreparer outputs,
+    ILogger<LocalDocumentSavePreparation> logger) : IDocumentSavePreparation
+{
+    private const int MaximumOperations = 16;
+    private readonly IEditingArtifactProvider artifactProvider = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
+    private readonly IEditingArtifactOutputPreparer outputPreparer = outputs ?? throw new ArgumentNullException(nameof(outputs));
+    private readonly ILogger<LocalDocumentSavePreparation> diagnostics = logger ?? throw new ArgumentNullException(nameof(logger));
+    // Protects operation admission, cleanup ownership and alias detection; no IO or callbacks execute under this lock.
+    private readonly object sync = new();
+    private readonly Dictionary<Guid, Entry> entries = [];
+    private readonly HashSet<IEditingArtifactLease> owned = new(ReferenceEqualityComparer.Instance);
+
+    private sealed class Entry(DocumentSaveRequest request)
+    {
+        internal DocumentSaveRequest Request { get; } = request;
+        internal TaskCompletionSource<DocumentSaveArtifact> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal List<IEditingArtifactLease> Leases { get; } = [];
+        internal Task Execution { get; set; } = Task.CompletedTask;
+        internal Task? Cleanup { get; set; }
+        internal bool Releasing { get; set; }
+    }
+
+    /// <inheritdoc />
+    public Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request); request.Validate(); token.ThrowIfCancellationRequested();
+        if (request.Source is not LocalDocumentSaveSource) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        lock (sync)
+        {
+            if (entries.TryGetValue(request.OperationId, out var previous))
+            {
+                if (previous.Request != request) throw new ArgumentException("Save identity belongs to another captured request.", nameof(request));
+                if (previous.Releasing) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+                return previous.Completion.Task;
+            }
+            if (entries.Count >= MaximumOperations) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            var entry = new Entry(request); entries.Add(request.OperationId, entry);
+            // The owned task also builds potentially 100,000 page metadata records away from a caller's UI context.
+            // It always runs its completion handler, including cancellation before the first native request.
+            entry.Execution = Task.Run(() => PrepareOwnedAsync(entry, token));
+            return entry.Completion.Task;
+        }
+    }
+
+    /// <summary>Observes preparation before releasing only this operation's leases; a cancelled observer does not abandon cleanup.</summary>
+    /// <remarks>The coordinator calls this only after no dispatch or confirmed required completion. Cleanup has one
+    /// owned task shared by callers; failed disposal retains each failed lease and can be explicitly observed/retried.
+    /// Provider disposal itself has a finite worker deadline. No source user file or archive object is deleted.</remarks>
+    public Task ReleaseAsync(Guid operationId, CancellationToken token)
+    {
+        if (operationId == Guid.Empty) throw new ArgumentException("An operation identity is required.", nameof(operationId));
+        token.ThrowIfCancellationRequested(); Task cleanup;
+        lock (sync)
+        {
+            if (!entries.TryGetValue(operationId, out var entry)) return Task.CompletedTask;
+            entry.Releasing = true;
+            if (entry.Cleanup is null || entry.Cleanup.IsFaulted)
+                entry.Cleanup = Task.Run(() => ReleaseOwnedAsync(entry));
+            cleanup = entry.Cleanup;
+        }
+        return cleanup.WaitAsync(token);
+    }
+
+    /// <summary>Owns local import/native preparation and publishes inspected evidence only after all expected geometry agrees.</summary>
+    private async Task PrepareOwnedAsync(Entry entry, CancellationToken token)
+    {
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            var source = await artifactProvider.OpenImportAsync(((LocalDocumentSaveSource)entry.Request.Source).Selection, token).ConfigureAwait(false);
+            Register(entry, source); Validate(source, token);
+            var graph = CreateGraph(entry.Request.Selection, source, token);
+            var expected = graph.Pages.Select(page => EditingOutputGeometryPolicy.For(page, graph.Format)).ToImmutableArray();
+            var output = await outputPreparer.PrepareNativeOutputAsync(graph, [source], token).ConfigureAwait(false);
+            Register(entry, output); Validate(output, token);
+            if (output.Id == source.Id || output.PreferredOutput != graph.Format || output.NativePages.Length != graph.Pages.Length)
+                throw new InvalidDataException("Prepared output differs from the captured local selection.");
+            for (int index = 0; index < expected.Length; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                if (!EditingOutputGeometry.MatchesPrepared(output.NativePages[index], expected[index], graph.Format))
+                    throw new InvalidDataException("Prepared output geometry differs from the captured local selection.");
+            }
+            var result = new DocumentSaveArtifact(output.Id, graph.Format, output.NativePages.Length, output.Bytes, output.Sha256);
+            result.Validate(); token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(result);
+        }
+        catch (OperationCanceledException)
+        {
+            entry.Completion.TrySetCanceled(token.IsCancellationRequested ? token : new CancellationToken(true));
+        }
+        catch (Exception error)
+        {
+            // The coordinator owns observation/classification. Never log the import path or an unreviewed error message.
+            entry.Completion.TrySetException(error);
+        }
+    }
+
+    /// <summary>Registers transferred ownership before metadata validation, while rejecting aliases without disposing another source.</summary>
+    private void Register(Entry entry, IEditingArtifactLease lease)
+    {
+        if (lease is null) throw new InvalidDataException("Native preparation returned no owned artifact.");
+        lock (sync)
+        {
+            if (!owned.Add(lease)) throw new InvalidDataException("Native preparation returned an already owned artifact.");
+            entry.Leases.Add(lease);
+        }
+    }
+
+    /// <summary>Validates bounded immutable source/output metadata without opening files or treating a preferred format as source encoding.</summary>
+    private static void Validate(IEditingArtifactLease lease, CancellationToken token)
+    {
+        if (lease.Id == Guid.Empty || lease.NativePages.IsDefaultOrEmpty || lease.NativePages.Length > DocumentEditingState.MaximumPages ||
+            !Enum.IsDefined(lease.PreferredOutput) || lease.Bytes is <= 0 or > 1024L * 1024 * 1024 ||
+            lease.Sha256 is null || lease.Sha256.Length != 64 || lease.Sha256.Any(c => !char.IsAsciiHexDigit(c)))
+            throw new InvalidDataException("Invalid inspected local save artifact.");
+        foreach (var page in lease.NativePages) { token.ThrowIfCancellationRequested(); page.Validate(); }
+    }
+
+    /// <summary>Preserves captured page order and applies the shared native crop/output rules to metadata only.</summary>
+    private static DocumentEditingSnapshot CreateGraph(DocumentSaveSelection selection, IEditingArtifactLease source, CancellationToken token)
+    {
+        var indices = selection.ClientPageIndices.IsEmpty ? Enumerable.Range(0, source.NativePages.Length) : selection.ClientPageIndices;
+        var pages = ImmutableArray.CreateBuilder<EditingPage>();
+        foreach (int index in indices)
+        {
+            token.ThrowIfCancellationRequested();
+            if (index < 0 || index >= source.NativePages.Length) throw new ArgumentException("Selected page is outside the inspected local source.");
+            var geometry = source.NativePages[index];
+            pages.Add(new(Guid.NewGuid(), source.Id, index, geometry, new(0), geometry.Bounds));
+        }
+        var graph = new DocumentEditingState(pages, selection.Format);
+        if (selection.Fragment is { } crop) graph.Crop(pages[0].Id, crop);
+        if (selection.Options is { } options) graph.ApplyOutputOptions(pages.Select(page => page.Id), options);
+        return graph.Snapshot();
+    }
+
+    /// <summary>Drains the owned producer, then disposes in reverse transfer order; unsuccessful cleanup retains capacity/ownership.</summary>
+    private async Task ReleaseOwnedAsync(Entry entry)
+    {
+        await entry.Execution.ConfigureAwait(false);
+        // Observe a failed preparation even if its original caller switched directly to owned cleanup.
+        if (entry.Completion.Task.IsFaulted) _ = entry.Completion.Task.Exception;
+        IEditingArtifactLease[] leases;
+        lock (sync) leases = entry.Leases.AsEnumerable().Reverse().ToArray();
+        bool failed = false;
+        foreach (var lease in leases)
+        {
+            try
+            {
+                await lease.DisposeAsync().ConfigureAwait(false);
+                lock (sync) { entry.Leases.Remove(lease); owned.Remove(lease); }
+            }
+            catch (Exception error)
+            {
+                failed = true;
+                try { diagnostics.LogWarning("Local save cleanup deferred for {OperationId} after {ExceptionType}", entry.Request.OperationId, error.GetType().Name); }
+                catch { }
+            }
+        }
+        if (failed) throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
+        lock (sync) entries.Remove(entry.Request.OperationId);
+    }
+}

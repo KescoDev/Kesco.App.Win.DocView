@@ -176,3 +176,36 @@ public interface IDocumentSaveFollowUps
     /// <summary>Runs each captured optional action once and reports safe failures; never resends file content or clears unconfirmed dirty state.</summary>
     Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveIdentities identities, CancellationToken token);
 }
+
+/// <summary>Closed Application save failure without paths, properties, driver messages or document content.</summary>
+/// <remarks>Used by preparation/admission adapters when the coordinator can report a precise safe issue.
+/// This does not reinterpret an original SQL error, prove rollback or authorize retry after dispatch.</remarks>
+public sealed class DocumentSaveOperationException : Exception
+{
+    /// <summary>Safe failure category; it never describes a successful save.</summary>
+    public DocumentSaveIssue Issue { get; }
+
+    /// <summary>Creates a non-sensitive application failure for an unavailable, busy or invalid save operation.</summary>
+    public DocumentSaveOperationException(DocumentSaveIssue issue) : base("Document save operation did not complete.")
+    {
+        if (!Enum.IsDefined(issue) || issue == DocumentSaveIssue.None) throw new ArgumentOutOfRangeException(nameof(issue));
+        Issue = issue;
+    }
+}
+
+/// <summary>Failed original server operation that nevertheless returned actual positive output identities.</summary>
+/// <remarks>Legacy DocImageInsert observes output IDs even when execution reports failure. A future native
+/// adapter must preserve those observations without turning the original failure into successful dispatch.
+/// The coordinator journals them and returns uncertainty; only separate authorized recovery may probe them.
+/// No raw SQL error, parameter values, user content or inferred identity is carried here.</remarks>
+public sealed class DocumentSaveDispatchException : Exception
+{
+    /// <summary>Actual observed output identities, never values guessed from properties or staging names.</summary>
+    public DocumentSaveIdentities Identities { get; }
+
+    /// <summary>Preserves positive IDs from a failed original RPC while keeping its failure outcome explicit.</summary>
+    public DocumentSaveDispatchException(DocumentSaveIdentities identities) : base("Original document save operation failed with observed identities.")
+    {
+        ArgumentNullException.ThrowIfNull(identities); identities.Validate(); Identities = identities;
+    }
+}

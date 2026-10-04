@@ -3,8 +3,10 @@
 DocumentSave owns the B13 phase/receipt ports and one bounded save/recovery queue.
 DocumentSaveCoordinator requires durable intent before its single nontransactional
 dispatch, independent exact content confirmation and separate required finalization;
-unknown outcomes retain ownership and recovery never resends. Backend provenance
-prevents simulator results from checkpointing native archive sources. No UI/SQL/file
+unknown outcomes retain ownership and recovery never resends. Failed original RPCs
+can preserve observed positive output IDs in the journal; they never trigger automatic
+finalization, cleanup or successful checkpoint. Backend provenance prevents simulator
+results from checkpointing native archive sources. No UI/SQL/file
 APIs enter these use cases. Concrete adapters, visual and stage acceptance remain
 in progress: [B13 status](../../docs/features/document-save-progress.md).
 
@@ -382,6 +384,13 @@ uses only Imaging.Contracts source-grid metadata and explicitly supplies cropped
 pixel geometry to Domain; no codec, UI, IO or output-derived sizing enters the
 policy. Existing formats retain their density/crop/rotation rules. Prepared output
 still requires current authority and sealed-source checks and is not a DB save.
+
+LocalDocumentSavePreparation consumes one explicit picker registration, builds only
+selected-page metadata and calls the existing native output preparer. It retains
+source/output ownership through sixteen bounded operations until a proven abort or
+required save completion; no SQL or editing checkpoint is performed. Unknown outcomes
+require the provider lifetime to remain owned until durable recovery transfer.
+Shared editing drafts need a separate reservation adapter and are rejected here.
 
 ApplyEditingOutputOptions is one revision-bound request for one draft's checked
 page settings and document format. The existing access-checked single-consumer
