@@ -95,6 +95,42 @@ API: [PDFium image editing](https://pdfium.googlesource.com/pdfium/+/refs/heads/
 
 ## Приёмка после всей logic/visual B12
 
+### Контракт JPEG Gray/BW до реализации (04.10.2026)
+
+Общий NativePixelColorConversion/DIV-091 применяется к native decoded RGB
+**до** viewport interpolation. Не уменьшать JPEG в codec для этого режима:
+иначе BW threshold зависит от размера preview и отличается от сохранённого TIF.
+Оригинальный цветной preview сохраняет прежний downsample path.
+
+1. Обобщить RasterMonochromePreview в RasterMonochromePreview с internal borrowed
+   row-source contract. Источник возвращает BGR rows в EXIF-normalized coordinates,
+   но Encoded facts остаются raw, чтобы annotation compositor правильно менял
+   XY density для EXIF5–8. User crop/flips/rotation применяются общим preview один раз.
+2. BMP сохраняет two-row/no full source path. JPEG preview source заимствует
+   PageDecoder's existing guarded FileStream, не пересчитывает full hash на viewport,
+   повторяет codec/density/color admission и владеет одним lazy ≤128 MB scratch
+   только на время этого render. Guard не закрывать при Dispose borrowed reader;
+   scratch очистить, source borrow снять. Нет prefetch/cache/нового изображения UI.
+3. Shared row reader используется JPEG tile output также; crop-row limit≤600 KiB.
+   Native Gray8/BW1, Keep отделён от base color; Burn сохраняет цвета notes в RGB8.
+   Unknown DPI остаётся unknown, physical text/font gate не ослабляется.
+4. JPEG native conversion и mono preview используют одни codec/device sample
+   и color gates; no ICC/Adobe/MPO stripping. PDF Gray/BW не включать автоматически:
+   его complete content/appearance contract отдельный. PNG пока не объявлять
+   поддержанным mono/import output по существованию этого row adapter.
+
+После всей logic/visual: точные luma/threshold edges и выборка до interpolation,
+EXIF1–8/crop/flips/quarter turns, preview vs decoded native samples, colored layers,
+max32M pixels/16MiB encoded, cancellation/deadline/memory and source guard lifetime.
+
+JPEG Gray/BW logic wired through the same normalized row source for preview and
+native TIF; no codec downsample precedes threshold. Borrowed guard stays open,
+preview-owned scratch clears on Dispose, writer reuses one scratch between pages.
+New notes retain their independent colors/physical-density mapping. Focused
+format/verify, Release build (0 warnings/errors), 33 existing imaging/process/
+architecture regressions PASS (25 s). New native/fidelity/performance/GUI corpus
+remains pending after complete B12 logic/visual.
+
 ### Контракт JPEG → TIF до реализации (04.10.2026)
 
 Legacy `WritePageModelToTiffDirectory/GetImageModelTiffBytes` декодирует common
@@ -128,8 +164,8 @@ DIV-094/101 продолжают фиксировать backend/orientation от
    TIFF DPI уже normalized, смена осей после user rotation остаётся общей.
    Оба unknown DPI допустимы для base TIFF; отдельная text capability не угадывает
    density. Неполная XY density pair пока explicit unsupported.
-6. В этом slice JPEG только Preserve/Color. Gray/BW — отдельный общий native/
-   preview contract, до него явный отказ. Keep/Burn новых ordinal-free notes
+6. Первый slice JPEG реализовал Preserve/Color; Gray/BW затем подключены по
+   отдельному общему native/preview contract выше. Keep/Burn новых ordinal-free notes
    идут через тот же Wang/Skia preflight и tile compositor; actual profile/font/
    timestamp/geometry требования сохраняются. Исходных Wang/PDF ordinals у JPEG нет.
    После source Confirm отдельно спроецировать helper intent на уже normalized

@@ -81,14 +81,18 @@ public sealed class PageDecoder : IDisposable
     }
 
     /// <summary>Local-raster draft layers use the common portable compositor; preview never grants native conversion/save capability.</summary>
-    private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations, Stream source)
+    private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations, FileStream source)
     {
         if (NativePixelColorConversion.IsMonochrome(request.Color))
         {
-            if (NativeSourceFormat.FromPath(request.FilePath) != "BMP") throw new UnsupportedDocumentFeaturesException();
-            using var bmp = BmpNativeOutputSource.Borrow(source, CancellationToken.None);
-            return annotations is null ? BmpMonochromePreview.Render(request, bmp) :
-                RasterAnnotationPreview.Composite(request, annotations, source, bmp.Encoded, () => BmpMonochromePreview.Render(request, bmp), annotationRasterizer);
+            using IRasterMonochromeSource samples = NativeSourceFormat.FromPath(request.FilePath) switch
+            {
+                "BMP" => BmpNativeOutputSource.Borrow(source, CancellationToken.None),
+                "JPG" when rasterDecoder is INativeRasterPixelDecoder nativeDecoder => JpegNativeOutputSource.Borrow(source, nativeDecoder, CancellationToken.None),
+                _ => throw new UnsupportedDocumentFeaturesException()
+            };
+            return annotations is null ? RasterMonochromePreview.Render(request, samples) :
+                RasterAnnotationPreview.Composite(request, annotations, source, samples.Encoded, () => RasterMonochromePreview.Render(request, samples), annotationRasterizer);
         }
         var decoder = rasterDecoder ?? throw new NotSupportedException("Raster backend unavailable.");
         return annotations is null ? decoder.Render(request) : RasterAnnotationPreview.Render(request, annotations, source, decoder, annotationRasterizer);

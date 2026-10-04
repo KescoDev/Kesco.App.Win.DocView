@@ -9,7 +9,7 @@ namespace DocView.Imaging;
 /// alpha, compressed/extended headers and hidden trailing data instead of silently reducing them to RGB8.
 /// Window reads retain at most one tile's BGR samples; mono preview retains two source crop rows.
 /// Neither path allocates a complete source page or treats a display buffer as the save master.</remarks>
-internal sealed class BmpNativeOutputSource : IRasterTiffOutputSource
+internal sealed class BmpNativeOutputSource : IRasterTiffOutputSource, IRasterMonochromeSource
 {
     private readonly Stream guard;
     private readonly bool ownsGuard;
@@ -21,7 +21,7 @@ internal sealed class BmpNativeOutputSource : IRasterTiffOutputSource
     { this.guard = guard; this.ownsGuard = ownsGuard; this.width = width; this.height = height; this.bottomUp = bottomUp; this.stride = stride; this.dpiX = dpiX; this.dpiY = dpiY; }
 
     /// <summary>Inspected normalized geometry for the mono preview, without loading pixels or inventing a density.</summary>
-    internal RasterEncodedPage Encoded => new(width, height, 1);
+    public RasterEncodedPage Encoded => new(width, height, 1);
 
     /// <summary>Acquires an owned read guard and verifies the exact source hash before reading one bounded header.</summary>
     internal static BmpNativeOutputSource Open(NativeOutputSource source, byte[] buffer, CancellationToken token)
@@ -84,7 +84,7 @@ internal sealed class BmpNativeOutputSource : IRasterTiffOutputSource
     }
 
     /// <summary>Reads one contiguous crop row into the caller's ≤600 KiB buffer; bottom-up storage is normalized without per-pixel seeks.</summary>
-    internal void ReadRow(int left, int top, int columns, Span<byte> target, CancellationToken token)
+    public void ReadRow(int left, int top, int columns, Span<byte> target, CancellationToken token)
     {
         if (left < 0 || top < 0 || top >= height || columns < 1 || columns > width - left || target.Length != checked(columns * 3))
             throw new ArgumentException("Invalid BMP source row.");

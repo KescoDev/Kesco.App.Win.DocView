@@ -88,7 +88,9 @@ JPEG native decode uses one writer-owned lazy ≤128 MB BGRA scratch, shared acr
 selected pages, without preview resampling or profile conversion. One page's borrow
 ends in finally; the scratch is cleared at teardown. Sealed source hash/native
 facts/color admission precede output; EXIF1–8 is normalized once in source windows.
-JPEG mono remains unsupported until its shared preview/native contract is wired.
+JPEG Gray/BW uses the same native-size sample decoder and normalized row source
+before viewport interpolation. Gray8/BW1 output remains separate from colored
+Burn layers. Preview scratch lasts one request and never enters a page cache.
 Mixed classic TIFF/BMP/JPEG pages use the raw TIFF writer, which writes generated raster
 tiles directly while preserving surrounding native TIFF pages. Same source admission,
 layer policy and reopen evidence apply; heterogeneous TIFF endian and broader

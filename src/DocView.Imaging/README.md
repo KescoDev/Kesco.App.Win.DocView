@@ -252,7 +252,8 @@ preview before resampling. Unburned output is Gray8 or MSB-first BW1 MINISBLACK;
 explicit Burn converts the base first, then retains coloured notes in RGB8. Reopen
 checks the selected sample layout as well as decoded digests. Mono preview borrows
 the same canonical source reader and retains only two crop rows plus viewport
-buffers, without a full source bitmap or per-pixel seek. JPEG/PNG mono remains gated.
+buffers, without a full source bitmap or per-pixel seek. JPEG mono now uses the same
+row/luma/resampling core over its bounded native-size decode; PNG mono remains gated.
 This foundation has not yet passed the new native/independent-reader/GUI corpus.
 
 RasterTiffDocumentOutputWriter also admits bounded Gray/RGB JPEG through

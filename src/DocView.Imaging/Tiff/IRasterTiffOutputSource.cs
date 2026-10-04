@@ -19,22 +19,36 @@ internal interface IRasterTiffOutputSource : IDisposable
 }
 
 /// <summary>One lazily allocated native decode buffer per writer, reused across JPEG pages rather than retaining a buffer for every source.</summary>
-internal sealed class RasterTiffDecodeBuffer(NativeOutputPlan plan) : IDisposable
+internal sealed class RasterTiffDecodeBuffer : IDisposable
 {
-    private readonly int capacity = plan.Pages.Where(page => NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "JPG")
-        .Select(page => checked(page.Page.Raster!.RawWidth * page.Page.Raster.RawHeight * 4)).DefaultIfEmpty(0).Max();
+    private readonly int capacity;
     private byte[]? pixels;
+    private bool disposed;
+
+    /// <summary>One writer's maximum selected JPEG allocation, determined only after all plan facts have been validated.</summary>
+    internal RasterTiffDecodeBuffer(NativeOutputPlan plan) : this(plan.Pages
+        .Where(page => NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) == "JPG")
+        .Select(page => checked(page.Page.Raster!.RawWidth * page.Page.Raster.RawHeight * 4)).DefaultIfEmpty(0).Max())
+    { }
+
+    /// <summary>One render's exact JPEG allocation; zero capacity is allowed only for a writer with no JPEG source.</summary>
+    internal RasterTiffDecodeBuffer(int capacity)
+    {
+        if (capacity < 0 || capacity > RasterEncodedPage.MaximumPixels * 4) throw new UnsupportedDocumentFeaturesException();
+        this.capacity = capacity;
+    }
 
     /// <summary>Lends one exact prefix for native decode; the caller must finish its page before another source borrows the same memory.</summary>
     internal Memory<byte> Borrow(int bytes)
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
         if (bytes < 1 || bytes > capacity || capacity > RasterEncodedPage.MaximumPixels * 4)
             throw new UnsupportedDocumentFeaturesException();
         pixels ??= new byte[capacity]; return pixels.AsMemory(0, bytes);
     }
 
     /// <summary>Clears private samples at writer teardown, drops the only scratch owner and never enters the display/full-page cache.</summary>
-    public void Dispose() { if (pixels is not null) Array.Clear(pixels); pixels = null; }
+    public void Dispose() { if (disposed) return; disposed = true; if (pixels is not null) Array.Clear(pixels); pixels = null; }
 }
 
 /// <summary>Selects an exact source adapter after plan validation; no format fallback or temporary intermediary.</summary>
