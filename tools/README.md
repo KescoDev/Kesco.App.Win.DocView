@@ -273,13 +273,19 @@ still required. Run GUI timing checks separately from heavy imaging/test suites.
 
 
 `Test-DocViewStamps.ps1` runs the real DSP pointer/Escape, SQL receipt, undo/redo
-and signature-panel removal on unsigned synthetic PDF 125. Run separately from
+and signature-panel removal on unsigned synthetic PDF 125. `-RegularCatalog`
+instead uses the actual ordinary chooser, selected-only artwork, placement and
+current-rights revocation between selection and pointer submission. Run separately from
 other GUI/SQL mutation scenarios. The independent 240/45-second supervisor and
 parent-owned guarded cleanup handle unexpected forms and worker failures. Only
-new actor-owned DSP rows for the exact fixture image may be removed; existing
+new actor-owned rows of the selected stamp kind for the exact fixture image may be removed; existing
 signatures cause refusal. Source hash and actual process/worker shutdown are
-required. Screenshots, results and cleanup receipt stay in TEMP. No ordinary
-stamp catalog is seeded and no physical export or production parity is claimed.
+required. Screenshots, results and cleanup receipt stay in TEMP. The optional
+ordinary mode retains one named reusable synthetic catalog/ACL fixture as documented
+in [stand rules](../docs/agent-reference/stand-data.md#ordinary-stamp-gui-fixture).
+Original placement/removal triggers stay active; physical export and production
+parity are not claimed. Exact ListItem selection avoids selecting the inner caption
+Text element; owned dialog lookup handles Windows UIA nesting beneath its owner.
 Editor scenarios use the actual legacy-shaped page and thumbnail context menus
 for crop, notes, deletion and import. There is no alternate bottom action panel.
 A page AutomationPeer supplies the keyboard Shift+F10 target; owned menu opening,

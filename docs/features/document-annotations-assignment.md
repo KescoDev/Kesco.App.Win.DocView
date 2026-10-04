@@ -8,6 +8,14 @@
 Общий текст TIF/PDF: [детальное bidi/tab задание](annotation-text-layout-assignment.md).
 Pointer выбор/move/resize: [portable interaction задание](document-annotation-interaction-assignment.md).
 
+Embedded-image acceptance: `EditingNativeWorkerTests.EmbeddedImages.cs` independently
+assembles the audited serializer's records; it does not use the production Wang
+writer for its expected data. RGB24 bottom-up DIB byte-preserving Keep, eight
+crop/mirror/quarter-turn combinations (bounds/rotation only), WIC-read Burn RGB
+pixels/bottom-left transparency, malformed/compressed/oversized rejection and
+refusal of unsupported TIFF→PDF Keep passed. This does not establish other DIB
+profiles, GDI interpolation/font parity or production archive saving.
+
 ## Обязательное управление заметками PDF и TIF
 
 Требование пользователя от 03.10.2026: в новом проекте управление заметками PDF

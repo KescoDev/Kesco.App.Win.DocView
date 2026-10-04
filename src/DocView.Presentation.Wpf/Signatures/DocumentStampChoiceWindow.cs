@@ -36,6 +36,9 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
         list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Definitions))); AutomationProperties.SetAutomationId(list, "Stamp.Choice.List");
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(list, new VirtualizationCacheLength(0));
         var style = new Style(typeof(ListBoxItem)); var denied = new DataTrigger { Binding = new Binding(nameof(DocumentStampDefinition.CanPlace)), Value = false };
+        // A definition is an object model. Give its selectable container the visible caption for UIA,
+        // rather than exposing only the inner text element while the row has a generated type name.
+        style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(DocumentStampDefinition.Caption))));
         denied.Setters.Add(new Setter(ForegroundProperty, SystemColors.GrayTextBrush)); style.Triggers.Add(denied);
         style.Setters.Add(new Setter(ToolTipProperty, new Binding(nameof(DocumentStampDefinition.RequiredSignatures)))); list.ItemContainerStyle = style;
         list.SelectionChanged += async (_, _) =>

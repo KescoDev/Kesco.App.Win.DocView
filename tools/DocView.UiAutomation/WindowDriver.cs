@@ -199,6 +199,7 @@ internal static class WindowDriver
             "Edit" => ControlType.Edit,
             "ComboBox" => ControlType.ComboBox,
             "Button" => ControlType.Button,
+            "ListItem" => ControlType.ListItem,
             _ => throw new ArgumentException("Unsupported control type selector.")
         }));
         Condition condition = conditions.Count == 1 ? conditions[0] : new AndCondition(conditions.ToArray());

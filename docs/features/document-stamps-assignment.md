@@ -541,3 +541,15 @@ Window PreviewKeyDown сначала отменяет размещение, за
 Архивный файл неизменен; исходные триггеры работают; cleanup удаляет только новые
 DSP fixture rows. Каталожные штампы, physical export и production parity отдельно.
 Подробные границы: [acceptance ledger](document-editor-acceptance.md).
+
+Follow-up: `-RegularCatalog` passed six supervised checks in ~46 seconds:
+actual selected-only chooser/artwork, pointer Escape without write, original-trigger
+SQL receipt with actual stamp ID/angle, undo/redo with a new signature identity,
+actor-owned removal, catalog-ACL revocation after pointer capture (observed Denied,
+no new signature), and real application/worker shutdown. Parent cleanup verified
+zero remaining signatures, restored the synthetic ACL and unchanged source hash.
+The named reusable stand catalog fixture is retained; its insertion is simulation
+setup, not catalog-administration parity. Two earlier harness failures were UIA
+owner nesting/text-vs-row selection, and a later one attempted to reuse an existing
+screenshot filename; none is counted as a passing workflow. Artifacts:
+`%TEMP%/docview-stamps-ui-f1caf946bb1f4e31933c10c8bf840150`.

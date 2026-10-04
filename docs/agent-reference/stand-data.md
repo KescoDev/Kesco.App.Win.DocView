@@ -159,6 +159,20 @@ have been reviewed.
 
 ### Archive/data provenance
 
+#### Ordinary-stamp GUI fixture
+
+`tools/Test-DocViewStamps.ps1 -RegularCatalog` creates or reuses exactly one
+`DOCVIEW-TEST-v1: GUI stamp` catalog row and employee-1 placement ACL, only after
+checking localhost Developer Edition, all 140 synthetic document markers,
+current-SID employee and the exact synthetic PDF/archive identity. Artwork is
+generated RGB24 BMP (64×64, 300 DPI); existing caption/bytes/flags/ACL must match.
+Setup uses a transaction and constraint-checking bulk copy without FireTriggers
+for this synthetic catalog insertion only. The source catalog trigger prohibits
+DELETE and hard-codes historical administrator logins; the reusable stand fixture
+is intentionally retained. No trigger/schema changes or catalog-administration
+parity are implied. GUI placement, history and removal execute original triggers;
+the parent cleans only its exact newly created signature rows even on timeout.
+
 Maintain a small manifest for externally downloaded or generated test files when
 they become part of repeatable development scenarios.
 

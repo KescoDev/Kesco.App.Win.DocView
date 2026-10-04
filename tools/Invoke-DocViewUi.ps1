@@ -14,7 +14,7 @@ param(
     [int]$ProcessId,
     [long]$WindowHandle,
     [string]$AutomationId,
-    [ValidateSet('Edit','ComboBox','Button')][string]$ControlType,
+    [ValidateSet('Edit','ComboBox','Button','ListItem')][string]$ControlType,
     [string]$Name,
     [string]$Text,
     [string]$Key,
