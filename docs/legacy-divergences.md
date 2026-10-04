@@ -2207,3 +2207,23 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка после всей B12 logic/visual: known source/edit/new/removed layers,
   birth/group/index/style/text, caps/repeat/cancel, independent reader и finite
   GUI. Пока не выполнена; [контракт](features/document-tiff-pdf-assignment.md#следующий-logic-контракт-известные-wang-заметки--pdf-до-реализации).
+
+## DIV-111 — PDF source-row embedding требует bounded TIFF working band
+
+- Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: legacy TIFF→PDF proxy TIFF/T2P и bitmap пути не задают source-block
+  working-band limit; современный TiffNativeSamples имеет 32MiB block,
+  64MiB/128-block LRU. Transpose source-row access может повторно декодировать
+  целую вертикальную полосу на каждой строке, если она не помещается в этот LRU.
+- Решение: допустить source orientations1–8 с общей pixel-centre inverse map,
+  но до decode проверить, что touched block band для одной normalized ROI строки
+  помещается в существующие 128 entries/64MiB. В противном случае явный отказ
+  с сохранением source/draft; не unbounded cache/full bitmap/таймер/retry loop.
+  Native TIFF writer/preview budgets этим решением не расширять/не менять.
+- Отличие: ограниченная TIFF→PDF capability может отказать large/fragmented
+  source, который legacy пытался целиком обработать. Это явная performance/
+  ownership граница до будущего tile-oriented PDF fill, не изменение crop,
+  physical DPI, pixels, notes или запрета подписанного редактирования.
+- После B12 logic/visual — source block read counts, orientations/corners,
+  cache-band edges, cancel/memory and independent-reader/finite GUI. Пока
+  не проведено; [задание](features/document-tiff-pdf-assignment.md).

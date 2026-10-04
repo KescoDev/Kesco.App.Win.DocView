@@ -5,6 +5,22 @@ namespace DocView.Imaging;
 /// <summary>Shared integer pixel-centre mapping for lossless physical raster output, separate from preview edge coordinates.</summary>
 internal static class NativePixelGeometry
 {
+    /// <summary>Undoes original TIFF orientation for normalized pixel centres; crop/user transforms must already be handled separately.</summary>
+    /// <remarks>Shared by physical TIFF output and TIFF-to-PDF source rows. Raw dimensions and orientation
+    /// come from confirmed native facts; no point-edge rounding, density inference or pixel allocation.</remarks>
+    internal static (int X, int Y) ToRawTiffSource(NativeTiffPage original, int x, int y) => original.Orientation switch
+    {
+        1 => (x, y),
+        2 => (original.RawWidth - 1 - x, y),
+        3 => (original.RawWidth - 1 - x, original.RawHeight - 1 - y),
+        4 => (x, original.RawHeight - 1 - y),
+        5 => (y, x),
+        6 => (y, original.RawHeight - 1 - x),
+        7 => (original.RawWidth - 1 - y, original.RawHeight - 1 - x),
+        8 => (original.RawWidth - 1 - y, x),
+        _ => throw new FileMetadataMismatchException()
+    };
+
     /// <summary>Undoes editor quarter turns/flips and adds the validated integral crop; caller then handles encoded source orientation.</summary>
     internal static (int X, int Y) ToNormalizedSource(PageRenderRegion crop, int turns, int x, int y)
     {

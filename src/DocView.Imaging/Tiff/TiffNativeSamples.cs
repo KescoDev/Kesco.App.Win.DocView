@@ -98,6 +98,35 @@ internal sealed class TiffNativeSamples : IDisposable
         }
     }
 
+    /// <summary>Rejects PDF source-row access whose touched block band cannot remain resident in the bounded page cache.</summary>
+    /// <remarks>Called after source geometry/profile confirmation and before decoding. Transposed rows touch
+    /// source block rows; ordinary tiled rows touch source tile columns. Resident bands avoid repeated large
+    /// decompression on subsequent PDF rows without expanding the cache or allocating a full source bitmap.</remarks>
+    internal void ValidatePdfRowWorkingBand(NativeEditingPage page, PageRenderRegion crop)
+    {
+        var original = page.Tiff ?? throw new ArgumentException("Missing TIFF source geometry.");
+        crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
+        var first = NativePixelGeometry.ToRawTiffSource(original, checked((int)crop.X), checked((int)crop.Y));
+        var last = NativePixelGeometry.ToRawTiffSource(original, checked((int)(crop.X + crop.Width - 1)), checked((int)(crop.Y + crop.Height - 1)));
+        int minimumX = Math.Min(first.X, last.X), maximumX = Math.Max(first.X, last.X);
+        int minimumY = Math.Min(first.Y, last.Y), maximumY = Math.Max(first.Y, last.Y);
+        if (minimumX < 0 || minimumY < 0 || maximumX >= width || maximumY >= height) throw new FileMetadataMismatchException();
+        bool transpose = original.Orientation >= 5;
+        long requiredBlocks = transpose ? maximumY / blockHeight - minimumY / blockHeight + 1L :
+            tiled ? maximumX / blockWidth - minimumX / blockWidth + 1L : 1;
+        if (requiredBlocks > MaximumBlocks) throw new UnsupportedDocumentFeaturesException();
+        long requiredBytes;
+        if (tiled) requiredBytes = requiredBlocks * stride * blockHeight;
+        else if (!transpose) requiredBytes = (long)stride * blockHeight;
+        else
+        {
+            int begin = minimumY / blockHeight, end = maximumY / blockHeight;
+            requiredBytes = 0;
+            for (int index = begin; index <= end; index++) requiredBytes += (long)stride * Math.Min(blockHeight, height - index * blockHeight);
+        }
+        if (requiredBytes > MaximumCacheBytes) throw new UnsupportedDocumentFeaturesException();
+    }
+
     /// <summary>Copies one exact source sample group into a tile, restoring file endian or packed MSB order without colour conversion.</summary>
     internal void CopyPixel(int x, int y, Span<byte> destinationRow, int destinationX, bool outputLittle, CancellationToken token)
     {

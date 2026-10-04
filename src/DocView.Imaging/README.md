@@ -342,3 +342,11 @@ by design; the portable editor exposes a colour-choice notice. No source file,
 DB/save permission or full-page cache changes. Native/independent-reader/GUI
 acceptance remains pending the full B12 logic/visual and test phase; see
 [assignment](../../docs/features/document-pdf-monochrome-assignment.md) and DIV-107.
+
+TIFF-to-PDF rows share the native TIFF encoder's inverse map for all eight source
+orientations. Admission bounds a row's decoded block band by the existing 128-block/
+64 MiB cache; it does not enlarge the cache or depend on display pixels. Retained
+original Wang layers still require source orientation 1, while empty/removed source
+layers and new normalized notes use the broader pixel route. See
+[assignment](../../docs/features/document-tiff-pdf-assignment.md) and DIV-111;
+native orientation, independent-reader and compressed-read measurements are pending.

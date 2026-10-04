@@ -23,7 +23,7 @@ internal sealed partial class PdfTiffSource : IDisposable
     internal static long Validate(NativeOutputPage intent, NativeOutputSource source)
     {
         var page = intent.Page;
-        if (NativeSourceFormat.FromPath(source.FilePath) != "TIF" || page.Tiff is not { Orientation: 1 } || page.Pdf is not null || page.Raster is not null)
+        if (NativeSourceFormat.FromPath(source.FilePath) != "TIF" || page.Tiff is null || page.Pdf is not null || page.Raster is not null)
             throw new UnsupportedDocumentFeaturesException();
         TiffDocumentOutputWriter.ValidateNativeGeometry(page);
         intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
@@ -46,6 +46,7 @@ internal sealed partial class PdfTiffSource : IDisposable
         var resolved = intent with { Edits = edits, RemovedOrdinals = [], HasModifiedLayers = !edits.IsDefaultOrEmpty };
         using var samples = new TiffNativeSamples(source, intent.Page, directory);
         samples.ValidateBurn(intent.Color);
+        samples.ValidatePdfRowWorkingBand(intent.Page, intent.Crop);
         // This callback lends no decoded cache to PDFium: exactly one BGR row is filled in the caller's buffer.
         void ReadRow(int left, int top, int width, Span<byte> row, CancellationToken ct)
         {
@@ -54,7 +55,8 @@ internal sealed partial class PdfTiffSource : IDisposable
             for (int index = 0; index < width; index++)
             {
                 if ((index & 4095) == 0) ct.ThrowIfCancellationRequested();
-                samples.BurnPixel(checked(left + index), top, pixel, NativePixelColor.Color, ct);
+                var raw = NativePixelGeometry.ToRawTiffSource(intent.Page.Tiff!, checked(left + index), top);
+                samples.BurnPixel(raw.X, raw.Y, pixel, NativePixelColor.Color, ct);
                 pixel[..3].CopyTo(row.Slice(index * 3, 3));
             }
         }

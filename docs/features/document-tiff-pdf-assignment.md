@@ -116,3 +116,36 @@ Wang new record берёт supplied instant или existing first-save timestamp
 existing timestamps не переписываются. Release 0 warnings/errors, focused format/
 verify и 33 существующих imaging/worker/architecture tests PASS. New source flags/
 date/encoding/mixed/budget/native-reader/GUI corpus не проведён; B12 InProgress.
+
+## Следующий logic контракт: original TIFF orientations 1–8 (до реализации)
+
+`TiffPhysicalPageEncoder.ToRawPixel` и source-normalized TIFF preview используют
+inverse original orientation после normalized crop; `NativeTiffPage` хранит
+raw extents/resolution/unit отдельно. Вынести pixel-centre inverse TIFF map в
+`NativePixelGeometry`, использовать TIFF physical encoder и PDF row bridge.
+Все восемь orientation codes сохраняются, XY DPI уже обменены в prepared
+geometry; user flips/turns не включать в source row map второй раз. Notes
+retained из original TIFF orientation!=1 пока unsupported по annotation
+normalization contract, empty/removed source и new normalized notes допускаются.
+
+PDF row output при rotated/transposed strips/tiles может перечитывать большие
+compressed blocks. Перед decode проверить working band для одной normalized
+строки ROI: nontranspose tiles — touched source tile columns; transpose —
+touched source block rows; strip last-row size учитывать. Требуемые decoded
+blocks должны полностью помещаться в existing cache ≤128 blocks/64MiB при
+block≤32MiB. Проверка только checked arithmetic по admitted metadata, не
+preview buffer/cache и не full document bitmap. Превышение — explicit
+unsupported (DIV-111), чтобы следующий output row не вызывал повторный decode
+всей working band; другой tile-oriented embedding — отдельная оптимизация.
+Source crop edges/notes/physical size/history не меняются. После полной logic/
+visual: every orientation/native corner pixels/DPI/crop/turns/mono/new notes,
+working-band boundaries/compressed read budget, independent-reader/fault/GUI.
+
+Реализована shared inverse map всех eight original orientations в native TIFF
+encoder и PDF source rows; crop/user D4 остаются separate. PDF preflight проверяет
+resident working-band limits без decoding/allocation. Original orientation!=1
+с retained source Wang пока явно unsupported; removed/empty/new notes работают
+по normalized-space контракту. Focused format/verify, Release 0 warnings/errors,
+33 existing imaging/worker/architecture regressions PASS (21 s). Это не native
+orientation/performance corpus или новая B12 acceptance; они остаются в финальной
+testing/GUI фазе после complete logic/visual.

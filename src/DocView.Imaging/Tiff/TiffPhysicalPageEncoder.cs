@@ -123,19 +123,7 @@ internal static class TiffPhysicalPageEncoder
     private static (int X, int Y) ToRawPixel(NativeOutputPage page, int x, int y)
     {
         var (nx, ny) = NativePixelGeometry.ToNormalizedSource(page.Crop, page.QuarterTurns, x, y);
-        var original = page.Page.Tiff!;
-        return original.Orientation switch
-        {
-            1 => (nx, ny),
-            2 => (original.RawWidth - 1 - nx, ny),
-            3 => (original.RawWidth - 1 - nx, original.RawHeight - 1 - ny),
-            4 => (nx, original.RawHeight - 1 - ny),
-            5 => (ny, nx),
-            6 => (ny, original.RawHeight - 1 - nx),
-            7 => (original.RawWidth - 1 - ny, original.RawHeight - 1 - nx),
-            8 => (original.RawWidth - 1 - ny, nx),
-            _ => throw new FileMetadataMismatchException()
-        };
+        return NativePixelGeometry.ToRawTiffSource(page.Page.Tiff!, nx, ny);
     }
 
 }

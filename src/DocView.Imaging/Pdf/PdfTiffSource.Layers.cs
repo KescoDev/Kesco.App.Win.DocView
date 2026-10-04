@@ -49,6 +49,7 @@ internal sealed partial class PdfTiffSource
             if (envelope.Blocks.IsEmpty || originalOrdinals.Count > 0 && originalOrdinals.SetEquals(removed))
                 return supplied.Where(edit => edit.SourceOrdinal is null).ToImmutableArray();
             if (originalOrdinals.Count == 0) throw new UnsupportedDocumentFeaturesException();
+            if (intent.Page.Tiff!.Orientation != 1) throw new UnsupportedDocumentFeaturesException();
             var values = WangAnnotationValueReader.Read(envelope, sourceCodePage ?? 0, token);
             if (values.Issues.Length != 0 || values.Marks.Length != originalOrdinals.Count) throw new UnsupportedDocumentFeaturesException();
             var result = ImmutableArray.CreateBuilder<NativeAnnotationEdit>();
