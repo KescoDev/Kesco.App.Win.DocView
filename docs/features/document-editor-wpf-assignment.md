@@ -131,8 +131,8 @@ Checkpoints screenshots transient; сравнить с legacy composition. Ка�
 
 ## Промежуточная реализация визуала
 
-`DocumentEditorSurface` содержит две исходные toolbar groups и отдельную строку
-заметок, pixel-scroll recycling lane, splitter, scrollable current page, status,
+`DocumentEditorSurface` содержит две исходные toolbar groups и раскрываемую область
+действий со страницами/заметками, pixel-scroll recycling lane, splitter, scrollable current page, status,
 crop/move/resize и observed finite style/Apply requests. Core сохраняет offscreen
 selection по indexed metadata; WPF не создаёт decode очередь поверх coordinator.
 Scroll restoration coalesced через Dispatcher после layout, без timer и повторных
@@ -253,3 +253,33 @@ Metadata-only read сохраняет revision/history/dirty; это не save/p
 ArchitectureTests PASS (24ms), итоговая whole Release build0 warnings/errors
 (4.32s) после исправления XML param docs. Эти проверки подтверждают сборку/границы,
 а не полноту нового поведения; полный B12 corpus/GUI ещё не выполнялся.
+
+## Уточнение визуала по запросу пользователя 04.10.2026
+
+После успешного busy-close GUI выполнено прямое сравнение InitializeComponent
+(1070–1194) и снимка исходного DocumentImageEditorControl из локальной legacy DLL.
+Снимок пустой компоненты All/NoCache, 1200×750, получен в отдельном конечном
+reference-процессе; файлы/БД не открывались. Артефакт вне Git:
+`%TEMP%/docview-legacy-editor-layout/legacy-layout.png`, hash DLL в assembly.json.
+Это runtime-reference компоновки, не сравнение отрисованного документа.
+
+Восстановлены две компактные верхние группы в исходном порядке, icon-only
+undo/redo, thumbnails, previous/number/next, scale/zoom, rotate/flip и fragment;
+150-DIP splitter lane и обе области AliceBlue. Оригинальные рисунки редактора
+подключены как WPF PNG resources; 17×17 fragment сохранён без масштабирования.
+Длинные captions остаются в tooltips/Automation.Name, а не расширяют кнопки.
+Контекстные меню сохраняются. Дополнительный доступ к действиям страниц/заметок
+раскрывается кнопкой «Страницы и заметки» снизу; по умолчанию скрыт и не съедает
+высоту страницы. Это намеренное удобство новой реализации, а не третья постоянная
+legacy toolbar. Две Apply-кнопки, отдельные Go/проценты и временный Prepare внизу
+остаются явными отличиями; filename/archive Save относится к B13.
+
+Сценарий проверяет реальные UIA bounds, оригинальные иконки, компактную ширину
+кнопок, фактическое раскрытие действий, CRUD заметок и завершение окон/worker.
+Скриншоты inline/standalone сохраняются только в TEMP. Масштабирование большого DPI
+и сравнение загруженного документа с legacy остаются отдельной проверкой.
+
+Строка состояния занимает одну строку с полным текстом в tooltip и UIA; поле
+процентов показывается только в режиме ручного масштаба. Ошибки и ограничения
+не удаляются. Скрытые действия по-прежнему доступны в существующих context menus;
+переключатель дополнительной области имеет TogglePattern и явное accessible name.

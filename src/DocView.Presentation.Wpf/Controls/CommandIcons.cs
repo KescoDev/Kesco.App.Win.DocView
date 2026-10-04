@@ -38,13 +38,19 @@ internal static class CommandIcons
         ["Menu.GotoCatalog"] = "toolbar-17.png",
         ["Archive.UndoWork"] = "undo.png",
         ["Archive.RedoWork"] = "redo.png",
-        ["Editor.Undo"] = "undo.png",
-        ["Editor.Redo"] = "redo.png",
-        ["Editor.Previous"] = "toolbar-09.png",
-        ["Editor.Next"] = "toolbar-10.png",
-        ["Editor.ZoomIn"] = "toolbar-02.png",
-        ["Editor.ZoomOut"] = "toolbar-03.png",
-        ["Editor.RotateRight"] = "toolbar-07.png",
+        ["Editor.Undo"] = "editor-undo.png",
+        ["Editor.Redo"] = "editor-redo.png",
+        ["Editor.Previous"] = "editor-previous.png",
+        ["Editor.Next"] = "editor-next.png",
+        ["Editor.ZoomIn"] = "editor-zoom-in.png",
+        ["Editor.ZoomOut"] = "editor-zoom-out.png",
+        ["Editor.RotateLeft"] = "editor-rotate-left.png",
+        ["Editor.RotateRight"] = "editor-rotate-right.png",
+        ["Editor.FlipHorizontal"] = "editor-flip-x.png",
+        ["Editor.FlipVertical"] = "editor-flip-y.png",
+        ["Editor.ShowThumbnails"] = "editor-thumbnails.png",
+        ["Editor.Fragment"] = "editor-fragment.png",
+        ["Editor.Actions.Toggle"] = "editor-selection.png",
         ["Editor.Prepare"] = "toolbar-12.png",
         ["Preview.Previous"] = "toolbar-09.png",
         ["Preview.Next"] = "toolbar-10.png",
@@ -82,13 +88,14 @@ internal static class CommandIcons
             {
                 if (stream.Length > 65536) throw new InvalidDataException("Packaged command icon exceeds bounds.");
                 var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
-                if (decoder.Frames.Count != 1 || decoder.Frames[0].PixelWidth != 16 || decoder.Frames[0].PixelHeight != 16)
+                int expectedSize = file == "editor-fragment.png" ? 17 : 16;
+                if (decoder.Frames.Count != 1 || decoder.Frames[0].PixelWidth != expectedSize || decoder.Frames[0].PixelHeight != expectedSize)
                     throw new InvalidDataException("Invalid packaged command icon dimensions.");
                 source = decoder.Frames[0]; source.Freeze();
             }
             Cache.Add(file, source);
         }
-        var image = new Image { Source = source, Width = 16, Height = 16, Stretch = Stretch.None, Focusable = false, IsHitTestVisible = false };
+        var image = new Image { Source = source, Width = source.PixelWidth, Height = source.PixelHeight, Stretch = Stretch.None, Focusable = false, IsHitTestVisible = false };
         var style = new Style(typeof(Image)); var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);

@@ -88,7 +88,7 @@ internal static class WindowDriver
         }
         // Semantic UIA patterns address an element of the verified HWND directly; they do not
         // inject global input and do not require Windows foreground-stealing permission.
-        if (request.Action is not ("invoke" or "select" or "close" or "set-text")) Focus(handle, request.ProcessId);
+        if (request.Action is not ("invoke" or "toggle" or "select" or "close" or "set-text")) Focus(handle, request.ProcessId);
         switch (request.Action)
         {
             case "close":
@@ -105,6 +105,11 @@ internal static class WindowDriver
                 var button = Find(root, request);
                 if (!button.TryGetCurrentPattern(InvokePattern.Pattern, out object invoke)) throw new InvalidOperationException("Control has no InvokePattern.");
                 ((InvokePattern)invoke).Invoke();
+                break;
+            case "toggle":
+                var toggle = Find(root, request);
+                if (!toggle.TryGetCurrentPattern(TogglePattern.Pattern, out object togglePattern)) throw new InvalidOperationException("Control has no TogglePattern.");
+                ((TogglePattern)togglePattern).Toggle();
                 break;
             case "select":
                 var item = Find(root, request);

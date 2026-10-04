@@ -1,0 +1,110 @@
+{
+    "LegacySubmoduleCommit":  "8e6c4548e66ddbacf6d53a8b7fdf020c3d6f46a2",
+    "Method":  "Original PNG bytes despite legacy .bmp suffix; bounded signature and dimensions checked; no RESX object deserialization",
+    "Icons":  [
+                  {
+                      "File":  "editor-undo.png",
+                      "Resource":  "ImageUndo",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageUndo.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "12F63BAD85129E417558DC05268D8B5462A4CA3E893CE28ACA39CE309A5E9A09"
+                  },
+                  {
+                      "File":  "editor-redo.png",
+                      "Resource":  "ImageRedo",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageRedo.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "7AD5C5B1A5E036A3F38464C317AD1B24F05200A4673665990C2D251561AB85F4"
+                  },
+                  {
+                      "File":  "editor-previous.png",
+                      "Resource":  "ImagePreviousPage",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImagePreviousPage.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "444FBF13932204942D74899F637FCBFA002268873A4275CA35D77C29433706C6"
+                  },
+                  {
+                      "File":  "editor-next.png",
+                      "Resource":  "ImageNextPage",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageNextPage.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "28F4B84C8D715D8477B20764EFEF298B12BF5A43E54A4CF7504E7D76091BDD7B"
+                  },
+                  {
+                      "File":  "editor-thumbnails.png",
+                      "Resource":  "ImageShowThumbnails",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageShowThumbnails.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "1C6C30EB2BA5D5AB751894AA0FF40C192B9B7205617EDDC10541482B61839659"
+                  },
+                  {
+                      "File":  "editor-rotate-left.png",
+                      "Resource":  "ImageRotateL",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageRotateL.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "DFAD3E9103E9599AEBC046E6EBFCFF3FBE29E066B82A3E3AA70FF95F986B1F21"
+                  },
+                  {
+                      "File":  "editor-rotate-right.png",
+                      "Resource":  "ImageRotateR",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageRotateR.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "D0FC7302B655DBE37B217784A90C330A38BCD06001D6BBC092C3B8DF4549E3C8"
+                  },
+                  {
+                      "File":  "editor-flip-x.png",
+                      "Resource":  "ImageFlipX",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageFlipX.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "976370C8C14A080FC0E7273F211FF695D3357F0A221E4F864ECDD35CA0AF3BE4"
+                  },
+                  {
+                      "File":  "editor-flip-y.png",
+                      "Resource":  "ImageFlipY",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageFlipY.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "167805923B2D51C42DBDBE149ED757C3C64F10C6B4F0D3B21FF75607E9940708"
+                  },
+                  {
+                      "File":  "editor-zoom-in.png",
+                      "Resource":  "ImageSizeUp",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageSizeUp.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "E340AFB47813E5ABF62A8DE54227A2C106B79CC6238C23F02F9BF500C8456ACE"
+                  },
+                  {
+                      "File":  "editor-zoom-out.png",
+                      "Resource":  "ImageSizeDown",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageSizeDown.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "95F028A58F3FD1E2B51B3C2D24530D8050694B41BB44D540D8BEDCB5902ED557"
+                  },
+                  {
+                      "File":  "editor-fragment.png",
+                      "Resource":  "ImageOutline",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageOutline.bmp",
+                      "Width":  17,
+                      "Height":  17,
+                      "Sha256":  "0BBB41B620EEEC596EFA82AF6BD08D5E349DA5CA4A5453DC91EEC3486DD09489"
+                  },
+                  {
+                      "File":  "editor-selection.png",
+                      "Resource":  "ImageMultySelect",
+                      "Source":  "Kesco.Lib.Win.DocumentImageEditor/Resources/Images/ImageMultySelect.bmp",
+                      "Width":  16,
+                      "Height":  16,
+                      "Sha256":  "D1794C257AF27981EC4C1E0C3566C15843D57A49E5B57D1026A0FDE312D811B9"
+                  }
+              ]
+}

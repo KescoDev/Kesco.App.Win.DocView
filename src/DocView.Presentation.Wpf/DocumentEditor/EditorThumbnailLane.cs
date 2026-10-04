@@ -31,7 +31,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
 
     internal EditorThumbnailLane(DocumentEditorViewModel editor)
     {
-        this.editor = editor; Background = SystemColors.ControlLightBrush; BorderThickness = new Thickness(0);
+        this.editor = editor; Background = Brushes.AliceBlue; BorderBrush = SystemColors.ControlDarkBrush; BorderThickness = new Thickness(1);
         SelectionMode = SelectionMode.Extended;
         AutomationProperties.SetAutomationId(this, "Editor.Thumbnails");
         VirtualizingPanel.SetIsVirtualizing(this, true); VirtualizingPanel.SetVirtualizationMode(this, VirtualizationMode.Recycling);

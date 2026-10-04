@@ -90,6 +90,27 @@ try{
     function Editable{
         Wait {$null -ne (Find 'Editor.RotateRight') -and (Find 'Editor.RotateRight').Current.IsEnabled} 'editor command state ready' 40
     }
+    function EditorActions([bool]$Visible,[long]$Window=$script:handle){
+        $toggle=InWindow $Window 'Editor.Actions.Toggle'
+        $state=$toggle.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
+        $desired=if($Visible){[Windows.Automation.ToggleState]::On}else{[Windows.Automation.ToggleState]::Off}
+        if($state -ne $desired){Act 'toggle' 'Editor.Actions.Toggle' $Window}
+        Wait {(InWindow $Window 'Editor.Actions.Toggle').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq $desired} 'requested editor action panel state reached'
+    }
+    function EditorLayout([long]$Window,[string]$Name){
+        Step 'verify compact legacy editor composition'
+        $output=(InWindow $Window 'Editor.OutputToolbar').Current.BoundingRectangle
+        $tools=(InWindow $Window 'Editor.ViewToolbar').Current.BoundingRectangle
+        $lane=(InWindow $Window 'Editor.Thumbnails').Current.BoundingRectangle
+        $pageBounds=(InWindow $Window 'Editor.PageScroll').Current.BoundingRectangle
+        if($output.Height -gt 65 -or $tools.Height -gt 65 -or $tools.Top -lt $output.Bottom -or $pageBounds.Top -lt $tools.Bottom -or $lane.Right -ge $pageBounds.Left -or $pageBounds.Height -lt 300){throw 'Legacy editor toolbar/lane/page composition violated'}
+        foreach($id in @('Editor.Undo','Editor.Redo','Editor.RotateLeft','Editor.RotateRight','Editor.FlipHorizontal','Editor.FlipVertical','Editor.Fragment')){
+            if($null -eq (InWindow $Window ('Icon.'+$id))){throw ('Missing original editor artwork '+$id)}
+            if((InWindow $Window $id).Current.BoundingRectangle.Width -gt 45){throw ('Editor toolbar button expanded into a text block '+$id)}
+        }
+        $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $Window -OutputPath (Join-Path $ArtifactDirectory ($Name+'.png')) -TimeoutSeconds 5
+        $checks.Add($Name+'-compact-legacy-composition')
+    }
     function PageMouse([string]$Action,[int]$X,[int]$Y,[int]$EndX=0,[int]$EndY=0){
         $bounds=(Find 'Editor.PageScroll').Current.BoundingRectangle;$window=$root.Current.BoundingRectangle
         if($bounds.Width -lt 260 -or $bounds.Height -lt 200){throw 'Editor viewport too small for the bounded note gesture'}
@@ -105,6 +126,7 @@ try{
         $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $dialogHandle -AutomationId 'Editor.Annotation.Text' -Text $Value -TimeoutSeconds 8
     }
     function NoteScenario([string]$Format){
+        EditorActions $true
         Wait {(Find 'Editor.Create.Note').Current.IsEnabled} ($Format+' note metadata ready')
         Act 'invoke' 'Editor.Create.Note';PageMouse 'drag' 40 40 220 150
         AnnotationText 'B12 synthetic note';DialogAction 'Editor.Annotation.Window' 'Editor.Annotation.OK';Editable
@@ -126,12 +148,13 @@ try{
         if($value.Current.Value -ne 'B12 edited note'){throw 'Undo failed to retain edited note text'}
         DialogAction 'Editor.Annotation.Window' 'Editor.Annotation.Cancel';Editable
         Act 'invoke' 'Editor.Undo';Editable;Act 'invoke' 'Editor.Undo';Editable
+        EditorActions $false
         $checks.Add($Format+'-note-create-edit-delete-undo-and-dialog-closure')
     }
     if(-not $ViewsOnly){
     Act 'select' $pdfId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'native PDF selected'
     Wait {(Find 'Preview.Edit').Current.IsEnabled} 'PDF edit admission'
-    Act 'invoke' 'Preview.Edit';Editable;Snapshot 'inline-pdf-clean';$checks.Add('main-inline-editor-created')
+    Act 'invoke' 'Preview.Edit';Editable;EditorLayout $handle 'inline-pdf-clean';$checks.Add('main-inline-editor-created')
     if((Find 'Editor.Undo').Current.IsEnabled){throw 'Clean editor unexpectedly has undo'}
     Act 'invoke' 'Editor.RotateRight';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'physical rotation recorded'
     Editable;Snapshot 'inline-pdf-rotated'
@@ -150,6 +173,7 @@ try{
     Wait {-not (Find 'Editor.Undo').Current.IsEnabled} 'TIFF notes undone to clean checkpoint'
     Act 'invoke' 'Editor.FlipHorizontal';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'TIFF physical flip';Editable
     Act 'invoke' 'Editor.Next';Editable
+    EditorActions $true
     Act 'invoke' 'Editor.Delete';Editable
     Snapshot 'inline-tiff-deleted-page';$checks.Add('tiff-edit-navigation-delete')
     Act 'invoke' 'Editor.Undo';Editable;Act 'invoke' 'Editor.Undo';Editable
@@ -197,6 +221,8 @@ try{
     Wait {(InWindow $documentHandle 'Preview.Edit').Current.IsEnabled} 'independent preview ready after shared-owner teardown'
     Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'standalone reopened after owned teardown'
     $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
+    EditorLayout $editorHandle 'standalone-editor-clean'
+    EditorActions $true $editorHandle
     Wait {(InWindow $editorHandle 'Editor.Import').Current.IsEnabled} 'standalone import ready'
     Act 'invoke' 'Editor.Import' $editorHandle
     function Picker{
@@ -267,6 +293,7 @@ try{
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.Thumbnails' -Key 'CTRL+A' -TimeoutSeconds 8
     $selected=(InWindow $editorHandle 'Editor.Thumbnails').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
     if(@($selected).Count -ne 200){throw 'Expected all 200 page metadata selections'}
+    Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'all-page selection and active-page transition completed'
     Act 'invoke' 'Editor.RotateRight' $editorHandle
     Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'large page rotation admitted'
     Act 'invoke' 'Editor.Prepare' $editorHandle

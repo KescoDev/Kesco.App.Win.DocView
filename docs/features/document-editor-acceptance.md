@@ -13,7 +13,7 @@ Builds and existing tests do not close these entries.
 | Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 24 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed/client raster conversion, grayscale/bilevel TIFF and DSP/ordinary stamp decode/transparency/recovery passed. Embedded-note images and wider fidelity matrix pending |
 | Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 15 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks, detached dialogs/author filter and leave deadline without orphaning accepted work |
 | DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; actual pointer placement GUI pending |
-| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen full-run checks plus nine targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
+| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | 19 full-run checks after compact legacy layout plus nine earlier targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
@@ -163,3 +163,15 @@ and rotated; close was requested while native preparation remained busy, then wa
 for completion and explicit Discard. Windows and decoder processes actually exited;
 source hashes remained exact. Earlier foreground refusals ended without sending input;
 the user subsequently confirmed the session was free and unlocked.
+
+Legacy layout follow-up: the complete 19-check supervised GUI run passed
+in ~227 seconds after the compact-toolbar correction. Artifact: %TEMP%/docview-editor-ui-c8601adf552b4ea685278b6ac9fe176b.
+Actual inline/standalone bounds and original icons, PDF/TIFF note CRUD/undo, groups,
+output dialog, lazy 200-page navigation, shared views, file picker/menu cancellation,
+actual mixed import/preparation and busy-close of all 200 rotated pages were checked.
+All owned windows/workers exited, all source hashes remained exact and no error/critical
+application logs were found. Final all-page selection now waits for the active-page
+transition to enable Rotate; the preceding attempt correctly refused a disabled control.
+The UI launcher also preserves the original operation outcome when a redirected TEMP
+file remains locked during cleanup; it does not mask an operation timeout with deletion.
+Matched loaded-document legacy/high-DPI pixel comparison remains unverified.

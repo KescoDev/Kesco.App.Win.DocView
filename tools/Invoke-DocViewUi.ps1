@@ -9,7 +9,7 @@ text is not echoed. Run in the interactive Windows test session.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('list','inspect','screenshot','focus','invoke','select','close','set-text','key','move','click','drag','self-test')]
+    [ValidateSet('list','inspect','screenshot','focus','invoke','toggle','select','close','set-text','key','move','click','drag','self-test')]
     [string]$Action = 'list',
     [int]$ProcessId,
     [long]$WindowHandle,
@@ -46,6 +46,7 @@ try {
     if (-not $worker.WaitForExit($TimeoutSeconds * 1000)) {
         # Only this launcher-owned process tree is eligible for timeout termination.
         & taskkill.exe /PID $worker.Id /T /F | Out-Null
+        $null = $worker.WaitForExit(2000)
         throw "UI automation exceeded $TimeoutSeconds seconds. Its owned process tree was terminated."
     }
     $worker.WaitForExit()
@@ -57,11 +58,14 @@ try {
 }
 finally {
     if ($worker) {
-        if (-not $worker.HasExited) { & taskkill.exe /PID $worker.Id /T /F | Out-Null }
+        if (-not $worker.HasExited) { & taskkill.exe /PID $worker.Id /T /F | Out-Null; $null = $worker.WaitForExit(2000) }
         $worker.Dispose()
     }
     foreach ($temporaryFile in @($requestFile,$stdout,$stderr)) {
-        if (Test-Path -LiteralPath $temporaryFile) { Remove-Item -LiteralPath $temporaryFile }
+        if (Test-Path -LiteralPath $temporaryFile) {
+            try { Remove-Item -LiteralPath $temporaryFile -ErrorAction Stop }
+            catch [IO.IOException] { Write-Warning 'Owned UI diagnostic file is still in use; retaining it must not replace the operation result.' }
+        }
     }
-    Remove-Item -LiteralPath $temporary
+    if (@(Get-ChildItem -LiteralPath $temporary -Force).Count -eq 0) { Remove-Item -LiteralPath $temporary }
 }

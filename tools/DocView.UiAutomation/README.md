@@ -62,3 +62,8 @@ mouse actions retain the foreground guard. `set-text` uses scoped UIA ValuePatte
 rejects password controls and needs no global input or focus. Activation is observed for
 up to one second because Windows queues it across processes. A failed native
 input self-test is reported separately from successful semantic scenarios.
+
+`toggle` uses TogglePattern on the validated window (for thumbnail/action-panel
+buttons), without global input or foreground acquisition. A scenario reads the
+current state first, toggles only when needed, and waits for the requested state;
+it must not assume two toggles are equivalent to an explicit state assignment.

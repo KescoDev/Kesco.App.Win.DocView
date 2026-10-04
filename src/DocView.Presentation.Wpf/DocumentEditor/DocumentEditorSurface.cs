@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -32,7 +33,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly ColumnDefinition splitterColumn = new() { Width = new GridLength(5) };
     private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch };
     private double thumbnailWidth = 150;
-    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
+    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4) };
     private readonly List<AsyncUiCommand> localCommands = [];
     private readonly List<Action> refreshers = [];
     private readonly List<Window> children = [];
@@ -52,25 +53,27 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
         page = new(editor); thumbnails = new(editor);
-        scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = SystemColors.AppWorkspaceBrush };
+        scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.AliceBlue, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1) };
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
 
-        // Source groups: document/output settings above the separate navigation and edit toolbar.
-        var output = new WrapPanel { Margin = new Thickness(3) }; SetDock(output, Dock.Top); Children.Add(output);
-        Add(output, "Подготовить файл", "Editor.Prepare", editor.PrepareOutputCommand);
-        output.Children.Add(new TextBlock { Text = "Формат документа", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
+        // Legacy InitializeComponent: output settings, compact view tools, then 150-DIP lane and page.
+        // Secondary editing actions are revealed on demand instead of permanently consuming page height.
+        var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
+        AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
+        output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
         Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
-        output.Children.Add(new TextBlock { Text = "Страница", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
+        output.Children.Add(new TextBlock { Text = "Страница:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
         Choice(output, "Editor.Color", editor.ColorCommand, () => editor.ActivePage?.Color, new Dictionary<EditingColorMode, string> { [EditingColorMode.Preserve] = "Исходный цвет", [EditingColorMode.Color] = "Цветная", [EditingColorMode.Grayscale] = "Оттенки серого", [EditingColorMode.BlackWhite] = "Чёрно-белая" });
         Choice(output, "Editor.AnnotationOutput", editor.AnnotationOutputCommand, () => editor.ActivePage?.AnnotationOutput, new Dictionary<EditingAnnotationOutput, string> { [EditingAnnotationOutput.Keep] = "Сохранить заметки", [EditingAnnotationOutput.Burn] = "Внедрить заметки", [EditingAnnotationOutput.Remove] = "Убрать заметки" });
         Choice(output, "Editor.StampOutput", editor.StampOutputCommand, () => editor.ActivePage?.StampOutput, new Dictionary<EditingStampOutput, string> { [EditingStampOutput.Burn] = "Внедрить штампы", [EditingStampOutput.Remove] = "Убрать штампы" });
         Add(output, "Применить к выбранным…", "Editor.Apply.Selected", Local(token => ApplyAsync(false, token), () => editor.CanEdit));
-        Add(output, "Ко всем страницам…", "Editor.Apply.All", Local(token => ApplyAsync(true, token), () => editor.CanEdit));
+        Add(output, "Ко всем…", "Editor.Apply.All", Local(token => ApplyAsync(true, token), () => editor.CanEdit));
 
-        var tools = new WrapPanel { Margin = new Thickness(3, 0, 3, 3) }; SetDock(tools, Dock.Top); Children.Add(tools);
-        Add(tools, "Отменить", "Editor.Undo", editor.UndoCommand); Add(tools, "Повторить", "Editor.Redo", editor.RedoCommand);
-        var show = new CheckBox { Content = "Миниатюры", IsChecked = true, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetAutomationId(show, "Editor.ShowThumbnails"); tools.Children.Add(show);
+        var tools = new WrapPanel { Margin = new Thickness(3, 0, 3, 3), MinHeight = 28 }; SetDock(tools, Dock.Top); Children.Add(tools);
+        AutomationProperties.SetAutomationId(tools, "Editor.ViewToolbar");
+        Compact(tools, "Отменить", "Editor.Undo", editor.UndoCommand); Compact(tools, "Повторить", "Editor.Redo", editor.RedoCommand);
+        var show = new ToggleButton { Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true), ToolTip = "Миниатюры", IsChecked = true, Width = 28, Height = 26, Margin = new Thickness(2, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetAutomationId(show, "Editor.ShowThumbnails"); AutomationProperties.SetName(show, "Миниатюры"); tools.Children.Add(show);
         show.Click += (_, _) =>
         {
             bool visible = show.IsChecked == true;
@@ -80,29 +83,42 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             thumbnails.Visibility = thumbnailSplitter.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
             Demand();
         };
-        Add(tools, "Предыдущая", "Editor.Previous", editor.NavigateCommand, EditorPageNavigation.Previous);
+        Compact(tools, "Предыдущая", "Editor.Previous", editor.NavigateCommand, EditorPageNavigation.Previous);
         var number = new TextBox { Width = 46, MaxLength = 12, Margin = new Thickness(2), VerticalContentAlignment = VerticalAlignment.Center };
         AutomationProperties.SetAutomationId(number, "Editor.PageNumber");
         number.SetBinding(TextBox.TextProperty, new Binding(nameof(editor.PageNumber)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         number.InputBindings.Add(new KeyBinding(editor.GoToPageCommand, Key.Enter, ModifierKeys.None)); tools.Children.Add(number);
-        Add(tools, "Перейти", "Editor.Go", editor.GoToPageCommand);
-        Add(tools, "Следующая", "Editor.Next", editor.NavigateCommand, EditorPageNavigation.Next);
+        var go = Add(tools, "Перейти", "Editor.Go", editor.GoToPageCommand); go.Content = "↵"; go.Width = 23;
+        Compact(tools, "Следующая", "Editor.Next", editor.NavigateCommand, EditorPageNavigation.Next);
         Choice(tools, "Editor.ZoomMode", editor.DisplayModeCommand, () => (EditorDisplayMode?)editor.DisplayMode, new Dictionary<EditorDisplayMode, string> { [EditorDisplayMode.FitWidth] = "По ширине", [EditorDisplayMode.FitHeight] = "По высоте", [EditorDisplayMode.FitPage] = "Вся страница", [EditorDisplayMode.PixelPercent] = "Масштаб", [EditorDisplayMode.PhysicalSize] = "Физический размер" }, requireEdit: false);
         var percent = new ComboBox { Width = 65, Margin = new Thickness(2), ItemsSource = new double[] { .1, .25, .33, .5, .75, 1, 2, 5 }, DisplayMemberPath = "" };
         percent.ItemsSource = new Dictionary<double, string> { [.1] = "10%", [.25] = "25%", [.33] = "33%", [.5] = "50%", [.75] = "75%", [1] = "100%", [2] = "200%", [5] = "500%" };
         percent.DisplayMemberPath = "Value"; percent.SelectedValuePath = "Key"; AutomationProperties.SetAutomationId(percent, "Editor.ZoomPercent"); tools.Children.Add(percent);
         percent.SelectionChanged += async (_, _) => { if (!closing && !updating && percent.SelectedValue is double value) await editor.DisplayScaleCommand.ExecuteAsync(value); };
-        refreshers.Add(() => percent.SelectedValue = editor.DisplayMode == EditorDisplayMode.PixelPercent ? editor.DisplayScale : null);
-        Add(tools, "−", "Editor.ZoomOut", editor.ZoomOutCommand); Add(tools, "+", "Editor.ZoomIn", editor.ZoomInCommand);
-        Add(tools, "Повернуть влево", "Editor.RotateLeft", editor.RotateCounterclockwiseCommand); Add(tools, "Повернуть вправо", "Editor.RotateRight", editor.RotateClockwiseCommand);
-        Add(tools, "Отразить по горизонтали", "Editor.FlipHorizontal", editor.FlipHorizontalCommand); Add(tools, "Отразить по вертикали", "Editor.FlipVertical", editor.FlipVerticalCommand);
-        Add(tools, "Фрагмент", "Editor.Fragment", Local(_ => { creationKind = null; page.FragmentMode = true; page.CancelGesture(); return Task.CompletedTask; }, () => editor.CanEdit));
-        crop = Add(tools, "Обрезать", "Editor.Crop", editor.CropCommand); Add(tools, "Убрать обрезку", "Editor.Uncrop", editor.UncropCommand);
-        Add(tools, "Раньше", "Editor.Earlier", editor.EarlierCommand); Add(tools, "Позже", "Editor.Later", editor.LaterCommand);
-        Add(tools, "Удалить страницу", "Editor.Delete", editor.DeleteCommand); Add(tools, "Восстановить", "Editor.Restore", editor.RestoreCommand);
-        if (registerImport is not null) Add(tools, "Добавить страницы…", "Editor.Import", Local(ImportAsync, () => editor.CanEdit));
+        refreshers.Add(() =>
+        {
+            percent.SelectedValue = editor.DisplayMode == EditorDisplayMode.PixelPercent ? editor.DisplayScale : null;
+            percent.Visibility = editor.DisplayMode == EditorDisplayMode.PixelPercent ? Visibility.Visible : Visibility.Collapsed;
+        });
+        Compact(tools, "Увеличить", "Editor.ZoomIn", editor.ZoomInCommand); Compact(tools, "Уменьшить", "Editor.ZoomOut", editor.ZoomOutCommand);
+        Compact(tools, "Повернуть влево", "Editor.RotateLeft", editor.RotateCounterclockwiseCommand); Compact(tools, "Повернуть вправо", "Editor.RotateRight", editor.RotateClockwiseCommand);
+        Compact(tools, "Отразить по горизонтали", "Editor.FlipHorizontal", editor.FlipHorizontalCommand); Compact(tools, "Отразить по вертикали", "Editor.FlipVertical", editor.FlipVerticalCommand);
 
-        var notes = new WrapPanel { Margin = new Thickness(3, 0, 3, 3) }; SetDock(notes, Dock.Top); Children.Add(notes);
+        var actions = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(3) };
+        AutomationProperties.SetAutomationId(actions, "Editor.Actions");
+        var reveal = new ToggleButton { Content = CommandIcons.Content("Editor.Actions.Toggle", "Страницы и заметки ▾"), ToolTip = "Дополнительные действия со страницами и заметками", Height = 26, Margin = new Thickness(4, 0, 4, 0), Padding = new Thickness(4, 0, 4, 0) };
+        AutomationProperties.SetAutomationId(reveal, "Editor.Actions.Toggle"); AutomationProperties.SetName(reveal, "Страницы и заметки"); tools.Children.Add(reveal);
+        reveal.Checked += (_, _) => actions.Visibility = Visibility.Visible;
+        reveal.Unchecked += (_, _) => actions.Visibility = Visibility.Collapsed;
+        Compact(tools, "Фрагмент", "Editor.Fragment", Local(_ => { creationKind = null; page.FragmentMode = true; page.CancelGesture(); return Task.CompletedTask; }, () => editor.CanEdit));
+
+        var pageActions = new WrapPanel { Margin = new Thickness(0, 0, 0, 3) }; actions.Children.Add(pageActions);
+        crop = Add(pageActions, "Обрезать", "Editor.Crop", editor.CropCommand); Add(pageActions, "Убрать обрезку", "Editor.Uncrop", editor.UncropCommand);
+        Add(pageActions, "Раньше", "Editor.Earlier", editor.EarlierCommand); Add(pageActions, "Позже", "Editor.Later", editor.LaterCommand);
+        Add(pageActions, "Удалить страницу", "Editor.Delete", editor.DeleteCommand); Add(pageActions, "Восстановить", "Editor.Restore", editor.RestoreCommand);
+        if (registerImport is not null) Add(pageActions, "Добавить страницы…", "Editor.Import", Local(ImportAsync, () => editor.CanEdit));
+
+        var notes = new WrapPanel(); actions.Children.Add(notes);
         foreach (var (kind, caption) in new[] { (EditingAnnotationKind.Marker, "Маркер"), (EditingAnnotationKind.Frame, "Рамка"), (EditingAnnotationKind.Text, "Текст"), (EditingAnnotationKind.Note, "Заметка") })
             Add(notes, caption, "Editor.Create." + kind, Local(_ => { creationKind = kind; page.FragmentMode = true; page.CancelGesture(); return Task.CompletedTask; }, () => editor.CanEdit && editor.ActiveAnnotations is not null));
         Add(notes, "Изменить заметку…", "Editor.Annotation.Edit", Local(EditAnnotationAsync, () => editor.CanEdit && editor.SelectedAnnotation?.CanEdit == true));
@@ -115,9 +131,14 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         if (createGroups is not null) Add(notes, "Группы заметок…", "Editor.Annotation.Groups", Local(GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null));
         Add(notes, "Обновить отображение", "Editor.Refresh", Local(RetryViewportAsync, () => !editor.IsClosed));
 
-        var area = new Grid(); area.ColumnDefinitions.Add(thumbnailColumn); area.ColumnDefinitions.Add(splitterColumn); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        var area = new Grid { Margin = new Thickness(3, 0, 3, 0) }; area.ColumnDefinitions.Add(thumbnailColumn); area.ColumnDefinitions.Add(splitterColumn); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         area.Children.Add(thumbnails); Grid.SetColumn(thumbnailSplitter, 1); area.Children.Add(thumbnailSplitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
-        SetDock(status, Dock.Bottom); Children.Add(status); AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(area);
+        var footer = new DockPanel { LastChildFill = true, MinHeight = 28 };
+        var outputAction = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 1, 3, 1) };
+        Add(outputAction, "Подготовить файл", "Editor.Prepare", editor.PrepareOutputCommand); footer.Children.Add(outputAction);
+        footer.Children.Add(status); SetDock(footer, Dock.Bottom); Children.Add(footer);
+        SetDock(actions, Dock.Bottom); Children.Add(actions);
+        AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(area);
         // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         if (physicalDisplay is not null) display = new(scroll, physicalDisplay, MeasureViewport, logging.CreateLogger<EditorDisplayObserver>());
@@ -140,9 +161,17 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         var button = new Button { Content = CommandIcons.Content(id, caption), ToolTip = caption, Padding = new Thickness(4, 2, 4, 2), Margin = new Thickness(0, 0, 2, 0), Command = command, CommandParameter = parameter };
         AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, caption); parent.Children.Add(button); return button;
     }
+    /// <summary>Preserves source icon-only toolbar density with explicit accessible names and tooltips.</summary>
+    private Button Compact(Panel parent, string caption, string id, AsyncUiCommand command, object? parameter = null)
+    {
+        var button = Add(parent, caption, id, command, parameter);
+        button.Content = CommandIcons.Content(id, caption, iconOnly: true); button.Width = 28; button.Height = 26;
+        button.Padding = new Thickness(3); button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent;
+        return button;
+    }
     private void Choice<T>(Panel parent, string id, AsyncUiCommand command, Func<T?> current, Dictionary<T, string> choices, bool requireEdit = true) where T : struct, Enum
     {
-        var combo = new ComboBox { SelectedValuePath = "Tag", Margin = new Thickness(2), MinWidth = 85 };
+        var combo = new ComboBox { SelectedValuePath = "Tag", Margin = new Thickness(2), MinWidth = id == "Editor.Format" ? 55 : 85, VerticalContentAlignment = VerticalAlignment.Center };
         foreach (var choice in choices) combo.Items.Add(new ComboBoxItem { Content = choice.Value, Tag = choice.Key });
         AutomationProperties.SetAutomationId(combo, id); parent.Children.Add(combo);
         combo.SelectionChanged += async (_, _) => { if (!closing && !updating && combo.SelectedValue is T value) { await command.ExecuteAsync(value); Refresh(); } };
@@ -172,6 +201,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             foreach (var refresh in refreshers) refresh();
             crop.CommandParameter = page.Selection.CropIntent;
             status.Text = string.Join("  ", new[] { error, editor.Status, editor.RenderError, editor.DisplayError, viewport.Status, editor.ColorConversionNotice, editor.OutputFormatNotice }.Where(value => !string.IsNullOrEmpty(value)));
+            status.ToolTip = status.Text;
             foreach (var command in localCommands) command.NotifyCanExecuteChanged();
             RestoreScroll();
             Demand();
