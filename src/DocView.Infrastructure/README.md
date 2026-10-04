@@ -206,3 +206,10 @@ with preview, scanning author metadata in one bounded worker call per artifact.
 EditingWorkerTransport.Groups requires strict Start/Group/Ready, EOF and zero exit;
 labels are private content, absent from logs and state broadcasts. Native group and
 cancellation acceptance remains in the final B12 tests/GUI phase.
+
+WindowsEditingWorkerMetrics reads peak working-set/commit and CPU once after each
+owned one-shot worker exits, through its retained process handle. Debug-only typed
+event2203 crosses the common redaction pipeline; counter failure never replaces
+the operation result. There is no new timer/sampler. Supported B12 native/GUI
+acceptance is now recorded in [the acceptance ledger](../../docs/features/document-editor-acceptance.md);
+hardware GPU, wider fidelity and production contracts remain explicit gates.

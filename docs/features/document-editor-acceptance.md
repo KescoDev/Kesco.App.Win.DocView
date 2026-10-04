@@ -4,17 +4,29 @@ Logic and desktop connections are implemented; acceptance now follows the
 [inventory](document-editing-logic-inventory.md) and all linked feature assignments.
 Builds and existing tests do not close these entries.
 
+Performance instrumentation assignment (before code): when Debug diagnostics are
+enabled, the existing one-shot transport reads Windows peak working-set/commit
+and CPU counters once after actual worker exit, before disposing its retained
+process handle. This includes short-lived preparation/output workers; no process
+polling, timers, paths, request contents or new authority. Unsupported/failed
+counter queries report unavailable; telemetry must not replace the native result
+or original exception. Native contract: [GetProcessMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
+and [PROCESS_MEMORY_COUNTERS](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters).
+A disposable stand probe verified post-exit counter availability. The real-worker
+regression and complete heavy GUI run now verify these fields through the common
+redaction pipeline; measured values and limits are recorded below.
+
 | Area | Required evidence | Current status |
 | --- | --- | --- |
 | GPU display | CPU-only selection, cold probe, retry/teardown, real hardware permutation/scaling/performance | 42 selected GPU/CPU/imaging/process/architecture tests passed; QEMU has no exposed hardware GPU; hardware acceptance remains unverified |
 | Page graph/history | Atomic batch, soft deletion/restore, order/import branch disposal, crop/axes, history budget | 14 DocumentEditingStateTests passed, including atomic annotation style/history and ordinal group identity |
 | Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Official Unicode17 bidi corpus and sampled native typography passed; embedded RGB24 DIB keep/D4/Burn/unsupported matrix passed; wider font/DIB profiles pending |
-| Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
+| Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed; actual synthetic SQL revision-conflict and current stamp-rights revocation GUI passed; production integration remains unverified |
 | Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 38 native tests passed in focused runs. WIC independently confirms TIFF order/crop/rotation/DPI/pixels and embedded-image Burn color/transparency; literal source-format records verify exact Keep and all eight physical D4 transformations. PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed/client raster conversion, grayscale/bilevel TIFF and DSP/ordinary stamp decode/transparency/recovery passed. Wider fidelity matrix pending |
 | Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 22 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks/scopes, legacy range selection, detached dialogs/author filter, prepared receipt after passive publication and leave deadline without orphaning accepted work |
 | DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; five actual DSP and six ordinary-catalog pointer/SQL/history/removal/ACL-revocation/shutdown GUI checks passed |
 | WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | 21 full-run checks using actual legacy-shaped context menus, with no bottom action panel, plus nine earlier targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
-| Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
+| Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, cache off; opening 5094 ms, page-200 workflow 5674 ms including automation. Idle UI CPU 0 ms/5014 ms; acknowledged UIA range-input p95 10.8923 ms; busy preparation query 60.205 ms. Actual exited output-worker peak working set 87068672 bytes/peak commit 58720256 bytes; cold storage, physical-keyboard latency and whole-app allocation profiling remain gates |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
 or production parity. Full-page cache remains off. Hardware tests unavailable on
@@ -244,4 +256,39 @@ TIFF, opening took 5280 ms and page-200 navigation 5490 ms including automation;
 the surviving worker: 74952704/75497472 bytes. This does not capture exited
 editing-worker peaks, cold storage or independent PDF pixel/hardware-GPU parity.
 
-Embedded-image/ordinary-stamp follow-up: 14 new real-worker cases passed (156 focused B12 tests total). The combined 55-case native/catalog/rollback-SQL/architecture run passed with no skips in 45 seconds. RGB24 Wang Keep retains every original byte; eight physical transforms have literal expected bounds/rotation and preserve DIB/reserved/group/index bytes. WIC independently confirms Burn colors and bottom-left transparency. Unsupported compression/huge dimensions/truncated rows refuse preview/Burn without output leaks; unsupported TIFF→PDF Keep does not discard the embedded resource. Six ordinary-stamp GUI checks passed (~46 s), including actual current-rights revocation; screenshots inspected and zero-signature/source-hash cleanup verified. Wider DIB/font profiles, editing-source conflict GUI and performance limits remain explicit, with no production parity claim.
+Embedded-image/ordinary-stamp follow-up: 14 new real-worker cases passed (156 focused B12 tests total). The combined 55-case native/catalog/rollback-SQL/architecture run passed with no skips in 45 seconds. RGB24 Wang Keep retains every original byte; eight physical transforms have literal expected bounds/rotation and preserve DIB/reserved/group/index bytes. WIC independently confirms Burn colors and bottom-left transparency. Unsupported compression/huge dimensions/truncated rows refuse preview/Burn without output leaks; unsupported TIFF→PDF Keep does not discard the embedded resource. Six ordinary-stamp GUI checks passed (~46 s), including actual current-rights revocation; screenshots inspected and zero-signature/source-hash cleanup verified. Wider DIB/font profiles and performance limits remain explicit, with no production parity claim.
+
+Source-conflict follow-up: five finite GUI checks passed (~33 s), artifact
+`%TEMP%/docview-editor-conflict-ui-28911f023b2b4d818700ce73834febcc`. An actual
+conditional synthetic description UPDATE with original triggers active invalidates
+the full captured revision. The next mutation freezes the editor and retains its
+dirty draft; Cancel retains the owner, explicit Discard drains it, and reopen gets
+fresh history. Owned app/workers exit; parent cleanup confirms exact description
+restored and source hash unchanged. Audit timestamps may advance; no whole-DB
+restore or production conflict parity is claimed. Conflict screenshot inspected.
+
+## B12 supported-capability stand acceptance — 2026-10-05
+
+The complete 22-check GUI passed in approximately258 seconds:
+`%TEMP%/docview-editor-ui-f6ee189e160c49d38a6b86d4eee37cf7`.
+All source hashes remained exact and all owned processes exited. A prior run
+failed while traversing a disappearing UIA popup; the failure screenshot showed
+the menu already closed and crop recorded. The harness now captures the distinct
+owned popup HWND while open and verifies its actual hidden/destroyed state after
+Invoke/Escape. It does not force-close menus or suppress scenario failures.
+
+157 focused B12 cases have passed, including the additional real exited-worker
+counter/redaction case. The 18-case diagnostics/compliance/architecture/process
+regression passed with no skips. The final heavy run records UI working set
+382586880 bytes and its observed process peak486195200 bytes. Short-lived native
+output-worker peaks are now actual Windows high-water counters, not surviving-
+worker samples. They do not measure managed allocations or simultaneous total
+application peak. Idle CPU reflects Windows counter resolution; input is UIA
+SetValue/read acknowledgement, not physical keyboard-to-paint latency.
+
+B12.01/.02 are StandVerified for the documented admitted format/annotation
+profiles and CPU fallback. Unsupported profiles explicitly refuse processing,
+rather than silently losing content. Remaining wider font/DIB and independent PDF
+pixel corpus, hardware GPU, cold storage and production permission/visual checks
+are named B20/production gates. Archive save/checkpoint belongs to B13, physical
+DB-stamp export to B14/B17. These boundaries do not assert overall migration done.

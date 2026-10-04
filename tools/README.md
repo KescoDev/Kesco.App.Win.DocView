@@ -272,6 +272,11 @@ actual group-dialog cancellation, and measures the guarded 100 MB/200-page TIFF
 editor with full-page cache explicitly off. Timing includes UI automation and
 does not represent cold-disk throughput; realized visual count and process
 memory are saved beside screenshots.
+The full run also records a five-second idle CPU sample, acknowledged range-field
+UIA input latency and actual exited editing-worker high-water counters from Debug
+logs. These are not cold-storage, physical-keyboard or whole-application allocation
+measurements. Context-menu closure uses the captured distinct owned popup HWND;
+the script never traverses the destroyed popup peer or force-closes it to pass.
 Use `-ViewsOnly` for the shorter supervised standalone/multi-view, native picker,
 menu and stamp chooser regression. It reports this narrower scope explicitly and
 still requires actual window/process exit and unchanged fixture hashes.

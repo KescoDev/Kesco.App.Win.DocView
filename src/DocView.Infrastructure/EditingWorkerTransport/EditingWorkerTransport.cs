@@ -173,7 +173,18 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
                 { logger.LogWarning("Editing worker termination failed with {ExceptionType}", error.GetType().Name); }
             }
-            logger.LogInformation("Editing worker {Mode} ended {Outcome} in {ElapsedMs} ms", mode, outcome, watch.ElapsedMilliseconds);
+            // Observability borrows the retained native process handle; it never changes the request's receipt/error.
+            try
+            {
+                if (started && logger.IsEnabled(LogLevel.Debug))
+                {
+                    var metrics = WindowsEditingWorkerMetrics.ReadExited(process);
+                    RuntimeDiagnosticEvents.EditingWorkerResources(logger, mode, metrics is not null,
+                        metrics?.PeakWorkingSetBytes ?? 0, metrics?.PeakCommittedBytes ?? 0, metrics?.CpuMs ?? 0);
+                }
+                logger.LogInformation("Editing worker {Mode} ended {Outcome} in {ElapsedMs} ms", mode, outcome, watch.ElapsedMilliseconds);
+            }
+            catch { /* Diagnostic sinks must not replace a native result or its original exception. */ }
         }
     }
 

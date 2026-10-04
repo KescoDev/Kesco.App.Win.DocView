@@ -17,6 +17,18 @@ if(-not $ScenarioWorker){
     return
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class DocViewEditorPopupProbe {
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+    public static bool IsVisibleOwned(long window, int owner) {
+        uint actual; GetWindowThreadProcessId(new IntPtr(window), out actual);
+        return actual == (uint)owner && IsWindowVisible(new IntPtr(window));
+    }
+}
+'@
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $script:version=0;$script:handle=0;$process=$null;$children=[Collections.Generic.List[Diagnostics.Process]]::new();$checks=[Collections.Generic.List[string]]::new()
@@ -96,17 +108,32 @@ try{
         Step ('open legacy '+$Kind+' context menu')
         $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $Window -AutomationId $target -Key SHIFT+F10 -TimeoutSeconds 8
         Wait {$null -ne (Dialog $menuId)} ('actual '+$Kind+' menu opened')
+        $script:editorMenu=Dialog $menuId
+        $popup=$script:editorMenu;$script:editorMenuHandle=0
+        for($depth=0;$popup -and $depth -lt 32;$depth++){
+            $candidate=[long]$popup.Current.NativeWindowHandle
+            if($candidate -ne 0){$script:editorMenuHandle=$candidate;break}
+            $popup=[Windows.Automation.TreeWalker]::RawViewWalker.GetParent($popup)
+        }
+        if($script:editorMenuHandle -eq 0 -or $script:editorMenuHandle -eq $Window -or
+            -not [DocViewEditorPopupProbe]::IsVisibleOwned($script:editorMenuHandle,$process.Id)){
+            throw 'Expected a distinct visible popup owned by the editor process'
+        }
     }
     function MenuItem([string]$Id){
-        foreach($menuId in @('Editor.PageMenu','Editor.ThumbnailMenu')){
-            $menu=Dialog $menuId
-            if($menu){$item=$menu.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id));if($item){return $item}}
-        };return $null
+        if(-not $script:editorMenu){throw 'Open the actual editor menu before querying its actions'}
+        return $script:editorMenu.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
+    }
+    function WaitEditorMenuClosed([string]$Expected){
+        # A destroyed WPF popup can stall a UIA tree traversal. Verify its captured HWND
+        # became hidden/destroyed instead; do not query a disposed peer or force closure.
+        Wait {-not [DocViewEditorPopupProbe]::IsVisibleOwned($script:editorMenuHandle,$process.Id)} $Expected
+        $script:editorMenu=$null;$script:editorMenuHandle=0
     }
     function DismissEditorMenu([long]$Window=$script:handle){
         Step 'dismiss actual editor context menu'
         $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $Window -Key ESC -TimeoutSeconds 8
-        Wait {$null -eq (Dialog 'Editor.PageMenu') -and $null -eq (Dialog 'Editor.ThumbnailMenu')} 'editor context menu closed'
+        WaitEditorMenuClosed 'editor context menu closed'
     }
     function MenuAction([string]$Id,[string]$Kind='Page',[long]$Window=$script:handle){
         OpenEditorMenu $Kind $Window
@@ -114,7 +141,7 @@ try{
         Step ('invoke actual legacy context action '+$Id)
         # The independent scenario supervisor also bounds a blocked UIA provider invocation.
         (MenuItem $Id).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-        Wait {$null -eq (Dialog 'Editor.PageMenu') -and $null -eq (Dialog 'Editor.ThumbnailMenu')} 'invoked context menu actually closed'
+        WaitEditorMenuClosed 'invoked context menu actually closed'
     }
     function EditorLayout([long]$Window,[string]$Name){
         Step 'verify compact legacy editor composition'
@@ -246,6 +273,20 @@ try{
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Editor.PageNumber' -Text '200' -TimeoutSeconds 8
     GoEditorPage;Wait {-not (Find 'Editor.Next').Current.IsEnabled -and (EditorPixels 200)} 'large editor last-page pixels ready' 50
     $jumpMs=$stressWatch.ElapsedMilliseconds;Snapshot 'large-editor-page-200';CaptureWorkers;$process.Refresh()
+    Step 'measure idle CPU and actual UIA range input roundtrip'
+    $cpuBefore=$process.TotalProcessorTime.TotalMilliseconds;$idleWatch=[Diagnostics.Stopwatch]::StartNew()
+    Start-Sleep -Milliseconds 5000
+    $process.Refresh();$idleCpuMs=$process.TotalProcessorTime.TotalMilliseconds-$cpuBefore;$idleWindowMs=$idleWatch.ElapsedMilliseconds
+    $rangeBox=Find 'Editor.PageRanges';$rangePattern=$rangeBox.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+    $originalRange=$rangePattern.Current.Value;$inputSamples=[Collections.Generic.List[double]]::new()
+    try{foreach($value in @('1','2','1-3','10','200','1','1-200','2','1','200')){
+        $inputWatch=[Diagnostics.Stopwatch]::StartNew();$rangePattern.SetValue($value)
+        if($rangePattern.Current.Value -ne $value){throw 'Editor range input was not acknowledged'}
+        $inputSamples.Add($inputWatch.Elapsed.TotalMilliseconds)
+    }}finally{$rangePattern.SetValue($originalRange)}
+    $sortedInputs=@($inputSamples | Sort-Object);$inputP95Ms=$sortedInputs[[int][Math]::Ceiling($sortedInputs.Count*0.95)-1]
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-responsiveness.json') ([pscustomobject]@{IdleWindowMs=$idleWindowMs;IdleUiCpuMs=$idleCpuMs;InputSamplesMs=$inputSamples;InputP95Ms=$inputP95Ms;InputMeasuredThroughUIA=$true;PhysicalKeyboardLatencyMeasured=$false;ColdDisk=$false})
+    $checks.Add('large-editor-idle-cpu-and-acknowledged-range-input-measured')
     $memory=@(foreach($child in $children){if(-not $child.HasExited){$child.Refresh();[pscustomobject]@{ProcessId=$child.Id;WorkingSetBytes=$child.WorkingSet64;PeakWorkingSetBytes=$child.PeakWorkingSet64}}})
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-performance.json') ([pscustomobject]@{CompressedBytes=$fixtures['DV-TEST-119'].Bytes;Pages=200;OpenWorkflowMs=$openMs;JumpWorkflowMs=$jumpMs;TimingIncludesAutomation=$true;ColdDisk=$false;RealizedThumbnailRows=$realized.Count;FullPageCacheEnabled=$false;UiWorkingSetBytes=$process.WorkingSet64;UiPeakWorkingSetBytes=$process.PeakWorkingSet64;Workers=$memory})
     $checks.Add('large-editor-lazy-200-pages-and-last-page-pixels')
@@ -352,6 +393,9 @@ try{
     Wait {-not (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'native output action still running before close' 5
     CaptureWorkers
     if((InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled){throw 'Preparation finished before busy-close request'}
+    Step 'measure dispatcher accessibility responsiveness during native preparation'
+    $busyUiWatch=[Diagnostics.Stopwatch]::StartNew();$busyCaption=(InWindow $editorHandle 'Editor.PageRanges').Current.Name
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-busy-responsiveness.json') ([pscustomobject]@{UiAQueryMs=$busyUiWatch.Elapsed.TotalMilliseconds;PreparationBusyObserved=$true;PhysicalKeyboardLatencyMeasured=$false})
     $closeRequestedUtc=[DateTime]::UtcNow;$closeWatch=[Diagnostics.Stopwatch]::StartNew()
     Act 'close' '' $editorHandle
     Wait {$null -ne (Dialog 'Editor.Draft.Window')} 'busy close drains accepted native action then reviews draft' 60
@@ -366,6 +410,9 @@ try{
     foreach($fixtureRow in $fixtures.Values){if((Get-FileHash -LiteralPath $fixtureRow.Path -Algorithm SHA256).Hash -ne $fixtureRow.Hash){throw 'Source document changed'}};$checks.Add('all-fixture-sources-unchanged')
     $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl' -Recurse|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Critical','Fatal')}){throw 'Unexpected editor error/critical log'}
+    $workerPeaks=@($records|Where-Object{$_.Properties.EventId.Id -eq 2203})
+    if($workerPeaks.Count -eq 0 -or @($workerPeaks|Where-Object{$_.Properties.MetricsAvailable -eq $true}).Count -eq 0){throw 'No actual exited editing-worker memory evidence'}
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-exited-worker-peaks.json') ([pscustomobject]@{Records=@($workerPeaks|ForEach-Object{[pscustomobject]@{Mode=$_.Properties.Mode;Available=$_.Properties.MetricsAvailable;PeakWorkingSetBytes=$_.Properties.PeakWorkingSetBytes;PeakCommittedBytes=$_.Properties.PeakCommittedBytes;CpuMs=$_.Properties.CpuMs}});WholeApplicationPeakMeasured=$false;ManagedOnlyAllocationMeasured=$false})
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;ViewsOnly=[bool]$ViewsOnly;ProductionParity=$false;HardwareGpuVerified=$false;ArchiveSaveTested=$false})
 }catch{
     $failure=$_;if($handle -and $process -and -not $process.HasExited){try{Snapshot 'failure'}catch{}}

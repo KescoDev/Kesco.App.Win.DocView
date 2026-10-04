@@ -2,8 +2,8 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Typed, fixed-template startup contracts; caller passes policy facts, never config/CLI text.</summary>
-/// <remarks>Used only by Program's composition. Generated methods retain standard ILogger/EventId semantics
+/// <summary>Typed diagnostic contracts for startup policy and technical adapter outcomes; no config/CLI or document text.</summary>
+/// <remarks>Used by Program composition and the one-shot imaging transport. Generated methods retain standard ILogger/EventId semantics
 /// and are covered by the common classification/redaction pipeline. Business events follow the same approach
 /// in their owning Application module, without referencing Infrastructure.</remarks>
 public static partial class RuntimeDiagnosticEvents
@@ -20,4 +20,9 @@ public static partial class RuntimeDiagnosticEvents
     /// <summary>Reports only a reviewed parser outcome code; no configured codepage, path, environment text or exception details.</summary>
     [LoggerMessage(2202, LogLevel.Warning, "Annotation configuration rejected: {IssueCode}; source encoding remains unknown unless explicitly overridden")]
     public static partial void AnnotationConfigurationIssue(ILogger logger, string issueCode);
+
+    /// <summary>Optional actual high-water counters after one owned imaging worker exits; zero fields with MetricsAvailable=false are never measured peaks.</summary>
+    [LoggerMessage(2203, LogLevel.Debug, "Editing worker resources: {Mode}; counters available {MetricsAvailable}; peak working set {PeakWorkingSetBytes}; peak commit {PeakCommittedBytes}; CPU {CpuMs} ms")]
+    internal static partial void EditingWorkerResources(ILogger logger, string mode, bool metricsAvailable,
+        long peakWorkingSetBytes, long peakCommittedBytes, long cpuMs);
 }

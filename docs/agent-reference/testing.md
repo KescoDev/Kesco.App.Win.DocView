@@ -9,11 +9,12 @@ Key logic in the modernized projects must be covered by automated tests.
 Tests are not optional documentation or cleanup work; they are part of the
 implementation and part of the definition of done.
 
-Coverage is scheduled after the complete planned logic migration, according to
-the active user decision above. During the implementation phase, record coverage
-debt and continue the next planned logic stage; do not mark unverified features as
-verified or production-ready. The final testing phase must cover all required
-logic and resolve regressions before the overall migration is considered complete.
+For each stage, complete its planned logic, then its legacy-shaped visual layout,
+then new automated tests and finite supervised GUI scenarios. Debug and verify
+the stage before the local commit and transition to the next stage. Existing
+regression tests and builds may run during implementation. Stand verification
+does not establish production parity; unavailable production integrations remain
+named gates. This is the current stage cycle required by the root AGENTS.md.
 
 ### What must be covered
 

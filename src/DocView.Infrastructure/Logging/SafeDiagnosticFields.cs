@@ -15,10 +15,11 @@ internal static class SafeDiagnosticFields
         "Prepared","Dispatched","DroppedCount","WriteFailureCount","FailureCount","Sent","Failed","Suppressed",
         "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId",
         "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
-        "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount"
+        "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
+        "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs"
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
-    {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable"};
+    {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable"};
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
     {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId"};
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)

@@ -2,7 +2,8 @@
 
 Срез 04.10.2026, HEAD `c471f8d`. Это source inventory, **не** приёмка B12,
 не native fidelity/performance proof и не подтверждение production parity.
-Сценарии B12.01/.02 остаются InProgress; новые tests/GUI ещё не выполнялись.
+Это исторический inventory до visual/tests. Текущий статус B12.01/.02 —
+StandVerified для admitted capabilities; [приёмка и оставшиеся gates](document-editor-acceptance.md).
 Порядок [задания](document-editing-assignment.md): логика → visual → tests/GUI.
 
 ## Реализованные assigned contracts
