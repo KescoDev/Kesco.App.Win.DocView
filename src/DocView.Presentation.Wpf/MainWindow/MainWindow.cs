@@ -324,7 +324,12 @@ internal sealed partial class MainWindow : Window
             if (e.Key == Key.F3) { e.Handled = true; await ((AsyncUiCommand)searchDocuments.Command).ExecuteAsync(); }
             if (e.Key == Key.F4) { e.Handled = true; if (groupingButton?.Command is AsyncUiCommand grouping) await grouping.ExecuteAsync(); }
             if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; if (filterButton?.Command is AsyncUiCommand filter) await filter.ExecuteAsync(); }
-            if (e.Key == Key.Escape) { e.Handled = true; workspace.Cancel(); }
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                // Window preview routing precedes the child gesture handler; Escape must not clear its document/frame.
+                if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();
+            }
             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
             if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; await RunAsync(OpenCurrentDocumentAsync); }
             if (Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)

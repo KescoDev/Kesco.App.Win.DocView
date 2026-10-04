@@ -265,3 +265,12 @@ It uses the same independent 240/35-second supervisor and 25-second state waits.
 Screenshots/geometry accompany five workflow checks; matched legacy baseline is
 still required. Run GUI timing checks separately from heavy imaging/test suites.
 
+
+`Test-DocViewStamps.ps1` runs the real DSP pointer/Escape, SQL receipt, undo/redo
+and signature-panel removal on unsigned synthetic PDF 125. Run separately from
+other GUI/SQL mutation scenarios. The independent 240/45-second supervisor and
+parent-owned guarded cleanup handle unexpected forms and worker failures. Only
+new actor-owned DSP rows for the exact fixture image may be removed; existing
+signatures cause refusal. Source hash and actual process/worker shutdown are
+required. Screenshots, results and cleanup receipt stay in TEMP. No ordinary
+stamp catalog is seeded and no physical export or production parity is claimed.

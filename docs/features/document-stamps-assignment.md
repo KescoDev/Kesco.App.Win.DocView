@@ -528,3 +528,16 @@ existing4 ArchitectureTests PASS (20ms),26 original PNG hashes verified.
 server-selected angle/actual row, signed-source placement без physical rewrite,
 crop/rotation/asymmetric DPI/PDF200 mapping, dirty save failure, move conflicts,
 удаление/поздние подписи, отсутствие утечки данных и конечное завершение GUI.
+
+## Проверка pointer GUI (04.10.2026)
+
+WPF chooser и pointer подключены; текущие результаты заменяют исторические
+пометки «не подключено» выше. `tools/Test-DocViewStamps.ps1` прошёл пять проверок
+на синтетическом PDF: Escape без записи и без потери страницы, фактическая запись
+ДСП, undo/redo с новым ID и прежней геометрией, удаление через панель подписей,
+завершение приложения/worker. AutomationPeer делает transient Grid доступным UIA;
+Window PreviewKeyDown сначала отменяет размещение, затем общий документный запрос
+только при отсутствии размещения. DB/API/права и формат штампа не изменены.
+Архивный файл неизменен; исходные триггеры работают; cleanup удаляет только новые
+DSP fixture rows. Каталожные штампы, physical export и production parity отдельно.
+Подробные границы: [acceptance ledger](document-editor-acceptance.md).

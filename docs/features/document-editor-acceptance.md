@@ -12,7 +12,7 @@ Builds and existing tests do not close these entries.
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
 | Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 24 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed/client raster conversion, grayscale/bilevel TIFF and DSP/ordinary stamp decode/transparency/recovery passed. Embedded-note images and wider fidelity matrix pending |
 | Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 15 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks, detached dialogs/author filter and leave deadline without orphaning accepted work |
-| DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; actual pointer placement GUI pending |
+| DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; five actual DSP pointer/SQL/history/removal/shutdown GUI checks passed |
 | WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | 19 full-run checks after compact legacy layout plus nine earlier targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
@@ -175,3 +175,19 @@ transition to enable Rotate; the preceding attempt correctly refused a disabled 
 The UI launcher also preserves the original operation outcome when a redirected TEMP
 file remains locked during cleanup; it does not mask an operation timeout with deletion.
 Matched loaded-document legacy/high-DPI pixel comparison remains unverified.
+
+DSP GUI follow-up: five supervised checks passed in ~31 seconds on guarded local
+synthetic PDF 125. Artifact: %TEMP%/docview-stamps-ui-6c8498cb1d564f53a925b009c01b983c.
+The real pointer preview and committed overlay were inspected; Escape cancelled
+without writing, placement returned an actual SQL identity, undo removed it, redo
+restored the same actor/page/position/zoom with a new identity, and the signature
+panel removed the actor-owned DSP. Non-message history currently refreshes the
+archive and clears its card; the scenario explicitly reselects the surviving row.
+
+Two GUI defects were corrected: the transient pointer Grid now exposes an
+accessibility peer; the main window gives pointer cancellation priority over its
+global Escape handler, preserving the displayed document. Actual application and
+native-worker exit, no error logs, zero remaining fixture signatures and unchanged
+source SHA256 were verified. Cleanup is independently owned by the parent supervisor,
+scoped to new DSP identities on the guarded fixture, and uses original SQL triggers.
+This is not ordinary-catalog pointer coverage, physical stamped export or production parity.

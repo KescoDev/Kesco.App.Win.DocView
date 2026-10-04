@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -16,6 +17,16 @@ namespace DocView.Presentation.Wpf;
 /// Source/page/viewport invalidation resolves cancellation and releases every pixel reference and listener.</remarks>
 internal sealed class StampPlacementVisual : Grid, IDisposable
 {
+    /// <summary>Exposes the interactive pointer surface to accessibility and bounded GUI scenarios; Grid alone has no peer.</summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new PlacementPeer(this);
+
+    private sealed class PlacementPeer(StampPlacementVisual owner) : FrameworkElementAutomationPeer(owner)
+    {
+        protected override string GetClassNameCore() => nameof(StampPlacementVisual);
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+        protected override bool IsControlElementCore() => true;
+        protected override bool IsContentElementCore() => true;
+    }
     private readonly DocumentStampPlacementViewModel model;
     private readonly PageFrame frame;
     private readonly Image stamp;
