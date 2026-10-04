@@ -235,6 +235,16 @@ is required. Metadata/codec are explicit demo adapters; production URLs are defe
 Both use an independent overall/per-step supervisor; screenshots/reports stay in TEMP.
 Run separately from heavy suites. Details: [B10 validation](../docs/features/document-content-progress.md).
 
+`Test-DocViewEditor.ps1` checks the real B12 inline editor with guarded local
+synthetic SQL fixtures: PDF rotate/undo/redo, dirty-leave Cancel/Discard,
+output-options cancellation and TIFF flip/navigation/delete/undo. Its independent
+300/70-second overall/step supervisor treats an unclosed dialog or menu as a
+failure. Success requires actual application/native-worker exit, clean logs and
+unchanged source hashes. Run on the interactive desktop separately from heavy
+suites; screenshots/reports remain in TEMP. Archive save, hardware GPU, broader
+notes/multi-view/picker scenarios and legacy visual parity are separate checks:
+[B12 acceptance](../docs/features/document-editor-acceptance.md).
+
 `Test-DocViewTypeLookup.ps1` follows selected-types → three-section chooser →
 return/cancel/OK, flags/duplicate removal and close of all nested owned windows.
 It uses the same independent 240/35-second supervisor and 25-second state waits.
