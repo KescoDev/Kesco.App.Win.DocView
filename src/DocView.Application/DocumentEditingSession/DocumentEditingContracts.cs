@@ -82,8 +82,10 @@ public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int Clockwis
 public sealed record FlipEditingPagesHorizontal(ImmutableArray<Guid> Pages) : EditingRequest;
 /// <summary>Toggles original vertical axes for one whole selected-page action.</summary>
 public sealed record FlipEditingPagesVertical(ImmutableArray<Guid> Pages) : EditingRequest;
-/// <summary>Sets one positive fully bounded original-space crop; viewport conversion belongs to presentation.</summary>
-public sealed record CropEditingPage(Guid Page, EditingRectangle Crop) : EditingRequest;
+/// <summary>Sets a source rectangle only for the exact graph revision used by the displayed selection (DIV-105).</summary>
+/// <remarks>The single-writer session rejects stale capture before mutation; caller must recapture after
+/// another view changes the graph. Source units/integral raster rules remain Domain-owned, without dispatch rounding.</remarks>
+public sealed record CropEditingPage(Guid Page, long ExpectedRevision, EditingRectangle Crop) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Restores original source bounds, retaining orientation and colour.</summary>
 public sealed record UncropEditingPages(ImmutableArray<Guid> Pages) : EditingRequest;
 /// <summary>Excludes selected pages from output, including an allowed reversible empty graph.</summary>

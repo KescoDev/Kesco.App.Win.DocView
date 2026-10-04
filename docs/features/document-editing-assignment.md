@@ -540,6 +540,26 @@ close/open, общий undo из разных windows, Cancel последнег
 version race, excluded-page restore selection, ближайшая included страница после
 удаления, no eager page visuals и observed pump/task cleanup.
 
+## Crop selection revision seam (04.10.2026, до реализации)
+
+Перед визуальным pointer adapter устранить отсутствующий revision contract crop:
+`CropEditingPage` реализует IEditingRevisionRequest; общая single-writer очередь
+отклоняет stale capture до mutation. Portable `EditorCropIntent` содержит page/
+revision/source bounds. Core CropCommand принимает только этот captured intent,
+проверяет active page/current revision и валидные native bounds, не создаёт запрос
+для другой active page при delayed menu/dialog invocation (DIV-105).
+
+Core capture требует текущий authorized rendered page и валидные source bounds;
+не включает viewport DPI/scroll, скрытое округление или clipping. Raster integral
+crop и fractional PDF crop остаются Domain контрактами; будущий portable selection
+adapter должен явно определить pixel snapping после полного legacy path анализа.
+Queue state check остаётся окончательным, GUI CanExecute не предоставляет authority.
+Тесты queued race/cancel/history и GUI следуют complete logic/visual B12.
+
+Crop revision seam реализован в Application request и portable captured command;
+Release 0 warnings/errors, focused format/verify и четыре существующих
+ArchitectureTests PASS. Это не новый queued-race/GUI тест; B12 InProgress.
+
 ## Приёмка
 
 - Identity/order/whole-action undo/redo, reset redo, bounded history dirty

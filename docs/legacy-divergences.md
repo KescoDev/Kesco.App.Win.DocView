@@ -2074,3 +2074,23 @@ unmodified original passthrough остаётся возможен. Статус:
 - Проверка: B12 test phase — BMP ppm/PNG pHYs/JPEG EXIF с unequal XY density,
   crop/90° turns, source SHA и independent PDF-reader physical/pixel acceptance.
   Реализация строится; нового native/independent-reader evidence пока нет.
+
+## DIV-105 — crop принимается только для ревизии, по которой сделано выделение
+
+- Дата: 04.10.2026. Решение Codex по делегированию для любого DIV, до реализации.
+- Источник: `PageModel.SetCropRectangle` 769–773 присваивает текущий
+  `rectangleSelectionInner`; `DocumentImageEditorControl.CreateCropMenuItem`
+  1851–1872 читает model и применяет crop без version contract. Это синхронный
+  legacy путь, не подтверждение поведения нескольких async/shared редакторов.
+- Решение: captured crop intent содержит stable page ID, source rectangle и
+  exact graph revision. View не подменяет устаревший intent текущей страницей;
+  Application проверяет revision на позиции единственной mutation queue.
+  После конкурирующего crop/rotate/undo/insert crop возвращает StateChanged,
+  не изменяет graph/dirty/history и не переносится автоматически в новую ревизию.
+- Причина: source-space выделение связано с показанным кадром; shared owner и
+  async очередь не должны незаметно применить жест к другому состоянию страницы.
+  Обычный crop сохраняет ранее заданные bounds/integral-pixel rules DIV-082;
+  никаких скрытых clipping/rounding при dispatch. Retry требует нового выделения.
+- Приёмка B12 после полной logic/visual: queued crop с intervening transform/undo,
+  смена active page/frame/authority, valid crop и whole-action undo, finite GUI.
+  Новое concurrency/GUI evidence ещё не получено; это не прежний runtime defect.

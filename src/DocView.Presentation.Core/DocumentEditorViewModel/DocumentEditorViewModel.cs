@@ -9,6 +9,9 @@ namespace DocView.Presentation.Core;
 /// <summary>Captured explicit local import selection; the technical adapter alone resolves its opaque token.</summary>
 public sealed record EditorImportIntent(EditingImportSelection Source, ImmutableArray<int> SourcePages, Guid? BeforePage);
 
+/// <summary>Source-space selection bound to its stable page and displayed graph revision; delayed menus cannot retarget another page.</summary>
+public sealed record EditorCropIntent(Guid Page, long Revision, EditingRectangle SourceBounds);
+
 /// <summary>Portable page editor state, typed commands and guarded view lifetime for one borrowed shared draft.</summary>
 /// <remarks>Created on a serialized presentation context after the common host attaches this view. Selection,
 /// current page and errors are window-local; edits/history/output choices belong to the Application owner. One
@@ -47,8 +50,9 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         LaterCommand = Command(_ => new ShiftEditingPage(ActivePage!.Id, 1), _ => CanShift(1));
         UndoCommand = Command(_ => new UndoEditing(), _ => State?.Graph.CanUndo == true);
         RedoCommand = Command(_ => new RedoEditing(), _ => State?.Graph.CanRedo == true);
-        CropCommand = Command(parameter => new CropEditingPage(ActivePage!.Id, (EditingRectangle)parameter!),
-            parameter => ActivePage is { IsIncluded: true } && parameter is EditingRectangle);
+        CropCommand = Command(parameter => { var intent = (EditorCropIntent)parameter!; return new CropEditingPage(intent.Page, intent.Revision, intent.SourceBounds); },
+            parameter => parameter is EditorCropIntent intent && ActivePage is { IsIncluded: true } page && page.Id == intent.Page &&
+                State?.Graph.Revision == intent.Revision && page.Geometry.AllowsCrop(intent.SourceBounds));
         ColorCommand = Command(parameter => new ColorEditingPages(Selected(), (EditingColorMode)parameter!),
             parameter => HasIncludedSelection && parameter is EditingColorMode color && Enum.IsDefined(color));
         OutputCommand = Command(parameter => new ChangeEditingOutput((EditingOutputFormat)parameter!),
@@ -133,6 +137,18 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     {
         var page = ActivePage ?? throw new InvalidOperationException("No active editing page.");
         return page.Transform.SelectionToSource(displayedNativeSelection, page.Crop);
+    }
+
+    /// <summary>Captures a crop after explicit viewport/source conversion, only while its authorized displayed frame remains current.</summary>
+    /// <remarks>No rounding or clipping is hidden here. Raster source bounds must already be integral;
+    /// PDF points retain fractions. Command/queue checks reject a later graph change rather than recapturing it.</remarks>
+    public EditorCropIntent CaptureCropIntent(EditingRectangle sourceBounds)
+    {
+        if (!CanEdit || ActivePage is not { IsIncluded: true } page || State is not { } state ||
+            CurrentRenderedPage is not { } rendered || rendered.Page != page.Id || rendered.GraphRevision != state.Graph.Revision)
+            throw new InvalidOperationException("Crop selection frame is not current.");
+        if (!page.Geometry.AllowsCrop(sourceBounds)) throw new ArgumentException("Crop lies outside the native page.", nameof(sourceBounds));
+        return new(page.Id, state.Graph.Revision, sourceBounds);
     }
     /// <summary>Explicit window/document leave; drains accepted local commands before reviewing the actual draft.</summary>
     public async Task<bool> PrepareLeaveAsync(EditingLeaveReason reason, CancellationToken token)
