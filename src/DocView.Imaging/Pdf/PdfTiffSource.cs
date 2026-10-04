@@ -6,9 +6,10 @@ namespace DocView.Imaging;
 /// <summary>Owned classic TIFF source guard/index and page-local native sample borrows for admitted TIFF-to-PDF preparation.</summary>
 /// <remarks>Constructed lazily by the isolated PDF writer. Source guards survive closed output inspection;
 /// each selected-page decoder/block cache is disposed before the next page. Unknown profiles/metadata or
-/// retained original Wang layers cannot be silently dropped. New PDF notes use the common physical/vector
-/// authoring path. This is the first bounded conversion capability (DIV-109), not general TIFF/PDF parity.</remarks>
-internal sealed class PdfTiffSource : IDisposable
+/// retained unsupported Wang layers cannot be silently dropped. Canonical original/edited and new PDF notes
+/// use common physical/vector authoring, preserving source creation metadata (DIV-110). Broader
+/// profile/orientation/layer conversion is separate from this bounded capability (DIV-109).</remarks>
+internal sealed partial class PdfTiffSource : IDisposable
 {
     // Only pixel/container/geometry tags plus the separately validated Wang policy are admitted.
     private static readonly HashSet<ushort> PixelTags =
@@ -28,17 +29,21 @@ internal sealed class PdfTiffSource : IDisposable
         intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
         long pixels = checked((long)intent.Crop.Width * (long)intent.Crop.Height);
         if (pixels > PdfRasterSource.MaximumPagePixels || page.DpiX is null || page.DpiY is null ||
-            !intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY) ||
-                intent.Edits.Any(edit => edit.SourceOrdinal is not null))) throw new UnsupportedDocumentFeaturesException();
+            !intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY)))
+            throw new UnsupportedDocumentFeaturesException();
         _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
     }
 
     /// <summary>Transfers a private generated native page/proof; the selected native TIFF decoder and its caches end before transfer.</summary>
-    internal (FpdfDocumentT Document, NativeOutputPage Intent, PdfRasterSource.PixelProof Proof) Create(NativeOutputPage intent, CancellationToken token)
+    internal (FpdfDocumentT Document, NativeOutputPage Intent, PdfRasterSource.PixelProof Proof) Create(NativeOutputPage intent,
+        LayerBudget budget, int? sourceCodePage, CancellationToken token)
     {
         var directory = source.ReadDirectory(intent.Page.SourcePageIndex, token);
         if (directory.Tags.Any(tag => !PixelTags.Contains(tag.Number))) throw new UnsupportedDocumentFeaturesException();
-        ValidateLayers(directory, intent, token);
+        var edits = ResolveLayers(directory, intent, budget, sourceCodePage, token);
+        if (!edits.IsDefaultOrEmpty && (intent.Page.DpiX != intent.Page.DpiY || intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY)))
+            throw new UnsupportedDocumentFeaturesException();
+        var resolved = intent with { Edits = edits, RemovedOrdinals = [], HasModifiedLayers = !edits.IsDefaultOrEmpty };
         using var samples = new TiffNativeSamples(source, intent.Page, directory);
         samples.ValidateBurn(intent.Color);
         // This callback lends no decoded cache to PDFium: exactly one BGR row is filled in the caller's buffer.
@@ -53,42 +58,14 @@ internal sealed class PdfTiffSource : IDisposable
                 pixel[..3].CopyTo(row.Slice(index * 3, 3));
             }
         }
-        var created = PdfRasterSource.Create(intent, ReadRow, token);
+        var created = PdfRasterSource.Create(resolved, ReadRow, token);
         try
         {
-            // Original TIFF ordinals have all been explicitly removed or proven absent; they are not indices in the new PDF.
-            var converted = PdfRasterPageConversion.ConvertIntent(intent with { RemovedOrdinals = [] }, created.Page);
+            // Original TIFF ordinals were merged/removed before conversion; every retained layer is now a new native PDF note.
+            var converted = PdfRasterPageConversion.ConvertIntent(resolved, created.Page);
             return (created.Document, converted, created.Proof);
         }
         catch { fpdfview.FPDF_CloseDocument(created.Document); throw; }
-    }
-
-    /// <summary>Refuses unconverted retained Wang data; explicit whole removal alone does not require decoding that opaque payload.</summary>
-    private void ValidateLayers(ClassicTiffOutputSource.Directory directory, NativeOutputPage intent, CancellationToken token)
-    {
-        if (intent.Annotations == NativeAnnotationOutput.Remove) return;
-        var tag = directory.Tags.SingleOrDefault(value => value.Number == 32932);
-        if (tag is null)
-        {
-            if (!intent.RemovedOrdinals.IsDefaultOrEmpty) throw new FileMetadataMismatchException();
-            return;
-        }
-        byte[] data = new byte[checked((int)tag.Bytes)];
-        try
-        {
-            ClassicTiffOutputSource.ReadAt(source.Guard, tag.Position, data); token.ThrowIfCancellationRequested();
-            var envelope = WangAnnotationEnvelope.TakeOwnership(data);
-            if (envelope.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
-            if (envelope.Blocks.IsEmpty)
-            {
-                if (!intent.RemovedOrdinals.IsDefaultOrEmpty) throw new FileMetadataMismatchException();
-                return;
-            }
-            var originals = envelope.Blocks.Where(block => block.Kind == 5).Select(block => block.MarkOrdinal!.Value).ToHashSet();
-            if (originals.Count == 0 || intent.RemovedOrdinals.IsDefaultOrEmpty || !originals.SetEquals(intent.RemovedOrdinals))
-                throw new UnsupportedDocumentFeaturesException();
-        }
-        finally { Array.Clear(data); }
     }
 
     /// <summary>Releases only the owned sealed source guard/index; no source file is deleted or mutated.</summary>

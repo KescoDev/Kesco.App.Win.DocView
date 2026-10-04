@@ -32,12 +32,25 @@ mono samples. A source guard/index survives output inspection; each page owns
 only its bounded TiffNativeSamples strip/tile decoder/cache. The same ROI embedder
 and closed RGB proof serve TIFF/raster input. No intermediate TIFF/PDF file,
 viewport-master or source mutation. Absent/exact empty Wang payload or explicitly
-removed whole original mark set allows new PDF notes; retained original Wang,
+removed whole original mark set allows new PDF notes; retained unsupported Wang,
 unsupported metadata/profile/orientation fails before output publication rather
 than silently dropping data. New notes use the existing Keep/Burn authoring and
 physical crop contract. This is a first bounded capability, with broader cases
 still in B12 Remaining; [assignment](../../docs/features/document-tiff-pdf-assignment.md), DIV-109.
 New native/independent-reader/GUI acceptance is pending.
+
+The canonical original Wang Frame/Marker/Text/Note profile now converts into
+editable native PDF notes as well: original author/index/style/Unicode/bounds and
+positive creation time are preserved; source-target edits/removals/new marks
+merge before physical transformation. Dates use standard UTC CreationDate and
+closed verification. A request-wide additional-note/string budget complements
+the existing appearance limit, including repeated source pages. Reopen verifies
+the resolved full converted layer set, rather than TIFF ordinals/input-only
+edit counts. Unknown flags/dates/rotation/data/fonts/encoding remain explicit
+unsupported. Optional native creation metadata also lets new Wang notes retain
+an explicitly supplied date; existing Wang timestamps cannot be overwritten by
+style/move edits. See the TIFF/PDF assignment and DIV-110. This builds and passes
+existing regressions; new date/layer/native-reader/GUI acceptance remains pending.
 
 PageDecoder.Probe checks one read-only physical copy without decoding its page;
 handle metadata is optional cache evidence, not a content checksum. Unknown stamps

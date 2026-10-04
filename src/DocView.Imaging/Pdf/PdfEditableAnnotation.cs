@@ -70,6 +70,8 @@ internal static class PdfEditableAnnotation
         SetString(annotation, Key, value);
         SetString(annotation, "T", edit.Group ?? string.Empty);
         SetString(annotation, "Contents", edit.Text ?? string.Empty);
+        // TIFF conversion supplies the original first-save instant. Ordinary edits leave an existing PDF date untouched.
+        if (edit.CreationUnixSeconds is { } created) SetString(annotation, "CreationDate", CreationDate(created));
     }
 
     /// <summary>Checks persisted authoring fields and the native Form appearance after closing/reopening output.</summary>
@@ -84,7 +86,8 @@ internal static class PdfEditableAnnotation
             fpdf_annot.FPDFAnnotGetSubtype(annotation) != 13 || fpdf_annot.FPDFAnnotGetFlags(annotation) != 4 ||
             PdfAnnotationMetadataReader.ReadString(annotation, "T", AnnotationInspectionProtocol.MaximumLabelCharacters, true) != (edit.Group ?? string.Empty) ||
             PdfAnnotationMetadataReader.ReadString(annotation, "Contents", AnnotationInspectionProtocol.MaximumTextCharacters, true) != (edit.Text ?? string.Empty) ||
-            fpdf_annot.FPDFAnnotGetObjectCount(annotation) != 1)
+            fpdf_annot.FPDFAnnotGetObjectCount(annotation) != 1 || edit.CreationUnixSeconds is { } created &&
+            PdfAnnotationMetadataReader.ReadString(annotation, "CreationDate", 32, true) != CreationDate(created))
             throw new FileMetadataMismatchException();
         var form = fpdf_annot.FPDFAnnotGetObject(annotation, 0);
         using var rect = new FS_RECTF_(); ushort ignored = 0;
@@ -92,6 +95,10 @@ internal static class PdfEditableAnnotation
             fpdf_annot.FPDFAnnotGetRect(annotation, rect) == 0 || expectedBounds != new NativePdfBox(rect.Left, rect.Bottom, rect.Right, rect.Top))
             throw new FileMetadataMismatchException();
     }
+
+    /// <summary>Maps a preserved positive Wang creation instant to the standard unambiguous UTC PDF date, without local timezone guesses.</summary>
+    private static string CreationDate(int seconds) => DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime
+        .ToString("'D:'yyyyMMddHHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Strict UTF-16 marshaling owns a bounded terminated buffer until the native setter returns.</summary>
     private static void SetString(FpdfAnnotationT annotation, string key, string value)

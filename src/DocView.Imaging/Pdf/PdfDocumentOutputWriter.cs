@@ -29,6 +29,7 @@ public static class PdfDocumentOutputWriter
         var sources = new Source?[plan.Sources.Length]; var counts = new int[plan.Pages.Length];
         var authored = new ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[plan.Pages.Length];
         var rasterProofs = new PdfRasterSource.PixelProof?[plan.Pages.Length];
+        var resolved = new NativeOutputPage?[plan.Pages.Length];
         using var scratch = new RasterTiffDecodeBuffer(plan);
         byte[] buffer = new byte[128 * 1024];
         fpdfview.FPDF_InitLibrary();
@@ -51,9 +52,9 @@ public static class PdfDocumentOutputWriter
                 if (copied != source.Guard.Length) throw new FileMetadataMismatchException();
                 output.Flush(flushToDisk: true);
             }
-            else WritePages(plan, Borrow, counts, authored, rasterProofs, pdfAppearance, token);
+            else WritePages(plan, Borrow, counts, authored, rasterProofs, resolved, pdfAppearance, token);
             token.ThrowIfCancellationRequested();
-            return Reopen(plan, counts, authored, rasterProofs, passthrough, buffer, token);
+            return Reopen(plan, counts, authored, rasterProofs, resolved, passthrough, buffer, token);
         }
         finally
         {
@@ -152,16 +153,19 @@ public static class PdfDocumentOutputWriter
     private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts,
         ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored,
         PdfRasterSource.PixelProof?[] rasterProofs,
+        NativeOutputPage?[] resolved,
         IPdfAnnotationAppearance? pdfAppearance, CancellationToken token)
     {
         var appearanceBudget = new PdfAnnotationAuthoring.Budget();
+        var layerBudget = new PdfTiffSource.LayerBudget(plan);
         var outputDocument = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF output allocation failed.");
         try
         {
             for (int index = 0; index < plan.Pages.Length; index++)
             {
                 token.ThrowIfCancellationRequested(); var original = plan.Pages[index]; var source = borrow(original.Source);
-                using var selected = source.Select(original, token); var intent = selected.Intent;
+                using var selected = source.Select(original, layerBudget, plan.SourceCodePage, token); var intent = selected.Intent;
+                resolved[index] = intent;
                 rasterProofs[index] = selected.Proof;
                 int sourceLayers = ConfirmSourcePage(selected.Document, intent.Page);
                 var onePage = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Native PDF page allocation failed.");
@@ -242,7 +246,7 @@ public static class PdfDocumentOutputWriter
     /// <summary>Requires independently readable closed output, ordered dimensions/layer counts and its actual fingerprint.</summary>
     private static PreparedNativeOutput Reopen(NativeOutputPlan plan, int[] counts,
         ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored, PdfRasterSource.PixelProof?[] rasterProofs,
-        bool passthrough, byte[] buffer, CancellationToken token)
+        NativeOutputPage?[] resolved, bool passthrough, byte[] buffer, CancellationToken token)
     {
         using var guard = File.Open(plan.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (guard.Length is <= 0 || guard.Length > plan.MaximumBytes) throw new IOException("Invalid prepared PDF output length.");
@@ -281,8 +285,9 @@ public static class PdfDocumentOutputWriter
                             throw new IOException("Prepared mono PDF evidence differs.");
                         PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn);
                     }
-                    if (intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty)
-                        VerifyEditedLayers(page, intent.Page.Tiff is null ? intent : intent with { RemovedOrdinals = [] }, authored[index], token);
+                    var layers = resolved[index] ?? intent;
+                    if (layers.Annotations == NativeAnnotationOutput.Keep && !layers.Edits.IsDefaultOrEmpty)
+                        VerifyEditedLayers(page, layers, authored[index], token);
                     metadata.Add(new(index, fpdfview.FPDF_GetPageWidthF(page), fpdfview.FPDF_GetPageHeightF(page), 72, 72,
                         Pdf: PdfNativeGeometry.Read(page)));
                 }
@@ -325,11 +330,11 @@ public static class PdfDocumentOutputWriter
         internal FileStream Guard => guard ?? throw new InvalidOperationException("Row-based source has no passthrough guard.");
 
         /// <summary>Lends a native PDF/JPEG page or transfers one temporary cropped raster/TIFF page to the sequential writer.</summary>
-        internal SelectedPage Select(NativeOutputPage intent, CancellationToken token)
+        internal SelectedPage Select(NativeOutputPage intent, PdfTiffSource.LayerBudget budget, int? sourceCodePage, CancellationToken token)
         {
             if (tiff is not null)
             {
-                var created = tiff.Create(intent, token);
+                var created = tiff.Create(intent, budget, sourceCodePage, token);
                 return new(created.Document, created.Intent, created.Proof, ownsDocument: true);
             }
             bool decodedJpeg = convertedPage is not null && PdfRasterSource.RequiresSamples(intent);

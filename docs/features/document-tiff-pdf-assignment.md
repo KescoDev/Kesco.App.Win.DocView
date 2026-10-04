@@ -56,3 +56,63 @@ geometry/policy/caps, mixed writer routing и closed sample/physical/note eviden
 Focused format/verify, Release build 0 warnings/errors и 33 существующих imaging/
 worker/architecture tests PASS. Они не покрывают новый TIFF→PDF corpus; broader
 original Wang/orientation/profile/metadata и WPF/test-phase остаются в Remaining.
+
+## Следующий logic контракт: известные Wang заметки → PDF (до реализации)
+
+Ограничение DIV-109 снимать только для проверенного canonical профиля.
+Решение [DIV-110](../legacy-divergences.md#div-110--известные-wang-заметки-сохраняются-отдельными-pdf-слоями).
+Source `AnnotationInspectionDecoder.Project`, Wang value reader/native patcher,
+WangAnnotationRasterSource и PDF authoring/metadata повторно прочитаны.
+
+1. Перед source decode проверить complete envelope и explicit removals. Global
+   Remove и уже удалённые opaque ordinals остаются отдельными допустимыми
+   intents. Retained source Frame/Marker/Text/Note требует full value decoding
+   с declared source codepage, no mark/unknown document issues. Group/Index/Text/
+   font/styles не угадывать. Other/Image/Line/unknown сохраняют explicit refusal.
+2. Canonical admission: positive native bounds внутри full source; visible=1,
+   highlighting/transparent=0; font width/escapement/orientation=0 и boolean
+   flags0/1; text orientation/reserved/creation-scale=0, no text tail, points,
+   embedded/filename/hyperlink/unknown data; rotation absent или new canonical
+   1/1000/96×96/96×96/zero reserved. Reserved authoring values должны быть
+   known neutral profile, а не маскироваться в PDF style. Unknown variant fails
+   до файла. Это не permission: Application повторно проверяет текущие права.
+3. Merge original projected marks, supplied source-target edits, removals и
+   new ordinal-free notes **в original source space**, до crop/flips/turns.
+   Target must exist, supported kind/index unchanged, no duplicate/removed target.
+   Native target edits do not round-trip через ANSI writer: source decoding
+   uses codepage, новое PDF text остаётся Unicode. Do not assign current author
+   to untouched marks; supplied author for explicit edit already comes from
+   Application. Stable signed IndexLabel order, old labels retained.
+4. Each retained mark becomes a new editable DocView PDF annotation through
+   the shared physical ConvertEdits/vector authoring. Source creation seconds
+   preserve as standard UTC `/CreationDate`; invalid/unknown original timestamp
+   unsupported until an explicit unknown-time mapping. Optional private
+   NativeAnnotationEdit creation field carries only this immutable metadata,
+   no raw Wang bytes cross IPC/logs. Authoring leaves an existing PDF date intact
+   when field is absent; closed reopen verifies a supplied date.
+5. Isotropic density required for retained/new notes, Keep mirror remains
+   unsupported; Burn authoring/flatten runs after mono base and before native
+   crop/user transforms. Keep preserves hidden/offcrop layers (DIV-084), all
+   notes must fit full source for this new conversion. Full source remains sealed.
+6. Writer owns one request-wide converted-note count/string budget seeded by
+   input edits; reserve only additional retained originals, including repeated
+   included source pages. ≤4096 notes/page, shared maximum edits/8Mi characters
+   per request plus existing appearance budget. Reopen checks the **resolved**
+   converted intent/counts, not old TIFF ordinals or only input edit count.
+   One selected payload/decoded metadata is retained at a time; no tag-wide
+   rewrite, raw binary metadata leak, timers or document history copies.
+
+После всей B12 logic/visual: unchanged/edited/new/deleted notes, original author/
+index/date, strict flags/unknown recovery, Unicode/encoding difference, mono
+coloured notes, Keep/Burn/Remove/offcrop, repeated source budgets, source SHA,
+native/independent-reader fidelity and finite GUI. Новые tests пока не писать.
+
+Canonical layer bridge реализован в `PdfTiffSource.Layers`: original/edited/new
+merge, preserved source author/index/positive creation time, strict neutral
+profile checks, source-declared decoding и Unicode target edits. Resolved PDF
+intent/reopen и whole-request additional-layer/string budget подключены.
+NativeAnnotationEdit optional creation instant использует standard UTC PDF date;
+Wang new record берёт supplied instant или existing first-save timestamp,
+existing timestamps не переписываются. Release 0 warnings/errors, focused format/
+verify и 33 существующих imaging/worker/architecture tests PASS. New source flags/
+date/encoding/mixed/budget/native-reader/GUI corpus не проведён; B12 InProgress.

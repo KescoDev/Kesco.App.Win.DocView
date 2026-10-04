@@ -2186,3 +2186,24 @@ unmodified original passthrough остаётся возможен. Статус:
   B12. Профили/orientations/metadata/original notes остаются в Remaining; после
   всей logic/visual нужны independent-reader/pixel/memory/cancel/finite GUI.
   [Детальное задание](features/document-tiff-pdf-assignment.md).
+
+## DIV-110 — известные Wang заметки сохраняются отдельными PDF слоями
+
+- Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: `ReadWriteDrawExtensions.GetImageModelPdfBytes` → proxy TIFF/T2P
+  или bitmap path не задаёт interoperable editable PDF profile для Wang records;
+  `WangAnnotationRasterSource`/value reader показывают отдельные text/rotation/
+  font/author/index/time fields. DIV-109 первоначально отказывал retained layers.
+- Решение: для проверенного canonical Frame/Marker/Text/Note переносить смысл
+  в собственные native PDF notes, сохраняя author/index/Unicode/styles/geometry
+  и creation seconds в `/CreationDate`. Keep оставляет редактируемые слои; Burn
+  остаётся явным. Untouched note не получает current-user group. Explicit edit
+  text в PDF не обязан быть представим в source ANSI после исходного decoding.
+- Отличия: новый PDF layer/metadata profile вместо original Wang binary tag;
+  source technical reserved/unsupported flags не имитируются и не исчезают
+  silently. Неподдержанный retained объект — explicit refusal, не raster/drop
+  fallback. Unknown dates/codepage/flags/images/lines/rotations остаются gated.
+  Source file/permission/dirty/history/DB schema не меняются этой конверсией.
+- Приёмка после всей B12 logic/visual: known source/edit/new/removed layers,
+  birth/group/index/style/text, caps/repeat/cancel, independent reader и finite
+  GUI. Пока не выполнена; [контракт](features/document-tiff-pdf-assignment.md#следующий-logic-контракт-известные-wang-заметки--pdf-до-реализации).

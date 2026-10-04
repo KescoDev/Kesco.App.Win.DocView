@@ -64,6 +64,8 @@ internal static class WangNativeOutput
                     if (!projected.CanEdit || edit.Kind != projected.Kind || edit.IndexLabel != projected.IndexLabel)
                         throw new UnsupportedDocumentFeaturesException();
                     var attributes = mark.Attributes!;
+                    if (edit.CreationUnixSeconds is { } created && created != attributes.UnixSeconds)
+                        throw new UnsupportedDocumentFeaturesException();
                     var bounds = Bounds(edit.Bounds);
                     if (bounds != attributes.Bounds) Inside(bounds, page.Page);
                     uint width = Unsigned(edit.Style.LineWidth);
@@ -79,7 +81,7 @@ internal static class WangNativeOutput
                 }
                 else
                 {
-                    if (plan.FirstSaveUnixSeconds is not { } time) throw new UnsupportedDocumentFeaturesException();
+                    if ((edit.CreationUnixSeconds ?? plan.FirstSaveUnixSeconds) is not { } time) throw new UnsupportedDocumentFeaturesException();
                     uint kind = edit.Kind switch { "Frame" => 5, "Marker" => 6, "Text" => 7, "Note" => 10, _ => throw new UnsupportedDocumentFeaturesException() };
                     var emptyFont = new WangMarkFont(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "");
                     var attributes = new WangMarkAttributes(kind, Bounds(edit.Bounds), edit.Style.PrimaryColor, edit.Style.SecondaryColor,
