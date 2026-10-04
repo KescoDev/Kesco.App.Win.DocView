@@ -11,7 +11,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Preparation | DocumentSavePreparation: one-shot local picker либо exact shared editing draft → captured native page graph/crop/options → existing TIF/PDF writer and independent geometry evidence;16 retained operations, alias-safe lease ownership/observed cleanup; closed Application issue types не меняют SQL errors | Durable staging/recovery transfer ещё pending; desktop Save не подключён. Новый adapter проверен пока только сборкой |
 | Shared editing source | DraftId + exact origin/full baseline/revision, registry preparation reservation, internal typed queue request, independent output ownership before validation, original annotations/selected page order preserved | Нет checkpoint/reset dirty. Race/cancellation/shutdown acceptance tests входят в общую test phase B13 |
 | Save queue | Один consumer,16 waiting, bounded duplicate cache, deadline включая очередь, current recheck, durable intent до единственного dispatch | Stage fault/race/cancellation acceptance после всей логики и visual |
-| Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint | Concrete original-boundary adapters и fault tests ещё pending |
+| Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint. Exact recovery probe также сохраняет новые partial bits, а потерю прежних отклоняет как InvalidReceipt | Concrete original-boundary adapters и fault tests ещё pending |
 | Receipt/recovery | Exact IDs/archive/format/pages/bytes/hash, canonical image/actor/printed/original/main and properties, actual required-step mask; probe без resend, typed safe logging. Failure с наблюдёнными положительными output IDs сохраняет их без автоматических probe/finalization/cleanup | Explicit required-finalization review after lost response; startup/event wiring; unknown new IDs требуют operator reconciliation |
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
@@ -27,8 +27,9 @@ B13 находится в фазе **логики**, до visual и нового
 вся миграция не завершены. Отдельная тестовая публикация не обновляется этим кодом.
 
 Проверка первого logic-среза 05.10.2026: focused `dotnet format` и verify прошли;
-Release build всей solution — 0 warnings/errors (последний прогон8.83s); 28 существующих
-architecture/session/host regressions — PASS (0 SKIP). Migration-plan consistency — 21 областей,
+Release build всей solution — 0 warnings/errors (последний прогон7.60s); четыре существующих
+architecture tests — PASS (0 SKIP). Предыдущий session/host/architecture прогон:
+28 PASS (0 SKIP). Migration-plan consistency — 21 областей,
 42 сценария,30 StandVerified/0 production parity. Новые B13 functional tests/GUI
 не выполнены и этими результатами не заменяются.
 

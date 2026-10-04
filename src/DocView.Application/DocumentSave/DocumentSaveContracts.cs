@@ -155,6 +155,9 @@ public interface IDocumentSaveServer
     /// <summary>Dispatches exactly once after durable intent; result IDs still require an authorized physical probe.</summary>
     Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage, CancellationToken token);
     /// <summary>Probes only known IDs with exact staged-content evidence; never searches by title, date or similar size.</summary>
+    /// <remarks>Completed bits require exact confirmed completion evidence, never inference from the presence
+    /// of arbitrary persons/links/fax rows. Restart without the private candidate requires a separately reviewed
+    /// finalization action for unknown steps. Earlier confirmed bits cannot silently disappear from a valid probe.</remarks>
     Task<DocumentSaveProbe?> ProbeAsync(DocumentSaveJournalEntry entry, CancellationToken token);
 }
 

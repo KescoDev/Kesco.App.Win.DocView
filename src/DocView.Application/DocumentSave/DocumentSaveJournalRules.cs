@@ -61,7 +61,7 @@ public static class DocumentSaveJournalRules
             probe.Properties.DocumentId == probe.Identities.DocumentId && probe.Properties.ActorId == entry.ActorId &&
             probe.Image.PrintedFormId == entry.ExpectedImage.PrintedFormId && probe.Image.OriginalStorageId == entry.ExpectedImage.OriginalStorageId &&
             (!entry.ExpectedImage.MustBeMain || probe.MainImageId == probe.Image.ImageId) &&
-            (probe.Completed & ~entry.Required) == 0;
+            (probe.Completed & ~entry.Required) == 0 && (probe.Completed & entry.Completed) == entry.Completed;
     }
 
     /// <summary>Checks forward-only conditional updates without altering immutable request/provenance/integrity facts.</summary>

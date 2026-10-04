@@ -21,23 +21,25 @@ public sealed partial class DocumentSaveCoordinator
             var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
             if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe))
                 return FromEntry(entry, DocumentSaveIssue.InvalidReceipt, DocumentSaveOutcome.OutcomeUnknown);
-            if (entry.Phase is DocumentSavePhase.ServerReturned)
-                entry = await AdvanceAsync(entry, entry with
-                {
-                    Phase = DocumentSavePhase.ContentConfirmed,
-                    Completed = probe!.Completed
-                }, token).ConfigureAwait(false);
-            if (probe!.Completed != entry.Required)
-                return FromEntry(entry, DocumentSaveIssue.FinalizationIncomplete) with { Completed = probe.Completed };
-            if (entry.Phase != DocumentSavePhase.Completed)
+            // Exact probe observations survive late caller cancellation. This finite journal-only section
+            // never replays SQL/file/finalization actions or guesses private candidate values after restart.
+            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
             {
-                if (entry.Phase != DocumentSavePhase.Finalized)
+                if (entry.Phase == DocumentSavePhase.ServerReturned ||
+                    entry.Phase == DocumentSavePhase.ContentConfirmed && probe!.Completed != entry.Completed)
                     entry = await AdvanceAsync(entry, entry with
                     {
-                        Phase = DocumentSavePhase.Finalized,
-                        Completed = probe.Completed
-                    }, token).ConfigureAwait(false);
-                entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, token).ConfigureAwait(false);
+                        Phase = DocumentSavePhase.ContentConfirmed,
+                        Completed = probe!.Completed
+                    }, recordDeadline.Token).ConfigureAwait(false);
+                if (entry.Completed != entry.Required)
+                    return FromEntry(entry, DocumentSaveIssue.FinalizationIncomplete);
+                if (entry.Phase != DocumentSavePhase.Completed)
+                {
+                    if (entry.Phase != DocumentSavePhase.Finalized)
+                        entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Finalized }, recordDeadline.Token).ConfigureAwait(false);
+                    entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
+                }
             }
             await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
             return FromEntry(entry, DocumentSaveIssue.None);
