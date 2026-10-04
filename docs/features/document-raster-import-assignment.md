@@ -33,9 +33,9 @@ crop-sized bitmap. Новая реализация использует исхо
    не обещанием measured peak. Source guards живы до receipt; temp page закрывается
    после import, scratch очищается при завершении writer.
 5. Ordinal-free новые заметки Keep переносить общей raster→PDF point projection
-   при full crop и одинаковых XY DPI; physical font size неизменен, stroke width
-   масштабируется, stable numeric IndexLabel order сохраняется. Заметки при crop,
-   non-square DPI, retained mirror или Burn пока отклонять до публикации. Explicit
+   при одинаковых XY DPI; physical font size неизменен, stroke width
+   масштабируется, stable numeric IndexLabel order сохраняется. Keep при crop
+   описан ниже. Non-square DPI, retained mirror или Burn пока отклонять до публикации. Explicit
    Remove оставляет только base image. Source Wang/PDF ordinals недопустимы.
 6. После закрытия результата проверить counts/points/rotation/new note metadata/AP.
    Для каждой generated page требуется ровно один image object с crop dimensions
@@ -71,9 +71,9 @@ exact-DCT fast path; неподдержанный профиль не разре
    контейнер не display/full-page cache. Decoded rows живут только текущую page,
    ReleasePixels в finally, одно scratch очищается при teardown. Generated temp
    document закрывается после import; borrowed raster adapter не закрывает guard.
-4. Full-page isotropic ordinal-free notes Keep допускаются поверх mono base,
-   цвет/physical font/stroke сохраняются отдельно от base conversion. Crop с notes,
-   non-square notes, retained mirror и Burn остаются explicit unsupported. Explicit
+4. Isotropic ordinal-free notes Keep допускаются поверх mono base,
+   цвет/physical font/stroke сохраняются отдельно от base conversion. Crop с notes
+   описан ниже. Non-square notes, retained mirror и Burn остаются explicit unsupported. Explicit
    Remove не создаёт AP. Native PDF mono здесь не добавляется.
 5. Reopen различает pixel proof generated JPEG и encoded proof exact JPEG,
    также при разных intents одного source и при их повторном включении. Ошибка,
@@ -82,6 +82,31 @@ exact-DCT fast path; неподдержанный профиль не разре
 Приёмка B12 после всей logic/visual: mixed exact/decoded intents одного JPEG,
 EXIF1–8/corner pixels/DPI/crop/mono/new notes, limits, kill/cleanup, independent
 reader. Сборка и существующие регрессии не доказывают новую native fidelity.
+
+## Контракт raster notes Keep при crop → PDF (04.10.2026, до реализации)
+
+Продолжение общего PDF source-row backend; поведение Keep уже задано DIV-084,
+редактируемое представление собственных PDF notes — DIV-102. Legacy
+`CheckAndRotateTiffAnnotation/WriteTiffAnnotations` теряет отметки вне crop;
+это не переносится по ранее принятому решению, новый DIV не создаётся.
+
+1. Generated single-page PDF получает full-source physical point geometry. В него
+   включается лишь crop-sized image с matrix, размещающей ROI в source point space.
+   Оригинальные base pixels вне ROI не включаются. Metadata geometry не требует
+   полноразмерной bitmap: decoder/scratch и pixel budgets остаются прежними.
+2. Общая point projection notes работает в full-source geometry: physical font/
+   stroke, index order, полный текст/стиль сохраняются. Затем общий PDF crop/rotate
+   устанавливает MediaBox/CropBox, как у native PDF. Заметка частично/полностью
+   вне crop сохраняется как annotation и визуально ограничивается page box;
+   изменение visible area не разрешает молчаливо удалить Keep metadata/AP.
+3. ConvertIntent переводит обе границы crop независимо через actual float native
+   page extents, а не задаёт full crop после embedding. Closed reopen проверяет
+   final dimensions/rotation/AP descriptors и crop image decoded proof. Не считать
+   сохранённые invisible note contents ошибкой source pixel crop: это явный Keep.
+4. Equal XY DPI/new ordinal-free notes и прежние budgets обязательны. Retained
+   mirror, non-square notes и Burn пока unsupported. Source graph/dirty/undo не
+   меняются. Native acceptance partial/outside crop notes/text/stroke/pixels и
+   crop float precision следует полной B12 logic/visual, вместе с finite GUI.
 
 ## Проверенные исходные пути
 
@@ -458,7 +483,9 @@ byte order выбирает первая TIFF page, existing TIFF metadata со�
 Это native preparation; independent-reader/новые tests/GUI ещё не приняты.
 Canonical BMP/opaque PNG8 → PDF теперь подключены: physical integral crop,
 shared Gray/BW, native BGR row embedding и decoded RGB proof после закрытия файла.
-Full-page isotropic новые notes Keep используют общую raster point projection.
+Isotropic новые notes Keep используют общую raster point projection, включая crop:
+full source point space/AP сохраняется, только ROI image pixels входят в PDF,
+последующий crop задаёт page boxes без удаления hidden notes (DIV-084).
 Native PDF/JPEG/BMP/PNG composition сохраняет guards и одноразовое владение
 generated native page; XY DPI явно независимы (DIV-104). Per-page/request pixels
 ограничены указанным контрактом. Source scratch общий с TIFF, full-page cache
@@ -477,6 +504,11 @@ geometry/notes. Новые tests/GUI выполняются после полн�
 Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
 PASS (26 s). Новые mixed-intent/EXIF/native sample/notes/performance и GUI acceptance
 ещё не выполнены и следуют полной logic/visual B12.
+
+После подключения raster notes Keep при crop → PDF (04.10.2026): focused
+format/verify, Release 0 warnings/errors, 33 существующих imaging/process/
+architecture теста PASS (25 s). Partial/outside notes, crop matrix/float precision
+и independent-reader/GUI acceptance ещё не выполнены; Tests в реестре не закрыты.
 
 После подключения mixed classic TIFF/BMP (04.10.2026): focused format/verify,
 Release 0 warnings/errors, 33 существующих imaging/process/architecture теста

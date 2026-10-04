@@ -35,8 +35,7 @@ internal static class PdfRasterSource
         intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
         long pixels = checked((long)intent.Crop.Width * (long)intent.Crop.Height);
         if (pixels > MaximumPagePixels) throw new UnsupportedDocumentFeaturesException();
-        bool full = intent.Crop.X == 0 && intent.Crop.Y == 0 && intent.Crop.Width == page.Width && intent.Crop.Height == page.Height;
-        if (!intent.Edits.IsDefaultOrEmpty && (!full || page.DpiX != page.DpiY || intent.Annotations != NativeAnnotationOutput.Keep ||
+        if (!intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations != NativeAnnotationOutput.Keep ||
             intent.Crop.FlipX || intent.Crop.FlipY || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
             throw new UnsupportedDocumentFeaturesException();
         _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
@@ -52,11 +51,11 @@ internal static class PdfRasterSource
         token.ThrowIfCancellationRequested(); source.Confirm(intent.Page);
         var rows = source as IRasterMonochromeSource ?? throw new UnsupportedDocumentFeaturesException();
         int width = checked((int)intent.Crop.Width), height = checked((int)intent.Crop.Height);
-        double physicalWidth = width * 72 / intent.Page.DpiX!.Value, physicalHeight = height * 72 / intent.Page.DpiY!.Value;
+        var physical = PdfRasterPageConversion.PhysicalSize(intent.Page);
         var document = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Raster PDF allocation failed.");
         try
         {
-            var page = fpdf_edit.FPDFPageNew(document, 0, physicalWidth, physicalHeight) ?? throw new IOException("Raster PDF page allocation failed.");
+            var page = fpdf_edit.FPDFPageNew(document, 0, physical.Width, physical.Height) ?? throw new IOException("Raster PDF page allocation failed.");
             NativeEditingPage metadata; PixelProof proof;
             try
             {
@@ -72,8 +71,13 @@ internal static class PdfRasterSource
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
                     token.ThrowIfCancellationRequested();
                     double nativeWidth = fpdfview.FPDF_GetPageWidthF(page), nativeHeight = fpdfview.FPDF_GetPageHeightF(page);
+                    double left = intent.Crop.X / intent.Page.Width * nativeWidth;
+                    double right = (intent.Crop.X + intent.Crop.Width) / intent.Page.Width * nativeWidth;
+                    double top = intent.Crop.Y / intent.Page.Height * nativeHeight;
+                    double bottom = (intent.Crop.Y + intent.Crop.Height) / intent.Page.Height * nativeHeight;
+                    // Only ROI samples are embedded; full coordinate space keeps note AP/font geometry independent of crop.
                     if (nativeWidth <= 0 || nativeHeight <= 0 ||
-                        fpdf_edit.FPDFImageObjSetMatrix(image, nativeWidth, 0, 0, nativeHeight, 0, 0) == 0)
+                        fpdf_edit.FPDFImageObjSetMatrix(image, right - left, 0, 0, bottom - top, left, nativeHeight - bottom) == 0)
                         throw new IOException("Raster PDF physical matrix failed.");
                     fpdf_edit.FPDFPageInsertObject(page, image); inserted = true;
                     if (fpdf_edit.FPDFPageGenerateContent(page) == 0) throw new IOException("Raster PDF content generation failed.");

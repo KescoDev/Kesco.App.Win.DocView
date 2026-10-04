@@ -14,9 +14,11 @@ one source-row-filled native BGR bitmap and exact decoded RGB evidence after reo
 Generated pages are bounded to 12M pixels each/24M included pixels per request.
 Explicit cropped/mono JPEG uses the same row backend; full Color/Preserve JPEG
 keeps its exact compressed stream. Both routes can select the same guarded source
-in one request, with per-page decoded or encoded evidence. Full-page isotropic
+in one request, with per-page decoded or encoded evidence. Isotropic
 ordinal-free notes use the shared raster point projection;
-unsupported note/crop/profile combinations retain the draft. No preview becomes
+Keep notes retain full source point coordinates through physical crop: only ROI
+image samples are embedded, then page boxes clip display without deleting notes
+(DIV-084). Unsupported mirror/profile combinations retain the draft. No preview becomes
 a master. TIFF→PDF and broader conversions remain separate capabilities;
 new native acceptance has not yet run. DIV-104 records legacy's DpiY-only scale.
 Details/acceptance: [raster import](../../docs/features/document-raster-import-assignment.md).

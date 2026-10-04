@@ -6,17 +6,26 @@ namespace DocView.Imaging;
 
 /// <summary>Shared physical geometry and new-note projection for admitted raster pages entering native PDF output.</summary>
 /// <remarks>Only the PDF writer calls this after sealed source admission. Known XY density is required;
-/// notes require isotropic density and full crop. No preview pixels, UI default DPI or EXIF transform enters
+/// notes require isotropic density. No preview pixels, UI default DPI or EXIF transform enters
 /// this projection: normalized source geometry is already captured by the editing session.</remarks>
 internal static class PdfRasterPageConversion
 {
-    /// <summary>Replaces normalized pixel facts with actual PDF points after native embedding; retains user flip/rotation exactly once.</summary>
-    internal static NativeOutputPage ConvertIntent(NativeOutputPage intent, NativeEditingPage converted) => intent with
+    /// <summary>Maps full source geometry and both crop edges into actual native points; user flip/rotation stays in the common page editor.</summary>
+    /// <remarks>Generated pages embed only ROI pixels but retain full source coordinate space for Keep notes,
+    /// including notes outside crop (DIV-084). Mapping both edges preserves native float endpoint agreement.
+    /// Full JPEG fast-path pages use exactly the same projection without a pixel decode.</remarks>
+    internal static NativeOutputPage ConvertIntent(NativeOutputPage intent, NativeEditingPage converted)
     {
-        Edits = ConvertEdits(intent, converted),
-        Page = converted,
-        Crop = new(0, 0, converted.Width, converted.Height, intent.Crop.FlipX, intent.Crop.FlipY)
-    };
+        var crop = intent.Crop;
+        double left = crop.X / intent.Page.Width * converted.Width, right = (crop.X + crop.Width) / intent.Page.Width * converted.Width;
+        double top = crop.Y / intent.Page.Height * converted.Height, bottom = (crop.Y + crop.Height) / intent.Page.Height * converted.Height;
+        return intent with
+        {
+            Edits = ConvertEdits(intent, converted),
+            Page = converted,
+            Crop = new(left, top, right - left, bottom - top, crop.FlipX, crop.FlipY)
+        };
+    }
 
     /// <summary>Projects new isotropic-density raster notes into the actual PDF page without changing physical font size or source metadata.</summary>
     /// <remarks>Called only after raster admission. Actual native page extents account for PDFium float storage;
