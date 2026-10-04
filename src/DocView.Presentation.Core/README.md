@@ -384,3 +384,13 @@ command; it neither mutates the graph per keystroke nor waits for a text timer.
 Application remains responsible for authenticated author/current permission;
 native adapters prove output encoding/font capability. WPF and new acceptance
 follow all B12 logic; see [dialog assignment](../../docs/features/document-annotation-dialogs-assignment.md).
+
+EditorViewportLoadCoordinator borrows one editor and serializes lazy selected-page
+annotation inspection, active-frame and realized-thumbnail demand. A capacity-one
+event queue coalesces resize/scroll/state changes; stale work is cancelled and
+every task is drained before editor disposal. Same-page scrolling reuses the
+current bounded frame while requesting at most 32 new rows; errors wait for
+explicit refresh/input change. Exact publication/filter keys and actual command
+completion notifications prevent stale pixels, retry loops or disabled peer
+commands. This is viewport scheduling, not full-page caching or new parity
+evidence; see [assignment](../../docs/features/document-editor-viewport-assignment.md).

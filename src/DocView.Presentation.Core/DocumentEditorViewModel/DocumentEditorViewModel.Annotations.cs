@@ -15,6 +15,7 @@ public sealed partial class DocumentEditorViewModel
     private Guid? selectedAnnotation;
     private EditingAnnotationView annotationView = new();
     private long annotationViewRevision;
+    private bool inspectingAnnotations;
 
     /// <summary>Current-authorized loaded metadata, or null when uninspected/stale/revoked/closed; private draft ownership remains intact.</summary>
     public EditingPageAnnotations? ActiveAnnotations
@@ -31,6 +32,8 @@ public sealed partial class DocumentEditorViewModel
     }
     /// <summary>Window-local filter, unrelated to persisted Keep/Burn/Remove or current permissions.</summary>
     public EditingAnnotationView AnnotationView => annotationView;
+    /// <summary>Window-local invalidation identity even when a newly supplied filter is value-equal to the previous one.</summary>
+    internal long AnnotationViewRevision => annotationViewRevision;
     /// <summary>Lazy metadata projection of visible layers; the View owns virtualization and eventual bounded appearance rendering.</summary>
     public IEnumerable<EditingAnnotation> VisibleAnnotations => EditingAnnotationOrder.BackToFront(
         ActiveAnnotations?.Marks ?? ImmutableArray<EditingAnnotation>.Empty).Where(annotationView.Includes);
@@ -115,6 +118,40 @@ public sealed partial class DocumentEditorViewModel
         Changed();
     }
     /// <summary>A captured dialog may operate only on its current inspected included page/revision.</summary>
-    internal bool IsCurrentAnnotationIntent(Guid page, long revision) => ActivePage is { IsIncluded: true } active && active.Id == page &&
-        State?.Graph.Revision == revision && ActiveAnnotations is not null;
+    internal bool IsCurrentAnnotationIntent(Guid page, long revision) => IsCurrentPageIntent(page, revision) && ActiveAnnotations is not null;
+
+    /// <summary>Checks projected and immediate owner publication before passive viewport requests, without granting mutation authority.</summary>
+    internal bool IsCurrentPageIntent(Guid page, long revision)
+    {
+        if (IsClosed || resolving || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+            ActivePage is not { IsIncluded: true } active || active.Id != page ||
+            State is not { Availability: DocumentEditingAvailability.Available } state || state.Graph.Revision != revision) return false;
+        var current = view.Subscription.Current;
+        return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available && current.State.Graph.Revision == revision;
+    }
+
+    /// <summary>One coordinator-owned lazy inspection before its active frame; cancellable through the same authorized owner queue.</summary>
+    /// <remarks>Only EditorViewportLoadCoordinator calls this on the serialized presentation context and awaits it.
+    /// Shared hydration advances revision without dirty. Its publication may cancel this captured viewport demand;
+    /// the next demand uses the new revision. No independent decoder/task, timer or UI author lookup is introduced.</remarks>
+    internal async Task<bool> LoadActiveAnnotationsAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (ActiveAnnotations is not null) return true;
+        if (!CanEdit || ActivePage is not { IsIncluded: true } page || State is not { } state ||
+            !IsCurrentPageIntent(page.Id, state.Graph.Revision)) return false;
+        inspectingAnnotations = true; Changed();
+        try
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime);
+            var result = await view.Owner.ExecuteAsync(new ReadEditingAnnotations(page.Id, state.Graph.Revision), linked.Token);
+            if (result.State is not null && !IsClosed)
+                await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
+            if (ActiveAnnotations is not null) return true;
+            linked.Token.ThrowIfCancellationRequested();
+            status = result.Error ?? "Не удалось прочитать заметки текущей страницы. Повторите загрузку.";
+            return false;
+        }
+        finally { inspectingAnnotations = false; Changed(); }
+    }
 }

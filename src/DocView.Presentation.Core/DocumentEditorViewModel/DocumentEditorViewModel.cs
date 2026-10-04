@@ -80,7 +80,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Physical mutation availability, derived from shared current state and this view's lifetime.</summary>
     public bool CanEdit => !IsClosed && !IsBusy && !resolving && !commands.Any(command => command.IsRunning) && State?.Availability == DocumentEditingAvailability.Available;
     /// <summary>One observed command or metadata projection is active; UI input never overlaps a command in this view.</summary>
-    public bool IsBusy => running || projecting;
+    public bool IsBusy => running || projecting || inspectingAnnotations;
     /// <summary>The subscription/registration ended; this does not assert that a dirty graph was saved.</summary>
     public bool IsClosed => closed || view.IsReleased;
     /// <summary>Save/discard/cancel or signing preparation is running; new commands are disabled.</summary>
@@ -233,6 +233,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             }
             finally { running = false; Changed(); }
         }, logger, parameter => CanEdit && available(parameter), () => { status = "Не удалось выполнить действие редактора. Черновик сохранён."; Changed(); });
+        command.PropertyChanged += CommandChanged;
         commands.Add(command); return command;
     }
     /// <summary>Consumes latest immutable state on this view's presentation context; its task is always joined on close.</summary>
@@ -288,6 +289,10 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Notifies state/binding/command observers on the owning presentation context.</summary>
     private void Changed()
     { PropertyChanged?.Invoke(this, new(null)); foreach (var command in commands) command.NotifyCanExecuteChanged(); }
+    /// <summary>Updates peer commands after the actual AsyncUiCommand completion, beyond the request delegate's finally.</summary>
+    private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
+    /// <summary>Separates user actions from passive render/inspection phases for viewport cancellation and resumption.</summary>
+    internal bool IsCommandRunning => running || commands.Any(command => command.IsRunning);
     /// <summary>Default teardown refuses the last dirty view; use PrepareLeave first for an explicit user decision.</summary>
     public ValueTask DisposeAsync()
     {
@@ -302,6 +307,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
             await view.DisposeAsync(); closed = true;
+            foreach (var command in commands) command.PropertyChanged -= CommandChanged;
             await lifetime.CancelAsync(); await Task.WhenAll(commands.Select(command => command.DisposeAsync().AsTask()));
             await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync();
             await thumbnailSlot.DisposeAsync(); lifetime.Dispose();

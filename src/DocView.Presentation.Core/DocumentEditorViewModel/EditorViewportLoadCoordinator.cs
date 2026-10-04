@@ -1,0 +1,165 @@
+using System.Collections.Immutable;
+using System.ComponentModel;
+using System.Threading.Channels;
+using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>One event-driven consumer for current-page metadata/frame and realized editor thumbnails.</summary>
+/// <remarks>The View owns this coordinator, publishes resize/scroll demands on the editor's serialized
+/// presentation context, and awaits disposal before releasing the borrowed editor. Capacity-one wakeups
+/// coalesce input; one active operation is observed/cancelled/drained. No timer, IO/native API, global cache
+/// or unbounded producer task lives here. Shared Application queues retain authority/native/deadline ownership.</remarks>
+public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsyncDisposable
+{
+    private readonly DocumentEditorViewModel editor;
+    private readonly ILogger logger;
+    private readonly Channel<bool> wakeups = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
+    { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest, AllowSynchronousContinuations = false });
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly Task consumer;
+    private CancellationTokenSource? active;
+    private Phase phase;
+    private Demand? desired, processing;
+    private PageKey? attemptedPage;
+    private ThumbnailKey? attemptedThumbnails;
+    private ImmutableArray<Guid> visible = [];
+    private int width, height;
+    private long refresh;
+    private bool stopping;
+    private Task? disposal;
+
+    /// <summary>Attaches state events without starting native work until an actual viewport is supplied.</summary>
+    public EditorViewportLoadCoordinator(DocumentEditorViewModel editor, ILogger<EditorViewportLoadCoordinator> logger)
+    {
+        this.editor = editor ?? throw new ArgumentNullException(nameof(editor));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        editor.PropertyChanged += EditorChanged;
+        consumer = ConsumeAsync();
+    }
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>One owned inspection/render/thumbnail operation is active; queued coalesced demand is not parallel work.</summary>
+    public bool IsWorking => active is not null;
+    /// <summary>Safe failure text, cleared by a changed demand or explicit refresh; no automatic retry loop.</summary>
+    public string Status { get; private set; } = "";
+
+    /// <summary>Publishes bounded render dimensions and at most 32 realized stable page IDs; performs no decode on the input event.</summary>
+    /// <remarks>The View already translates viewport/DPI/zoom to requested pixel caps. Empty rows suppress
+    /// thumbnails but still allow the active frame. Invisible/excluded pages never trigger eager metadata loads.</remarks>
+    public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages)
+    {
+        ArgumentNullException.ThrowIfNull(realizedPages);
+        if (maxWidth is < 1 or > PageProtocol.MaxDimension || maxHeight is < 1 or > PageProtocol.MaxDimension ||
+            (long)maxWidth * maxHeight > PageProtocol.MaxPixels || realizedPages.Count > 32 ||
+            realizedPages.Any(id => id == Guid.Empty) || realizedPages.Distinct().Count() != realizedPages.Count)
+            throw new ArgumentException("Invalid editor viewport.");
+        if (stopping) return;
+        width = maxWidth; height = maxHeight; visible = realizedPages.ToImmutableArray(); Reconcile();
+    }
+    /// <summary>Retries current demand explicitly, without turning a render error notification into an automatic reload.</summary>
+    public void Refresh()
+    { if (stopping) return; refresh++; Reconcile(); }
+
+    private void EditorChanged(object? sender, PropertyChangedEventArgs args) => Reconcile();
+    /// <summary>Coalesces identity changes, cancels stale/user-preempted work and resumes only unsettled demand after busy ends.</summary>
+    private void Reconcile()
+    {
+        if (stopping) return;
+        var next = Capture();
+        bool changed = !Same(desired, next);
+        if (changed) { desired = next; Status = ""; Changed(); }
+        if (active is not null && (next is null || editor.IsCommandRunning || processing?.Page != next.Page ||
+            phase == Phase.Thumbnails && !Same(processing?.Thumbnails, next.Thumbnails))) active.Cancel();
+        if (next is not null && (changed || active is null && Ready && NeedsWork(next))) wakeups.Writer.TryWrite(true);
+    }
+    private bool Ready => editor.CanEdit;
+    /// <summary>Immediate publication gate precedes asynchronous indexing; unloaded/stale scopes wait for a later state event.</summary>
+    private Demand? Capture()
+    {
+        if (width == 0 || editor.ActivePage is not { IsIncluded: true } page || editor.State is not { } state ||
+            !editor.IsCurrentPageIntent(page.Id, state.Graph.Revision)) return null;
+        var pageKey = new PageKey(page.Id, state.Graph.Revision, editor.AnnotationViewRevision, width, height, refresh);
+        var thumbnails = new ThumbnailKey(state.Graph.Revision, editor.AnnotationViewRevision, visible, refresh);
+        return new(pageKey, thumbnails);
+    }
+    private bool NeedsWork(Demand target) => attemptedPage != target.Page || !Same(attemptedThumbnails, target.Thumbnails);
+
+    /// <summary>Owns every returned task; metadata first, active frame before thumbnails, no retry unless demand changed.</summary>
+    private async Task ConsumeAsync()
+    {
+        try
+        {
+            await foreach (bool _ in wakeups.Reader.ReadAllAsync(lifetime.Token))
+            {
+                if (!Ready || desired is not { } target || !NeedsWork(target)) continue;
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+                active = cancellation; processing = target; Changed();
+                try
+                {
+                    if (attemptedPage != target.Page)
+                    {
+                        phase = Phase.Metadata;
+                        if (!await editor.LoadActiveAnnotationsAsync(cancellation.Token))
+                        {
+                            cancellation.Token.ThrowIfCancellationRequested();
+                            attemptedPage = target.Page; attemptedThumbnails = target.Thumbnails;
+                            Status = "Не удалось загрузить заметки страницы. Повторите загрузку."; continue;
+                        }
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        if (desired?.Page != target.Page || !Ready) continue;
+                        phase = Phase.Page;
+                        await editor.LoadActivePageAsync(target.Page.Width, target.Page.Height, cancellation.Token);
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        attemptedPage = target.Page;
+                    }
+                    if (desired is not { } latest || latest.Page != target.Page || !Ready) continue;
+                    if (!Same(attemptedThumbnails, latest.Thumbnails))
+                    {
+                        processing = latest; phase = Phase.Thumbnails;
+                        await editor.SetThumbnailViewportAsync(latest.Thumbnails.Pages, cancellation.Token);
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        attemptedThumbnails = latest.Thumbnails;
+                    }
+                }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+                catch (Exception error)
+                {
+                    // Record the failed demand to prevent PropertyChanged/error callbacks from causing retry spin.
+                    attemptedPage = target.Page; attemptedThumbnails = (processing ?? target).Thumbnails;
+                    Status = "Не удалось обновить область редактора. Повторите загрузку.";
+                    try { logger.LogWarning("Editor viewport {Phase} failed with {ExceptionType}", phase, error.GetType().Name); } catch { }
+                }
+                finally
+                {
+                    active = null; processing = null; phase = Phase.None; Changed(); Reconcile();
+                }
+            }
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+
+    private static bool Same(Demand? left, Demand? right) => ReferenceEquals(left, right) ||
+        left is not null && right is not null && left.Page == right.Page && Same(left.Thumbnails, right.Thumbnails);
+    private static bool Same(ThumbnailKey? left, ThumbnailKey? right) => ReferenceEquals(left, right) ||
+        left is not null && right is not null && left.Revision == right.Revision && left.FilterRevision == right.FilterRevision &&
+        left.Refresh == right.Refresh && left.Pages.AsSpan().SequenceEqual(right.Pages.AsSpan());
+    private void Changed() => PropertyChanged?.Invoke(this, new(null));
+
+    /// <summary>Detaches producers, cancels active native demand and awaits the one consumer before editor teardown.</summary>
+    public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
+    private async Task StopAsync()
+    {
+        stopping = true; editor.PropertyChanged -= EditorChanged;
+        wakeups.Writer.TryComplete(); lifetime.Cancel(); active?.Cancel();
+        await consumer; desired = null; visible = []; lifetime.Dispose(); Changed();
+    }
+
+    private enum Phase { None, Metadata, Page, Thumbnails }
+    /// <summary>Metadata identity for the active rendition; current display pixels can be reused when only the thumbnail viewport scrolls.</summary>
+    private sealed record PageKey(Guid Page, long Revision, long FilterRevision, int Width, int Height, long Refresh);
+    /// <summary>Bounded viewport identity; sequence equality is at most 32 IDs, independent of total page count.</summary>
+    private sealed record ThumbnailKey(long Revision, long FilterRevision, ImmutableArray<Guid> Pages, long Refresh);
+    private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails);
+}
