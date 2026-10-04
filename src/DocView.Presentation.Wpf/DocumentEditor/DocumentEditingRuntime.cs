@@ -17,6 +17,7 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
     private readonly IEditingAnnotationAuthorReader authors;
     private readonly DocumentSignatureService signatures;
     private readonly ProcessEditingArtifactProvider artifacts;
+    private readonly IPhysicalDisplayReader physicalDisplay;
     // Serializes ownership of the one asynchronous drain; no provider work occurs while the lock is held.
     private readonly object shutdownSync = new();
     private Task? shutdown;
@@ -42,6 +43,7 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
         this.logging = logging;
         this.authors = authors;
         this.signatures = signatures;
+        physicalDisplay = new WindowsPhysicalDisplayReader(logging.CreateLogger<WindowsPhysicalDisplayReader>());
         artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing"),
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
             logging.CreateLogger<ProcessEditingArtifactProvider>(), sourceCodePage);

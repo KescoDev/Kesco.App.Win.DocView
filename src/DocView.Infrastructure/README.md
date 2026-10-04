@@ -1,5 +1,14 @@
 # DocView.Infrastructure
 
+Display/WindowsPhysicalDisplayReader binds a viewport to one current monitor,
+reads a bounded exact-instance EDID and requires consistent digital preferred/native
+geometry before returning manufacturer-reported density. Identifiable remote/mirrored
+or ambiguous displays and unsupported/overridden metadata remain unknown. All OS
+reads run outside UI; a synchronous driver call is cooperatively cancellable between
+calls, not forcibly interrupted. Its caller owns the deadline and actual Task drain.
+No registry writes, GDI resources, new dependencies or device identity logging.
+[Physical display assignment](../../docs/features/document-editor-display-assignment.md).
+
 Editing artifacts distinguish actual `SourceFormat` from preferred TIF/PDF output.
 Local JPG/PNG/BMP imports keep an immutable original-format lease through graph/
 undo ownership and render through the isolated raster backend. Native output admits

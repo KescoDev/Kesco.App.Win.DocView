@@ -27,6 +27,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly EditorThumbnailLane thumbnails;
     private readonly EditorPageCanvas page;
     private readonly ScrollViewer scroll;
+    private readonly EditorDisplayObserver? display;
+    private readonly ColumnDefinition thumbnailColumn = new() { Width = new GridLength(150) };
+    private readonly ColumnDefinition splitterColumn = new() { Width = new GridLength(5) };
+    private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private double thumbnailWidth = 150;
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
     private readonly List<AsyncUiCommand> localCommands = [];
     private readonly List<Action> refreshers = [];
@@ -42,7 +47,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private double requestedScrollX, requestedScrollY;
 
     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
-        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null)
+        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null)
     {
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
@@ -66,7 +71,15 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         Add(tools, "Отменить", "Editor.Undo", editor.UndoCommand); Add(tools, "Повторить", "Editor.Redo", editor.RedoCommand);
         var show = new CheckBox { Content = "Миниатюры", IsChecked = true, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetAutomationId(show, "Editor.ShowThumbnails"); tools.Children.Add(show);
-        show.Click += (_, _) => { thumbnails.Visibility = show.IsChecked == true ? Visibility.Visible : Visibility.Collapsed; Demand(); };
+        show.Click += (_, _) =>
+        {
+            bool visible = show.IsChecked == true;
+            if (!visible) thumbnailWidth = Math.Max(1, thumbnailColumn.ActualWidth);
+            thumbnailColumn.Width = new GridLength(visible ? thumbnailWidth : 0);
+            splitterColumn.Width = new GridLength(visible ? 5 : 0);
+            thumbnails.Visibility = thumbnailSplitter.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            Demand();
+        };
         Add(tools, "Предыдущая", "Editor.Previous", editor.NavigateCommand, EditorPageNavigation.Previous);
         var number = new TextBox { Width = 46, MaxLength = 12, Margin = new Thickness(2), VerticalContentAlignment = VerticalAlignment.Center };
         AutomationProperties.SetAutomationId(number, "Editor.PageNumber");
@@ -102,15 +115,16 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         if (createGroups is not null) Add(notes, "Группы заметок…", "Editor.Annotation.Groups", Local(GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null));
         Add(notes, "Обновить отображение", "Editor.Refresh", Local(RetryViewportAsync, () => !editor.IsClosed));
 
-        var area = new Grid(); area.ColumnDefinitions.Add(new() { Width = new GridLength(150) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-        area.Children.Add(thumbnails); var splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch }; Grid.SetColumn(splitter, 1); area.Children.Add(splitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
+        var area = new Grid(); area.ColumnDefinitions.Add(thumbnailColumn); area.ColumnDefinitions.Add(splitterColumn); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        area.Children.Add(thumbnails); Grid.SetColumn(thumbnailSplitter, 1); area.Children.Add(thumbnailSplitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
         SetDock(status, Dock.Bottom); Children.Add(status); AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(area);
         // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
+        if (physicalDisplay is not null) display = new(scroll, physicalDisplay, MeasureViewport, logging.CreateLogger<EditorDisplayObserver>());
         ConfigureMenus();
         editor.PropertyChanged += Changed; viewport.PropertyChanged += Changed; page.Selection.PropertyChanged += Changed;
         thumbnails.ViewportChanged += (_, _) => Demand(); page.SelectionCompleted += SelectionCompleted;
-        Loaded += (_, _) => MeasureViewport(); SizeChanged += (_, _) => MeasureViewport();
+        Loaded += (_, _) => { display?.Attach(); MeasureViewport(); }; Unloaded += (_, _) => display?.Detach(); SizeChanged += (_, _) => MeasureViewport();
         scroll.ScrollChanged += (_, args) =>
         {
             if (closing) return;
@@ -128,10 +142,15 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     }
     private void Choice<T>(Panel parent, string id, AsyncUiCommand command, Func<T?> current, Dictionary<T, string> choices, bool requireEdit = true) where T : struct, Enum
     {
-        var combo = new ComboBox { ItemsSource = choices, DisplayMemberPath = "Value", SelectedValuePath = "Key", Margin = new Thickness(2), MinWidth = 85 };
+        var combo = new ComboBox { SelectedValuePath = "Tag", Margin = new Thickness(2), MinWidth = 85 };
+        foreach (var choice in choices) combo.Items.Add(new ComboBoxItem { Content = choice.Value, Tag = choice.Key });
         AutomationProperties.SetAutomationId(combo, id); parent.Children.Add(combo);
-        combo.SelectionChanged += async (_, _) => { if (!closing && !updating && combo.SelectedValue is T value) await command.ExecuteAsync(value); };
-        refreshers.Add(() => { combo.SelectedValue = current(); combo.IsEnabled = !closing && (!requireEdit || editor.CanEdit); });
+        combo.SelectionChanged += async (_, _) => { if (!closing && !updating && combo.SelectedValue is T value) { await command.ExecuteAsync(value); Refresh(); } };
+        refreshers.Add(() =>
+        {
+            combo.SelectedValue = current(); combo.IsEnabled = !closing && (!requireEdit || editor.CanEdit);
+            foreach (ComboBoxItem item in combo.Items) item.IsEnabled = !closing && command.CanExecute(item.Tag);
+        });
     }
     private AsyncUiCommand Local(Func<CancellationToken, Task> action, Func<bool> enabled)
     {
@@ -162,8 +181,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private void MeasureViewport()
     {
         if (closing || !IsLoaded || scroll.ActualWidth <= 0 || scroll.ActualHeight <= 0) return;
+        display?.RequestRead();
         var dpi = VisualTreeHelper.GetDpi(scroll);
-        editor.SetDisplayMetrics(new(Math.Max(1, scroll.ViewportWidth), Math.Max(1, scroll.ViewportHeight), dpi.DpiScaleX, dpi.DpiScaleY));
+        var density = display?.Density;
+        editor.SetDisplayMetrics(new(Math.Max(1, scroll.ViewportWidth), Math.Max(1, scroll.ViewportHeight), dpi.DpiScaleX, dpi.DpiScaleY,
+            density?.PixelsPerInchX, density?.PixelsPerInchY));
         Demand();
     }
     private void Demand()
@@ -198,6 +220,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         if (page.ContextMenu is { } pageMenu) pageMenu.IsOpen = false;
         if (thumbnails.ContextMenu is { } rowMenu) rowMenu.IsOpen = false;
         restoreScroll?.Abort(); releaseScroll?.Abort(); restoreScroll = releaseScroll = null;
+        if (display is not null) await display.DisposeAsync();
         page.Selection.PropertyChanged -= Changed; page.SelectionCompleted -= SelectionCompleted;
         foreach (var window in children.ToArray()) window.Close();
         foreach (var command in localCommands) { await command.DisposeAsync(); command.PropertyChanged -= Changed; }

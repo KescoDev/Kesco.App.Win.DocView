@@ -89,7 +89,7 @@ internal sealed partial class DocumentEditingRuntime
             // A readonly child may close while this independent captured draft is still open.
             // Owning by the application avoids WPF forcibly closing a dirty editor with that readonly child.
             window = new DocumentEditorWindow(model, logging, observer, artifacts.RegisterImport,
-                editor => new EditorAnnotationGroupsViewModel(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()))
+                editor => new EditorAnnotationGroupsViewModel(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay)
             { Owner = applicationOwner };
             windows.Add(key, window);
             window.Closed += (_, _) => { windows.Remove(key); ViewsChanged?.Invoke(this, EventArgs.Empty); };

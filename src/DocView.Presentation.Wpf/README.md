@@ -298,3 +298,11 @@ the portable affine map. Escape/right click, layout changes and owned cancellati
 release the overlay. Runtime shares existing catalog/placement/commit/history ports;
 catalog maintenance, dirty archive save and new B12 native/SQL/GUI acceptance remain
 separate pending work. Stamp/DSP artwork uses ordinary allowlisted WPF PNG resources.
+
+EditorDisplayObserver owns one capacity-one event queue and a three-second metadata
+deadline. Window movement/DPI/display changes invalidate old physical density before
+reading; generation and current bounds reject late results. Disposal detaches its
+own window hooks and joins the actual read. Pure editor metrics keep logical WPF DPI
+separate from reported monitor density. Hiding thumbnails collapses both their column
+and splitter and restores the user's width. Physical/visual acceptance is pending.
+[Display assignment](../../docs/features/document-editor-display-assignment.md).

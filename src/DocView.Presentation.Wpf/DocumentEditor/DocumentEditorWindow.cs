@@ -26,13 +26,13 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
 
     internal DocumentEditorWindow(DocumentEditorViewModel model, ILoggerFactory logging, SelectedImageFileObserver? files,
         Func<string, IEditingImportRegistration>? registerImport = null,
-        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null)
+        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null)
     {
         ViewModel = model; this.files = files; logger = logging.CreateLogger<DocumentEditorWindow>();
         Title = "Редактор изображения"; Width = 1200; Height = 800; MinWidth = 700; MinHeight = 500;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Editor.Window");
         var root = new DockPanel(); DockPanel.SetDock(error, Dock.Bottom); root.Children.Add(error);
-        surface = new(model, logging, registerImport, createGroups); root.Children.Add(surface); Content = root;
+        surface = new(model, logging, registerImport, createGroups, physicalDisplay); root.Children.Add(surface); Content = root;
         files?.Select(model.Key.Origin, model.Key.Image);
     }
     /// <summary>Used by runtime shutdown after the host reviewed all owners; refusal completes with an explicit error.</summary>

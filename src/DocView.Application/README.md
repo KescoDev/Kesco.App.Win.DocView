@@ -1,5 +1,11 @@
 # DocView.Application
 
+Display/IPhysicalDisplayReader is the optional platform port used by editor Views
+for manufacturer-reported physical sizing. Only a device-pixel rectangle and
+independent densities cross the boundary; no HWND, device identity or UI dependency.
+Unknown is explicit and logical UI DPI cannot substitute for physical measurements.
+[Contract and limits](../../docs/features/document-editor-display-assignment.md).
+
 Diagnostics/DocViewLogClassifications is the portable .NET compliance taxonomy for
 typed diagnostic parameters: confidential and personal attributes require erasure
 in the standard common composition. Only abstractions/source generation enter this
