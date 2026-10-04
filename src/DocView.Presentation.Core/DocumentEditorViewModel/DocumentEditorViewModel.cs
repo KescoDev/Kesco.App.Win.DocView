@@ -60,6 +60,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         ImportCommand = Command(parameter => { var import = (EditorImportIntent)parameter!; return new InsertEditingPages(import.Source, import.SourcePages, import.BeforePage); },
             parameter => parameter is EditorImportIntent);
         InitializeAnnotationCommands();
+        InitializeOutputCommands();
         observer = ObserveAsync();
     }
     /// <inheritdoc />
@@ -217,9 +218,12 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
             try
             {
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-                var result = await view.Owner.ExecuteAsync(request(parameter), linked.Token);
+                var action = request(parameter);
+                if (action is PrepareEditingOutput) { preparedOutput = null; status = "Подготовка файла…"; Changed(); }
+                var result = await view.Owner.ExecuteAsync(action, linked.Token);
                 if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
-                if (!view.IsReleased) status = result.Error ?? result.Outcome switch
+                string? preparedStatus = ObservePreparedOutput(action, result);
+                if (!view.IsReleased) status = result.Error ?? preparedStatus ?? result.Outcome switch
                 {
                     EditingRequestOutcome.Busy => "Очередь действий заполнена. Повторите действие позже.",
                     EditingRequestOutcome.Cancelled => "Действие отменено; черновик сохранён.",
@@ -249,7 +253,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (view.IsReleased || change.Version <= requestedVersion) return Task.CompletedTask;
         requestedVersion = change.Version;
         if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available || change.State.Graph.Revision != State?.Graph.Revision)
-        { InvalidateRenderedPage(); InvalidateThumbnails(); }
+        { preparedOutput = null; InvalidateRenderedPage(); InvalidateThumbnails(); }
         if (change.IsClosed) { closed = true; Changed(); }
         var indexed = projection;
         return projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages

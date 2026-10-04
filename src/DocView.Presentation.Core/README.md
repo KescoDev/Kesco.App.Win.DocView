@@ -369,3 +369,8 @@ explaining explicit PDF-to-TIFF rasterization without scanning pages on pointer 
 thumbnail updates. It grants no save permission and keeps source/draft identities
 unchanged. WPF format-choice wiring follows the B12 logic phase; see
 [conversion assignment](../../docs/features/document-pdf-tiff-assignment.md).
+DocumentEditorViewModel.Output owns the observed PrepareOutputCommand and only
+borrowed opaque preparation metadata. Current publication rejects stale evidence
+before delayed view projection; the Application session owns native files/cleanup.
+Preparation never resets dirty or represents archive persistence. WPF wiring and
+new multi-view/native/GUI acceptance follow the remaining B12 logic/visual.

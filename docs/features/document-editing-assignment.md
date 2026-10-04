@@ -38,6 +38,27 @@ TIFF → PDF из native rows: [задание conversion](document-tiff-pdf-ass
 PDF → TIFF из legacy native grid: [задание conversion](document-pdf-tiff-assignment.md)
 с отдельными поддерживаемыми заметками и общей bounded raster/tile ownership.
 
+Следующий portable logic hookup до visual: добавить наблюдаемый
+PrepareOutputCommand в общий DocumentEditorViewModel, захватывающий текущий graph
+revision и вызывающий существующий PrepareEditingOutput через ту же owned queue.
+Доступность использует cached included-page index; без native/IO/DB в ViewModel.
+Сохранять только borrowed opaque EditingPreparedOutput, не lease/path; Application
+остаётся владельцем cleanup. Getter проверяет projected state и subscription.Current
+revision/availability/close до delayed projection. Новый prepare очищает прежнее
+display evidence; edit/late result/freeze/close не объявляются успешным prepare.
+Показывать safe отдельный статус «файл подготовлен, в архиве ещё не сохранён»;
+никакого dirty reset, B13 save или дополнительного permission из descriptor.
+Таск зарегистрирован в общих AsyncUiCommand lifetime/cancel/drain; после всей
+logic/visual проверить multi-view late preparation, graph invalidation, errors/
+cancel/timeout/empty selection и finite GUI prepare→discard/close.
+
+Portable preparation hookup реализован: PrepareOutputCommand входит в общий
+command lifecycle; borrowed evidence проверяет projected/current publication и
+очищается перед prepare или при revision/freeze/close. Отдельный safe статус
+не объявляет B13 save и не очищает dirty. Focused format/verify, Release 0 warnings/
+errors и 4 existing ArchitectureTests PASS (19 ms). WPF wiring и новые multi-view/
+prepared-race/native/GUI cases остаются в final stage acceptance.
+
 Baseline cda8bc4, `Kesco.Lib.Win.DocumentImageEditor`, CP1251:
 
 | Источник | Поведение и modern контракт |

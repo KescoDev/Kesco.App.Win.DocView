@@ -18,7 +18,7 @@ public sealed class DocumentEditingSubscription : IAsyncDisposable
         new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.DropOldest, AllowSynchronousContinuations = false });
     internal DocumentEditingSubscription(DocumentEditingNotifications owner) => this.owner = owner;
     /// <summary>Current immutable publication, including close/freeze, before this view's asynchronous projection completes.</summary>
-    /// <remarks>Used only to reject stale display frames; this grants neither database authority nor mutation access.
+    /// <remarks>Used to reject stale display frames and borrowed preparation evidence; this grants neither database authority nor mutation access.
     /// A short metadata lock performs no IO, callbacks or provider work. Disposed views must also check their lease.</remarks>
     public DocumentEditingChange Current => owner.Current;
     /// <summary>Latest-state stream; caller owns/awaits its enumeration task and supplies view-lifetime cancellation.</summary>
