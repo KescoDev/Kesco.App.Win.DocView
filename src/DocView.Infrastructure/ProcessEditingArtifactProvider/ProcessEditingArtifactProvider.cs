@@ -10,7 +10,7 @@ namespace DocView.Infrastructure;
 /// <summary>Explicit local picker selection; disposal unregisters an unused token but never deletes the user's file.</summary>
 /// <remarks>The file-picker adapter owns this registration while the Application imports through its opaque value.
 /// A consumed token cannot be replayed; no filename crosses into Domain/Application or operational logs.</remarks>
-public sealed class EditingImportChoice : IDisposable
+public sealed class EditingImportChoice : IEditingImportRegistration
 {
     private readonly ProcessEditingArtifactProvider owner;
     private int released;

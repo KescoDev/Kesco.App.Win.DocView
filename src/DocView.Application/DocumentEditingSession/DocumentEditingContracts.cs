@@ -9,6 +9,15 @@ namespace DocView.Application;
 /// not treat an arbitrary browser value or page ID as a filesystem path.</remarks>
 public sealed record EditingImportSelection(Guid Id);
 
+/// <summary>Lifetime of an explicit local import registration, without revealing a filesystem path.</summary>
+/// <remarks>The desktop picker owns this value until its observed insert command finishes. Disposal
+/// unregisters an unused token only; it never deletes the user's file or an Application-owned import lease.</remarks>
+public interface IEditingImportRegistration : IDisposable
+{
+    /// <summary>One-shot selection passed to the isolated artifact provider through InsertEditingPages.</summary>
+    EditingImportSelection Selection { get; }
+}
+
 /// <summary>Inspected immutable working source owned by exactly one editing session.</summary>
 /// <remarks>Implementations own private files/streams/native workers; the Application borrows metadata only.
 /// NativePages are normalized top-left extents, raster/TIFF pixels with optional independent DPI or PDF points at 72 DPI.

@@ -7,6 +7,16 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Owned modeless style/output requests; the main surface supplies finite, observed local commands.</summary>
 internal sealed partial class DocumentEditorSurface
 {
+    private async Task ImportAsync(CancellationToken token)
+    {
+        if (registerImport is null || Window.GetWindow(this) is not { } owner) return;
+        var before = editor.ActivePage is { IsIncluded: true } active ? active.Id : (Guid?)null;
+        var path = CancellableEditorFilePicker.Select(owner, token);
+        if (path is null) return;
+        token.ThrowIfCancellationRequested();
+        using var selection = registerImport(path);
+        await editor.ImportCommand.ExecuteAsync(new EditorImportIntent(selection.Selection, [], before));
+    }
     private async Task ApplyAsync(bool all, CancellationToken token)
     {
         if (editor.ActivePage is not { } page || editor.State is not { } state) return;

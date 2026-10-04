@@ -117,7 +117,8 @@ revalidate active owners. [DIV-117](../legacy-divergences.md#div-117--подпи
 связывает readonly signing с active shared drafts.
 
 **Ещё не подключены** финальный main-panel/transition adapter, monitor physical
-metadata, import picker, groups/stamp dialogs и context menus. Визуал ещё не
+metadata и groups/stamp dialogs. Import picker и captured context menus
+подключены; их новые GUI/cancellation acceptance ещё не выполнены. Визуал ещё не
 полный; новые tests/GUI не начаты. Physical mode не получает guessed density.
 
 Проверка промежуточного среза: focused format/verify; whole solution Release —
@@ -127,3 +128,33 @@ metadata, import picker, groups/stamp dialogs и context menus. Визуал е�
 Desktop/host срез: whole solution Release 0 warnings/errors (7.00s), focused
 format/verify; existing 4 ArchitectureTests PASS (20ms). Реальные shutdown/
 shared-owner/signing/source-hint scenarios остаются final B12 acceptance.
+
+## Import picker и menu adapter
+
+Перед file picker захватить stable Before page ID один раз; null означает
+append. `IEditingImportRegistration` владеет только unused opaque token;
+registration через runtime/provider не читает файл. После подтверждения
+ImportCommand с empty source-index array импортирует все страницы selected file
+через existing isolated preparation, rechecks и graph transaction. Cancel не
+регистрирует файл; command failure/timeout disposes registration, source не удаляет.
+
+Стандартный WPF OpenFileDialog — явный OS user interaction, не sync-over-async
+бизнес-запрос. Cancellation adapter наблюдает только DocView UI-thread/process
+EVENT_OBJECT_SHOW и owned `#32770` window chain, посылает WM_CLOSE при deadline/
+cancel, освобождает hook/GC root/queued cancellation при возврате. Native shell
+может перестать обслуживать сообщения; runtime cancellation не объявляется
+hard kill guarantee. Final GUI supervisor обязателен и независим от UI pump,
+включая unexpected native child/menu. Никаких foreground/global window guesses.
+[WinEvent ownership](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwineventhook),
+[owned popup lookup](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindow).
+
+Context menu использует существующие commands и локальные finite dialog requests.
+Menu Open захватывает fragment intent до click; скрытый/удалённый/current-change
+target не перенацеливается. Selection/notes/order/restore отображаются вместе с
+соответствующими source toolbar groups. Empty/no-op не создаёт history action.
+
+Промежуточная проверка этого подключения: focused format/verify, whole Release
+0 warnings/errors (4.72s), existing 4 ArchitectureTests PASS (21ms). Native file
+dialog cancellation/validation child/menu/source change и import cleanup ещё
+нуждаются в final stage tests/finite supervised GUI; это не claim hard deadline
+для зависшего shell, native fidelity или подтверждённой визуальной полноты.

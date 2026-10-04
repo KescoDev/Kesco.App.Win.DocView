@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using DocView.Domain;
+using DocView.Application;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging;
 
@@ -20,6 +21,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
 {
     private readonly DocumentEditorViewModel editor;
     private readonly ILogger logger;
+    private readonly Func<string, IEditingImportRegistration>? registerImport;
     private readonly EditorViewportLoadCoordinator viewport;
     private readonly EditorThumbnailLane thumbnails;
     private readonly EditorPageCanvas page;
@@ -38,9 +40,9 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private Guid? scrollPage;
     private double requestedScrollX, requestedScrollY;
 
-    internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging)
+    internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null)
     {
-        this.editor = editor; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
+        this.editor = editor; this.registerImport = registerImport; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
         page = new(editor); thumbnails = new(editor);
         scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = SystemColors.AppWorkspaceBrush };
@@ -83,6 +85,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         crop = Add(tools, "Обрезать", "Editor.Crop", editor.CropCommand); Add(tools, "Убрать обрезку", "Editor.Uncrop", editor.UncropCommand);
         Add(tools, "Раньше", "Editor.Earlier", editor.EarlierCommand); Add(tools, "Позже", "Editor.Later", editor.LaterCommand);
         Add(tools, "Удалить страницу", "Editor.Delete", editor.DeleteCommand); Add(tools, "Восстановить", "Editor.Restore", editor.RestoreCommand);
+        if (registerImport is not null) Add(tools, "Добавить страницы…", "Editor.Import", Local(ImportAsync, () => editor.CanEdit));
 
         var notes = new WrapPanel { Margin = new Thickness(3, 0, 3, 3) }; SetDock(notes, Dock.Top); Children.Add(notes);
         foreach (var (kind, caption) in new[] { (EditingAnnotationKind.Marker, "Маркер"), (EditingAnnotationKind.Frame, "Рамка"), (EditingAnnotationKind.Text, "Текст"), (EditingAnnotationKind.Note, "Заметка") })
@@ -101,6 +104,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         SetDock(status, Dock.Bottom); Children.Add(status); AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(area);
         // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
+        ConfigureMenus();
         editor.PropertyChanged += Changed; viewport.PropertyChanged += Changed; page.Selection.PropertyChanged += Changed;
         thumbnails.ViewportChanged += (_, _) => Demand(); page.SelectionCompleted += SelectionCompleted;
         Loaded += (_, _) => MeasureViewport(); SizeChanged += (_, _) => MeasureViewport();
@@ -188,6 +192,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private async Task StopAsync()
     {
         closing = true; IsEnabled = false; editor.PropertyChanged -= Changed; viewport.PropertyChanged -= Changed;
+        if (page.ContextMenu is { } pageMenu) pageMenu.IsOpen = false;
+        if (thumbnails.ContextMenu is { } rowMenu) rowMenu.IsOpen = false;
         restoreScroll?.Abort(); releaseScroll?.Abort(); restoreScroll = releaseScroll = null;
         page.Selection.PropertyChanged -= Changed; page.SelectionCompleted -= SelectionCompleted;
         foreach (var window in children.ToArray()) window.Close();

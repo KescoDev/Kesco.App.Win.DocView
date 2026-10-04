@@ -19,6 +19,13 @@ and existing notification queues revalidate their captured scopes. Final embedde
 composition, remaining visual groups and new stage acceptance are pending. See the
 [visual assignment](../../docs/features/document-editor-wpf-assignment.md).
 
+The editor's standard Windows import picker has process/thread/owner-scoped
+event cancellation and is separate from file processing. Runtime supplies an
+`IEditingImportRegistration`; unused one-shot choices are disposed after the
+observed Core import command. Page/row menus capture their displayed revision,
+selection and annotation identity. Native shell faults still require the final
+independent GUI supervisor; new import/menu tests have not yet been written.
+
 SharedFolderAccessWindow preserves the immediate owner employee/right list and
 full checkbox. SharedFolderMembershipWindow provides rechecked recipient properties
 or one-folder FullAccess mutations. C#-only Views own/drain lookup/confirmation

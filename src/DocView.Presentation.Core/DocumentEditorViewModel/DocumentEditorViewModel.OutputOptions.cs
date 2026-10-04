@@ -46,4 +46,7 @@ public sealed partial class DocumentEditorViewModel
         var current = view.Subscription.Current;
         return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available && current.State.Graph.Revision == revision;
     }
+    /// <summary>Immediate projected/publication identity check for a captured menu scope; this never grants DB authority.</summary>
+    /// <remarks>The platform View uses this to disable a stale open menu before invoking existing owner-checked commands.</remarks>
+    public bool IsRevisionCurrent(long revision) => State?.Graph.Revision == revision && IsCurrentOutputOptionsRevision(revision);
 }

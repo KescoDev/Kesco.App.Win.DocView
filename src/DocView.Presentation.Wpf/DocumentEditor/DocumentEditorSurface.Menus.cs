@@ -1,0 +1,63 @@
+using System.Collections.Immutable;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using DocView.Domain;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Source-shaped page/thumbnail menus using the same observed commands and captured local scope.</summary>
+internal sealed partial class DocumentEditorSurface
+{
+    private void ConfigureMenus()
+    {
+        var menu = new ContextMenu(); page.ContextMenu = menu;
+        var rows = new ContextMenu(); thumbnails.ContextMenu = rows;
+        Guid? capturedPage = null, capturedAnnotation = null; long revision = -1; ImmutableHashSet<Guid> selected = [];
+        EditorCropIntent? fragment = null;
+        bool Current() => editor.IsRevisionCurrent(revision) && editor.ActivePage?.Id == capturedPage &&
+            editor.SelectedAnnotation?.Id == capturedAnnotation && selected.SetEquals(editor.SelectedPages);
+        void Capture()
+        {
+            capturedPage = editor.ActivePage?.Id; revision = editor.State?.Graph.Revision ?? -1;
+            capturedAnnotation = editor.SelectedAnnotation?.Id;
+            selected = editor.SelectedPages.ToImmutableHashSet(); fragment = page.Selection.CropIntent;
+        }
+        menu.Opened += (_, _) => { Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged(); };
+        rows.Opened += (_, _) => { Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged(); };
+        void Action(ContextMenu parent, string caption, string id, AsyncUiCommand command)
+        {
+            var guarded = Local(_ => command.ExecuteAsync(), () => Current() && command.CanExecute(null));
+            var item = new MenuItem { Header = caption, Command = guarded, Icon = CommandIcons.Create(id) };
+            AutomationProperties.SetAutomationId(item, id); parent.Items.Add(item);
+        }
+        Action(menu, "Отменить", "Editor.Menu.Undo", editor.UndoCommand); Action(menu, "Повторить", "Editor.Menu.Redo", editor.RedoCommand); menu.Items.Add(new Separator());
+        foreach (var (kind, caption) in new[] { (EditingAnnotationKind.Marker, "Маркер"), (EditingAnnotationKind.Frame, "Рамка"), (EditingAnnotationKind.Text, "Текст"), (EditingAnnotationKind.Note, "Заметка") })
+        {
+            var command = Local(async token =>
+            {
+                if (fragment is not { } captured) return;
+                using var model = EditorAnnotationDialogViewModel.Create(editor, kind, captured.SourceBounds);
+                var window = new EditorAnnotationWindow(model); await ShowChildAsync(window, window.PickAsync, token);
+                if (window.Result is { } intent) await editor.AddAnnotationCommand.ExecuteAsync(intent);
+            }, () => Current() && editor.CanEdit && fragment is not null && editor.ActiveAnnotations is not null);
+            var item = new MenuItem { Header = caption, Command = command }; AutomationProperties.SetAutomationId(item, "Editor.Menu.Create." + kind); menu.Items.Add(item);
+        }
+        var edit = new MenuItem { Header = "Изменить заметку…", Command = Local(EditAnnotationAsync, () => Current() && editor.CanEdit && editor.SelectedAnnotation?.CanEdit == true) };
+        AutomationProperties.SetAutomationId(edit, "Editor.Menu.Annotation.Edit"); menu.Items.Add(edit);
+        Action(menu, "Удалить заметку", "Editor.Menu.Annotation.Delete", editor.RemoveAnnotationCommand); menu.Items.Add(new Separator());
+        var cropCommand = Local(_ => editor.CropCommand.ExecuteAsync(fragment), () => Current() && fragment is not null && editor.CropCommand.CanExecute(fragment));
+        var cropItem = new MenuItem { Header = "Обрезать выделенный фрагмент", Command = cropCommand }; AutomationProperties.SetAutomationId(cropItem, "Editor.Menu.Crop"); menu.Items.Add(cropItem);
+        Action(menu, "Убрать обрезку", "Editor.Menu.Uncrop", editor.UncropCommand);
+        Action(menu, "Повернуть влево", "Editor.Menu.RotateLeft", editor.RotateCounterclockwiseCommand); Action(menu, "Повернуть вправо", "Editor.Menu.RotateRight", editor.RotateClockwiseCommand);
+        Action(menu, "Отразить по горизонтали", "Editor.Menu.FlipHorizontal", editor.FlipHorizontalCommand); Action(menu, "Отразить по вертикали", "Editor.Menu.FlipVertical", editor.FlipVerticalCommand);
+        Action(rows, "Раньше", "Editor.Menu.Earlier", editor.EarlierCommand); Action(rows, "Позже", "Editor.Menu.Later", editor.LaterCommand);
+        Action(rows, "Удалить страницу", "Editor.Menu.Delete", editor.DeleteCommand); Action(rows, "Восстановить страницу", "Editor.Menu.Restore", editor.RestoreCommand);
+        if (registerImport is not null)
+        {
+            var import = new MenuItem { Header = "Добавить страницы…", Command = Local(ImportAsync, () => Current() && editor.CanEdit) };
+            AutomationProperties.SetAutomationId(import, "Editor.Menu.Import"); rows.Items.Add(import);
+        }
+    }
+}
