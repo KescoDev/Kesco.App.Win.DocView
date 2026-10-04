@@ -1,4 +1,5 @@
 using DocView.Domain;
+using DocView.Application;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -6,6 +7,24 @@ namespace DocView.Tests;
 
 public sealed partial class DocumentEditorViewModelTests
 {
+    [Fact]
+    public Task LeaveDeadlineDoesNotAbandonAcceptedImportOrReleaseItsOwner() => Serialized(async () =>
+    {
+        await using var fixture = new Fixture(); var editor = await fixture.Open();
+        var entered = Signal(); var release = Signal();
+        fixture.Data.BeforeImport = async token => { entered.TrySetResult(); await release.Task.WaitAsync(token); };
+        var import = editor.ImportCommand.ExecuteAsync(new EditorImportIntent(new(Guid.NewGuid()), [], null));
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5)); using var close = new CancellationTokenSource();
+            var leaving = editor.PrepareLeaveAsync(EditingLeaveReason.WindowClose, close.Token); close.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => leaving.WaitAsync(TimeSpan.FromSeconds(1)));
+            Assert.False(editor.IsClosed); Assert.False(import.IsCompleted); Assert.False(fixture.Data.Leases[0].Disposed);
+        }
+        finally { release.TrySetResult(); await import.WaitAsync(TimeSpan.FromSeconds(5)); }
+        Assert.True(editor.IsDirty); Assert.True(editor.CanEdit); Assert.Equal(4, editor.Pages.Count);
+    });
+
     [Fact]
     public Task GroupDialogUsesCurrentAuthorWithoutChangingPersistedOutputOrHistory() => Serialized(async () =>
     {

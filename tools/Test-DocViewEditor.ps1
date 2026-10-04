@@ -232,7 +232,7 @@ try{
     Step 'navigate to sixth page of mixed-format draft'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.PageNumber' -Text '6' -TimeoutSeconds 8
     Act 'invoke' 'Editor.Go' $editorHandle
-    Wait {(InWindow $editorHandle 'Editor.Previous').Current.IsEnabled -and -not (InWindow $editorHandle 'Editor.Next').Current.IsEnabled} 'sixth mixed page reached'
+    Wait {(InWindow $editorHandle 'Editor.Previous').Current.IsEnabled -and -not (InWindow $editorHandle 'Editor.Next').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'sixth mixed page reached and navigation completed'
     Act 'invoke' 'Editor.Prepare' $editorHandle
     Wait {(InWindow $editorHandle 'Editor.Status').Current.Name -match 'Файл подготовлен' -and (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'native mixed PDF prepared while draft stays dirty' 50
     Act 'invoke' 'Editor.Undo' $editorHandle
@@ -252,6 +252,35 @@ try{
     DialogAction 'Stamp.Choice.Window' 'Stamp.Choice.Cancel'
     Wait {(Find 'Preview.Stamp').Current.IsEnabled} 'stamp command usable after chooser cancellation'
     $checks.Add('stamp-chooser-load-cancel-and-actual-close')
+    Act 'select' 'Document.119'
+    Wait {(Find 'Preview.Status').Current.Name -match 'Страница \d+ из 200' -and (Find 'Preview.Edit').Current.IsEnabled} 'large source ready for busy close'
+    Text '1';Wait {(Find 'Preview.Status').Current.Name -match 'Страница 1 из 200'} 'busy-close source first page selected'
+    Step 'open large document window for close during native preparation'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Archive.Documents' -Key 'CTRL+W' -TimeoutSeconds 8
+    Wait {$null -ne (Dialog 'Document.Window')} 'large document window opened'
+    $documentHandle=[long](Dialog 'Document.Window').Current.NativeWindowHandle
+    Wait {(InWindow $documentHandle 'Preview.Edit').Current.IsEnabled} 'large standalone entry ready'
+    Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'large standalone editor opened'
+    $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
+    Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'large standalone editor ready'
+    Step 'select all 200 pages for a measurable native preparation'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.Thumbnails' -Key 'CTRL+A' -TimeoutSeconds 8
+    $selected=(InWindow $editorHandle 'Editor.Thumbnails').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+    if(@($selected).Count -ne 200){throw 'Expected all 200 page metadata selections'}
+    Act 'invoke' 'Editor.RotateRight' $editorHandle
+    Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'large page rotation admitted'
+    Act 'invoke' 'Editor.Prepare' $editorHandle
+    Wait {-not (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'native output action still running before close' 5
+    CaptureWorkers
+    if((InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled){throw 'Preparation finished before busy-close request'}
+    $closeRequestedUtc=[DateTime]::UtcNow;$closeWatch=[Diagnostics.Stopwatch]::StartNew()
+    Act 'close' '' $editorHandle
+    Wait {$null -ne (Dialog 'Editor.Draft.Window')} 'busy close drains accepted native action then reviews draft' 60
+    DialogAction 'Editor.Draft.Window' 'Editor.Draft.Discard'
+    Wait {$null -eq (Dialog 'Editor.Window')} 'busy standalone editor actually closed'
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'busy-close.json') ([pscustomobject]@{PreparationBusyObserved=$true;CloseRequestedUtc=$closeRequestedUtc.ToString('O');CloseThroughDiscardMs=$closeWatch.ElapsedMilliseconds;SourceBytes=$fixtures['DV-TEST-119'].Bytes;SourcePages=200;RotatedPages=200})
+    Act 'close' '' $documentHandle;Wait {$null -eq (Dialog 'Document.Window')} 'busy-case preview owner closed'
+    $checks.Add('close-during-large-native-preparation-and-explicit-discard')
     CaptureWorkers
     Act 'close' '';Step 'actual application and decoder exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Editor owner did not exit cleanly'}
     foreach($child in $children){if(-not $child.WaitForExit(5000)){throw 'Owned decoder survived editor close'}};$checks.Add('actual-process-and-worker-shutdown')

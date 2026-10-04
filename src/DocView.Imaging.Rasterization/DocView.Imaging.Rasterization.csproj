@@ -11,6 +11,7 @@
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.1.301" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="DocView.Tests" />
     <EmbeddedResource Include="Assets/Unicode/DerivedBidiClass-17.0.0.txt" LogicalName="DocView.Bidi.Classes" />
     <EmbeddedResource Include="Assets/Unicode/BidiBrackets-17.0.0.txt" LogicalName="DocView.Bidi.Brackets" />
   </ItemGroup>

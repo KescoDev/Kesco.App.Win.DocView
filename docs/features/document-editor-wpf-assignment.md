@@ -1,5 +1,11 @@
 # B12 — подключение WPF-редактора
 
+Acceptance correction: waiting for already accepted editor commands during leave
+must observe the caller's close/navigation deadline. A cancelled wait does not
+dispose their owner, discard the draft, or claim their effects were rolled back;
+the commands remain owned/observed until completion. Restore the interactive
+close state so a later explicit attempt can review the final draft.
+
 Продолжение [основного задания](document-editing-assignment.md) после
 [инвентаризации логики](document-editing-logic-inventory.md). Это задание visual
 pass; его выполнение не означает завершение B12. Новые acceptance tests/GUI

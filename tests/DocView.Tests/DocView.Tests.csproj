@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <EmbeddedResource Include="Editing/Unicode/*.txt.gz" />
     <None Include="../../tools/Read-DocViewTiffFixture.ps1" Link="Read-DocViewTiffFixture.ps1" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../tools/DocView.SchemaGuard/DocView.SchemaGuard.csproj" />
     <ProjectReference Include="../../tools/DocView.ImagingFixtures/DocView.ImagingFixtures.csproj" />

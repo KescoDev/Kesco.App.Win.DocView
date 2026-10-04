@@ -175,6 +175,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         return new(page.Id, state.Graph.Revision, sourceBounds);
     }
     /// <summary>Explicit window/document leave; drains accepted local commands before reviewing the actual draft.</summary>
+    /// <remarks>The caller's deadline bounds waiting, not the accepted commands themselves. On cancellation
+    /// those commands remain owned and observed, the view stays attached, and a later leave reviews their final result.</remarks>
     public async Task<bool> PrepareLeaveAsync(EditingLeaveReason reason, CancellationToken token)
     {
         if (view.IsReleased) return true;
@@ -182,7 +184,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         resolving = true; Changed();
         try
         {
-            await Task.WhenAll(commands.Select(command => command.ExecutionTask));
+            await Task.WhenAll(commands.Select(command => command.ExecutionTask)).WaitAsync(token);
             var result = await view.PrepareLeaveAsync(reason, token); status = result.Error;
             if (result.Allowed) { closed = true; InvalidateThumbnails(); await view.Subscription.DisposeAsync(); }
             return result.Allowed;

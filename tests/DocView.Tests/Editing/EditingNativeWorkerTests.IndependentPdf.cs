@@ -44,7 +44,7 @@ public sealed partial class EditingNativeWorkerTests
         await using var source = await provider.OpenImportAsync(choice.Selection, default);
         var page = Page(source); var state = new DocumentEditingState([page], EditingOutputFormat.Pdf);
         state.LoadAnnotations(page.Id, await provider.ReadAnnotationsAsync(source, page, default));
-        const string text = "Заметка PDF — проверка\nUnicode: Ω";
+        const string text = "Заметка PDF — проверка\nUnicode: Ω\tאבג 123 مرحبا";
         state.AddAnnotation(page.Id, new(Guid.NewGuid(), null, EditingAnnotationKind.Note, new(40, 100, 300, 80), "synthetic-author", "1",
             new(0xff000000, 0xffffff00, 1, new("Arial", 12)), text, true));
         await using var output = await provider.PrepareNativeOutputAsync(state.Snapshot(), [source], default);

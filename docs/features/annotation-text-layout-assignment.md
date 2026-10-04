@@ -2,7 +2,7 @@
 
 Обязательное дополнение [аннотаций](document-annotations-assignment.md),
 [PDF authoring](pdf-note-authoring-assignment.md) и [ADR 0009](../adr/0009-annotation-rasterizer.md).
-Статус: logic; новые conformance/GUI/performance tests после всей logic/visual B12.
+Статус: logic/visual implemented; Unicode/native acceptance below, wider GUI/fidelity pending.
 
 ## Legacy и принятое решение до реализации
 
@@ -80,3 +80,26 @@ these existing regressions do not cover the new layout.
 [Unicode17 properties](https://www.unicode.org/Public/17.0.0/ucd/extracted/DerivedBidiClass.txt),
 [brackets](https://www.unicode.org/Public/17.0.0/ucd/BidiBrackets.txt),
 [pinned SKShaper](https://github.com/mono/SkiaSharp/blob/v4.153.1/source/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz/SKShaper.cs).
+
+## Acceptance 04.10.2026
+
+`AnnotationBidiConformanceTests` passes the complete pinned Unicode17 corpus:
+770241 BidiTest mode cases and 91707 BidiCharacterTest cases; no differences in
+resolved levels, paragraph direction or scalar L2 ordering. Original files are
+losslessly compressed test-only resources with SHA-256 verification and Unicode
+license; no runtime/download/build check was added. Measured corpus work ~2–3 s.
+`AnnotationBidiParagraphTests` adds 11 line-adapter checks for mixed numbers/Hebrew,
+line-end whitespace, isolates, combining/supplementary/ZWJ graphemes, separate tabs,
+strict UTF-16/control rejection, cancellation, shared budget and the 64000-character
+limit (~118 ms resolution on this VM). Invalid surrogate fixtures are constructed
+from numeric code units: CLR attribute string serialization would replace them.
+
+`AnnotationTextRasterTests` adds 11 native checks: monospaced tab/reference pixels
+at all four orientations and 150x300 DPI, paragraph separator equivalence with
+Cyrillic/Hebrew/Arabic, missing-font/glyph failure/recovery, PDF vector glyphs without
+base images, and a clipped 60000-character narrow note (~15 ms, 1 MiB frame).
+This is a sampled measurement, not cold/font-cache throughput or GDI pixel parity.
+The full native-worker PDF authoring/reopen test now also retains mixed RTL/Arabic
+and tab text exactly. 25 selected tests passed (24 new plus that updated case).
+Font embedding restrictions beyond unavailable family, broader scripts/font corpus,
+independent rendered PDF pixels and typography-specific GUI remain open.

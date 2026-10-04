@@ -8,12 +8,12 @@ Builds and existing tests do not close these entries.
 | --- | --- | --- |
 | GPU display | CPU-only selection, cold probe, retry/teardown, real hardware permutation/scaling/performance | 42 selected GPU/CPU/imaging/process/architecture tests passed; QEMU has no exposed hardware GPU; hardware acceptance remains unverified |
 | Page graph/history | Atomic batch, soft deletion/restore, order/import branch disposal, crop/axes, history budget | 14 DocumentEditingStateTests passed, including atomic annotation style/history and ordinal group identity |
-| Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Wider font/embedded-image/bidi matrix pending |
+| Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Official Unicode17 bidi corpus and sampled native typography passed; wider font/embedded-image matrix pending |
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
-| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 21 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed BMP/TIFF/PDF, density-bearing JPEG/RGB8 PNG conversion and explicit grayscale/bilevel TIFF passed. Embedded-note images and wider fidelity matrix pending |
-| Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 14 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks and detached dialogs/author filter |
+| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 24 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed/client raster conversion, grayscale/bilevel TIFF and DSP/ordinary stamp decode/transparency/recovery passed. Embedded-note images and wider fidelity matrix pending |
+| Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 15 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks, detached dialogs/author filter and leave deadline without orphaning accepted work |
 | DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; actual pointer placement GUI pending |
-| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen full-run checks plus eight targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. Busy-close scenario pending |
+| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen full-run checks plus nine targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. All-page busy-close/drain/Discard passed |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
@@ -140,3 +140,26 @@ the whole import/invalidation in one action. The common file dialog reuses IDs
 for different control types; the finite external automation driver now supports
 an explicit Edit/ComboBox/Button selector to avoid ambiguous matches. Archive
 save remains untested and no source bytes changed.
+
+Close-deadline regression: a suspended import proved that PrepareLeaveAsync ignored
+its caller's cancellation while awaiting accepted command completion. The await now
+observes the supplied token without cancelling/discarding those commands or releasing
+their owner. The view remains attached, restores its resolving state and can review
+the eventual imported draft. All 24 focused ViewModel/host tests passed after the
+fix, including the previously failing test. Three additional native stamp cases
+confirm the embedded DSP hash, 223x112 geometry and recorded density, white versus
+bottom-left transparency, safe malformed input, cancellation and subsequent recovery.
+Focused new B12 acceptance now totals 111 tests.
+
+Typography follow-up: 24 additional tests passed (135 focused B12 tests total),
+including 861948 official Unicode17 bidi cases inside two conformance tests and
+22 wrapper/native typography checks. See annotation-text-layout-assignment.md for
+scope and measurements; this is not font/GDI/independent PDF pixel parity.
+
+Nine targeted GUI checks passed in ~65 seconds after fixing two harness defects:
+navigation completion must include Prepare enabled, and UIA selected rows are read
+through SelectionPattern.Current.GetSelection(). All 200 metadata rows were selected
+and rotated; close was requested while native preparation remained busy, then waited
+for completion and explicit Discard. Windows and decoder processes actually exited;
+source hashes remained exact. Earlier foreground refusals ended without sending input;
+the user subsequently confirmed the session was free and unlocked.
