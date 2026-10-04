@@ -282,3 +282,11 @@ worker at startup and does not finish B12 visual layout, new tests or GUI accept
 The SQL content-session registry now uses that runtime's page overlay composer for
 main/standalone pages and visible thumbnails. The demo keeps its explicit no-overlay
 adapter; it cannot establish stamp parity. Source caches never retain DB composites.
+
+DocumentEditorSurface provides legacy toolbar groups, recycled thumbnail rows,
+scrollable editing canvas and finite owned note/output/group dialogs. The group
+dialog loads a complete metadata-only catalog through Core/Application and never
+decodes offscreen pages; Retry is explicit and stale choices are rejected after
+actual closure. Independent application-owned editor windows remain an interim
+adapter before main-panel integration; final stage tests/GUI are still pending.
+[Visual assignment](../../docs/features/document-editor-wpf-assignment.md).

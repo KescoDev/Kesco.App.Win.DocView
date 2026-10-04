@@ -191,3 +191,9 @@ bounded assembly resource, preserving its recorded DPI. Source/hash are document
 beside the asset; no legacy ResX/System.Drawing code or full-page cache is involved.
 Application now owns before/after stamp page review around the lazy source stream;
 WPF composition and new runtime acceptance still follow the complete B12 logic.
+
+ProcessEditingArtifactProvider.Groups shares artifact read leases and native admission
+with preview, scanning author metadata in one bounded worker call per artifact.
+EditingWorkerTransport.Groups requires strict Start/Group/Ready, EOF and zero exit;
+labels are private content, absent from logs and state broadcasts. Native group and
+cancellation acceptance remains in the final B12 tests/GUI phase.

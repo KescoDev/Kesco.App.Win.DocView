@@ -374,3 +374,9 @@ page settings and document format. The existing access-checked single-consumer
 session calls one Domain delta/history operation; stale/invalid targets cannot
 produce partial settings. It neither persists a file nor applies choices to
 another open document. Multi-document export/mail options remain B14/B15.
+
+ReadEditingAnnotationGroups uses the same revision/access-checked owner queue for
+an explicit full-document visibility catalog. Current draft marks replace hydrated
+source labels; unhydrated and recoverable pages are metadata-only scans. Source
+labels on hydrated pages are still validated, with no graph/history/pixel mutation.
+Partial/faulted catalogs never become empty success; new B12 acceptance is pending.

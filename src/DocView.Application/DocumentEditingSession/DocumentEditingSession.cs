@@ -91,6 +91,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         var pending = new Pending(request, token, lifetimeToken, request switch
         {
             InsertEditingPages => TimeSpan.FromMinutes(2),
+            ReadEditingAnnotationGroups => TimeSpan.FromMinutes(2),
             PrepareEditingOutput => TimeSpan.FromMinutes(5),
             _ => operationTimeout
         });
@@ -181,6 +182,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if (pending.Request is ReadEditingAnnotationGroups)
+            {
+                var groups = await ReadAnnotationGroupsAsync(pending.Token).ConfigureAwait(false);
+                outcome = "Unchanged";
+                return new(EditingRequestOutcome.Unchanged, Capture()) { AnnotationGroups = groups };
+            }
             if (pending.Request is PrepareEditingOutput)
             {
                 var prepared = await PrepareOutputAsync(pending.Token).ConfigureAwait(false);

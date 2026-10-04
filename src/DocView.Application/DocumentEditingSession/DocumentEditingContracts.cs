@@ -162,6 +162,9 @@ public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, 
 public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null,
     long StateVersion = 0, EditingRenderedPage? Rendered = null, EditingPreparedOutput? Prepared = null)
 {
+    /// <summary>Complete private metadata-only group read; null means unavailable/unrequested, never an empty successful catalog.</summary>
+    /// <remarks>Labels are document content and never enter state broadcasts, operational logs or write permission decisions.</remarks>
+    public ImmutableHashSet<string>? AnnotationGroups { get; init; }
     /// <summary>Private registry-to-session completion; never part of a view notification or a general UI request.</summary>
     internal DocumentStampCommitResult? StampCommit { get; init; }
 }

@@ -31,7 +31,7 @@ public sealed class EditingImportChoice : IEditingImportRegistration
 /// guard acquisition/release and large metadata mapping run on an owned pool task, never the caller's UI thread.
 /// No timers except operation deadlines; failed cleanup stays registered for shutdown retry, never forgotten.
 /// Local JPEG/PNG/BMP keep their original encoding; preferred TIF/PDF output does not imply conversion capability.</remarks>
-public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader,
+public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader, IEditingArtifactAnnotationGroupReader,
     IEditingArtifactOutputPreparer, IEditingArtifactCacheValidator, IStampBitmapDecoder, IStampPageCompositor, IAsyncDisposable
 {
     /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>

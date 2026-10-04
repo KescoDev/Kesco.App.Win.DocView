@@ -78,3 +78,9 @@ worker PdfBaseRaster share these dimensions before decoding; rendering allocatio
 caps remain worker-owned. No output-derived dimensions, native handle, UI or full
 page cache enter this contract. See the
 [PDF-to-TIFF assignment](../../docs/features/document-pdf-tiff-assignment.md).
+
+AnnotationGroupProtocol bounds one explicit full-document author scan to100000
+ordered native indices,4096 distinct labels and8MiB decoded characters. Separate
+validation-only indices prevent hydrated draft removals from reviving source labels.
+Group labels are private metadata, never authority/logging state; strict frames and
+terminal process verification remain the technical adapter's responsibility.

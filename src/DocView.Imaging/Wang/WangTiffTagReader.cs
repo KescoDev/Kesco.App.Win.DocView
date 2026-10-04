@@ -10,6 +10,34 @@ namespace DocView.Imaging;
 /// this selected IFD has no tag, not that malformed/unsupported data may be dropped. No linked file is opened.</remarks>
 public static class WangTiffTagReader
 {
+    /// <summary>Visits selected tags in one complete IFD-chain walk; each borrowed tag is used only during its callback.</summary>
+    /// <remarks>Full-document group inspection calls this with unique ascending indices. No raster decoder is
+    /// opened. Only one bounded tag is allocated at a time; cycle/range/count failures invalidate the whole read.</remarks>
+    public static void VisitPages(Stream source, int expectedPages, IReadOnlyList<int> selected, Action<int, byte[]?> visit,
+        CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(selected); ArgumentNullException.ThrowIfNull(visit);
+        if (!source.CanRead || !source.CanSeek || expectedPages is < 1 or > short.MaxValue + 1 || selected.Count is < 1 || selected.Count > expectedPages)
+            throw new ArgumentException("Invalid TIFF group source.");
+        int previous = -1;
+        foreach (int index in selected)
+        { if (index <= previous || index >= expectedPages) throw new ArgumentException("Invalid TIFF group indices."); previous = index; }
+        var header = Header(source); uint directory = header.First; var seen = new HashSet<uint>();
+        Span<byte> buffer = stackalloc byte[4]; int selectedPosition = 0;
+        for (int page = 0; page < expectedPages; page++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (directory < 8 || !seen.Add(directory)) throw new InvalidDataException("Invalid TIFF directory chain.");
+            ReadAt(source, directory, buffer[..2]); int count = U16(buffer, header.Little);
+            long next = (long)directory + 2 + 12L * count;
+            if (next > source.Length - 4) throw new InvalidDataException("Truncated TIFF directory.");
+            if (selectedPosition < selected.Count && selected[selectedPosition] == page)
+            { visit(page, ReadDirectory(source, directory, header.Little, token)); selectedPosition++; }
+            ReadAt(source, next, buffer); directory = U32(buffer, header.Little);
+        }
+        if (directory != 0 || selectedPosition != selected.Count) throw new InvalidDataException("TIFF page count changed.");
+    }
+
     /// <summary>Reads only the selected directory's tag; returned bytes transfer to the worker's inspection owner.</summary>
     public static byte[]? Read(Stream source, int pageIndex, CancellationToken token = default)
     {

@@ -14,6 +14,21 @@ public interface IEditingArtifactAnnotationReader
     Task<EditingAnnotationInspection> ReadAnnotationsAsync(IEditingArtifactLease source, EditingPage page, CancellationToken token);
 }
 
+/// <summary>Explicit metadata-only group catalog of one borrowed artifact, with hydrated source labels validated separately.</summary>
+/// <remarks>Used only by the document-wide visibility dialog, never by viewport prefetch. Includes recoverable
+/// deleted pages; Application substitutes current hydrated marks instead of collecting their source labels. Provider owns bounded native IO,
+/// cancellation/deadline, complete-result validation and readers; no pixel, text or resource ownership transfers.</remarks>
+public interface IEditingArtifactAnnotationGroupReader
+{
+    /// <summary>Returns all distinct nonempty ordinal author labels, or fails without transferring a partial catalog.</summary>
+    /// <param name="source">Borrowed immutable artifact; its owner retains and drains file/native lifetime.</param>
+    /// <param name="pages">Captured graph pages from this artifact, including recoverable excluded pages.</param>
+    /// <param name="hydratedPages">Source labels on these IDs are validated but not collected; Application uses current draft marks instead.</param>
+    /// <param name="token">Owner/caller deadline and cancellation; no partial result transfers on cancellation.</param>
+    Task<ImmutableHashSet<string>> ReadAnnotationGroupsAsync(IEditingArtifactLease source, ImmutableArray<EditingPage> pages,
+        ImmutableHashSet<Guid> hydratedPages, CancellationToken token);
+}
+
 /// <summary>Authenticated current employee label used for source-compatible annotation attribution.</summary>
 /// <remarks>Group is the Russian short name (legacy Employee.ShortName), not a secret/capability. It must never
 /// be logged. Substitution and work-folder ownership do not change this actor. Missing identity denies an edit.</remarks>
@@ -37,6 +52,8 @@ public interface IEditingRevisionRequest
 
 /// <summary>Lazy selected-page inspection without dirty/undo mutation; source bytes remain in the owned artifact.</summary>
 public sealed record ReadEditingAnnotations(Guid Page, long ExpectedRevision) : EditingRequest, IEditingRevisionRequest;
+/// <summary>Explicit full-document group read serialized with edit/import/history; does not hydrate pages or alter graph revision.</summary>
+public sealed record ReadEditingAnnotationGroups(long ExpectedRevision) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Explicit new authoring metadata; Application supplies the current group, never authority from UI text.</summary>
 public sealed record AddEditingAnnotation(Guid Page, long ExpectedRevision, EditingAnnotation Mark) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Complete confirmed style edit; captured revision prevents overwriting another window's action.</summary>

@@ -416,3 +416,10 @@ revision before the Apply dialog. Confirmation changes only checked options on
 that intent and uses the common observed command; immediate owner publication
 rejects stale actions. Format and page policies are one undo operation, not save
 or cross-document export. [Assignment](../../docs/features/document-editor-output-options-assignment.md).
+
+EditorAnnotationGroupsViewModel owns detached visibility choices, an authenticated
+author lookup and an explicit full-document metadata catalog. Only complete ordinal
+labels are selectable; stale publication/page clears rows and prevents confirmation.
+No pixels/history/output policies change. The WPF owner drains cancellation before
+applying the original revision-bound filter. Native/GUI acceptance remains pending.
+[Assignment](../../docs/features/document-editor-wpf-assignment.md#group-visibility-adapter).

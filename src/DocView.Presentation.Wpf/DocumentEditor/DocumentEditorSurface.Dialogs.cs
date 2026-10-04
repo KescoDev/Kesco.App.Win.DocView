@@ -7,6 +7,13 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Owned modeless style/output requests; the main surface supplies finite, observed local commands.</summary>
 internal sealed partial class DocumentEditorSurface
 {
+    private async Task GroupsAsync(CancellationToken token)
+    {
+        if (createGroups is null) return;
+        await using var model = createGroups(editor); var window = new EditorAnnotationGroupsWindow(model);
+        await ShowChildAsync(window, window.PickAsync, token);
+        if (window.Result is { } result && !editor.TryApplyAnnotationView(result)) error = "Страница изменилась. Откройте диалог отображения заново.";
+    }
     private async Task ImportAsync(CancellationToken token)
     {
         if (registerImport is null || Window.GetWindow(this) is not { } owner) return;

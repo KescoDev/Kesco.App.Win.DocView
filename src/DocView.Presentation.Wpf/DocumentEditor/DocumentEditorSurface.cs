@@ -22,6 +22,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly DocumentEditorViewModel editor;
     private readonly ILogger logger;
     private readonly Func<string, IEditingImportRegistration>? registerImport;
+    private readonly Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups;
     private readonly EditorViewportLoadCoordinator viewport;
     private readonly EditorThumbnailLane thumbnails;
     private readonly EditorPageCanvas page;
@@ -40,9 +41,10 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private Guid? scrollPage;
     private double requestedScrollX, requestedScrollY;
 
-    internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null)
+    internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
+        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null)
     {
-        this.editor = editor; this.registerImport = registerImport; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
+        this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
         page = new(editor); thumbnails = new(editor);
         scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = SystemColors.AppWorkspaceBrush };
@@ -97,6 +99,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(visibility, "Editor.Annotation.Visibility"); notes.Children.Add(visibility);
         visibility.SelectionChanged += (_, _) => { if (!closing && !updating && visibility.SelectedValue is EditingAnnotationViewMode mode) editor.SetAnnotationView(new(mode)); };
         refreshers.Add(() => visibility.SelectedValue = editor.AnnotationView.Mode);
+        if (createGroups is not null) Add(notes, "Группы заметок…", "Editor.Annotation.Groups", Local(GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null));
         Add(notes, "Обновить отображение", "Editor.Refresh", Local(RetryViewportAsync, () => !editor.IsClosed));
 
         var area = new Grid(); area.ColumnDefinitions.Add(new() { Width = new GridLength(150) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });

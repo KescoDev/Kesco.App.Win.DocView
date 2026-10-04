@@ -371,3 +371,9 @@ loss. PdfRasterGeometry in Contracts predetermines the same ROI for Application'
 receipt; Domain accepts only explicitly supplied cropped pixel geometry. See
 [assignment](../../docs/features/document-pdf-tiff-assignment.md) and DIV-112–114;
 native fidelity and GUI acceptance remain pending the complete B12 logic/visual.
+
+AnnotationGroupDecoder reads Wang mark-level OiGroup and strict PDF /T labels without
+decoding pixels, note bodies or DIBs. TIFF walks IFDs once; PDF owns one document and
+one page/annotation at a time. Hydrated source labels are validation-only, and the
+caller uses current draft marks. Complete bounded catalogs precede publication;
+source resources remain immutable. New native group acceptance is pending B12.

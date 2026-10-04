@@ -12,6 +12,22 @@ public sealed record EditorAnnotationMove(Guid Page, long Revision, Guid Mark, E
 /// <summary>Portable annotation commands and window-local selection/filter state; native decoding and authority stay behind Application.</summary>
 public sealed partial class DocumentEditorViewModel
 {
+    /// <summary>Reads a complete document-wide catalog through the shared owner's serialized, authorized queue.</summary>
+    /// <remarks>The detached groups dialog owns/awaits this task and cancels it before editor disposal. No new
+    /// viewport demand or history is created. The current publication is checked again after state projection;
+    /// delayed results cannot expose labels from a replaced/revoked draft. This method requires the view context.</remarks>
+    public async Task<ImmutableHashSet<string>> ReadAnnotationGroupsAsync(long expectedRevision, CancellationToken token)
+    {
+        if (!IsRevisionCurrent(expectedRevision)) throw new DocumentContentException("Состояние редактора изменилось. Откройте список групп заново.");
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime);
+        var result = await view.Owner.ExecuteAsync(new ReadEditingAnnotationGroups(expectedRevision), linked.Token);
+        if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
+        linked.Token.ThrowIfCancellationRequested();
+        if (result.Outcome != EditingRequestOutcome.Unchanged || result.AnnotationGroups is null || !IsRevisionCurrent(expectedRevision))
+            throw new DocumentContentException("Полный список групп заметок недоступен. Откройте диалог заново или повторите чтение.");
+        return result.AnnotationGroups;
+    }
+
     private Guid? selectedAnnotation;
     private EditingAnnotationView annotationView = new();
     private long annotationViewRevision;
@@ -116,6 +132,13 @@ public sealed partial class DocumentEditorViewModel
         annotationViewRevision++; InvalidateRenderedPage(); InvalidateThumbnails();
         if (SelectedAnnotation is null) selectedAnnotation = null;
         Changed();
+    }
+    /// <summary>Applies a detached group's local view choice only if its original scope survived actual child closure.</summary>
+    public bool TryApplyAnnotationView(EditorAnnotationViewIntent intent)
+    {
+        ArgumentNullException.ThrowIfNull(intent);
+        if (!IsRevisionCurrent(intent.Revision) || ActivePage?.Id != intent.Page) return false;
+        SetAnnotationView(intent.View); return true;
     }
     /// <summary>A captured dialog may operate only on its current inspected included page/revision.</summary>
     internal bool IsCurrentAnnotationIntent(Guid page, long revision) => IsCurrentPageIntent(page, revision) && ActiveAnnotations is not null;

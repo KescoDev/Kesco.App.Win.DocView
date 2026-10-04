@@ -114,3 +114,9 @@ set of bounded encoded stamp layers. It decodes/draws each layer before advancin
 checks total input budget and EOF, then emits one complete result. No collection
 of all decoded stamps, bitmap rotation copies, DB reads or private content logs.
 The parent verifies actual exit and excludes base-file-only cache evidence.
+
+--annotation-groups-once-stdio accepts one bounded metadata request and emits a
+complete distinct author catalog as Start/Group/Ready frames. No page raster, note
+body or DIB is decoded; error codes contain no source content. The parent owns the
+finite process/job lifetime and validates EOF plus actual exit. New tests follow
+the remaining B12 visual work.

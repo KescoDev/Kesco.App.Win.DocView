@@ -19,6 +19,7 @@ internal static class Program
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
         if (args is ["--prepare-output-stdio"]) return NativeOutputHost.Run();
         if (args is ["--annotations-once-stdio"]) return AnnotationInspectionHost.Run();
+        if (args is ["--annotation-groups-once-stdio"]) return AnnotationGroupHost.Run();
         if (args is ["--render-annotations-v1-stdio"]) return AnnotationRenderHost.Run();
         if (args is ["--stamp-bitmap-v1-stdio"]) return StampBitmapHost.Run();
         if (args is ["--stamp-compose-v1-stdio"]) return StampCompositionHost.Run();

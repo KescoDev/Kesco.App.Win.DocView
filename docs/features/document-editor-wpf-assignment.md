@@ -158,3 +158,58 @@ target не перенацеливается. Selection/notes/order/restore от
 dialog cancellation/validation child/menu/source change и import cleanup ещё
 нуждаются в final stage tests/finite supervised GUI; это не claim hard deadline
 для зависшего shell, native fidelity или подтверждённой визуальной полноты.
+
+## Group visibility adapter
+
+Legacy `IImageEditorControl.cs:257–279` задаёт HideAll/current user/group/all;
+`DocumentImageEditorControl.cs:502–507` собирает непустые labels всего документа.
+Current user — authenticated Russian short name из existing author reader,
+не выбранный substitution/owner и не разрешение изменения чужой заметки.
+View filter отдельно от Keep/Burn/Remove и history/dirty. Dialog owns detached
+mode/checked labels; Cancel ничего не меняет, stale page/revision не retargets.
+
+Visual adapter lazily читает current author и полный document-wide group catalog
+через serialized owner request и отдельный metadata-only worker mode. Pixels,
+text и DIB не декодируются; unique labels/characters/time ограничены, полного
+hash на каждый page нет. Нельзя выдать partial labels за полный список:
+SelectedGroups требует complete result; Retry явно повторяет неудавшееся чтение.
+Выполнение ещё не подтверждено новым native/GUI acceptance. Final acceptance
+проверит offscreen groups/imports/removed marks/null/empty/ordinal matching,
+author read failure/cancel, source changes и отсутствие влияния на output.
+
+### Полный каталог: уточнённое задание до реализации
+
+`Models/ImageModel.cs:1127–1142` обходит `pagesAll`, а `DeletePage:1258`
+исключает страницу только из `pagesChosen`. Поэтому каталог включает и
+восстанавливаемые страницы. На уже hydrated страницах использовать актуальные
+неудалённые marks, включая локальные создания/изменения; исходные labels этих
+страниц повторно не добавлять. На остальных — читать только исходные OiGroup
+или PDF /T. Пустые значения исключить, сравнение ordinal, без trim/case folding.
+
+Application сериализует captured-revision read с обычными действиями владельца,
+проверяет доступ до/после чтения и не меняет graph/history/dirty. Чтение
+также строго проверяет исходные labels hydrated страниц, но не добавляет их
+повторно: unknown encoding не может скрыться за opaque ранее загруженной заметкой.
+Native indices validation-only отделены от collect в одном bounded request.
+Один запрос на artifact, максимум16 artifacts; TIFF IFD chain обойти один раз, PDF открыть
+один раз, offscreen pixels/text/DIB не декодировать. Private IPC: bounded request
+с упорядоченными native indices; Start/Group/Ready, полная framing-проверка и
+фактический zero exit. Максимум4096 уникальных labels,4096 chars/label,8MiB
+суммарно; native и весь owner read имеют конечный двухминутный deadline.
+Ошибка/unknown encoding/неоднозначный label не выдаётся за пустой полный каталог.
+SelectedGroups недоступен до полного результата; All/Hidden остаются явными
+режимами, CurrentGroup требует authenticated author. View owns cancellation,
+реальное закрытие joins read, captured page/revision проверяются после closure.
+Новые batch/group/race/GUI tests — после всей логики/визуала B12.
+
+Реализация: `DocumentEditingSession.Groups`,
+`ProcessEditingArtifactProvider.Groups`, `EditingWorkerTransport.Groups`,
+`AnnotationGroupProtocol/Decoder/Host`, `EditorAnnotationGroupsViewModel/Window`.
+Group catalog не включается в broadcasts, captions не логируются. Core
+повторно проверяет immediate publication после projection и actual dialog closure.
+Metadata-only read сохраняет revision/history/dirty; это не save/permission receipt.
+
+Промежуточная проверка group adapter: focused format/verify, существующие4
+ArchitectureTests PASS (24ms), итоговая whole Release build0 warnings/errors
+(4.32s) после исправления XML param docs. Эти проверки подтверждают сборку/границы,
+а не полноту нового поведения; полный B12 corpus/GUI ещё не выполнялся.

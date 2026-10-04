@@ -14,6 +14,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
 {
     private readonly ILoggerFactory logging;
+    private readonly IEditingAnnotationAuthorReader authors;
     private readonly ProcessEditingArtifactProvider artifacts;
     // Serializes ownership of the one asynchronous drain; no provider work occurs while the lock is held.
     private readonly object shutdownSync = new();
@@ -38,6 +39,7 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
         IEditingAnnotationAuthorReader authors, ILoggerFactory logging, DocumentFullPageCacheOptions cacheOptions, int? sourceCodePage = null)
     {
         this.logging = logging;
+        this.authors = authors;
         artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing"),
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
             logging.CreateLogger<ProcessEditingArtifactProvider>(), sourceCodePage);
