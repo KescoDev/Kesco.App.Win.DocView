@@ -14,6 +14,7 @@ param(
     [int]$ProcessId,
     [long]$WindowHandle,
     [string]$AutomationId,
+    [ValidateSet('Edit','ComboBox','Button')][string]$ControlType,
     [string]$Name,
     [string]$Text,
     [string]$Key,
@@ -27,7 +28,7 @@ if (-not (Test-Path -LiteralPath $driver)) {
     throw 'Build tools/DocView.UiAutomation/DocView.UiAutomation.csproj with dotnet build first.'
 }
 $request = @{ Action = $Action; ProcessId = $ProcessId; WindowHandle = $WindowHandle; X = $X; Y = $Y; EndX = $EndX; EndY = $EndY }
-foreach ($optional in @('AutomationId','Name','Text','Key','OutputPath')) {
+foreach ($optional in @('AutomationId','ControlType','Name','Text','Key','OutputPath')) {
     if ($PSBoundParameters.ContainsKey($optional)) { $request[$optional] = $PSBoundParameters[$optional] }
 }
 if ($OutputPath) { $request.OutputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath) }

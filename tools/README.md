@@ -242,13 +242,16 @@ output-options cancellation and TIFF flip/navigation/delete/undo. Its independen
 failure. Success requires actual application/native-worker exit, clean logs and
 unchanged source hashes. Run on the interactive desktop separately from heavy
 suites; screenshots/reports remain in TEMP. Archive save, hardware GPU, broader
-multi-view/picker scenarios and legacy visual parity are separate checks:
+legacy visual parity are separate checks:
 [B12 acceptance](../docs/features/document-editor-acceptance.md).
 The scenario also creates/edits/deletes/undoes notes in PDF and TIFF, verifies
 actual group-dialog cancellation, and measures the guarded 100 MB/200-page TIFF
 editor with full-page cache explicitly off. Timing includes UI automation and
 does not represent cold-disk throughput; realized visual count and process
 memory are saved beside screenshots.
+Use `-ViewsOnly` for the shorter supervised standalone/multi-view, native picker,
+menu and stamp chooser regression. It reports this narrower scope explicitly and
+still requires actual window/process exit and unchanged fixture hashes.
 
 `Read-DocViewTiffFixture.ps1` is a bounded independent Windows WIC test reader,
 used only for small private `docview-edit-native-*` TEMP fixtures. A test-owned

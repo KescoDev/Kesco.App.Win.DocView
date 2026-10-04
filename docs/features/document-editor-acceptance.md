@@ -10,10 +10,10 @@ Builds and existing tests do not close these entries.
 | Page graph/history | Atomic batch, soft deletion/restore, order/import branch disposal, crop/axes, history budget | 14 DocumentEditingStateTests passed, including atomic annotation style/history and ordinal group identity |
 | Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Wider font/embedded-image/bidi matrix pending |
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
-| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 17 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed BMP/TIFF/PDF output and explicit grayscale/bilevel TIFF passed. PNG/JPEG, embedded-note images and wider fidelity matrix pending |
+| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 21 native tests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed BMP/TIFF/PDF, density-bearing JPEG/RGB8 PNG conversion and explicit grayscale/bilevel TIFF passed. Embedded-note images and wider fidelity matrix pending |
 | Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 14 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/resize/stale drag, captured output masks and detached dialogs/author filter |
 | DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog, 8 Application commit and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards, dirty refusal, concurrency, cancellation and uncertain-write quarantine. Empty-catalog chooser load/cancel/closure GUI passed; actual pointer placement GUI pending |
-| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen full-run checks plus seven targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime and empty stamp chooser. Busy-close and actual import/output scenarios pending |
+| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen full-run checks plus eight targeted views checks passed: PDF/TIFF note CRUD/undo, group dialog, 200-page TIFF, picker/menu, standalone clean/dirty closure, simultaneous shared history/lifetime, actual TIFF import/PDF preparation and empty stamp chooser. Busy-close scenario pending |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
@@ -125,3 +125,18 @@ activating the intended child before reopening did. This is an automation adjust
 not a claimed application defect fix. The targeted option retains the same external
 supervisor, deadlines, source hashes and process cleanup, and reports ViewsOnly=true
 instead of claiming a repeat of the full native/notes/performance run.
+
+Client-raster follow-up: 107 focused B12 tests now pass. Four additional native
+cases convert explicit-density JPEG and baseline RGB8 PNG into rotated TIFF/PDF,
+independently verify dimensions/DPI or PDF image resources, and retain source hashes.
+The initial Skia-generated PNG was outside the current strict native feature gate;
+the passing PNG fixture explicitly writes RGB8/pHYs/IDAT. This does not extend the
+production PNG profile/precision/transparency contract or claim all PNGs are writable.
+
+Eight targeted GUI checks subsequently passed in 44 seconds, including choosing
+the real guarded TIFF in the native picker, importing all three pages into the PDF,
+navigating to page six, preparing native output while remaining dirty, and undoing
+the whole import/invalidation in one action. The common file dialog reuses IDs
+for different control types; the finite external automation driver now supports
+an explicit Edit/ComboBox/Button selector to avoid ambiguous matches. Archive
+save remains untested and no source bytes changed.

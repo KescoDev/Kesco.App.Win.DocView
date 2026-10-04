@@ -12,6 +12,7 @@ internal sealed record Request
     public int ProcessId { get; init; }
     public long WindowHandle { get; init; }
     public string? AutomationId { get; init; }
+    public string? ControlType { get; init; }
     public string? Name { get; init; }
     public string? Text { get; init; }
     public string? Key { get; init; }

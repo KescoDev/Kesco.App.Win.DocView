@@ -188,6 +188,14 @@ internal static class WindowDriver
         var conditions = new List<Condition>();
         if (!string.IsNullOrEmpty(request.AutomationId)) conditions.Add(new PropertyCondition(AutomationElement.AutomationIdProperty, request.AutomationId));
         if (!string.IsNullOrEmpty(request.Name)) conditions.Add(new PropertyCondition(AutomationElement.NameProperty, request.Name));
+        // Native common dialogs can assign the same ID/name to a ComboBox and its inner Edit.
+        if (request.ControlType is { } kind) conditions.Add(new PropertyCondition(AutomationElement.ControlTypeProperty, kind switch
+        {
+            "Edit" => ControlType.Edit,
+            "ComboBox" => ControlType.ComboBox,
+            "Button" => ControlType.Button,
+            _ => throw new ArgumentException("Unsupported control type selector.")
+        }));
         Condition condition = conditions.Count == 1 ? conditions[0] : new AndCondition(conditions.ToArray());
         var matches = root.FindAll(TreeScope.Descendants, condition).Cast<AutomationElement>()
             .Where(element => IsInWindow(element, root)).ToArray();

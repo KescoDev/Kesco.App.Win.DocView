@@ -219,6 +219,26 @@ try{
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -Key 'ESC' -TimeoutSeconds 8
     Wait {$null -eq (EditorMenu)} 'context menu actually closed'
     $checks.Add('native-picker-and-context-menu-cancel-complete')
+    Act 'invoke' 'Editor.Import' $editorHandle;Wait {$null -ne (Picker)} 'native picker reopened for actual TIFF import'
+    $pickerHandle=[long](Picker).Current.NativeWindowHandle
+    Step 'choose guarded synthetic TIFF through native filename control'
+    $pickerTree=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $pickerHandle -TimeoutSeconds 8
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'import-picker-ui.json') $pickerTree
+    # The common dialog gives its ComboBox and inner Edit the same ID; require the exact Edit under our owned picker.
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $pickerHandle -AutomationId '1148' -ControlType 'Edit' -Text $fixtures['DV-TEST-124'].Path -TimeoutSeconds 8
+    Step 'confirm owned native file choice'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $pickerHandle -AutomationId '1' -ControlType 'Button' -TimeoutSeconds 8
+    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Prepare').Current.IsEnabled} 'three TIFF pages imported into PDF draft' 40
+    Step 'navigate to sixth page of mixed-format draft'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.PageNumber' -Text '6' -TimeoutSeconds 8
+    Act 'invoke' 'Editor.Go' $editorHandle
+    Wait {(InWindow $editorHandle 'Editor.Previous').Current.IsEnabled -and -not (InWindow $editorHandle 'Editor.Next').Current.IsEnabled} 'sixth mixed page reached'
+    Act 'invoke' 'Editor.Prepare' $editorHandle
+    Wait {(InWindow $editorHandle 'Editor.Status').Current.Name -match 'Файл подготовлен' -and (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'native mixed PDF prepared while draft stays dirty' 50
+    Act 'invoke' 'Editor.Undo' $editorHandle
+    Wait {-not (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Redo').Current.IsEnabled} 'one undo removes entire import and invalidates prepared output'
+    if((InWindow $editorHandle 'Editor.Status').Current.Name -match 'Файл подготовлен'){throw 'Obsolete prepared-output status survived graph change'}
+    $checks.Add('actual-tiff-import-mixed-pdf-preparation-and-one-undo')
     Act 'invoke' 'Editor.RotateRight' $editorHandle;Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'standalone dirty action before close'
     Act 'close' '' $editorHandle;DialogAction 'Editor.Draft.Window' 'Editor.Draft.Cancel'
     Wait {$null -ne (Dialog 'Editor.Window') -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'standalone close Cancel retains usable editor'
