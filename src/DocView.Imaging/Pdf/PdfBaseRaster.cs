@@ -12,31 +12,18 @@ namespace DocView.Imaging;
 internal sealed class PdfBaseRaster : IDisposable
 {
     private FpdfBitmapT? bitmap;
-    private PdfBaseRaster(FpdfBitmapT bitmap, SampleWindow window) { this.bitmap = bitmap; Window = window; }
-
-    /// <summary>Source-grid dimensions only, shared by admission and conversion without allocating pixels.</summary>
-    internal readonly record struct SampleWindow(int GridWidth, int GridHeight, int Left, int Top, int Width, int Height, int Dpi)
-    {
-        /// <summary>Native allocation charge; duplicate included pages count independently in the writer.</summary>
-        internal long Pixels => (long)Width * Height;
-    }
+    private PdfBaseRaster(FpdfBitmapT bitmap, PdfRasterWindow window) { this.bitmap = bitmap; Window = window; }
 
     /// <summary>Actual sampled source window; original point-space crop remains owned by the caller.</summary>
-    internal SampleWindow Window { get; }
+    internal PdfRasterWindow Window { get; }
     /// <summary>Borrows the opaque BGRx bitmap until this raster is disposed; ownership cannot transfer.</summary>
     internal FpdfBitmapT Bitmap => bitmap ?? throw new ObjectDisposedException(nameof(PdfBaseRaster));
 
     /// <summary>Uses legacy SizeF/int full grid and covering ROI edges; no monitor DPI or preview size is consulted.</summary>
-    internal static SampleWindow Describe(NativeEditingPage page, PageRenderRegion crop)
+    internal static PdfRasterWindow Describe(NativeEditingPage page, PageRenderRegion crop)
     {
         if (PdfSourceGeometry.TryCreate(page) is null) throw new UnsupportedDocumentFeaturesException();
-        crop.ValidateWithin(page.Width, page.Height, integralPixels: false);
-        var grid = StampGeometry.PdfPageSpace(page.Width, page.Height);
-        int left = Math.Clamp((int)Math.Floor(crop.X * grid.Width / page.Width), 0, grid.Width);
-        int top = Math.Clamp((int)Math.Floor(crop.Y * grid.Height / page.Height), 0, grid.Height);
-        int right = Math.Clamp((int)Math.Ceiling((crop.X + crop.Width) * grid.Width / page.Width), 0, grid.Width);
-        int bottom = Math.Clamp((int)Math.Ceiling((crop.Y + crop.Height) * grid.Height / page.Height), 0, grid.Height);
-        var result = new SampleWindow(grid.Width, grid.Height, left, top, right - left, bottom - top, checked((int)grid.DpiX));
+        var result = PdfRasterGeometry.Describe(page.Width, page.Height, crop);
         if (result.Width <= 0 || result.Height <= 0 || result.Pixels > PdfRasterSource.MaximumPagePixels)
             throw new UnsupportedDocumentFeaturesException();
         return result;

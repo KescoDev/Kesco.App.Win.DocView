@@ -2,15 +2,21 @@ namespace DocView.Domain;
 
 /// <summary>Physical output geometry expected by both preparation and Application receipt validation.</summary>
 /// <remarks>Uses the already cropped/rotated page, so density axes are swapped only by that transform.
-/// Pixel-to-point conversion requires both recorded densities; PDF rasterization needs an explicit separate
-/// resolution policy and is never inferred here. This determines expected geometry, not writer capability.</remarks>
+/// Pixel-to-point conversion requires both recorded densities; PDF rasterization needs an explicit supplied
+/// cropped pixel geometry and is never inferred here. This determines expected geometry, not writer capability.</remarks>
 public static class EditingOutputGeometry
 {
     /// <summary>Projects captured page intent into the selected container's coordinate space without changing the editing graph.</summary>
-    public static EditingPageGeometry For(EditingPage page, EditingOutputFormat format)
+    /// <param name="page">Captured immutable source/crop/user transform, independent of rendered output.</param>
+    /// <param name="format">Explicit selected output container.</param>
+    /// <param name="rasterizedPdfCrop">Optional predetermined pixel crop with known density, before user rotation;
+    /// required only for PDF-to-TIFF. Application owns the explicit render policy; Domain never selects DPI.</param>
+    public static EditingPageGeometry For(EditingPage page, EditingOutputFormat format, EditingPageGeometry? rasterizedPdfCrop = null)
     {
         ArgumentNullException.ThrowIfNull(page); page.Validate();
         if (!Enum.IsDefined(format)) throw new ArgumentException("Invalid output format.");
+        if (rasterizedPdfCrop is not null && (format != EditingOutputFormat.Tiff || page.Geometry.Space != EditingCoordinateSpace.PdfPoints))
+            throw new ArgumentException("Rasterized crop applies only to explicit PDF TIFF conversion.", nameof(rasterizedPdfCrop));
         var transformed = page.Transform.OutputGeometry(page.Geometry, page.Crop);
         if (format == EditingOutputFormat.Pdf && transformed.Space == EditingCoordinateSpace.Pixels)
         {
@@ -20,7 +26,13 @@ public static class EditingOutputGeometry
             points.Validate(); return points;
         }
         if (format == EditingOutputFormat.Tiff && transformed.Space == EditingCoordinateSpace.PdfPoints)
-            throw new NotSupportedException("Explicit rasterization resolution is required for TIFF conversion.");
+        {
+            var raster = rasterizedPdfCrop ?? throw new NotSupportedException("Explicit rasterization resolution is required for TIFF conversion.");
+            raster.Validate();
+            if (raster.Space != EditingCoordinateSpace.Pixels || raster.Width != Math.Truncate(raster.Width) || raster.Height != Math.Truncate(raster.Height) ||
+                raster.DpiX is null || raster.DpiY is null) throw new ArgumentException("Invalid explicit rasterized crop geometry.", nameof(rasterizedPdfCrop));
+            return page.Transform.OutputGeometry(raster, raster.Bounds);
+        }
         return transformed;
     }
 

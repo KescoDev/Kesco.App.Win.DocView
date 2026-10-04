@@ -207,3 +207,8 @@ DocumentStampDefinition describes an image-specific chooser option, including a
 captured CanPlace decision and private approval explanation. It owns no bitmap,
 file or SQL state; Application rechecks the review and the server owns final rights.
 
+EditingOutputGeometry keeps PDF-to-TIFF rasterization opt-in: callers must supply
+predetermined cropped pixel geometry/density before user rotation. Domain validates
+that input and transforms it once, without selecting DPI or referencing imaging.
+Default calls still reject implicit rasterization; Application owns the current
+explicit legacy-grid policy and independently validates native receipts.

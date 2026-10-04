@@ -2251,3 +2251,26 @@ and source immutability remain mandatory; full-page cache stays OFF.
 is lost by chosen format, point rounding limited to source-grid precision. New
 native/independent-reader/crop/notes/date/codepage/mixed/budget/deadline/GUI acceptance
 follows all B12 logic/visual. Build/existing regressions are not parity evidence.
+
+## DIV-113 — PDF → TIFF Burn использует original native appearance
+
+**Источник:** legacy `ReadWriteDrawExtensions.GetRGBByteRasterFromPageModel` /
+`DrawPdfAnnotations` и PDF annotations partial renderer; B12 original-AP Burn
+assignment, `PdfAnnotationBurn` native static profile. Legacy может неполно
+отрисовать source PDF objects, portable note metadata не содержит foreign AP.
+
+**Решение агента в делегированных полномочиях, до кода:** explicit Burn retains
+admitted original native AP by author/remove/flatten on one isolated PDF page,
+then rasterizes into TIFF source grid. Shared PDF-native fidelity/geometry guards
+apply; unknown capabilities fail, with no automatic Remove/Keep/Burn switch.
+Mono base conversion precedes native coloured AP; final RGB TIFF samples are not
+converted/burned twice. Keep remains separate canonical editable Wang conversion.
+Preflight only owns one imported page/temporary new appearances; request AP limits
+apply separately to admission and write, not a document-wide appearance cache.
+
+**Последствия/проверка:** foreign supported AP and source-relative text direction
+can Burn without guessed Wang style/order/codepage, while unsupported actions/
+opacity/widgets/profiles remain explicit. New native/independent-reader/mono/AP/
+fault/deadline/memory and finite GUI acceptance follows all B12 logic/visual;
+preflight appearance generation cost must be measured, not called faster without
+evidence. [Задание](features/document-pdf-tiff-assignment.md).

@@ -1,0 +1,70 @@
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Explicit native PDF-appearance Burn before the resulting source-grid samples enter TIFF encoding.</summary>
+internal sealed partial class PdfTiffOutputSource
+{
+    /// <summary>Owns one imported page/AP admission copy, discarding it without rendering the base or writing a file.</summary>
+    /// <remarks>Appearance generation is bounded and repeated at write, with separate cumulative budgets.
+    /// This avoids retaining every page/AP between passes. Late flatten/decode failures still belong to
+    /// the output owner's registered cleanup and do not alter the source or switch layer policy.</remarks>
+    private void PreflightBurn(NativeOutputPage intent, PdfAnnotationAuthoring.Budget budget, CancellationToken token)
+    {
+        var copy = CreateBurnCopy(intent, budget, monochromeBase: false, token, out int count);
+        try
+        {
+            var page = fpdfview.FPDF_LoadPage(copy, 0) ?? throw new FileMetadataMismatchException();
+            try { PdfAnnotationBurn.Preflight(page, count, token); }
+            finally { fpdfview.FPDF_ClosePage(page); }
+        }
+        finally { fpdfview.FPDF_CloseDocument(copy); }
+    }
+
+    /// <summary>Transfers only the final opaque ROI after shared native flatten/fidelity checks; closes the temporary PDF before TIFF tiles.</summary>
+    private PdfBaseRaster CreateBurnRaster(NativeOutputPage intent, CancellationToken token)
+    {
+        var copy = CreateBurnCopy(intent, writeBudget, monochromeBase: true, token, out int count);
+        try
+        {
+            PdfAnnotationBurn.Apply(copy, count, token);
+            var page = fpdfview.FPDF_LoadPage(copy, 0) ?? throw new FileMetadataMismatchException();
+            try { return PdfBaseRaster.Create(page, intent.Page, intent.Crop, token); }
+            finally { fpdfview.FPDF_ClosePage(page); }
+        }
+        finally { fpdfview.FPDF_CloseDocument(copy); }
+    }
+
+    /// <summary>Transfers a private one-page document to the caller after original-target authoring/removals; caller must close it.</summary>
+    /// <remarks>Monochrome rendering occurs only in the write pass and precedes coloured AP. Original
+    /// source boxes/rotation remain unchanged; user crop/flips/turns are deferred to TIFF tile encoding.
+    /// Failed construction destroys the copy locally; initialized library/source document are borrowed.</remarks>
+    private FpdfDocumentT CreateBurnCopy(NativeOutputPage intent, PdfAnnotationAuthoring.Budget budget,
+        bool monochromeBase, CancellationToken token, out int count)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!intent.Edits.IsDefaultOrEmpty && intent.Edits.Any(edit => edit.SourceOrdinal is { } ordinal &&
+            !intent.RemovedOrdinals.IsDefaultOrEmpty && intent.RemovedOrdinals.Contains(ordinal)))
+            throw new FileMetadataMismatchException();
+        var copy = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("PDF TIFF Burn copy allocation failed.");
+        try
+        {
+            int sourceIndex = intent.Page.SourcePageIndex;
+            if (fpdf_ppo.FPDF_ImportPagesByIndex(copy, document, ref sourceIndex, 1, 0) == 0)
+                throw new IOException("PDF TIFF Burn page import failed.");
+            var page = fpdfview.FPDF_LoadPage(copy, 0) ?? throw new FileMetadataMismatchException();
+            int originalCount;
+            try
+            {
+                originalCount = fpdf_annot.FPDFPageGetAnnotCount(page);
+                if (monochromeBase && NativePixelColorConversion.IsMonochrome(intent.Color))
+                    _ = PdfMonochromePage.Apply(copy, page, intent.Page, intent.Crop, intent.Color, token);
+            }
+            finally { fpdfview.FPDF_ClosePage(page); }
+            count = PdfDocumentOutputWriter.ApplyLayers(copy, intent, originalCount, appearance, budget, token, out _);
+            token.ThrowIfCancellationRequested(); return copy;
+        }
+        catch { fpdfview.FPDF_CloseDocument(copy); throw; }
+    }
+}

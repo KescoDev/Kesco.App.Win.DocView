@@ -79,3 +79,60 @@ OutputFormatNotice is metadata-indexed once per graph; WPF wiring remains visual
 phase. Focused format/verify, Release 0 warnings/errors and 33 existing read/worker/
 architecture regressions PASS (34 s). No new native/independent-reader/GUI corpus
 yet; foreign/native-AP Burn remains an explicit capability gap, not completed parity.
+
+## Следующий logic контракт: original native AP в explicit Burn (до кода)
+
+Replace the initial portable PDF-note Burn branch with the existing complete
+PDF-native author/remove/static-AP Burn contract. Keep stays canonical Wang; Remove
+stays explicit. Only Burn materializes one private PDF page copy; source remains
+sealed. Preflight imports one page, applies supported target/new note edits and
+original ordinal removals, validates every retained static AP through the shared
+PdfAnnotationBurn profile without full-source pixel rendering, then discards copy.
+New appearances use separate request-wide preflight/write budgets ≤64MiB; no AP/
+document-wide cache. Drawing them twice is a bounded admission cost to measure
+after logic/visual, not an assumed throughput improvement.
+
+During writing, create one such page copy again; explicit mono replaces **base
+only** through shared PdfMonochromePage before native note authoring/Burn. Flatten
+uses the existing geometry + bounded rendition sentinel; reload then render final
+legacy-grid ROI with shared PdfBaseRaster. For this already mono/burned sample
+source, converted TIFF intent has RGB Color and no further edits; TIFF must not
+convert coloured layers to gray or burn twice. Pixel/layout/tag proof reopens that
+actual intent. Private copy closes before tile encoding, ROI dies after one page.
+Unsupported AP/actions/forms/security/signatures/fidelity sentinel mismatch are
+explicit errors with registered partial cleanup. Late native render/flatten errors
+can occur after output creation; never silently replace/remove unknown layers.
+
+Preflight and writing share PdfDocumentOutputWriter.ApplyLayers; expose only the
+internal worker-copy operation, keeping UI/authority independent. Tests after
+full logic/visual: foreign static shapes/images/fonts, own rotated notes, edits/
+removals/new notes, all policies, mono coloured overlays, AP caps/preflight vs late
+errors, original SHA, mixed-source ownership and final native-reader/finite GUI.
+
+## Сквозной geometry receipt: Application → Domain → worker (до кода)
+
+`EditingOutputGeometry.For` deliberately rejects PDF→TIFF without an explicit
+rasterization policy. Keep that default guard: Domain must not reference imaging
+or infer rendering DPI. Move only pure legacy PDF grid/covering ROI metadata into
+Imaging.Contracts.PdfRasterGeometry, shared by PdfBaseRaster and Application.
+Application computes captured pixel crop width/height/integer DPI before adapter
+dispatch, passes it as an explicit optional rasterized-crop geometry to Domain;
+Domain validates pixel/integral/known density and applies user rotation once.
+Other formats/default calls retain their existing semantics. Closed receipt checks
+the predetermined pixel result, never learns dimensions from the returned output.
+No PDFium/WPF/provider/IO/pixel allocation enters these contracts. Native per-page/
+request caps remain in the worker; tests for opt-in/default/refusal/rotation/rounding
+and application receipt rejection follow complete B12 logic/visual.
+
+Current implementation supersedes initial portable Burn: native author/remove/AP
+preflight and write-copy flatten are connected; mono occurs before AP, resulting
+RGB samples bypass further TIFF colour conversion. Shared pure PdfRasterGeometry
+and Application EditingOutputGeometryPolicy predetermine receipts in both owner
+and provider; Domain requires explicit pixel geometry and keeps default refusal.
+Release build 0 warnings/errors + focused format/verify; all 33 existing imaging/
+worker/architecture regressions PASS (45 s), then after extracting the shared
+Application/provider policy four existing architecture checks PASS (21 ms).
+One earlier cancellation regression failed in the group, passed alone (371 ms)
+and in the complete repeated group (479 ms); cause not established, no timeout/
+assertion weakening. Observe during final stage acceptance. Native conversion,
+AP fidelity, independent-reader, performance and GUI corpus remain untested.

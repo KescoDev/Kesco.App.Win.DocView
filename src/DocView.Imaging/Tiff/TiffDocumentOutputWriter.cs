@@ -14,11 +14,11 @@ namespace DocView.Imaging;
 /// Gray/BW use the same raw-sample conversion as preview. Supported Wang patches/new marks/explicit ordinal
 /// removals preserve unrelated records. Known Wang geometry composes into that same bounded tag rewrite.
 /// Alpha/colour-managed conversion, unknown/native-orientation Wang geometry,
-/// Foreign PDF layers, heterogeneous TIFF byte order and linked unknown tag graphs remain unsupported.
+/// Foreign PDF Keep layers, heterogeneous TIFF byte order and linked unknown tag graphs remain unsupported.
 /// Inserted BMP/JPEG pages share the same tile core as pure raster output. JPEG reuses one bounded decode scratch;
 /// TIFF/BMP remain tile/row-based without a complete decoded page. No temporary conversion files.
-/// PDF neighbors use the legacy source grid with one <=12M-pixel native ROI, separate canonical notes
-/// and the same generated tile proof; foreign retained layers are refused rather than discarded.
+/// PDF neighbors use the legacy source grid with one bounded native ROI, separate canonical Keep notes
+/// or original admitted native-AP Burn and the same generated tile proof. Unknown capabilities are refused.
 /// Explicit TIFF Burn composes admitted RGB8 samples and all retained layers in bounded tiles;
 /// Preserve refuses precision/alpha/colour-management loss. The caller supplies the portable worker rasterizer.
 /// Pixel/tag/codec fidelity and large-file acceptance require the subsequent complete B12 testing phase.</remarks>
@@ -26,13 +26,14 @@ public static partial class TiffDocumentOutputWriter
 {
     /// <summary>Copies included unchanged raster pages or an exact original source; streams, closes and independently reopens output.</summary>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null,
-        INativeRasterPixelDecoder? rasterPixels = null)
+        INativeRasterPixelDecoder? rasterPixels = null, IPdfAnnotationAppearance? pdfAppearance = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
         bool passthrough = OriginalPassthrough(plan); var sources = new ClassicTiffOutputSource?[plan.Sources.Length];
         var rasterSources = new IRasterTiffOutputSource?[plan.Sources.Length]; using var scratch = new RasterTiffDecodeBuffer(plan);
         var pdfSources = new PdfTiffOutputSource?[plan.Sources.Length]; var resolved = plan.Pages.ToArray();
         var layerBudget = new NativeConvertedLayerBudget(plan); bool hasPdf = plan.Pages.Any(page => page.Page.Pdf is not null);
+        var preflightAppearances = new PdfAnnotationAuthoring.Budget(); var writeAppearances = new PdfAnnotationAuthoring.Budget();
         byte[] buffer = new byte[128 * 1024]; var layouts = new TiffSampleLayout?[plan.Pages.Length];
         var tags = new TagEvidence?[plan.Pages.Length];
         var rasterDigests = new byte[]?[plan.Pages.Length];
@@ -41,7 +42,7 @@ public static partial class TiffDocumentOutputWriter
         {
             ClassicTiffOutputSource Borrow(int index) => sources[index] ??= ClassicTiffOutputSource.Open(plan.Sources[index], buffer, token);
             IRasterTiffOutputSource BorrowRaster(int index) => rasterSources[index] ??= RasterTiffOutputSource.Open(plan.Sources[index], buffer, rasterPixels, scratch, token);
-            PdfTiffOutputSource BorrowPdf(int index) => pdfSources[index] ??= PdfTiffOutputSource.Open(plan.Sources[index], buffer, token);
+            PdfTiffOutputSource BorrowPdf(int index) => pdfSources[index] ??= PdfTiffOutputSource.Open(plan.Sources[index], buffer, pdfAppearance, writeAppearances, token);
             if (passthrough)
             {
                 var source = Borrow(0);
@@ -58,7 +59,7 @@ public static partial class TiffDocumentOutputWriter
                     token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
                     if (page.Page.Pdf is not null)
                     {
-                        var pdfSource = BorrowPdf(page.Source); var converted = pdfSource.Resolve(page, layerBudget, token); resolved[index] = converted;
+                        var pdfSource = BorrowPdf(page.Source); var converted = pdfSource.Resolve(page, layerBudget, preflightAppearances, token); resolved[index] = converted;
                         pdfSource.Select(page, converted); layouts[index] = RasterTiffDocumentOutputWriter.ValidateRasterPage(converted);
                         RasterTiffDocumentOutputWriter.Preflight(pdfSource, converted, plan, rasterizer, token);
                         continue;

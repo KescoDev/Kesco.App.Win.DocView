@@ -354,10 +354,16 @@ native orientation, independent-reader and compressed-read measurements are pend
 Explicit PDF-to-TIFF uses PdfBaseRaster, shared with native PDF monochrome: one
 annotation-free legacy-grid ROI, at most 12M pixels/page and 24M included PDF pixels/
 request. PdfTiffOutputSource resolves complete supported note profiles into Wang
-Keep or portable coloured Burn; source ordinals, timestamps and numeric stacking
-are rechecked before conversion. Mixed TIFF output uses the existing tile/tag/
+Keep; source ordinals, timestamps and numeric stacking are rechecked before
+conversion. Explicit Burn instead retains admitted original native AP on one
+private PDF copy, applies supported edits/removals and the shared flatten sentinel.
+Mono base conversion precedes coloured AP, and final RGB samples are not converted
+or burned twice. Separate bounded AP budgets cover preflight and writing without
+retaining every page. Mixed TIFF output uses the existing tile/tag/
 layout reopen checks. Source PDF guards/documents survive verification; the bitmap
 is destroyed after each page and never enters display caches. Unknown retained
-notes/forms/security/signatures are unsupported, with no automatic loss. See
-[assignment](../../docs/features/document-pdf-tiff-assignment.md) and DIV-112;
+Keep notes or unsupported native AP/forms/security/signatures fail without automatic
+loss. PdfRasterGeometry in Contracts predetermines the same ROI for Application's
+receipt; Domain accepts only explicitly supplied cropped pixel geometry. See
+[assignment](../../docs/features/document-pdf-tiff-assignment.md) and DIV-112/113;
 native fidelity and GUI acceptance remain pending the complete B12 logic/visual.

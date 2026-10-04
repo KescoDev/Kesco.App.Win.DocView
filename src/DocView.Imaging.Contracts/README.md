@@ -72,3 +72,9 @@ straight-alpha BGRA output (shared four-million-pixel limit) with physical DPI.
 The <=4 KiB JSON header carries only version/size/explicit transparency mode;
 ordinary bottom-left and DSP white color keys remain distinct. No DB authority,
 base64, filenames or signature receipt are part of this technical protocol.
+PdfRasterGeometry/PdfRasterWindow describe the explicit legacy PDF source grid and
+covering crop in pure metadata. Application's EditingOutputGeometryPolicy and
+worker PdfBaseRaster share these dimensions before decoding; rendering allocation
+caps remain worker-owned. No output-derived dimensions, native handle, UI or full
+page cache enter this contract. See the
+[PDF-to-TIFF assignment](../../docs/features/document-pdf-tiff-assignment.md).

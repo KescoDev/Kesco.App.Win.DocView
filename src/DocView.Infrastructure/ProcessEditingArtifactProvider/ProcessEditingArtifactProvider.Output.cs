@@ -34,6 +34,11 @@ public sealed partial class ProcessEditingArtifactProvider
         if (included.IsEmpty) throw new DocumentContentException("Для подготовки файла нужна хотя бы одна страница.");
         if (graph.Pages.Any(page => page is null) || graph.Pages.Select(page => page.Id).Distinct().Count() != graph.Pages.Length)
             throw new ArgumentException("Invalid output page identities.");
+        var expectedPages = ImmutableArray.CreateBuilder<EditingPageGeometry>(included.Length);
+        foreach (var page in included)
+        {
+            token.ThrowIfCancellationRequested(); expectedPages.Add(EditingOutputGeometryPolicy.For(page, graph.Format));
+        }
         var selected = included.Select(page => page.ArtifactId).ToHashSet();
         var sourceMap = new Dictionary<Guid, (ArtifactLease Lease, PrivateArtifactCleanupRequest Target)>();
         var sourceIds = new HashSet<Guid>();
@@ -121,7 +126,7 @@ public sealed partial class ProcessEditingArtifactProvider
                 graph.Format == EditingOutputFormat.Pdf ? EditingCoordinateSpace.PdfPoints : EditingCoordinateSpace.Pixels)).ToImmutableArray();
             for (int index = 0; index < included.Length; index++)
             {
-                nativePages[index].Validate(); var expected = EditingOutputGeometry.For(included[index], graph.Format);
+                nativePages[index].Validate(); var expected = expectedPages[index];
                 if (!EditingOutputGeometry.MatchesPrepared(nativePages[index], expected, graph.Format)) throw new InvalidDataException("Prepared output geometry mismatch.");
             }
             guard = File.Open(outputPath, FileMode.Open, FileAccess.Read, FileShare.Read);

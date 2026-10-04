@@ -61,7 +61,7 @@ internal static class PdfMonochromePage
     }
 
     /// <summary>Converts native opaque BGRx samples inplace, hashing exact resulting RGB with one cleared managed row.</summary>
-    private static unsafe PdfRasterSource.PixelProof Convert(FpdfBitmapT bitmap, PdfBaseRaster.SampleWindow window,
+    private static unsafe PdfRasterSource.PixelProof Convert(FpdfBitmapT bitmap, PdfRasterWindow window,
         NativePixelColor color, CancellationToken token)
     {
         int rowBytes = checked(window.Width * 4), stride = fpdfview.FPDFBitmapGetStride(bitmap);

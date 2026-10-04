@@ -10,7 +10,7 @@ internal sealed partial class PdfTiffOutputSource
 {
     /// <summary>Merges only original supported profiles, explicit targets/removals and new notes; foreign retained data fails closed.</summary>
     private static ImmutableArray<NativeAnnotationEdit> ResolveLayers(FpdfPageT page, NativeOutputPage intent,
-        NativeConvertedLayerBudget budget, PdfBaseRaster.SampleWindow window, CancellationToken token)
+        NativeConvertedLayerBudget budget, PdfRasterWindow window, CancellationToken token)
     {
         int count = fpdf_annot.FPDFPageGetAnnotCount(page);
         if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
@@ -68,7 +68,7 @@ internal sealed partial class PdfTiffOutputSource
     }
 
     /// <summary>Snaps only target-format note geometry; original points/fonts/text remain immutable in the source and draft.</summary>
-    private static NativeAnnotationEdit Project(NativeAnnotationEdit edit, NativeOutputPage intent, PdfBaseRaster.SampleWindow window)
+    private static NativeAnnotationEdit Project(NativeAnnotationEdit edit, NativeOutputPage intent, PdfRasterWindow window)
     {
         edit.Validate(); var bounds = edit.Bounds;
         if (edit.Group is null || bounds.X < 0 || bounds.Y < 0 || bounds.X + bounds.Width > intent.Page.Width ||

@@ -362,3 +362,9 @@ one deadline. Its separate RenderSourceAsync/ComposePageAsync pair is for the bo
 thumbnail owner, which must never cache a composed frame using an image-only key.
 Captured stored rotation and exact image revision bracket the overlay work.
 
+EditingOutputGeometryPolicy predetermines physical output dimensions before worker
+dispatch and shares them with the artifact provider's receipt check. PDF-to-TIFF
+uses only Imaging.Contracts source-grid metadata and explicitly supplies cropped
+pixel geometry to Domain; no codec, UI, IO or output-derived sizing enters the
+policy. Existing formats retain their density/crop/rotation rules. Prepared output
+still requires current authority and sealed-source checks and is not a DB save.

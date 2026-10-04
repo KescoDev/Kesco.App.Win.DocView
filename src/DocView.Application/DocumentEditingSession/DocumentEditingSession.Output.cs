@@ -35,6 +35,11 @@ public sealed partial class DocumentEditingSession
         var snapshot = Capture().Graph;
         var included = snapshot.Pages.Where(page => page.IsIncluded).ToImmutableArray();
         if (included.IsEmpty) throw new DocumentContentException("Для подготовки файла нужна хотя бы одна страница.");
+        var expectedPages = ImmutableArray.CreateBuilder<EditingPageGeometry>(included.Length);
+        foreach (var page in included)
+        {
+            token.ThrowIfCancellationRequested(); expectedPages.Add(EditingOutputGeometryPolicy.For(page, snapshot.Format));
+        }
         IEditingArtifactLease? candidate = null; bool accepted = false, registered = false;
         try
         {
@@ -50,7 +55,7 @@ public sealed partial class DocumentEditingSession
             for (int index = 0; index < included.Length; index++)
             {
                 token.ThrowIfCancellationRequested();
-                var expected = EditingOutputGeometry.For(included[index], snapshot.Format);
+                var expected = expectedPages[index];
                 var actual = candidate.NativePages[index];
                 if (!EditingOutputGeometry.MatchesPrepared(actual, expected, snapshot.Format))
                     throw new InvalidDataException("Prepared native page geometry differs from the captured output.");

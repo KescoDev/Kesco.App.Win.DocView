@@ -18,6 +18,21 @@ internal static class PdfAnnotationBurn
     private const int MaximumPageObjects = 16384;
     private const int AllowedFlags = 4 | 64 | 128 | 512; // Print/read-only/locked/locked-contents do not alter normal-display placement.
 
+    /// <summary>Checks retained static appearance capabilities on a borrowed private page without base rasterization or flattening.</summary>
+    /// <remarks>Used by PDF-to-TIFF admission after applying explicit authoring/removals. Native AP probes
+    /// retain the enclosing process memory/deadline protection. The caller owns the page and discards its
+    /// copy afterwards; write still performs the actual geometry/rendition flatten sentinel.</remarks>
+    internal static void Preflight(FpdfPageT page, int expectedAnnotations, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (expectedAnnotations == 0)
+        {
+            if (fpdf_annot.FPDFPageGetAnnotCount(page) != 0) throw new FileMetadataMismatchException();
+            return;
+        }
+        ValidateAnnotations(page, expectedAnnotations, token);
+    }
+
     /// <summary>Validates all retained layers, flattens once, reloads and verifies geometry plus a bounded exact rendition before serialization.</summary>
     internal static void Apply(FpdfDocumentT onePage, int expectedAnnotations, CancellationToken token)
     {

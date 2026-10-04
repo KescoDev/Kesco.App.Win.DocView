@@ -214,8 +214,11 @@ public static class PdfDocumentOutputWriter
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Removes only explicit original ordinals, descending so native index shifts cannot target another layer.</summary>
-    private static int ApplyLayers(FpdfDocumentT onePage, NativeOutputPage intent, int sourceLayers,
+    /// <summary>Authors retained notes and removes only explicit original ordinals on an owned private PDF page.</summary>
+    /// <remarks>Shared by PDF output and PDF-to-TIFF native Burn; callers own/discard the isolated document,
+    /// appearance budget and external deadline. No source mutation or permission decision occurs here.
+    /// Descending removals keep original ordinals stable; authored evidence belongs to closed PDF verification.</remarks>
+    internal static int ApplyLayers(FpdfDocumentT onePage, NativeOutputPage intent, int sourceLayers,
         IPdfAnnotationAppearance? pdfAppearance, PdfAnnotationAuthoring.Budget appearanceBudget, CancellationToken token,
         out ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer> authored)
     {

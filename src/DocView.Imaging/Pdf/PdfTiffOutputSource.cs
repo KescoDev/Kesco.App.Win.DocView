@@ -5,21 +5,26 @@ namespace DocView.Imaging;
 
 /// <summary>Sealed PDF source with one page-local base raster borrowed by the mixed TIFF tile writer.</summary>
 /// <remarks>The writer owns this guard/document through closed TIFF verification and initializes PDFium.
-/// Preflight resolves metadata without pixels. Select borrows immutable original/converted intents;
+/// Preflight resolves Keep metadata or validates one native Burn copy without base pixels. Select borrows immutable original/converted intents;
 /// first window read renders one bounded ROI, and ReleasePixels destroys it after that page's tiles.
 /// No concurrency, source mutation, display cache or intermediate conversion file is allowed.</remarks>
 internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
 {
     private readonly FileStream guard;
     private readonly FpdfDocumentT document;
+    private readonly IPdfAnnotationAppearance? appearance;
+    private readonly PdfAnnotationAuthoring.Budget writeBudget;
     private NativeOutputPage? original, converted;
     private PdfBaseRaster? pixels;
     private bool disposed;
 
-    private PdfTiffOutputSource(FileStream guard, FpdfDocumentT document) { this.guard = guard; this.document = document; }
+    private PdfTiffOutputSource(FileStream guard, FpdfDocumentT document, IPdfAnnotationAppearance? appearance,
+        PdfAnnotationAuthoring.Budget writeBudget)
+    { this.guard = guard; this.document = document; this.appearance = appearance; this.writeBudget = writeBudget; }
 
     /// <summary>Opens only a hash-verified PDF with exact page count, without forms, encryption or signatures.</summary>
-    internal static PdfTiffOutputSource Open(NativeOutputSource facts, byte[] buffer, CancellationToken token)
+    internal static PdfTiffOutputSource Open(NativeOutputSource facts, byte[] buffer, IPdfAnnotationAppearance? appearance,
+        PdfAnnotationAuthoring.Budget writeBudget, CancellationToken token)
     {
         var guard = File.Open(facts.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read); FpdfDocumentT? document = null;
         try
@@ -31,7 +36,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
             if (fpdfview.FPDF_GetPageCount(document) != facts.ExpectedPages) throw new FileMetadataMismatchException();
             if (fpdf_formfill.FPDF_GetFormType(document) != 0 || fpdf_signature.FPDF_GetSignatureCount(document) != 0 ||
                 fpdfview.FPDF_GetSecurityHandlerRevision(document) >= 0) throw new UnsupportedDocumentFeaturesException();
-            token.ThrowIfCancellationRequested(); return new(guard, document);
+            token.ThrowIfCancellationRequested(); return new(guard, document, appearance, writeBudget);
         }
         catch { if (document is not null) fpdfview.FPDF_CloseDocument(document); guard.Dispose(); throw; }
     }
@@ -45,8 +50,9 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         return PdfBaseRaster.Describe(intent.Page, intent.Crop).Pixels;
     }
 
-    /// <summary>Confirms source facts and resolves retained notes into normalized legacy-grid metadata before output creation.</summary>
-    internal NativeOutputPage Resolve(NativeOutputPage intent, NativeConvertedLayerBudget budget, CancellationToken token)
+    /// <summary>Confirms source facts, resolves Keep notes or admits native Burn before output creation.</summary>
+    internal NativeOutputPage Resolve(NativeOutputPage intent, NativeConvertedLayerBudget budget,
+        PdfAnnotationAuthoring.Budget preflightBudget, CancellationToken token)
     {
         ObjectDisposedException.ThrowIf(disposed, this); _ = Validate(intent); token.ThrowIfCancellationRequested();
         var page = fpdfview.FPDF_LoadPage(document, intent.Page.SourcePageIndex) ?? throw new FileMetadataMismatchException();
@@ -55,7 +61,8 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
             if (PdfNativeGeometry.Read(page) != intent.Page.Pdf || fpdfview.FPDF_GetPageWidthF(page) != intent.Page.Width ||
                 fpdfview.FPDF_GetPageHeightF(page) != intent.Page.Height) throw new FileMetadataMismatchException();
             var window = PdfBaseRaster.Describe(intent.Page, intent.Crop);
-            var notes = ResolveLayers(page, intent, budget, window, token);
+            var notes = intent.Annotations == NativeAnnotationOutput.Burn ? [] : ResolveLayers(page, intent, budget, window, token);
+            if (intent.Annotations == NativeAnnotationOutput.Burn) PreflightBurn(intent, preflightBudget, token);
             var raster = new NativeRasterPage(window.GridWidth, window.GridHeight, 1, window.Dpi, window.Dpi);
             return intent with
             {
@@ -63,7 +70,9 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
                 Crop = new(window.Left, window.Top, window.Width, window.Height, intent.Crop.FlipX, intent.Crop.FlipY),
                 Edits = notes,
                 RemovedOrdinals = [],
-                HasModifiedLayers = !notes.IsDefaultOrEmpty
+                HasModifiedLayers = !notes.IsDefaultOrEmpty,
+                // Native Burn converts only the base; TIFF must retain coloured AP and not burn twice.
+                Color = intent.Annotations == NativeAnnotationOutput.Burn ? NativePixelColor.Color : intent.Color
             };
         }
         finally { fpdfview.FPDF_ClosePage(page); }
@@ -91,9 +100,13 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         if (original is not { } intent) throw new InvalidOperationException("PDF TIFF source page is not selected.");
         if (pixels is null)
         {
-            var page = fpdfview.FPDF_LoadPage(document, intent.Page.SourcePageIndex) ?? throw new FileMetadataMismatchException();
-            try { pixels = PdfBaseRaster.Create(page, intent.Page, intent.Crop, token); }
-            finally { fpdfview.FPDF_ClosePage(page); }
+            if (intent.Annotations == NativeAnnotationOutput.Burn) pixels = CreateBurnRaster(intent, token);
+            else
+            {
+                var page = fpdfview.FPDF_LoadPage(document, intent.Page.SourcePageIndex) ?? throw new FileMetadataMismatchException();
+                try { pixels = PdfBaseRaster.Create(page, intent.Page, intent.Crop, token); }
+                finally { fpdfview.FPDF_ClosePage(page); }
+            }
         }
         pixels.ReadWindow(left, top, columns, rows, target, token);
     }
