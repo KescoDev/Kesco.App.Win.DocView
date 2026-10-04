@@ -245,6 +245,26 @@
                                        "redoButton.Image"
                                    ],
                       "Sha256":  "7AD5C5B1A5E036A3F38464C317AD1B24F05200A4673665990C2D251561AB85F4"
+                  },
+                  {
+                      "File":  "toolbar-46.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  46,
+                      "Commands":  [
+
+                                   ],
+                      "Sha256":  "097C4DAB01F3FAC354959E015FAE189B0B98685476D9DD79447BDE6053ED1C01"
+                  },
+                  {
+                      "File":  "toolbar-47.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  47,
+                      "Commands":  [
+
+                                   ],
+                      "Sha256":  "88AA2654D3E3612257A0B943C6DDE949A69D8F0A0F00CD3279913043FE4E5A7B"
                   }
               ]
 }

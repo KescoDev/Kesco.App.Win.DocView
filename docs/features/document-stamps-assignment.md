@@ -5,6 +5,45 @@
 WPF, dirty-save, history/output integration и приёмка незавершены. Это часть
 [B12](document-editing-assignment.md), а не завершение B13 сохранения.
 
+## WPF-подключение: уточнённое задание до реализации
+
+Source `Dialogs/SelectStampDialog.resx`: client460×289, список слева341×258,
+правые Select/Cancel93×23, рисунки120×120; disabled definitions серые и показывают
+требуемые подписи. Сохранять список слева/команды справа; metadata-only recycling
+rows и один выбранный preview заменяют eager ImageList (DIV-118). Administrative
+edit/delete/from-file — отдельные catalog-maintenance команды, не выдавать этот
+placement adapter за их реализацию.
+
+Placement отображается поверх фактически открытой страницы main/separate content
+surface. One finite action captures exact origin/image/page/frame, owns an extra
+content-registry lease, the existing portable workflow and its dialogs. Header
+Stamp/DSP controls use the same history, catalog/overlay/commit services as runtime.
+No new DB/native work in event handlers. All definitions initially metadata-only;
+selected-only preview is bounded/frozen and released on replacement/close.
+
+Owned chooser model/window has two-minute deadline; Cancel/Esc/window-close returns
+no draft only after joining metadata/preview tasks. In-place pointer uses captured
+fresh frame and portable BitmapToPage→PageToFrame→current WPF layout exactly once.
+No render/DB request on mouse motion. Left click transfers a proposal; Escape/right
+click, owner/source/page/zoom/layout change cancel the transient layer. Parent
+workflow performs final reservation/review/write; no optimistic insert or receipt.
+Overall command five-minute deadline, including content lease/reads/interactions.
+Confirmed receipt/history precedes notifications, and is retained despite late
+navigation/cancellation. Dirty source still requires actual B13 save. Native output
+of DB stamps stays B14/B17; no NoStamps fake fallback. New full B12 tests/GUI follow
+all remaining logic/visual, not this intermediate compilation.
+
+Промежуточный adapter реализован `DocumentStampEntryViewModel`,
+`DocumentStampChoiceWindow/Interaction`, `StampPlacementVisual`,
+`DocumentContentSurface.Stamps` и runtime composition. Entry owns an extra exact
+content lease and cancels the entire pending action on source/frame changes,
+including admission before chooser creation. Receipt survives late cancellation;
+escape is handled for the owning DocView window even after focus leaves the layer.
+Initial compilation exposed a missing Domain using in the interaction adapter;
+после исправления focused format/verify, whole Release0 warnings/errors (7.51s),
+existing4 ArchitectureTests PASS (20ms),26 original PNG hashes verified.
+Новые selected-only/native/SQL/receipt/race/pointer/finite GUI cases ещё не выполнены.
+
 ## Проверенные источники
 
 - `MainFormDialog.UpdateCommand_SetStamp/SetDSP`, `On_SetStamp/On_SetDSP`:

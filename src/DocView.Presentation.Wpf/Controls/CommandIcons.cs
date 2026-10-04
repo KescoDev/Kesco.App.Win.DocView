@@ -57,6 +57,8 @@ internal static class CommandIcons
         ["Menu.ZoomIn"] = "toolbar-02.png",
         ["Menu.ZoomOut"] = "toolbar-03.png",
         ["Preview.Rotate"] = "toolbar-07.png",
+        ["Preview.Stamp"] = "toolbar-46.png",
+        ["Preview.DSP"] = "toolbar-47.png",
         ["Menu.Print"] = "toolbar-13.png",
         ["Menu.Scan"] = "toolbar-11.png",
         ["Menu.GotoScan"] = "toolbar-19.png",

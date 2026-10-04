@@ -2378,3 +2378,22 @@ reservation signature write; окончательные facts/CAS проверя
 а subsequent editor actions повторно проверяют подпись. Новые shared-view/
 opening/dirty/clean/electronic/source-revocation tests и GUI после полного B12
 visual; production race/receipt parity не объявлена проверенной сборкой.
+
+## DIV-118 — выбранный preview вместо eager stamp ImageList
+
+**Источник:** `Dialogs/SelectStampDialog.cs:LoadStamps` читает/декодирует все
+рисунки и создаёт квадратные120×120 копии для WinForms ImageList. Это делает
+открытие chooser зависимым от количества и размера всех blob.
+
+**Решение агента по общему делегированию, до WPF-кода:** сохранить левый список
+definitions, disabled captions/required approvals и правые Select/Cancel, но
+рисунок читать только после выбора и показывать одним bounded preview. Список
+virtualized metadata-only; bytes/native resources не удерживать на каждой строке.
+Catalog ACL и final commit unchanged. Это intentional visual control replacement
+при разрешённом пользователем80% сходстве, не отмена функций администрирования
+справочника: они остаются отдельным заданием, здесь их write routes не заявлены.
+
+**Последствия/проверка:** до выбора рисунка его thumbnail не виден; chooser не
+декодирует весь каталог. Disabled choice показывает approvals и не читает blob.
+Новые selected-only/cancel/race/visual/GUI проверки в полном B12 acceptance;
+[задание](features/document-stamps-assignment.md).

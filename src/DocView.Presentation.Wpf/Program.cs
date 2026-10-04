@@ -252,6 +252,7 @@ internal static class Program
         var documentHistory = database is null ? null : new DocumentActionHistoryService(propertyService!, signatureService!,
             logging.CreateLogger<DocumentActionHistoryService>(), historyInteractions, linkService, editingRuntime!.Stamps);
         var history = new WorkHistoryViewModel(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService, documents: documentHistory), logging.CreateLogger<WorkHistoryViewModel>());
+        editingRuntime?.ConfigureStampActions(documentSessions, history, id => main!.PublishDocumentMutation(id));
         using var signaturePreferencesStore = database is null ? null : new JsonSignaturePreferencesStore(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "signature-options.json"));
         var signaturePreferences = database is null ? null : new SignaturePreferencesService(signaturePreferencesStore!, logging.CreateLogger<SignaturePreferencesService>());
@@ -348,7 +349,8 @@ internal static class Program
             electronicForms, webForms, (context, id, publish) => new DocumentWindow(new(context, id, CreateContentPreview(), ReadContentDetails, () => new MessageViewModel(messageBrowser)),
                 electronicForms, webForms, logging.CreateLogger<DocumentWindow>(), demo ? null : new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>()),
                 database is null ? null : CreateSignaturePanel, database is null ? null : CreateProperties,
-                database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry), webSelections, copyEvents,
+                database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry,
+                editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
             database is null ? null : CreateFormWorkflow, editingRuntime);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());

@@ -290,3 +290,11 @@ decodes offscreen pages; Retry is explicit and stale choices are rejected after
 actual closure. Independent application-owned editor windows remain an interim
 adapter before main-panel integration; final stage tests/GUI are still pending.
 [Visual assignment](../../docs/features/document-editor-wpf-assignment.md).
+
+DocumentStampChoiceWindow retains the source left-list/right-command grouping with
+metadata recycling and selected-only preview. DocumentContentSurface.Stamps owns
+one transient pointer overlay over a fresh captured frame; mouse motion only updates
+the portable affine map. Escape/right click, layout changes and owned cancellation
+release the overlay. Runtime shares existing catalog/placement/commit/history ports;
+catalog maintenance, dirty archive save and new B12 native/SQL/GUI acceptance remain
+separate pending work. Stamp/DSP artwork uses ordinary allowlisted WPF PNG resources.

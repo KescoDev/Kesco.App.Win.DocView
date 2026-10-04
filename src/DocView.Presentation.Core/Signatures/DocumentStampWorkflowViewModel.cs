@@ -63,6 +63,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
     private readonly IDocumentStampInteraction interaction;
     private readonly WorkHistoryViewModel history;
     private readonly ILogger logger;
+    private readonly CancellationToken ownerToken;
     private readonly CancellationTokenSource lifetime = new();
     private bool invalidated, stopping;
     private Task? disposal;
@@ -85,7 +86,8 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
     /// <summary>Captures the actual rendered image without performing I/O or starting a prompt.</summary>
     public DocumentStampWorkflowViewModel(DocumentStampTarget target, DocumentContentCatalog content, DocumentSignatureService signatures,
         DocumentStampOverlayService overlays, DocumentStampPlacementService placement, DocumentStampCommitService commits,
-        IDocumentStampInteraction interaction, WorkHistoryViewModel history, ILogger<DocumentStampWorkflowViewModel> logger)
+        IDocumentStampInteraction interaction, WorkHistoryViewModel history, ILogger<DocumentStampWorkflowViewModel> logger,
+        CancellationToken ownerToken = default)
     {
         ArgumentNullException.ThrowIfNull(target); ArgumentNullException.ThrowIfNull(target.Image);
         if (target.Context is null || target.Frame is null || target.Image.ImageId <= 0 || target.Image.DocumentId <= 0 ||
@@ -94,6 +96,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
         this.target = target; DocumentId = target.Image.DocumentId; this.content = content; this.signatures = signatures;
         this.overlays = overlays; this.placement = placement; this.commits = commits; this.interaction = interaction;
         this.history = history; this.logger = logger;
+        this.ownerToken = ownerToken;
         BeginCommand = new((parameter, token) => BeginAsync((DocumentSignatureKind)parameter!, token), logger,
             parameter => !stopping && !invalidated && State == DocumentStampWorkflowState.Ready &&
                 parameter is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal);
@@ -103,7 +106,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
     private async Task BeginAsync(DocumentSignatureKind kind, CancellationToken commandToken)
     {
         var captured = target!;
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(commandToken, lifetime.Token);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(commandToken, lifetime.Token, ownerToken);
         var token = linked.Token; WorkHistoryViewModel.DocumentHistoryLease? reservation = null;
         bool submitted = false, refresh = false;
         try

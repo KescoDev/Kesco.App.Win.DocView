@@ -423,3 +423,10 @@ labels are selectable; stale publication/page clears rows and prevents confirmat
 No pixels/history/output policies change. The WPF owner drains cancellation before
 applying the original revision-bound filter. Native/GUI acceptance remains pending.
 [Assignment](../../docs/features/document-editor-wpf-assignment.md#group-visibility-adapter).
+
+DocumentStampEntryViewModel captures the readonly origin/image/page/frame and owns
+one finite Stamp/DSP workflow plus an extra content-registry lease. Navigation and
+frame replacement cancel without retargeting; actual receipt/history precede refresh.
+Platform interactions own finite chooser/pointer visuals, while Application owns
+final authority/reservation/write. Dirty save remains B13; new acceptance is pending.
+[Stamp assignment](../../docs/features/document-stamps-assignment.md).

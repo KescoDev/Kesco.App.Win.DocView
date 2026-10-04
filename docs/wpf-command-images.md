@@ -7,7 +7,7 @@
 
 ## Подключение и владение
 
-24 используемых оригинальных PNG находятся в `Assets/Icons` в WPF-проекте.
+26 используемых оригинальных PNG находятся в `Assets/Icons` в WPF-проекте.
 В csproj они включены как `Resource`, а не `EmbeddedResource`/Content.
 `CommandIcons` сопоставляет известные command AutomationIds с фиксированными
 именами. Каждый контрол получает собственный Image; его Source — общий immutable
@@ -38,6 +38,12 @@ GotoWork 18, GotoCatalog 17, Previous/Next 9/10, Zoom 2/3, Rotate 7.
 Undo/Redo — отдельные оригинальные рисунки. PNG восстановлены из уже проверенного
 локального checkpoint `97bcaec`; старые resource containers и extraction tools
 в активное дерево не возвращаются. Неиспользуемые PNG не поставляются.
+
+Для B12 Stamp/DSP добавлены исходные indices46/47 (`MainFormDialog.Designer.cs:
+1859/1866`). Два PNG также восстановлены непосредственно из checkpoint `97bcaec`;
+перед записью проверены bounded blob size, PNG header,16×16 и исходные manifest
+SHA256. Runtime получает только обычные WPF Image resources; ни старые контейнеры,
+ни инструменты десериализации не возвращаются. Их новый GUI acceptance входит B12.
 
 ## Проверка
 

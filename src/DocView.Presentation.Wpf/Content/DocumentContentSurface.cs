@@ -23,12 +23,14 @@ namespace DocView.Presentation.Wpf;
 /// normalized window-local scroll. No SQL, file decode or form-save rule occurs here. Programmatic virtualization
 /// applies to variants and pages; form/browser resources are created only on explicit electronic selection.
 /// Close drains thumbnails/forms and detaches events before the owning window disposes its preview lease.</remarks>
-internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
+internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposable
 {
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     private readonly ListBox variants = new() { Height = 36, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
     private readonly Image page = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+    private readonly Grid pageVisual = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+    private StampPlacementVisual? pointer;
     private readonly ScrollViewer scroll;
     private readonly TextBlock status = new() { Padding = new Thickness(4), TextWrapping = TextWrapping.Wrap };
     private readonly TextBox number = new() { Width = 48, MaxLength = 10, VerticalContentAlignment = VerticalAlignment.Center };
@@ -40,6 +42,7 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
     private readonly ElectronicFormViewModel? electronic;
     private readonly DocumentSignaturesPane? signatures;
     private readonly DocumentEditorEntryViewModel? editingEntry;
+    private readonly DocumentStampEntryViewModel? stamps;
     private PageFrame? displayed;
     private IReadOnlyList<DocumentVariantChoice>? displayedVariants;
     private DispatcherOperation? restoreScroll;
@@ -48,9 +51,11 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
 
     internal DocumentContentSurface(PreviewViewModel preview, ILogger logger, ElectronicFormNavigationService? forms = null,
         IReadOnlySet<string>? origins = null, Uri? fallback = null, bool mainWindow = false,
-        DocumentSignaturePanelViewModel? signaturePanel = null, DocumentEditorEntryViewModel? editingEntry = null)
+        DocumentSignaturePanelViewModel? signaturePanel = null, DocumentEditorEntryViewModel? editingEntry = null,
+        Func<DocumentContentSurface, DocumentStampEntryViewModel>? stampEntryFactory = null)
     {
         this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
+        stamps = stampEntryFactory?.Invoke(this);
         AutomationProperties.SetAutomationId(this, "Preview.Surface"); AutomationProperties.SetAutomationId(variants, "Preview.Variants");
         variants.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
         variants.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
@@ -86,6 +91,12 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         Add("Повернуть", "Preview.Rotate", preview.RotateCommand); Add("−", "Preview.ZoomOut", preview.ZoomOutCommand); Add("+", "Preview.ZoomIn", preview.ZoomInCommand);
         if (editingEntry is not null)
         { Add("Редактировать изображение…", "Preview.Edit", editingEntry.OpenCommand); editingEntry.PropertyChanged += Changed; }
+        if (stamps is not null)
+        {
+            Add("Штамп…", "Preview.Stamp", stamps.BeginCommand).CommandParameter = DocumentSignatureKind.Stamp;
+            Add("ДСП", "Preview.DSP", stamps.BeginCommand).CommandParameter = DocumentSignatureKind.Internal;
+            stamps.PropertyChanged += Changed;
+        }
         if (preview.CanRequestCopy)
         {
             requestCopy = new() { Content = "Запросить копию", Margin = new Thickness(2), ToolTip = "Явный запрос копии в настроенный архив; ожидание по событиям." };
@@ -109,7 +120,8 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
             Background = SystemColors.ControlDarkBrush
         };
         Grid.SetColumn(splitter, 1); imageArea.Children.Add(splitter);
-        scroll = new() { Content = page, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        pageVisual.Children.Add(page);
+        scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
         scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
@@ -140,7 +152,7 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
             variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.SelectedVariant);
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
             web.Visibility = isWeb ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb ? Visibility.Collapsed : Visibility.Visible;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {
@@ -169,7 +181,13 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         preview.CaptureScroll(new(scroll.ScrollableWidth > 0 ? Math.Clamp(scroll.HorizontalOffset / scroll.ScrollableWidth, 0, 1) : 0,
             scroll.ScrollableHeight > 0 ? Math.Clamp(scroll.VerticalOffset / scroll.ScrollableHeight, 0, 1) : 0));
     }
-    private void UpdateWidth() { if (preview.Frame is { } frame) page.Width = Math.Min(frame.Width, Math.Max(100, scroll.ActualWidth - 24)) * preview.Resolution / 1600d; }
+    private void UpdateWidth()
+    {
+        if (preview.Frame is not { } frame) return;
+        double width = Math.Min(frame.Width, Math.Max(100, scroll.ActualWidth - 24)) * preview.Resolution / 1600d;
+        if (pointer is not null && width != page.Width) pointer.Cancel();
+        page.Width = width;
+    }
     /// <summary>Stops input, browser and thumbnail producers; owner then releases its portable preview/session lease.</summary>
     public ValueTask DisposeAsync()
     {
@@ -177,10 +195,13 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         closing = true; IsEnabled = false; restoreScroll?.Abort(); preview.PropertyChanged -= Changed;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
+        if (stamps is not null) stamps.PropertyChanged -= Changed;
         return new(disposal = CloseAsync());
     }
     private async Task CloseAsync()
     {
+        if (stamps is not null) await stamps.DisposeAsync();
+        pointer?.Cancel();
         if (editingEntry is not null) await editingEntry.DisposeAsync();
         try { if (signatures is not null) await signatures.DisposeAsync(); }
         finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); page.Source = null; variants.ItemsSource = null; } }

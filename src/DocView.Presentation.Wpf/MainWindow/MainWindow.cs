@@ -463,7 +463,8 @@ internal sealed partial class MainWindow : Window
         if (model.Preview is null) return new TextBlock { Text = "Просмотр документа недоступен." };
         return contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
-            editingEntry: (editingResources as DocumentEditingRuntime)?.CreateEntry(model.Preview, this));
+            editingEntry: (editingResources as DocumentEditingRuntime)?.CreateEntry(model.Preview, this),
+            stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null);
     }
 
     private void UpdatePreview()
