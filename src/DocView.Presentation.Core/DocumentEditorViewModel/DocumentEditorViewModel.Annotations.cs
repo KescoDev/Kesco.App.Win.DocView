@@ -115,6 +115,6 @@ public sealed partial class DocumentEditorViewModel
         Changed();
     }
     /// <summary>A captured dialog may operate only on its current inspected included page/revision.</summary>
-    private bool IsCurrentAnnotationIntent(Guid page, long revision) => ActivePage is { IsIncluded: true } active && active.Id == page &&
+    internal bool IsCurrentAnnotationIntent(Guid page, long revision) => ActivePage is { IsIncluded: true } active && active.Id == page &&
         State?.Graph.Revision == revision && ActiveAnnotations is not null;
 }

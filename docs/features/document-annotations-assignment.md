@@ -128,6 +128,8 @@ new AP unsupported» ниже описывают только текущую н�
    individual annotation before/after deltas. No second independent undo stack.
    Original ordinal/opaque source identity and group/index labels survive edits;
    sources that cannot be interpreted remain explicitly opaque, not an empty page.
+   Portable dialog defaults, detached confirmation and source-grid style mapping:
+   [annotation dialogs assignment](document-annotation-dialogs-assignment.md).
    New UI-created kinds are marker, frame, text and note. Known source image/line/
    other marks remain retained; their editing capability is separate from general
    current write permission. New/moved/resized bounds must fit original native

@@ -374,3 +374,13 @@ borrowed opaque preparation metadata. Current publication rejects stale evidence
 before delayed view projection; the Application session owns native files/cleanup.
 Preparation never resets dirty or represents archive persistence. WPF wiring and
 new multi-view/native/GUI acceptance follow the remaining B12 logic/visual.
+
+EditorAnnotationDialogViewModel owns a detached bounded marker/frame/text/note
+draft for both TIFF and PDF. It borrows one current hydrated editor scope and
+detaches on Cancel/accept/invalidation/disposal. Legacy colour/font/thickness
+defaults use the source grid; unmodified original style stays exact. TryAccept
+transfers one complete revision-bound intent for the parent's observed Add/Edit
+command; it neither mutates the graph per keystroke nor waits for a text timer.
+Application remains responsible for authenticated author/current permission;
+native adapters prove output encoding/font capability. WPF and new acceptance
+follow all B12 logic; see [dialog assignment](../../docs/features/document-annotation-dialogs-assignment.md).

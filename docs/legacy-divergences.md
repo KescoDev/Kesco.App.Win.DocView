@@ -1662,7 +1662,17 @@ Source DocumentImageEditorControl.EditFrameTiffAnnotation и SetTextWithBackgrou
 без толщины линии. Рекомендуем whole-action immutable before/after metadata,
 включая толщину, геометрию, текст, шрифт и group. Undo/redo восстанавливает всё
 подтверждённое действие; Cancel dialog не изменяет общий draft. Это исправление
-не меняет права, выбор Keep/Burn/Remove или порядок слоёв. Source-style edit
+не меняет права, выбор Keep/Burn/Remove или порядок слоёв.
+Уточнение до portable dialog implementation, 04.10.2026: подтверждены также
+`Dialogs/TiffAnnotationTextDialog` (500 ms timer и ожидание tick при OK) и
+provisional Add/live mutation до подтверждения в `Set* TiffAnnotation`.
+Диалог хранит detached bounded metadata и возвращает одно действие сразу с
+последним введённым текстом; Cancel не требует graph rollback. При изменении
+только цвета сохраняется точная исходная толщина, а не её обратное округление
+через relative slider. Это решение агента по общему делегированию, не отдельное
+подтверждение пользователя. Defaults/control ranges сохранены; новые race/native/
+GUI проверки следуют всей B12 logic/visual.
+Source-style edit
 переименовывает group в непустой current-user label, move/resize сохраняет group;
 label не является authorization token. Статус: Domain complete-style deltas и
 Application/Core commands добавлены и собираются; полная native/UI integration
@@ -2293,7 +2303,8 @@ Graph/user intent remains Burn; target/new notes must never be silently omitted.
 
 **Последствия/проверка:** supports streaming beyond the initial small request cap,
 without increasing ROI allocation or lowering resolution. Empty Burn changes only
-lossless sample representation/processing. Constant peak follows ownership design,
-is not a measured claim; large compressed 100 MB, mixed pages, caps, native peaks,
+lossless sample representation/processing. Explicit ROI/tile allocations stay
+per-page; total native process peak, including source-document internal caches,
+has not been measured. Large compressed 100 MB, mixed pages, caps, native peaks,
 deadline/cancel/cleanup/source identity and final GUI tests follow complete logic/
 visual. [Задание](features/document-pdf-tiff-assignment.md).
