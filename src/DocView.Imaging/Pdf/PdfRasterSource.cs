@@ -1,0 +1,141 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using DocView.Imaging.Contracts;
+using PDFiumCore;
+
+namespace DocView.Imaging;
+
+/// <summary>Worker-only lossless BMP/opaque PNG8 embedding using admitted source samples and actual physical density.</summary>
+/// <remarks>Requires the writer's exclusive PDFium lifetime. Rows are normalized before physical crop;
+/// preview buffers and caches are never borrowed. One native BGR bitmap is copied into the page image and
+/// destroyed before transfer. Caller owns the returned document and its source adapter/guard/scratch.
+/// Parent job memory/deadline remains mandatory for non-cooperative native allocation/serialization.</remarks>
+internal static class PdfRasterSource
+{
+    internal const long MaximumPagePixels = 12_000_000;
+    internal const long MaximumIncludedPixels = 24_000_000;
+
+    /// <summary>Private sample evidence for closed-output comparison; never persisted in operational logs.</summary>
+    internal sealed record PixelProof(int Width, int Height, string Sha256);
+
+    /// <summary>Validates all source-independent capabilities before any output or native decode allocation.</summary>
+    internal static long Validate(NativeOutputPage intent, NativeOutputSource source)
+    {
+        var page = intent.Page; var raw = page.Raster ?? throw new ArgumentException("Missing raster PDF source facts."); raw.Validate(page);
+        string? format = NativeSourceFormat.FromPath(source.FilePath);
+        if (format is not ("BMP" or "PNG") || source.ExpectedPages != 1 || page.SourcePageIndex != 0 ||
+            page.DpiX is null || page.DpiY is null || !intent.RemovedOrdinals.IsDefaultOrEmpty ||
+            format == "PNG" && source.ExpectedBytes > NativeRasterDecodeLimits.MaximumPngBytes)
+            throw new UnsupportedDocumentFeaturesException();
+        intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
+        long pixels = checked((long)intent.Crop.Width * (long)intent.Crop.Height);
+        if (pixels > MaximumPagePixels) throw new UnsupportedDocumentFeaturesException();
+        bool full = intent.Crop.X == 0 && intent.Crop.Y == 0 && intent.Crop.Width == page.Width && intent.Crop.Height == page.Height;
+        if (!intent.Edits.IsDefaultOrEmpty && (!full || page.DpiX != page.DpiY || intent.Annotations != NativeAnnotationOutput.Keep ||
+            intent.Crop.FlipX || intent.Crop.FlipY || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
+            throw new UnsupportedDocumentFeaturesException();
+        _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
+    }
+
+    /// <summary>Transfers one private native page and RGB sample proof; releases the source's page borrow on every outcome.</summary>
+    /// <remarks>Calls are sequential within one output writer. Crop extracts pixels rather than hiding them
+    /// with a PDF clipping box. Mono runs before embedding; notes remain independently authored vector layers.
+    /// Cancellation is checked per row and around native calls; parent terminates a native stall.</remarks>
+    internal static (FpdfDocumentT Document, NativeEditingPage Page, PixelProof Proof) Create(IRasterTiffOutputSource source,
+        NativeOutputPage intent, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested(); source.Confirm(intent.Page);
+        var rows = source as IRasterMonochromeSource ?? throw new UnsupportedDocumentFeaturesException();
+        int width = checked((int)intent.Crop.Width), height = checked((int)intent.Crop.Height);
+        double physicalWidth = width * 72 / intent.Page.DpiX!.Value, physicalHeight = height * 72 / intent.Page.DpiY!.Value;
+        var document = fpdf_edit.FPDF_CreateNewDocument() ?? throw new IOException("Raster PDF allocation failed.");
+        try
+        {
+            var page = fpdf_edit.FPDFPageNew(document, 0, physicalWidth, physicalHeight) ?? throw new IOException("Raster PDF page allocation failed.");
+            NativeEditingPage metadata; PixelProof proof;
+            try
+            {
+                var image = fpdf_edit.FPDFPageObjNewImageObj(document) ?? throw new IOException("Raster PDF image allocation failed."); bool inserted = false;
+                try
+                {
+                    var bitmap = fpdfview.FPDFBitmapCreateEx(width, height, 2, IntPtr.Zero, 0) ?? throw new IOException("Raster PDF bitmap allocation failed.");
+                    try
+                    {
+                        proof = Fill(bitmap, rows, intent, width, height, token);
+                        if (fpdf_edit.FPDFImageObjSetBitmap(null!, 0, image, bitmap) == 0) throw new IOException("Raster PDF sample embedding failed.");
+                    }
+                    finally { fpdfview.FPDFBitmapDestroy(bitmap); }
+                    token.ThrowIfCancellationRequested();
+                    double nativeWidth = fpdfview.FPDF_GetPageWidthF(page), nativeHeight = fpdfview.FPDF_GetPageHeightF(page);
+                    if (nativeWidth <= 0 || nativeHeight <= 0 ||
+                        fpdf_edit.FPDFImageObjSetMatrix(image, nativeWidth, 0, 0, nativeHeight, 0, 0) == 0)
+                        throw new IOException("Raster PDF physical matrix failed.");
+                    fpdf_edit.FPDFPageInsertObject(page, image); inserted = true;
+                    if (fpdf_edit.FPDFPageGenerateContent(page) == 0) throw new IOException("Raster PDF content generation failed.");
+                    metadata = new(0, nativeWidth, nativeHeight, 72, 72, Pdf: PdfNativeGeometry.Read(page));
+                }
+                finally { if (!inserted) fpdf_edit.FPDFPageObjDestroy(image); }
+            }
+            finally { fpdfview.FPDF_ClosePage(page); }
+            token.ThrowIfCancellationRequested(); return (document, metadata, proof);
+        }
+        catch { fpdfview.FPDF_CloseDocument(document); throw; }
+        finally { source.ReleasePixels(); }
+    }
+
+    /// <summary>Fills only bounded normalized rows and hashes the RGB bytes that PDFium's opaque BGR embedding must preserve.</summary>
+    private static unsafe PixelProof Fill(FpdfBitmapT bitmap, IRasterMonochromeSource source, NativeOutputPage intent,
+        int width, int height, CancellationToken token)
+    {
+        int rowBytes = checked(width * 3), stride = fpdfview.FPDFBitmapGetStride(bitmap);
+        var address = fpdfview.FPDFBitmapGetBuffer(bitmap);
+        if (fpdfview.FPDFBitmapGetWidth(bitmap) != width || fpdfview.FPDFBitmapGetHeight(bitmap) != height ||
+            fpdfview.FPDFBitmapGetFormat(bitmap) != 2 || address == IntPtr.Zero || stride < rowBytes || stride > rowBytes + 3)
+            throw new IOException("Raster PDF bitmap geometry differs.");
+        var target = new Span<byte>((void*)address, checked(stride * height)); byte[] row = new byte[rowBytes];
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        try
+        {
+            for (int y = 0; y < height; y++)
+            {
+                token.ThrowIfCancellationRequested();
+                source.ReadRow(checked((int)intent.Crop.X), checked((int)intent.Crop.Y + y), width, row, token);
+                if (NativePixelColorConversion.IsMonochrome(intent.Color))
+                    for (int x = 0; x < rowBytes; x += 3)
+                    {
+                        if ((x & 4095) == 0) token.ThrowIfCancellationRequested();
+                        byte value = NativePixelColorConversion.Convert(row[x + 2], row[x + 1], row[x], intent.Color);
+                        row[x] = row[x + 1] = row[x + 2] = value;
+                    }
+                var destination = target.Slice(y * stride, stride); row.CopyTo(destination); destination[rowBytes..].Clear();
+                for (int x = 0; x < rowBytes; x += 3) (row[x], row[x + 2]) = (row[x + 2], row[x]);
+                hash.AppendData(row);
+            }
+            token.ThrowIfCancellationRequested(); return new(width, height, Convert.ToHexString(hash.GetHashAndReset()));
+        }
+        finally { Array.Clear(row); }
+    }
+
+    /// <summary>Requires exact reopened image dimensions and decoded RGB sample identity, without rasterizing the PDF page.</summary>
+    internal static void Verify(FpdfPageT page, PixelProof proof, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (fpdf_edit.FPDFPageCountObjects(page) != 1) throw new IOException("Prepared raster PDF object count differs.");
+        var image = fpdf_edit.FPDFPageGetObject(page, 0) ?? throw new IOException("Prepared raster PDF image missing.");
+        uint width = 0, height = 0;
+        if (fpdf_edit.FPDFImageObjGetImagePixelSize(image, ref width, ref height) == 0 || width != proof.Width || height != proof.Height)
+            throw new IOException("Prepared raster PDF pixel dimensions differ.");
+        ulong expected = checked((ulong)proof.Width * (ulong)proof.Height * 3);
+        if (expected is 0 or > MaximumPagePixels * 3 || fpdf_edit.FPDFImageObjGetImageDataDecoded(image, IntPtr.Zero, 0) != expected)
+            throw new IOException("Prepared raster PDF sample length differs.");
+        byte[] data = new byte[checked((int)expected)]; var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
+        try
+        {
+            if (fpdf_edit.FPDFImageObjGetImageDataDecoded(image, pin.AddrOfPinnedObject(), expected) != expected ||
+                !StringComparer.Ordinal.Equals(Convert.ToHexString(SHA256.HashData(data)), proof.Sha256))
+                throw new IOException("Prepared raster PDF sample identity differs.");
+        }
+        finally { pin.Free(); Array.Clear(data); }
+        token.ThrowIfCancellationRequested();
+    }
+}

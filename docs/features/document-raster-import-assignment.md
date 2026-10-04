@@ -4,6 +4,54 @@
 [детального плана](../migration-agent-plan.md#17-b12--редактирование-страниц-undo-и-аннотации).
 Статус: logic, до visual и новых тестов этапа. Это не завершённое сохранение B13.
 
+## Контракт BMP/PNG → PDF (04.10.2026, до реализации)
+
+Legacy `Kesco.Lib.Win.DocumentImageEditor/Tools/ReadWriteDrawExtensions.cs`:
+`GetImageModelPdfBytes` 1559–1639 направляет common raster в
+`AddRasterizedPageModelToPdf`, через `GetItstImageFromCommonPageModel` создаёт
+crop-sized bitmap. Новая реализация использует исходные samples, не viewport,
+и уже подключённый PDFium. Это продолжение B12 preparation, не B13 DB save.
+
+1. Допустить canonical BMP24 и opaque PNG8 из существующих TIFF admission gates,
+   отдельно и вместе с native PDF/exact JPEG. Sealed source byte/hash, raw geometry,
+   density и single-frame facts повторно проверять. Физические размеры PDF только
+   из известных независимых XY DPI (DIV-104); отсутствующее DPI не угадывать.
+2. Integral crop физически извлекает только выбранные пиксели до PDF embedding.
+   User flip/rotation затем применяет общий PDF transform, один раз. Color/Preserve
+   оставляет samples; Gray/BW использует общий DIV-091 до embedding. PDF хранит
+   такие результаты как RGB8 (Gray/BW — равные компоненты), без lossy encoder.
+   Текущие native PDF Gray/BW и cropped/mono JPEG остаются unsupported.
+3. Существующие source adapters дают normalized BGR rows. Один writer-scoped
+   decode scratch ≤128 MB используется последовательно; BMP читает строки файла.
+   Одна временная PDFium BGR bitmap заполняется строками ≤600 KB. SetBitmap копирует
+   RGB samples в PDF image; bitmap уничтожается до следующей страницы. Нет нового
+   managed full raster, preview-to-master, intermediate TIFF/PNG или кэша.
+4. Для новой generated page установить ≤12 млн crop pixels, для всего request
+   ≤24 млн included generated pixels (повторы учитываются), PNG input bytes ≤256 MiB.
+   Exact JPEG сохраняет прежний суммарный лимит 64 MiB. Native page/image resources
+   держит output document; parent 512 MiB/deadline остаётся последней границей,
+   не обещанием measured peak. Source guards живы до receipt; temp page закрывается
+   после import, scratch очищается при завершении writer.
+5. Ordinal-free новые заметки Keep переносить общей raster→PDF point projection
+   при full crop и одинаковых XY DPI; physical font size неизменен, stroke width
+   масштабируется, stable numeric IndexLabel order сохраняется. Заметки при crop,
+   non-square DPI, retained mirror или Burn пока отклонять до публикации. Explicit
+   Remove оставляет только base image. Source Wang/PDF ordinals недопустимы.
+6. После закрытия результата проверить counts/points/rotation/new note metadata/AP.
+   Для каждой generated page требуется ровно один image object с crop dimensions
+   и SHA256 decoded RGB bytes, вычисленным из admitted source rows. Reopen buffer
+   ≤36 MB, pinned только на native read; очистить в finally. Это запись sample proof,
+   а не independent proof crop/flip/physical rendering; acceptance ниже обязательна.
+7. Все unsupported/error/cancel сохраняют source graph, draft, undo и dirty state;
+   зарегистрированный partial output убирает parent/provider. SQL/DDL/DB stamps,
+   production publication, native TIFF→PDF и JPEG re-encoding здесь не добавляются.
+
+Backend contracts: [FPDF bitmap ownership/formats](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdfview.h),
+[image API](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_edit.h),
+[SetImage sample copy](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/core/fpdfapi/page/cpdf_image.cpp).
+Source inspection informs the design; pinned PDFiumCore/native compatibility
+requires actual corpus verification during the B12 test phase.
+
 ## Проверенные исходные пути
 
 Baseline `cda8bc4`, DocumentImageEditor `8e6c454`:
@@ -376,9 +424,20 @@ Mixed classic TIFF/BMP output подключён через direct raw writer/co
 byte order выбирает первая TIFF page, existing TIFF metadata сохраняется прежним
 путём, inserted BMP page имеет отдельные decoded tile/tag доказательства reopen.
 Это native preparation; independent-reader/новые tests/GUI ещё не приняты.
-Другие BMP profiles, broader PNG capabilities, прочие raster→PDF и GIF остаются
-explicit unsupported. Сборка прошла, новый корпус/
-native output/GUI ещё не проверены; B12 остаётся InProgress.
+Canonical BMP/opaque PNG8 → PDF теперь подключены: physical integral crop,
+shared Gray/BW, native BGR row embedding и decoded RGB proof после закрытия файла.
+Full-page isotropic новые notes Keep используют общую raster point projection.
+Native PDF/JPEG/BMP/PNG composition сохраняет guards и одноразовое владение
+generated native page; XY DPI явно независимы (DIV-104). Per-page/request pixels
+ограничены указанным контрактом. Source scratch общий с TIFF, full-page cache
+не включается. JPEG crop/mono, другие BMP profiles, broader PNG, TIFF↔PDF и GIF
+остаются explicit unsupported. Новый native/independent-reader/GUI корпус ещё
+не проверен; B12 остаётся InProgress.
+
+После подключения BMP/PNG → PDF (04.10.2026): focused format/verify, Release
+0 warnings/errors, 33 существующих imaging/process/architecture теста PASS (25 s).
+Это существующие регрессии, не приёмка нового image API/decoded proof/native
+geometry/notes. Новые tests/GUI выполняются после полной logic/visual B12.
 
 После подключения mixed classic TIFF/BMP (04.10.2026): focused format/verify,
 Release 0 warnings/errors, 33 существующих imaging/process/architecture теста

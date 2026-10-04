@@ -2,10 +2,11 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Owned sealed raster source borrowed sequentially by the native TIFF tile writer.</summary>
+/// <summary>Owned sealed raster source borrowed sequentially by native TIFF tiles or PDF source-row embedding.</summary>
 /// <remarks>BMP reads bounded file windows; JPEG/PNG borrow one writer-scoped decode scratch. No authority,
 /// display frame or cache enters this contract. Writer releases page pixels in finally and disposes all
-/// source guards only after closed-output verification. Streams/buffers cannot be used concurrently.</remarks>
+/// source guards only after closed-output verification. The PDF writer borrows normalized rows through
+/// the source's IRasterMonochromeSource contract; it does not use preview samples. Streams/buffers cannot be used concurrently.</remarks>
 internal interface IRasterTiffOutputSource : IDisposable
 {
     /// <summary>Whether the source has a shared preview/native monochrome contract; false forbids output-only conversion.</summary>
@@ -18,7 +19,7 @@ internal interface IRasterTiffOutputSource : IDisposable
     void ReleasePixels();
 }
 
-/// <summary>One lazily allocated native decode scratch per writer or preview, reused across selected JPEG/PNG pages.</summary>
+/// <summary>One lazily allocated native decode scratch per TIFF/PDF writer or preview, reused across selected JPEG/PNG pages.</summary>
 internal sealed class RasterTiffDecodeBuffer : IDisposable
 {
     private readonly int capacity;

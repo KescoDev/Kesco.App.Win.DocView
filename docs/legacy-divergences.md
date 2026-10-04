@@ -2055,3 +2055,22 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка: [задание](features/annotation-text-layout-assignment.md), official
   conformance corpus, native/independent-reader text/pixel, memory/time и GUI
   после всей B12 logic/visual. Пока не выполнена.
+
+## DIV-104 — независимые XY DPI при преобразовании common raster в PDF
+
+- Дата: 04.10.2026. Решение Codex по делегированию для любого DIV при уточнении
+  BMP/PNG→PDF source path; общая XY-проекция уже использовалась для exact JPEG.
+- Источник: `Kesco.Lib.Win.DocumentImageEditor/Tools/ReadWriteDrawExtensions.cs`,
+  `SetupItstImageFromTiffAndPlainImagePageModel` 1432–1440 вычисляет масштаб из
+  `im.Height / pm.DpiY * 72` и передаёт один процент в `ScalePercent`, для обеих осей.
+  Non-square DPI runtime corpus не измерен; источник использует только DpiY.
+- Решение: physical width = included pixel width ×72/DpiX, physical height =
+  included pixel height ×72/DpiY, затем user rotation. DPI не округлять и не
+  угадывать (DIV-101). Source pixels и их соотношение количества не изменяются.
+- Следствие: PDF physical proportions при неравном DPI могут отличаться от legacy.
+  Это исправление scale contract, не разрешение rasterize native PDF, выбросить
+  цветовой профиль или исказить заметку. Новые notes при unequal DPI пока получают
+  explicit unsupported до anisotropic appearance contract.
+- Проверка: B12 test phase — BMP ppm/PNG pHYs/JPEG EXIF с unequal XY density,
+  crop/90° turns, source SHA и independent PDF-reader physical/pixel acceptance.
+  Реализация строится; нового native/independent-reader evidence пока нет.

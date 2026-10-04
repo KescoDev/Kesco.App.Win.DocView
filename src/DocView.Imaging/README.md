@@ -8,8 +8,14 @@ The same injected backend serves selected-page preview. Separately, `PdfJpegSour
 admits full 8-bit unprofiled/sRGB Gray/RGB JPEG into the native PDF writer, including
 mixed PDF/JPEG page sets. It embeds original compressed bytes, checks actual DPI,
 rejects cropped/profiled/unsupported inputs and verifies encoded SHA256 after
-closed-output reopen. No preview becomes a master. PNG/BMP/TIFF conversions remain
-separate capabilities; new native acceptance has not yet run.
+closed-output reopen. `PdfRasterSource` adds admitted BMP24/opaque PNG8, including
+mixed native PDF/JPEG pages: physical integral crop, shared Gray/BW, actual XY DPI,
+one source-row-filled native BGR bitmap and exact decoded RGB evidence after reopen.
+Generated pages are bounded to 12M pixels each/24M included pixels per request.
+Full-page isotropic ordinal-free notes use the shared raster point projection;
+unsupported note/crop/profile combinations retain the draft. No preview becomes
+a master. TIFF→PDF and broader conversions remain separate capabilities;
+new native acceptance has not yet run. DIV-104 records legacy's DpiY-only scale.
 Details/acceptance: [raster import](../../docs/features/document-raster-import-assignment.md).
 
 PageDecoder.Probe checks one read-only physical copy without decoding its page;
