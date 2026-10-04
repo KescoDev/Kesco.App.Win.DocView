@@ -27,6 +27,7 @@ public sealed partial class SqlDocumentSignatureStore
     private static void AddStampGuardValues(Dictionary<string, object?> values, DocumentStampWriteGuard guard)
     {
         values["ExpectedPageRotation"] = guard.StoredPageRotation;
+        values["RestoreHistoricalGeometry"] = guard.RestoreHistoricalGeometry;
         values["ExpectedStampLength"] = guard.DefinitionBytes.Length;
         values["ExpectedStampCaption"] = guard.DefinitionCaption;
         values["ExpectedStampBytes"] = MemoryMarshal.TryGetArray(guard.DefinitionBytes, out var segment) &&
@@ -38,7 +39,8 @@ public sealed partial class SqlDocumentSignatureStore
     /// limit or collation/padding ambiguity. Existing rights TVF runs at serializable isolation; original triggers
     /// remain authoritative. Definition/rotation locks survive until actual insert receipt and transaction completion.</remarks>
     private const string StampPlacementGuardSql = """
-        IF @ImageId IS NULL OR @Kind NOT IN(100,101) OR @EmployeeFor<>@PropertyActor OR @Zoom<>100 OR @Rotation<>0 RETURN;
+        IF @ImageId IS NULL OR @Kind NOT IN(100,101) OR @EmployeeFor<>@PropertyActor OR @Zoom IS NULL OR @Zoom<=0 RETURN;
+        IF @RestoreHistoricalGeometry=0 AND (@Zoom<>100 OR @Rotation<>0) RETURN;
         DECLARE @StampPageCount int,@StampPageRotation int;
         SELECT @StampPageCount=Страниц FROM dbo.ИзображенияДокументов WITH(UPDLOCK,HOLDLOCK)
           WHERE КодДокумента=@DocumentId AND КодИзображенияДокумента=@ImageId;

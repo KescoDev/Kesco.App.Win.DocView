@@ -12,7 +12,7 @@ Builds and existing tests do not close these entries.
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
 | Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 13 EditingNativeWorkerTests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed-format/embedded-image corpus and wider fidelity matrix pending |
 | Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 8 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/stale drag. Remaining dialogs/output/interaction matrix pending |
-| DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 DocumentStampCatalogTests passed with simulated provider ports: disabled rows, selected-only artwork, permission/source races, malformed data, cancellation/deadline. Placement/CAS/SQL/chooser GUI pending |
+| DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 catalog tests and 4 rollback SQL tests passed: actual receipts, DSP duplicate/removal, geometry restore, exact artwork beyond 8 KiB, caption/rights/page/revision guards. Application commit races and chooser GUI pending |
 | WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen supervised checks passed: inline/standalone editor, PDF/TIFF note CRUD/undo, group-dialog cancellation, 200-page TIFF navigation, native picker/menu cancellation and standalone clean/dirty closure. Simultaneous multi-view and busy-close scenarios pending |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
@@ -85,3 +85,19 @@ closed the clean editor, reopened it, cancelled the real native file picker and
 thumbnail menu, then verified dirty-close Cancel and Discard. Every owned window
 and worker exited, with unchanged fixture hashes. This covers the standalone
 deferred-close fix; stamp chooser and simultaneous multi-view remain separate cases.
+
+SQL follow-up: four new stamp tests plus eight existing signature/substitution
+regressions passed on the guarded localhost stand. Historical restore initially
+failed: the managed contract allowed original positive Zoom/requested angle,
+but the provider's SQL still enforced initial 100/0. The explicit restore flag is
+now passed into that same guarded transaction. Initial placement remains 100/0;
+original triggers still choose the actual angle (NULL for DSP, randomized for
+ordinary stamps). Exact 9000-byte artwork comparison detects a last-byte change;
+caption padding, revoked rights, changed baseline/rotation and invalid page reject
+without insertion. This brings focused new B12 acceptance to 85 tests.
+
+All setup and mutations roll back. Catalog setup uses one-row SqlBulkCopy with
+constraints checked and without FireTriggers for dbo.Штампы only: its original
+administration trigger hardcodes two historical Windows logins. This is a test
+fixture, not catalog-administration parity. Placement/deletion use the unchanged
+original signature triggers; no schema, trigger definitions or credentials changed.

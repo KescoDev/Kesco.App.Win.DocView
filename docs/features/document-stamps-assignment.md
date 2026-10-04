@@ -1,5 +1,12 @@
 # B12.02 — DB-штампы и ДСП: отдельный контракт от физического редактирования
 
+Текущая приёмка: [B12 acceptance ledger](document-editor-acceptance.md).
+Rollback SQL regression exposed and fixed a missing restore-mode SQL parameter:
+historical positive Zoom/requested angle now reaches INSERT, while initial
+placement stays 100/0 and server triggers retain ownership of the actual angle.
+SQL schema and trigger definitions are unchanged. Historical implementation notes
+below describe intermediate checkpoints; the ledger records current evidence.
+
 Статус: реализованы metadata chooser/read, BMP/PNG decode и bounded lazy composition,
 переносимые chooser/pointer state и clean-source commit reservation. Подключение к
 WPF, dirty-save, history/output integration и приёмка незавершены. Это часть

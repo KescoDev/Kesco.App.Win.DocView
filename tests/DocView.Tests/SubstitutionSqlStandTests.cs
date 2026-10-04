@@ -57,8 +57,8 @@ public sealed class SubstitutionSqlStandTests
         Assert.Null(await writer.MoveAsync(new(new(2, 4), new(2), FolderMoveKind.Into), default));
         await db.SeedMessageAsync();
         var request = new WorkBatchRequest(2, [139], [], true, true);
-        var receipt=(await batch.ApplyAsync(request, default))!;
-        Assert.Equal((0,2,1),(receipt.Added,receipt.Removed,receipt.ReadDocuments));
+        var receipt = (await batch.ApplyAsync(request, default))!;
+        Assert.Equal((0, 2, 1), (receipt.Added, receipt.Removed, receipt.ReadDocuments));
         Assert.Equal(new[] { 0, 1 }, await db.QueryAsync<int>("Test.ReadRecipients", """
             SELECT CASE WHEN p.Прочитано IS NULL THEN 0 ELSE 1 END FROM dbo.ПолучателиСообщений p
             JOIN dbo.Сообщения m ON m.КодСообщения=p.КодСообщения
@@ -66,7 +66,7 @@ public sealed class SubstitutionSqlStandTests
             """, null, default));
         var history = new WorkHistory(batch); history.RecordBatch(receipt);
         Assert.Equal(1, await history.ReplayAsync(false, 1, default));
-        Assert.Equal(new[]{new WorkFolderKey(2),new WorkFolderKey(2,4)}, (await work.ReadAsync(139, 2, default))!.Placements.Select(p=>p.Folder));
+        Assert.Equal(new[] { new WorkFolderKey(2), new WorkFolderKey(2, 4) }, (await work.ReadAsync(139, 2, default))!.Placements.Select(p => p.Folder));
         Assert.Equal(140, Assert.Single(await db.QueryAsync<int>("Test.Archive", "SELECT COUNT(*) FROM dbo.Документы", null, default)));
     }
 
@@ -140,6 +140,23 @@ public sealed class SubstitutionSqlStandTests
         // The legacy trigger retains active/expired assignments on DELETE; rollback restores the exact pre-test data instead.
         internal Task ResetGrantAsync() => ExecuteAsync("ROLLBACK TRANSACTION BeforeGrant; SAVE TRANSACTION BeforeGrant;");
         internal Task ExecuteAsync(string sql, object? parameters = null) => connection.ExecuteAsync(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20));
+        /// <summary>Seeds one synthetic catalog row in this guarded rollback transaction, without legacy named-login catalog administration.</summary>
+        /// <remarks>Bulk copy omits FireTriggers only for setup of dbo.Штампы; constraints remain checked. This does not
+        /// test the catalog administration workflow. All signature placement/removal tests execute original triggers normally.</remarks>
+        internal async Task<int> SeedStampAsync(byte[] bytes)
+        {
+            string caption = "DOCVIEW-TEST-" + Guid.NewGuid().ToString("N");
+            using var table = new DataTable();
+            table.Columns.Add("Штамп", typeof(string)); table.Columns.Add("ШтампEN", typeof(string));
+            table.Columns.Add("Изображение", typeof(byte[])); table.Columns.Add("Удален", typeof(byte));
+            table.Columns.Add("СлучайныйПоворот", typeof(int));
+            table.Rows.Add(caption, caption, bytes, (byte)0, 8);
+            using var copy = new SqlBulkCopy(connection, SqlBulkCopyOptions.CheckConstraints, transaction)
+            { DestinationTableName = "dbo.Штампы", BulkCopyTimeout = 20, BatchSize = 1 };
+            foreach (DataColumn column in table.Columns) copy.ColumnMappings.Add(column.ColumnName, column.ColumnName);
+            await copy.WriteToServerAsync(table);
+            return (await QueryAsync<int>("Test.StampFixture", "SELECT КодШтампа FROM dbo.Штампы WHERE Штамп=@Caption", new { Caption = caption }, default)).Single();
+        }
         public async Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) =>
             (await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20, commandType: type, cancellationToken: token))).AsList();
         public Task<IReadOnlyList<T>> WriteAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) => QueryAsync<T>(name, sql, parameters, token, type);
