@@ -8,12 +8,12 @@ Builds and existing tests do not close these entries.
 | --- | --- | --- |
 | GPU display | CPU-only selection, cold probe, retry/teardown, real hardware permutation/scaling/performance | 42 selected GPU/CPU/imaging/process/architecture tests passed; QEMU has no exposed hardware GPU; hardware acceptance remains unverified |
 | Page graph/history | Atomic batch, soft deletion/restore, order/import branch disposal, crop/axes, history budget | 14 DocumentEditingStateTests passed, including atomic annotation style/history and ordinal group identity |
-| Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | Real TIFF/PDF authored note output/reopen and GUI create/edit/delete/undo passed; Core local visibility/move/stale-drag tests passed. Broader opaque/Unicode/font and independent note fidelity pending |
+| Notes | TIFF/PDF authoring, groups/visibility, opaque retention, independent native output reader | TIFF/PDF Cyrillic multiline note roundtrip and GUI CRUD/undo passed; PdfPig confirms Unicode PDF note/normal appearance, unchanged searchable/vector base; malformed TIFF opaque bytes pass through and forbid rotation, unrepresentable CP1251 text refuses output. Wider font/embedded-image/bidi matrix pending |
 | Application owner | Access/baseline races, one queue/shared owner, source leases, cancellation, shutdown, stale revision | 15 DocumentEditingSessionTests and 9 DocumentEditingHostTests passed with deterministic ports and real Application queue/access; production SQL rights separately pending |
-| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 9 EditingNativeWorkerTests passed; separate Windows WIC reader confirms TIFF output order/crop/rotation/DPI/all pixels. PDF independent text/resources and wider fidelity matrix pending |
+| Native pipeline | Source prep/output/reopen, mixed formats, unsupported fidelity, source hashes, finite failure and cleanup | 13 EditingNativeWorkerTests passed. WIC independently confirms TIFF order/crop/rotation/DPI/pixels; PdfPig confirms PDF order/boxes/rotation/text/fonts/vector paths and note appearance metadata. Mixed-format/embedded-image corpus and wider fidelity matrix pending |
 | Core presentation | Selection/navigation/display/viewport, visible-only loads, dialogs, stale results, multi-view/inline guards | 13 geometry and 8 ViewModel tests passed: shared history/local selection, late-frame rejection, visible-only demand, resize coalescing, explicit retry, cancellation, note visibility/move/stale drag. Remaining dialogs/output/interaction matrix pending |
 | DB stamps | Rights/catalog/placement/CAS/history, side effects and rendering receipts on synthetic stand data | 9 DocumentStampCatalogTests passed with simulated provider ports: disabled rows, selected-only artwork, permission/source races, malformed data, cancellation/deadline. Placement/CAS/SQL/chooser GUI pending |
-| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Ten inline-editor checks passed, including PDF/TIFF note CRUD/undo, group-dialog cancellation and 200-page TIFF navigation. Standalone/multi-view, picker and busy-close scenarios pending |
+| WPF GUI | Finite supervised actual completion, main/standalone editor, pages, notes, picker/menu/dialog cancellation, dirty leave | Thirteen supervised checks passed: inline/standalone editor, PDF/TIFF note CRUD/undo, group-dialog cancellation, 200-page TIFF navigation, native picker/menu cancellation and standalone clean/dirty closure. Simultaneous multi-view and busy-close scenarios pending |
 | Performance | Compressed 100 MB TIFF, bounded page/thumbnail allocations, idle work and input responsiveness | 116737622-byte/200-page TIFF passed: 8 realized rows, page-200 pixels, CPU, full-page cache off; opening 4643 ms, last-page workflow 5304 ms including automation. Idle/input latency and peak of short-lived editing workers remain unmeasured |
 
 No acceptance entry grants archive save (B13), physical DB-stamp export (B14/B17)
@@ -64,3 +64,24 @@ and sixteen thumbnail renders at 276–333 ms, with successful metadata reads at
 178/203 ms. GUI elapsed includes process launches/UIA, cached OS file reads and
 thumbnail completion; it is not pure decoder latency or a cold-storage benchmark.
 All windows/workers actually exited and all three fixture hashes remained exact.
+
+Independent PDF/fidelity follow-up: 81 B12 tests now pass. Test-only PdfPig 0.1.16
+independently verifies reordered/cropped/rotated prepared PDF pages, retained
+glyph/font names/vector paths, no base rasterization, and the Unicode note's
+separate normal appearance/rectangle/content. This is structural interoperability,
+not a second rendered-pixel PDF comparison or a complete font/bidi corpus.
+The existing TIFF/PDF roundtrip now uses multiline Cyrillic text. Additional
+guards verify exact opaque malformed TIFF annotation preservation for unchanged
+output, explicit refusal of its rotation, and refusal of text outside the captured
+Wang CP1251 repertoire, with unchanged source hashes and no partial artifacts.
+Byte-identical passthrough initially exposed a test resolver assumption: a source
+copy and prepared output can share a hash. The test now identifies a newly created
+fixture file plus the output hash; it never substitutes the source as output proof.
+
+Standalone follow-up: the complete thirteen-check GUI run passed in approximately
+184 seconds (`%TEMP%/docview-editor-ui-c62b2d6b1da14fb1831179eda37b432b`).
+It opened the independent document/editor windows, rotated/undid and actually
+closed the clean editor, reopened it, cancelled the real native file picker and
+thumbnail menu, then verified dirty-close Cancel and Discard. Every owned window
+and worker exited, with unchanged fixture hashes. This covers the standalone
+deferred-close fix; stamp chooser and simultaneous multi-view remain separate cases.

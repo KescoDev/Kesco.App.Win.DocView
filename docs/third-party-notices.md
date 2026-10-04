@@ -1,5 +1,16 @@
 # Dependencies and notices
 
+## Independent PDF acceptance reader (test only)
+
+PdfPig 0.1.16 (Apache-2.0), NuGet source commit
+`a7bb35662bbbf405efddad50aedc9bcdcf515afc`, is referenced only by DocView.Tests.
+It independently reads small prepared PDF fixtures to verify page order/boxes,
+searchable text, vector/font resources and editable-note metadata/appearance.
+It is not the production rendering/output engine. Its net9.0 package group has
+no additional NuGet dependencies. Pinned upstream LICENSE and NOTICES are in
+`licenses/PdfPig-0.1.16-*`; API/source: https://github.com/UglyToad/PdfPig.
+This metadata inspection does not establish security or complete PDF fidelity.
+
 ## Annotation bidi properties and managed core
 
 Only the font/UI-independent bidi core/helpers from RichTextKit revision

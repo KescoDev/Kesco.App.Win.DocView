@@ -15,9 +15,19 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $script:version=0;$script:handle=0;$process=$null;$children=[Collections.Generic.List[Diagnostics.Process]]::new();$checks=[Collections.Generic.List[string]]::new()
 function Step([string]$Action){$script:version++;Write-Host "GUI editor B12: $Action";Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$script:handle})}
-function Find([string]$Id){[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle).FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
+function InWindow([long]$Window,[string]$Id){
+    $scope=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$Window)
+    $matches=$scope.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
+    foreach($match in $matches){$current=$match;for($depth=0;$current -and $depth -lt 64;$depth++){
+        if($current.Equals($scope)){return $match}
+        if($current.Current.ControlType -eq [Windows.Automation.ControlType]::Window){break}
+        $current=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($current)
+    }}
+    return $null
+}
+function Find([string]$Id){InWindow $handle $Id}
 function Wait([scriptblock]$Condition,[string]$Expected,[int]$DeadlineSeconds=30){Step $Expected;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};if($process -and $process.HasExited){throw 'Application exited unexpectedly'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt $DeadlineSeconds);throw $Expected}
-function Act([string]$Action,[string]$Id){Step "$Action $Id";$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $handle -AutomationId $Id -TimeoutSeconds 8}
+function Act([string]$Action,[string]$Id,[long]$Window=$script:handle){Step "$Action $Id";$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Window -AutomationId $Id -TimeoutSeconds 8}
 function Text([string]$Value){Step "set page $Value";$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Preview.PageNumber' -Text $Value -TimeoutSeconds 8;Act 'invoke' 'Preview.Go'}
 function Snapshot([string]$Name){Step "checkpoint $Name";$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory ($Name+'.png')) -TimeoutSeconds 5}
 function CaptureWorkers{
@@ -61,7 +71,7 @@ try{
     function Dialog([string]$Id){
         $windows=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id))
         foreach($window in $windows){if($window.Current.AutomationId -eq $Id){return $window}}
-        return Find $Id
+        return [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle).FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
     }
     function DialogAction([string]$WindowId,[string]$ControlId){
         Wait {$null -ne (Dialog $WindowId)} ('dialog '+$WindowId)
@@ -157,6 +167,50 @@ try{
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-performance.json') ([pscustomobject]@{CompressedBytes=$fixtures['DV-TEST-119'].Bytes;Pages=200;OpenWorkflowMs=$openMs;JumpWorkflowMs=$jumpMs;TimingIncludesAutomation=$true;ColdDisk=$false;RealizedThumbnailRows=$realized.Count;FullPageCacheEnabled=$false;UiWorkingSetBytes=$process.WorkingSet64;UiPeakWorkingSetBytes=$process.PeakWorkingSet64;Workers=$memory})
     $checks.Add('large-editor-lazy-200-pages-and-last-page-pixels')
     Act 'invoke' 'Editor.ReturnToPreview';Wait {$null -eq (Find 'Editor.ReturnToPreview') -and (Find 'Preview.Edit').Current.IsEnabled} 'large editor clean leave'
+    Act 'select' $pdfId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3'} 'PDF restored before standalone editor scenario'
+    Step 'open owned document window through Ctrl+W'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Archive.Documents' -Key 'CTRL+W' -TimeoutSeconds 8
+    Wait {$null -ne (Dialog 'Document.Window')} 'owned document window created'
+    $documentHandle=[long](Dialog 'Document.Window').Current.NativeWindowHandle
+    Wait {(InWindow $documentHandle 'Preview.Edit').Current.IsEnabled} 'independent preview admits editing'
+    Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'standalone editor actually opened'
+    $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
+    Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'standalone editor ready'
+    Act 'invoke' 'Editor.RotateRight' $editorHandle;Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'standalone physical action recorded'
+    Act 'invoke' 'Editor.Undo' $editorHandle;Wait {-not (InWindow $editorHandle 'Editor.Undo').Current.IsEnabled -and (InWindow $editorHandle 'Editor.Redo').Current.IsEnabled} 'standalone undo returned to clean state'
+    Act 'close' '' $editorHandle;Wait {$null -eq (Dialog 'Editor.Window')} 'standalone clean window actually closed'
+    $checks.Add('standalone-undo-and-clean-actual-close')
+    Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'standalone reopened after owned teardown'
+    $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
+    Wait {(InWindow $editorHandle 'Editor.Import').Current.IsEnabled} 'standalone import ready'
+    Act 'invoke' 'Editor.Import' $editorHandle
+    function Picker{
+        $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Добавить страницы из файла'))
+        [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+    }
+    Wait {$null -ne (Picker)} 'owned native file picker opened'
+    $pickerHandle=[long](Picker).Current.NativeWindowHandle;Step 'cancel native file picker with Escape'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $pickerHandle -Key 'ESC' -TimeoutSeconds 8
+    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.Import').Current.IsEnabled} 'native picker actually closed and editor enabled'
+    if((InWindow $editorHandle 'Editor.Undo').Current.IsEnabled){throw 'Cancelled picker changed the draft'}
+    function EditorMenu{
+        $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'Editor.Menu.Delete'))
+        [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+    }
+    Step 'open thumbnail context menu with keyboard'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.Thumbnails' -Key 'SHIFT+F10' -TimeoutSeconds 8
+    Wait {$null -ne (EditorMenu)} 'owned editor context menu opened'
+    Step 'dismiss owned editor context menu'
+    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -Key 'ESC' -TimeoutSeconds 8
+    Wait {$null -eq (EditorMenu)} 'context menu actually closed'
+    $checks.Add('native-picker-and-context-menu-cancel-complete')
+    Act 'invoke' 'Editor.RotateRight' $editorHandle;Wait {(InWindow $editorHandle 'Editor.Undo').Current.IsEnabled} 'standalone dirty action before close'
+    Act 'close' '' $editorHandle;DialogAction 'Editor.Draft.Window' 'Editor.Draft.Cancel'
+    Wait {$null -ne (Dialog 'Editor.Window') -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'standalone close Cancel retains usable editor'
+    Act 'close' '' $editorHandle;DialogAction 'Editor.Draft.Window' 'Editor.Draft.Discard'
+    Wait {$null -eq (Dialog 'Editor.Window')} 'standalone Discard actually closes editor'
+    Act 'close' '' $documentHandle;Wait {$null -eq (Dialog 'Document.Window')} 'owned document preview actually closed'
+    $checks.Add('standalone-dirty-cancel-discard-and-owner-close')
     CaptureWorkers
     Act 'close' '';Step 'actual application and decoder exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Editor owner did not exit cleanly'}
     foreach($child in $children){if(-not $child.WaitForExit(5000)){throw 'Owned decoder survived editor close'}};$checks.Add('actual-process-and-worker-shutdown')

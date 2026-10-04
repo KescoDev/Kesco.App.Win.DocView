@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 [Collection("Decoder processes")]
-public sealed class EditingNativeWorkerTests : IDisposable
+public sealed partial class EditingNativeWorkerTests : IDisposable
 {
     private readonly string directory = Path.Combine(Path.GetTempPath(), "docview-edit-native-" + Guid.NewGuid().ToString("N"));
     public EditingNativeWorkerTests() => Directory.CreateDirectory(directory);
@@ -91,7 +91,7 @@ public sealed class EditingNativeWorkerTests : IDisposable
         var page = Page(source); var state = new DocumentEditingState([page], pdf ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff);
         state.LoadAnnotations(page.Id, await provider.ReadAnnotationsAsync(source, page, default));
         var note = new EditingAnnotation(Guid.NewGuid(), null, EditingAnnotationKind.Note, new(4, 8, 40, 32), "synthetic-author", "1",
-            new(0xff000000, 0xffffff00, 1, new("Arial", 6)), "note", true);
+            new(0xff000000, 0xffffff00, 1, new("Arial", 6)), "Заметка\r\nЁж", true);
         state.AddAnnotation(page.Id, note);
         var draft = state.Snapshot();
         var preview = await provider.RenderAsync(source, page, draft.Annotations![page.Id], new(), 128, 128, default);
@@ -141,9 +141,7 @@ public sealed class EditingNativeWorkerTests : IDisposable
         state.Shift(second.Id, -1); state.Crop(second.Id, new(8, 12, 32, 48)); state.Rotate([second.Id], 1);
         await using var output = await provider.PrepareNativeOutputAsync(state.Snapshot(), [source], default);
         // Resolve only our private fixture output by its verified receipt; production lease paths stay encapsulated.
-        string prepared = Assert.Single(Directory.GetFiles(Path.Combine(directory, "work"), "*", SearchOption.AllDirectories),
-            file => new FileInfo(file).Length == output.Bytes &&
-                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))).Equals(output.Sha256, StringComparison.OrdinalIgnoreCase));
+        string prepared = PreparedPath(output);
         var actual = await ReadWic(prepared); Assert.Equal(2, actual.Length);
         Assert.Equal(48, actual[0].Width); Assert.Equal(32, actual[0].Height);
         Assert.Equal(300, actual[0].DpiX, 4); Assert.Equal(300, actual[0].DpiY, 4);
@@ -180,6 +178,11 @@ public sealed class EditingNativeWorkerTests : IDisposable
         }
     }
     private sealed record WicFrame(int Width, int Height, double DpiX, double DpiY, string Pixels);
+
+    private string PreparedPath(IEditingArtifactLease output, IReadOnlySet<string>? existing = null) => Assert.Single(
+        Directory.GetFiles(Path.Combine(directory, "work"), "*", SearchOption.AllDirectories),
+        file => existing?.Contains(file) != true && new FileInfo(file).Length == output.Bytes &&
+            Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))).Equals(output.Sha256, StringComparison.OrdinalIgnoreCase));
 
     private sealed class NoArchiveReads : IArchiveLocationProvider
     {
