@@ -18,8 +18,8 @@ public sealed record EditorCropIntent(Guid Page, long Revision, EditingRectangle
 /// observed subscription pump consumes coalesced immutable snapshots; version checks reject delayed state after
 /// a newer command receipt. Large metadata indexing runs in one cancellable owned slot away from the UI. No
 /// path/SQL/native codec/WPF references. Active-frame requests use a separate owned slot and the owner queue;
-/// borrowed bounded pixels are never proof of saved content. Visual composition remains a later B12 slice, and
-/// this state model alone does not constitute the full editor or a confirmed B13 save.</remarks>
+/// borrowed bounded pixels are never proof of saved content. Platform adapters own visual composition, and
+/// this state model alone does not constitute validated editor parity or a confirmed B13 save.</remarks>
 public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisposable, IContentTransitionGuard, ISignatureDocumentPreparation
 {
     private readonly DocumentEditingViewLease view;

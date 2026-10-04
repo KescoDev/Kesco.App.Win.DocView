@@ -58,3 +58,14 @@ icons; no legacy resx/native fonts/SQL/IO in input handlers. Platform adapter
 GUI corpus, debug и только затем отметить проверенные сценарии. Legacy screenshots
 и stand artifacts transient, не коммитить; independent reader/performance evidence
 требуются отдельно от shared-library reopen assertions.
+
+## Текущий промежуточный desktop срез
+
+`433521a` добавил поверхность/ленивую ленту/captured style и Apply dialogs.
+Следующее подключение вводит common UI-context host, explicit readonly editor
+entry, independent captured editor windows, pre-teardown shutdown review и
+root-queue file/UDP revalidation. Shared signing preparation дополнена DIV-117.
+Это interim visual adapter; main embedded transition, monitor physical metadata,
+import/groups/stamps/context menus ещё впереди. Existing 4 architecture tests и
+build не заменяют новые B12 functional/native/GUI/performance cases; статус и
+Tests в реестре по-прежнему InProgress/blank.

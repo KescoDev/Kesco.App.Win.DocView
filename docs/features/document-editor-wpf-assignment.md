@@ -106,10 +106,24 @@ Scroll restoration coalesced через Dispatcher после layout, без tim
 `EditingDraftInteraction` закрывает реальное окно по host cancellation, а не
 возвращает default Discard. Save disabled до B13.
 
-**Ещё не подключены** desktop runtime/editor window entry, shutdown review,
-monitor physical metadata, import picker, groups/stamp dialogs, context menus и
-source-hint routing. Визуал ещё не полный; новые tests/GUI не начаты.
+Desktop entry теперь подключён из main и separate readonly surface к одному
+lazy host; начальный adapter открывает independent application-owned editor
+window exact origin/revision. Это **промежуточное подключение**, не финальная
+parity размещения редактора в main panel. Закрытие readonly child не уничтожает
+его независимо открытый draft. Main shutdown review precedes workspace/transport
+teardown; Cancel сохраняет приложение, accepted shutdown закрывает admission.
+File/UDP hints и дополнительные подписки проходят через existing root queue и
+revalidate active owners. [DIV-117](../legacy-divergences.md#div-117--подпись-учитывает-открытые-общие-черновики)
+связывает readonly signing с active shared drafts.
+
+**Ещё не подключены** финальный main-panel/transition adapter, monitor physical
+metadata, import picker, groups/stamp dialogs и context menus. Визуал ещё не
+полный; новые tests/GUI не начаты. Physical mode не получает guessed density.
 
 Проверка промежуточного среза: focused format/verify; whole solution Release —
 0 warnings/errors (8.84s); 4 existing ArchitectureTests PASS (21ms). Это проверка
 сборки и прежних границ, не новые функциональные/GUI/native/performance доказательства.
+
+Desktop/host срез: whole solution Release 0 warnings/errors (7.00s), focused
+format/verify; existing 4 ArchitectureTests PASS (20ms). Реальные shutdown/
+shared-owner/signing/source-hint scenarios остаются final B12 acceptance.

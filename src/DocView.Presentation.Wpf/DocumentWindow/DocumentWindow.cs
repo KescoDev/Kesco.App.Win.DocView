@@ -36,7 +36,7 @@ internal sealed partial class DocumentWindow : Window
         Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory = null,
         Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesFactory = null,
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formsFactory = null,
-        Action<int>? publish = null)
+        Action<int>? publish = null, Func<PreviewViewModel, Window, DocumentEditorEntryViewModel>? editingEntryFactory = null)
     {
         this.controller = controller; this.logger = logger; this.files = files;
         Title = $"Документ {controller.DocumentId}"; Width = 1000; Height = 700; MinWidth = 600; MinHeight = 400;
@@ -51,7 +51,7 @@ internal sealed partial class DocumentWindow : Window
         ConfigureActions(toolbar, propertiesFactory, formsFactory, publish);
         DockPanel.SetDock(caption, Dock.Top); root.Children.Add(caption);
         surface = new(controller.Preview, logger, forms, configuration?.AllowedOrigins, configuration?.Fallback,
-            signaturePanel: signaturePanelFactory?.Invoke(controller.Preview, this)); body.Children.Add(surface); root.Children.Add(body); Content = root;
+            signaturePanel: signaturePanelFactory?.Invoke(controller.Preview, this), editingEntry: editingEntryFactory?.Invoke(controller.Preview, this)); body.Children.Add(surface); root.Children.Add(body); Content = root;
         controller.PropertyChanged += Changed; controller.Preview.PropertyChanged += Changed;
         Loaded += async (_, _) => { if (!closing) { initial = controller.RefreshAsync(); await initial; } };
         PreviewKeyDown += async (_, args) => { if (args.Key == Key.F5 && !closing) { args.Handled = true; await controller.RefreshAsync(); } };

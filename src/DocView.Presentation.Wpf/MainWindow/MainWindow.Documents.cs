@@ -58,6 +58,7 @@ internal sealed partial class MainWindow
     {
         var ids = documentWindows.Keys.SelectMany(x => DocumentNotificationDependencies.For(x.Context, x.DocumentId))
             .Concat(documentPickers.Values.SelectMany(x => x.Dependencies))
+            .Concat(editingResources is DocumentEditingRuntime editors ? editors.ViewKeys.SelectMany(key => DocumentNotificationDependencies.For(key.Origin, key.Image.DocumentId)) : [])
             .Concat(workspace.ReadContext is { } origin && workspace.Details is { } current
                 ? DocumentNotificationDependencies.For(origin, current.DocumentId).Where(x => x != current.DocumentId) : [])
             .Distinct().Order().ToArray();
@@ -68,6 +69,7 @@ internal sealed partial class MainWindow
     private async Task ReconcileDocumentViewsAsync(NotificationBatch batch, CancellationToken token)
     {
         if (closing) return;
+        if (editingResources is DocumentEditingRuntime editors) await editors.ReconcileAsync(batch, token);
         if (batch.RequiresReconciliation) copyEvents?.Publish(0);
         else foreach (int id in batch.Notifications.Select(x => x.DocumentId).Distinct()) copyEvents?.Publish(id);
         if (RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
@@ -87,6 +89,7 @@ internal sealed partial class MainWindow
                 await picker.Surface.RefreshPreviewAsync(token);
         }
     }
+    private void EditingViewsChanged(object? sender, EventArgs args) => UpdateDocumentSubscriptions();
 
     /// <summary>View-owned UI-context subscription; file lookup uses its own bounded worker and common hint queue.</summary>
     private sealed class PickerRegistration(MainWindow owner, SearchDocumentPickerWindow view, SearchDocumentPickerSurface surface,

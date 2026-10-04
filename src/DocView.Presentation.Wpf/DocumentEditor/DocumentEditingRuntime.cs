@@ -10,16 +10,17 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Lazy desktop composition/lifetime for the shared B12 editor and guarded stamp workflows.</summary>
 /// <remarks>Contains no view/business logic. Program supplies borrowed DB/read/author/logging services; main-window
 /// async shutdown owns disposal after all history/visual tasks. Provider construction opens no files/workers.
-/// Future editing views must resolve dirty owners before shutdown; a refusal preserves resources for a later retry.</remarks>
-internal sealed class DocumentEditingRuntime : IAsyncDisposable
+/// The desktop host resolves dirty owners before shutdown; a refusal preserves resources for a later retry.</remarks>
+internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
 {
+    private readonly ILoggerFactory logging;
     private readonly ProcessEditingArtifactProvider artifacts;
     // Serializes ownership of the one asynchronous drain; no provider work occurs while the lock is held.
     private readonly object shutdownSync = new();
     private Task? shutdown;
     private bool disposed;
 
-    /// <summary>Only shared editor registry; every future editable view and stamp workflow must use this instance.</summary>
+    /// <summary>Only shared editor registry; every editable view and stamp workflow uses this instance.</summary>
     internal DocumentEditingOwnerRegistry Owners { get; }
     /// <summary>Shared metadata/selected-artwork read service for the portable chooser.</summary>
     internal DocumentStampCatalogService Catalog { get; }
@@ -36,6 +37,7 @@ internal sealed class DocumentEditingRuntime : IAsyncDisposable
         DocumentSignatureService signatures, IDocumentContentReader content, IArchiveLocationProvider locations,
         IEditingAnnotationAuthorReader authors, ILoggerFactory logging, DocumentFullPageCacheOptions cacheOptions, int? sourceCodePage = null)
     {
+        this.logging = logging;
         artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing"),
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
             logging.CreateLogger<ProcessEditingArtifactProvider>(), sourceCodePage);
@@ -63,6 +65,7 @@ internal sealed class DocumentEditingRuntime : IAsyncDisposable
 
     private async Task DrainAsync()
     {
+        if (host is not null) await host.DisposeAsync().ConfigureAwait(false);
         await Owners.DisposeAsync().ConfigureAwait(false);
         await artifacts.DisposeAsync().ConfigureAwait(false);
         disposed = true;

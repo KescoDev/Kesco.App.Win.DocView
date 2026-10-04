@@ -65,3 +65,16 @@ Unknown physical density не подставляется. WPF metrics/native mon
 Focused format/verify и Release build: 0 warnings/errors; 4 existing ArchitectureTests
 PASS (20 ms). Это не подтверждение физической калибровки, image fidelity или
 high-zoom native detail/performance.
+
+## Уточнение Windows metadata adapter
+
+WPF logical viewport/DPI measurements подключены. Достоверный monitor physical
+adapter ещё нужен: positive GDI caps нельзя автоматически объявлять физическим
+измерением. Microsoft документирует, что WDDM GetDeviceCaps может вычислять
+размер/DPI из фиксированных предположений; это нарушило бы DIV-115.
+[GetDeviceCaps remarks](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-getdevicecaps).
+MDT_RAW_DPI тоже зависит от DPI-awareness и имеет ограничения для per-monitor
+aware caller; требуется отдельная проверка metadata route, не подстановка
+GetDpiForWindow/logical scaling. [Windows DPI contract](https://learn.microsoft.com/en-us/windows/win32/api/shellscalingapi/ne-shellscalingapi-monitor_dpi_type).
+Пока monitor density unknown, physical command не доступна; fit/custom/zoom
+используют реальные WPF layout metrics. Это не завершение physical parity.

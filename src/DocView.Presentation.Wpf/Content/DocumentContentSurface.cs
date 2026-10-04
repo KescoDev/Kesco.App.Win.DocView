@@ -39,6 +39,7 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
     private readonly Button? requestCopy;
     private readonly ElectronicFormViewModel? electronic;
     private readonly DocumentSignaturesPane? signatures;
+    private readonly DocumentEditorEntryViewModel? editingEntry;
     private PageFrame? displayed;
     private IReadOnlyList<DocumentVariantChoice>? displayedVariants;
     private DispatcherOperation? restoreScroll;
@@ -47,9 +48,9 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
 
     internal DocumentContentSurface(PreviewViewModel preview, ILogger logger, ElectronicFormNavigationService? forms = null,
         IReadOnlySet<string>? origins = null, Uri? fallback = null, bool mainWindow = false,
-        DocumentSignaturePanelViewModel? signaturePanel = null)
+        DocumentSignaturePanelViewModel? signaturePanel = null, DocumentEditorEntryViewModel? editingEntry = null)
     {
-        this.preview = preview; this.logger = logger; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
+        this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
         AutomationProperties.SetAutomationId(this, "Preview.Surface"); AutomationProperties.SetAutomationId(variants, "Preview.Variants");
         variants.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
         variants.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
@@ -83,6 +84,8 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         Add("Следующая страница", "Preview.Next", preview.NextCommand);
         Add("Последняя страница", "Preview.Last", preview.LastCommand);
         Add("Повернуть", "Preview.Rotate", preview.RotateCommand); Add("−", "Preview.ZoomOut", preview.ZoomOutCommand); Add("+", "Preview.ZoomIn", preview.ZoomInCommand);
+        if (editingEntry is not null)
+        { Add("Редактировать изображение…", "Preview.Edit", editingEntry.OpenCommand); editingEntry.PropertyChanged += Changed; }
         if (preview.CanRequestCopy)
         {
             requestCopy = new() { Content = "Запросить копию", Margin = new Thickness(2), ToolTip = "Явный запрос копии в настроенный архив; ожидание по событиям." };
@@ -137,7 +140,7 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
             variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.SelectedVariant);
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
             web.Visibility = isWeb ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb ? Visibility.Collapsed : Visibility.Visible;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {
@@ -173,10 +176,12 @@ internal sealed class DocumentContentSurface : DockPanel, IAsyncDisposable
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);
         closing = true; IsEnabled = false; restoreScroll?.Abort(); preview.PropertyChanged -= Changed;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
+        if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
         return new(disposal = CloseAsync());
     }
     private async Task CloseAsync()
     {
+        if (editingEntry is not null) await editingEntry.DisposeAsync();
         try { if (signatures is not null) await signatures.DisposeAsync(); }
         finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); page.Source = null; variants.ItemsSource = null; } }
     }

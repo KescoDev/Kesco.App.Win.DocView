@@ -42,7 +42,6 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     {
         this.editor = editor; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
-        viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         page = new(editor); thumbnails = new(editor);
         scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = SystemColors.AppWorkspaceBrush };
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
@@ -95,11 +94,13 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(visibility, "Editor.Annotation.Visibility"); notes.Children.Add(visibility);
         visibility.SelectionChanged += (_, _) => { if (!closing && !updating && visibility.SelectedValue is EditingAnnotationViewMode mode) editor.SetAnnotationView(new(mode)); };
         refreshers.Add(() => visibility.SelectedValue = editor.AnnotationView.Mode);
-        Add(notes, "Обновить отображение", "Editor.Refresh", Local(_ => { viewport.Refresh(); return Task.CompletedTask; }, () => !editor.IsClosed));
+        Add(notes, "Обновить отображение", "Editor.Refresh", Local(RetryViewportAsync, () => !editor.IsClosed));
 
         var area = new Grid(); area.ColumnDefinitions.Add(new() { Width = new GridLength(150) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         area.Children.Add(thumbnails); var splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch }; Grid.SetColumn(splitter, 1); area.Children.Add(splitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
         SetDock(status, Dock.Bottom); Children.Add(status); AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(area);
+        // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
+        viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         editor.PropertyChanged += Changed; viewport.PropertyChanged += Changed; page.Selection.PropertyChanged += Changed;
         thumbnails.ViewportChanged += (_, _) => Demand(); page.SelectionCompleted += SelectionCompleted;
         Loaded += (_, _) => MeasureViewport(); SizeChanged += (_, _) => MeasureViewport();
@@ -160,6 +161,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     }
     private void Demand()
     { if (!closing && IsLoaded && editor.DisplayLayout is { } layout) viewport.SetViewport(layout.RenderWidth, layout.RenderHeight, thumbnails.VisiblePages()); }
+    private Task RetryViewportAsync(CancellationToken token) { viewport.Refresh(); return Task.CompletedTask; }
 
     /// <summary>Restores metadata offsets after layout, suppressing feedback until WPF processes its queued scroll.</summary>
     private void RestoreScroll()

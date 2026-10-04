@@ -2351,3 +2351,30 @@ mail/export Apply остаётся B14/B15 orchestration, не областью 
 conversion/colour fallback; source не меняется. One undo восстанавливает весь
 пакет, включая формат. Новые atomic/grey/native/permissions/revision/GUI cases
 после всей B12 logic/visual; [задание](features/document-editor-output-options-assignment.md).
+
+## DIV-117 — подпись учитывает открытые общие черновики
+
+**Источник:** `Kesco.Lib.Win.Document/Controls/DocControl.cs:1435`
+`signDocumentPanel_AddingDocSign` проверяет текущий local ImageModel только
+при совпадении выбранного image ID и вызывает SaveChangesDialog.ForceSaving.
+Эта проверка не охватывает независимый редактор того же изображения в другом
+окне. Для электронной подписи современный editing access запрещает изменение
+всех изображений документа, созданных до этой подписи.
+
+**Решение агента по общему делегированию, до кода:** перед подписью сохранять
+проверку фактически показанного readonly scope, затем проверять общий editing
+host. Image signature требует чистого актуального owner этого image ID;
+electronic signature — всех открытых owners документа, поскольку подпись может
+закрыть им доступ. Незавершённое открытие, неизвестный/revoked/conflicted или
+dirty owner запрещает действие, не удаляет draft и не подменяет сохранение.
+Другой captured origin не даёт права использовать его owner для подписания.
+До B13 verified save receipt требуется сначала явно разрешить черновик;
+будущая force-save реализация должна сохранить весь этот scope.
+
+**Последствия/проверка:** нельзя подписать исходник через readonly окно,
+обходя открытый черновик другого окна. Без editing owner readonly signing
+сохраняет прежнее правило. Глобальная подготовка не является транзакционным
+reservation signature write; окончательные facts/CAS проверяет B11 provider,
+а subsequent editor actions повторно проверяют подпись. Новые shared-view/
+opening/dirty/clean/electronic/source-revocation tests и GUI после полного B12
+visual; production race/receipt parity не объявлена проверенной сборкой.

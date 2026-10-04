@@ -40,7 +40,8 @@ internal sealed class EditorAnnotationWindow : Window
             var family = new ComboBox { Width = 220, Margin = new Thickness(0, 0, 6, 0), IsEditable = true, MaxDropDownHeight = 250 };
             family.SetBinding(ComboBox.TextProperty, new Binding(nameof(model.FontFamilyInput)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
             family.Loaded += (_, _) => { if (family.Template.FindName("PART_EditableTextBox", family) is TextBox input) input.MaxLength = 256; };
-            family.ItemsSource = Fonts.SystemFontFamilies.Select(value => value.Source).Append(model.Font!.Family).Distinct(StringComparer.Ordinal).OrderBy(value => value, StringComparer.Ordinal).Take(1024).ToArray();
+            // Typed portable family input supports any name; do not enumerate native font files on the UI thread.
+            family.ItemsSource = new[] { "Arial", "Times New Roman", "Courier New", model.Font!.Family }.Distinct(StringComparer.Ordinal).ToArray();
             AutomationProperties.SetAutomationId(family, "Editor.Annotation.FontFamily"); font.Children.Add(family);
             var size = new ComboBox { Width = 72, IsEditable = true };
             size.ItemsSource = new double[] { 6, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72, 96 }.Select(value => value.ToString(System.Globalization.CultureInfo.CurrentCulture)).ToArray();

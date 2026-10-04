@@ -121,6 +121,11 @@ internal sealed partial class MainWindow : Window
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
         subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
         documentFileObserverFactory = imageFileObserverFactory; imageFiles = imageFileObserverFactory?.Invoke(hint => notifications.Publish(hint));
+        if (editingResources is DocumentEditingRuntime editorRuntime)
+        {
+            editorRuntime.ConfigureDesktop(this, () => documentFileObserverFactory?.Invoke(hint => notifications.Publish(hint)));
+            editorRuntime.ViewsChanged += EditingViewsChanged;
+        }
         folderViewModel = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         shell = new(workspace, model, folderViewModel, history,
             new(searchWorkflow is not null, documentWorkFactory is not null, workBatchFactory is not null,
@@ -457,7 +462,8 @@ internal sealed partial class MainWindow : Window
     {
         if (model.Preview is null) return new TextBlock { Text = "Просмотр документа недоступен." };
         return contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
-            mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this));
+            mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
+            editingEntry: (editingResources as DocumentEditingRuntime)?.CreateEntry(model.Preview, this));
     }
 
     private void UpdatePreview()
@@ -697,6 +703,21 @@ internal sealed partial class MainWindow : Window
         e.Cancel = true;
         if (closing) return;
         closing = true; IsEnabled = false;
+        // Dirty Cancel must happen before cancelling the workspace, transports or any reusable child resources.
+        if (editingResources is DocumentEditingRuntime editorRuntime)
+        {
+            try
+            {
+                using var reviewDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+                var decision = await editorRuntime.PrepareShutdownAsync(reviewDeadline.Token);
+                if (!decision.Allowed) { closing = false; IsEnabled = true; return; }
+            }
+            catch (Exception error)
+            {
+                logger.LogWarning("Editor shutdown review failed with {ExceptionType}", error.GetType().Name);
+                closing = false; IsEnabled = true; return;
+            }
+        }
         shell.UpdateViewState(new(Closing: true)); workspace.Cancel();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();
         logger.LogInformation(new EventId(1010, "ApplicationShutdownStarted"), "Main window shutdown started");
@@ -742,6 +763,7 @@ internal sealed partial class MainWindow : Window
             messagePane?.Dispose();
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();
+            if (editingResources is DocumentEditingRuntime drainedEditors) drainedEditors.ViewsChanged -= EditingViewsChanged;
             if (editingResources is not null) await editingResources.DisposeAsync();
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();

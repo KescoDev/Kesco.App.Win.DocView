@@ -12,8 +12,11 @@ Audit and validation: [MVVM](../../docs/audits/mvvm-intermediate.md).
 `DocumentEditor/` contains the B12 programmatic surface, recycled thumbnail lane,
 bounded frame copies and fragment/annotation input adapters. Style, Apply and dirty
 prompts are modeless owned requests with actual closure and finite cancellation;
-Application alone commits captured revision-bound intents. Desktop runtime entry,
-remaining visual groups and new stage acceptance are still pending. See the
+Application alone commits captured revision-bound intents. The shared runtime's
+lazy UI-context host now opens independent application-owned editors from main
+and standalone readonly surfaces; shutdown reviews drafts before root teardown,
+and existing notification queues revalidate their captured scopes. Final embedded
+composition, remaining visual groups and new stage acceptance are pending. See the
 [visual assignment](../../docs/features/document-editor-wpf-assignment.md).
 
 SharedFolderAccessWindow preserves the immediate owner employee/right list and

@@ -107,6 +107,24 @@ public sealed class DocumentEditingHostService : IAsyncDisposable
     /// <summary>Resolves all drafts for application shutdown; refusal leaves every not-yet-closed owner available.</summary>
     public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token)
         => EnqueueAsync("ShutdownReview", ct => CloseAllAsync(prompt: true, ct), token);
+    /// <summary>Prepares active shared drafts before signing through any readonly desktop view.</summary>
+    /// <remarks>DIV-117: an image signature checks that image; an electronic signature checks every
+    /// active image of the document. Captured-origin mismatch, unknown/dirty/revoked source refuses
+    /// signing without changing history or discarding. This is preparation, not the B11 write reservation.</remarks>
+    public Task<EditingHostDecision> PrepareScopeSignatureAsync(DocumentSignatureScope scope, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        return EnqueueAsync("SharedSignaturePreparation", async ct =>
+        {
+            foreach (var entry in entries.Values.Where(value => value.Owner.Key.Image.DocumentId == scope.DocumentId &&
+                (scope.ImageId is null || value.Owner.Key.Image.ImageId == scope.ImageId)))
+            {
+                if (entry.Owner.Key.Origin != scope.Origin) return new EditingHostDecision(false, "Открытый редактор использует другую область доступа.");
+                var decision = await CheckCleanSignatureAsync(entry, ct); if (!decision.Allowed) return decision;
+            }
+            return new EditingHostDecision(true);
+        }, token);
+    }
 
     /// <summary>Reserves a view registration only after the registry-owned opening completes; failed registration is observed.</summary>
     private async Task<DocumentEditingViewLease> AttachAsync(DocumentEditingOwnerKey key, CancellationToken token)
@@ -151,7 +169,12 @@ public sealed class DocumentEditingHostService : IAsyncDisposable
     private async Task<EditingHostDecision> SignatureCoreAsync(DocumentEditingViewLease view, CancellationToken token)
     {
         if (view.IsReleased) return new(false, "Редактор уже закрыт.");
-        var entry = Find(view); var state = await entry.Owner.ExecuteAsync(new RevalidateEditing(), token);
+        return await CheckCleanSignatureAsync(Find(view), token);
+    }
+    /// <summary>Reuses the same final source/dirty check for an attached editing view and readonly shared-scope signing.</summary>
+    private static async Task<EditingHostDecision> CheckCleanSignatureAsync(Entry entry, CancellationToken token)
+    {
+        var state = await entry.Owner.ExecuteAsync(new RevalidateEditing(), token);
         if (state.State is null || state.Outcome is not EditingRequestOutcome.Unchanged || state.State.Availability != DocumentEditingAvailability.Available)
             return new(false, "Исходное изображение изменилось или доступно только для чтения.");
         if (state.State.Graph.IsDirty) return new(false, "Сначала сохраните изменения изображения. Подтверждённое сохранение подключается на этапе B13.");
