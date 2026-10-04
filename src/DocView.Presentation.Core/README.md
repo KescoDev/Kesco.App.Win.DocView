@@ -343,3 +343,13 @@ Only final writing holds a shared history lease; confirmed receipts enter histor
 outcome marks history uncertain, and late cancellation never hides a confirmed write.
 Parent invalidation/async disposal drain prompts and release the captured frame.
 WPF interaction adapters and whole-stage acceptance remain pending.
+
+EditorPageSelectionViewModel borrows the current authorized editor frame and
+captures page/revision/transform once per fragment selection. Viewport adapters
+pass displayed native coordinates; portable inverse mapping and explicit raster
+edge snapping (DIV-106) produce source bounds. No bitmap copy, timer, IO or edit
+runs on pointer movement. Completed selection produces a captured EditorCropIntent;
+CropCommand and the Application single-writer queue reject stale revision (DIV-105).
+Esc/unexpected capture loss, frame/page/authority changes and disposal clear the
+owned listener/capture. Native fractions survive for PDF. WPF layout and new stage
+acceptance remain pending; see the editor selection assignment.

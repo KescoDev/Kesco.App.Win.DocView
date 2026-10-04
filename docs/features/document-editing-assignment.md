@@ -553,6 +553,8 @@ Core capture требует текущий authorized rendered page и вали�
 не включает viewport DPI/scroll, скрытое округление или clipping. Raster integral
 crop и fractional PDF crop остаются Domain контрактами; будущий portable selection
 adapter должен явно определить pixel snapping после полного legacy path анализа.
+Этот source path прочитан; snap/gesture/ownership и будущий UI seam определены
+в [portable selection assignment](document-editor-selection-assignment.md), DIV-106.
 Queue state check остаётся окончательным, GUI CanExecute не предоставляет authority.
 Тесты queued race/cancel/history и GUI следуют complete logic/visual B12.
 

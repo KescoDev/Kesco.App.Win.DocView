@@ -2094,3 +2094,23 @@ unmodified original passthrough остаётся возможен. Статус:
 - Приёмка B12 после полной logic/visual: queued crop с intervening transform/undo,
   смена active page/frame/authority, valid crop и whole-action undo, finite GUI.
   Новое concurrency/GUI evidence ещё не получено; это не прежний runtime defect.
+
+## DIV-106 — выделение растра включает все пересечённые пиксели
+
+- Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: `PageModel.GetInnerSelectionRectangle` 606–669 переводит point и size
+  одним коэффициентом `HeightPXLOrigin/drawSize.Height` (после quarter turn — width),
+  отдельно приводит X/Y/Width/Height к int, затем ограничивает края. Поэтому
+  дробная исходная граница может усечь часть отмеченного пикселя справа/снизу.
+- Решение: WPF/Avalonia удаляет только свой viewport/zoom/scroll mapping. Portable
+  selection применяет captured native transform, для растра floor left/top и
+  ceil right/bottom, ограничивает именно transient selection текущим source crop.
+  Положительное выделение включает все пересечённые source pixel cells; click/
+  нулевая ширина или высота не превращается в crop. PDF fractions не округляются.
+- Следствие: raster crop может включить до одного дополнительного граничного
+  пикселя относительно legacy truncation; preview overlay показывает фактические
+  snapped bounds. DPI каждой оси учитывает native geometry, не один height scale.
+  Dispatch/Domain ничего дополнительно не округляют; сохраняются DIV-082/105.
+- Приёмка после всей logic/visual B12: fraction/boundary/full-crop/zero/reverse drag,
+  all D4/nonzero crop, fractional PDF points, stale frame/revision, lost capture,
+  native output corner pixels и finite GUI. Пока не выполнена.
