@@ -3,6 +3,12 @@
 Run these commands from `C:\docView_migration\docView` in Windows PowerShell.
 The .NET 10 SDK and Windows Desktop runtime are already available on this stand.
 
+`Initialize-DocViewSmbStand.ps1` prepares a separate save-simulator SMB share;
+run it in elevated Windows PowerShell. It uses the already enabled SMB2/3 server,
+restricted share/NTFS access and a marked isolated directory, without sharing
+the original archive or changing SQL/firewall/protocols. Actual UNC IO is a
+separate finite verification. See [SMB stand](../docs/smb-test-stand.md).
+
 ```powershell
 dotnet build '.\Архив документов.sln'
 .\tools\Invoke-DocViewUi.ps1 -Action self-test

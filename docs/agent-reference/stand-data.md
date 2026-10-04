@@ -2,6 +2,11 @@
 
 ## Development/test stand data and database constraints
 
+04.10.2026: user authorized dedicated SMB shares on this VM and component setup
+if needed. Existing SMB2/3 is enabled; no SMB1/firewall changes are needed for the
+planned loopback stand. Use the [isolated SMB setup and verification contract](../smb-test-stand.md).
+Current terminal lacks elevation; do not claim creation/UNC IO before verifying it.
+
 The dedicated Windows development/test stand has constraints that Codex must
 handle proactively.
 
