@@ -35,7 +35,8 @@ crop-sized bitmap. Новая реализация использует исхо
 5. Ordinal-free новые заметки Keep переносить общей raster→PDF point projection
    при одинаковых XY DPI; physical font size неизменен, stroke width
    масштабируется, stable numeric IndexLabel order сохраняется. Keep при crop
-   описан ниже. Non-square DPI, retained mirror или Burn пока отклонять до публикации. Explicit
+   описан ниже, Burn — отдельным контрактом ниже. Non-square DPI и retained mirror
+   с Keep пока отклонять до публикации. Explicit
    Remove оставляет только base image. Source Wang/PDF ordinals недопустимы.
 6. После закрытия результата проверить counts/points/rotation/new note metadata/AP.
    Для каждой generated page требуется ровно один image object с crop dimensions
@@ -73,7 +74,8 @@ exact-DCT fast path; неподдержанный профиль не разре
    document закрывается после import; borrowed raster adapter не закрывает guard.
 4. Isotropic ordinal-free notes Keep допускаются поверх mono base,
    цвет/physical font/stroke сохраняются отдельно от base conversion. Crop с notes
-   описан ниже. Non-square notes, retained mirror и Burn остаются explicit unsupported. Explicit
+   описан ниже, Burn — отдельным контрактом ниже. Non-square notes и retained mirror
+   с Keep остаются explicit unsupported. Explicit
    Remove не создаёт AP. Native PDF mono здесь не добавляется.
 5. Reopen различает pixel proof generated JPEG и encoded proof exact JPEG,
    также при разных intents одного source и при их повторном включении. Ошибка,
@@ -104,9 +106,38 @@ reader. Сборка и существующие регрессии не док�
    final dimensions/rotation/AP descriptors и crop image decoded proof. Не считать
    сохранённые invisible note contents ошибкой source pixel crop: это явный Keep.
 4. Equal XY DPI/new ordinal-free notes и прежние budgets обязательны. Retained
-   mirror, non-square notes и Burn пока unsupported. Source graph/dirty/undo не
+   mirror с Keep и non-square notes остаются unsupported, Burn описан ниже. Source graph/dirty/undo не
    меняются. Native acceptance partial/outside crop notes/text/stroke/pixels и
    crop float precision следует полной B12 logic/visual, вместе с finite GUI.
+
+## Контракт raster notes Burn → PDF (04.10.2026, до реализации)
+
+Применить уже реализованный native AP flatten/sentinel DIV-097 после ordinal-free
+PDF authoring DIV-102, до общего crop/mirror/rotate. Не рисовать весь source PDF
+заново ради Burn и не перекодировать full-color JPEG. DB stamps не включаются.
+
+1. BMP/PNG и cropped/mono JPEG используют прежний generated image backend;
+   exact full-color JPEG сохраняет DCT. Notes при известных equal XY DPI допускают
+   Keep/Burn; retained mirror запрещён только для Keep. При Burn сначала создать
+   full-source-space vector AP, затем native flatten. Общий mirror работает уже
+   со страницей без annotations, включая впечатанные notes.
+2. Прежний PdfAnnotationBurn ограничивает AP bytes/objects/flags/resources,
+   проверяет 1024×1024 normal-display rendition до/после, reload и ноль annotations.
+   Этот sentinel не отменяет независимую full-resolution приёмку и не расширяет
+   source profile/colour/physical-font capabilities.
+3. Reopen image verification отличает Keep/Remove (ровно один top-level image)
+   от Burn (один image и максимум один top-level Form, создаваемый flatten).
+   Другие objects или второй base image отклоняются. Base image сохраняет pixel
+   dimensions и точный decoded RGB SHA либо исходный JPEG DCT SHA. Annotation
+   count обязан быть нулём. Form pixels/AP проверяет sentinel, не base image hash.
+4. Crop остаётся physical ROI для source image; отдельные note contents при явном
+   Burn становятся native page content. Viewer filter не удаляет слои. Partial
+   output/private containers принадлежат parent; unsupported AP, deadline/cancel
+   или несовпадение sentinel оставляют draft/undo/dirty/источник.
+
+Приёмка после complete B12 logic/visual: Keep/Burn/Remove разных типов/цветов/текста,
+mono base + colored notes, exact JPEG SHA, cropped/hidden notes, all D4, Form shape,
+zero annotations, independent reader/pixels и finite GUI.
 
 ## Проверенные исходные пути
 
@@ -183,14 +214,15 @@ draft, Keep при известных одинаковых X/Y DPI. Bounds из 
 переводятся в фактические native page points; line width — по физическому масштабу,
 font PointSize не меняется. В AP не переносить JPEG EXIF transform повторно.
 Отказ при non-square DPI исключает молчаливое изменение пропорций текста/линии,
-пока не реализован anisotropic appearance. Burn и mirror с retained JPEG notes
-пока unsupported, исходник/draft сохраняются. Remove по явному выбору не генерирует
+пока не реализован anisotropic appearance. Mirror с retained JPEG notes Keep
+пока unsupported, исходник/draft сохраняются. Burn использует контракт выше и
+native appearance sentinel; после flatten mirror допустим. Remove по явному выбору не генерирует
 AP. OriginalPassthrough допустим только для реального PDF.
 Порядок новых AP совпадает с stable numeric IndexLabel order растрового preview;
 оригинальные PDF страницы сохраняют свой собственный порядок исходных annotations.
 После закрытия файла PDFium reopen проверяет page geometry/annotation count и
-для JPEG — ровно page image object, raw dimensions и SHA256 его encoded data против
-исходника. Это сильнее простого reopen, но не заменяет independent visual/ICC
+для JPEG — один base image object (при Burn дополнительно допускается flatten Form),
+raw dimensions и SHA256 encoded data против исходника. Это сильнее простого reopen, но не заменяет independent visual/ICC
 acceptance. Application и Infrastructure сверяют output geometry в points,
 не сравнивают число source pixels с числом PDF points. Admission проходит все
 progressive scans, включая metadata между ними; не только заголовок до первого SOS.
@@ -486,6 +518,10 @@ shared Gray/BW, native BGR row embedding и decoded RGB proof после зак�
 Isotropic новые notes Keep используют общую raster point projection, включая crop:
 full source point space/AP сохраняется, только ROI image pixels входят в PDF,
 последующий crop задаёт page boxes без удаления hidden notes (DIV-084).
+Raster notes Burn подключён к существующему native AP flatten/normal-display
+sentinel (DIV-097) до crop/mirror/rotate; base pixel/DCT evidence сохраняется.
+Reopen допускает один image и максимум один flatten Form, проверяет zero annotations;
+native/independent-reader Burn acceptance ещё не выполнялась.
 Native PDF/JPEG/BMP/PNG composition сохраняет guards и одноразовое владение
 generated native page; XY DPI явно независимы (DIV-104). Per-page/request pixels
 ограничены указанным контрактом. Source scratch общий с TIFF, full-page cache
@@ -509,6 +545,11 @@ PASS (26 s). Новые mixed-intent/EXIF/native sample/notes/performance и GUI
 format/verify, Release 0 warnings/errors, 33 существующих imaging/process/
 architecture теста PASS (25 s). Partial/outside notes, crop matrix/float precision
 и independent-reader/GUI acceptance ещё не выполнены; Tests в реестре не закрыты.
+
+После подключения raster notes Burn → PDF (04.10.2026): focused format/verify,
+Release 0 warnings/errors, 33 существующих imaging/process/architecture теста
+PASS (25 s). Новые AP/flatten-object-shape, pixel/DCT и independent-reader/GUI
+приёмка не выполнены; conservative native sentinel не является stage parity.
 
 После подключения mixed classic TIFF/BMP (04.10.2026): focused format/verify,
 Release 0 warnings/errors, 33 существующих imaging/process/architecture теста

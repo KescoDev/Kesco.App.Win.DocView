@@ -35,8 +35,8 @@ internal static class PdfRasterSource
         intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
         long pixels = checked((long)intent.Crop.Width * (long)intent.Crop.Height);
         if (pixels > MaximumPagePixels) throw new UnsupportedDocumentFeaturesException();
-        if (!intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations != NativeAnnotationOutput.Keep ||
-            intent.Crop.FlipX || intent.Crop.FlipY || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
+        if (!intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations is not (NativeAnnotationOutput.Keep or NativeAnnotationOutput.Burn) ||
+            intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY) || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
             throw new UnsupportedDocumentFeaturesException();
         _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
     }
@@ -125,12 +125,12 @@ internal static class PdfRasterSource
         finally { Array.Clear(row); }
     }
 
-    /// <summary>Requires exact reopened image dimensions and decoded RGB sample identity, without rasterizing the PDF page.</summary>
-    internal static void Verify(FpdfPageT page, PixelProof proof, CancellationToken token)
+    /// <summary>Requires exact reopened base-image dimensions and decoded RGB identity; Burn may add only its separate native Form.</summary>
+    internal static void Verify(FpdfPageT page, PixelProof proof, CancellationToken token, bool allowFlattenedAppearance = false)
     {
         token.ThrowIfCancellationRequested();
-        if (fpdf_edit.FPDFPageCountObjects(page) != 1) throw new IOException("Prepared raster PDF object count differs.");
-        var image = fpdf_edit.FPDFPageGetObject(page, 0) ?? throw new IOException("Prepared raster PDF image missing.");
+        int index = PdfRasterImageVerification.BaseImageIndex(page, allowFlattenedAppearance);
+        var image = fpdf_edit.FPDFPageGetObject(page, index) ?? throw new IOException("Prepared raster PDF image missing.");
         uint width = 0, height = 0;
         if (fpdf_edit.FPDFImageObjGetImagePixelSize(image, ref width, ref height) == 0 || width != proof.Width || height != proof.Height)
             throw new IOException("Prepared raster PDF pixel dimensions differ.");

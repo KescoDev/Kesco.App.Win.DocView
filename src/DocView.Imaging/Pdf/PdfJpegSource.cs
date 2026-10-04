@@ -25,8 +25,8 @@ internal static class PdfJpegSource
             page.DpiX is null || page.DpiY is null || intent.Crop.X != 0 || intent.Crop.Y != 0 || intent.Crop.Width != page.Width || intent.Crop.Height != page.Height ||
             !intent.RemovedOrdinals.IsDefaultOrEmpty ||
             intent.Color is not (NativePixelColor.Preserve or NativePixelColor.Color)) throw new UnsupportedDocumentFeaturesException();
-        if (!intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations != NativeAnnotationOutput.Keep ||
-            intent.Crop.FlipX || intent.Crop.FlipY || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
+        if (!intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations is not (NativeAnnotationOutput.Keep or NativeAnnotationOutput.Burn) ||
+            intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY) || intent.Edits.Any(edit => edit.SourceOrdinal is not null)))
             throw new UnsupportedDocumentFeaturesException();
         _ = PdfRasterPageConversion.PhysicalSize(page);
     }
@@ -98,12 +98,13 @@ internal static class PdfJpegSource
         matrix.Validate(); return matrix;
     }
 
-    /// <summary>Verifies closed-output encoded bytes rather than accepting a visually similar recompressed raster.</summary>
-    internal static void Verify(FpdfPageT page, NativeOutputSource source, NativeRasterPage expected, CancellationToken token)
+    /// <summary>Verifies closed-output encoded bytes rather than accepting a visually similar recompressed raster, including native note Burn.</summary>
+    internal static void Verify(FpdfPageT page, NativeOutputSource source, NativeRasterPage expected, CancellationToken token,
+        bool allowFlattenedAppearance = false)
     {
         token.ThrowIfCancellationRequested();
-        if (fpdf_edit.FPDFPageCountObjects(page) != 1) throw new IOException("Prepared JPEG PDF object count differs.");
-        var image = fpdf_edit.FPDFPageGetObject(page, 0) ?? throw new IOException("Prepared JPEG PDF image missing.");
+        int index = PdfRasterImageVerification.BaseImageIndex(page, allowFlattenedAppearance);
+        var image = fpdf_edit.FPDFPageGetObject(page, index) ?? throw new IOException("Prepared JPEG PDF image missing.");
         uint width = 0, height = 0;
         if (fpdf_edit.FPDFImageObjGetImagePixelSize(image, ref width, ref height) == 0 || width != expected.RawWidth || height != expected.RawHeight)
             throw new IOException("Prepared JPEG PDF pixel dimensions differ.");

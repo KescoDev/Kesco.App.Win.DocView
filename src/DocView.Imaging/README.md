@@ -18,7 +18,10 @@ in one request, with per-page decoded or encoded evidence. Isotropic
 ordinal-free notes use the shared raster point projection;
 Keep notes retain full source point coordinates through physical crop: only ROI
 image samples are embedded, then page boxes clip display without deleting notes
-(DIV-084). Unsupported mirror/profile combinations retain the draft. No preview becomes
+(DIV-084). Explicit Burn uses the existing bounded native AP flatten/rendition
+sentinel before crop/mirror/rotation; reopen allows only the base image plus one
+flatten Form and retains exact base pixel/DCT checks. Mirror with retained Keep
+notes and unsupported profiles preserve the draft. No preview becomes
 a master. TIFF→PDF and broader conversions remain separate capabilities;
 new native acceptance has not yet run. DIV-104 records legacy's DpiY-only scale.
 Details/acceptance: [raster import](../../docs/features/document-raster-import-assignment.md).

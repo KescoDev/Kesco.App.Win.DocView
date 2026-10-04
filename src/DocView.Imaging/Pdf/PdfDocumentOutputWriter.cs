@@ -250,9 +250,9 @@ public static class PdfDocumentOutputWriter
                     if (intent.Page.Raster is { } raster)
                     {
                         if (PdfNativeGeometry.Read(page).QuarterTurns != intent.QuarterTurns) throw new IOException("Prepared raster rotation differs.");
-                        if (rasterProofs[index] is { } proof) PdfRasterSource.Verify(page, proof, token);
+                        if (rasterProofs[index] is { } proof) PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn);
                         else if (NativeSourceFormat.FromPath(plan.Sources[intent.Source].FilePath) == "JPG")
-                            PdfJpegSource.Verify(page, plan.Sources[intent.Source], raster, token);
+                            PdfJpegSource.Verify(page, plan.Sources[intent.Source], raster, token, intent.Annotations == NativeAnnotationOutput.Burn);
                         else throw new IOException("Prepared raster PDF sample evidence is missing.");
                     }
                     if (intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty)
