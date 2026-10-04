@@ -353,3 +353,14 @@ CropCommand and the Application single-writer queue reject stale revision (DIV-1
 Esc/unexpected capture loss, frame/page/authority changes and disposal clear the
 owned listener/capture. Native fractions survive for PDF. WPF layout and new stage
 acceptance remain pending; see the editor selection assignment.
+
+EditorAnnotationInteractionViewModel borrows that same authorized frame and
+loaded annotation snapshot. It caches only visible sorted hit metadata, selects
+frontmost rectangles, maps source edges to displayed cursors and previews one
+bounded move/resize outline. Mouse movement creates no dirty/undo/pixel work;
+End exposes one captured EditorAnnotationMove for observed command dispatch.
+PDF fractions, legacy grid tolerance/minimum size, raster absolute-anchor
+rounding and original author/style are explicit. Stale frame/selection/filter,
+Esc/capture loss and disposal release the capture/listener (DIV-108). WPF wiring
+and new whole-stage acceptance remain pending; see the annotation interaction
+assignment.

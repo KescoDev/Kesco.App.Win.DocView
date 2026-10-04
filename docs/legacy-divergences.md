@@ -2139,3 +2139,27 @@ unmodified original passthrough остаётся возможен. Статус:
   rotations/boxes/crop, editable coloured notes Keep/Burn/Remove, independent
   reader/reopen, cancel/limits и finite GUI. Пока не проведена. Подробности:
   [задание](features/document-pdf-monochrome-assignment.md).
+
+## DIV-108 — жест заметки: одна ревизия и одна операция при отпускании
+
+- Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
+- Источник: `DocumentImageEditorControl.StartMoveOrThenFragmentSelect`
+  3639–3700 и `MoveOrRisizeExtraObject` 3890–3983 мутируют выбранную TIFF
+  заметку incremental source-pixel deltas во время движения, при отдельном
+  UndoObjectCurrent и timer/global pointer state. PDF note management новое
+  обязательное требование пользователя; disabled generic DB stamp move сюда
+  не включается.
+- Решение: во время drag меняется только portable outline; End создаёт один
+  captured page/mark/revision/bounds intent и один observed async command.
+  Смена frame/page/authority/filter/selection отменяет capture; stale queue
+  не применяет новый gesture к другой ревизии. Esc/capture loss полностью
+  отменяют transient gesture, не требуют undo и не оставляют dirty state.
+- Отличия: абсолютный anchor offset, raster rounding once вместо потери
+  subpixel движения на каждом событии; PDF fractions остаются native points.
+  Layer order, nearest-edge ties, visibility, full-source bounds/minimum pixel,
+  сохранение группы/стиля и whole-action undo сохраняются. Чужой readonly слой
+  с известными bounds можно выбрать, но не передвинуть/переписать. Нет silent
+  author/permission inference или repaint/encode на каждое движение мыши.
+- Приёмка после B12 logic/visual: gesture races/cancel/no-op/edges/grid/D4,
+  history/group/style и finite PDF/TIF GUI. Пока не выполнена;
+  [детальное задание](features/document-annotation-interaction-assignment.md).

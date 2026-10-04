@@ -6,6 +6,7 @@
 относится к baseline cda8bc4; наблюдения source не являются runtime parity.
 
 Общий текст TIF/PDF: [детальное bidi/tab задание](annotation-text-layout-assignment.md).
+Pointer выбор/move/resize: [portable interaction задание](document-annotation-interaction-assignment.md).
 
 ## Обязательное управление заметками PDF и TIF
 
