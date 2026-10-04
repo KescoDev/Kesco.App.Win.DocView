@@ -14,6 +14,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint. Exact recovery probe также сохраняет новые partial bits, а потерю прежних отклоняет как InvalidReceipt | Concrete original-boundary adapters и fault tests ещё pending |
 | Receipt/recovery | Exact IDs/archive/format/pages/bytes/hash, canonical image/actor/printed/original/main and properties, actual required-step mask; probe без resend, typed safe logging. Failure с наблюдёнными положительными output IDs сохраняет их без автоматических probe/finalization/cleanup | Explicit required-finalization review after lost response; startup/event wiring; unknown new IDs требуют operator reconciliation |
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
+| Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Архивное staging/stand catalog/desktop ещё не подключены; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
@@ -27,7 +28,7 @@ B13 находится в фазе **логики**, до visual и нового
 вся миграция не завершены. Отдельная тестовая публикация не обновляется этим кодом.
 
 Проверка первого logic-среза 05.10.2026: focused `dotnet format` и verify прошли;
-Release build всей solution — 0 warnings/errors (последний прогон7.60s); четыре существующих
+Release build всей solution — 0 warnings/errors (последний прогон2.38s); четыре существующих
 architecture tests — PASS (0 SKIP). Предыдущий session/host/architecture прогон:
 28 PASS (0 SKIP). Migration-plan consistency — 21 областей,
 42 сценария,30 StandVerified/0 production parity. Новые B13 functional tests/GUI

@@ -1,5 +1,13 @@
 # DocView.Imaging.Contracts
 
+B13 PrivateSaveArtifactProtocol carries only scalar operation/artifact evidence
+and private copy/read/delete requests. Default per-user or unique-TEMP roots,
+native TIF/PDF,1GiB artifact/4GiB store/256 operations and bounded JSON are enforced
+on both IPC ends. Source workspace resolution stays in trusted Infrastructure;
+no Domain, SQL, UI, handles or replayable save request enter this assembly.
+Physical copy durability is separate from native/archive save and authority.
+[Assignment](../../docs/features/document-save-artifact-storage.md).
+
 `NativeSourceFormat` describes private working encodings (including local JPG/PNG/BMP),
 not archive storage eligibility. `NativeRasterPage` retains raw orientation and
 independent optional DPI; normalized geometry is validated on both IPC ends.

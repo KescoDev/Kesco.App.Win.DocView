@@ -1,7 +1,5 @@
 using System.Buffers.Binary;
-using System.Security.AccessControl;
 using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -143,59 +141,13 @@ internal static class PrivateJournalHost
     }
 
     /// <summary>Creates only the trusted empty root, then restricts its permissions before publishing the literal ownership marker.</summary>
-    private static void InitializeRoot(string root)
-    {
-        RejectAncestors(root);
-        string marker = Path.Combine(root, ".docview-save-journal"); RejectReparse(marker);
-        if (!Directory.Exists(root)) Directory.CreateDirectory(root);
-        if (!File.Exists(marker))
-        {
-            if (Directory.EnumerateFileSystemEntries(root).Any()) throw new InvalidDataException("Cannot adopt nonempty journal root.");
-            RestrictPermissions(root);
-            try
-            {
-                using var stream = new FileStream(marker, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
-                stream.Write(Utf8.GetBytes(PrivateJournalProtocol.Marker)); stream.Flush(flushToDisk: true);
-            }
-            catch (IOException) when (File.Exists(marker)) { }
-        }
-        using var markerStream = new FileStream(marker, FileMode.Open, FileAccess.Read, FileShare.Read);
-        byte[] expected = Utf8.GetBytes(PrivateJournalProtocol.Marker);
-        if (markerStream.Length != expected.Length) throw new InvalidDataException("Invalid journal ownership marker.");
-        byte[] actual = new byte[expected.Length]; markerStream.ReadExactly(actual);
-        if (!actual.AsSpan().SequenceEqual(expected)) throw new InvalidDataException("Invalid journal ownership marker.");
-    }
-
-    /// <summary>Sets permissions only on the newly adopted owned root; no machine/account/firewall changes.</summary>
-    private static void RestrictPermissions(string root)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            using var identity = WindowsIdentity.GetCurrent();
-            var user = identity.User ?? throw new UnauthorizedAccessException("No current user identity.");
-            var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false); security.SetOwner(user);
-            foreach (var sid in new[] { user, new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
-                new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null) })
-                security.AddAccessRule(new FileSystemAccessRule(sid, FileSystemRights.FullControl,
-                    InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
-            new DirectoryInfo(root).SetAccessControl(security);
-        }
-        else File.SetUnixFileMode(root, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-    }
+    private static void InitializeRoot(string root) =>
+        PrivateOwnedFileScope.Initialize(root, ".docview-save-journal", PrivateJournalProtocol.Marker);
 
     /// <summary>Creates only a derived journal subdirectory; an existing redirect cannot become its storage target.</summary>
-    private static void EnsureDirectory(string path) { RejectReparse(path); Directory.CreateDirectory(path); }
-    /// <summary>Rejects redirected ancestors before marker adoption, preserving the configured per-user/fixture scope.</summary>
-    private static void RejectAncestors(string root)
-    {
-        for (DirectoryInfo? directory = new(root); directory is not null; directory = directory.Parent) RejectReparse(directory.FullName);
-    }
+    private static void EnsureDirectory(string path) => PrivateOwnedFileScope.EnsureDirectory(path);
     /// <summary>Refuses redirected files/directories before read, overwrite, delete or terminal relocation.</summary>
-    private static void RejectReparse(string path)
-    {
-        if ((File.Exists(path) || Directory.Exists(path)) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-            throw new InvalidDataException("Private journal refuses redirected entries.");
-    }
+    private static void RejectReparse(string path) => PrivateOwnedFileScope.RejectReparse(path);
     private sealed class JournalConflictException : Exception;
     private sealed class JournalCapacityException : Exception;
     /// <summary>Technical envelope preserves terminal-location intent without knowing any domain phase or request values.</summary>

@@ -8,6 +8,16 @@ flush/atomic replace stay in this disposable job. Parent owns10s/finite teardown
 unknown acknowledgements require exact read/CAS, never server-file resend.
 Integration/crash/storage acceptance is pending with the complete B13 stage.
 
+PrivateSaveArtifactHost (`--private-save-artifact-v1-stdio`) copies only prepared
+native PDF/TIF into its per-user/unique-TEMP private scope, using pooled128KiB,
+exclusive output, independent hash and fsync. Durable Copying/FileCreated/Sealed
+facts preserve uncertainty; partial state never becomes an automatic copy retry.
+Delete requires validated exact ownership and never removes source/foreign files.
+One artifact<=1GiB, reserved store<=4GiB/256 operations; record/temp inventory is
+bounded. Shared PrivateOwnedFileScope provides marker/ACL/reparse guards for both
+private hosts. Parent owns finite process/teardown deadlines. Runtime/crash
+acceptance follows complete B13 logic/visual; no SQL or archive completion implied.
+
 Display hosts compose the optional Skia GPU renderer, lazily probing hardware;
 `DOCVIEW_RENDER_BACKEND=cpu` disables driver initialization for diagnostics and
 parent recovery. This internal environment override introduces no UI setting.

@@ -15,6 +15,9 @@ ADO.NET output parameters, исходные omissions и failure observations б
 Shared editing source подготавливается по [заданию queue-owned transfer](document-save-editing-preparation.md),
 не через borrowed B12 PreparedOutput и не по позднему graph snapshot.
 
+Durable artifact/staging выполняются по [заданию private storage](document-save-artifact-storage.md);
+удержание temporary provider lease само по себе не является restart recovery.
+
 Уточнение пользователя 05.10.2026: **решения агента по DIV не меняют контракт
 DataAccess между DocView и SQL Server**, включая параметры/типы, результаты,
 mapping/errors, transaction boundaries и server side effects. Новые нейтральные

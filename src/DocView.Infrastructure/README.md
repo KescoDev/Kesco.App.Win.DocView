@@ -7,6 +7,14 @@ flush/rename work stays outside the desktop; it shares the existing process/job
 transport without preview fallback or new executable. Not yet wired to production
 Save; [remaining stage acceptance](../../docs/features/document-save-progress.md).
 
+ProcessDocumentSaveArtifactStore owns a separate B13 durable TIF/PDF copy through
+bounded worker copy/hash/flush/read/delete. ProcessEditingArtifactProvider lends an
+exact sealed source under its reader reservation; its later disposal cannot erase
+the persistent copy. The store has no automatic dispose/expiry cleanup of unknown
+saves. Private ownership metadata and fingerprints never enter diagnostics. This
+does not implement archive staging or a successful SQL save; desktop wiring and
+runtime acceptance remain pending. [Assignment](../../docs/features/document-save-artifact-storage.md).
+
 Display/WindowsPhysicalDisplayReader binds a viewport to one current monitor,
 reads a bounded exact-instance EDID and requires consistent digital preferred/native
 geometry before returning manufacturer-reported density. Identifiable remote/mirrored

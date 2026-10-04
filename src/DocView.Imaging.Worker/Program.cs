@@ -16,6 +16,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args is ["--private-journal-v1-stdio"]) return PrivateJournalHost.Run();
+        if (args is ["--private-save-artifact-v1-stdio"]) return PrivateSaveArtifactHost.Run();
         if (args is ["--delete-private-stdio"]) return PrivateArtifactCleanupHost.Run();
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
         if (args is ["--prepare-output-stdio"]) return NativeOutputHost.Run();
