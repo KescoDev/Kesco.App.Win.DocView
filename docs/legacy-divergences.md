@@ -713,6 +713,18 @@ SQL runtime, тесты и GUI ожидают фазы тестирования 
 Статус: реализовано в SQL/simulator/Application/MVC и ленивой GUI-вкладке;
 Release-компиляция подтверждена, runtime/тесты/GUI — фаза тестирования B08.
 
+**Актуализация05.10.2026 перед исправлением server-visible patterns:** native
+provider больше не объединяет conflict deletion/save/rename в одну новую
+transaction. Source SaveXML удаляет conflict до save; source FoundNode.Rename
+пишет только Запрос и удаляет conflict после rename. Сохраняются эти разные
+наборы original columns и последовательности. Snapshot/encoding guards остаются
+read-only/individual conditional writes, без promise общей atomicity. Late fault/
+cancel показывает confirmed partial steps и требует explicit refresh; deleted
+conflict/renamed source не объявляются откатившимися и не восстанавливаются
+автоматически. In-memory simulator atomicity не является SQL parity.
+[Source-based задание](features/saved-query-pattern-restoration.md). Native
+regressions/GUI должны подтвердить исправление до отметки restored в аудите.
+
 ## DIV-029 — не допускать потери символов в сохранённых запросах (B08.02)
 
 Источник: `QueryDALC.Save` передаёт NVarChar, но исходная таблица Запросы содержит

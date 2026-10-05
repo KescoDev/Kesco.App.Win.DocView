@@ -4,14 +4,15 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Own saved queries through existing vwЗапросы; DataAccess owns every connection, reader and transaction.</summary>
-/// <remarks>SQL2008R2 ROW_NUMBER/OUTPUT/XML-safe scalar parameters only. Locks the current employee row to
-/// serialize new-client writes, plus source/conflict rows. Legacy clients do not share the full protocol;
-/// optimistic exact snapshots prevent blind overwrites. Name/XML are not logged. No DDL or security changes.</remarks>
-public sealed class SqlSavedQueryStore(ITransactionalDatabaseExecutor database) : ISavedQueryStore
+/// <summary>Saved queries through the original current-operator view and independent save/rename/delete commands.</summary>
+/// <remarks>Original Save writes name/employee/XML; Rename writes only name. Conflict deletion precedes Save
+/// and follows Rename. Read-only preflight and individual snapshot predicates do not create a multi-command
+/// transaction or promise global name uniqueness across legacy clients. DataAccess owns all connections,
+/// deadlines and safe diagnostics. Later failure retains earlier effects; no retries/compensation/DDL.</remarks>
+public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor database) : ISavedQueryStore
 {
     /// <inheritdoc />
-    public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => Translate(async () =>
+    public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => TranslateRead(async () =>
     {
         var rows = await database.QueryAsync<SavedQuerySummary>("SavedQuery.List", """
             ;WITH Queries AS(SELECT КодЗапроса AS Id,Запрос AS Name,
@@ -22,8 +23,9 @@ public sealed class SqlSavedQueryStore(ITransactionalDatabaseExecutor database) 
             """, new { page.Offset, End = checked(page.Offset + page.Size + 1) }, token).ConfigureAwait(false);
         return new SavedQueryPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
     });
+
     /// <inheritdoc />
-    public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token) => Translate(async () =>
+    public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token) => TranslateRead(async () =>
         (await database.QueryAsync<SavedQuerySnapshot>("SavedQuery.Read", """
             SELECT КодЗапроса AS Id,Запрос AS Name,
               SUBSTRING(ISNULL(CONVERT(nvarchar(max),[XML]),N''),1,262145) AS Xml
@@ -32,96 +34,206 @@ public sealed class SqlSavedQueryStore(ITransactionalDatabaseExecutor database) 
             """, new { Id = id }, token).ConfigureAwait(false)).SingleOrDefault());
 
     /// <inheritdoc />
-    public Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token) => Translate(async () =>
+    public async Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token)
     {
-        var rows = await database.WriteAsync<MutationRow>("SavedQuery.Save", Identity + """
-            IF @Employee IS NULL BEGIN SELECT 4 AS Outcome; RETURN; END;
-            IF DATALENGTH(CONVERT(varchar(max),@Name COLLATE Cyrillic_General_CI_AS))>300 OR
-              CONVERT(varbinary(max),CONVERT(nvarchar(max),CONVERT(varchar(max),@Name COLLATE Cyrillic_General_CI_AS)))<>CONVERT(varbinary(max),@Name) OR
-              CONVERT(varbinary(max),CONVERT(nvarchar(max),CONVERT(varchar(max),@Xml COLLATE Cyrillic_General_CI_AS)))<>CONVERT(varbinary(max),@Xml)
-              BEGIN SELECT 6 AS Outcome; RETURN; END;
-            IF @Id>0 AND NOT EXISTS(SELECT 1 FROM dbo.vwЗапросы WITH(UPDLOCK,HOLDLOCK) WHERE КодЗапроса=@Id AND КодСотрудника=@Employee)
-              BEGIN SELECT 3 AS Outcome; RETURN; END;
-            IF @Id>0 AND NOT EXISTS(SELECT 1 FROM dbo.vwЗапросы WHERE КодЗапроса=@Id AND
-              CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ExpectedName) AND
-              CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ExpectedXml))
-              BEGIN SELECT 2 AS Outcome; RETURN; END;
-            DECLARE @Conflict int,@Conflicts int;
-            SELECT @Conflict=MIN(КодЗапроса),@Conflicts=COUNT(*) FROM dbo.vwЗапросы WITH(UPDLOCK,HOLDLOCK)
-              WHERE КодСотрудника=@Employee AND Запрос=@Name AND КодЗапроса<>@Id;
-            IF @Conflicts>1 BEGIN SELECT 5 AS Outcome; RETURN; END;
-            IF @Conflict IS NOT NULL
-            BEGIN
-              IF @ConfirmedId<>@Conflict OR @ConfirmedId IS NULL
-              BEGIN
-                SELECT 1 AS Outcome,КодЗапроса AS ConflictId,Запрос AS ConflictName,
-                  SUBSTRING(ISNULL(CONVERT(nvarchar(max),[XML]),N''),1,262145) AS ConflictXml
-                FROM dbo.vwЗапросы WHERE КодЗапроса=@Conflict; RETURN;
-              END;
-              IF NOT EXISTS(SELECT 1 FROM dbo.vwЗапросы WHERE КодЗапроса=@Conflict AND
-                CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ConfirmedName) AND
-                CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ConfirmedXml))
-                BEGIN SELECT 2 AS Outcome; RETURN; END;
-              DELETE dbo.vwЗапросы WHERE КодЗапроса=@Conflict AND КодСотрудника=@Employee;
-            END;
-            ELSE IF @ConfirmedId IS NOT NULL BEGIN SELECT 2 AS Outcome; RETURN; END;
-            IF @Id>0
-              UPDATE dbo.vwЗапросы SET Запрос=@Name,[XML]=@Xml WHERE КодЗапроса=@Id AND КодСотрудника=@Employee;
-            ELSE
-            BEGIN
-              DECLARE @New TABLE(Id int);
-              INSERT dbo.vwЗапросы(Запрос,КодСотрудника,[XML]) OUTPUT inserted.КодЗапроса INTO @New VALUES(@Name,@Employee,@Xml);
-              SELECT @Id=Id FROM @New;
-            END;
-            SELECT 0 AS Outcome,@Id AS Id;
-            """, new { request.Name, request.Xml, Id = request.Source?.Id ?? 0,
-                ExpectedName = request.Source?.Name, ExpectedXml = request.Source?.Xml,
-                ConfirmedId = request.ConfirmedConflict?.Id, ConfirmedName = request.ConfirmedConflict?.Name,
-                ConfirmedXml = request.ConfirmedConflict?.Xml }, token).ConfigureAwait(false);
-        return Receipt(rows.Single());
-    });
+        ArgumentNullException.ThrowIfNull(request);
+        Guid operationId = Guid.NewGuid(); bool dispatched = false;
+        SavedQueryConfirmedSteps completed = SavedQueryConfirmedSteps.None; int? confirmedSource = null;
+        try
+        {
+            var preflight = await database.QueryAsync<PreflightRow>("SavedQuery.Preflight", Preflight, new
+            {
+                request.Name,
+                request.Xml,
+                request.RenameOnly,
+                Id = request.Source?.Id ?? 0,
+                ExpectedName = request.Source?.Name,
+                ExpectedXml = request.Source?.Xml,
+                ConfirmedId = request.ConfirmedConflict?.Id,
+                ConfirmedName = request.ConfirmedConflict?.Name,
+                ConfirmedXml = request.ConfirmedConflict?.Xml
+            }, token).ConfigureAwait(false);
+            if (preflight.Count != 1) throw new InvalidDataException("Invalid saved-query preflight.");
+            var before = preflight[0];
+            if (before.Outcome != (int)SavedQueryOutcome.Completed) return Receipt(before);
+            if (before.Employee is not > 0) throw new InvalidDataException("Saved-query operator missing.");
+            if (!request.RenameOnly && request.ConfirmedConflict is { } old)
+            {
+                dispatched = true;
+                var deletion = await DeleteOriginalAsync(old, token).ConfigureAwait(false);
+                if (deletion.Outcome != SavedQueryOutcome.Completed) return deletion;
+                completed |= SavedQueryConfirmedSteps.ConflictDeleted;
+            }
+
+            dispatched = true;
+            var source = await WriteOriginalAsync(request, before.Employee.Value, token).ConfigureAwait(false);
+            if (source.Outcome != SavedQueryOutcome.Completed)
+            {
+                if (completed != SavedQueryConfirmedSteps.None) throw Partial(operationId, completed, confirmedSource);
+                return source;
+            }
+            confirmedSource = source.Id; completed |= SavedQueryConfirmedSteps.SourceWritten;
+            if (request.RenameOnly && request.ConfirmedConflict is { } conflict)
+            {
+                var deletion = await DeleteOriginalAsync(conflict, token).ConfigureAwait(false);
+                if (deletion.Outcome != SavedQueryOutcome.Completed) throw Partial(operationId, completed, confirmedSource);
+                completed |= SavedQueryConfirmedSteps.ConflictDeleted;
+            }
+            // Completion of independent commands survives cancellation that arrives after the final response.
+            return new(SavedQueryOutcome.Completed, confirmedSource);
+        }
+        catch (SavedQueryException) { throw; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        { throw new SavedQueryCanceledException(operationId, dispatched, completed, confirmedSource, token); }
+        catch (DatabaseFailureException error)
+        { throw new SavedQueryException(error.OperationId, error.CommitOutcomeUnknown || completed != SavedQueryConfirmedSteps.None, completed, confirmedSource); }
+        catch (Exception)
+        { throw new SavedQueryException(operationId, dispatched || completed != SavedQueryConfirmedSteps.None, completed, confirmedSource); }
+    }
+
     /// <inheritdoc />
-    public Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token) => Translate(async () =>
+    public async Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token)
     {
-        var rows = await database.WriteAsync<MutationRow>("SavedQuery.Delete", Identity + """
+        ArgumentNullException.ThrowIfNull(expected); SavedQueryWrite.Validate(expected);
+        Guid operationId = Guid.NewGuid(); bool dispatched = false;
+        try
+        {
+            var current = await ReadAsync(expected.Id, token).ConfigureAwait(false);
+            if (current is null) return new(SavedQueryOutcome.Missing);
+            if (current != expected) return new(SavedQueryOutcome.Changed);
+            dispatched = true; return await DeleteOriginalAsync(expected, token).ConfigureAwait(false);
+        }
+        catch (SavedQueryException) { throw; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        { throw new SavedQueryCanceledException(operationId, dispatched, SavedQueryConfirmedSteps.None, null, token); }
+        catch (DatabaseFailureException error) { throw new SavedQueryException(error.OperationId, error.CommitOutcomeUnknown); }
+        catch (Exception) { throw new SavedQueryException(operationId, dispatched); }
+    }
+
+    /// <summary>One original DELETE with its own captured-row predicate; no transaction spans a later save/rename.</summary>
+    private async Task<SavedQueryReceipt> DeleteOriginalAsync(SavedQuerySnapshot expected, CancellationToken token)
+    {
+        var rows = await database.ExecuteNonAtomicAsync<WriteRow>("SavedQuery.Delete", Identity + """
             IF @Employee IS NULL BEGIN SELECT 4 AS Outcome; RETURN; END;
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwЗапросы WITH(UPDLOCK,HOLDLOCK) WHERE КодЗапроса=@Id AND КодСотрудника=@Employee)
+            IF NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Id)
               BEGIN SELECT 3 AS Outcome; RETURN; END;
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwЗапросы WHERE КодЗапроса=@Id AND
+            DELETE FROM vwЗапросы WHERE КодЗапроса=@Id AND КодСотрудника=@Employee AND
               CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@Name) AND
-              CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@Xml))
-              BEGIN SELECT 2 AS Outcome; RETURN; END;
-            DELETE dbo.vwЗапросы WHERE КодЗапроса=@Id AND КодСотрудника=@Employee;
-            SELECT 0 AS Outcome,@Id AS Id;
+              CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@Xml);
+            SELECT CASE WHEN @@ROWCOUNT=1 THEN 0 ELSE 2 END AS Outcome,@Id AS Id;
             """, expected, token).ConfigureAwait(false);
-        return Receipt(rows.Single());
-    });
+        return Written(rows);
+    }
+
+    /// <summary>Original Save three-column DML/identity or one-column Rename; never writes XML/owner merely to rename.</summary>
+    private async Task<SavedQueryReceipt> WriteOriginalAsync(SavedQueryWrite request, int employee, CancellationToken token)
+    {
+        string mutation = request.Source is null ? """
+            INSERT vwЗапросы(Запрос,КодСотрудника,[XML]) VALUES(@Name,@Employee,@Xml);
+            SET @Id=@@IDENTITY;
+            SELECT 0 AS Outcome,@Id AS Id;
+            """ : "UPDATE vwЗапросы SET Запрос=@Name" + (request.RenameOnly ? "" : ",КодСотрудника=@Employee,[XML]=@Xml") + """
+             WHERE КодЗапроса=@Id AND КодСотрудника=@Employee AND
+              CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ExpectedName) AND
+              CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ExpectedXml);
+            SELECT CASE WHEN @@ROWCOUNT=1 THEN 0 ELSE 2 END AS Outcome,@Id AS Id;
+            """;
+        var rows = await database.ExecuteNonAtomicAsync<WriteRow>(request.RenameOnly ? "SavedQuery.Rename" : "SavedQuery.Save", Identity + """
+            IF @Employee IS NULL OR @Employee<>@CapturedEmployee BEGIN SELECT 4 AS Outcome; RETURN; END;
+            """ + mutation, new
+        {
+            request.Name,
+            request.Xml,
+            Id = request.Source?.Id ?? 0,
+            CapturedEmployee = employee,
+            ExpectedName = request.Source?.Name,
+            ExpectedXml = request.Source?.Xml
+        }, token).ConfigureAwait(false);
+        return Written(rows);
+    }
+
     private const string Identity = """
         DECLARE @Employee int;
-        SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники WITH(UPDLOCK,HOLDLOCK)
+        SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники
           WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
         """;
-    /// <summary>Maps one bounded outcome; an oversized conflict cannot authorize overwrite.</summary>
-    private static SavedQueryReceipt Receipt(MutationRow row)
+
+    /// <summary>Read-only source/conflict/encoding observations; does not serialize server writers or mutate rows.</summary>
+    private static string Preflight => Identity + """
+        IF @Employee IS NULL BEGIN SELECT 4 AS Outcome; RETURN; END;
+        IF DATALENGTH(CONVERT(varchar(max),@Name COLLATE Cyrillic_General_CI_AS))>300 OR
+          CONVERT(varbinary(max),CONVERT(nvarchar(max),CONVERT(varchar(max),@Name COLLATE Cyrillic_General_CI_AS)))<>CONVERT(varbinary(max),@Name) OR
+          (@RenameOnly=0 AND CONVERT(varbinary(max),CONVERT(nvarchar(max),CONVERT(varchar(max),@Xml COLLATE Cyrillic_General_CI_AS)))<>CONVERT(varbinary(max),@Xml))
+          BEGIN SELECT 6 AS Outcome; RETURN; END;
+        IF @Id>0 AND NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Id AND КодСотрудника=@Employee)
+          BEGIN SELECT 3 AS Outcome; RETURN; END;
+        IF @Id>0 AND NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Id AND
+          CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ExpectedName) AND
+          CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ExpectedXml))
+          BEGIN SELECT 2 AS Outcome; RETURN; END;
+        DECLARE @Conflict int,@Conflicts int;
+        SELECT @Conflict=MIN(КодЗапроса),@Conflicts=COUNT(*) FROM vwЗапросы
+          WHERE КодСотрудника=@Employee AND Запрос=@Name AND КодЗапроса<>@Id;
+        IF @Conflicts>1 BEGIN SELECT 5 AS Outcome; RETURN; END;
+        IF @Conflict IS NOT NULL
+        BEGIN
+          IF @ConfirmedId<>@Conflict OR @ConfirmedId IS NULL
+          BEGIN
+            SELECT 1 AS Outcome,КодЗапроса AS ConflictId,Запрос AS ConflictName,
+              SUBSTRING(ISNULL(CONVERT(nvarchar(max),[XML]),N''),1,262145) AS ConflictXml
+            FROM vwЗапросы WHERE КодЗапроса=@Conflict; RETURN;
+          END;
+          IF NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Conflict AND
+            CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ConfirmedName) AND
+            CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ConfirmedXml))
+            BEGIN SELECT 2 AS Outcome; RETURN; END;
+        END;
+        ELSE IF @ConfirmedId IS NOT NULL BEGIN SELECT 2 AS Outcome; RETURN; END;
+        SELECT 0 AS Outcome,@Employee AS Employee;
+        """;
+
+    /// <summary>Closed partial failure with confirmed earlier effects, without private XML/name data or inferred new IDs.</summary>
+    private static SavedQueryException Partial(Guid operationId, SavedQueryConfirmedSteps steps, int? sourceId) => new(operationId, true, steps, sourceId);
+
+    /// <summary>Validates a normal original command's observed identity/outcome, never maps a missing response to success.</summary>
+    private static SavedQueryReceipt Written(IReadOnlyList<WriteRow> rows)
     {
-        if (!Enum.IsDefined(typeof(SavedQueryOutcome), row.Outcome)) throw new InvalidDataException("Invalid query mutation outcome.");
-        var conflict = row.ConflictId is { } id ? new SavedQuerySnapshot(id, row.ConflictName!, row.ConflictXml!) : null;
-        if (conflict?.Xml.Length > 262144) throw new InvalidDataException("Conflicting query exceeds editor capacity.");
-        return new((SavedQueryOutcome)row.Outcome, row.Id, conflict);
+        if (rows.Count != 1 || !Enum.IsDefined(typeof(SavedQueryOutcome), rows[0].Outcome) ||
+            rows[0].Outcome == (int)SavedQueryOutcome.Completed && rows[0].Id is not > 0)
+            throw new InvalidDataException("Invalid original saved-query response.");
+        return new((SavedQueryOutcome)rows[0].Outcome, rows[0].Id);
     }
-    /// <summary>Preserves uncertain-commit information while preventing SQL/provider data reaching Presentation.</summary>
-    private static async Task<T> Translate<T>(Func<Task<T>> action)
+
+    /// <summary>Maps one bounded preflight conflict; oversized XML cannot authorize deleting it.</summary>
+    private static SavedQueryReceipt Receipt(PreflightRow row)
+    {
+        if (!Enum.IsDefined(typeof(SavedQueryOutcome), row.Outcome)) throw new InvalidDataException("Invalid query preflight outcome.");
+        var conflict = row.ConflictId is { } id ? new SavedQuerySnapshot(id, row.ConflictName!, row.ConflictXml!) : null;
+        if (conflict is not null) SavedQueryWrite.Validate(conflict);
+        if (row.Outcome == (int)SavedQueryOutcome.NameConflict && conflict is null) throw new InvalidDataException("Query conflict missing.");
+        return new((SavedQueryOutcome)row.Outcome, Conflict: conflict);
+    }
+
+    /// <summary>Preflight/read failures expose safe metadata only; reads themselves do not dispatch mutations.</summary>
+    private static async Task<T> TranslateRead<T>(Func<Task<T>> action)
     {
         try { return await action().ConfigureAwait(false); }
-        catch (DatabaseFailureException error) { throw new SavedQueryException(error.OperationId, error.CommitOutcomeUnknown); }
+        catch (DatabaseFailureException error) { throw new SavedQueryException(error.OperationId, false); }
     }
-    /// <summary>Mutable mapping accommodates branch-specific result columns; no SQL row escapes the provider.</summary>
-    private sealed class MutationRow
+
+    /// <summary>Branch-specific read-only preflight mapping; never leaves the provider.</summary>
+    private sealed class PreflightRow
     {
         public int Outcome { get; set; }
-        public int? Id { get; set; }
+        public int? Employee { get; set; }
         public int? ConflictId { get; set; }
         public string? ConflictName { get; set; }
         public string? ConflictXml { get; set; }
+    }
+    /// <summary>Read-only observation appended to each original single mutation.</summary>
+    private sealed class WriteRow
+    {
+        public int Outcome { get; set; }
+        public int? Id { get; set; }
     }
 }

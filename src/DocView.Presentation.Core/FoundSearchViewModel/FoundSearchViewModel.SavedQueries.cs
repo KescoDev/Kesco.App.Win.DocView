@@ -59,7 +59,7 @@ public sealed partial class FoundSearchViewModel
         try
         {
             if (renameOnly && OpenedQuery is null) throw new ArgumentException("Сначала откройте запрос.");
-            request = new(name, renameOnly ? OpenedQuery!.Xml : xml, saveAs ? null : OpenedQuery);
+            request = new(name, renameOnly ? OpenedQuery!.Xml : xml, saveAs ? null : OpenedQuery, renameOnly: renameOnly);
         }
         catch (ArgumentException error) { SavedStatus = error.Message; Changed(); return Task.CompletedTask; }
         InvalidateSavedConfirmation();
@@ -72,16 +72,32 @@ public sealed partial class FoundSearchViewModel
         SavedQueryReceipt receipt;
         try { receipt = await savedQueries!.SaveAsync(request, token); }
         catch (ArgumentException) { SavedRequiresReconciliation = false; SavedStatus = "XML невалиден: исправьте структуру перед сохранением."; return; }
+        catch (SavedQueryException error)
+        { RetainSavedPartial(request, error.ConfirmedSteps, error.ConfirmedSourceId); throw; }
+        catch (SavedQueryCanceledException error)
+        { RetainSavedPartial(request, error.ConfirmedSteps, error.ConfirmedSourceId); throw; }
         SavedRequiresReconciliation = false;
         if (receipt.Outcome == SavedQueryOutcome.NameConflict)
         {
-            pendingOverwrite = new(request.Name, request.Xml, request.Source, receipt.Conflict);
+            pendingOverwrite = new(request.Name, request.Xml, request.Source, receipt.Conflict, request.RenameOnly);
             SavedStatus = "Запрос с таким именем уже существует. Подтвердите его перезапись или измените имя."; return;
         }
         if (receipt.Outcome != SavedQueryOutcome.Completed) { SavedStatus = DescribeSavedOutcome(receipt.Outcome); return; }
         // A committed snapshot is retained even if the following list read is cancelled or fails.
         OpenedQuery = new(receipt.Id!.Value, request.Name, request.Xml); SavedWriteVersion++; SavedRequiresReconciliation = true;
         await ReadSavedAsync(0, token); SavedStatus = "Запрос сохранён.";
+    }
+    /// <summary>Retains actual separately completed source writes and explains partial effects without authorizing replay.</summary>
+    private void RetainSavedPartial(SavedQueryWrite request, SavedQueryConfirmedSteps steps, int? sourceId)
+    {
+        SavedRequiresReconciliation = true;
+        if (steps.HasFlag(SavedQueryConfirmedSteps.SourceWritten) && sourceId is > 0)
+            OpenedQuery = new(sourceId.Value, request.Name, request.Xml);
+        SavedStatus = steps.HasFlag(SavedQueryConfirmedSteps.SourceWritten)
+            ? "Запрос записан, но операция перезаписи не завершена. Обновите список перед следующим действием."
+            : steps.HasFlag(SavedQueryConfirmedSteps.ConflictDeleted)
+                ? "Прежний запрос с выбранным именем удалён, сохранение не подтверждено. Обновите список; текст редактора сохранён."
+                : "Результат записи не подтверждён. Обновите список перед следующим действием.";
     }
     /// <summary>Stages deletion of the opened unchanged query; no document/results are removed.</summary>
     public void RequestDeleteSaved()

@@ -133,21 +133,53 @@ public sealed class SavedQueryTests
         Assert.False(controller.IsBusy);
     }
 
+    [Fact]
+    public async Task RenameKeepsMalformedOriginalXmlAndExplicitConflictContinuationKeepsRenameKind()
+    {
+        using var store = new FaultingStore();
+        var source = await store.Inner.SaveAsync(new("source", "<malformed-original"), default);
+        await store.Inner.SaveAsync(new("target", "<Options/>"), default);
+        await using var viewModel = Controller(store); await viewModel.OpenSavedAsync(source.Id!.Value);
+        await viewModel.SaveQueryAsync("target", "unused", renameOnly: true);
+        Assert.True(viewModel.CanConfirmSavedChange); Assert.True(store.LastWrite!.RenameOnly);
+        await viewModel.ConfirmSavedChangeAsync();
+        Assert.True(store.LastWrite!.RenameOnly); Assert.Equal("<malformed-original", viewModel.OpenedQuery!.Xml);
+        Assert.Equal("target", viewModel.OpenedQuery.Name);
+    }
+
+    [Fact]
+    public async Task ObservedPartialSourceWriteIsRetainedAndQuarantinedUntilExplicitRefresh()
+    {
+        using var store = new FaultingStore(); var source = await store.Inner.SaveAsync(new("source", Xml), default);
+        await using var viewModel = Controller(store); await viewModel.OpenSavedAsync(source.Id!.Value);
+        store.LoseSaveResponse = true; store.ObservedSteps = SavedQueryConfirmedSteps.SourceWritten;
+        await viewModel.SaveQueryAsync("renamed", "unused", renameOnly: true);
+        Assert.True(viewModel.SavedRequiresReconciliation); Assert.Equal("renamed", viewModel.OpenedQuery!.Name);
+        Assert.Equal(Xml, viewModel.OpenedQuery.Xml); Assert.Contains("не завершена", viewModel.SavedStatus);
+        Assert.Equal(0, viewModel.SavedWriteVersion);
+        await viewModel.SaveQueryAsync("must-not-retry", Xml, saveAs: true); Assert.Equal(1, store.SaveCalls);
+        store.LoseSaveResponse = false; await viewModel.RefreshSavedAsync();
+        Assert.False(viewModel.SavedRequiresReconciliation); Assert.Equal("renamed", viewModel.OpenedQuery!.Name);
+    }
+
     private sealed class FaultingStore : ISavedQueryStore, IDisposable
     {
         internal SimulatedSavedQueryStore Inner { get; } = new();
         internal bool LoseSaveResponse, FailList, WaitBeforeSave;
         internal int SaveCalls;
+        internal SavedQueryWrite? LastWrite;
+        internal SavedQueryConfirmedSteps ObservedSteps;
         internal TaskCompletionSource SaveEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => FailList
             ? Task.FromException<SavedQueryPage>(new SavedQueryException(Guid.NewGuid(), false)) : Inner.ListAsync(page, token);
         public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token) => Inner.ReadAsync(id, token);
         public async Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token)
         {
-            SaveCalls++;
+            SaveCalls++; LastWrite = request;
             if (WaitBeforeSave) { SaveEntered.TrySetResult(); await Task.Delay(Timeout.InfiniteTimeSpan, token); }
             var receipt = await Inner.SaveAsync(request, token);
-            if (LoseSaveResponse) throw new SavedQueryException(Guid.NewGuid(), true);
+            if (LoseSaveResponse) throw new SavedQueryException(Guid.NewGuid(), true, ObservedSteps,
+                ObservedSteps.HasFlag(SavedQueryConfirmedSteps.SourceWritten) ? receipt.Id : null);
             return receipt;
         }
         public Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token) => Inner.DeleteAsync(expected, token);

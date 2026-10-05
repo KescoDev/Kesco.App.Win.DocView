@@ -4,34 +4,57 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Current-operator saved-query persistence port; ownership and optimistic snapshots are rechecked at commit.</summary>
+/// <summary>Current-operator saved-query persistence port with original independent save/rename/delete commands.</summary>
 public interface ISavedQueryStore
 {
     /// <summary>Reads names only, ordered by name/ID, with a bounded look-ahead row.</summary>
     Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token);
     /// <summary>Reads original bounded XML for one authorized query; null means inaccessible/missing.</summary>
     Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token);
-    /// <summary>Atomically saves/renames after checking source/conflict snapshots. No automatic retries.</summary>
+    /// <summary>Preserves original save/rename column sets and conflict order; partial effects require reconciliation, never retries.</summary>
     Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token);
     /// <summary>Deletes only an unchanged authorized snapshot; never deletes documents or found results.</summary>
     Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token);
 }
 
 /// <summary>Safe saved-query persistence failure without SQL, names, XML or connection details.</summary>
-public sealed class SavedQueryException(Guid operationId, bool commitOutcomeUnknown)
+public sealed class SavedQueryException(Guid operationId, bool commitOutcomeUnknown,
+    SavedQueryConfirmedSteps confirmedSteps = SavedQueryConfirmedSteps.None, int? confirmedSourceId = null)
     : Exception("Не удалось выполнить операцию с сохранённым запросом. Обновите список перед повтором.")
 {
     /// <summary>Correlation with DataAccess diagnostics.</summary>
     public Guid OperationId { get; } = operationId;
     /// <summary>A failed response may follow a committed write; read reconciliation is required.</summary>
     public bool CommitOutcomeUnknown { get; } = commitOutcomeUnknown;
+    /// <summary>Earlier separately completed commands; later failure does not roll them back.</summary>
+    public SavedQueryConfirmedSteps ConfirmedSteps { get; } = confirmedSteps;
+    /// <summary>Actual source ID only after observed original save/rename completion; never a guessed new identity.</summary>
+    public int? ConfirmedSourceId { get; } = confirmedSourceId;
+}
+
+/// <summary>Cancelled native saved-query operation retaining earlier effects and possible dispatch uncertainty.</summary>
+/// <remarks>No names/XML/provider messages. The caller must refresh instead of retrying or claiming rollback.</remarks>
+public sealed class SavedQueryCanceledException(Guid operationId, bool outcomeUnknown, SavedQueryConfirmedSteps confirmedSteps,
+    int? confirmedSourceId, CancellationToken token) : OperationCanceledException("Saved-query operation was cancelled; refresh required.", token)
+{
+    /// <summary>Safe correlation for the cancelled operation.</summary>
+    public Guid OperationId { get; } = operationId;
+    /// <summary>A dispatched independent mutation may have completed.</summary>
+    public bool OutcomeUnknown { get; } = outcomeUnknown;
+    /// <summary>Confirmed earlier mutations survive cancellation of the later step.</summary>
+    public SavedQueryConfirmedSteps ConfirmedSteps { get; } = confirmedSteps;
+    /// <summary>Actual observed source ID, if the source command completed before cancellation.</summary>
+    public int? ConfirmedSourceId { get; } = confirmedSourceId;
 }
 
 /// <summary>B08 save/load/rename/delete workflows; UI owns serialization and explicit overwrite confirmation.</summary>
-/// <remarks>Captures no WPF context. Each operation has a 30-second dependency deadline, propagated cancellation
+/// <remarks>Captures no WPF context. One active call and sixteen waiting share a 30-second queue/dependency deadline, propagated cancellation
 /// and safe timing logs. The caller awaits tasks and reconciles after uncertain writes. Raw source XML is retained.</remarks>
 public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAdapter adapter, ILogger<SavedQueryService> logger)
 {
+    // Serializes this session's saved-query commands in bounded async ownership, replacing client employee-row locks.
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private int waiting;
     /// <summary>Reads lazy names; rejects oversized/duplicate pages before publishing them to a UI.</summary>
     public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => Run("SavedQuery.List", async ct =>
     {
@@ -55,8 +78,11 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
     /// <summary>Validates the bounded XML envelope off the UI thread; reviewable criterion errors do not prevent preserving the query.</summary>
     public Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token) => Run("SavedQuery.Save", async ct =>
     {
-        var normalized = await Task.Run(() => adapter.Normalize(request.Xml), ct).ConfigureAwait(false);
-        if (!normalized.ParsedOptions) throw new ArgumentException("XML запроса невалиден: исправьте его структуру перед сохранением.");
+        if (!request.RenameOnly)
+        {
+            var normalized = await Task.Run(() => adapter.Normalize(request.Xml), ct).ConfigureAwait(false);
+            if (!normalized.ParsedOptions) throw new ArgumentException("XML запроса невалиден: исправьте его структуру перед сохранением.");
+        }
         return ValidateReceipt(await store.SaveAsync(request, ct).ConfigureAwait(false));
     }, token);
     /// <summary>Deletes the explicitly confirmed captured snapshot without retrying or touching its former results.</summary>
@@ -79,14 +105,29 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
     /// <summary>Owns the deadline and observes failures/cancellation, logging only operation identity/type and duration.</summary>
     private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
+        if (Interlocked.Increment(ref waiting) > 17)
+        { Interlocked.Decrement(ref waiting); throw new SavedQueryException(Guid.NewGuid(), false); }
+        bool entered = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation, ["Provider"] = store.GetType().Name });
-        var watch = Stopwatch.StartNew(); string outcome = "Failed"; logger.LogInformation("Saved-query operation started");
-        try { linked.Token.ThrowIfCancellationRequested(); var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
+        IDisposable? scope = null; var watch = Stopwatch.StartNew(); string outcome = "Failed";
+        try
+        {
+            try { scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation, ["Provider"] = store.GetType().Name }); } catch { }
+            await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
+            try { logger.LogInformation("Saved-query operation started"); } catch { }
+            var result = await action(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result;
+        }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (SavedQueryCanceledException error) when (deadline.IsCancellationRequested)
+        { outcome = "TimedOut"; throw new SavedQueryException(error.OperationId, error.OutcomeUnknown, error.ConfirmedSteps, error.ConfirmedSourceId); }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Saved-query deadline exceeded."); }
-        catch (Exception error) { logger.LogError(error,"Saved-query operation failed: {ExceptionType}", error.GetType().Name); throw; }
-        finally { logger.LogInformation("Saved-query operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+        catch (Exception error) { try { logger.LogError(error, "Saved-query operation failed: {ExceptionType}", error.GetType().Name); } catch { } throw; }
+        finally
+        {
+            if (entered) gate.Release(); Interlocked.Decrement(ref waiting);
+            try { logger.LogInformation("Saved-query operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); } catch { }
+            try { scope?.Dispose(); } catch { }
+        }
     }
 }

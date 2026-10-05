@@ -19,6 +19,17 @@ public sealed class PersistenceTests
         => Assert.Equal(expected, SqlDatabaseExecutor.Classify(number));
 
     [Fact]
+    public async Task OriginalAutocommitRejectsAmbientTransactionBeforeConnectionConstruction()
+    {
+        using var transaction = new System.Transactions.TransactionScope(System.Transactions.TransactionScopeAsyncFlowOption.Enabled);
+        var executor = new SqlDatabaseExecutor("intentionally-invalid-connection-string",
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<SqlDatabaseExecutor>.Instance);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            executor.ExecuteNonAtomicAsync<int>("Test.OriginalAutocommit", "SELECT 1;", null, default));
+        Assert.Contains("ambient transaction", error.Message); // Rejects ownership mismatch before any connection/network work.
+    }
+
+    [Fact]
     public async Task ProviderMapsLookAheadAndKeepsFolderScopeParameterized()
     {
         var executor = new RecordingExecutor();

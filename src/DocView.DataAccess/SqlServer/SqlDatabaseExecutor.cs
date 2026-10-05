@@ -48,6 +48,8 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
     private async Task<IReadOnlyList<T>> ExecuteAsync<T>(string operationName, string sql, object? parameters,
         CancellationToken cancellationToken, CommandType commandType, bool write, bool nonAtomicWrite = false)
     {
+        if (nonAtomicWrite && System.Transactions.Transaction.Current is not null)
+            throw new InvalidOperationException("Original autocommit command cannot enlist in an ambient transaction.");
         cancellationToken.ThrowIfCancellationRequested();
         Guid id = Guid.NewGuid();
         var watch = Stopwatch.StartNew();

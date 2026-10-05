@@ -1,5 +1,25 @@
 # B08 — результаты проверки на стенде
 
+## Восстановление saved-query SQL patterns — 05.10.2026
+
+По [source-based заданию](saved-query-pattern-restoration.md) восстановлены
+original Save/Rename column sets и отдельные mutation boundaries/порядок.
+Full Release build0 warnings/errors,7.97s, focused format/verify PASS;
+65 focused saved-query/source-read/content/Persistence/message/catalog/rule/
+architecture tests PASS/0 SKIP,46s. SQL changes только synthetic rollback fixtures.
+Новые регрессии подтверждают failure между командами, lost deletion response,
+cancel после confirmed delete, one-column rename и сохранение partial source
+в MVVM с запретом новой записи до explicit refresh. Ambient autocommit rejection
+проверен до создания connection, без network/SQL effects.
+
+Existing supervised saved-query tree simulator GUI PASS: edit/cancel/save,
+rename conflict No/Yes, original source ID/XML, delete No/Yes, owner-close при
+незавершённом rename. Последнее действие68.5s; actual exit0 в пределах10s,
+unexpected dialogs0. Screenshots/report только TEMP. Это simulator visual/state
+flow, не native SQL lost-response GUI или измерение визуального процента.
+Production SQL2008R2/permissions/parity не проверялись этим срезом. Older B08
+acceptance ниже историческая; сама по себе не доказывает нынешние SQL patterns.
+
 ## Текущий source-shaped workflow — 02.10.2026
 
 Актуальный visual target по решению пользователя 02.10.2026 — примерно 80%

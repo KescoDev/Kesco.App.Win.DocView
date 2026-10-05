@@ -93,6 +93,13 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+- DIV-028: native original Save/Rename/Delete разъединены; name/employee/XML
+  writes только при Save, Rename пишет только name. Original conflict-delete
+  order/@@IDENTITY сохранены, no client outer/ambient transaction. Confirmed
+  partial steps и source identity доходят до MVVM quarantine/explicit refresh.
+  [Задание](../features/saved-query-pattern-restoration.md),65 focused tests PASS/
+  0 SKIP46s, rollback-only SQL. Existing saved-tree simulator GUI PASS/exit0,
+  unexpected dialogs0; native SQL fault cases не выдаются за GUI proof.
 - Дополнение DIV-124: source/schema подтверждают bit/bool mismatch начальной
   protection. New type reader исправляет client default, не вводит новых server
   operations/column writes. Дополнительная строка CSV не меняет историческую

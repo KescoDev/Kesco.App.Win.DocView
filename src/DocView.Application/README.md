@@ -1,5 +1,11 @@
 # DocView.Application
 
+SavedQueryService serializes current-session commands with finite bounded async
+ownership; original native save/rename/delete have separate completion boundaries.
+SavedQueryException/SavedQueryCanceledException retain closed confirmed step flags
+and actual source identity after partial effects. Rename preserves raw original XML
+without requiring its parsing or invoking an XML-column save.
+
 DocumentSaveTemplateSession owns the immutable process-local native-session template.
 DocumentSavePreferencesService owns finite queued per-dialog settings load and optional
 choice persistence after required save completion; neither grants native save capability.

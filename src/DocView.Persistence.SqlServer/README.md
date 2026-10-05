@@ -305,7 +305,14 @@ through authorized person/card/link views. Theme/project descendants use existin
 nested-set catalogs. IDs use bounded XML parameters, original XML/display names
 never become SQL. Cross-database identifiers remain exclusively in this provider.
 
-SqlSavedQueryStore reads current-operator names/XML through existing vwЗапросы and atomically saves/renames/deletes via DataAccess. Exact optimistic snapshots protect source/conflict rows (DIV-028); original Cyrillic_General_CI_AS varchar/text representability is checked before writes (DIV-029). No DDL. SQL2008R2 runtime and new SQL tests remain pending B08 validation.
+SqlSavedQueryStore reads current-operator names/XML through existing vwЗапросы.
+Original Save writes name/employee/XML after a separate conflict deletion; Rename
+writes only name before deleting its conflict. Each independent command uses the
+autocommit DataAccess boundary, with no new outer/ambient transaction or retry.
+Individual captured-row predicates/encoding checks remain; partial effects are
+retained for explicit read reconciliation, without a multi-command atomicity claim.
+[Restoration assignment](../../docs/features/saved-query-pattern-restoration.md).
+SQL2008R2 runtime and production parity remain unverified.
 
 SqlCatalogStore implements B09 against original authorized views with server paging
 and catalog-only settings CAS. Initial settings load uses original sp_Настройки;

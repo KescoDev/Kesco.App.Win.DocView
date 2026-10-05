@@ -724,9 +724,13 @@ Release-сборка проходит; runtime SQL и новые тесты/GUI 
 Перенесены чтение имён ограниченными страницами, загрузка исходного XML выбранного
 запроса, save/save-as/rename/delete. Legacy reference: QueryDALC,
 SearchOptionsDialog.SaveXML, FoundNode.Rename_DialogEvent. SQL использует существующее
-vwЗапросы и единственного сотрудника текущего SID; соединение и транзакция принадлежат
-DataAccess. Перезапись конфликта атомарна (DIV-028), с точным снимком source/conflict.
-При параллельном изменении операция не затирает новое содержимое. Перечитывание списка
+vwЗапросы и единственного сотрудника текущего SID; соединение/исполнение принадлежат
+DataAccess. Уточнение05.10.2026 DIV-028: original save/rename/delete выполняются
+отдельными autocommit commands с исходными полями и порядком conflict deletion,
+без новой общей transaction. Individual captured-row predicates защищают каждый
+write, но не обещают общей atomicity/глобальной уникальности имени. Late failure
+сохраняет confirmed partial effects и требует explicit refresh, без retry/rollback.
+[Source-based восстановление](saved-query-pattern-restoration.md). Перечитывание списка
 не переносит устаревший редактор на новую версию незаметно: изменённый запрос требуется
 открыть снова. Имя и XML сохраняются без нормализации; необратимое преобразование в
 Cyrillic_General_CI_AS исходных varchar/text отклоняется до записи (DIV-029).
