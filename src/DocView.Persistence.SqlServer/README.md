@@ -389,8 +389,14 @@ source word-prefix hints. Each explicit choice inserts one row through the
 original recent-use view/trigger in an owned transaction. The existing trigger
 retains UTC timestamps and its 200-person cap; no schema object is created or changed.
 
-B11 property/signature stores currently use DataAccess-owned conditional transactions;
-their server-pattern review remains separate. Native link operations now preserve
+B11 metadata/person/signature writes preserve original separate autocommit boundaries,
+with full read-only preflights and independent authorized receipts. No atomic CAS is
+claimed. Ordinary signature INSERT omits image/stamp/geometry columns unless present
+in the original route; server GETUTCDATE and original @@IDENTITY are retained and the
+actual row verified. Financial deletion precedes a separate signature DELETE; safe
+verified prefixes survive failure and quarantine history without invented rollback.
+[Signature source correction](../../docs/features/document-signature-pattern-restoration.md).
+Native link operations now preserve
 original sp_CheckDocsLink/sp_MakeDocsLink and autocommit view order/delete boundaries,
 with no custom graph/outer transaction/range locks. Graph return is read after
 the entire RPC, without hidden path metadata. Full endpoint/selected-row preflight
@@ -434,11 +440,13 @@ Application cross-checks signature revisions; the TVF's existing NOLOCK is not
 presented as transactional consistency. SQL2008R2 syntax, no schema changes.
 
 SqlDocumentSignatureStore.Stamps implements the dedicated IDocumentStampPlacementStore
-route. The one existing signature transaction additionally locks page rotation and
-stamp definition, compares exact bounded bytes/length and localized caption, checks
-current stamp ACL/page range/DSP uniqueness and returns the actual server row.
+route. Read-only page/artwork preflight compares exact bounded bytes/length and
+localized caption, checks current stamp ACL/page range/DSP uniqueness, then the
+original dynamic INSERT returns its identity for independent actual-row verification.
+There is no client transaction or lock spanning preflight/insert/receipt.
 Ordinary AddAsync denies stamp kinds so they cannot bypass the new guards. No hash
-truncation, DDL or file-save fiction. New SQL stand/transaction tests remain pending;
+truncation, DDL or file-save fiction. Native ordinary/stamp/history/fault regressions
+are recorded in the source correction document; production parity remains unverified.
 Application must still reserve a clean source or consume a real dirty-save receipt.
 
 SqlDocumentSaveFinalizationStore preserves original ordered SetDocPersons writes

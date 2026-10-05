@@ -93,6 +93,16 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+- DIV-073/077: signature original dynamic INSERT/GETUTCDATE/@@IDENTITY и ID-only
+  DELETE восстановлены; ordinary/form path не пишет дополнительные image/stamp/
+  geometry NULL fields. Financial DELETE vwТранзакции → separate signature DELETE
+  больше не обёрнуты в client transaction. Full read-only preflight/independent
+  receipts не объявляются atomic CAS; verified partial count/unknown outcome
+  quarantines history. Stamp preflight не держит новые locks через INSERT.
+  [Задание](../features/document-signature-pattern-restoration.md),115 focused PASS/
+  0SKIP9s, real rollback-only SQL с original triggers, preserved basis rows,
+  portable partial warning. Current GUI acceptance фиксируется отдельно; прочие
+  audit findings/production/SQL2008R2 этим не объявляются закрытыми.
 - DIV-061: original individual AddShare/SCOPE_IDENTITY, SetRights/RemoveShare
   восстановлены, byte Rights/Int IDs и input order сохранены; XML batch/client
   transaction удалены. Same-value rights UPDATE сохраняет mandatory trigger audit.

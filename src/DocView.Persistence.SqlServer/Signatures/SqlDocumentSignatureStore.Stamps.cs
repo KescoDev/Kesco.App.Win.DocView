@@ -34,25 +34,25 @@ public sealed partial class SqlDocumentSignatureStore
             segment.Offset == 0 && segment.Array is { } array && segment.Count == array.Length ? array : guard.DefinitionBytes.ToArray();
     }
 
-    /// <summary>Runs after the full B11 locked review and before INSERT, inside the same DataAccess transaction.</summary>
+    /// <summary>Read-only artwork/page/permission preflight after the full B11 review and before the original INSERT.</summary>
     /// <remarks>Binary length plus exact content supports image LOBs on SQL2008R2 without HASHBYTES's 8 KiB input
-    /// limit or collation/padding ambiguity. Existing rights TVF runs at serializable isolation; original triggers
-    /// remain authoritative. Definition/rotation locks survive until actual insert receipt and transaction completion.</remarks>
+    /// limit or collation/padding ambiguity. Original triggers remain authoritative; this observation does not lock
+    /// definition/rotation through insertion or turn the separate command into an atomic compare-and-swap.</remarks>
     private const string StampPlacementGuardSql = """
         IF @ImageId IS NULL OR @Kind NOT IN(100,101) OR @EmployeeFor<>@PropertyActor OR @Zoom IS NULL OR @Zoom<=0 RETURN;
         IF @RestoreHistoricalGeometry=0 AND (@Zoom<>100 OR @Rotation<>0) RETURN;
         DECLARE @StampPageCount int,@StampPageRotation int;
-        SELECT @StampPageCount=Страниц FROM dbo.ИзображенияДокументов WITH(UPDLOCK,HOLDLOCK)
+        SELECT @StampPageCount=Страниц FROM dbo.ИзображенияДокументов
           WHERE КодДокумента=@DocumentId AND КодИзображенияДокумента=@ImageId;
         IF @StampPageCount IS NULL OR @Page NOT BETWEEN 1 AND @StampPageCount RETURN;
-        SELECT @StampPageRotation=УголПоворота FROM dbo.ИзображенияДокументовСтраницы WITH(UPDLOCK,HOLDLOCK)
+        SELECT @StampPageRotation=УголПоворота FROM dbo.ИзображенияДокументовСтраницы
           WHERE КодИзображенияДокумента=@ImageId AND НомерСтраницы=@Page;
         IF ISNULL(@StampPageRotation,0)<>@ExpectedPageRotation BEGIN SELECT 1 AS Outcome; RETURN; END;
         IF @Kind=101 AND EXISTS(SELECT 1 FROM dbo.ПодписиДокументов WHERE КодИзображенияДокумента=@ImageId AND ТипПодписи=101)
           BEGIN SELECT 1 AS Outcome; RETURN; END;
         IF @Kind=100
         BEGIN
-          IF NOT EXISTS(SELECT 1 FROM dbo.Штампы WITH(UPDLOCK,HOLDLOCK) WHERE КодШтампа=@StampId
+          IF NOT EXISTS(SELECT 1 FROM dbo.Штампы WHERE КодШтампа=@StampId
             AND DATALENGTH(Изображение)=@ExpectedStampLength AND CONVERT(varbinary(max),Изображение)=@ExpectedStampBytes)
             BEGIN SELECT 1 AS Outcome; RETURN; END;
           DECLARE @StampChoices int,@StampAllowed int,@StampCaption nvarchar(50);

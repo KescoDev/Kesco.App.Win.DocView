@@ -105,6 +105,7 @@ public sealed class DocumentSignatureServiceTests
         internal Func<CancellationToken, Task>? BeforeAdd { get; set; }
         internal Func<CancellationToken, Task>? BeforeRead { get; set; }
         internal bool FailAdd { get; set; }
+        internal DocumentSignatureException? RemoveFailure { get; set; }
         public async Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token)
         {
             Reads++; if (BeforeRead is { } before) await before(token);
@@ -134,7 +135,8 @@ public sealed class DocumentSignatureServiceTests
         }
         public Task<DocumentSignatureReceipt> RemoveAsync(DocumentSignatureSnapshot expected, int signatureId, bool removeConfirmationTransactions, CancellationToken token)
         {
-            Removes++; var signature = Current.Properties.Signatures.Single(x => x.Id == signatureId);
+            Removes++; if (RemoveFailure is { } error) throw error;
+            var signature = Current.Properties.Signatures.Single(x => x.Id == signatureId);
             Current = Current with { Properties = Current.Properties with { Signatures = Current.Properties.Signatures.Remove(signature) }, Rows = Current.Rows.RemoveAll(x => x.Id == signatureId) };
             return Task.FromResult(new DocumentSignatureReceipt(DocumentSignatureOutcome.Committed, signature, Scope: expected.Scope, Snapshot: Current));
         }

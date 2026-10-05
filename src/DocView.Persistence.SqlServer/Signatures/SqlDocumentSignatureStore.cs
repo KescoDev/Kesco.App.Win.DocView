@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using DocView.Application;
 using DocView.DataAccess;
 using DocView.Domain;
@@ -6,25 +5,27 @@ using DocView.Domain;
 namespace DocView.Persistence.SqlServer;
 
 /// <summary>B11 signature adapter retaining original capability procedure, insert/delete triggers and financial writable view.</summary>
-/// <remarks>One DataAccess-owned transaction per mutation, serializable rechecks and explicit underlying locks for
-/// legacy NOLOCK dependencies. Full content/financial revision tokens are bounded and never logged/displayed.
-/// New identity is resolved by locked before/after set difference, avoiding legacy @@IDENTITY's trigger ambiguity.
-/// Confirmation-transaction deletion and final removal roll back together (DIV-073). No DDL or automatic retry.
-/// SQL2008R2 syntax; stand/production runtime and complete stage validation remain pending.</remarks>
-public sealed partial class SqlDocumentSignatureStore(ITransactionalDatabaseExecutor database) : IDocumentSignatureStore, IDocumentStampPlacementStore
+/// <remarks>Read-only full revision/authority preflight, then original separate autocommit commands. No atomic CAS,
+/// outer transaction, new column writes or retry. Original dynamic insert/GETUTCDATE/@@IDENTITY and ID-only delete
+/// preserve source boundaries. Independent finite receipts retain normal late-cancel completion; financial-prefix
+/// failures quarantine further writes instead of claiming rollback. SQL2008R2 runtime/production parity unverified.</remarks>
+public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseExecutor database) : IDocumentSignatureStore, IDocumentStampPlacementStore
 {
     /// <inheritdoc />
-    public async Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token)
+    public Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token) => ReadCoreAsync(scope, "Signature.Read", token);
+
+    /// <summary>Shares the same authorized projection while keeping read/receipt timing and injected stand faults distinguishable.</summary>
+    private async Task<DocumentSignatureSnapshot?> ReadCoreAsync(DocumentSignatureScope scope, string operation, CancellationToken token)
     {
         var values = Values(scope, out var prelude, out var filter);
         var sql = DocumentPropertySql.Actor + prelude + Guard(scope, filter) + Revisions + Display +
             "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(scope.Origin, filter, extraColumns: Columns);
-        var rows = await Query<SnapshotRow>("Signature.Read", sql, values, token).ConfigureAwait(false);
+        var rows = await Query<SnapshotRow>(operation, sql, values, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         return Snapshot(rows.Single(), scope);
     }
 
-    /// <summary>Maps canonical snapshots for both read and same-transaction mutation receipts; no late unguarded read is needed.</summary>
+    /// <summary>Maps bounded authorized reviews and independent receipts without leaking provider-owned revision payloads.</summary>
     private static DocumentSignatureSnapshot Snapshot(SnapshotRow row, DocumentSignatureScope scope)
     {
         var properties = SqlDocumentPropertyStore.Snapshot([row], scope.DocumentId)!;
@@ -68,42 +69,132 @@ public sealed partial class SqlDocumentSignatureStore(ITransactionalDatabaseExec
         return rows.SingleOrDefault();
     }
 
-    /// <summary>Locks full review facts, recomputes capability and returns one confirmed row; all rejected guards produce no mutation.</summary>
+    /// <summary>Preflights full captured facts, dispatches original independent commands once and observes exact authorized effects.</summary>
+    /// <remarks>Producer owns the awaited task. Financial deletion precedes signature deletion and may survive its failure.
+    /// Receipts have independent ten-second deadlines; they do not turn preflight into atomic authorization.</remarks>
     private async Task<DocumentSignatureReceipt> Mutate(DocumentSignatureSnapshot expected, DocumentSignatureIntent? intent,
         int? removedId, bool removeFinancial, CancellationToken token, DocumentStampWriteGuard? stampGuard = null)
     {
-        var target = expected.Scope; var values = Values(target, out var prelude, out var filter);
-        SqlDocumentPropertyStore.AddExpected(values, expected.Properties);
-        values["ExpectedContentRevision"] = expected.ContentRevision; values["ExpectedFinancialRevision"] = expected.FinancialRevision;
-        values["ExpectedFinancialCount"] = expected.ConfirmationTransactionCount; values["ExpectedCapability"] = expected.AddCapability;
-        values["ExpectedEmployees"] = new XElement("Employees", expected.Employees.Select(x => new XElement("E", new XAttribute("Id", x.Id)))).ToString(SaveOptions.DisableFormatting);
-        values["Kind"] = intent is null ? null : (byte)intent.Kind; values["EmployeeFor"] = intent?.EmployeeForId;
-        values["StampId"] = intent?.Geometry?.StampId; values["Page"] = intent?.Geometry?.Page; values["X"] = intent?.Geometry?.X;
-        values["Y"] = intent?.Geometry?.Y; values["Zoom"] = intent?.Geometry?.Zoom; values["Rotation"] = intent?.Geometry?.Rotation;
-        values["RemovedId"] = removedId; values["RemoveFinancial"] = removeFinancial;
-        if (stampGuard is not null) AddStampGuardValues(values, stampGuard);
-        var sql = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;" + DocumentPropertySql.Actor + DocumentPropertySql.WriteLocks + DocumentPropertySql.AuthorityLocks(target.Origin) + ExtraLocks +
-            prelude + Guard(target, filter) + $"IF ({DocumentPropertySql.Allowed(target.Origin)})<>127 RETURN; DECLARE @PropertyOutcome int=0;" +
-            DocumentPropertySql.Compare + "IF @PropertyOutcome=2 BEGIN SELECT 1 AS Outcome; RETURN; END;" + Revisions + Display + Compare +
-            (stampGuard is null ? "" : StampPlacementGuardSql) +
-            "DECLARE @ActualSignature xml,@RemovedFinancial int=0;" + (intent is null ? Remove : Add) +
-            RevisionValues + "DELETE @Display; SET @Capability=NULL;" + DisplayRows +
-            DocumentPropertySql.Snapshot(target.Origin, filter, receipt: true, extraColumns: Columns +
-                ",CONVERT(nvarchar(max),@ActualSignature) AS ActualSignatureXml,@RemovedFinancial AS RemovedFinancial");
-        IReadOnlyList<ReceiptRow> rows;
-        try { rows = await database.WriteAsync<ReceiptRow>(intent is null ? "Signature.Remove" : "Signature.Add", sql, values, token).ConfigureAwait(false); }
-        catch (DatabaseFailureException error) { throw new DocumentSignatureException(error.OperationId.ToString(), error.CommitOutcomeUnknown); }
-        if (rows.Count == 0) return new(DocumentSignatureOutcome.Denied);
-        var r = rows.Single();
-        if (!Enum.IsDefined(typeof(DocumentSignatureOutcome), r.Outcome)) throw new InvalidDataException("Invalid signature outcome.");
-        if ((DocumentSignatureOutcome)r.Outcome != DocumentSignatureOutcome.Committed) return new((DocumentSignatureOutcome)r.Outcome);
-        var actual = SqlDocumentPropertyStore.Parse(r.ActualSignatureXml, "Signatures", "S", 1, x => new DocumentPropertySignature(
-            (int)x.Attribute("Id")!, (int?)x.Attribute("ImageId"), (int)x.Attribute("ActorId")!, (int)x.Attribute("EmployeeForId")!,
-            (DateTime)x.Attribute("SignedAt")!, (byte)(int)x.Attribute("Kind")!, (int?)x.Attribute("StampId"), (int?)x.Attribute("Page"),
-            (int?)x.Attribute("X"), (int?)x.Attribute("Y"), (int?)x.Attribute("Zoom"), (int?)x.Attribute("Rotation"))).Single();
-        if (r.DocumentId != target.DocumentId || actual.ImageId != target.ImageId || actual.Id <= 0) throw new InvalidDataException("Invalid committed signature scope.");
-        return new(DocumentSignatureOutcome.Committed, actual, r.RemovedFinancial, target, Snapshot(r, target));
+        var target = expected.Scope;
+        var current = await ReadAsync(target, token).ConfigureAwait(false);
+        if (current is null) return new(DocumentSignatureOutcome.Denied);
+        if (!expected.HasSameRevision(current)) return new(DocumentSignatureOutcome.Conflict);
+        if (stampGuard is not null)
+        {
+            var values = Values(target, out var prelude, out var filter);
+            values["Kind"] = (byte)intent!.Kind; values["EmployeeFor"] = intent.EmployeeForId;
+            values["StampId"] = intent.Geometry!.StampId; values["Page"] = intent.Geometry.Page;
+            values["Zoom"] = intent.Geometry.Zoom; values["Rotation"] = intent.Geometry.Rotation;
+            AddStampGuardValues(values, stampGuard);
+            var guard = await Query<GuardRow>("Signature.StampPreflight", DocumentPropertySql.Actor + prelude +
+                Guard(target, filter) + StampPlacementGuardSql + "SELECT 0 AS Outcome;", values, token).ConfigureAwait(false);
+            if (guard.Count == 0) return new(DocumentSignatureOutcome.Denied);
+            if (guard.Count != 1 || guard[0].Outcome is not (0 or 1)) throw new InvalidDataException("Invalid stamp preflight.");
+            if (guard[0].Outcome == 1) return new(DocumentSignatureOutcome.Conflict);
+        }
+        int confirmedFinancial = 0; bool dispatched = false;
+        try
+        {
+            if (removeFinancial)
+            {
+                token.ThrowIfCancellationRequested(); dispatched = true;
+                var response = await database.ExecuteNonAtomicAsync<ResponseRow>("Signature.RemoveFinancial",
+                    "DELETE vwТранзакции WHERE КодДокументаПодтверждения=@DocID; SELECT 1 AS Responded;",
+                    new Dictionary<string, object?> { ["DocID"] = target.DocumentId }, token).ConfigureAwait(false);
+                RequireResponse(response);
+                var financialReceipt = await ReadReceiptAsync(target, true).ConfigureAwait(false);
+                if (financialReceipt is null || financialReceipt.ConfirmationTransactionCount != 0)
+                    throw new InvalidDataException("Original financial deletion lacks a current authorized receipt.");
+                confirmedFinancial = expected.ConfirmationTransactionCount;
+                var adjusted = expected with { FinancialRevision = financialReceipt.FinancialRevision, ConfirmationTransactionCount = 0 };
+                if (!adjusted.HasSameRevision(financialReceipt) || !DocumentSignatureRules.CanRemove(financialReceipt, removedId!.Value, false))
+                    throw new InvalidDataException("Signature authority changed after original financial deletion.");
+                var beforeSignature = await ReadAsync(target, token).ConfigureAwait(false);
+                if (beforeSignature is null || !adjusted.HasSameRevision(beforeSignature))
+                    throw new InvalidDataException("Signature review changed before the separate deletion.");
+                // A later cancellation stops signature deletion; it cannot undo the independently confirmed financial prefix.
+                token.ThrowIfCancellationRequested();
+            }
+            Dictionary<string, object?> parameters; string sql;
+            if (intent is null)
+            {
+                parameters = new() { ["ID"] = removedId!.Value };
+                sql = "DELETE FROM ПодписиДокументов WHERE КодПодписиДокумента=@ID; SELECT 1 AS Responded;";
+            }
+            else (sql, parameters) = OriginalInsert(expected, intent);
+            token.ThrowIfCancellationRequested(); dispatched = true;
+            var rows = await database.ExecuteNonAtomicAsync<ResponseRow>(intent is null ? "Signature.Remove" : "Signature.Add",
+                sql, parameters, token).ConfigureAwait(false);
+            int actualId;
+            if (intent is null) { RequireResponse(rows); actualId = removedId!.Value; }
+            else
+            {
+                decimal identity = rows.Count == 1 ? rows[0].Id ?? 0 : 0;
+                if (identity <= 0 || identity > int.MaxValue || decimal.Truncate(identity) != identity)
+                    throw new InvalidDataException("Original signature identity was not returned.");
+                actualId = checked((int)identity);
+            }
+            var after = await ReadReceiptAsync(target).ConfigureAwait(false);
+            if (after is null) throw new InvalidDataException("Original signature mutation lacks an authorized receipt.");
+            DocumentPropertySignature actual;
+            if (intent is null)
+            {
+                actual = expected.Properties.Signatures.Single(x => x.Id == actualId);
+                if (!after.Properties.Signatures.SequenceEqual(expected.Properties.Signatures.Where(x => x.Id != actualId)))
+                    throw new InvalidDataException("Original signature deletion was not confirmed.");
+            }
+            else
+            {
+                actual = after.Properties.Signatures.Single(x => x.Id == actualId);
+                if (actual.ImageId != target.ImageId || actual.Kind != (byte)intent.Kind || actual.ActorId != expected.Properties.ActorId ||
+                    actual.EmployeeForId != intent.EmployeeForId || expected.Properties.Signatures.Any(x => x.Id == actualId) ||
+                    !after.Properties.Signatures.Where(x => x.Id != actualId).SequenceEqual(expected.Properties.Signatures) ||
+                    (intent.Geometry is { } geometry ? actual.StampId != geometry.StampId || actual.Page != geometry.Page ||
+                        actual.X != geometry.X || actual.Y != geometry.Y || actual.Zoom != geometry.Zoom :
+                        actual.StampId is not null || actual.Page is not null || actual.X is not null || actual.Y is not null || actual.Zoom is not null))
+                    throw new InvalidDataException("Original signature insert receipt does not match its exact intent.");
+            }
+            return new(DocumentSignatureOutcome.Committed, actual, confirmedFinancial, target, after);
+        }
+        catch (Exception error) when (dispatched)
+        {
+            string reference = error is DatabaseFailureException failure ? failure.OperationId.ToString("N") :
+                error is DocumentSignatureException signature ? signature.DiagnosticReference : Guid.NewGuid().ToString("N");
+            throw new DocumentSignatureException(reference, true, confirmedFinancial);
+        }
     }
+
+    /// <summary>Builds only the original optional columns and scalar types; the server clock and original trigger own date/angle.</summary>
+    private static (string Sql, Dictionary<string, object?> Values) OriginalInsert(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent)
+    {
+        List<string> columns = ["КодДокумента"]; List<string> expressions = ["@КодДокумента"];
+        var values = new Dictionary<string, object?> { ["КодДокумента"] = expected.Scope.DocumentId };
+        void Add(string column, string parameter, object value) { columns.Add(column); expressions.Add("@" + parameter); values[parameter] = value; }
+        if (expected.Scope.ImageId is { } image) Add("КодИзображенияДокумента", "КодИзображенияДокумента", image);
+        Add("КодСотрудника", "КодСотрудника", expected.Properties.ActorId);
+        Add("КодСотрудникаЗА", "КодСотрудникаЗа", intent.EmployeeForId);
+        columns.Add("Дата"); expressions.Add("GETUTCDATE()"); Add("ТипПодписи", "ТипПодписи", (byte)intent.Kind);
+        if (intent.Geometry is { } geometry)
+        {
+            if (geometry.StampId is { } stamp) Add("КодШтампа", "КодШтампа", stamp);
+            Add("Page", "Page", geometry.Page); Add("X", "X", geometry.X); Add("Y", "Y", geometry.Y);
+            Add("Zoom", "Zoom", geometry.Zoom); Add("Rotate", "Rotate", geometry.Rotation);
+        }
+        return ($"INSERT ПодписиДокументов({string.Join(',', columns)}) VALUES({string.Join(',', expressions)}); SELECT @@IDENTITY AS Id;", values);
+    }
+
+    /// <summary>Observes pinned authorized content after a normal response, preserving Work/Shared authority and original UI scope.</summary>
+    private async Task<DocumentSignatureSnapshot?> ReadReceiptAsync(DocumentSignatureScope scope, bool financial = false)
+    {
+        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var origin = scope.Origin is CatalogDocumentContext or SearchResultsContext ? new DocumentNodeContext(scope.DocumentId) : scope.Origin;
+        var receipt = await ReadCoreAsync(scope with { Origin = origin }, financial ? "Signature.FinancialReceipt" : "Signature.Receipt", observation.Token).ConfigureAwait(false);
+        return receipt is null ? null : receipt with { Scope = scope };
+    }
+
+    /// <summary>Normal command completion is necessary, but only a subsequent authorized observation proves its effects.</summary>
+    private static void RequireResponse(IReadOnlyList<ResponseRow> rows)
+    { if (rows.Count != 1 || rows[0].Responded != 1) throw new InvalidDataException("Original signature command response is missing."); }
 
     private static Dictionary<string, object?> Values(DocumentSignatureScope scope, out string prelude, out string filter)
     {
@@ -122,16 +213,6 @@ public sealed partial class SqlDocumentSignatureStore(ITransactionalDatabaseExec
           (@ImageId IS NULL AND (SELECT COUNT(*) FROM dbo.Транзакции WHERE КодДокументаПодтверждения=@DocumentId)>4096) OR
           (@ImageId IS NULL AND EXISTS(SELECT 1 FROM dbo.ДокументыДанные WHERE КодДокумента=@DocumentId AND DATALENGTH(ТекстДокумента)>262144))
           BEGIN RAISERROR('Signature review capacity exceeded',16,1); RETURN; END;
-        """;
-
-    /// <summary>Raw link/derived-signature and confirmation-transaction locks cover NOLOCK reads in the original removal trigger.</summary>
-    private const string ExtraLocks = """
-        SELECT @PropertyLock=КодСвязиДокументов FROM dbo.СвязиДокументов WITH(HOLDLOCK)
-          WHERE КодДокументаОснования=@DocumentId OR КодДокументаВытекающего=@DocumentId;
-        SELECT @PropertyLock=КодПодписиДокумента FROM dbo.ПодписиДокументов WITH(HOLDLOCK)
-          WHERE КодДокумента IN(SELECT КодДокументаВытекающего FROM dbo.СвязиДокументов WHERE КодДокументаОснования=@DocumentId);
-        SELECT @PropertyLock=КодТранзакции FROM dbo.Транзакции WITH(UPDLOCK,HOLDLOCK)
-          WHERE @ImageId IS NULL AND КодДокументаПодтверждения=@DocumentId;
         """;
 
     /// <summary>Full provider-owned tokens, bounded before transport; opaque electronic text is not a presentation field.</summary>
@@ -172,53 +253,6 @@ public sealed partial class SqlDocumentSignatureStore(ITransactionalDatabaseExec
           ORDER BY CASE WHEN e.КодСотрудника=@PropertyActor THEN 0 ELSE 1 END,e.КодСотрудника FOR XML RAW('E'),ROOT('Employees'),TYPE)),N'<Employees/>') AS EmployeesXml
         """;
 
-    private const string Compare = """
-        DECLARE @EmployeeXml xml=CONVERT(xml,@ExpectedEmployees);
-        IF CONVERT(varbinary(max),@ContentRevision)<>CONVERT(varbinary(max),@ExpectedContentRevision) OR
-          CONVERT(varbinary(max),@FinancialRevision)<>CONVERT(varbinary(max),@ExpectedFinancialRevision) OR @FinancialCount<>@ExpectedFinancialCount OR
-          @Capability<>@ExpectedCapability OR EXISTS(SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник() EXCEPT
-            SELECT e.value('@Id','int') FROM @EmployeeXml.nodes('/Employees/E') n(e)) OR
-          EXISTS(SELECT e.value('@Id','int') FROM @EmployeeXml.nodes('/Employees/E') n(e) EXCEPT SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник())
-          BEGIN SELECT 1 AS Outcome; RETURN; END;
-        """;
-
-    private const string Add = """
-        IF (SELECT COUNT(*) FROM dbo.ПодписиДокументов WHERE КодДокумента=@DocumentId)>=4096
-          BEGIN RAISERROR('Signature insertion capacity exceeded',16,1); RETURN; END;
-        IF @EmployeeFor NOT IN(SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник()) RETURN;
-        IF (@Kind=0 AND @Capability NOT IN(0,1,2)) OR (@Kind=1 AND (@Capability<>1 OR @ImageId IS NOT NULL)) OR
-          (@Kind=2 AND (@Capability<>2 OR @ImageId IS NULL)) OR (@Kind IN(100,101) AND @ImageId IS NULL) RETURN;
-        INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудника,КодСотрудникаЗА,ТипПодписи,КодШтампа,Page,X,Y,Zoom,Rotate)
-          VALUES(@DocumentId,@ImageId,@PropertyActor,@EmployeeFor,@Kind,@StampId,@Page,@X,@Y,@Zoom,@Rotation);
-        DECLARE @Created int,@CreatedCount int;
-        SELECT @Created=MIN(КодПодписиДокумента),@CreatedCount=COUNT(*) FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=@DocumentId
-          AND NOT EXISTS(SELECT 1 FROM @ExpectedSigns old WHERE old.Id=s.КодПодписиДокумента);
-        IF @CreatedCount<>1 BEGIN RAISERROR('Signature identity receipt mismatch',16,1); RETURN; END;
-        SET @ActualSignature=(SELECT s.КодПодписиДокумента AS Id,s.КодИзображенияДокумента AS ImageId,
-          s.КодСотрудника AS ActorId,s.КодСотрудникаЗА AS EmployeeForId,s.Дата AS SignedAt,s.ТипПодписи AS Kind,
-          s.КодШтампа AS StampId,s.Page,s.X,s.Y,s.Zoom,s.Rotate AS Rotation FROM dbo.ПодписиДокументов s WHERE s.КодПодписиДокумента=@Created
-          FOR XML RAW('S'),ROOT('Signatures'),TYPE);
-        """;
-
-    private const string Remove = """
-        IF NOT EXISTS(SELECT 1 FROM @Display WHERE Id=@RemovedId AND CanRemove=1) RETURN;
-        IF @RemoveFinancial=1 AND (@ImageId IS NOT NULL OR NOT EXISTS(SELECT 1 FROM @Display WHERE Id=@RemovedId AND Kind=1)) RETURN;
-        IF @RemoveFinancial=0 AND @FinancialCount>0 AND EXISTS(SELECT 1 FROM @Display WHERE Id=@RemovedId AND Kind=1) RETURN;
-        SET @RemovedFinancial=0;
-        IF @RemoveFinancial=1
-        BEGIN
-          DELETE dbo.vwТранзакции WHERE КодДокументаПодтверждения=@DocumentId;
-          SET @RemovedFinancial=@@ROWCOUNT;
-          IF @RemovedFinancial<>@FinancialCount OR EXISTS(SELECT 1 FROM dbo.Транзакции WHERE КодДокументаПодтверждения=@DocumentId)
-            BEGIN RAISERROR('Signature financial receipt mismatch',16,1); RETURN; END;
-        END;
-        DELETE dbo.ПодписиДокументов WHERE КодПодписиДокумента=@RemovedId AND КодДокумента=@DocumentId;
-        IF EXISTS(SELECT 1 FROM dbo.ПодписиДокументов WHERE КодПодписиДокумента=@RemovedId)
-          BEGIN RAISERROR('Signature deletion receipt mismatch',16,1); RETURN; END;
-        SET @ActualSignature=(SELECT Id,ImageId,ActorId,EmployeeForId,SignedAt,Kind,StampId,Page,X,Y,Zoom,Rotation
-          FROM @ExpectedSigns WHERE Id=@RemovedId FOR XML RAW('S'),ROOT('Signatures'),TYPE);
-        """;
-
     private async Task<IReadOnlyList<T>> Query<T>(string operation, string sql, object values, CancellationToken token)
     {
         try { return await database.QueryAsync<T>(operation, sql, values, token).ConfigureAwait(false); }
@@ -234,9 +268,10 @@ public sealed partial class SqlDocumentSignatureStore(ITransactionalDatabaseExec
         public string DisplayXml { get; set; } = "";
         public string EmployeesXml { get; set; } = "";
     }
-    private sealed class ReceiptRow : SnapshotRow
+    private sealed class ResponseRow
     {
-        public int RemovedFinancial { get; set; }
-        public string ActualSignatureXml { get; set; } = "";
+        public decimal? Id { get; set; }
+        public int Responded { get; set; }
     }
+    private sealed record GuardRow(int Outcome);
 }

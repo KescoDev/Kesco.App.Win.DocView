@@ -36,7 +36,7 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
     /// <summary>Initial placement and history restoration share the same clean-source reservation/write path.</summary>
     internal DocumentStampCommitService Stamps { get; }
 
-    internal DocumentEditingRuntime(ITransactionalDatabaseExecutor database, DocumentPropertyService properties,
+    internal DocumentEditingRuntime(INonTransactionalDatabaseExecutor database, DocumentPropertyService properties,
         DocumentSignatureService signatures, IDocumentContentReader content, IArchiveLocationProvider locations,
         IEditingAnnotationAuthorReader authors, ILoggerFactory logging, DocumentFullPageCacheOptions cacheOptions, int? sourceCodePage = null)
     {

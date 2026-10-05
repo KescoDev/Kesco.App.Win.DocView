@@ -39,6 +39,7 @@ source-based задачи восстановления. Предыдущий `St
 [undo/redo целых рабочих действий](features/work-history.md),
 [замещения и права рабочих операций](features/substitutions.md),
 [исходные отдельные операции общего доступа и частичные результаты](features/shared-grants-pattern-restoration.md),
+[исходные операции подписей, штампов и финансового удаления](features/document-signature-pattern-restoration.md),
 [просмотр сообщений и счётчики](features/messages.md),
 [ручное и автоматическое прочтение с общей историей](features/message-read.md), а также
 [отправка сообщений и списки рассылки B06.02](features/message-send.md) и

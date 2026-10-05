@@ -140,6 +140,29 @@ public sealed class DocumentActionViewModelTests
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(2)); await model.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(2)); await add;
         Assert.Equal(DocumentSignatureEditorState.Closed, model.State); Assert.Equal(1, refreshes); Assert.True(f.History.IsUncertain); Assert.Equal(1, f.SignatureStore.Adds);
     }
+    [Fact]
+    public async Task VerifiedFinancialPrefixShowsSafeCountAndBlocksSignatureReplayAndFalseUndo()
+    {
+        await using var f = new Fixture(); var before = f.SignatureStore.Current;
+        var signature = new DocumentPropertySignature(71, null, 1, 1, Audit, 1, null, null, null, null, null, null);
+        f.SignatureStore.Current = before with
+        {
+            Scope = before.Scope with { ImageId = null },
+            Properties = before.Properties with { Signatures = [signature] },
+            Rows = [new(71, 1, 1, Audit, DocumentSignatureKind.Final, "", "", "", true)],
+            FinancialRevision = "three-confirmation-rows",
+            ConfirmationTransactionCount = 3
+        };
+        f.SignatureStore.RemoveFailure = new("StandFinancialPrefix", true, 3); f.SignaturePrompt.RemoveFinancial = true;
+        await using var model = f.Signatures(); await model.LoadCommand.ExecuteAsync(); await model.RemoveCommand.ExecuteAsync(71);
+        Assert.Equal(DocumentSignatureEditorState.Uncertain, model.State); Assert.True(f.History.IsUncertain);
+        Assert.Contains("финансовых операций: 3", model.Status); Assert.Contains("Снятие подписи не подтверждено", model.Status);
+        Assert.Null(model.LastReceipt); Assert.Empty(f.History.Undo); Assert.Empty(f.History.Redo); Assert.True(model.NeedsRefresh);
+        Assert.False(model.RemoveCommand.CanExecute(71)); await model.RemoveCommand.ExecuteAsync(71); Assert.Equal(1, f.SignatureStore.Removes);
+        Assert.Single(model.Snapshot!.Properties.Signatures); await model.LoadCommand.ExecuteAsync();
+        Assert.Equal(DocumentSignatureEditorState.Viewing, model.State); Assert.True(f.History.IsUncertain);
+    }
+
     private static async Task EditAsync(DocumentPropertiesViewModel model) { await model.LoadCommand.ExecuteAsync(); await model.EditCommand.ExecuteAsync(); }
     internal sealed class Fixture : IAsyncDisposable
     {
@@ -209,11 +232,11 @@ public sealed class DocumentActionViewModelTests
     internal sealed class SignaturePrompt : IDocumentSignatureInteraction
     {
         internal int Choices, Messages;
-        internal bool Send;
+        internal bool Send, RemoveFinancial;
         internal Action? BeforeMessage;
         public Task<DocumentSignatureIntent?> ChooseAsync(DocumentSignatureSnapshot snapshot, DocumentSignatureKind kind, CancellationToken token)
         { Choices++; return Task.FromResult<DocumentSignatureIntent?>(new(kind, 1, Send, false)); }
-        public Task<DocumentSignatureRemovalChoice> ConfirmRemoveAsync(DocumentSignatureSnapshot snapshot, DocumentSignatureRow row, CancellationToken token) => Task.FromResult(new DocumentSignatureRemovalChoice(true, false));
+        public Task<DocumentSignatureRemovalChoice> ConfirmRemoveAsync(DocumentSignatureSnapshot snapshot, DocumentSignatureRow row, CancellationToken token) => Task.FromResult(new DocumentSignatureRemovalChoice(true, RemoveFinancial));
         public Task OpenMessageAsync(int documentId, string text, CancellationToken token) { Messages++; BeforeMessage?.Invoke(); return Task.CompletedTask; }
     }
 }

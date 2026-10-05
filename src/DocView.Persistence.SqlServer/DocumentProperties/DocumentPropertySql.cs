@@ -5,38 +5,21 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>Bounded SQL2008R2 property projections and shared provider comparison fragments; original triggers own normalization.</summary>
 /// <remarks>Property reads/B13 receipts share detached mapping. Original metadata/person writes are separate
 /// commands in SqlDocumentPropertyStore/DocumentPersonSql, without these lock fragments or an outer transaction.
-/// Signature providers still use the shared locks/comparison pending their own original-pattern review.
+/// Signature providers also preflight read-only snapshots and preserve original separate commands/receipts.
 /// XML is bounded structured parameter data, never executable SQL; no DDL or client audit assignment.</remarks>
 internal static class DocumentPropertySql
 {
     internal const string Actor = """
-        DECLARE @PropertyActor int,@PropertyCommon int,@PropertyLock int;
+        DECLARE @PropertyActor int,@PropertyCommon int;
         SELECT @PropertyActor=MIN(КодСотрудника),@PropertyCommon=MIN(КодОбщегоСотрудника)
           FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
         IF @PropertyActor IS NULL RETURN;
-        """;
-
-    /// <summary>Compensates for legacy current-employee function's NOLOCK with explicit locks on its raw dependencies.</summary>
-    internal const string WriteLocks = """
-        SELECT @PropertyLock=КодЗамещенияСотрудников FROM Инвентаризация.dbo.ЗамещенияСотрудников WITH(HOLDLOCK)
-          WHERE КодСотрудникаЗамещающего=@PropertyActor OR КодСотрудникаЗамещающего=@PropertyCommon;
-        SELECT @PropertyLock=КодРоли FROM Инвентаризация.dbo.Роли WITH(HOLDLOCK);
-        SELECT @PropertyLock=КодРоли FROM Инвентаризация.dbo.РолиСотрудников WITH(HOLDLOCK)
-          WHERE КодСотрудника IN(SELECT КодСотрудника FROM Инвентаризация.dbo.fn_ТекущийСотрудник());
-        SELECT @PropertyLock=КодДокумента FROM dbo.Документы WITH(UPDLOCK,HOLDLOCK) WHERE КодДокумента=@DocumentId;
-        SELECT @PropertyLock=КодСотрудника FROM dbo.ПраваДокументы WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId;
-        SELECT @PropertyLock=КодЛицаДокумента FROM dbo.ЛицаДокументов WITH(UPDLOCK,HOLDLOCK) WHERE КодДокумента=@DocumentId;
-        SELECT @PropertyLock=КодПодписиДокумента FROM dbo.ПодписиДокументов WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId;
-        SELECT @PropertyLock=КодДокумента FROM dbo.ДокументыДанные WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId;
         """;
 
     internal static string Allowed(DocumentReadContext context) => context is SearchLinkedPreviewContext ? "0" : context is SharedDocumentContext ? """
         CASE WHEN EXISTS(SELECT 1 FROM dbo.vwПапкиДокументовОбщийДоступ
           WHERE КодСотрудника=@SharedOwner AND КодПапкиДокументов=@SharedFolder AND Права=1) THEN 127 ELSE 0 END
         """ : "127";
-
-    /// <summary>Shared folder ancestry/grants stay locked through a B11 write; read-only linked-search previews never write.</summary>
-    internal static string AuthorityLocks(DocumentReadContext context) => context is SharedDocumentContext ? DocumentLinkSql.SharedAuthorityLocks : "";
 
     /// <summary>Canonical post-trigger receipt can leave the original catalog/filter by intentional edit; read permission never broadens.</summary>
     internal static string Snapshot(DocumentReadContext context, string filter, bool receipt = false, string extraColumns = "") => $"""

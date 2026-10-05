@@ -2,6 +2,14 @@
 
 ## Текущая корректировка server-visible patterns05.10.2026
 
+Подписи/штампы и финансовое снятие исправлены также по
+[original command assignment](document-signature-pattern-restoration.md): source
+optional columns/GETUTCDATE/@@IDENTITY, separate financial and signature DELETE,
+read-only preflight/independent receipts/partial financial count.115 focused tests
+PASS/0SKIP9s; Release0warnings/errors6.08s, focused format/verify PASS. Новая общая
+transaction отменена, partial/unknown результат не получает fake undo/rollback.
+Текущая GUI-проверка и её ограничения записываются в assignment после actual exit.
+
 По [заданию восстановления](document-properties-pattern-restoration.md) native
 properties/person writes разделены и возвращены к vwДокументы/vwЛицаДокументов,
 без новой client transaction. Full preflight не означает atomic CAS. Историческая

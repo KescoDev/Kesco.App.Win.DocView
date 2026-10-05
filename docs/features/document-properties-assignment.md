@@ -2,6 +2,8 @@
 
 Текущее native исправление server-visible patterns05.10.2026:
 [исходные раздельные записи реквизитов/лиц](document-properties-pattern-restoration.md).
+Для подписи/штампа и финансовых операций выполнять также
+[исходные раздельные команды](document-signature-pattern-restoration.md).
 Оно заменяет историческую atomic-store формулировку ниже; partial effects не
 выдаются за rollback. Runtime proof исправления отслеживается отдельно от старой приёмки.
 

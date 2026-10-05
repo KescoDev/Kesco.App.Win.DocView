@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Signature persistence contract; full captured revisions and permission/employee/content scope are rechecked through commit.</summary>
+/// <summary>Signature persistence contract; full captured facts are preflighted and original commands have independent authorized receipts.</summary>
 public interface IDocumentSignatureStore
 {
     /// <summary>Reads bounded original display/capability rows and current substitutions for the exact authorized content.</summary>
     Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token);
     /// <summary>Adds an ordinary signature, preserving server actual actor/date; stamps use IDocumentStampPlacementStore instead.</summary>
     Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token);
-    /// <summary>Conditionally removes one real signature and optionally its confirmed financial rows in the same transaction.</summary>
+    /// <summary>Removes confirmed financial rows first when explicitly chosen, then one real signature as a separate original command.</summary>
     Task<DocumentSignatureReceipt> RemoveAsync(DocumentSignatureSnapshot expected, int signatureId, bool removeConfirmationTransactions, CancellationToken token);
     /// <summary>Resolves the existing type/kind localized message template; no document body or recipients are generated here.</summary>
     Task<string?> ReadMessageTextAsync(DocumentSignatureScope scope, DocumentSignatureKind kind, CancellationToken token);
@@ -34,21 +34,34 @@ public sealed record DocumentSignatureReceipt(DocumentSignatureOutcome Outcome,
     DocumentSignatureSnapshot? Snapshot = null);
 
 /// <summary>Safe signature dependency error; uncertain writes require explicit reconciliation before any new attempt.</summary>
-public sealed class DocumentSignatureException(string reference, bool mayHaveCommitted) : Exception(mayHaveCommitted
-    ? "Результат изменения подписи не подтверждён. Обновите подписи перед повторной записью."
-    : "Не удалось выполнить операцию с подписью документа.")
+public sealed class DocumentSignatureException : Exception
 {
     /// <summary>Safe reference to centralized diagnostics, never a SQL error or document text.</summary>
-    public string DiagnosticReference { get; } = reference;
+    public string DiagnosticReference { get; }
     /// <summary>Commit/receipt may be unknown; automatic retry is forbidden.</summary>
-    public bool MayHaveCommitted { get; } = mayHaveCommitted;
+    public bool MayHaveCommitted { get; }
+    /// <summary>Independently verified financial prefix only; its signature step did not produce a complete receipt.</summary>
+    public int RemovedConfirmationTransactions { get; }
+    /// <summary>Captures closed effect uncertainty and a bounded count without retaining SQL or financial rows.</summary>
+    public DocumentSignatureException(string reference, bool mayHaveCommitted, int removedConfirmationTransactions = 0)
+        : base(removedConfirmationTransactions > 0
+            ? $"Подтверждено удаление финансовых операций: {removedConfirmationTransactions}. Снятие подписи не подтверждено. Обновите данные перед повторным действием."
+            : mayHaveCommitted ? "Результат изменения подписи не подтверждён. Обновите подписи перед повторной записью."
+            : "Не удалось выполнить операцию с подписью документа.")
+    {
+        if (removedConfirmationTransactions is < 0 or > 4096 || !mayHaveCommitted && removedConfirmationTransactions != 0)
+            throw new ArgumentOutOfRangeException(nameof(removedConfirmationTransactions));
+        DiagnosticReference = reference; MayHaveCommitted = mayHaveCommitted;
+        RemovedConfirmationTransactions = removedConfirmationTransactions;
+    }
 }
 
 /// <summary>B11 signature read/add/remove workflows; UI/save-dirty guards and post-commit actions remain explicit owning steps.</summary>
 /// <remarks>Caller owns every returned task. No UI context, blocking calls or timers. One finite dependency deadline;
 /// reads honor late cancellation, confirmed write receipts survive it. Service performs pure checks plus current
-/// review comparison; provider closes the final race with locks and conditional transaction. No implicit retry.
-/// Financial deletion is part of the one confirmed remove, never a preceding standalone delete (DIV-073).</remarks>
+/// review comparison; provider preserves original separate commands and verifies actual effects independently.
+/// Preflight is not atomic with a later command. No implicit retry. Financial deletion may survive a later
+/// signature failure; typed partial errors quarantine history instead of claiming rollback (DIV-073).</remarks>
 public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILogger<DocumentSignatureService> logger,
     TimeSpan? timeout = null)
 {
@@ -77,7 +90,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
             return receipt;
         }, token);
 
-    /// <summary>Rechecks one real removable signature and explicit financial choice, preserving full rollback on server rejection.</summary>
+    /// <summary>Rechecks one removable signature/explicit financial choice; original financial prefix may survive a later failure.</summary>
     public Task<DocumentSignatureReceipt> RemoveAsync(DocumentSignatureSnapshot expected, int signatureId,
         bool removeConfirmationTransactions, CancellationToken token) => Run("Signature.Remove", expected.Scope, true, async ct =>
     {

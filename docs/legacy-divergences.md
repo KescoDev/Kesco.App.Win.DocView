@@ -1528,7 +1528,16 @@ confirmation rows. Новые/изменённые rows требуют ново�
 участвует в этой локальной операции, пользовательская схема не меняется.
 Статус: source/решение; provider/tests/GUI pending.
 
+
+Уточнение05.10.2026 до исправления по server-visible patterns: новая client
+transaction отменена. Original финансовый DELETE vwТранзакции затем separate
+signature DELETE сохраняют source partial effects. Независимая проверка перед
+следующей командой/receipt не является atomic CAS. Safe confirmed financial prefix
+показывается пользователю; unknown/partial result не получает undo или автоматический
+retry. [Source assignment](features/document-signature-pattern-restoration.md).
+
 ## DIV-074 — Похожие документы без усечения лиц и Unicode-номера
+
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
 sp_ПохожиеДокументы принимает список лиц как nvarchar(100) и номер как varchar(50):
@@ -1632,6 +1641,17 @@ Foreign-actor removal также не помещается в undo, как sourc
 сохраняет устаревшую ветку redo. Canonical post-trigger signing snapshot должен
 быть получен внутри write transaction, а не поздним незащищённым перечитыванием.
 Статус: решение до implementation; tests/GUI pending.
+
+
+Уточнение05.10.2026 до исправления: same-transaction receipt superseded.
+Original AddSign dynamic INSERT возвращается к исходному набору полей/omissions,
+Дата GETUTCDATE и @@IDENTITY; actual ID проверяется независимым authorized receipt,
+не подменяется own set-difference. Ordinary/form signatures не пишут null в image/
+stamp/geometry columns. Stamps передают только original actual geometry/definition.
+No serializable locks/client outer transaction. Lost response/receipt оставляет
+quarantine и запрещает replay. Source scope/employee-for/geometry/history corrections
+остаются client-level; financial partial warning описан DIV-073.
+[Source assignment](features/document-signature-pattern-restoration.md).
 
 ## DIV-078 — История связей использует точные receipts и атомарную перестановку
 

@@ -31,7 +31,7 @@ public sealed record DocumentSignatureEmployee(int Id, string Caption);
 
 /// <summary>One immutable exact-origin signing review, including provider-owned opaque content/transaction revisions.</summary>
 /// <remarks>Opaque revisions are concurrency tokens only; never display, deserialize in UI or log them. Provider
-/// compares full content/confirmation-transaction values under locks, not only timestamps. Electronic content
+/// compares full content/confirmation-transaction values before dispatch, not only timestamps; it does not promise atomic CAS. Electronic content
 /// and image metadata remain distinct. Financial count includes only rows that this form confirms (DIV-073).</remarks>
 public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, DocumentPropertySnapshot Properties,
     string ContentRevision, string FinancialRevision, int ConfirmationTransactionCount,
