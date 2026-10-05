@@ -3,34 +3,38 @@
 Рабочая remote ветка: audit/codex-agent-b-b14-output.
 Локальное имя ветки может отличаться; переименование не нужно.
 
-## Текущее задание: B14.03-C1 — только corrections
+## Текущий статус: B14.03 принят, integration gate закрыт
 
-Прочитай [source review B14.03](../../audits/agent-b-b14-03-review-2026-10-06.md)
-completion 95464ffb300c64f56ecb0b114344b0977d48da1c.
-Выполни [lifetime/timeout corrections](../../tasks/agent-b-b14-03-lifetime-timeout-corrections.md):
-B-R1 validation-before-workers; B-R2 internal job timeout provenance.
-B14.03 ещё не принят. Новый этап/production wiring/B15/B16 не начинать.
+Coordinator source review принят completion
+`25dc81831cf1a670d4563da38574d349ee3b102a` и закрыл B-R1/B-R2.
+Прочитай
+[repeat review](../../audits/agent-b-b14-03-correction-review-2026-10-06.md).
 
-Expected handoff: docs/features/document-output-filesystem/correction-handoff.md.
-Original filesystem handoff сохранить как историю, не переиспользовать как
-завершение corrections. Assignment SHA и статус — в
+Текущее назначение:
+[integration gate / coordination hold](../../tasks/agent-b-b14-integration-gate.md).
+Это не активный implementation slice: до отдельной activation не менять код,
+tests или docs и не создавать handoff. Reserved expected path:
+`docs/features/document-output-filesystem/integration-gate-handoff.md`.
+
+Причина: следующий production integration шаг зависит от A-owned finished-byte
+reader/hold seam B12/B13, real release facts/audit contract, shared DIV и
+composition whitelist. Один новый A/B HEAD или simulator API gate не открывает.
+
+Перед любым действием читать актуальные AGENTS,
+[branch workflow](../../tasks/agent-branch-workflow.md) и
 [coordination-state](../../tasks/coordination-state.json).
-
-Перед работой AGENTS, git status, [branch workflow](../../tasks/agent-branch-workflow.md).
-Обычный push только своей ветки, updates именно своей origin branch
-fast-forward/обычный merge; no force/import чужого агента.
-START-HERE/tasks/state coordinator-owned, исполнитель их не меняет.
+Coordinator-owned START-HERE/tasks/state/reviews исполнитель не меняет.
 
 ## Границы
 
-Whitelist correction task ограничен existing Infrastructure/DocumentOutput,
-tests/DocumentOutput и filesystem correction docs. Семь прежних B roots
-сохраняют ownership; whitelist этой задачи уже всей B14.03 области.
+Семь B roots сохраняют ownership, но текущий task даёт пустой whitelist до
+activation. Не начинать B15/B16, Email/Print, UI/startup, SQL, Imaging, B13,
+shared DIV/registry или production deployment. Не добавлять duplicate store,
+path reopen/ReadAllBytes, новый DB workflow, UNC/long-path/crash contract.
 
-А продолжает B13 desktop recovery/stand completion в своих Core/Wpf/save roots.
-Presentation, SQL, Imaging, DocumentSave, startup/projects/tools/shared DIV/реестры
-вне области Б. Actual native artifact pin/audit/rights/fidelity, UI и B14 integration
-не включать; reported local NTFS tests не production parity.
+Agent A продолжает B13 desktop recovery/stand completion в своих roots.
+Не импортировать его ветку и не синхронизировать код вручную.
 
-Historical tasks B14.01/02/03 читать как контекст. После correction handoff ждать
-повторного review, затем новое задание координатора.
+Получать только updates своей origin branch обычным fast-forward/merge,
+push только своей ветки, no force/history rewrite/main/tags/submodules.
+Пока activation нет — правильное действие: без commit/push ждать нового task.
