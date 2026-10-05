@@ -9,8 +9,9 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Application;
 
 /// <summary>Single owner of a private editing graph, its operation queue and all source artifact leases.</summary>
-/// <remarks>Created by DocumentEditingSessionFactory after authorized preparation/recheck. Every mutation,
-/// including undo/redo/import, rechecks the captured baseline. Revocation/conflict freezes further actions
+/// <remarks>Created by archive/acquisition factories after authorized preparation/recheck. Every mutation,
+/// including undo/redo/import, rechecks the actual source authority. Acquisitions have no archive metadata
+/// baseline and cannot use archive-only stamp/save contracts. Revocation/conflict freezes further actions
 /// but retains the draft for explicit discard/reconciliation. One owned consumer runs away from the UI,
 /// preserving accepted request order; no timers except finite dependency deadlines and no detached tasks.
 /// Eight waiting slots bound backpressure: overflow returns Busy immediately. Cancellation before apply
@@ -24,8 +25,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     public const int MaximumArtifacts = 16;
     /// <summary>Maximum waiting operations; one additional operation can be executing.</summary>
     public const int QueueCapacity = 8;
-    private readonly DocumentEditingAccess access;
-    private readonly DocumentEditingAccessService authorization;
+    private readonly DocumentEditingAccess? access;
+    private readonly IDocumentEditingSourceAuthority sourceAuthority;
     private readonly IEditingArtifactProvider provider;
     private readonly IEditingArtifactRenderer renderer;
     private readonly IEditingArtifactAnnotationReader annotations;
@@ -50,8 +51,11 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private readonly object shutdownSync = new();
     private Task? shutdown;
 
-    /// <summary>Exact authorized source identity shared by main/separate-window owners; this is not current permission.</summary>
-    public DocumentEditingAccess Baseline => access;
+    /// <summary>Actual archived baseline shared by archive views; acquisition sessions expose AcquisitionSource instead.</summary>
+    /// <exception cref="DocumentSaveOperationException">This session has an unarchived acquisition authority.</exception>
+    public DocumentEditingAccess Baseline => access ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+    /// <summary>Original actual unarchived fax source; no document/image/property baseline exists for this session.</summary>
+    public AcquiredFaxDocumentSaveSource? AcquisitionSource => sourceAuthority.Acquisition;
     /// <summary>Owner lifetime for borrowed renderer/ViewModel requests; only the registry/session may cancel or dispose it.</summary>
     public CancellationToken Lifetime => lifetimeToken;
     /// <summary>Detached clean opening state; later state is read through the same owned queue.</summary>
@@ -61,9 +65,21 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     internal DocumentEditingSession(DocumentEditingAccess access, IEditingArtifactLease source, DocumentEditingAccessService authorization,
         IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
         IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout, EditingRenditionCache renditionCache)
+        : this(new ArchivedEditingSourceAuthority(access, authorization), source, provider, renderer, annotations, authors, logger, operationTimeout, renditionCache)
+    { }
+
+    /// <summary>Transfers an actual inspected source into the shared page engine under its distinct current authority.</summary>
+    /// <remarks>Only source factories call this off the UI. Archive-only stamp/save rejects acquisitions; no
+    /// baseline is fabricated. All leases/queues/history/notifications retain the existing single ownership.</remarks>
+    internal DocumentEditingSession(IDocumentEditingSourceAuthority sourceAuthority, IEditingArtifactLease source,
+        IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
+        IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout, EditingRenditionCache renditionCache)
     {
         ValidateArtifact(source);
-        this.access = access; this.authorization = authorization; this.provider = provider; this.renderer = renderer;
+        this.sourceAuthority = sourceAuthority ?? throw new ArgumentNullException(nameof(sourceAuthority));
+        access = sourceAuthority.ArchiveAccess;
+        if ((access is null) == (sourceAuthority.Acquisition is null)) throw new ArgumentException("Exactly one actual editing authority is required.");
+        this.provider = provider; this.renderer = renderer;
         this.annotations = annotations; this.authors = authors; this.logger = logger;
         this.renditionCache = renditionCache;
         this.operationTimeout = operationTimeout;
@@ -137,13 +153,15 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private async Task<EditingRequestResult> ProcessAsync(Pending pending)
     {
         var watch = Stopwatch.StartNew(); var operationId = Guid.NewGuid(); string outcome = "Failed";
-        using var scope = logger.BeginScope(new Dictionary<string, object>
+        var scopeValues = new Dictionary<string, object>
         {
             ["OperationId"] = operationId,
-            ["Operation"] = "Editing." + pending.Request.GetType().Name,
-            ["DocumentId"] = access.Image.DocumentId,
-            ["ImageId"] = access.Image.ImageId
-        });
+            ["Operation"] = "Editing." + pending.Request.GetType().Name
+        };
+        if (access is { } archived)
+        { scopeValues["DocumentId"] = archived.Image.DocumentId; scopeValues["ImageId"] = archived.Image.ImageId; }
+        else scopeValues["SourceId"] = sourceAuthority.Acquisition!.SourceId;
+        using var scope = logger.BeginScope(scopeValues);
         logger.LogDebug("Editing action started: {Action}", pending.Request.GetType().Name);
         try
         {
@@ -173,11 +191,11 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             }
             if (availability != DocumentEditingAvailability.Available)
             { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
-            var check = await authorization.RecheckAsync(access, pending.Token).ConfigureAwait(false);
+            var check = await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
-            if (check.Availability != DocumentEditingAvailability.Available)
+            if (check != DocumentEditingAvailability.Available)
             {
-                availability = check.Availability; outcome = "Unavailable";
+                availability = check; outcome = "Unavailable";
                 await InvalidatePreparedOutputAsync().ConfigureAwait(false);
                 logger.LogWarning("Editing baseline frozen: {Availability}", availability);
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
@@ -278,9 +296,9 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         frame ??= await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
             request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
-        if (confirmed.Availability != DocumentEditingAvailability.Available)
-        { availability = confirmed.Availability; renditionCache.RemoveOwner(renditionOwner); return null; }
+        var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        if (confirmed != DocumentEditingAvailability.Available)
+        { availability = confirmed; renditionCache.RemoveOwner(renditionOwner); return null; }
         if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||
             (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels is null || frame.Pixels.Length != (long)frame.Width * frame.Height * 4 ||
             frame.PageCount != artifact.NativePages.Length) throw new InvalidDataException("Invalid editing frame.");
@@ -327,10 +345,10 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             { imported = null; throw new InvalidDataException("Provider returned an already owned lease."); }
             ValidateArtifact(imported); token.ThrowIfCancellationRequested();
             if (artifacts.ContainsKey(imported.Id)) throw new InvalidDataException("Duplicate artifact identity.");
-            var check = await authorization.RecheckAsync(access, token).ConfigureAwait(false);
+            var check = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            if (check.Availability != DocumentEditingAvailability.Available)
-            { availability = check.Availability; throw new DocumentContentException("Источник изменён во время подготовки импорта."); }
+            if (check != DocumentEditingAvailability.Available)
+            { availability = check; throw new DocumentContentException("Источник изменён во время подготовки импорта."); }
             IEnumerable<int> indices = request.SourceIndices.IsEmpty ? Enumerable.Range(0, imported.NativePages.Length) : request.SourceIndices;
             var added = CreatePages(imported, indices);
             // Register the lease before mutation; if validation rejects the graph, finally releases only this new lease.

@@ -500,3 +500,10 @@ missing-group approvals. DocumentSaveCoordinator queues those actions separately
 read-only recovery and file dispatch, retains observed masks on late failures and never
 replays optional follow-ups. Only the standalone adapter supplies this optional port;
 native SQL workflow is unchanged. [Assignment](../../docs/features/document-save-completion-continuation-assignment.md).
+
+DocumentEditingSession uses an internal source-authority strategy around its existing
+page/history/annotation/render/output engine. The archive factory retains its original
+full access/signature checks. DocumentAcquisitionEditingSessionFactory creates the
+same engine from an actual registered fax source, without archive property/image IDs;
+archive-only save/stamp contracts reject it. Shared acquisition ownership and edited
+save transfer remain pending. [Assignment](../../docs/features/document-save-acquisition-editing-assignment.md).

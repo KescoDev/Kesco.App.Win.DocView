@@ -3,6 +3,9 @@
 [Trusted fixture/runtime composition](document-save-fax-fixtures-assignment.md)
 is the mandatory detailed assignment for synthetic source provisioning.
 
+[Edited acquisition owner](document-save-acquisition-editing-assignment.md)
+defines shared editing/output ownership before enabling modified fax save (DIV-133).
+
 Assignment05.10.2026 before implementation. Legacy baseline cda8bc4; sources read
 as CP1251. This supplements [save assignment](document-save-assignment.md),
 [route analysis](document-save-routes-analysis.md) and the

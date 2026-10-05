@@ -343,3 +343,8 @@ inspected temporary leases and persistent registered source seals. Its bounded
 queue is runtime-owned/drained before provider disposal. Repeats verify old durable
 evidence without reading the original path; unsealed prior intent never recopies.
 Synthetic facts and paths stay out of logs; native fax acquisition is not enabled.
+
+StandDocumentSaveBoundary rechecks actual registered acquisition source identity,
+immutable descriptor/seal and current association for the shared private page engine.
+This reads metadata without recopying a file on every edit. Working leases independently
+own guarded pixels; no artificial archived IDs or native editing authority are granted.

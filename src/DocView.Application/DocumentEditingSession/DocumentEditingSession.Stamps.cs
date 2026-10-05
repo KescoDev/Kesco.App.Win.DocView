@@ -13,7 +13,7 @@ public sealed partial class DocumentEditingSession
         if (graph.IsDirty) return new(EditingRequestOutcome.DraftDecisionRequired, Capture())
         { StampCommit = new(DocumentStampCommitOutcome.DraftDecisionRequired) };
         var expected = request.Request.Baseline;
-        if (availability != DocumentEditingAvailability.Available || access.Origin != expected.Scope.Origin ||
+        if (access is null || availability != DocumentEditingAvailability.Available || access.Origin != expected.Scope.Origin ||
             access.Image.DocumentId != expected.Scope.DocumentId || access.Image.ImageId != expected.Scope.ImageId ||
             !access.Properties.HasSameRevision(expected.Properties))
             return new(EditingRequestOutcome.StateChanged, Capture()) { StampCommit = new(DocumentStampCommitOutcome.Conflict) };

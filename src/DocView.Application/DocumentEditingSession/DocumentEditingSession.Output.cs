@@ -24,7 +24,8 @@ public sealed partial class DocumentEditingSession
     private async Task<EditingPreparedOutput?> PrepareOutputAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (access.Properties.Signatures.IsDefault || access.Properties.Signatures.Any(signature => signature.ImageId == access.Image.ImageId))
+        if (access is { } archived && (archived.Properties.Signatures.IsDefault ||
+            archived.Properties.Signatures.Any(signature => signature.ImageId == archived.Image.ImageId)))
             throw new DocumentContentException("Подготовка изображения с подписью или штампом недоступна. Черновик сохранён.");
         if (preparedOutput is { } current && current.Descriptor.GraphRevision == graph.Revision) return current.Descriptor;
         if (provider is not IEditingArtifactOutputPreparer outputs)
@@ -61,9 +62,9 @@ public sealed partial class DocumentEditingSession
                     throw new InvalidDataException("Prepared native page geometry differs from the captured output.");
             }
             token.ThrowIfCancellationRequested();
-            var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
-            if (confirmed.Availability != DocumentEditingAvailability.Available)
-            { availability = confirmed.Availability; return null; }
+            var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+            if (confirmed != DocumentEditingAvailability.Available)
+            { availability = confirmed; return null; }
             // Sole-consumer publication is atomic with this cancellation check; no graph or dirty checkpoint changes.
             var descriptor = new EditingPreparedOutput(candidate.Id, snapshot.Revision, snapshot.Format, candidate.Bytes, included.Length);
             preparedOutput = new(candidate, descriptor); accepted = true; return descriptor;

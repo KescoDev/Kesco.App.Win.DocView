@@ -62,9 +62,9 @@ public sealed partial class DocumentEditingSession
     /// <summary>Closes a completed inspection/actor-read window before any Domain mutation; never retries a write.</summary>
     private async Task ConfirmAnnotationAccessAsync(CancellationToken token)
     {
-        var check = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
-        if (check.Availability == DocumentEditingAvailability.Available) return;
-        availability = check.Availability;
+        var check = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        if (check == DocumentEditingAvailability.Available) return;
+        availability = check;
         throw new DocumentContentException("Доступ или исходное изображение изменились во время обработки аннотаций. Черновик сохранён.");
     }
     /// <summary>Rejects oversized/default captured mark batches before lookup/mutation.</summary>

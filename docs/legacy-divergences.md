@@ -2921,3 +2921,25 @@ server-owned audit/defaults/transactions не меняются; новый nativ
 повтор attempt GUID, crash/lost response/cancel, отсутствующий journal/content,
 отзыв доступа, concurrent CAS, сохранение IDs/proofs и конечный GUI recovery.
 [Задание](features/document-save-completion-continuation-assignment.md).
+
+## DIV-133 — Сохранение изменённого изображения входного факса
+
+Источник: baseline cda8bc4, CP1251, SaveToArchiveComponent.Save65–116.
+В ветке IsFax() && docControl.Modified77–81 создаётся временное имя и сразу
+выполняется return: изменённый факс фактически не сохраняется.
+
+Решение агента по делегированию любого DIV05.10.2026, до реализации: исправить
+клиентский no-op через отдельного владельца неархивированного исходника, общий
+редактор и подтверждённую подготовку захваченной версии. Не подставлять выдуманные
+DocId/ImageId ради повторного использования редактора. Сохранять изменённый выход
+по исходному full-insert route, затем лица/связи/исходную fax association; подтверждённые
+группы и actual IDs отдельно от dirty/source cleanup. Не переносить временную утечку.
+
+DataAccess: изменение клиентского источника байтов не меняет исходные процедуры,
+write targets/column writes, omitted parameters и серверные side effects. Native
+master/file/CAS остаётся gated; native fax association сохраняет исходные два поля.
+Standalone acquisition authority не разрешает native чтение/запись или checkpoint.
+Реализовать по [детальному заданию](features/document-save-acquisition-editing-assignment.md).
+После всей logic/visual проверить исходный и изменённый факс, граф/notes/output,
+общие владельцы, отмену/partial/recovery, отсутствие фиктивных архивных IDs и SQL
+изменений. Сейчас это планируемая capability, не подтверждённое сохранение/GUI/parity.

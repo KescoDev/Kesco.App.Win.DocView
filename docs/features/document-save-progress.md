@@ -23,6 +23,19 @@
 - Отладить найденное, обновить evidence/limitations реестра и перейти к B14.
   Закрытие доступной stand capability не должно заявлять неподтверждённую parity.
 
+Acquisition editor foundation05.10.2026: existing private page engine now uses a
+source-bound authority strategy. Archived sessions retain original access/signature/
+revision checks; acquisitions carry actual registered fax source and have no archived
+baseline or synthetic DocId/ImageId. Dedicated factory performs authority/open/exact
+inspection/authority/ownership transfer, with full-page cache off. Stand recheck is
+metadata-only and sees current association. Shared acquisition registry, output/save
+capture and actual desktop composition are still pending; this is not working edited
+fax save. [Assignment](document-save-acquisition-editing-assignment.md), DIV-133.
+Validation: focused format/verify passed; full Release0warnings/errors4.75s;
+50existing architecture/MVVM/editor-state/session regressions PASS/0SKIP/0FAIL1s;
+plan consistency and133 DIV fingerprints passed. New acquisition editing/save/
+worker/GUI acceptance has not run; native file capability remains unavailable.
+
 Trusted stand fax fixture composition05.10.2026: runtime now owns a bounded async
 provisioning queue using actual inspected provider leases and original source
 intent/seal operations. Repeats verify durable source without reopening input;

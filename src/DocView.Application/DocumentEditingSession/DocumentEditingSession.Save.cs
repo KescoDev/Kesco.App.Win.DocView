@@ -37,7 +37,7 @@ public sealed partial class DocumentEditingSession
     private async Task<IEditingArtifactLease> PrepareSaveOutputAsync(PrepareEditingSave action, CancellationToken token)
     {
         action.Request.Validate();
-        if (action.Request.Source is not EditingDocumentSaveSource source || source.DraftId != DraftId ||
+        if (access is null || action.Request.Source is not EditingDocumentSaveSource source || source.DraftId != DraftId ||
             source.Baseline.Origin != access.Origin || source.Baseline.Image != access.Image ||
             !source.Baseline.Properties.HasSameRevision(access.Properties) || source.GraphRevision != graph.Revision)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
@@ -86,11 +86,11 @@ public sealed partial class DocumentEditingSession
                     throw new InvalidDataException("Remainder geometry differs from the captured graph.");
             }
         }
-        var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
-        if (confirmed.Availability != DocumentEditingAvailability.Available)
+        var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        if (confirmed != DocumentEditingAvailability.Available)
         {
-            availability = confirmed.Availability;
-            throw new DocumentSaveOperationException(confirmed.Availability == DocumentEditingAvailability.Denied ?
+            availability = confirmed;
+            throw new DocumentSaveOperationException(confirmed == DocumentEditingAvailability.Denied ?
                 DocumentSaveIssue.Denied : DocumentSaveIssue.Conflict);
         }
         if (remainder is not null)
