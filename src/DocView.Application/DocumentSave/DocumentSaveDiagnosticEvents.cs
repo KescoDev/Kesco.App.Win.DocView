@@ -41,4 +41,12 @@ internal static partial class DocumentSaveDiagnosticEvents
     /// <summary>Closed safe dependency type only; never original procedure payload or raw exception.</summary>
     [LoggerMessage(2311, LogLevel.Warning, "Creation Similar {OperationId} dependency failed; type {ExceptionType}")]
     internal static partial void SimilarFailure(ILogger logger, Guid operationId, string exceptionType);
+
+    /// <summary>Reports only verified step flags, a closed issue and duration; no persons or requisites.</summary>
+    [LoggerMessage(2312, LogLevel.Information, "Save finalization {OperationId} ended; step {Step}; issue {IssueCode}; elapsed {ElapsedMs} ms")]
+    internal static partial void FinalizationEnded(ILogger logger, Guid operationId, DocumentSaveRequiredSteps step,
+        DocumentSaveIssue issueCode, long elapsedMs);
+    /// <summary>Reports partial confirmation and a safe error type, without claiming earlier commits were rolled back.</summary>
+    [LoggerMessage(2313, LogLevel.Warning, "Save finalization {OperationId} failed; confirmed step {Step}; type {ExceptionType}")]
+    internal static partial void FinalizationFailure(ILogger logger, Guid operationId, DocumentSaveRequiredSteps step, string exceptionType);
 }

@@ -196,24 +196,47 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
             if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe)) return FromEntry(entry, DocumentSaveIssue.InvalidReceipt);
             entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.ContentConfirmed, Completed = probe!.Completed }, token).ConfigureAwait(false);
-            var completed = await finalization.CompleteAsync(request, probe!, token).ConfigureAwait(false);
+            DocumentSaveRequiredSteps completed;
+            var finalizationIssue = DocumentSaveIssue.None;
+            try { completed = await finalization.CompleteAsync(request, probe!, token).ConfigureAwait(false); }
+            catch (DocumentSaveFinalizationException partial)
+            { completed = partial.Completed; finalizationIssue = partial.Issue; }
             if ((completed & ~entry.Required) != 0 || (completed & entry.Completed) != entry.Completed)
                 throw new InvalidDataException("Finalization returned inconsistent completed steps.");
-            if (completed != entry.Required)
+            if (completed != entry.Required || finalizationIssue != DocumentSaveIssue.None)
             {
                 // Original persons/link/fax operations can commit separately. Persist known progress without
                 // claiming rollback, checkpointing the draft or automatically replaying any server operation.
                 if (completed != entry.Completed)
                 {
-                    using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                    entry = await AdvanceAsync(entry, entry with { Completed = completed }, partialDeadline.Token).ConfigureAwait(false);
+                    try
+                    {
+                        using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                        entry = await AdvanceAsync(entry, entry with { Completed = completed }, partialDeadline.Token).ConfigureAwait(false);
+                    }
+                    catch (Exception recordError)
+                    {
+                        DiagnosticFailure(entry.OperationId, entry.Phase, recordError);
+                        // This is in-memory observed evidence only: keep the durable revision unchanged and
+                        // report journal uncertainty rather than discarding confirmed server operations.
+                        return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable,
+                            DocumentSaveOutcome.OutcomeUnknown);
+                    }
                 }
-                return FromEntry(entry, DocumentSaveIssue.FinalizationIncomplete);
+                return FromEntry(entry, finalizationIssue == DocumentSaveIssue.None ?
+                    DocumentSaveIssue.FinalizationIncomplete : finalizationIssue, DocumentSaveOutcome.OutcomeUnknown);
             }
-            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+            try
             {
+                using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                 entry = await AdvanceAsync(entry, entry with { Completed = completed, Phase = DocumentSavePhase.Finalized }, recordDeadline.Token).ConfigureAwait(false);
                 entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
+            }
+            catch (Exception recordError)
+            {
+                DiagnosticFailure(entry.OperationId, entry.Phase, recordError);
+                return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable,
+                    DocumentSaveOutcome.OutcomeUnknown);
             }
             await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
             ImmutableArray<DocumentSaveIssue> optional;

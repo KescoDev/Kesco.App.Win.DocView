@@ -11,7 +11,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Preparation | DocumentSavePreparation: one-shot local picker либо exact shared editing draft → captured native page graph/crop/options → existing TIF/PDF writer and independent geometry evidence;16 retained operations, alias-safe lease ownership/observed cleanup; closed Application issue types не меняют SQL errors | Temporary/durable lifetime подключает stand staging; desktop Save не подключён. Новые adapters пока не прошли функциональную приёмку |
 | Shared editing source | DraftId + exact origin/full baseline/revision, registry preparation reservation, internal typed queue request, independent output ownership before validation, original annotations/selected page order preserved | Нет checkpoint/reset dirty. Race/cancellation/shutdown acceptance tests входят в общую test phase B13 |
 | Save queue | Один consumer,16 waiting, bounded duplicate cache, deadline включая очередь, current recheck, durable intent до единственного dispatch | Stage fault/race/cancellation acceptance после всей логики и visual |
-| Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint. Exact recovery probe также сохраняет новые partial bits, а потерю прежних отклоняет как InvalidReceipt | Concrete original-boundary adapters и fault tests ещё pending |
+| Partial finalization | Application finalizer и SQL ports для original ordered persons batch, general-link RPC и two-column fax association; bounded queue/current full revisions/independent post-read. Closed partial exception и independent journal deadline сохраняют earlier verified groups без replay/checkpoint; journal failure сохраняет observed UI mask без fake durable revision. Exact recovery probe также сохраняет новые partial bits, а потерю прежних отклоняет как InvalidReceipt | Native composition/SQL/fault tests pending; file capability unavailable. [Source assignment](document-save-finalization-assignment.md) |
 | Receipt/recovery | Exact IDs/archive/format/pages/bytes/hash, canonical image/actor/printed/original/main and properties, actual required-step mask; probe без resend, typed safe logging. Failure с наблюдёнными положительными output IDs сохраняет их без автоматических probe/finalization/cleanup | Explicit required-finalization review after lost response; startup/event wiring; unknown new IDs требуют operator reconciliation |
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
 | Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Stand staging использует retained copy; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
@@ -72,3 +72,11 @@ logging/compliance/startup regressions PASS/0 SKIP,1s. Plan consistency такж
 прошла. Это compile/общие regressions: новые SQL/settings/Similar, durable save,
 fault/GUI acceptance B13 ещё не выполнялись. DIV-124 source bit/bool fix записан;
 native server file/master и existing B11 own matcher не объявляются восстановленными.
+
+Срез original required finalization05.10.2026: Application orchestration и SQL
+ports реализованы, typed partial exception/journal uncertainty не теряют verified
+mask. Focused format/verify и full Release build PASS0warnings/errors5.53s;
+42 existing architecture/logging/compliance/startup regressions PASS/0SKIP1s,
+plan consistency PASS. Это compile/общие regressions: original SQL effects,
+fault/cancel/SMB/native save и B13 GUI ещё не проверялись. Native master capability
+остаётся unavailable; этот adapter не подключён к production Save.

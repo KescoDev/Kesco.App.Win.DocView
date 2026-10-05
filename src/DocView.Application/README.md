@@ -433,3 +433,12 @@ an explicit full-document visibility catalog. Current draft marks replace hydrat
 source labels; unhydrated and recoverable pages are metadata-only scans. Source
 labels on hydrated pages are still validated, with no graph/history/pixel mutation.
 Partial/faulted catalogs never become empty success; new B12 acceptance is pending.
+
+DocumentSaveFinalization orchestrates separate original persons, parent/child
+links and fax completion after verified native content. Provider ports return
+canonical next revisions; the bounded caller-owned action preserves confirmed
+groups in a safe partial exception. The coordinator journals that mask with an
+independent deadline and retains observed evidence if persistence is uncertain.
+No content replay, client transaction, WPF or automatic recovery mutation.
+[B13 source assignment](../../docs/features/document-save-finalization-assignment.md).
+Native composition and whole-stage SQL/fault/GUI acceptance remain pending.

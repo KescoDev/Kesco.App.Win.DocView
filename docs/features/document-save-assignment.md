@@ -29,6 +29,10 @@ persisted DocumentId=0 и без использования изменённог
 Creation Similar переносится по [original RPC assignment](document-creation-similar-assignment.md)
 с source scalar wire/CSV bounds и visible-only projection после original результата.
 
+Required persons/links/fax выполняются по
+[original finalization assignment](document-save-finalization-assignment.md),
+с отдельными server boundaries и сохранением подтверждённых partial steps.
+
 Финальное уточнение пользователя 05.10.2026: **паттерны доступа к БД из DocView
 с точки зрения серверной СУБД не меняются**. DIV допустимы в этих границах;
 клиент не пишет в дополнительные поля таблиц, в которые legacy-клиент не писал.

@@ -169,7 +169,9 @@ public interface IDocumentSaveFinalization
 {
     /// <summary>Rechecks current IDs/permissions and invokes original operations, returning only verified completed steps.</summary>
     /// <remarks>No invented outer transaction, EForm delete or master/native file action. No implicit retries;
-    /// callers must reconcile partial completion after failure or cancellation.</remarks>
+    /// callers must reconcile partial completion after failure or cancellation. Original-boundary implementations
+    /// throw DocumentSaveFinalizationException with earlier confirmed groups so the coordinator can journal them
+    /// even after cancellation. Normal completion also preserves late-cancellation observations.</remarks>
     Task<DocumentSaveRequiredSteps> CompleteAsync(DocumentSaveRequest request, DocumentSaveProbe content, CancellationToken token);
 }
 

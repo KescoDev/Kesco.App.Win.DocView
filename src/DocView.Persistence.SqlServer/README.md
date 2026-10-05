@@ -429,3 +429,12 @@ Ordinary AddAsync denies stamp kinds so they cannot bypass the new guards. No ha
 truncation, DDL or file-save fiction. New SQL stand/transaction tests remain pending;
 Application must still reserve a clean source or consume a real dirty-save receipt.
 
+SqlDocumentSaveFinalizationStore preserves original ordered SetDocPersons writes
+(only document/person IDs), unqualified sp_MakeDocsLink with its three original
+inputs, and CheckFax's two-column INSERT. Server defaults/triggers own audit,
+rights, replication, graph/cardinality and autodate. Full-revision preflight is
+read-only and not atomic write authority; no outer transaction/retry/file RPC.
+Late cancellation does not discard an independently verified normal response;
+NOLOCK preflight observations alone never authorize completion. B13 native wiring
+and SQL/fault/GUI acceptance are pending, separately from simulator evidence.
+
