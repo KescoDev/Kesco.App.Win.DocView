@@ -6,6 +6,12 @@ catalog binding/IDs/rights/transition validation belongs to its forthcoming owne
 One active/32waiting jobs and finite deadlines; no replay after unknown completion.
 It does not use SQL, reset native dirty state or grant a document save capability.
 [Assignment](../../docs/features/document-save-private-catalog-assignment.md).
+StandSaveCatalogRepository strictly maps configured catalog/actor/archive/root,
+bounded metadata, ownership and captured operations. Whole-record CAS preserves
+operation capture and monotonic phase/completion proofs across later publications.
+SimulatorDocumentContext is an explicit namespace, never a Work/SQL origin.
+Allocation/admission/file dispatch/reopen/finalization wiring remains unfinished.
+[Owner assignment](../../docs/features/document-save-catalog-owner-assignment.md).
 
 ProcessDocumentSaveJournal owns the B13 private phase store through bounded
 document-worker filesystem commands. It validates every scalar record/transition,

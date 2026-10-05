@@ -37,6 +37,8 @@ master/file implementation не найден; simulator не подменяет 
 
 Technical durable storage is specified separately in
 [private catalog assignment](document-save-private-catalog-assignment.md).
+Business authority/mapping and remaining dispatch/reopen steps follow
+[catalog owner assignment](document-save-catalog-owner-assignment.md).
 
 - Explicit SimulatorArchive, own positive document/image IDs и canonical
   metadata/rights/persons/link/fax state. Native DB adapters/checkpoint/Work/settings

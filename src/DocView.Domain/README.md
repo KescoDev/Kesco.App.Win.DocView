@@ -8,6 +8,9 @@ DocumentSave models explicit target modes, inspected PDF/TIFF artifact evidence,
 positive actual identities, required completion and truthful uncertain outcomes.
 Simulator provenance is distinct from native archive authority. Its invariants
 contain no filesystem/DB/logging/UI dependency; Application owns phase orchestration.
+SimulatorDocumentContext captures the durable private catalog GUID and synthetic
+actor. Coincident integer IDs cannot authorize native provider access; adapters
+recheck this namespace independently on every operation.
 [B13 assignment/status](../../docs/features/document-save-progress.md).
 
 DocumentCreationRules reviews a new object without an invented property snapshot:
