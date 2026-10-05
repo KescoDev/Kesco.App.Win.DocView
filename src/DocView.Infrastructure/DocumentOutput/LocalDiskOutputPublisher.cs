@@ -10,7 +10,7 @@ namespace DocView.Infrastructure;
 public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAsyncDisposable
 {
     private readonly object sync = new();
-    private readonly BoundedDiskOutputExecutor executor = new();
+    private readonly BoundedDiskOutputExecutor executor;
     private readonly LocalDiskOutputLimits limits;
     private readonly Func<LocalDiskOutputStep, LocalDiskOutputHookContext, CancellationToken, ValueTask>? hook;
     private readonly Dictionary<Guid, Registration> registrations = [];
@@ -18,11 +18,16 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
     private bool closing;
     private long reservedBytes;
 
-    /// <summary>Creates owned I/O pumps with validated budgets; fault hooks are opt-in and must never log technical context.</summary>
+    /// <summary>Validates all synchronous options before creating owned pumps; optional test seams never log technical context.</summary>
+    /// <remarks>A rejected constructor creates no asynchronous lifetime for a caller that cannot dispose it.
+    /// Test options can only shorten the default job deadline and observe this instance's worker lifecycle.</remarks>
     public LocalDiskOutputPublisher(LocalDiskOutputLimits? limits = null,
-        Func<LocalDiskOutputStep, LocalDiskOutputHookContext, CancellationToken, ValueTask>? faultHook = null)
+        Func<LocalDiskOutputStep, LocalDiskOutputHookContext, CancellationToken, ValueTask>? faultHook = null,
+        LocalDiskOutputTestOptions? testOptions = null)
     {
         this.limits = limits ?? new(); this.limits.Validate(); hook = faultHook;
+        testOptions?.Validate();
+        executor = new(testOptions);
     }
 
     /// <summary>Registers an explicitly trusted unsynced local directory, without exposing its path to Application.</summary>

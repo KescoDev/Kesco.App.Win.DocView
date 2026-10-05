@@ -32,14 +32,15 @@ public sealed partial class LocalDiskOutputPublisher
         {
             try
             {
-                return await owner.executor.RunAsync(token => PublishCoreAsync(artifact, releaseGuard, token), cancellationToken).ConfigureAwait(false);
+                return await owner.executor.RunAsync(token => PublishCoreAsync(artifact, releaseGuard, token,
+                    cancellationToken), cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { return Failure(DiskOutputIssue.Cancelled); }
             catch (DiskOutputFilesystemException error) { return Failure(error.Issue); }
         }
 
         private async ValueTask<DiskPublicationOutcome> PublishCoreAsync(IDiskOutputArtifactLease artifact,
-            IDiskOutputReleaseGuard guard, CancellationToken token)
+            IDiskOutputReleaseGuard guard, CancellationToken token, CancellationToken outerToken)
         {
             await gate.WaitAsync(token).ConfigureAwait(false);
             var commitEntered = false;
@@ -111,7 +112,14 @@ public sealed partial class LocalDiskOutputPublisher
                 }
                 return Failure(DiskOutputIssue.CollisionExhausted);
             }
-            catch (OperationCanceledException) { return confirmed is not null ? DiskPublicationOutcome.Published(confirmed) : Failure(DiskOutputIssue.Cancelled); }
+            catch (OperationCanceledException)
+            {
+                if (confirmed is not null) return DiskPublicationOutcome.Published(confirmed);
+                // The linked job token also expires independently of the still-live workflow/caller token.
+                // Keep that provenance: a healthy adapter timeout must not become a false Cancelled receipt.
+                return Failure(token.IsCancellationRequested && !outerToken.IsCancellationRequested ?
+                    DiskOutputIssue.TimedOut : DiskOutputIssue.Cancelled);
+            }
             catch (Exception error)
             {
                 if (confirmed is not null) return DiskPublicationOutcome.Published(confirmed);

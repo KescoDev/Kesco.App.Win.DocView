@@ -102,3 +102,46 @@ cancellation и multi-writer. Без production SQL/GUI/UNC/real disk-full filli
 Focused format/verify, builds Domain/Application/Infrastructure/solution, новые
 suites и указанные existing regressions; exact actual results в validation/performance.
 DIV candidates фиксируются здесь для будущего единственного shared DIV до wiring.
+
+## B14.03-C1: контракт corrections до кода — 06.10.2026
+
+Task `docs/tasks/agent-b-b14-03-lifetime-timeout-corrections.md`, assignment
+`6959801e1741afd998ae7d5ef98c1eaa3c6b547c`, actual starting
+`8df57bbebd7dcbc64e0f3409b7a03975e9daea13`; checked source completion
+`95464ffb300c64f56ecb0b114344b0977d48da1c`. Correction-only, не новый этап.
+
+**B-R1:** constructor выполняет все synchronous limits/test-option validation
+до создания executor и запуска pumps. Executor создаётся последним; при отказе
+caller не получает owner и не должен получать cleanup obligation. Regression
+наблюдает actual pump Started/Drained через narrow opt-in instance observer,
+не global counters/GC/thread heuristics. Observer exception изолируется и не
+прерывает owned pump; callback должен быть коротким, неблокирующим и без I/O.
+Valid Dispose await обоих actual pumps. No finalizer/fire-and-forget cleanup.
+
+**B-R2:** publisher сохраняет outer cancellation token отдельно от linked job
+token. Catch OCE до подтверждённого commit различает истёкший внутренний deadline
+и outer cancellation. Executor продолжает mapping необработанного OCE, в том числе
+при cancellation до входа в core. Application protocol validation не меняется.
+
+| Provenance | Owner / token | Known precommit outcome | Confirmed / ambiguous |
+| --- | --- | --- | --- |
+| Caller cancel | Execute caller → workflow operation → executor outer → linked job | Cancelled; independent cleanup | Published сохраняется; Unknown не replay |
+| Whole-batch timeout | Workflow linked operation deadline, executor outer cancelled | Publisher Cancelled; existing workflow maps Failed/TimedOut | Published сохраняется |
+| Owner close | Workflow lifetime cancellation → outer cancelled | Cancelled; Close await actual owned job | Published сохраняется |
+| Internal job deadline | Executor owns <=2 min, linked job cancelled, outer ещё live | Publisher Failed/TimedOut; successful cleanup → Ready, next permitted item executes | Published сохраняется; genuine Unknown сохраняет quarantine/reconcile |
+| Invalid Cancelled receipt | Neither job nor outer cancelled, port/hook emits unrelated OCE | Existing workflow ProtocolViolation | Protocol stop не отключается |
+
+Production default job deadline остаётся **2 min**. Для быстрых regressions
+допустим explicit `LocalDiskOutputTestOptions`: только уменьшенный finite
+JobTimeout от 1 ms до 2 min и WorkerObserver; validation до pumps. Нет нового
+executor/другого cancellation path. Отдельный real default two-minute test с
+whole-batch timeout5 min и finite external supervisor проверяет действительное
+default timeout, first item no final/clean counters и second item correct publish.
+Short-deadline tests проверяют внутренний timeout, caller cancel и late timeout
+после confirmed rename по тому же linked CTS path. Все jobs после failure await.
+
+Copy loop/buffer/budgets/Unknown reconciliation не меняются. После полной логики
+новые tests только разрешённого root, focused format/verify, required builds и
+quick/existing suites. Performance1GiB не повторять без изменений copy/allocations.
+Original handoff остаётся historical; results в correction-handoff.md, current
+validation/integration только дополняются явно correction evidence.

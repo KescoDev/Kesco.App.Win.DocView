@@ -11,10 +11,18 @@ internal sealed class BoundedDiskOutputExecutor : IAsyncDisposable
 {
     private readonly Channel<Func<ValueTask>> queue = Channel.CreateBounded<Func<ValueTask>>(8);
     private readonly Task[] workers;
+    private readonly TimeSpan jobTimeout;
+    private readonly Action<LocalDiskOutputWorkerObservation>? workerObserver;
     private int admitted;
     private int closing;
 
-    internal BoundedDiskOutputExecutor() => workers = [Task.Run(PumpAsync), Task.Run(PumpAsync)];
+    /// <summary>Creates pumps only after publisher validation; actual tasks are observed and owned until Dispose drains them.</summary>
+    internal BoundedDiskOutputExecutor(LocalDiskOutputTestOptions? testOptions)
+    {
+        jobTimeout = testOptions?.EffectiveJobTimeout ?? LocalDiskOutputTestOptions.DefaultJobTimeout;
+        workerObserver = testOptions?.WorkerObserver;
+        workers = [StartWorker(0), StartWorker(1)];
+    }
     internal int Admitted => Volatile.Read(ref admitted);
 
     internal Task<T> RunAsync<T>(Func<CancellationToken, ValueTask<T>> action, CancellationToken token)
@@ -28,7 +36,7 @@ internal sealed class BoundedDiskOutputExecutor : IAsyncDisposable
         }
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        deadline.CancelAfter(jobTimeout);
         if (!queue.Writer.TryWrite(async () =>
         {
             T? result = default;
@@ -50,10 +58,28 @@ internal sealed class BoundedDiskOutputExecutor : IAsyncDisposable
         return completion.Task;
     }
 
-    private async Task PumpAsync()
+    private Task StartWorker(int workerId)
     {
-        await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
-            await job().ConfigureAwait(false);
+        var worker = Task.Run(() => PumpAsync(workerId));
+        Observe(LocalDiskOutputWorkerState.Created, workerId);
+        return worker;
+    }
+
+    private async Task PumpAsync(int workerId)
+    {
+        Observe(LocalDiskOutputWorkerState.Started, workerId);
+        try
+        {
+            await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
+                await job().ConfigureAwait(false);
+        }
+        finally { Observe(LocalDiskOutputWorkerState.Drained, workerId); }
+    }
+
+    private void Observe(LocalDiskOutputWorkerState state, int workerId)
+    {
+        try { workerObserver?.Invoke(new(state, workerId)); }
+        catch (Exception) { /* A diagnostic observer cannot fault or orphan its owned pump. */ }
     }
 
     public async ValueTask DisposeAsync()

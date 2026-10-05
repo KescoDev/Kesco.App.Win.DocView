@@ -16,6 +16,36 @@ public sealed record LocalDiskOutputLimits(int Registrations = 32, int ActiveLea
     }
 }
 
+/// <summary>Opt-in technical correction-test seams; does not change the default two-minute production job deadline.</summary>
+/// <remarks>Only a shorter finite deadline is accepted, on the same executor linked-token path. Observer is
+/// instance-owned, receives no paths/content, and must be nonblocking without I/O. Observer exceptions are isolated
+/// from worker lifetime; neither mutable global counters nor an alternative test executor are introduced.</remarks>
+public sealed record LocalDiskOutputTestOptions(TimeSpan? JobTimeout = null,
+    Action<LocalDiskOutputWorkerObservation>? WorkerObserver = null)
+{
+    internal static TimeSpan DefaultJobTimeout => TimeSpan.FromMinutes(2);
+    internal TimeSpan EffectiveJobTimeout => JobTimeout ?? DefaultJobTimeout;
+    internal void Validate()
+    {
+        if (EffectiveJobTimeout < TimeSpan.FromMilliseconds(1) || EffectiveJobTimeout > DefaultJobTimeout)
+            throw new ArgumentException("Invalid local disk output test deadline.");
+    }
+}
+
+/// <summary>Actual owned executor task lifecycle for deterministic constructor/disposal regression evidence.</summary>
+public enum LocalDiskOutputWorkerState
+{
+    /// <summary>Task.Run returned this owned pump task; observed synchronously by its construction owner.</summary>
+    Created,
+    /// <summary>The pump entered its owned channel lifetime.</summary>
+    Started,
+    /// <summary>The pump's channel lifetime ended, before its task completes.</summary>
+    Drained
+}
+
+/// <summary>Instance-scoped technical worker identity/state, without document data or filesystem paths.</summary>
+public sealed record LocalDiskOutputWorkerObservation(LocalDiskOutputWorkerState State, int WorkerId);
+
 /// <summary>Safe local error or explicit opt-in fault injection; never carries paths or raw exception messages.</summary>
 public sealed class DiskOutputFilesystemException : Exception
 {
