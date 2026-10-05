@@ -98,6 +98,14 @@ no SQL fields/procedures/audit and does not enable the unavailable native bounda
 Standalone deletion retains private historical CAS evidence and canonical files.
 This is source-based contract screening; whole B13 runtime/GUI acceptance is pending.
 
+DIV-128 preserves only the captured included-page complement; no new server writes.
+The original remainder path uses full DocImageInsert (positive old IDs, type0,
+empty requisites, local date/time, original main flag; storage/printed omitted),
+not reduced DocImageFileUpdate. Its pure descriptor builder executes no SQL.
+Native remainder capability remains unavailable; no persons/links/fax writes are
+added to that path. Current section fingerprints include128 entries; whole-stage
+functional/GUI acceptance remains pending.
+
 B13 source correction: SqlDocumentSaveFinalizationStore now confirms reduced
 DocImageFileUpdate replacement without SetDocPersons DML; full AddDBDoc insert
 omits that batch when personCount is zero, exactly as source. Unknown native

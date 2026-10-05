@@ -11,6 +11,8 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 
 Concrete standalone composition follows [runtime assignment](document-save-runtime-assignment.md);
 portable creation/existing-source state follows [desktop assignment](document-save-desktop-assignment.md).
+Selected-page capture and the independent remainder follow
+[subset assignment](document-save-subset-assignment.md); a fragment has no page remainder.
 Merge/delete portable review and original execution gates follow
 [B13.02 assignment](document-archive-mutations-assignment.md).
 

@@ -2797,3 +2797,27 @@ B13 logic/visual: active/dirty/opening/retiring owner, concurrent acquire/stamp/
 preparation, cancel/reentrant close, shutdown drain, no metadata effects on Busy.
 Runtime/GUI/production parity пока не подтверждены.
 [Задание](features/document-archive-mutations-assignment.md).
+
+## DIV-128 — Остаток после сохранения части не восстанавливает удалённые страницы
+
+Источник: AddDBDocDialog.SetAndStartPresaveTask262–314 создаёт выбранную копию
+через ImageModel.BuildUnsafeCopy482–610 и вызывает InvertDeletedPages1293–1311
+для остатка. BuildUnsafeCopy воспроизводит прежнюю историю удаления; затем
+InvertDeletedPages вызывает RestorePage для всех pagesAll вне выбранной копии,
+включая страницы, удалённые пользователем до сохранения части. Baseline cda8bc4,
+исходники прочитаны в CP1251.
+
+Решение агента по общему делегированию DIV05.10.2026, до кода: остаток — только
+текущие включённые страницы исходного captured graph, кроме выбранных страниц,
+в текущем порядке. Ранее исключённые страницы остаются исключёнными; никакого
+изменения исходного редактора или его Undo/checkpoint не происходит. Преобразования,
+crop и аннотации остальных страниц сохраняются. Фрагмент не создаёт остаток.
+
+DataAccess: правило подготовки клиентского файла не добавляет SQL, полей,
+процедур, audit writes или серверных этапов. Второе сохранение остатка требует
+отдельной capability с исходным full DocImageInsert contract; reduced replacement
+не подставляется. Последствие: ранее удалённые страницы не появляются в остатке.
+После всей логики/визуала B13 проверить reordered/deleted/selected pages,
+аннотации, выбор всех страниц и отсутствие изменения исходного graph/history.
+Runtime/GUI/production parity пока не подтверждены.
+[Задание](features/document-save-subset-assignment.md).

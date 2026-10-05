@@ -38,6 +38,9 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
         ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Intent); Intent.Validate();
         ArgumentNullException.ThrowIfNull(Selection); Selection.Validate();
         PostSave?.Validate();
+        if (Selection.RetainPageRemainder && (Source is not EditingDocumentSaveSource ||
+            Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage))
+            throw new ArgumentException("This save route cannot own a page remainder.");
         if (OperationId == Guid.Empty || ActorId <= 0 || Links.IsDefault || Links.Length > 1024 ||
             Links.Any(x => x is null || x.Target is null || x.Target.Origin is null || x.Target.DocumentId <= 0 ||
                 x.Baseline is null || x.Baseline.DocumentId != x.Target.DocumentId || x.Baseline.ActorId != ActorId ||

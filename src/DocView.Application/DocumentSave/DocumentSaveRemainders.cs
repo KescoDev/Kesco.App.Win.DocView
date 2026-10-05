@@ -1,0 +1,197 @@
+using System.Diagnostics;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Private remainder descriptor after independently confirmed completion of its selected-page save.</summary>
+/// <remarks>The Application owner retains the actual lease. This descriptor grants no file path,
+/// current source revision, replacement, checkpoint or cleanup authority. A second save is a separate action.</remarks>
+public sealed record DocumentSaveRemainder(Guid FirstOperationId, EditingDocumentSaveSource Source,
+    DocumentSaveArtifact Artifact, DocumentSaveBackend Backend)
+{
+    /// <summary>Keeps private source metadata/fingerprints out of incidental diagnostics.</summary>
+    public override string ToString() => nameof(DocumentSaveRemainder);
+}
+
+/// <summary>Bounded independent ownership of SavePart remainder output, separate from first-save cleanup.</summary>
+/// <remarks>Created by the save composition with its actual durable journal. The editing queue registers
+/// every new remainder candidate before validation. Sixteen retained slots include failed candidates; no
+/// eviction or automatic replay. One active journal/discard action and sixteen waiting calls, with a
+/// two-minute deadline. Calls capture no UI context; callers own the returned tasks. Unknown first outcomes
+/// retain their lease. A normal runtime must refuse provider shutdown until explicit discard/transfer.
+/// In-memory ownership is not restart recovery; concrete second-save/show-copy capabilities remain separate.</remarks>
+public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger<DocumentSaveRemainders> logger)
+{
+    private const int MaximumSlots = 16;
+    private readonly IDocumentSaveJournal evidence = journal ?? throw new ArgumentNullException(nameof(journal));
+    private readonly ILogger diagnostics = logger ?? throw new ArgumentNullException(nameof(logger));
+    // Protects ownership admission and candidate publication; no dependency calls execute under this lock.
+    private readonly object sync = new();
+    private readonly Dictionary<Guid, Slot> slots = [];
+    // Serializes journal-backed user decisions and disposal; encoding registers under sync independently.
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private int admitted;
+    private sealed class Slot(DocumentSaveRequest request)
+    {
+        internal DocumentSaveRequest Request { get; } = request;
+        internal IEditingArtifactLease? Lease { get; set; }
+        internal DocumentSaveArtifact? Selected { get; set; }
+        internal DocumentSaveArtifact? Remainder { get; set; }
+        internal bool PreparationEnded { get; set; }
+    }
+
+    /// <summary>Unresolved ownership count; runtime close must not dispose the artifact provider while nonzero.</summary>
+    public int PendingCount { get { lock (sync) return slots.Count; } }
+
+    /// <summary>Returns detached metadata only after the exact first-save completed journal receipt is confirmed.</summary>
+    public Task<DocumentSaveRemainder> ReadConfirmedAsync(Guid operationId, CancellationToken token) => RunAsync(operationId,
+        "ReadRemainder", async ct =>
+        {
+            var slot = Find(operationId);
+            var entry = await evidence.ReadAsync(operationId, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested(); CheckJournal(slot, entry, completed: true);
+            lock (sync)
+            {
+                if (slot.Remainder is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+                return new DocumentSaveRemainder(operationId, (EditingDocumentSaveSource)slot.Request.Source,
+                    slot.Remainder, entry!.Backend);
+            }
+        }, token);
+
+    /// <summary>Explicitly discards only this private remainder after first-save completion or proven pre-dispatch abort.</summary>
+    /// <remarks>Unknown outcomes, active encoding and failed disposal retain the slot. Once actual disposal
+    /// begins it is observed to completion despite late cancellation, avoiding a lost cleanup task. No source,
+    /// canonical saved file, editor history or database data is changed.</remarks>
+    public async Task DiscardAsync(Guid operationId, CancellationToken token)
+    {
+        await RunAsync(operationId, "DiscardRemainder", async ct =>
+        {
+            var slot = Find(operationId);
+            var entry = await evidence.ReadAsync(operationId, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested(); CheckJournal(slot, entry, completed: false);
+            IEditingArtifactLease? lease;
+            lock (sync)
+            {
+                if (!slot.PreparationEnded) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+                lease = slot.Lease;
+            }
+            if (lease is not null) await lease.DisposeAsync().ConfigureAwait(false);
+            lock (sync) slots.Remove(operationId);
+            return true;
+        }, token).ConfigureAwait(false);
+    }
+
+    /// <summary>Reserves finite ownership before encoding; a missing owner must fail before first-save dispatch.</summary>
+    internal void Reserve(DocumentSaveRequest request)
+    {
+        request.Validate();
+        if (!request.Selection.RetainPageRemainder || request.Source is not EditingDocumentSaveSource)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        lock (sync)
+        {
+            if (slots.TryGetValue(request.OperationId, out var existing))
+            {
+                if (existing.Request != request) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+                return;
+            }
+            if (slots.Count >= MaximumSlots) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            slots.Add(request.OperationId, new(request));
+        }
+    }
+
+    /// <summary>Takes exclusive ownership immediately after encoding, before validating the candidate.</summary>
+    internal void Retain(Guid operationId, IEditingArtifactLease lease)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        lock (sync)
+        {
+            var slot = Find(operationId);
+            if (slot.Lease is not null || slots.Values.Any(other => ReferenceEquals(other.Lease, lease)))
+                throw new InvalidDataException("Remainder ownership alias.");
+            slot.Lease = lease;
+        }
+    }
+
+    /// <summary>Publishes exact selected/remainder evidence only after both outputs and source access were verified.</summary>
+    internal void Seal(Guid operationId, IEditingArtifactLease lease, DocumentSaveArtifact selected, DocumentSaveArtifact remainder)
+    {
+        selected.Validate(); remainder.Validate();
+        lock (sync)
+        {
+            var slot = Find(operationId);
+            if (!ReferenceEquals(slot.Lease, lease) || slot.Selected is not null || slot.Remainder is not null ||
+                selected.Token == remainder.Token || remainder.Token != lease.Id || remainder.Bytes != lease.Bytes ||
+                remainder.Sha256 != lease.Sha256 || remainder.Pages != lease.NativePages.Length || remainder.Format != lease.PreferredOutput)
+                throw new InvalidDataException("Remainder differs from its owned inspected output.");
+            slot.Selected = selected; slot.Remainder = remainder;
+        }
+    }
+
+    /// <summary>Ends only preparation ownership; an already transferred remainder remains separately retained.</summary>
+    internal void PreparationReleased(Guid operationId)
+    {
+        lock (sync)
+        {
+            if (!slots.TryGetValue(operationId, out var slot)) return;
+            if (slot.Lease is null) slots.Remove(operationId);
+            else slot.PreparationEnded = true;
+        }
+    }
+
+    private Slot Find(Guid operationId)
+    {
+        lock (sync)
+            return slots.TryGetValue(operationId, out var slot) ? slot :
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+    }
+
+    /// <summary>Trusts only the pinned journal operation/actor/mode/target/mask/provenance and selected output.</summary>
+    private void CheckJournal(Slot slot, DocumentSaveJournalEntry? entry, bool completed)
+    {
+        if (entry is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        DocumentSaveJournalRules.Validate(entry);
+        var request = slot.Request;
+        var expectedBackend = ((EditingDocumentSaveSource)request.Source).Baseline.Origin is SimulatorDocumentContext ?
+            DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive;
+        var expectedImage = new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+            request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
+        lock (sync)
+        {
+            if (entry.OperationId != request.OperationId || entry.ActorId != request.ActorId || entry.Mode != request.Intent.Mode ||
+                entry.ArchiveId != request.Intent.ArchiveId || entry.TargetDocumentId != request.Intent.DocumentId ||
+                entry.TargetImageId != request.Intent.ImageId || entry.Required != request.Required || entry.Backend != expectedBackend ||
+                entry.ExpectedImage != expectedImage)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            if (!completed && entry.Phase == DocumentSavePhase.Aborted) return;
+            if (entry.Phase != DocumentSavePhase.Completed || entry.Completed != entry.Required || slot.Selected is null ||
+                slot.Remainder is null || entry.Artifact != slot.Selected)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        }
+    }
+
+    /// <summary>Owns admission/deadline/serialized dependency work; logs only operation IDs, timing and error types.</summary>
+    private async Task<T> RunAsync<T>(Guid operationId, string action, Func<CancellationToken, Task<T>> run, CancellationToken token)
+    {
+        if (operationId == Guid.Empty) throw new ArgumentException("Missing remainder operation identity.");
+        if (Interlocked.Increment(ref admitted) > MaximumSlots + 1)
+        { Interlocked.Decrement(ref admitted); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        bool acquired = false; var watch = Stopwatch.StartNew(); string outcome = "Failed";
+        try
+        {
+            await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
+            try { diagnostics.LogDebug("{Operation} started for {OperationId}", action, operationId); } catch { }
+            var result = await run(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result;
+        }
+        catch (OperationCanceledException) { outcome = token.IsCancellationRequested ? "Cancelled" : "TimedOut"; throw; }
+        catch (Exception error)
+        { try { diagnostics.LogWarning("{Operation} failed for {OperationId} with {ExceptionType}", action, operationId, error.GetType().Name); } catch { } throw; }
+        finally
+        {
+            if (acquired) gate.Release(); Interlocked.Decrement(ref admitted);
+            try { diagnostics.LogInformation("{Operation} ended for {OperationId} with {Outcome} in {ElapsedMs} ms", action, operationId, outcome, watch.ElapsedMilliseconds); } catch { }
+        }
+    }
+}

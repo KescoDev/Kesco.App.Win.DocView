@@ -12,8 +12,12 @@ namespace DocView.Application;
 /// Composition must keep the provider alive while unresolved operations remain, and provide durable recovery
 /// transfer before enabling desktop/native Save. Shared drafts use their existing queue/registry reservation;
 /// no borrowed PreparedOutput, graph mutation or late revision is treated as the captured source.</remarks>
+/// <remarks>Explicit page remainders transfer to a separate bounded owner while the same editing consumer
+/// borrows source leases. This preparer's cleanup never disposes that output; the composition must resolve
+/// it explicitly before artifact-provider shutdown. A missing remainder owner rejects preparation.</remarks>
 public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, IEditingArtifactOutputPreparer outputs,
-    ILogger<DocumentSavePreparation> logger, DocumentEditingOwnerRegistry? editingOwners = null) : IDocumentSavePreparation
+    ILogger<DocumentSavePreparation> logger, DocumentEditingOwnerRegistry? editingOwners = null,
+    DocumentSaveRemainders? remainders = null) : IDocumentSavePreparation
 {
     private const int MaximumOperations = 16;
     private readonly IEditingArtifactProvider artifactProvider = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
@@ -33,7 +37,11 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         internal Task? Cleanup { get; set; }
         internal bool Releasing { get; set; }
         public void Retain(IEditingArtifactLease lease) => owner.Register(this, lease);
+        public void RetainRemainder(IEditingArtifactLease lease) => owner.RemainderOwner.Retain(Request.OperationId, lease);
+        public void SealRemainder(IEditingArtifactLease lease, DocumentSaveArtifact selected, DocumentSaveArtifact remainder) =>
+            owner.RemainderOwner.Seal(Request.OperationId, lease, selected, remainder);
     }
+    private DocumentSaveRemainders RemainderOwner => remainders ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
 
     /// <inheritdoc />
     public Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token)
@@ -50,6 +58,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
                 return previous.Completion.Task;
             }
             if (entries.Count >= MaximumOperations) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            if (request.Selection.RetainPageRemainder) RemainderOwner.Reserve(request);
             var entry = new Entry(this, request); entries.Add(request.OperationId, entry);
             // The owned task also builds potentially 100,000 page metadata records away from a caller's UI context.
             // It always runs its completion handler, including cancellation before the first native request.
@@ -181,6 +190,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             }
         }
         if (failed) throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
+        if (entry.Request.Selection.RetainPageRemainder) RemainderOwner.PreparationReleased(entry.Request.OperationId);
         lock (sync) entries.Remove(entry.Request.OperationId);
     }
 }

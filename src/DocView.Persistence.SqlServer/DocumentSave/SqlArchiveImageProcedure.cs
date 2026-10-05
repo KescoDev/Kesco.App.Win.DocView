@@ -12,7 +12,7 @@ namespace DocView.Persistence.SqlServer;
 /// name, parameter types, optional omissions and driver size inference. It does not normalize private values,
 /// introduce a transaction or make scanner dates into SQL parameters. Copy/move/replication require their own
 /// source-defined routes; this builder does not claim that they share the image-insert protocol.</remarks>
-internal static class SqlArchiveImageProcedure
+internal static partial class SqlArchiveImageProcedure
 {
     /// <summary>Exact active wrapper procedure name; its original SQL schema resolution remains unchanged.</summary>
     internal const string Name = "sp_ИзображенияДокументов_InsUpd";
@@ -23,13 +23,9 @@ internal static class SqlArchiveImageProcedure
     internal static ImmutableArray<DatabaseProcedureParameter> Build(DocumentSaveRequest request, DocumentSaveStage stage, string basename)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); ArgumentNullException.ThrowIfNull(stage);
-        stage.Artifact.Validate();
-        string format = stage.Artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";
-        if (stage.Token == Guid.Empty || stage.ArchiveId != request.Intent.ArchiveId || stage.Artifact.Format != request.Selection.Format ||
-            basename is null || basename.Length != 41 || basename[0] != '~' || basename[37] != '.' ||
-            !Guid.TryParseExact(basename.AsSpan(1, 36), "D", out var fileId) || fileId == Guid.Empty ||
-            !basename.AsSpan(38).Equals(format, StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Original save requires an exact owned stage basename.");
+        string format = ValidateOwnedStage(stage, basename);
+        if (stage.ArchiveId != request.Intent.ArchiveId || stage.Artifact.Format != request.Selection.Format)
+            throw new ArgumentException("Original save requires its captured archive/output format.");
         var intent = request.Intent;
         var parameters = ImmutableArray.CreateBuilder<DatabaseProcedureParameter>();
         parameters.Add(new("@КодАрхиваИзображений", SqlDbType.Int, stage.ArchiveId));
@@ -65,6 +61,18 @@ internal static class SqlArchiveImageProcedure
         parameters.Add(new("@ТипИзображения", SqlDbType.Char, format));
         parameters.Add(new("@Страниц", SqlDbType.Int, stage.Artifact.Pages));
         return parameters.ToImmutable();
+    }
+
+    /// <summary>Checks finite closed-stage shape and the original ~GUID extension, without opening files or authorizing SQL.</summary>
+    private static string ValidateOwnedStage(DocumentSaveStage stage, string basename)
+    {
+        ArgumentNullException.ThrowIfNull(stage); stage.Artifact.Validate();
+        string format = stage.Artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";
+        if (stage.Token == Guid.Empty || stage.ArchiveId <= 0 || basename is null || basename.Length != 41 ||
+            basename[0] != '~' || basename[37] != '.' || !Guid.TryParseExact(basename.AsSpan(1, 36), "D", out var fileId) ||
+            fileId == Guid.Empty || !basename.AsSpan(38).Equals(format, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Original save requires an exact owned stage basename.");
+        return format;
     }
 
     /// <summary>Reads only actual positive Int32 observations as the legacy wrapper did, without inventing missing IDs.</summary>

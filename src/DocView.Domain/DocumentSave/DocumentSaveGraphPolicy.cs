@@ -6,7 +6,7 @@ namespace DocView.Domain;
 /// <remarks>Called by the shared editing consumer for B13 preparation. Stable included page IDs determine output
 /// order; original annotation snapshots remain attached only to those pages. Output choices/crop are detached
 /// recipes, not dirty checkpoints, native-fidelity proof or server authority. No bitmap or file is allocated.</remarks>
-public static class DocumentSaveGraphPolicy
+public static partial class DocumentSaveGraphPolicy
 {
     /// <summary>Selects included pages and applies the captured native-coordinate fragment and output choices.</summary>
     public static DocumentEditingSnapshot Capture(DocumentEditingSnapshot source, DocumentSaveSelection selection)

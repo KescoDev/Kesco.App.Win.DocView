@@ -11,6 +11,10 @@ internal interface IDocumentSaveArtifactReceiver
 {
     /// <summary>Retains the newly created lease until a proven abort or confirmed required save completion.</summary>
     void Retain(IEditingArtifactLease lease);
+    /// <summary>Transfers a separate remainder candidate before validation; first-save cleanup cannot dispose it.</summary>
+    void RetainRemainder(IEditingArtifactLease lease);
+    /// <summary>Publishes both inspected outputs after source authority has been rechecked.</summary>
+    void SealRemainder(IEditingArtifactLease lease, DocumentSaveArtifact selected, DocumentSaveArtifact remainder);
 }
 
 /// <summary>Registry-only revision-bound output transfer in the same queue as all editing mutations and closes.</summary>
@@ -40,7 +44,10 @@ public sealed partial class DocumentEditingSession
         if (access.Properties.Signatures.IsDefault || access.Properties.Signatures.Any(signature => signature.ImageId == access.Image.ImageId) ||
             provider is not IEditingArtifactOutputPreparer outputs)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-        var captured = DocumentSaveGraphPolicy.Capture(Capture().Graph, action.Request.Selection);
+        var snapshot = Capture().Graph;
+        var split = action.Request.Selection.RetainPageRemainder ? DocumentSaveGraphPolicy.CaptureSplit(snapshot, action.Request.Selection) : null;
+        if (split is { Remainder: null }) throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
+        var captured = split?.Selected ?? DocumentSaveGraphPolicy.Capture(snapshot, action.Request.Selection);
         var expected = captured.Pages.Select(page => EditingOutputGeometryPolicy.For(page, captured.Format)).ToImmutableArray();
         var candidate = await outputs.PrepareNativeOutputAsync(captured, artifacts.Values.ToImmutableArray(), token).ConfigureAwait(false);
         if (candidate is null || artifacts.Values.Any(lease => ReferenceEquals(lease, candidate)) ||
@@ -58,6 +65,27 @@ public sealed partial class DocumentEditingSession
             if (!EditingOutputGeometry.MatchesPrepared(candidate.NativePages[index], expected[index], captured.Format))
                 throw new InvalidDataException("Save output geometry differs from its captured editing graph.");
         }
+        IEditingArtifactLease? remainder = null;
+        if (split?.Remainder is { } remaining)
+        {
+            remainder = await outputs.PrepareNativeOutputAsync(remaining, artifacts.Values.ToImmutableArray(), token).ConfigureAwait(false);
+            if (remainder is null || ReferenceEquals(remainder, candidate) || artifacts.Values.Any(lease => ReferenceEquals(lease, remainder)) ||
+                preparedArtifacts.Any(lease => ReferenceEquals(lease, remainder)))
+                throw new InvalidDataException("Remainder preparation returned no independent output.");
+            action.Receiver.RetainRemainder(remainder);
+            ValidateArtifact(remainder);
+            if (remainder.Bytes > 1024L * 1024 * 1024 || remainder.Id == candidate.Id || artifacts.ContainsKey(remainder.Id) ||
+                preparedArtifacts.Any(lease => lease.Id == remainder.Id) || remainder.PreferredOutput != remaining.Format ||
+                remainder.NativePages.Length != remaining.Pages.Length)
+                throw new InvalidDataException("Remainder differs from the captured included-page complement.");
+            for (int index = 0; index < remaining.Pages.Length; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                var geometry = EditingOutputGeometryPolicy.For(remaining.Pages[index], remaining.Format);
+                if (!EditingOutputGeometry.MatchesPrepared(remainder.NativePages[index], geometry, remaining.Format))
+                    throw new InvalidDataException("Remainder geometry differs from the captured graph.");
+            }
+        }
         var confirmed = await authorization.RecheckAsync(access, token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed.Availability != DocumentEditingAvailability.Available)
         {
@@ -65,6 +93,10 @@ public sealed partial class DocumentEditingSession
             throw new DocumentSaveOperationException(confirmed.Availability == DocumentEditingAvailability.Denied ?
                 DocumentSaveIssue.Denied : DocumentSaveIssue.Conflict);
         }
+        if (remainder is not null)
+            action.Receiver.SealRemainder(remainder,
+                new(candidate.Id, candidate.PreferredOutput, candidate.NativePages.Length, candidate.Bytes, candidate.Sha256),
+                new(remainder.Id, remainder.PreferredOutput, remainder.NativePages.Length, remainder.Bytes, remainder.Sha256));
         return candidate;
     }
 }

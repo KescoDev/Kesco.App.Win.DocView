@@ -75,12 +75,19 @@ public sealed record DocumentSaveArtifact(Guid Token, EditingOutputFormat Format
 public sealed record DocumentSaveSelection(EditingOutputFormat Format, ImmutableArray<Guid> EditingPages,
     ImmutableArray<int> ClientPageIndices, EditingOutputOptions? Options = null, EditingRectangle? Fragment = null)
 {
+    /// <summary>Requests an independently owned included-page remainder for the source SavePart continuation.</summary>
+    /// <remarks>Only an explicit editing-page subset supports this choice. It grants no replacement,
+    /// checkpoint or source cleanup authority; the Application owner retains the output separately.</remarks>
+    public bool RetainPageRemainder { get; init; }
+
     /// <summary>Rejects malformed, ambiguous or unbounded selection without guessing page numbers or crop units.</summary>
     public void Validate()
     {
         if (!Enum.IsDefined(Format) || EditingPages.IsDefault || ClientPageIndices.IsDefault ||
             EditingPages.Length > DocumentEditingState.MaximumPages || ClientPageIndices.Length > DocumentEditingState.MaximumPages ||
-            !EditingPages.IsEmpty && !ClientPageIndices.IsEmpty || EditingPages.Any(id => id == Guid.Empty) ||
+            !EditingPages.IsEmpty && !ClientPageIndices.IsEmpty ||
+            RetainPageRemainder && (EditingPages.IsEmpty || !ClientPageIndices.IsEmpty || Fragment is not null) ||
+            EditingPages.Any(id => id == Guid.Empty) ||
             EditingPages.Distinct().Count() != EditingPages.Length || ClientPageIndices.Any(index => index < 0) ||
             ClientPageIndices.Distinct().Count() != ClientPageIndices.Length ||
             Options?.Format is { } chosen && chosen != Format ||

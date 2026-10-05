@@ -22,10 +22,10 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
 
     private StandDocumentSaveRuntime(SimulatorDocumentContext context, StandDocumentSaveBoundary boundary,
         ProcessEditingArtifactProvider artifacts, DocumentEditingOwnerRegistry owners, DocumentEditingAccessService access,
-        DocumentSaveCoordinator saves, StandDocumentPageRenderer renderer, ILoggerFactory logging)
+        DocumentSaveCoordinator saves, DocumentSaveRemainders remainders, StandDocumentPageRenderer renderer, ILoggerFactory logging)
     {
         Context = context; Boundary = boundary; Artifacts = artifacts; EditingOwners = owners; EditingAccess = access;
-        Saves = saves; this.renderer = renderer; logger = logging.CreateLogger<StandDocumentSaveRuntime>();
+        Saves = saves; Remainders = remainders; this.renderer = renderer; logger = logging.CreateLogger<StandDocumentSaveRuntime>();
         CreationReview = new(boundary, logging.CreateLogger<DocumentCreationReviewService>());
         CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
         Content = new(boundary, boundary, renderer, logging.CreateLogger<DocumentContentCatalog>());
@@ -44,6 +44,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     public DocumentEditingAccessService EditingAccess { get; }
     /// <summary>Whole-phase one-shot save/recovery queue; callers own their awaited tasks and view cancellation.</summary>
     public DocumentSaveCoordinator Saves { get; }
+    /// <summary>Separately retained SavePart outputs; explicit resolution is required before provider shutdown.</summary>
+    public DocumentSaveRemainders Remainders { get; }
     /// <summary>Current standalone image deletion and exact historical recovery; no physical deletion or native provider.</summary>
     public DocumentImageDeletionService ImageDeletion { get; }
     /// <summary>Current explicit creation facts and normalization/confirmation workflow for stand dialogs.</summary>
@@ -83,16 +85,17 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<DocumentEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>(),
                 fullPageCacheOptions: new DocumentFullPageCacheOptions(Enabled: false));
             owners = new(factory, logging.CreateLogger<DocumentEditingOwnerRegistry>());
-            var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners);
             var staging = new StandDocumentSaveStaging(artifacts, options.WorkerExecutable,
                 logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
             var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,
                 logging.CreateLogger<ProcessDocumentSaveJournal>(), options.JournalRoot);
+            var remainders = new DocumentSaveRemainders(journal, logging.CreateLogger<DocumentSaveRemainders>());
+            var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners, remainders);
             saves = new(boundary, preparation, staging, journal, boundary, boundary, new StandFollowUps(context),
                 logging.CreateLogger<DocumentSaveCoordinator>());
             renderer = new(boundary, context, provider, logging.CreateLogger<StandDocumentPageRenderer>());
             linked.Token.ThrowIfCancellationRequested();
-            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, access, saves, renderer, logging);
+            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, access, saves, remainders, renderer, logging);
             try { logger.LogInformation("Standalone save runtime opened in {ElapsedMs} ms", watch.ElapsedMilliseconds); } catch { }
             return runtime;
         }
@@ -120,11 +123,13 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     private async Task DrainAsync()
     {
         var watch = Stopwatch.StartNew();
+        if (Remainders.PendingCount != 0) throw new DocumentContentException("Завершите обработку остатка страниц перед закрытием.");
         await EditingOwners.DisposeAsync().ConfigureAwait(false);
-        lock (shutdownSync) dependenciesStopping = true;
         var failures = new List<Exception>();
         try { await ImageDeletion.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        if (Remainders.PendingCount != 0) throw new DocumentContentException("Завершите обработку остатка страниц перед закрытием.");
+        lock (shutdownSync) dependenciesStopping = true;
         try { await renderer.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Artifacts.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try

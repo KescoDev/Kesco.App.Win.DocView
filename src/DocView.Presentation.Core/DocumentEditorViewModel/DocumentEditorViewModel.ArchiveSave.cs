@@ -12,7 +12,7 @@ public sealed partial class DocumentEditorViewModel
     /// a delayed crop from another revision/page is rejected. Actual registry preparation rechecks authority and
     /// revision in its sole consumer. No pixels, file, history, checkpoint or remainder mutation is created.</remarks>
     public EditorArchiveSaveIntent CaptureArchiveSave(DocumentEditingAccess baseline, bool selectedOnly,
-        EditorCropIntent? fragment = null)
+        EditorCropIntent? fragment = null, bool retainPageRemainder = false)
     {
         ArgumentNullException.ThrowIfNull(baseline);
         if (!CanEdit || State is not { } current || view.Subscription.Current is not { IsClosed: false } publication ||
@@ -33,7 +33,8 @@ public sealed partial class DocumentEditorViewModel
             ids = current.Graph.Pages.Where(page => page.IsIncluded && selection.Contains(page.Id)).Select(page => page.Id).ToImmutableArray();
             if (ids.IsEmpty) throw new ArgumentException("No included pages selected.");
         }
-        var output = new DocumentSaveSelection(current.Graph.Format, ids, [], Fragment: fragment?.SourceBounds);
+        var output = new DocumentSaveSelection(current.Graph.Format, ids, [], Fragment: fragment?.SourceBounds)
+        { RetainPageRemainder = retainPageRemainder };
         _ = DocumentSaveGraphPolicy.Capture(current.Graph, output);
         var capture = new EditorArchiveSaveIntent(new(view.Owner.DraftId, current.Graph.Revision, baseline), output);
         capture.Validate(); return capture;

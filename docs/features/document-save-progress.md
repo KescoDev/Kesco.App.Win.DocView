@@ -148,6 +148,28 @@ PASS/0SKIP1s and migration-plan consistency passed. Native settings/template and
 Similar are composed explicitly; stand type reader/options stay independent.
 New B13 functional/GUI tests remain scheduled after all logic and visual.
 
+Selected-page/remainder slice05.10.2026 follows
+[subset assignment](document-save-subset-assignment.md). Domain captures both
+metadata recipes in current included order, preserving remainder source choices
+and annotations without resurrecting excluded pages (DIV-128). Portable one-based
+range/multiple chooser rejects empty/all-page SavePart. The shared editing queue
+encodes selected/remainder outputs sequentially from one revision and transfers
+each candidate before validation. A separately bounded Application owner retains
+the remainder beyond first-save cleanup; exact completed journal proof is required
+for readiness. Explicit discard requires Completed/Aborted proof and finished
+preparation; unknown outcomes and failed disposal retain ownership. Stand runtime
+exposes this owner and refuses provider shutdown while pending outputs exist.
+Normal ownership is implemented; restart remainder reconstruction, concrete second
+save/show-copy actions and source-shaped desktop composition remain pending.
+The pure native remainder descriptor preserves full DocImageInsert parameters,
+omissions and local time; it makes no SQL call and does not enable native mutation.
+Whole B13 visual/tests/GUI remain pending; no stage-completion claim.
+
+Validation of this slice: focused format/verify passed; final full Release build
+0warnings/errors8.52s. Existing architecture/MVVM/editor-state regressions35PASS,
+0SKIP/0FAIL2s. Migration plan consistency passed and128 section fingerprints
+matched. New remainder/deletion/save/SQL/UNC/GUI acceptance has not run.
+
 Image-deletion logic slice: standalone current metadata removal and immutable
 historical proof share one private whole-record CAS; canonical ownership/files
 and previous save proofs are retained. Exact-ID recovery is read-only, deleted
