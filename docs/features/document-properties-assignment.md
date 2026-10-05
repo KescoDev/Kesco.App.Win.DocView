@@ -115,7 +115,8 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
   electronic target не меняется; СвязиТиповДокументов задаёт cardinality и ancestor
   matching. Процедура распространяет rights через unprotected chains, вычисляет
   order и может изменять autodate. Link receipt возвращает фактически сохранённую
-  relation, не просто true от Exec. Её inner transaction не заменяет outer guard.
+  relation, не просто true от Exec. Native client не добавляет outer transaction;
+  read-only preflight не является atomic CAS. [Исправление](document-link-pattern-restoration.md).
 - Link trigger очищает redundant general link при field link, снимает field при
   отсутствии data, обновляет child autodate и accounting/stock correction relations.
   Удаление/order идут через vwСвязиДокументовПорядок, где signed EForm закрывает
@@ -249,13 +250,12 @@ rights list, Chromium handoffs и stage composition, затем tests/GUI/debug.
 
 ## Реализованные контракты и границы следующих этапов
 
-- Links: реализованы typed read/check/add/delete/order ports, raw dependency locking
-  вокруг исходных procedures/trigger side effects, authorized receipts и cycle privacy.
-  DIV-075: captured root/target contexts, endpoint property baselines, exact link
-  revisions; transactional bounded ancestor/descendant traversal (4096 documents /
-  16384 relations), direct/reverse/indirect enum без hidden details. General popup
-  deletion запрещает field links; source sp_MakeDocsLink + trigger выполняются
-  внутри outer transaction, receipt читает actual post-trigger relation.
+- Links: typed read/check/add/delete/order ports и cycle privacy. DIV-075 native
+  strategy05.10.2026 restored: original sp_CheckDocsLink/sp_MakeDocsLink,
+  original view DELETE/one-column order UPDATE, no custom graph/outer transaction.
+  Captured full preflight и canonical receipts не обещают атомарной авторизации.
+  Native desktop create поддерживает только general links; field writes принадлежат
+  server web forms. [Source assignment](document-link-pattern-restoration.md).
 - Properties: Core Similar warning до write и typed merge handoff в B13 добавлены;
   role/historical-validity display и lazy directory names реализованы. Source-shaped
   View, detached selection/confirmation adapters и SQL stage composition подключены;

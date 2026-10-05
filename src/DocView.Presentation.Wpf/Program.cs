@@ -1,4 +1,4 @@
-﻿using DocView.Application;
+using DocView.Application;
 using DocView.DataAccess;
 using System.IO;
 using DocView.Infrastructure;
@@ -239,7 +239,7 @@ internal static class Program
         var sendService = new MessageSendService(sendStore, batch, logging.CreateLogger<MessageSendService>());
         var composeService = new MessageComposeService((IMessageComposeReader)sendStore);
         MainWindow? main = null;
-        var linkService = database is null ? null : new DocumentLinkService(new SqlDocumentLinkStore(database), propertyService!, logging.CreateLogger<DocumentLinkService>());
+        var linkService = database is null ? null : new DocumentLinkService(new SqlDocumentLinkStore(database, database), propertyService!, logging.CreateLogger<DocumentLinkService>());
         var similarity = database is null ? null : new SimilarDocumentService(new SqlSimilarDocumentReader(database), logging.CreateLogger<SimilarDocumentService>());
         var propertyPersons = database is null ? null : new DocumentPropertyPersonsService(new SqlDocumentPropertyPersonsReader(database), logging.CreateLogger<DocumentPropertyPersonsService>());
         var documentRights = database is null ? null : new DocumentRightsService(new SqlDocumentRightsReader(database), logging.CreateLogger<DocumentRightsService>());

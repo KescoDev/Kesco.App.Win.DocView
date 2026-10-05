@@ -8,6 +8,18 @@ Production parity
 
 ## Автоматизированное покрытие
 
+05.10.2026 native link strategy изменена по уточнению server-visible patterns:
+[source restoration assignment](document-link-pattern-restoration.md). Original
+sp_CheckDocsLink/sp_MakeDocsLink и view order/delete заменяют собственный graph/
+outer transaction. Исторический общий прогон ниже подтверждает прежний срез;
+он не является проверкой новой границы. Focused native/fix regressions уже34 PASS/
+0SKIP6s; итоговый расширенный прогон48 PASS/0SKIP13s. Full Release build
+0warnings/errors6.65s, focused format/verify PASS. Supervised native GUI PASS98.4s
+до проверки actual exit0: actual add/delete relation, owner close, deferred editor
+без invented save. Родитель подтвердил Restored=true для125/126. Artifacts только
+TEMP `docview-properties-ui-9142c811dd1d46dfad8e4f963550c68d`, не Git.
+Production parity и измеренный процент визуального совпадения не заявлены.
+
 В фазе тестирования добавлены 14 файлов:
 
 | Область | Тесты и проверяемый контракт |

@@ -93,6 +93,14 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+- DIV-075/078: restored native graph RPC/return observation и general creation,
+  original autocommit view deletion/order; own Graph и outer serializable/range
+  locks удалены. Native desktop не создаёт field links вне active original route.
+  Current preflight/actual-ID history не объявляются atomic authorization.
+  [Задание](../features/document-link-pattern-restoration.md),48 focused tests PASS/
+  0SKIP13s, rollback-only SQL; supervised **native SQL** GUI PASS98.4s/actual exit0,
+  parent Restored=true125/126. Historical CSV Status не переписывается как общий
+  contract PASS; source regression и production/SQL2008R2 parity различаются.
 - DIV-028: native original Save/Rename/Delete разъединены; name/employee/XML
   writes только при Save, Rename пишет только name. Original conflict-delete
   order/@@IDENTITY сохранены, no client outer/ambient transaction. Confirmed

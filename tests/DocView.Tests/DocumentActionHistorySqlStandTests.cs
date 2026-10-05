@@ -65,7 +65,7 @@ public sealed class DocumentActionHistorySqlStandTests
     {
         var properties = new DocumentPropertyService(new SqlDocumentPropertyStore(db), NullLogger<DocumentPropertyService>.Instance);
         var signatures = new DocumentSignatureService(new SqlDocumentSignatureStore(db), NullLogger<DocumentSignatureService>.Instance);
-        var links = new DocumentLinkService(new SqlDocumentLinkStore(db), properties, NullLogger<DocumentLinkService>.Instance);
+        var links = new DocumentLinkService(new SqlDocumentLinkStore(db, db), properties, NullLogger<DocumentLinkService>.Instance);
         var actions = new DocumentActionHistoryService(properties, signatures, NullLogger<DocumentActionHistoryService>.Instance, new Confirmation(), links);
         return (new(new(new SqlWorkBatchStore(db), NullLogger<WorkBatchService>.Instance), documents: actions), properties, signatures, links);
     }

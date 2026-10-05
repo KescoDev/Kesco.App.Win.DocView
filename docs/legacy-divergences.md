@@ -1554,6 +1554,20 @@ Popup не удаляет field link, как source MenuList; отдельные
 измерения и согласованной настройки. Нет DDL, retry или обхода исходных triggers.
 Статус: решение до implementation; tests/GUI и SQL runtime pending.
 
+Уточнение05.10.2026 перед исправлением по последнему правилу пользователя:
+native client возвращается к original sp_CheckDocsLink/sp_MakeDocsLink и
+autocommit view DELETE/one-column order UPDATE, без собственных graph walk/
+serializable outer transaction/range locks. Return parameter читается после
+полного RPC; hidden cycle payload отбрасывается. Full captured preflight и
+actual post-read остаются read-only checks, не обещанием атомарной авторизации.
+Desktop native create поддерживает только original general link(@FildID NULL);
+field link mutation остаётся server-web workflow. Нет новых column writes,
+audit assignment или повторов неизвестного результата. Partial/unknown result
+не создаёт history receipt. Это заменяет старую native transaction стратегию
+этого DIV, не снимая safe category/rights/current revision требований.
+[Source assignment](features/document-link-pattern-restoration.md); implementation/
+native regressions pending на момент записи решения.
+
 ## DIV-076 — История реквизитов сохраняет целое действие и повторно проверяет доступ
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
@@ -1605,6 +1619,13 @@ form-save контракта; она инвалидирует redo. Для recre
 проверяется как самостоятельный currently visible card; Work/Shared origins,
 если они были исходными, сохраняют свои ограничения (DIV-076).
 Статус: Application/Core implementation добавлена; tests/SQL/GUI pending.
+
+Уточнение05.10.2026: история сохраняет whole-action/actual-ID semantics при
+исходных серверных границах DIV-075. Swap — один original order-column UPDATE,
+без новой client transaction; read-only full preflight не называется atomic CAS.
+После неизвестного commit/неподтверждённого canonical receipt replay не разрешён;
+server rights/autodate/audit не компенсируются клиентом.
+[Source assignment](features/document-link-pattern-restoration.md).
 
 ## DIV-079 — Дочерняя веб-форма получает явный договор и корректные параметры
 

@@ -8,11 +8,11 @@ namespace DocView.Application;
 /// <summary>B11 relation port; DataAccess retains every connection/transaction and original server rules own side effects.</summary>
 public interface IDocumentLinkStore
 {
-    /// <summary>Checks a bounded graph under the two captured origins, returning no hidden path metadata.</summary>
+    /// <summary>Uses the provider's original graph contract under captured origins, returning no hidden path metadata.</summary>
     Task<DocumentLinkCheck> CheckAsync(DocumentLinkProposal proposal, CancellationToken token);
     /// <summary>Reads one exact visible relation attached to the authorized source card; unknown IDs yield null.</summary>
     Task<DocumentLinkRelation?> ReadAsync(DocumentLinkScope scope, int linkId, CancellationToken token);
-    /// <summary>Rechecks captured revisions and graph under locks, then calls the original procedure in one transaction.</summary>
+    /// <summary>Rechecks captured revisions and invokes the original procedure with its own effect/transaction boundaries.</summary>
     Task<DocumentLinkReceipt> AddAsync(DocumentLinkReview expected, CancellationToken token);
     /// <summary>Conditionally deletes only the exact general relation through the original writable view.</summary>
     Task<DocumentLinkReceipt> DeleteAsync(DocumentLinkSnapshot expected, CancellationToken token);
@@ -30,7 +30,7 @@ public sealed class DocumentLinkException(string operationId, bool mayHaveCommit
 
 /// <summary>Application orchestration for source link picker and popup add/delete/order commands.</summary>
 /// <remarks>Caller owns returned tasks and serializes a card's commands. Reads/reviews are detached; the provider closes
-/// the race between preflight and write with conditional transactions. Finite deadline, cancellation, structured safe-ID
+/// rechecks current facts without promising that separate native observations are atomic. Finite deadline, cancellation, structured safe-ID
 /// logging, no UI context, implicit retry, message send or history mutation. Views never implement graph rules.</remarks>
 public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentPropertyService properties, ILogger<DocumentLinkService> logger)
 {

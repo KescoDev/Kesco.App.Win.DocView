@@ -380,14 +380,17 @@ source word-prefix hints. Each explicit choice inserts one row through the
 original recent-use view/trigger in an owned transaction. The existing trigger
 retains UTC timestamps and its 200-person cap; no schema object is created or changed.
 
-B11 property/signature/link stores use DataAccess-owned conditional transactions
-and preserve original writable views/procedures/triggers. Signature receipts include
-canonical post-trigger state before commit. Link checks return only obstruction kinds,
-not hidden path metadata; bounded ancestor/descendant range locking protects source
-NOLOCK reads before sp_MakeDocsLink. Selected order/delete rows compare full revisions.
+B11 property/signature stores currently use DataAccess-owned conditional transactions;
+their server-pattern review remains separate. Native link operations now preserve
+original sp_CheckDocsLink/sp_MakeDocsLink and autocommit view order/delete boundaries,
+with no custom graph/outer transaction/range locks. Graph return is read after
+the entire RPC, without hidden path metadata. Full endpoint/selected-row preflight
+is read-only and not atomic authority. Normal creates return actual positive IDs,
+and uncertain responses never produce fake history receipts. Native field creation
+is refused: the original desktop supplies NULL; field writes belong to web forms.
 ScopedSql namespaces provider-owned variables for independent root/target contexts,
 preserving quoted strings/XML attributes. Read-only linked-search previews cannot write;
-shared membership/grants remain locked. No DDL/build schema checks or write retries.
+shared membership/grants retain their owning provider rules. No DDL/build schema checks or write retries.
 SqlDocumentPropertyPersonsReader reads authorized person names and original card
 interval validity (From inclusive, To exclusive) without whole-directory loading.
 SqlElectronicFormCreationReader uses named form-present types and the original

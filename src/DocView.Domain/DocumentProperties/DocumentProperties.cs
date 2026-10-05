@@ -38,7 +38,8 @@ public sealed record DocumentPropertySignature(int Id, int? ImageId, int ActorId
 
 /// <summary>Bounded immutable authorized edit baseline, including facts that can invalidate permission during review.</summary>
 /// <remarks>Provider materializes this for the captured read origin. All arrays are immutable; full equality, not only
-/// ModifiedAt, participates in concurrency control. Store must independently recheck it under write locks.</remarks>
+/// ModifiedAt, participates in concurrency control. Stores independently recheck it within their owning original
+/// provider workflow; a separate read-only preflight does not promise atomic write authority.</remarks>
 public sealed record DocumentPropertySnapshot(int DocumentId, int ActorId, DocumentPropertyValues Values,
     DateTime? PersistedDate, int SavedBy, int ModifiedBy, DateTime ModifiedAt, DateTime SavedAt,
     ImmutableArray<DocumentPropertyPerson> Persons, ImmutableArray<DocumentPropertySignature> Signatures,

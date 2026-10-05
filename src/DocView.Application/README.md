@@ -274,6 +274,9 @@ review without changing found results or merging documents. Stage wiring/coverag
 
 DocumentLinkService captures both endpoint origins/revisions and safe graph categories;
 add/delete/order receipts describe actual relations after source trigger effects.
+Native providers use original graph/procedure and view mutations with their own
+effect boundaries. A separate current preflight is not an atomic authorization
+promise; failed/lost responses require explicit reconciliation before replay.
 DocumentActionHistoryService replays atomic metadata/person actions and own signatures
 through current rights and conditional providers. WorkHistory shares these LIFO stacks
 with placement/message actions; redo updates actual signature IDs/dates. Financial or
