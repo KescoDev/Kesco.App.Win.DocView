@@ -331,3 +331,9 @@ event2203 crosses the common redaction pipeline; counter failure never replaces
 the operation result. There is no new timer/sampler. Supported B12 native/GUI
 acceptance is now recorded in [the acceptance ledger](../../docs/features/document-editor-acceptance.md);
 hardware GPU, wider fidelity and production contracts remain explicit gates.
+
+StandDocumentSaveBoundary exposes explicit missing-group continuation only for its
+private namespace. Immutable attempt captures precede effects; current canonical
+content and targets are rechecked, confirmed groups skipped, and actual prefixes
+retained. No native SQL continuation or file replay is enabled. Whole-stage tests
+and recovery-window integration remain pending.

@@ -2897,3 +2897,27 @@ master/file capability остаётся gated. Стенд сохраняет с�
 несколько заменяемых изображений, подписи/history, changed capture, crash и recovery.
 Runtime/GUI/production parity пока не подтверждены.
 [Задание](features/document-save-printed-replacement-assignment.md).
+
+## DIV-132 — Явное завершение обязательных действий после частичного сохранения
+
+Источник: baseline cda8bc4, AddDBDocDialog.buttonOK_Click818–852 возвращает ошибку
+при SetDocPersons после подтверждённых IDs; SaveToArchiveComponent.dialog_DialogEvent
+141–208 и SaveFaxComponent.OnDocumentSaved22–28 продолжают раздельные действия.
+Legacy не имеет устойчивой отдельной review/approval для уже записанного файла.
+
+Решение агента по делегированию любого DIV05.10.2026, до кода: добавить явную
+review/approval только для standalone capability. Показывать реальные сохранённые
+IDs, подтверждённые/незавершённые группы и актуальные целевые документы; продолжать
+только недостающие группы после нового подтверждения. Не реконструировать запрос
+сохранения, не повторять файл и завершённые группы. Каждая попытка имеет свежий GUID,
+неизменяемый capture актуальной private revision до эффектов и не исполняется дважды.
+После ошибки доступна новая явная review фактического состояния, а не автоматический
+retry. Recovery остаётся только чтением, optional follow-ups не повторяются.
+
+DataAccess: native adapter не реализует этот optional port. SQL/RPC/column writes,
+server-owned audit/defaults/transactions не меняются; новый native DB workflow не
+разрешён. Private simulator CAS не является native idempotency/production parity.
+Проверки после всей B13 logic/visual: partial persons/links/fax, stale review,
+повтор attempt GUID, crash/lost response/cancel, отсутствующий journal/content,
+отзыв доступа, concurrent CAS, сохранение IDs/proofs и конечный GUI recovery.
+[Задание](features/document-save-completion-continuation-assignment.md).

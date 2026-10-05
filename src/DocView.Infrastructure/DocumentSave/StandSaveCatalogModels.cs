@@ -20,6 +20,8 @@ internal sealed record StandSaveCatalog(Guid CatalogId, int ActorId, int Archive
     public ImmutableArray<StandFaxSource> FaxSources { get; init; } = [];
     /// <summary>Immutable whole-form replacements; retained old content files are not ordinary deletion receipts.</summary>
     public ImmutableArray<StandPrintedReplacement> PrintedReplacements { get; init; } = [];
+    /// <summary>Immutable explicit missing-group approvals; restart never executes these historical records.</summary>
+    public ImmutableArray<StandCompletionAttempt> CompletionAttempts { get; init; } = [];
     public override string ToString() => nameof(StandSaveCatalog);
 }
 
@@ -143,4 +145,12 @@ internal sealed record StandCatalogCompletion(DocumentPropertySnapshot? Properti
 internal sealed record StandCatalogRevision(StandSaveCatalog State, string Sha256)
 {
     public override string ToString() => nameof(StandCatalogRevision);
+}
+
+/// <summary>Private flattened current-state approval captured before missing-group effects, without executable save input.</summary>
+internal sealed record StandCompletionAttempt(Guid AttemptId, Guid OperationId, long ReviewedRevision,
+    DocumentSaveRequiredSteps Completed, DocumentPropertySnapshot Properties, DocumentImageMetadata Image, int? MainImageId,
+    ImmutableArray<DocumentSaveCompletionLink> Links, ImmutableArray<DocumentPropertyIssue> Confirmations)
+{
+    public override string ToString() => nameof(StandCompletionAttempt);
 }

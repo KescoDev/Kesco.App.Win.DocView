@@ -70,6 +70,16 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         return Enqueue(new(operationId, null, token));
     }
 
+    /// <summary>Whether composition supplies an explicitly reviewed missing-group port; native finalizer currently does not.</summary>
+    public bool CanContinueCompletion => finalization is IDocumentSaveCompletionContinuation;
+
+    /// <summary>Queues one explicit approved continuation under the original save identity; never repeats file dispatch.</summary>
+    public Task<DocumentSaveResult> ContinueCompletionAsync(DocumentSaveCompletionApproval approval, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(approval); approval.Validate();
+        return Enqueue(new(approval.Review.OperationId, null, token) { Continuation = approval });
+    }
+
     /// <summary>Serializes bounded admission and duplicate handling without executing user/dependency callbacks.</summary>
     private Task<DocumentSaveResult> Enqueue(Job job)
     {
@@ -82,7 +92,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                     if (previous.Request != job.Request) throw new ArgumentException("An operation ID cannot retarget a save.");
                     return previous.Completion.Task;
                 }
-                if (!previous.Completion.Task.IsCompleted) return previous.Completion.Task;
+                if (!previous.Completion.Task.IsCompleted)
+                    return job.Continuation is null ? previous.Completion.Task : Task.FromResult(Unobserved(job, DocumentSaveIssue.Busy));
             }
             if (closing || job.Token.IsCancellationRequested)
                 return Task.FromResult(Unobserved(job, DocumentSaveIssue.Cancelled));
@@ -111,7 +122,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             try
             {
                 result = job.Request is { } request ? await SaveAsync(request, linked.Token).ConfigureAwait(false) :
-                    await RecoverCoreAsync(job.Id, linked.Token).ConfigureAwait(false);
+                    job.Continuation is { } continuation ? await ContinueCompletionCoreAsync(continuation, linked.Token).ConfigureAwait(false) :
+                        await RecoverCoreAsync(job.Id, linked.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -345,14 +357,14 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     /// <summary>Keeps cancellation/queue expiry before durable observation uncertain, including a reused historical operation ID.</summary>
     private static DocumentSaveResult Unobserved(Job job, DocumentSaveIssue issue) =>
         new(job.Id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
-            job.Request?.Required ?? DocumentSaveRequiredSteps.None,
+            job.Request?.Required ?? job.Continuation?.Review.Required ?? DocumentSaveRequiredSteps.None,
             DocumentSaveRequiredSteps.None, issue, [])
         {
             // Scope hint for the uncertain caller observation only. It is never persisted as admission
             // evidence or used to grant a complete/checkpoint receipt; the real provider pins journal provenance.
-            Backend = job.Request?.DestinationOrigin is SimulatorDocumentContext ||
+            Backend = job.Continuation?.Review.Content.Backend ?? (job.Request?.DestinationOrigin is SimulatorDocumentContext ||
                 job.Request?.Source is EditingDocumentSaveSource { Baseline.Origin: SimulatorDocumentContext }
-                ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive
+                ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive)
         };
 
     /// <inheritdoc />
@@ -369,6 +381,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     /// <summary>One bounded queue item; the coordinator owns completion and the caller supplies cancellation only.</summary>
     private sealed record Job(Guid Id, DocumentSaveRequest? Request, CancellationToken Token)
     {
+        /// <summary>Explicit user-approved missing-group action; recovery jobs leave this null.</summary>
+        internal DocumentSaveCompletionApproval? Continuation { get; init; }
         /// <summary>Monotonic admission instant includes waiting time in the operation deadline.</summary>
         internal long AcceptedAt { get; } = Stopwatch.GetTimestamp();
         /// <summary>Owned asynchronous completion; producers cannot execute continuations inside admission/consumer state.</summary>

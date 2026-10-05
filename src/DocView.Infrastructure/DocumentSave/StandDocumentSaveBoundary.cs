@@ -14,7 +14,7 @@ namespace DocView.Infrastructure;
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
     IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider,
     IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary, IDocumentSaveRemainderPersistence, IDocumentFaxSaveFactsReader,
-    IDocumentSaveFaxSourceReader
+    IDocumentSaveFaxSourceReader, IDocumentSaveCompletionContinuation
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;

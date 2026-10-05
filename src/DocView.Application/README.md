@@ -494,3 +494,9 @@ take that path. Simulator provenance is rejected before native effects. Owned
 sequential interactions have finite deadlines, no automatic replay or file save.
 Concrete ports/desktop wiring and B13 functional/GUI acceptance remain pending.
 [Source assignment](../../docs/features/document-save-followups-assignment.md).
+
+DocumentSaveCompletionContinuation defines non-executable current reviews and explicit
+missing-group approvals. DocumentSaveCoordinator queues those actions separately from
+read-only recovery and file dispatch, retains observed masks on late failures and never
+replays optional follow-ups. Only the standalone adapter supplies this optional port;
+native SQL workflow is unchanged. [Assignment](../../docs/features/document-save-completion-continuation-assignment.md).

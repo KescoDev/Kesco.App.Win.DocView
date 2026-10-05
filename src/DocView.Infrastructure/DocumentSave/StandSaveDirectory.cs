@@ -55,5 +55,7 @@ public enum StandSaveFaultPoint
     /// <summary>Deletion capture is checked, before its atomic private metadata/proof publication.</summary>
     ImageDeleteBeforePublish,
     /// <summary>Deleted metadata and historical proof are durable, before the caller receives its result.</summary>
-    ImageDeleteAfterPublish
+    ImageDeleteAfterPublish,
+    /// <summary>Explicit continuation identity/review is durable; no missing required group has been attempted yet.</summary>
+    CompletionAttemptRecorded
 }

@@ -1,0 +1,85 @@
+using DocView.Domain;
+
+namespace DocView.Application;
+
+public sealed partial class DocumentSaveCoordinator
+{
+    /// <summary>Reads a non-executable completion review under a finite deadline; concurrent changes invalidate later approval.</summary>
+    /// <remarks>Caller owns the task and view cancellation. No Dispatcher is required. Adapter serializes its
+    /// reads with actual mutations; the approval's full private revision catches intervening operations.</remarks>
+    public async Task<DocumentSaveCompletionReview> ReadCompletionAsync(Guid operationId, CancellationToken token)
+    {
+        if (operationId == Guid.Empty) throw new ArgumentException("An exact operation identity is required.");
+        lock (admissionSync)
+            if (closing) throw new DocumentSaveOperationException(DocumentSaveIssue.Cancelled);
+        if (finalization is not IDocumentSaveCompletionContinuation continuation)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
+        var entry = await journal.ReadAsync(operationId, linked.Token).ConfigureAwait(false);
+        if (entry is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        DocumentSaveJournalRules.Validate(entry);
+        if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        var review = await continuation.ReadCompletionAsync(entry, linked.Token).ConfigureAwait(false);
+        review.Validate(); RequireJournalCompletionReview(entry, review);
+        return review;
+    }
+
+    /// <summary>Uses the existing owned queue for explicit effects, then independently journals actual read-only outcome.</summary>
+    private async Task<DocumentSaveResult> ContinueCompletionCoreAsync(DocumentSaveCompletionApproval approval, CancellationToken token)
+    {
+        var entry = await journal.ReadAsync(approval.Review.OperationId, token).ConfigureAwait(false);
+        if (entry is null) return MissingJournal(approval.Review.OperationId);
+        DocumentSaveJournalRules.Validate(entry);
+        if (finalization is not IDocumentSaveCompletionContinuation continuation)
+            return FromEntry(entry, DocumentSaveIssue.CapabilityUnavailable);
+        var issue = DocumentSaveIssue.None;
+        DocumentSaveRequiredSteps? observedCompleted = null;
+        try
+        {
+            RequireJournalCompletionReview(entry, approval.Review);
+            observedCompleted = await continuation.ContinueCompletionAsync(approval, token).ConfigureAwait(false);
+        }
+        catch (DocumentSaveFinalizationException partial) { issue = partial.Issue; observedCompleted = partial.Completed; }
+        catch (DocumentSaveOperationException failure) { issue = failure.Issue; }
+        catch (OperationCanceledException) { issue = DocumentSaveIssue.Cancelled; }
+        catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.DependencyFailed; }
+        if (observedCompleted is { } completed)
+        {
+            if ((completed & ~entry.Required) != 0 || (entry.Completed & ~completed) != 0)
+                return FromEntry(entry, DocumentSaveIssue.InvalidReceipt);
+            if (entry.Phase == DocumentSavePhase.ContentConfirmed && completed != entry.Completed)
+            {
+                try
+                {
+                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    entry = await AdvanceAsync(entry, entry with { Completed = completed }, recordDeadline.Token).ConfigureAwait(false);
+                }
+                catch (Exception error)
+                {
+                    DiagnosticFailure(entry.OperationId, entry.Phase, error);
+                    return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable, DocumentSaveOutcome.OutcomeUnknown);
+                }
+            }
+        }
+        // A late cancel must not erase an already committed private group. This finite observation section
+        // performs only existing exact recovery/journal work; no group, file or optional action is replayed.
+        using var observationDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var result = await RecoverCoreAsync(entry.OperationId, observationDeadline.Token).ConfigureAwait(false);
+        if (observedCompleted is { } prefix && (prefix & ~result.Completed) != 0)
+            return result with { Completed = result.Completed | prefix, Outcome = DocumentSaveOutcome.OutcomeUnknown };
+        return result.IsComplete || issue == DocumentSaveIssue.None || result.Issue != DocumentSaveIssue.FinalizationIncomplete
+            ? result : result with { Issue = issue };
+    }
+
+    /// <summary>Binds review to actual original journal content/actor/backend, not a guessed positive image identity.</summary>
+    private static void RequireJournalCompletionReview(DocumentSaveJournalEntry entry, DocumentSaveCompletionReview review)
+    {
+        if (review.OperationId != entry.OperationId || review.Required != entry.Required || review.Mode != entry.Mode ||
+            review.StageToken != entry.StageToken || review.Content.Artifact != entry.Artifact ||
+            review.Content.Properties.ActorId != entry.ActorId || !DocumentSaveJournalRules.MayHaveDispatched(entry) ||
+            !DocumentSaveJournalRules.ConfirmsContent(entry, review.Content))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+    }
+}

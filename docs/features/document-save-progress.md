@@ -5,9 +5,8 @@
 Этап всё ещё InProgress, фаза логики. Исторические срезы ниже не заменяют этот
 список и не означают functional/production parity.
 
-- Довести оставшуюся доступную логику маршрутов, включая явную работу с
-  незавершёнными required groups; никакого повторного
-  файлового dispatch при неизвестном исходе. Подключить trusted acquisition
+- Довести оставшуюся доступную логику маршрутов; никакого повторного файлового
+  dispatch при неизвестном исходе. Подключить trusted acquisition
   fixture composition; изменённый локальный факс пока требует отдельного владельца.
 - Подключить конкретные окна/команды SaveAll, SavePart, ChangeFile, CopyImage,
   AddDB/Similar, выбор судьбы остатка, отдельную копию и recovery. Затем привести
@@ -23,6 +22,19 @@
   TIFF/PDF, отзывчивость, cancellation/close/restart и устойчивую partial recovery.
 - Отладить найденное, обновить evidence/limitations реестра и перейти к B14.
   Закрытие доступной stand capability не должно заявлять неподтверждённую parity.
+
+Explicit partial-completion logic05.10.2026: optional standalone port and portable
+MVVM review current exact content, original person/link/fax identities and refreshed
+targets. Fresh approval is durably fenced before missing groups, with immutable
+bounded history; confirmed groups and file dispatch are never repeated. Coordinator
+serializes explicit actions and journals observed masks before read-only recovery;
+late cancellation does not erase actual progress. Native finalizer does not implement
+this optional workflow; see [assignment](document-save-completion-continuation-assignment.md)
+and DIV-132. Concrete recovery window and whole-stage acceptance remain pending.
+Validation: focused format/verify passed; full Release0warnings/errors9.82s;
+35existing architecture/MVVM/editor-state regressions PASS/0SKIP/0FAIL1s;
+plan consistency passed and132 DIV fingerprints matched. No new partial-completion,
+fault/crash/SQL/UNC/GUI acceptance has run.
 
 Printed-form replacement logic05.10.2026: stand captures all existing same-form
 renditions and their actual completed owners, reserves affected owner-free editors

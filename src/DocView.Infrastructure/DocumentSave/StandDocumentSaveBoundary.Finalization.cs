@@ -37,7 +37,7 @@ public sealed partial class StandDocumentSaveBoundary
                 operation = operation with { FinalizationStarted = true };
                 current = await PublishOperationAsync(current, operation, ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                current = await CompletePersonsAsync(current, operation, request, ct).ConfigureAwait(false);
+                current = await CompletePersonsAsync(current, operation, request.Intent.Properties, request.Confirmations, ct).ConfigureAwait(false);
                 operation = RequireOperation(current.State, request.OperationId); completed = operation.Completed;
                 await FaultAsync(StandSaveFaultPoint.PersonsPublished, request.OperationId, ct).ConfigureAwait(false);
                 if ((request.Required & DocumentSaveRequiredSteps.Links) != 0)
@@ -73,7 +73,7 @@ public sealed partial class StandDocumentSaveBoundary
 
     /// <summary>Publishes selected editable persons while retaining derived/signed rows and monotonic actual row IDs.</summary>
     private async Task<StandCatalogRevision> CompletePersonsAsync(StandCatalogRevision current, StandCatalogOperation operation,
-        DocumentSaveRequest request, CancellationToken token)
+        DocumentPropertyDraft draft, ImmutableArray<DocumentPropertyIssue> confirmations, CancellationToken token)
     {
         var expected = CurrentContent(current.State, operation);
         current = await CurrentAsync(token).ConfigureAwait(false);
@@ -81,11 +81,11 @@ public sealed partial class StandDocumentSaveBoundary
         if (actual.Image != expected.Image || actual.MainImageId != expected.MainImageId || !actual.Properties.HasSameRevision(expected.Properties))
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
         var facts = Volatile.Read(ref directory);
-        if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage || request.Intent.Properties.EditablePersonIds.IsEmpty)
+        if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage || draft.EditablePersonIds.IsEmpty)
         {
             if (!facts.ActorEnabled) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-            if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage && (request.Intent.Properties.Values != actual.Properties.Values ||
-                !request.Intent.Properties.EditablePersonIds.SequenceEqual(actual.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))))
+            if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage && (draft.Values != actual.Properties.Values ||
+                !draft.EditablePersonIds.SequenceEqual(actual.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
             // Source reduced file replacement and an empty full-insert selection never invoke SetDocPersons.
             // Persist only observation evidence; no simulated role/document audit mutation is performed here.
@@ -97,12 +97,12 @@ public sealed partial class StandDocumentSaveBoundary
         }
         var type = facts.Types.SingleOrDefault(x => x.TypeId == actual.Properties.Values.TypeId);
         bool personsAuthorized = operation.Intent.Mode == DocumentSaveMode.NewDocument
-            ? request.Intent.Properties.EditablePersonIds.Any(facts.VisiblePersonIds.Contains)
-            : request.Intent.Properties.EditablePersonIds.All(facts.VisiblePersonIds.Contains);
+            ? draft.EditablePersonIds.Any(facts.VisiblePersonIds.Contains)
+            : draft.EditablePersonIds.All(facts.VisiblePersonIds.Contains);
         if (!facts.ActorEnabled || type is null || !personsAuthorized) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        if (type.CountryConfirmationRequired && !request.Confirmations.Contains(DocumentPropertyIssue.CountryMismatch))
+        if (type.CountryConfirmationRequired && !confirmations.Contains(DocumentPropertyIssue.CountryMismatch))
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
-        var selected = request.Intent.Properties.EditablePersonIds;
+        var selected = draft.EditablePersonIds;
         var previous = actual.Properties.Persons;
         var persons = previous.Where(x => x.Position != 0 || x.SignatureProtected || selected.Contains(x.PersonId)).ToImmutableArray().ToBuilder();
         int next = state.NextPersonRoleId; DateTime now = NextTimestamp(state);
@@ -126,10 +126,11 @@ public sealed partial class StandDocumentSaveBoundary
     }
 
     /// <summary>Rechecks each captured target and publishes only explicit direct relations, bases before results.</summary>
-    private async Task<StandCatalogRevision> CompleteLinksAsync(StandCatalogRevision current, StandCatalogOperation operation, CancellationToken token)
+    private async Task<StandCatalogRevision> CompleteLinksAsync(StandCatalogRevision current, StandCatalogOperation operation, CancellationToken token,
+        ImmutableArray<StandCatalogLinkIntent>? approvedLinks = null)
     {
         var expected = ImmutableArray.CreateBuilder<StandCatalogLink>();
-        foreach (var link in operation.Links.OrderBy(x => x.Direction == CatalogLinkDirection.Bases ? 0 : 1))
+        foreach (var link in (approvedLinks ?? operation.Links).OrderBy(x => x.Direction == CatalogLinkDirection.Bases ? 0 : 1))
         {
             current = await CurrentAsync(token).ConfigureAwait(false);
             _ = CurrentContent(current.State, RequireOperation(current.State, operation.OperationId));

@@ -10,18 +10,26 @@ public sealed partial class StandDocumentSaveBoundary
     /// and refreshed full-content checks precede one private CAS. The resulting group remains observable
     /// on later faults; recovery never reruns it. This simulates the separate original two-ID fax step,
     /// without claiming the native SQL INSERT is atomic with file/metadata/other groups.</remarks>
-    private async Task<StandCatalogRevision> CompleteFaxAsync(StandCatalogRevision current,
+    private Task<StandCatalogRevision> CompleteFaxAsync(StandCatalogRevision current,
         StandCatalogOperation operation, DocumentSaveRequest request, CancellationToken token)
     {
         if (request.Source is not AcquiredFaxDocumentSaveSource captured || request.Fax is not { } fax ||
             operation.FaxSourceId != captured.SourceId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-        var source = RequireFaxSource(current.State, captured);
+        _ = RequireFaxSource(current.State, captured);
+        return CompleteFaxAsync(current, operation, captured.SourceId, fax, token);
+    }
+
+    /// <summary>Completes original registered acquisition identity without constructing an executable save request.</summary>
+    private async Task<StandCatalogRevision> CompleteFaxAsync(StandCatalogRevision current,
+        StandCatalogOperation operation, Guid sourceId, DocumentSaveFax fax, CancellationToken token)
+    {
+        var source = RequireCompletionFaxSource(current.State, operation, sourceId, fax);
         var expected = CurrentContent(current.State, operation);
         await artifacts.VerifyAsync(source.SourceId, source.Artifact, token).ConfigureAwait(false);
         current = await CurrentAsync(token).ConfigureAwait(false);
         operation = RequireOperation(current.State, operation.OperationId);
-        _ = RequireFaxSource(current.State, captured);
+        _ = RequireCompletionFaxSource(current.State, operation, sourceId, fax);
         var actual = CurrentContent(current.State, operation);
         if (actual.Image != expected.Image || actual.MainImageId != expected.MainImageId ||
             !actual.Properties.HasSameRevision(expected.Properties) || operation.Fax != fax ||
@@ -43,5 +51,16 @@ public sealed partial class StandDocumentSaveBoundary
             Faxes = current.State.Faxes.Add(association),
             Operations = current.State.Operations.SetItem(Index(current.State.Operations, value => value.OperationId == operation.OperationId), changed)
         }, token).ConfigureAwait(false);
+    }
+
+    /// <summary>Requires the operation's original immutable sealed stand source and matching acquisition direction.</summary>
+    private static StandFaxSource RequireCompletionFaxSource(StandSaveCatalog state, StandCatalogOperation operation,
+        Guid sourceId, DocumentSaveFax fax)
+    {
+        var source = state.FaxSources.SingleOrDefault(value => value.SourceId == sourceId);
+        if (source is not { Sealed: true } || source.FaxId != fax.FaxId || operation.Fax != fax || operation.FaxSourceId != sourceId ||
+            !state.FaxAcquisitions.Any(value => value.FaxId == fax.FaxId && value.Incoming == fax.Incoming))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+        return source;
     }
 }

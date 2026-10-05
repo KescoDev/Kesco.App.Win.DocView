@@ -783,6 +783,9 @@ adapter B10; desktop/web selection exchange использует B09 HTTP sessio
 [Замена существующих печатных форм](features/document-save-printed-replacement-assignment.md)
 — capture всех прежних изображений, editor ownership и точная история замены.
 
+[Явное завершение частичного сохранения на стенде](features/document-save-completion-continuation-assignment.md)
+— новая review/approval без повторной отправки файла и без native retry workflow.
+
 1. Описать границы client temp → archive Temp → DB transaction → server file
    operation → metadata/links/persons → post-save work/message/navigation.
    Для каждого шага: владелец, commit point, повтор, probe результата, cleanup.

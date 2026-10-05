@@ -2,6 +2,8 @@
 
 [Замена существующей печатной формы](document-save-printed-replacement-assignment.md).
 
+[Явное завершение частичного stand-сохранения](document-save-completion-continuation-assignment.md).
+
 [Детальный fax acquisition/association assignment](document-save-fax-assignment.md)
 задаёт source paths, исходные две column writes и отдельные file/contact capabilities.
 

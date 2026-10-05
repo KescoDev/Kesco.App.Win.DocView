@@ -22,6 +22,11 @@ commands without discarding durable recovery evidence. Other save entry modes,
 source-shaped WPF composition and complete B13 tests/GUI remain pending.
 [Desktop assignment](../../docs/features/document-save-desktop-assignment.md).
 
+DocumentSaveCompletionViewModel owns fresh review/explicit confirmation for missing
+required groups under the original operation ID. Cancel/close await commands and
+prompt teardown; recovery is read-only, and native providers offer no continuation
+capability. Actual recovery-window layout and whole-stage GUI acceptance are pending.
+
 DocumentRenditionSaveViewModel owns a captured existing-target action and current
 admission/confirmation before its single submission. Partial/unknown results permit
 exact recovery only. EditorArchiveSaveIntent captures stable included page IDs,
