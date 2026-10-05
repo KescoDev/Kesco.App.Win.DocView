@@ -100,14 +100,18 @@ public sealed class SubstitutionSqlStandTests
     /// Application role 31 and two synthetic positions only satisfy the existing substitution-management trigger.</summary>
     internal sealed class Fixture(SqlConnection connection, SqlTransaction transaction) : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IBoundedProcedureQueryExecutor, IOriginalCatalogQueryExecutor, IAsyncDisposable
     {
+        private SqlFixtureSnapshot baseline = null!;
         internal static async Task<Fixture> CreateAsync()
         {
             await FolderCreateSqlStandTests.Guard(FolderCreateSqlStandTests.Executor());
+            var baseline = await SqlFixtureSnapshot.ReadAsync(FolderCreateSqlStandTests.Executor());
             var connection = new SqlConnection("Server=localhost;Database=Документы;Integrated Security=true;Encrypt=true;TrustServerCertificate=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.SubstitutionTests");
-            await connection.OpenAsync(); var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
-            var fixture = new Fixture(connection, transaction);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            SqlTransaction? transaction = null; Fixture? fixture = null;
             try
             {
+                await connection.OpenAsync(deadline.Token); transaction = (SqlTransaction)await connection.BeginTransactionAsync(deadline.Token);
+                fixture = new Fixture(connection, transaction) { baseline = baseline };
                 await fixture.ExecuteAsync("""
                     IF EXISTS(SELECT 1 FROM Инвентаризация.dbo.Должности)
                         OR EXISTS(SELECT 1 FROM Инвентаризация.dbo.ЗамещенияСотрудников)
@@ -124,15 +128,22 @@ public sealed class SubstitutionSqlStandTests
                     """);
                 return fixture;
             }
-            catch { await fixture.DisposeAsync(); throw; }
+            catch (Exception setupError)
+            {
+                try
+                {
+                    if (fixture is not null) await fixture.DisposeAsync();
+                    else { if (transaction is not null) await transaction.DisposeAsync(); await connection.DisposeAsync(); }
+                }
+                catch (Exception cleanupError) { throw new AggregateException("Fixture setup and cleanup failed", setupError, cleanupError); }
+                throw;
+            }
         }
         internal Task GrantAsync(int startDays) => ExecuteAsync("""
             INSERT Инвентаризация.dbo.ЗамещенияСотрудников(От,До,КодСотрудникаЗамещаемого,КодСотрудникаЗамещающего,Примечания)
                 VALUES(CONVERT(date,DATEADD(day,@StartDays,GETDATE())),CONVERT(date,DATEADD(day,3,GETDATE())),2,1,'DV-SUB-fixture');
             """, new { StartDays = startDays });
         internal Task SeedMessageAsync() => ExecuteAsync("""
-            IF EXISTS(SELECT 1 FROM dbo.ПоследняяАктивностьСотрудника)
-                BEGIN RAISERROR('Message fixture requires empty activity table',16,1); RETURN; END;
             INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель)
                 VALUES(N'DV-SUB-fixture',139,1,'test');
             DECLARE @Message int=CONVERT(int,SCOPE_IDENTITY());
@@ -220,8 +231,10 @@ public sealed class SubstitutionSqlStandTests
         }
         public async ValueTask DisposeAsync()
         {
-            try { if (transaction.Connection is not null) await transaction.RollbackAsync(); }
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            try { if (transaction.Connection is not null) await transaction.RollbackAsync(deadline.Token); }
             finally { await transaction.DisposeAsync(); await connection.DisposeAsync(); }
+            Assert.Equal(baseline, await SqlFixtureSnapshot.ReadAsync(FolderCreateSqlStandTests.Executor()));
         }
     }
 }
