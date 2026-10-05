@@ -169,7 +169,12 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
             await capacity.WaitAsync(linked.Token).ConfigureAwait(false);
-            try { return await inner.RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, linked.Token).ConfigureAwait(false); }
+            try
+            {
+                // A cancelled active decoder can release capacity before a queued cancellation callback runs.
+                linked.Token.ThrowIfCancellationRequested();
+                return await inner.RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, linked.Token).ConfigureAwait(false);
+            }
             finally { capacity.Release(); }
         }
         public ValueTask DisposeAsync() => inner.DisposeAsync();
@@ -178,7 +183,11 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
             if (inner is not IImagePageCacheValidator validator) return false;
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
             await capacity.WaitAsync(linked.Token).ConfigureAwait(false);
-            try { return await validator.IsSourceCurrentAsync(image, cached, linked.Token).ConfigureAwait(false); }
+            try
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                return await validator.IsSourceCurrentAsync(image, cached, linked.Token).ConfigureAwait(false);
+            }
             finally { capacity.Release(); }
         }
     }

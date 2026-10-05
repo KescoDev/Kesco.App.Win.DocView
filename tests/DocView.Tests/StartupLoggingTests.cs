@@ -142,15 +142,33 @@ public sealed class StartupLoggingTests
     {
         using var directory = new LoggingTests.TemporaryLogs(); using var console = new BlockedConsole();
         await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true, QueueCapacity = 2, ShutdownTimeoutSeconds = 1 }, null, testConsoleSink: console);
-        var log = provider.CreateLogger("Launch"); log.LogDebug("Hold terminal"); await console.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        await Task.Run(() => { for (int i = 0; i < 100; i++) log.LogDebug("Console burst {Index}", i); log.LogInformation("Independent file write"); }).WaitAsync(TimeSpan.FromSeconds(1));
+        var log = provider.CreateLogger("Launch");
         try
         {
-            // File drains first on the owned shutdown task while the independent console remains deliberately blocked.
+            log.LogDebug("Hold terminal"); await console.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            await Task.Run(() => { for (int i = 0; i < 100; i++) log.LogDebug("Console burst {Index}", i); log.LogInformation("Independent file write"); }).WaitAsync(TimeSpan.FromSeconds(1));
+            // A timed-out shutdown is not proof that its file consumer has finished scheduling under suite load.
+            // Observe the independent file while the console is still blocked, then test the drain deadline.
+            using var fileDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            while (!ReadActiveLogLines(directory.Path).Any(x => x.Contains("Independent file write", StringComparison.Ordinal)))
+                await Task.Delay(20, fileDeadline.Token);
             await provider.DisposeAsync(); Assert.True(provider.ShutdownTimedOut); Assert.True(provider.ConsoleDroppedCount > 0);
-            Assert.Contains(directory.Lines, x => x.Contains("Independent file write", StringComparison.Ordinal));
+            Assert.Contains(ReadActiveLogLines(directory.Path), x => x.Contains("Independent file write", StringComparison.Ordinal));
         }
         finally { console.Release.Set(); await provider.DisposeAsync(); }
+    }
+
+    // The file consumer remains open while this test proves that a blocked console cannot delay it.
+    private static string[] ReadActiveLogLines(string directory)
+    {
+        List<string> lines = [];
+        foreach (string file in Directory.GetFiles(directory, "*.jsonl", SearchOption.AllDirectories))
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            while (reader.ReadLine() is { } line) lines.Add(line);
+        }
+        return [.. lines];
     }
     [Fact]
     public async Task ConsoleFailureDoesNotDisableFileAndIsCountedSeparately()
