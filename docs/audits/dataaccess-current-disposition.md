@@ -176,3 +176,25 @@ Catalog focused set с DOCVIEW_TEST_SQL=1: **34 PASS/0 SKIP/0 FAIL,30s**.
 правке; она исправлена, все34 повторены. Начальный opt-out8 PASS/23 SKIP не был
 SQL evidence. Тестовый rollback принадлежит stand fixture, production executor
 не получил outer transaction. Production/SQL2008R2/GUI parity не повышается.
+
+060: **Violation fixed; native shared removal partially unavailable**.
+ChangeMembershipsAsync теперь использует оригинальный vwДокументыВРаботе через
+независимые команды, original scalar Int inputs, без base-table mutation/transaction.
+Удалён прежний unused combined membership SQL. Before-dispatch visibility guard
+возвращает unavailable, если исходный view не видит owner membership для DELETE;
+FullAccess не расширяет fn_ТекущийСотрудник. В доступном add path первый effect
+сохраняется после потери второго ответа; exception переносит confirmed prefix.
+
+071/079: **Violation fixed, source + boundary verified**. Country возвращён к
+original unordered TOP1 scalar (<>188/=188; no-row0). Child form использует
+original GetSlaveType TOP1, @DocID Int и отдельное чтение URL14; отсутствие
+контракта не открывает редактор. Native all-candidates browsing удалён;
+URI разделение остаётся client-side. Simulator choices не являются доказательством
+native query semantics.
+
+Shared/property/scalar focused selection: **41 PASS/0 SKIP/0 FAIL,5s**, SQL fixtures
+rollback-only. Initial outdated expectation for whole shared removal and old
+second-statement fault injection failed; tests теперь проверяют original view
+refusal и retained first effect при second original add fault. Existing
+Application/EForm/shared regressions:50 PASS/0 SKIP/0 FAIL,4s. Внешний web editor,
+native shared removal без owner/substitute scope и SQL2008R2 остаются открытыми.
