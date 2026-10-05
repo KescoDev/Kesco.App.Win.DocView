@@ -83,9 +83,14 @@ See [restored grant boundary](../../docs/features/shared-grants-pattern-restorat
 SharedFolderSqlStandTests covers original triggers/rollback-only fixtures; SQL2008R2
 runtime is unverified. [Scope and constraints](../../docs/features/shared-folders.md).
 
-SqlFolderRuleStore uses the shared DataAccess executor for authorized rule CRUD,
-full-field/audit CAS and read-only source-compatible preview. Manual distribution
-uses its original RPC, omitted root source and server-owned scope/defaults, without
+SqlFolderRuleStore uses DataAccess for original separate thirteen-field view saves
+and individual captured-ID deletes. Full-field/audit revision checks are read-only
+preflight, not atomic CAS. Supplementary insert identity observation and independent
+ten-second authorized receipts preserve real trigger state and verified delete
+prefixes after failure; no write locks/outer transaction/client audit assignment.
+[CRUD restoration](../../docs/features/folder-rule-crud-pattern-restoration.md).
+Manual distribution uses read-only source-compatible preview and
+its original RPC, omitted root source and server-owned scope/defaults, without
 outer client transaction. Normal completion supplies no invented transition history.
 [Restored boundary](../../docs/features/folder-rule-apply-pattern-restoration.md).
 Existing DB objects remain unchanged; parameterized XML/base64 preserves

@@ -12,7 +12,7 @@ public sealed partial class SqlFolderRuleStore
     public async Task<FolderRulePreview> PreviewAsync(FolderRuleApplyRequest request, CancellationToken token)
     {
         request.Validate();
-        var rows = await ExecuteAsync(false, "Preview", FolderRuleSql.OriginalPreview, ApplyParameters(request), token).ConfigureAwait(false);
+        var rows = await ReadRowsAsync("Preview", FolderRuleSql.OriginalPreview, ApplyParameters(request), token).ConfigureAwait(false);
         if (rows.Count == 0) return new(FolderRuleOutcome.Unavailable);
         var first = rows[0];
         return new(first.Outcome, first.Matched, first.Added, first.Removed,
@@ -24,7 +24,7 @@ public sealed partial class SqlFolderRuleStore
     public async Task<FolderRuleApplyResult> ApplyAsync(FolderRuleApplyRequest request, CancellationToken token)
     {
         request.Validate();
-        var rows = await ExecuteAsync(false, "Apply.Preflight", FolderRuleSql.OriginalPreview, ApplyParameters(request), token).ConfigureAwait(false);
+        var rows = await ReadRowsAsync("Apply.Preflight", FolderRuleSql.OriginalPreview, ApplyParameters(request), token).ConfigureAwait(false);
         if (rows.Count == 0) return new(FolderRuleOutcome.Unavailable);
         var first = rows[0];
         if (first.Outcome != FolderRuleOutcome.Completed) return new(first.Outcome);

@@ -79,8 +79,10 @@ retrying uncertain writes. WorkHistory records/replays whole shared actions thro
 the same port. SharedFolderTests/SharedFolderCoordinationTests cover the workflow.
 
 FolderRuleService owns B05.03 validation, deadlines and safe receipt checks through
-IFolderRuleReader/Writer/Application. Save never applies; apply returns actual work
-transitions for the caller's history. Tasks belong to presentation; no implicit retry.
+IFolderRuleReader/Writer/Application. Save never applies; source CRUD may preserve
+partial deletion effects, without an atomic CAS promise. Native Apply acknowledges
+without exact transition evidence; only the simulator supplies transitions for
+history. Tasks belong to presentation; no implicit retry.
 FolderRuleCoordinationTests covers cancellation/late commits and invalid receipts.
 
 ILegacySearchXmlAdapter / LegacySearchXmlResult define the B08 compatibility

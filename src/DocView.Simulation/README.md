@@ -16,8 +16,12 @@ publication. SharedFolderTests covers its contracts. It borrows the archive for
 owner-folder existence; it does not simulate the complete production permissions
 model or cross-store atomic external folder deletion.
 
-SimulatedArchiveReader.FolderRules shares the folder lock for immutable CRUD/apply
-publication and controlled pre-commit failures. Typed message/signature/person/type
+SimulatedArchiveReader.FolderRules shares the folder lock for immutable save/apply
+publication. Deletes preserve source input order with before/after individual fault
+hooks and verified-prefix failures; a lost response does not restore a removed row.
+Portable UI quarantines further writes until explicit reread. This is a simulator
+contract, not proof of native transaction/trigger behavior.
+Typed message/signature/person/type
 facts and directed links avoid parsing display captions. Sent/received automatic
 routing is distinct from manual DIV-057 matching. SimulatedSubstitutionArchive maps
 isolated owners and explicit grant revocation; SQL collation is approximated only.

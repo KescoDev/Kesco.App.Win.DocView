@@ -21,9 +21,18 @@
 остальных строк сохраняются в detached draft.
 
 Уникальность названия и набора условий проверяется без собственного ID. Полный
-исходный snapshot, включая audit, сравнивается внутри write transaction.
+исходный snapshot, включая audit, сравнивается read-only перед исходной отдельной
+командой; между проверкой и записью возможны concurrent изменения, атомарного CAS нет.
 No-op не обновляет audit; stale/conflict/denied не закрывает редактор как успешный.
-Удаление выбранных правил атомарно: устаревшая запись отменяет весь набор.
+Удаление выполняется отдельными исходными ID-only командами по порядку выбора.
+Полная предварительная проверка отклоняет уже устаревший набор до первой команды;
+поздняя ошибка может оставить подтверждённый префикс удалений. Независимые finite
+receipts переживают позднюю отмену; unknown outcome сохраняет draft/list и блокирует
+запись до explicit refresh, без retry или fake rollback.
+Все13definition fields соответствуют активному Business FolderRule.SaveRule;
+audit/destination edit не присваиваются. Дополнительный SCOPE_IDENTITY read даёт
+лишь candidate ID для отдельной post-trigger проверки, не source output/success.
+[Исходные границы CRUD](folder-rule-crud-pattern-restoration.md).
 Удаление правила не удаляет уже распределённые документы.
 
 После уточнения пользователя05.10.2026 native ручное применение восстановлено
@@ -128,3 +137,5 @@ GUI сервером. Скриншоты/логи в TEMP, в Git не вклю�
 со старым клиентом, реальный common employee/expiry, нагрузочные границы и
 сопоставление legacy runtime screenshots/high-DPI в B19/B20. Следующий сценарий
 — B05.04 общих папок с отдельным заданием и серверной матрицей прав.
+
+Current original CRUD restoration:73 selected tests PASS/0SKIP20s, including real SQL thirteen-field writes/nullable/raw text/source-order deletes, stale/full selection, actual rights revocation, lost responses/receipt failures/invalid identity/verified prefixes/late cancellation and portable quarantine; original triggers active, external rollback only. Focused format/verify and full Release0warnings/errors4.29s passed, plan21areas/42scenarios consistent. Current GUI foreground gate and production/SQL2008R2 acceptance pending. Whole B13 logic/test phase remains unfinished.

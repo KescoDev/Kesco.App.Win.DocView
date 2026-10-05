@@ -87,7 +87,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             if (page is not null) { Items = page.Items; HasMore = page.HasMore; }
         });
     }
-    /// <summary>Captures the explicit confirmed selection for one atomic deletion.</summary>
+    /// <summary>Captures the confirmed selection; partial source deletions quarantine writes until explicit reload.</summary>
     public Task DeleteAsync(IReadOnlyList<FolderRuleSnapshot> selected)
     {
         RequireIdle(); if (selected.Any(x => !Items.Any(r => ReferenceEquals(x, r)))) throw new ArgumentException("Stale selection.");

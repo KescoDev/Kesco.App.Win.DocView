@@ -8,12 +8,12 @@ using DocView.Domain;
 namespace DocView.Persistence.SqlServer;
 
 /// <summary>Authorized legacy-table folder-rule adapter; connections, transactions and sanitized failures belong to DataAccess.</summary>
-/// <remarks>Uses original folder/rule views and audit triggers, no DDL. Writes lock authorization, destination and
-/// rule ranges, compare complete captured revisions, validate lossless varchar storage, then reread post-trigger
-/// receipts. Manual application shares the captured owner, not all employees visible through substitutions.
+/// <remarks>Uses original folder/rule views and audit triggers, no DDL. Read-only revision/authorization checks
+/// are not atomic with the separate original autocommit commands. Independent finite post-trigger receipts
+/// preserve verified partial deletion prefixes; failures never replay writes or claim rollback.
 /// Existing server message-delivery procedures continue reading these records unchanged. SQL2008R2 syntax;
 /// that server's runtime and production automatic delivery remain separate validation.</remarks>
-public sealed partial class SqlFolderRuleStore(ITransactionalDatabaseExecutor database) :
+public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
     IFolderRuleReader, IFolderRuleWriter, IFolderRuleApplication
 {
     /// <inheritdoc />
@@ -21,7 +21,7 @@ public sealed partial class SqlFolderRuleStore(ITransactionalDatabaseExecutor da
     {
         var values = Parameters(destination);
         values["Offset"] = page.Offset; values["EndRow"] = page.Offset + page.Size + 1;
-        var rows = await ExecuteAsync(false, "Read", FolderRuleSql.Read, values, token).ConfigureAwait(false);
+        var rows = await ReadRowsAsync("Read", FolderRuleSql.Read, values, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         var rules = rows.Where(x => x.Id.HasValue).Select(x => Snapshot(x, destination)).ToArray();
         return new(Array.AsReadOnly(rules.Take(page.Size).ToArray()), rules.Length > page.Size);
@@ -31,22 +31,13 @@ public sealed partial class SqlFolderRuleStore(ITransactionalDatabaseExecutor da
     public async Task<FolderRuleWriteResult> SaveAsync(WorkFolderKey destination, FolderRuleDefinition definition,
         FolderRuleSnapshot? original, CancellationToken token)
     {
-        var values = Parameters(destination, original is null ? [] : [original]);
-        values["Id"] = original?.Id;
-        AddDefinition(values, definition);
-        var rows = await ExecuteAsync(true, "Save", FolderRuleSql.Save, values, token).ConfigureAwait(false);
-        var row = rows.SingleOrDefault();
-        return row is null ? new(FolderRuleOutcome.Unavailable) : new(row.Outcome,
-            row.Id is null ? null : Snapshot(row, destination));
+        return await SaveOriginalAsync(destination, definition, original, token).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public async Task<FolderRuleDeleteResult> DeleteRulesAsync(IReadOnlyList<FolderRuleSnapshot> originals, CancellationToken token)
     {
-        var rows = await ExecuteAsync(true, "Delete", FolderRuleSql.Delete,
-            Parameters(originals[0].Destination, originals), token).ConfigureAwait(false);
-        var row = rows.SingleOrDefault();
-        return row is null ? new(FolderRuleOutcome.Unavailable) : new(row.Outcome, row.Deleted);
+        return await DeleteOriginalAsync(originals.ToArray(), token).ConfigureAwait(false);
     }
 
     /// <summary>Fixed field/value mapping; user input is always a database parameter or XML text, never an identifier.</summary>
@@ -59,7 +50,7 @@ public sealed partial class SqlFolderRuleStore(ITransactionalDatabaseExecutor da
         values["NotPersonId"] = d.NotPersonId; values["UnrelatedDocumentId"] = d.UnrelatedDocumentId;
     }
 
-    /// <summary>Serializes complete immutable originals for same-transaction comparison, not a schema change or stored XML rule.</summary>
+    /// <summary>Serializes complete immutable originals for read-only preflight, not a stored XML rule or atomic CAS.</summary>
     private static Dictionary<string, object?> Parameters(WorkFolderKey destination, IReadOnlyList<FolderRuleSnapshot>? originals = null)
     {
         var result = new Dictionary<string, object?> { ["EmployeeId"] = destination.EmployeeId, ["FolderId"] = destination.FolderId };
@@ -83,12 +74,11 @@ public sealed partial class SqlFolderRuleStore(ITransactionalDatabaseExecutor da
             r.NotSignerId, r.NotPersonId, r.UnrelatedDocumentId), r.ModifiedBy, r.ModifiedUtc);
 
     /// <summary>Owns no connection or retry; converts sanitized database failures to the Application contract.</summary>
-    private async Task<IReadOnlyList<Row>> ExecuteAsync(bool write, string action, string sql, object values, CancellationToken token)
+    private async Task<IReadOnlyList<Row>> ReadRowsAsync(string action, string sql, object values, CancellationToken token)
     {
         try
         {
-            return write ? await database.WriteAsync<Row>("FolderRule." + action, sql, values, token).ConfigureAwait(false)
-                : await database.QueryAsync<Row>("FolderRule." + action, sql, values, token).ConfigureAwait(false);
+            return await database.QueryAsync<Row>("FolderRule." + action, sql, values, token).ConfigureAwait(false);
         }
         catch (DatabaseFailureException error) { throw new FolderRuleException(error.OperationId.ToString("N")); }
     }

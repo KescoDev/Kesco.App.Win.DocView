@@ -52,7 +52,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         }, token);
     }
 
-    /// <summary>Captures a bounded same-folder selection before a queued atomic delete.</summary>
+    /// <summary>Captures a bounded same-folder selection before source-order individual deletions.</summary>
     public Task<FolderRuleDeleteResult> DeleteAsync(IReadOnlyList<FolderRuleSnapshot> originals, CancellationToken token)
     {
         var captured = originals.ToArray();
@@ -135,6 +135,11 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         try { linked.Token.ThrowIfCancellationRequested(); var result = await operation(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (limit.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Операция правил превысила время ожидания."); }
+        catch (FolderRuleException error)
+        {
+            logger.LogWarning("Folder rule outcome unconfirmed: {MayHaveChangedRules}; verified deletions {VerifiedDeleted}", error.MayHaveChangedRules, error.VerifiedDeleted);
+            throw;
+        }
         catch (Exception error) { logger.LogError(error, "Folder rule operation failed: {ErrorType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder rule operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); }
     }

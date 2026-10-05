@@ -39,6 +39,7 @@ source-based задачи восстановления. Предыдущий `St
 [undo/redo целых рабочих действий](features/work-history.md),
 [замещения и права рабочих операций](features/substitutions.md),
 [исходные отдельные операции общего доступа и частичные результаты](features/shared-grants-pattern-restoration.md),
+[исходные операции правил папок и частичные удаления](features/folder-rule-crud-pattern-restoration.md),
 [исходные операции подписей, штампов и финансового удаления](features/document-signature-pattern-restoration.md),
 [исходный RPC поиска похожих и общий mapper B11/B13](features/document-similar-pattern-restoration.md),
 [исходные процедуры дерева и списка каталога](features/catalog-read-pattern-restoration.md),

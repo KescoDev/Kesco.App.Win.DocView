@@ -6,12 +6,12 @@ namespace DocView.Simulation;
 
 public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderRuleWriter, IFolderRuleApplication
 {
-    // folderLock protects revisions and memberships together; fault hooks run before the single publication step.
+    // folderLock protects synthetic revisions/memberships; individual delete hooks can expose a verified prefix.
     private readonly Dictionary<int, FolderRuleSnapshot> folderRules = [];
     private int nextRuleId = 1;
     private long ruleRevision;
     private readonly Dictionary<int, FolderRuleMatchFacts> ruleFacts = [];
-    private readonly List<(int Basis, int Result)> ruleLinks = [(1001,1002), (1002,1003), (1001,1006)];
+    private readonly List<(int Basis, int Result)> ruleLinks = [(1001, 1002), (1002, 1003), (1001, 1006)];
     private readonly Dictionary<int, (int? Parent, bool SynonymGroup)> ruleTypes = new()
     { [1] = (null, false), [2] = (1, false), [3] = (null, true), [4] = (3, false), [5] = (3, false) };
     private bool ruleAccess = true;
@@ -20,12 +20,19 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
     public void SetFolderRuleAccess(bool granted) { lock (folderLock) ruleAccess = granted; }
     /// <summary>Optional deterministic precommit fault for rollback/cancellation scenarios; no mutation precedes this callback.</summary>
     public Action? BeforeFolderRuleCommit { get; set; }
+    /// <summary>Before each original-order simulated deletion; may inject concurrent state/rights changes or cancellation.</summary>
+    public Action<int>? BeforeFolderRuleDelete { get; set; }
+    /// <summary>After one row removal but before its normal acknowledgement; throwing models a lost response, not rollback.</summary>
+    public Action<int>? AfterFolderRuleDelete { get; set; }
     /// <summary>Replaces one synthetic fact record for integration-free rule scenarios; ownership is captured by copying lists/sets.</summary>
     public void SetFolderRuleFacts(FolderRuleMatchFacts facts)
     {
         lock (folderLock) ruleFacts[facts.DocumentId] = facts with
-        { Messages = facts.Messages.Select(m => m with { RecipientIds = m.RecipientIds.ToArray() }).ToArray(),
-            EffectiveSigners = facts.EffectiveSigners.ToHashSet(), Persons = facts.Persons.ToHashSet() };
+        {
+            Messages = facts.Messages.Select(m => m with { RecipientIds = m.RecipientIds.ToArray() }).ToArray(),
+            EffectiveSigners = facts.EffectiveSigners.ToHashSet(),
+            Persons = facts.Persons.ToHashSet()
+        };
     }
     /// <summary>Adds a synthetic directed edge, including cycles, without changing archive data or permissions.</summary>
     public void AddFolderRuleLink(int basis, int result) { lock (folderLock) ruleLinks.Add((basis, result)); }
@@ -93,6 +100,8 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
     /// <inheritdoc />
     public Task<FolderRuleDeleteResult> DeleteRulesAsync(IReadOnlyList<FolderRuleSnapshot> originals, CancellationToken token)
     {
+        if (originals.Count is < 1 or > 200 || originals.Select(x => x.Id).Distinct().Count() != originals.Count ||
+            originals.Any(x => x.Id <= 0 || x.Destination != originals[0].Destination)) throw new ArgumentException("Invalid captured rule selection.");
         token.ThrowIfCancellationRequested(); lock (folderLock)
         {
             foreach (var original in originals)
@@ -101,8 +110,26 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
                 var state = Revision(original); if (state != FolderRuleOutcome.Completed) return Task.FromResult(new FolderRuleDeleteResult(state));
             }
             BeforeFolderRuleCommit?.Invoke(); token.ThrowIfCancellationRequested();
-            foreach (var original in originals) folderRules.Remove(original.Id);
-            return Task.FromResult(new FolderRuleDeleteResult(FolderRuleOutcome.Completed, originals.Count));
+            int confirmed = 0; bool dispatched = false;
+            try
+            {
+                foreach (var original in originals)
+                {
+                    token.ThrowIfCancellationRequested(); BeforeFolderRuleDelete?.Invoke(original.Id); token.ThrowIfCancellationRequested();
+                    var state = CanUseRules(original.Destination) ? Revision(original) : FolderRuleOutcome.Unavailable;
+                    if (state != FolderRuleOutcome.Completed)
+                    {
+                        if (!dispatched) return Task.FromResult(new FolderRuleDeleteResult(state));
+                        throw new FolderRuleException(Guid.NewGuid().ToString("N"), true, confirmed);
+                    }
+                    dispatched = true; folderRules.Remove(original.Id); AfterFolderRuleDelete?.Invoke(original.Id);
+                    if (folderRules.ContainsKey(original.Id)) throw new InvalidDataException("Simulated deletion receipt unavailable.");
+                    confirmed++;
+                }
+                if (originals.Any(x => folderRules.ContainsKey(x.Id))) throw new InvalidDataException("Simulated deletion series unavailable.");
+                return Task.FromResult(new FolderRuleDeleteResult(FolderRuleOutcome.Completed, confirmed));
+            }
+            catch (Exception) when (dispatched) { throw new FolderRuleException(Guid.NewGuid().ToString("N"), true, confirmed); }
         }
     }
 
@@ -220,10 +247,10 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
         var rootIds = request.Source.FolderId is null ? VisibleDocuments(request.Source).Select(x => x.DocumentId).ToHashSet() : [];
         return matches.SelectMany(id =>
         {
-        List<WorkMembershipChange> delta = [];
-        if (!destinationIds.Contains(id)) delta.Add(new(id, request.Rule.Destination, true));
-        if (rootIds.Contains(id)) delta.Add(new(id, request.Source, false));
-        return delta;
+            List<WorkMembershipChange> delta = [];
+            if (!destinationIds.Contains(id)) delta.Add(new(id, request.Rule.Destination, true));
+            if (rootIds.Contains(id)) delta.Add(new(id, request.Source, false));
+            return delta;
         }).ToArray();
     }
     private void PublishMembership(WorkMembershipChange change)

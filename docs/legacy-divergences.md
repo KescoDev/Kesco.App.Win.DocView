@@ -1274,6 +1274,20 @@ stale/atomic delete, deadline/unknown outcome проверены unit/SQL stand 
 own-ID edit/cancel/delete завершены в supervised GUI. Production parity остаётся
 непроверенной; [контракт и доказательства](features/folder-rules.md).
 
+Уточнение05.10.2026 до исправления: активный Business FolderRule.SaveRule пишет
+все исходные13полей через vwПравилаПапкиДокументов; они не являются новыми writes.
+Legacy сохраняет одной отдельной командой и удаляет выбранные правила по одному.
+Восстановить эти границы без outer transaction/UPDLOCK/HOLDLOCK; полная revision,
+rights/conflict/encoding проверка остаётся read-only preflight, не атомарный CAS.
+Дополнительное read-only SCOPE_IDENTITY после INSERT наблюдает фактический candidate
+ID для независимого post-trigger receipt, не новый output-контракт или запись поля;
+при отсутствии/неверном receipt успех не заявляется. Legacy editor отвергает own
+duplicate до UPDATE, поэтому approved no-op остаётся клиентским shortcut без audit.
+Сохранить verified delete prefix при поздней ошибке/отмене; UI сохраняет draft и
+требует refresh, без rollback/retry. Simulator отражает partial-series contract.
+[Задание и обязательные проверки](features/folder-rule-crud-pattern-restoration.md).
+Предыдущая stand-приёмка не подтверждает текущие boundaries; новая проверка pending.
+
 ## DIV-059 — Ручное применение правила в захваченном рабочем пространстве
 
 Решение Codex по делегированному правилу, до реализации 02.10.2026, B05.03.

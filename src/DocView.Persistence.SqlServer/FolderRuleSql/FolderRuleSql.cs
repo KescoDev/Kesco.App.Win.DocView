@@ -1,7 +1,7 @@
 namespace DocView.Persistence.SqlServer;
 
 /// <summary>Fixed SQL2008R2 CRUD statements compiled from the audited legacy rule field contract.</summary>
-/// <remarks>The provider owns SQL mapping, including Cyrillic varchar round-trip, full-field CAS and
+/// <remarks>The provider owns SQL mapping, including Cyrillic varchar round-trip, read-only revision checks and
 /// original trigger receipts. DataAccess alone owns execution. Never interpolate an input field name.</remarks>
 internal static partial class FolderRuleSql
 {
@@ -22,14 +22,6 @@ internal static partial class FolderRuleSql
     private const string FolderRead = """
         IF NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@EmployeeId) RETURN;
         """;
-    private const string FolderWrite = """
-        IF NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WITH(UPDLOCK,HOLDLOCK)
-            WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@EmployeeId) RETURN;
-        DECLARE @RuleLock int;
-        SELECT @RuleLock=КодПравилаПапкиДокументов FROM dbo.vwПравилаПапкиДокументов WITH(UPDLOCK,HOLDLOCK)
-            WHERE КодПапкиДокументов=@FolderId;
-        """;
-
     /// <summary>Uses a single anchor row to distinguish a visible empty page from an unavailable destination.</summary>
     internal static string Read => WorkAuthorizationSql.Read + FolderRead + """
         ;WITH Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY Описание,КодПравилаПапкиДокументов) AS N
@@ -80,8 +72,8 @@ internal static partial class FolderRuleSql
         BEGIN SELECT 7 AS Outcome; RETURN; END;
         """;
 
-    /// <summary>One atomic create/edit; own-ID exclusion and post-trigger verification implement DIV-058.</summary>
-    internal static string Save => WorkAuthorizationSql.Write + FolderWrite + Originals + RevisionGuard + EncodingGuard + ReferenceGuard + """
+    /// <summary>Advisory revision/conflict checks; no locks or write, and no authority across the later command.</summary>
+    internal static string SavePreflight => WorkAuthorizationSql.Read + FolderRead + Originals + RevisionGuard + EncodingGuard + ReferenceGuard + """
         IF EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПапкиДокументов=@FolderId
             AND (@Id IS NULL OR r.КодПравилаПапкиДокументов<>@Id) AND r.Описание=@Name COLLATE Cyrillic_General_CI_AS)
         BEGIN SELECT 4 AS Outcome; RETURN; END;
@@ -90,19 +82,28 @@ internal static partial class FolderRuleSql
         "IF @Id IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@Id AND " +
         EqualDefinition("r.", "", true) + ") BEGIN SELECT 1 AS Outcome," + Projection +
         " FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@Id; RETURN; END;" +
-        "DECLARE @SavedId int=@Id; IF @Id IS NULL BEGIN INSERT dbo.vwПравилаПапкиДокументов(КодПапкиДокументов," +
-        string.Join(",", Fields.Select(x => x.Column)) + ") VALUES(@FolderId," + string.Join(",", Fields.Select(x => "@" + x.Name)) +
-        "); SET @SavedId=CONVERT(int,SCOPE_IDENTITY()); END ELSE UPDATE dbo.vwПравилаПапкиДокументов SET " +
-        string.Join(",", Fields.Select(x => x.Column + "=@" + x.Name)) + " WHERE КодПравилаПапкиДокументов=@Id;" +
-        "IF NOT EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@SavedId AND r.КодПапкиДокументов=@FolderId AND " +
-        EqualDefinition("r.", "", true) + ") BEGIN RAISERROR('Rule write receipt unavailable',16,1); RETURN; END; SELECT 0 AS Outcome," +
-        Projection + " FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@SavedId;";
+        "SELECT 0 AS Outcome;";
 
-    /// <summary>All captured revisions pass before deleting any; the caller's transaction owns the entire selection.</summary>
-    internal static string Delete => WorkAuthorizationSql.Write + FolderWrite + Originals + RevisionGuard + """
-        DELETE r FROM dbo.vwПравилаПапкиДокументов r JOIN @Original o ON o.Id=r.КодПравилаПапкиДокументов;
-        IF EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r JOIN @Original o ON o.Id=r.КодПравилаПапкиДокументов)
-        BEGIN RAISERROR('Rule deletion receipt unavailable',16,1); RETURN; END;
-        SELECT 0 AS Outcome,COUNT(*) AS Deleted FROM @Original;
-        """;
+    /// <summary>Original thirteen-field INSERT; supplementary identity read only supplies a candidate for an independent receipt.</summary>
+    internal static string Insert => "INSERT INTO vwПравилаПапкиДокументов(КодПапкиДокументов," +
+        string.Join(",", Fields.Select(x => x.Column)) + ") VALUES(@FolderId," + string.Join(",", Fields.Select(x => "@" + x.Name)) +
+        "); SELECT SCOPE_IDENTITY() AS CandidateId;";
+
+    /// <summary>Original ID-only UPDATE with no folder/audit assignment or conditional revision write predicate.</summary>
+    internal static string Update => "UPDATE vwПравилаПапкиДокументов SET " +
+        string.Join(",", Fields.Select(x => x.Column + "=@" + x.Name)) + " WHERE КодПравилаПапкиДокументов=@Id; SELECT 1 AS Responded;";
+
+    /// <summary>Source DALC.Delete, executed separately for each captured actual identity.</summary>
+    internal const string DeleteOne = "DELETE FROM vwПравилаПапкиДокументов WHERE КодПравилаПапкиДокументов=@ID; SELECT 1 AS Responded;";
+
+    /// <summary>Rejects an already stale captured selection without promising an atomic check-to-delete interval.</summary>
+    internal static string DeletePreflight => WorkAuthorizationSql.Read + FolderRead + Originals + RevisionGuard + "SELECT 0 AS Outcome;";
+
+    /// <summary>Authorized actual-ID receipt with an anchor distinguishing absence from lost folder/actor access.</summary>
+    internal static string Receipt => WorkAuthorizationSql.Read + FolderRead + "SELECT 0 AS Outcome," + Projection +
+        " FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.vwПравилаПапкиДокументов r ON r.КодПравилаПапкиДокументов=@Id AND r.КодПапкиДокументов=@FolderId;";
+
+    /// <summary>Final authorized absence check for the complete normally acknowledged deletion series.</summary>
+    internal static string DeleteReceipt => WorkAuthorizationSql.Read + FolderRead + Originals +
+        "SELECT 0 AS Outcome,COUNT(*) AS Deleted FROM dbo.vwПравилаПапкиДокументов r JOIN @Original o ON o.Id=r.КодПравилаПапкиДокументов;";
 }

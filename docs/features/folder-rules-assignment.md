@@ -1,5 +1,9 @@
 # B05.03 — правила рабочих папок: уточнение задания агента
 
+Current original CRUD restoration: [source-based assignment](folder-rule-crud-pattern-restoration.md).
+It supersedes historical atomic CAS/delete claims; source field writes and individual
+command boundaries are mandatory. Read-only preflight is not atomic authority.
+
 Статус 02.10.2026: завершён статический анализ цепочек, authorized views и
 автоматических DB callers; новая реализация и локальная приёмка завершены.
 Контракт, доказательства и ограничения: [Folder rules](folder-rules.md). Выполнять вместе с

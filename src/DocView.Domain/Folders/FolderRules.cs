@@ -98,7 +98,7 @@ public enum FolderRuleOutcome
 /// <summary>Confirmed post-trigger rule state, or a conflict with no mutation.</summary>
 public sealed record FolderRuleWriteResult(FolderRuleOutcome Outcome, FolderRuleSnapshot? Rule = null);
 
-/// <summary>Atomic deletion outcome; no partial deletion is reported as successful.</summary>
+/// <summary>Complete verified deletion series; partial/unknown source effects are surfaced as a typed failure.</summary>
 public sealed record FolderRuleDeleteResult(FolderRuleOutcome Outcome, int Deleted = 0);
 
 /// <summary>Read-only match counts and a bounded identity sample; never retains document contents or visual objects.</summary>
