@@ -41,7 +41,7 @@ internal sealed partial class StandSaveCatalogRepository
                     throw new InvalidDataException("Invalid companion second barrier.");
                 Property(second.Source.Properties); Image(second.Source.Image); record.Second!.Validate(record.Capture);
                 if (operations.TryGetValue(second.OperationId, out var replacement) &&
-                    (replacement.Intent.Mode != DocumentSaveMode.ReplaceImage || replacement.Intent.DocumentId != second.Source.Image.DocumentId ||
+                    (second.PreAdmissionRejection is not null || replacement.Intent.Mode != DocumentSaveMode.ReplaceImage || replacement.Intent.DocumentId != second.Source.Image.DocumentId ||
                      replacement.Intent.ImageId != second.Source.Image.ImageId || replacement.Stage.Artifact != second.Artifact ||
                      replacement.Required != DocumentSaveRequiredSteps.PropertiesAndPersons || !SameRemainderSource(replacement.Source, second.Source)))
                     throw new InvalidDataException("Second operation differs from pinned companion barrier.");
@@ -56,10 +56,13 @@ internal sealed partial class StandSaveCatalogRepository
         foreach (var old in before.Remainders)
         {
             if (!next.TryGetValue(old.First.OperationId, out var retained) || Capture(old) != Capture(retained) ||
-                !Allowed(old.State, retained.State) || old.Second is not null &&
-                JsonSerializer.Serialize(old.Second, Json) != JsonSerializer.Serialize(retained.Second, Json) ||
+                !Allowed(old.State, retained.State) || old.Second is { } previousSecond &&
+                (retained.Second is null || Pin(previousSecond) != Pin(retained.Second) || previousSecond.PreAdmissionRejection is not null &&
+                 JsonSerializer.Serialize(previousSecond.PreAdmissionRejection, Json) != JsonSerializer.Serialize(retained.Second.PreAdmissionRejection, Json)) ||
                 old.Second is null && retained.Second is not null &&
-                (old.State != DocumentSaveRemainderPersistenceState.Sealed || retained.State != old.State))
+                (old.State != DocumentSaveRemainderPersistenceState.Sealed || retained.State != old.State || retained.Second.PreAdmissionRejection is not null) ||
+                old.Second?.PreAdmissionRejection is null && retained.Second?.PreAdmissionRejection is not null &&
+                (old.Second is null || old.State != DocumentSaveRemainderPersistenceState.Sealed || retained.State != old.State))
                 throw new InvalidDataException("Companion history changed.");
         }
         var prior = before.Remainders.Select(x => x.First.OperationId).ToHashSet();
@@ -81,6 +84,7 @@ internal sealed partial class StandSaveCatalogRepository
 
         static string Capture(StandSavedRemainder value) => JsonSerializer.Serialize(value with
         { State = DocumentSaveRemainderPersistenceState.Intent, Second = null }, Json);
+        static string Pin(StandSavedRemainderSecond value) => JsonSerializer.Serialize(value with { PreAdmissionRejection = null }, Json);
         static bool Allowed(DocumentSaveRemainderPersistenceState old, DocumentSaveRemainderPersistenceState next) =>
             old == next || old == DocumentSaveRemainderPersistenceState.Intent && next is
                 DocumentSaveRemainderPersistenceState.Sealed or DocumentSaveRemainderPersistenceState.ReleaseRequested ||
@@ -110,7 +114,8 @@ internal sealed partial class StandSaveCatalogRepository
             new(origin, value.Source.Image, value.Source.Properties));
         var capture = new DocumentSaveRemainderPersistenceCapture(value.RetentionOperationId, value.First, source, value.Artifact);
         var second = value.Second is { } pinned ? new DocumentSaveRemainderSecondCapture(pinned.OperationId,
-            pinned.Artifact, new(origin, pinned.Source.Image, pinned.Source.Properties)) : null;
+            pinned.Artifact, new(origin, pinned.Source.Image, pinned.Source.Properties))
+        { PreAdmissionRejection = pinned.PreAdmissionRejection } : null;
         return new(capture, value.State, second);
     }
 
@@ -131,10 +136,12 @@ internal sealed partial class StandSaveCatalogRepository
 
     /// <summary>Compares an existing second pin without replacing its opaque artifact token or current-source capture.</summary>
     internal static bool MatchesRemainderSecond(StandSavedRemainderSecond value, DocumentSaveRemainderSecondCapture second) =>
-        JsonSerializer.Serialize(value, Json) == JsonSerializer.Serialize(RemainderSecond(second), Json);
+        JsonSerializer.Serialize(value with { PreAdmissionRejection = null }, Json) ==
+        JsonSerializer.Serialize(RemainderSecond(second) with { PreAdmissionRejection = null }, Json);
 
     /// <summary>Flattens only a previously validated simulator second capture.</summary>
     internal static StandSavedRemainderSecond RemainderSecond(DocumentSaveRemainderSecondCapture second) =>
         new(second.OperationId, second.Artifact, new(((SimulatorDocumentContext)second.Baseline.Origin).CatalogId,
-            second.Baseline.Image, second.Baseline.Properties));
+            second.Baseline.Image, second.Baseline.Properties))
+        { PreAdmissionRejection = second.PreAdmissionRejection };
 }

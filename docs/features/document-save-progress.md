@@ -15,6 +15,17 @@ final full Release0warnings/errors4.75s. Existing architecture/MVVM/editor-state
 regressions35PASS/0SKIP/0FAIL1s. Migration-plan consistency passed and130 DIV
 fingerprints matched. No new B13 retention/pin/crash/UNC/GUI tests have run.
 
+Second pre-admission rejection follow-up now preserves the actual closed coordinator
+response with private operation-absence evidence and a same-catalog no-replay fence.
+Missing journal is still unknown. Restart restores that actual response for explicit
+discard/copy; another source save under that identity remains forbidden. Failed
+observation publication retains the response but does not unlock cleanup; explicit
+recovery/close retries observation storage only. Whole-stage runtime tests pending.
+
+Validation of rejection persistence: focused format/verify passed; final full
+Release0warnings/errors4.43s. Existing architecture/MVVM/editor-state regressions
+35PASS/0SKIP/0FAIL1s; these do not establish new rejection/crash/GUI behavior.
+
 Срез 05.10.2026. B12 завершил supported-capability stand acceptance;
 B13 находится в фазе **логики**, до visual и нового stage test/GUI corpus.
 Работать только по [save assignment](document-save-assignment.md) и

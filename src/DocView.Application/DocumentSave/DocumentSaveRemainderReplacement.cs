@@ -48,6 +48,8 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
     public bool HasSubmitted(Guid firstOperationId) => ownership.HasSubmittedReplacement(firstOperationId);
     /// <summary>Actual retained second response for a reopened decision window; null requires exact recovery after submit.</summary>
     public DocumentSaveResult? LastObserved(Guid firstOperationId) => ownership.LastReplacementResult(firstOperationId);
+    /// <summary>Whether actual pre-admission rejection has confirmed cleanup permission; missing-journal guesses always return false.</summary>
+    public bool HasConfirmedNoEffects(Guid firstOperationId) => ownership.HasConfirmedReplacementNoEffects(firstOperationId);
 
     /// <summary>Rechecks an explicitly approved review and reserves an owner-free image before its one observed second submit.</summary>
     public Task<DocumentSaveResult> SubmitAsync(DocumentSaveRemainderReplacementReview review, CancellationToken token)
@@ -64,7 +66,9 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
             await CheckAdmissionAsync(review.Request, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             await ownership.MarkReplacementSubmittedAsync(review.Request, ct).ConfigureAwait(false);
             var result = await coordinator.SubmitAsync(review.Request, ct).ConfigureAwait(false);
-            ValidateResult(review.Request, result); ownership.ObserveReplacementResult(review.Request, result); return result;
+            ValidateResult(review.Request, result);
+            await ownership.ObserveReplacementResultAsync(review.Request, result, ct).ConfigureAwait(false);
+            return result;
         }, token);
     }
 
@@ -75,7 +79,11 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
             var request = ownership.GetSubmittedReplacement(firstOperationId);
             if (ownership.LastReplacementResult(firstOperationId) is { } observed &&
                 (observed.IsComplete || observed.Phase == DocumentSavePhase.Aborted ||
-                    observed is { Outcome: DocumentSaveOutcome.Rejected, Phase: DocumentSavePhase.Accepted })) return observed;
+                    observed is { Outcome: DocumentSaveOutcome.Rejected, Phase: DocumentSavePhase.Accepted }))
+            {
+                await ownership.PersistReplacementRejectionAsync(firstOperationId, ct).ConfigureAwait(false);
+                return observed;
+            }
             var result = await coordinator.RecoverAsync(request.OperationId, ct).ConfigureAwait(false);
             ValidateRecoveredResult(request, result); ownership.ObserveRecoveredReplacementResult(firstOperationId, request, result); return result;
         }, token);

@@ -93,7 +93,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     public bool CanChoose => !closing && !Resolved && !IsBusy && !CopyOpened &&
         (!SecondSubmitted || SecondKnownNoEffects);
     private bool SecondKnownNoEffects => SecondResult?.Phase == DocumentSavePhase.Aborted ||
-        SecondResult is { Outcome: DocumentSaveOutcome.Rejected, Phase: DocumentSavePhase.Accepted };
+        replacement?.HasConfirmedNoEffects(FirstOperationId) == true;
     /// <summary>Only available, confirmed decisions are executable; recovery cleanup never repeats a copied-window handoff.</summary>
     public bool CanApply => !closing && !Resolved && !IsBusy && Remainder is not null &&
         (Choice == DocumentSaveRemainderChoice.Save ? CanSave && (!SecondSubmitted || SecondResult?.IsComplete == true) :

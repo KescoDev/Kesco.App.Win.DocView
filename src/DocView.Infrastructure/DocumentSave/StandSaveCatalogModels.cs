@@ -78,6 +78,8 @@ internal sealed record StandSavedRemainder(Guid RetentionOperationId, DocumentSa
 /// <summary>Historical second barrier; exact submitted artifact token remains distinct from a later recovered working copy.</summary>
 internal sealed record StandSavedRemainderSecond(Guid OperationId, DocumentSaveArtifact Artifact, StandCatalogSource Source)
 {
+    /// <summary>Monotonic actual no-dispatch response; it fences future allocation of this second ID.</summary>
+    public DocumentSaveResult? PreAdmissionRejection { get; init; }
     public override string ToString() => nameof(StandSavedRemainderSecond);
 }
 

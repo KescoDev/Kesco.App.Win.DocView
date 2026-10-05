@@ -83,7 +83,7 @@ public sealed partial class DocumentSaveRemainders
     }
 
     /// <summary>Records only an actual coordinator pre-admission rejection as no-dispatch proof, never a user-supplied result.</summary>
-    internal void ObserveReplacementResult(DocumentSaveRequest request, DocumentSaveResult result)
+    internal async Task ObserveReplacementResultAsync(DocumentSaveRequest request, DocumentSaveResult result, CancellationToken token)
     {
         if (request.Source is not PreparedRemainderDocumentSaveSource source || result.OperationId != request.OperationId ||
             result.Backend != DocumentSaveBackend.SimulatorArchive || result.Required != request.Required)
@@ -94,10 +94,8 @@ public sealed partial class DocumentSaveRemainders
             if (slot.ReplacementRequest != request || !slot.ReplacementSubmitted)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             slot.ReplacementResult = result;
-            if (result.Outcome == DocumentSaveOutcome.Rejected && result.Phase == DocumentSavePhase.Accepted &&
-                result.Identities is null && result.Completed == DocumentSaveRequiredSteps.None)
-                slot.ReplacementNoEffects = true;
         }
+        await PersistReplacementRejectionAsync(source.FirstOperationId, token).ConfigureAwait(false);
     }
 
     /// <summary>Runs a second-save workflow under the same gate as remainder discard/copy, keeping the borrowed file alive.</summary>
@@ -111,6 +109,33 @@ public sealed partial class DocumentSaveRemainders
     /// <summary>Returns only the actual previously observed second response; a new view cannot invent a missing result.</summary>
     internal DocumentSaveResult? LastReplacementResult(Guid firstOperationId)
     { lock (sync) return Find(firstOperationId).ReplacementResult; }
+
+    /// <summary>True only for an actual pre-admission response acknowledged by optional durable private absence/fence evidence.</summary>
+    internal bool HasConfirmedReplacementNoEffects(Guid firstOperationId)
+    { lock (sync) return slots.TryGetValue(firstOperationId, out var slot) && slot.ReplacementNoEffects; }
+
+    /// <summary>Retries only publication of a retained actual response, never missing-journal inference or save dispatch.</summary>
+    /// <remarks>Caller holds the decision/replacement gate. Failure preserves the actual response but keeps
+    /// cleanup/close permission unconfirmed until observation publication is independently acknowledged.</remarks>
+    internal async Task PersistReplacementRejectionAsync(Guid firstOperationId, CancellationToken token)
+    {
+        var slot = Find(firstOperationId);
+        DocumentSaveRemainderSecondCapture? second; DocumentSaveResult? result;
+        lock (sync)
+        {
+            if (slot.ReplacementNoEffects) return;
+            second = slot.SecondCapture; result = slot.ReplacementResult;
+        }
+        if (second is null || result is not { Outcome: DocumentSaveOutcome.Rejected, Phase: DocumentSavePhase.Accepted }) return;
+        second.ValidateRejection(result);
+        if (slot.DurableCapture is { } capture)
+            await DurableOwner.ObserveSecondRejectionAsync(capture, second, result, token).ConfigureAwait(false);
+        lock (sync)
+        {
+            slot.SecondCapture = second with { PreAdmissionRejection = result };
+            slot.ReplacementNoEffects = true;
+        }
+    }
 
     /// <summary>Retains an actual readonly coordinator response against the exact durable second capture, without creating a replay request.</summary>
     internal void ObserveRecoveredReplacementResult(Guid firstOperationId, DocumentSaveRemainderSecondCapture second, DocumentSaveResult result)

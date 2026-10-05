@@ -6,7 +6,10 @@ Intent precedes the one copy; independent sealed verification precedes acknowled
 Existing worker ownership/ACL/hash/budgets are reused. Cleanup retains history, and
 readonly restart capture cannot issue first/second replay or native SQL mutations.
 Trusted companion opening prepares a new guarded temporary file through the provider,
-without manufacturing a user-picker selection. See the
+without manufacturing a user-picker selection.
+Actual second pre-admission rejection is stored only with same-catalog operation
+absence and fences future allocation under that ID; a missing journal alone is unknown.
+See the
 [subset/recovery assignment](../../docs/features/document-save-subset-assignment.md).
 Supported runtime/crash/UNC/GUI acceptance remains pending after the whole stage.
 

@@ -59,6 +59,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
             Source = record.Capture.Source; ExpectedFirst = record.Capture.First; Selected = ExpectedFirst.Artifact;
             Remainder = record.Capture.Remainder; DurableCapture = record.Capture; DurableState = record.State;
             SecondCapture = record.Second; ReplacementSubmitted = record.Second is not null; PreparationEnded = true;
+            ReplacementResult = record.Second?.PreAdmissionRejection; ReplacementNoEffects = ReplacementResult is not null;
         }
         internal DocumentSaveRequest? Request { get; }
         internal EditingDocumentSaveSource Source { get; }

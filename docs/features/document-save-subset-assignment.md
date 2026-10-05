@@ -201,3 +201,24 @@ catalog after service shutdown. Runtime restores records before exposing service
 This is logic/compilation, not crash/UNC/GUI acceptance; whole-stage tests follow
 remaining supported logic and legacy desktop composition. No new SQL/procedure,
 column write, native overwrite or image fidelity claim is introduced.
+
+## Durable second pre-admission rejection observation
+
+Follow-up assignment before code05.10.2026: an actual coordinator second response
+Rejected/Accepted/no identities/no completed steps proves pre-admission rejection
+in the current process, but previously only its pin survived restart. A missing
+journal alone remains unknown; never manufacture a rejection or another submit.
+Persist the exact observed response as one-way optional second evidence in the
+private catalog, after checking absence of that second catalog operation. Preserve
+the pin and fence any future operation allocation under a confirmed rejected ID.
+Restart may show that actual response and permit explicit discard/open-copy, while
+the source-save action remains unable to create a new second operation.
+
+If observation publication fails, retain the actual response in memory but do not
+claim durable no-effects permission. Explicit readonly recovery/close may retry
+only observation storage; no source/file dispatch is retried. Compare captures
+independently of immutable-array reference equality and never clear a previous
+rejection observation. Whole-stage tests after visual include rejection followed
+by close/restart, lost observation response, competing/foreign operation presence,
+forged result shape, missing journal without response and attempted replay of the
+fenced ID. No native SQL contract, column write or first-save result is changed.

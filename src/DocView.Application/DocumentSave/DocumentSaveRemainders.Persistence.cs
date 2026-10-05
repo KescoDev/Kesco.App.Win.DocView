@@ -38,7 +38,9 @@ public sealed partial class DocumentSaveRemainders
                 if (slots.TryGetValue(record.Capture.First.OperationId, out var old) &&
                     (old.DurableCapture is null || !SameDurableCapture(old.DurableCapture, record.Capture) ||
                      old.DurableState is { } state && (int)record.State < (int)state ||
-                     old.SecondCapture is { } second && record.Second is { } recovered && !SameSecondCapture(second, recovered)))
+                     old.SecondCapture is { } second && record.Second is { } recovered &&
+                     (!SameSecondCapture(second, recovered) || second.PreAdmissionRejection is not null &&
+                       (recovered.PreAdmissionRejection is null || !SameRejection(second.PreAdmissionRejection, recovered.PreAdmissionRejection)))))
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             foreach (var record in pending)
             {
@@ -48,7 +50,11 @@ public sealed partial class DocumentSaveRemainders
                 {
                     old.DurableState = record.State;
                     if (record.Second is { } second)
-                    { old.SecondCapture ??= second; old.ReplacementSubmitted = true; }
+                    {
+                        old.SecondCapture ??= second; old.ReplacementSubmitted = true;
+                        if (second.PreAdmissionRejection is { } rejection)
+                        { old.SecondCapture = second; old.ReplacementResult = rejection; old.ReplacementNoEffects = true; }
+                    }
                 }
             }
         }
@@ -93,10 +99,13 @@ public sealed partial class DocumentSaveRemainders
         }
         foreach (var slot in retained)
         {
+            await PersistReplacementRejectionAsync(slot.ExpectedFirst.OperationId, ct).ConfigureAwait(false);
             var capture = slot.DurableCapture ?? throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             var observed = await DurableOwner.VerifyAsync(capture, ct).ConfigureAwait(false);
             if (!SameDurableCapture(capture, observed.Capture) || observed.State != DocumentSaveRemainderPersistenceState.Sealed ||
-                slot.SecondCapture is { } second && (observed.Second is null || !SameSecondCapture(second, observed.Second)))
+                slot.SecondCapture is { } second && (observed.Second is null || !SameSecondCapture(second, observed.Second) ||
+                    second.PreAdmissionRejection is { } rejection && (observed.Second.PreAdmissionRejection is null ||
+                        !SameRejection(rejection, observed.Second.PreAdmissionRejection))))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
             var lease = slot.Lease!;
             await lease.DisposeAsync().ConfigureAwait(false);
@@ -150,4 +159,9 @@ public sealed partial class DocumentSaveRemainders
     private static bool SameSecondCapture(DocumentSaveRemainderSecondCapture x, DocumentSaveRemainderSecondCapture y) =>
         x.OperationId == y.OperationId && x.Artifact == y.Artifact && x.Baseline.Origin == y.Baseline.Origin &&
         x.Baseline.Image == y.Baseline.Image && x.Baseline.Properties.HasSameRevision(y.Baseline.Properties);
+    /// <summary>Compares exact closed actual responses without immutable-array reference equality.</summary>
+    private static bool SameRejection(DocumentSaveResult x, DocumentSaveResult y) =>
+        x.OperationId == y.OperationId && x.Outcome == y.Outcome && x.Phase == y.Phase && x.Identities == y.Identities &&
+        x.Required == y.Required && x.Completed == y.Completed && x.Issue == y.Issue && x.Backend == y.Backend &&
+        x.FollowUpIssues.SequenceEqual(y.FollowUpIssues);
 }

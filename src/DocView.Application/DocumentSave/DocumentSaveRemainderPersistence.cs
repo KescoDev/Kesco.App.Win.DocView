@@ -46,6 +46,8 @@ public enum DocumentSaveRemainderPersistenceState
 /// <summary>Durably pinned second identity/source/artifact; restart may reconcile it but can never resubmit it.</summary>
 public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, DocumentSaveArtifact Artifact, DocumentEditingAccess Baseline)
 {
+    /// <summary>Actual coordinator rejection observed before acceptance; missing journal or guessed absence cannot populate it.</summary>
+    public DocumentSaveResult? PreAdmissionRejection { get; init; }
     /// <summary>Checks a distinct stand replacement barrier against immutable first-source/content facts; renewed lease tokens are allowed.</summary>
     /// <remarks>Document requisites may have changed after first completion and need fresh review. The original
     /// image revision, namespace and remainder content cannot change. This validation grants no submit authority.</remarks>
@@ -61,6 +63,18 @@ public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, Docume
             Artifact.Format != capture.Remainder.Format || Artifact.Pages != capture.Remainder.Pages || Artifact.Bytes != capture.Remainder.Bytes ||
             !string.Equals(Artifact.Sha256, capture.Remainder.Sha256, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Invalid durable stand second-save capture.");
+        if (PreAdmissionRejection is { } rejection) ValidateRejection(rejection);
+    }
+    /// <summary>Requires the exact closed no-dispatch coordinator response, without granting new submit or cleanup authority by shape alone.</summary>
+    public void ValidateRejection(DocumentSaveResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.OperationId != OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||
+            result.Outcome != DocumentSaveOutcome.Rejected || result.Phase != DocumentSavePhase.Accepted ||
+            result.Identities is not null || result.Required != DocumentSaveRequiredSteps.PropertiesAndPersons ||
+            result.Completed != DocumentSaveRequiredSteps.None || result.Issue == DocumentSaveIssue.None || !Enum.IsDefined(result.Issue) ||
+            result.FollowUpIssues.IsDefault || !result.FollowUpIssues.IsEmpty)
+            throw new ArgumentException("Invalid second pre-admission rejection observation.");
     }
     /// <summary>Excludes private source/artifact metadata from incidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveRemainderSecondCapture);
@@ -93,6 +107,9 @@ public interface IDocumentSaveRemainderPersistence
     Task<IEditingArtifactLease> OpenAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token);
     /// <summary>Pins the exact second barrier before submit; existing/changed identity never becomes a new write authority.</summary>
     Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token);
+    /// <summary>Persists an actual pre-admission coordinator rejection only after private operation absence; never infers it from a missing journal.</summary>
+    Task ObserveSecondRejectionAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second,
+        DocumentSaveResult rejection, CancellationToken token);
     /// <summary>Records explicit cleanup disposition then deletes only the proven owned companion, preserving historical evidence.</summary>
     Task ReleaseAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token);
 }

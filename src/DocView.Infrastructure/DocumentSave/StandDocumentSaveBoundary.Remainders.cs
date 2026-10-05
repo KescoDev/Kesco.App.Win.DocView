@@ -82,6 +82,7 @@ public sealed partial class StandDocumentSaveBoundary
     public Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(capture); ArgumentNullException.ThrowIfNull(second); second.Validate(capture);
+        if (second.PreAdmissionRejection is not null) throw new ArgumentException("A new pin cannot manufacture a rejection observation.");
         return OwnedAsync("PinRemainderSecond", second.OperationId, async ct =>
         {
             var current = await CurrentAsync(ct).ConfigureAwait(false);
@@ -103,6 +104,39 @@ public sealed partial class StandDocumentSaveBoundary
             { Second = StandSaveCatalogRepository.RemainderSecond(second) }, ct).ConfigureAwait(false);
             return true;
         }, token);
+    }
+
+    /// <summary>Preserves an actual pre-admission response after proving no private dispatch operation exists under its pinned identity.</summary>
+    /// <remarks>Caller is the Application workflow observing its real coordinator response. The same-CAS
+    /// absence/fence prevents a later private allocation; a journal absence alone never invokes this method.
+    /// Failed publication retains uncertainty and permits observation retry, never source dispatch replay.</remarks>
+    public Task ObserveSecondRejectionAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second,
+        DocumentSaveResult rejection, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(capture); ArgumentNullException.ThrowIfNull(second);
+        second.Validate(capture); second.ValidateRejection(rejection);
+        return OwnedAsync("ObserveRemainderRejection", second.OperationId, async ct =>
+        {
+            var current = await CurrentAsync(ct).ConfigureAwait(false);
+            var value = RequireRemainder(current.State, capture);
+            if (value.State != DocumentSaveRemainderPersistenceState.Sealed || value.Second is not { } pin ||
+                !StandSaveCatalogRepository.MatchesRemainderSecond(pin, second) ||
+                current.State.Operations.Any(x => x.OperationId == second.OperationId))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+            if (pin.PreAdmissionRejection is { } observed)
+            {
+                if (!SameRejection(observed, rejection)) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+                return true;
+            }
+            await PublishRemainderAsync(current, value, value with
+            { Second = pin with { PreAdmissionRejection = rejection } }, ct).ConfigureAwait(false);
+            return true;
+        }, token);
+
+        static bool SameRejection(DocumentSaveResult x, DocumentSaveResult y) =>
+            x.OperationId == y.OperationId && x.Outcome == y.Outcome && x.Phase == y.Phase && x.Identities == y.Identities &&
+            x.Required == y.Required && x.Completed == y.Completed && x.Issue == y.Issue && x.Backend == y.Backend &&
+            x.FollowUpIssues.SequenceEqual(y.FollowUpIssues);
     }
 
     /// <summary>Records explicit Application-confirmed cleanup then removes only this companion's worker-owned file/record.</summary>
