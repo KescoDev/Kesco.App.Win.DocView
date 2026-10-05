@@ -20,6 +20,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0. SqlDocumentCreationFactsReader сохраняет разные original any-person/country views и TOP1 meaning | Reader implemented; new B13 SQL/functional acceptance ещё pending. Type/template/Similar/source/fax admission и visual не завершены |
 | Template/save choices/type defaults | Immutable application-session template, original checkbox dependencies, bounded preference service and SQL provider: per-dialog sp_Настройки, original scoped-view two/three-column update, forced message field omitted. Current one-type reader and explicit original protection/custom-name defaults | Desktop/follow-up composition and runtime acceptance pending; no native save capability implied. [Source assignment](document-save-defaults-assignment.md) |
 | Creation Similar | Separate new-document query and bounded async service; exact original sp_ПохожиеДокументы scalar types/omissions/ID0, bounded sequential DataAccess read, CSV100/full-result4096 fail explicitly, visible-only metadata after original result | Desktop selection/recheck and SQL/runtime acceptance pending. Existing B11 extended adapter not replaced. [Source assignment](document-creation-similar-assignment.md) |
+| Optional native follow-ups | Immutable options/Yes continuation, verified completion/provenance gate, template/preferences and typed Work/message/navigation/form ports; bounded owned sequential interactions, explicit forced-Cancel Work fallback, slave-message suppression, safe typed logging | Concrete existing-use-case/Presentation ports and stage acceptance pending; no native save capability. [Source assignment](document-save-followups-assignment.md),DIV-125 |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен; UnavailableNativeDocumentSaveBoundary явно отказывает до preparation/SQL и не подменяет native result симулятором | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
@@ -80,3 +81,12 @@ mask. Focused format/verify и full Release build PASS0warnings/errors5.53s;
 plan consistency PASS. Это compile/общие regressions: original SQL effects,
 fault/cancel/SMB/native save и B13 GUI ещё не проверялись. Native master capability
 остаётся unavailable; этот adapter не подключён к production Save.
+
+Срез optional follow-ups05.10.2026: captured original choices и complete native
+provenance gate implemented, DIV-125 recorded before behavior change; typed
+bounded Work/message/navigation/form ports остаются без concrete desktop wiring.
+Focused format/verify, Release build0warnings/errors4.13s и42 existing architecture/
+logging/compliance/startup regressions PASS/0SKIP1s;125 DIV fingerprints matched.
+Native/simulator functional/GUI acceptance B13 ещё не выполнялась. Следующий
+logic-срез — standalone server-file simulator/canonical catalog/recovery, затем
+оставшиеся admission/acquisition/merge/delete routes и source-shaped visual.

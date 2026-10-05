@@ -24,6 +24,9 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
     DocumentSaveSource Source, DocumentSaveIntent Intent, DocumentSaveSelection Selection, ImmutableArray<DocumentSaveLink> Links,
     DocumentSaveFax? Fax, ImmutableArray<DocumentPropertyIssue> Confirmations)
 {
+    /// <summary>Explicit captured post-save choices; absent capture never launches guessed optional actions.</summary>
+    public DocumentSavePostSaveOptions? PostSave { get; init; }
+
     /// <summary>Known required completion; an optional UI follow-up can never remove these obligations.</summary>
     public DocumentSaveRequiredSteps Required => DocumentSaveRequiredSteps.PropertiesAndPersons |
         (Links.IsEmpty ? DocumentSaveRequiredSteps.None : DocumentSaveRequiredSteps.Links) |
@@ -34,6 +37,7 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
     {
         ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Intent); Intent.Validate();
         ArgumentNullException.ThrowIfNull(Selection); Selection.Validate();
+        PostSave?.Validate();
         if (OperationId == Guid.Empty || ActorId <= 0 || Links.IsDefault || Links.Length > 1024 ||
             Links.Any(x => x is null || x.Target is null || x.Target.Origin is null || x.Target.DocumentId <= 0 ||
                 x.Baseline is null || x.Baseline.DocumentId != x.Target.DocumentId || x.Baseline.ActorId != ActorId ||
@@ -43,6 +47,8 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
             (Intent.DocumentId is not null ? DestinationOrigin is null || DestinationBaseline is null ||
                 DestinationBaseline.DocumentId != Intent.DocumentId || DestinationBaseline.ActorId != ActorId : DestinationBaseline is not null))
             throw new ArgumentException("Invalid captured save request.");
+        if (PostSave is { ReturnToSource: true } && !Links.IsEmpty)
+            throw new ArgumentException("The source-only continuation does not dispatch desktop links.");
         switch (Source)
         {
             case EditingDocumentSaveSource edit when edit.DraftId != Guid.Empty && edit.GraphRevision >= 0 &&
@@ -178,8 +184,10 @@ public interface IDocumentSaveFinalization
 /// <summary>Optional work/message/window/electronic-form actions after confirmed required completion.</summary>
 public interface IDocumentSaveFollowUps
 {
-    /// <summary>Runs each captured optional action once and reports safe failures; never resends file content or clears unconfirmed dirty state.</summary>
-    Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveIdentities identities, CancellationToken token);
+    /// <summary>Runs captured optional actions once after full completion/provenance validation; safe failures never resend content.</summary>
+    /// <remarks>The completion contains actual IDs, exact required mask and backend. Native implementations must
+    /// reject SimulatorArchive before any settings/Work/message effect; recovery never invokes this method.</remarks>
+    Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveResult completion, CancellationToken token);
 }
 
 /// <summary>Closed Application save failure without paths, properties, driver messages or document content.</summary>

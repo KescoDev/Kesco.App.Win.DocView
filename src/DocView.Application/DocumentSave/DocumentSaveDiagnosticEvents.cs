@@ -49,4 +49,14 @@ internal static partial class DocumentSaveDiagnosticEvents
     /// <summary>Reports partial confirmation and a safe error type, without claiming earlier commits were rolled back.</summary>
     [LoggerMessage(2313, LogLevel.Warning, "Save finalization {OperationId} failed; confirmed step {Step}; type {ExceptionType}")]
     internal static partial void FinalizationFailure(ILogger logger, Guid operationId, DocumentSaveRequiredSteps step, string exceptionType);
+
+    /// <summary>Reports optional continuation completion without any captured user options or message contents.</summary>
+    [LoggerMessage(2314, LogLevel.Information, "Save follow-ups {OperationId} ended {Outcome}; elapsed {ElapsedMs} ms")]
+    internal static partial void FollowUpsEnded(ILogger logger, Guid operationId, string outcome, long elapsedMs);
+    /// <summary>Reports a reviewed optional action and closed issue; the already complete document save remains valid.</summary>
+    [LoggerMessage(2315, LogLevel.Information, "Save follow-up {OperationId} step {Step}; issue {IssueCode}; elapsed {ElapsedMs} ms")]
+    internal static partial void FollowUpEnded(ILogger logger, Guid operationId, DocumentSaveFollowUpKind step, DocumentSaveIssue issueCode, long elapsedMs);
+    /// <summary>Safe type/action only, never original exception text or message/body/requisites.</summary>
+    [LoggerMessage(2316, LogLevel.Warning, "Save follow-up {OperationId} failed at {Step}; type {ExceptionType}")]
+    internal static partial void FollowUpFailure(ILogger logger, Guid operationId, DocumentSaveFollowUpKind step, string exceptionType);
 }

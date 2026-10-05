@@ -445,3 +445,12 @@ independent deadline and retains observed evidence if persistence is uncertain.
 No content replay, client transaction, WPF or automatic recovery mutation.
 [B13 source assignment](../../docs/features/document-save-finalization-assignment.md).
 Native composition and whole-stage SQL/fault/GUI acceptance remain pending.
+
+DocumentSaveFollowUps consumes captured post-save options and a full verified
+native completion. It updates the session template/original preferences, then
+coordinates typed existing Work/message/navigation/form ports. Only explicit
+forced-message user Cancel adds the document to Work; failed/unknown sends never
+take that path. Simulator provenance is rejected before native effects. Owned
+sequential interactions have finite deadlines, no automatic replay or file save.
+Concrete ports/desktop wiring and B13 functional/GUI acceptance remain pending.
+[Source assignment](../../docs/features/document-save-followups-assignment.md).

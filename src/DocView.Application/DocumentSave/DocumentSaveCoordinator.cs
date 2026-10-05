@@ -242,7 +242,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             ImmutableArray<DocumentSaveIssue> optional;
             try
             {
-                optional = await followUps.RunAsync(request, entry.Identities!, token).ConfigureAwait(false);
+                optional = await followUps.RunAsync(request, FromEntry(entry, DocumentSaveIssue.None), token).ConfigureAwait(false);
                 if (optional.IsDefault || optional.Length > 64 || optional.Any(issue => !Enum.IsDefined(issue)))
                     throw new InvalidDataException("Invalid optional action outcomes.");
             }

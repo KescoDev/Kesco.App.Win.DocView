@@ -2633,3 +2633,18 @@ Type/defaults read не пишет в БД. При save используется
 явный пользовательский override, type change и readonly type query. Runtime/GUI
 acceptance выполняется в общей B13 test phase; сейчас source-based решение,
 не production parity. [Задание](features/document-save-defaults-assignment.md).
+## DIV-125 — После сохранения диалоги выполняются последовательно
+
+Решение Codex по делегированию любого DIV,05.10.2026, до B13 implementation.
+SaveToArchiveComponent.Send открывает modeless SendMessageDialog и сразу
+вызывает OnDocumentSaved; MainFormDialog.docControl_DocChanged может открыть
+form/navigation одновременно с message chooser. Новый owned async follow-up
+сначала получает confirmed send/user cancel, затем передаёт navigation/forms.
+Это сохраняет immutable saved target и порядок независимых owned interactions,
+не блокирует UI thread и не создаёт фоновые задачи без владельца. Forced cancel
+по-прежнему вызывает original AddToWork; ошибка/unknown send не считается Cancel.
+Ни один agent choice не меняет SQL targets/columns/procedures/transaction patterns.
+После verified required completion optional failure не повторяет file save;
+simulated completion никогда не вызывает native follow-ups. Visual/runtime
+проверка после всей B13 logic, сейчас acceptance pending.
+[Задание](features/document-save-followups-assignment.md).

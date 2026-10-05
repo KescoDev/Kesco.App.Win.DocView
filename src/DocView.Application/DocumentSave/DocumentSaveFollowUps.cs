@@ -1,0 +1,162 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Application;
+
+/// <summary>Confirmed message-interaction outcome; displaying a chooser is not successful dispatch.</summary>
+public enum DocumentSaveMessageOutcome
+{
+    /// <summary>The owning message use case confirmed actual dispatch, not merely an opened chooser.</summary>
+    Accepted,
+    /// <summary>The user explicitly cancelled; only this state permits the source forced-message Work fallback.</summary>
+    Cancelled,
+    /// <summary>Dispatch/handoff is unconfirmed or unavailable; no Cancel inference or automatic resend.</summary>
+    Failed
+}
+/// <summary>Closed optional message result; only explicit user Cancel permits the original forced-message Work fallback.</summary>
+public sealed record DocumentSaveMessageResult(DocumentSaveMessageOutcome Outcome, DocumentSaveIssue Issue = DocumentSaveIssue.None);
+/// <summary>Stable optional action names for safe operational logs, never private user choices or message bodies.</summary>
+public enum DocumentSaveFollowUpKind
+{
+    /// <summary>Original optional save-choice settings update, separate from document completion.</summary>
+    Preferences,
+    /// <summary>Original selected AddToWork action.</summary>
+    Work,
+    /// <summary>Owned new saved-document window handoff.</summary>
+    NewWindow,
+    /// <summary>One captured message interaction and confirmed send/cancel.</summary>
+    Message,
+    /// <summary>Original AddToWork fallback after explicit forced-message cancellation.</summary>
+    ForcedCancelWork,
+    /// <summary>Current-context refresh and optional selection of actual saved IDs.</summary>
+    Navigation,
+    /// <summary>Existing ordinary electronic-form editor handoff, without a persistence claim.</summary>
+    ElectronicForm,
+    /// <summary>Distinct source slave-form workflow and current contract selection.</summary>
+    SlaveForm
+}
+
+/// <summary>Existing Work/message/navigation/form use cases behind portable B13 post-save ports.</summary>
+/// <remarks>Composition supplies owned finite implementations with current actor/rights checks and original DB
+/// access patterns. No new fields/procedures/client transaction are authorized. Opening a window/form completes
+/// on the owned handoff, not its eventual user close; message completes only on actual dispatch or explicit Cancel.
+/// Ports propagate cancellation and observe/drain their tasks, including loss of the owning window.</remarks>
+public interface IDocumentSavePostSaveActions
+{
+    /// <summary>Uses the original AddDocToEmployee workflow for the captured actual actor/document.</summary>
+    Task<DocumentSaveIssue> AddToWorkAsync(int actorId, DocumentSaveIdentities identities, CancellationToken token);
+    /// <summary>Initiates an owned new document window for actual IDs; does not clear an unrelated editing draft.</summary>
+    Task<DocumentSaveIssue> OpenWindowAsync(DocumentSaveIdentities identities, CancellationToken token);
+    /// <summary>Runs the owned message chooser/send; failure or lost response is never translated into user Cancel.</summary>
+    Task<DocumentSaveMessageResult> ComposeMessageAsync(int actorId, DocumentSaveIdentities identities, bool forced, CancellationToken token);
+    /// <summary>Refreshes the original context and optionally selects the saved document after current-scope validation.</summary>
+    Task<DocumentSaveIssue> RefreshAndNavigateAsync(DocumentSaveIdentities identities, bool navigate, CancellationToken token);
+    /// <summary>Uses the existing distinct B11 ordinary/slave form handoff, never treating an opened URL as a DB save.</summary>
+    Task<DocumentSaveIssue> OpenFormAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token);
+}
+
+/// <summary>Optional native post-save actions after exact required completion; failure never replays or revokes the save.</summary>
+/// <remarks>Called once by DocumentSaveCoordinator, never by recovery/reload. One active action+sixteen waiting
+/// caller-owned tasks, two-minute deadline including queue, no Dispatcher or fire-and-forget. DIV-125 serializes
+/// interactions; current ports retain original Work/message/form contracts. Simulator receipts are rejected before
+/// memory/preferences/native effects. Private draft values and message results never enter diagnostic fields.</remarks>
+public sealed class DocumentSaveFollowUps(DocumentSaveTemplateSession templates, DocumentSavePreferencesService preferences,
+    IDocumentSavePostSaveActions actions, ILogger<DocumentSaveFollowUps> logger) : IDocumentSaveFollowUps
+{
+    // Serializes optional native continuations; coordinator owns one-shot dispatch/recovery and task admission.
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private int waiting;
+
+    /// <inheritdoc />
+    public async Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveResult completion,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request); request.Validate(); ArgumentNullException.ThrowIfNull(completion);
+        if (!completion.IsComplete || completion.Issue != DocumentSaveIssue.None || completion.Completed != completion.Required ||
+            completion.OperationId != request.OperationId || completion.Required != request.Required ||
+            request.Intent.DocumentId is { } documentId && documentId != completion.Identities!.DocumentId ||
+            request.Intent.ImageId is { } imageId && imageId != completion.Identities!.ImageId)
+            return [DocumentSaveIssue.InvalidReceipt];
+        if (!completion.CanCheckpointNativeSource) return [DocumentSaveIssue.CapabilityUnavailable];
+        if (request.PostSave is not { } plan) return [];
+        if (Interlocked.Increment(ref waiting) > 17)
+        { Interlocked.Decrement(ref waiting); return [DocumentSaveIssue.Busy]; }
+        bool entered = false; var watch = Stopwatch.StartNew();
+        var issues = ImmutableArray.CreateBuilder<DocumentSaveIssue>();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        var identities = completion.Identities!;
+        try
+        {
+            await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
+            if (!templates.RecordCompleted(request, completion, plan.RememberTemplate))
+                return [DocumentSaveIssue.InvalidReceipt];
+            await Run(DocumentSaveFollowUpKind.Preferences, async ct =>
+                await preferences.SaveAsync(request.ActorId, plan.Choices, ct).ConfigureAwait(false) ?
+                DocumentSaveIssue.None : DocumentSaveIssue.DependencyFailed).ConfigureAwait(false);
+            if (plan.ContinueOnDesktop && plan.Choices.AddToWork)
+                await Run(DocumentSaveFollowUpKind.Work, ct => actions.AddToWorkAsync(request.ActorId, identities, ct)).ConfigureAwait(false);
+            if (plan.ContinueOnDesktop && plan.OpenInNewWindow)
+                await Run(DocumentSaveFollowUpKind.NewWindow, ct => actions.OpenWindowAsync(identities, ct)).ConfigureAwait(false);
+            if (plan.OfferMessage)
+            {
+                DocumentSaveMessageResult? response = null;
+                await Run(DocumentSaveFollowUpKind.Message, async ct =>
+                {
+                    var value = await actions.ComposeMessageAsync(request.ActorId, identities, plan.ForceMessage, ct).ConfigureAwait(false);
+                    if (value is null || !Enum.IsDefined(value.Outcome) || !Enum.IsDefined(value.Issue) ||
+                        value.Outcome == DocumentSaveMessageOutcome.Accepted && value.Issue != DocumentSaveIssue.None ||
+                        value.Outcome == DocumentSaveMessageOutcome.Cancelled && value.Issue is not (DocumentSaveIssue.None or DocumentSaveIssue.Cancelled) ||
+                        value.Outcome == DocumentSaveMessageOutcome.Failed && value.Issue == DocumentSaveIssue.None)
+                        return DocumentSaveIssue.InvalidReceipt;
+                    response = value;
+                    return value.Outcome == DocumentSaveMessageOutcome.Cancelled ? DocumentSaveIssue.Cancelled : value.Issue;
+                }).ConfigureAwait(false);
+                if (response?.Outcome == DocumentSaveMessageOutcome.Cancelled && plan.ForceMessage)
+                    await Run(DocumentSaveFollowUpKind.ForcedCancelWork, ct => actions.AddToWorkAsync(request.ActorId, identities, ct)).ConfigureAwait(false);
+            }
+            await Run(DocumentSaveFollowUpKind.Navigation, ct => actions.RefreshAndNavigateAsync(identities,
+                plan.ContinueOnDesktop && plan.Choices.OpenSaved, ct)).ConfigureAwait(false);
+            if (plan.ContinueOnDesktop && plan.CreateElectronicForm)
+                await Run(DocumentSaveFollowUpKind.ElectronicForm, ct => actions.OpenFormAsync(identities, false, ct)).ConfigureAwait(false);
+            if (plan.CreateSlaveElectronicForm)
+                await Run(DocumentSaveFollowUpKind.SlaveForm, ct => actions.OpenFormAsync(identities, true, ct)).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        { AddIssue(token.IsCancellationRequested ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.TimedOut); }
+        finally
+        {
+            if (entered) gate.Release(); Interlocked.Decrement(ref waiting);
+            try
+            {
+                DocumentSaveDiagnosticEvents.FollowUpsEnded(logger, request.OperationId,
+                issues.Count == 0 ? "Completed" : "CompletedWithIssues", watch.ElapsedMilliseconds);
+            }
+            catch { }
+        }
+        return issues.ToImmutable();
+
+        async Task Run(DocumentSaveFollowUpKind kind, Func<CancellationToken, Task<DocumentSaveIssue>> action)
+        {
+            linked.Token.ThrowIfCancellationRequested();
+            var stepWatch = Stopwatch.StartNew(); DocumentSaveIssue issue;
+            try
+            {
+                issue = await action(linked.Token).ConfigureAwait(false);
+                if (!Enum.IsDefined(issue)) issue = DocumentSaveIssue.InvalidReceipt;
+            }
+            catch (Exception error)
+            {
+                issue = error is DocumentSaveOperationException known ? known.Issue : token.IsCancellationRequested ?
+                    DocumentSaveIssue.Cancelled : deadline.IsCancellationRequested ? DocumentSaveIssue.TimedOut :
+                    error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed;
+                try { DocumentSaveDiagnosticEvents.FollowUpFailure(logger, request.OperationId, kind, error.GetType().Name); } catch { }
+            }
+            if (issue != DocumentSaveIssue.None) AddIssue(issue);
+            try { DocumentSaveDiagnosticEvents.FollowUpEnded(logger, request.OperationId, kind, issue, stepWatch.ElapsedMilliseconds); } catch { }
+        }
+        void AddIssue(DocumentSaveIssue issue) { if (!issues.Contains(issue)) issues.Add(issue); }
+    }
+}
