@@ -9,7 +9,12 @@ namespace DocView.Application;
 /// <remarks>Archive roots are adapter configuration, not user input. No stream or native handle crosses this boundary.
 /// DeclaredBytes is null for unavailable size metadata; a positive size is checked in the isolated decoder.</remarks>
 public sealed record DocumentImage(int ImageId, int DocumentId, string Format, int DeclaredPages,
-    IReadOnlyList<string> ArchiveRoots, int StoredQuarterTurns,long? DeclaredBytes=null);
+    IReadOnlyList<string> ArchiveRoots, int StoredQuarterTurns, long? DeclaredBytes = null)
+{
+    /// <summary>Captured read namespace for technical routing; simulator IDs cannot fall through to native archive naming.</summary>
+    /// <remarks>Set by Application before rendering. This is provenance, not permission; current providers still reauthorize.</remarks>
+    public DocumentReadContext? ReadOrigin { get; init; }
+}
 
 /// <summary>Looks up the main image while preserving document/folder visibility and stored page rotation.</summary>
 public interface IDocumentImageCatalog
@@ -60,12 +65,13 @@ public sealed class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRen
             linked.Token.ThrowIfCancellationRequested();
             if (image is null) { outcome = "NoVisibleImage"; return null; }
             if (image.DocumentId != documentId || image.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid image metadata.");
-            var frame = await renderer.RenderAsync(image, pageIndex, width, height, (quarterTurns + image.StoredQuarterTurns) % 4, linked.Token).ConfigureAwait(false);
+            var frame = await renderer.RenderAsync(image with { ReadOrigin = context }, pageIndex, width, height,
+                (quarterTurns + image.StoredQuarterTurns) % 4, linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return frame;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new PreviewException("Время ожидания страницы истекло."); }
-        catch (Exception error) { logger.LogError(error,"Preview failed: {ExceptionType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error, "Preview failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Preview ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

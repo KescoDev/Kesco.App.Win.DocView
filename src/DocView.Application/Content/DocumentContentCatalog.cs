@@ -145,7 +145,8 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             var image = new DocumentImage(expected.ImageId, expected.DocumentId, expected.Format, expected.Pages,
                 copies.OrderByDescending(x => x.IsLocal).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.ArchiveId)
                     .Select(x => x.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), current.StoredQuarterTurns,
-                expected.Bytes > 0 ? expected.Bytes : null);
+                expected.Bytes > 0 ? expected.Bytes : null)
+            { ReadOrigin = context };
             int effectiveRotation = (viewQuarterTurns + current.StoredQuarterTurns) % 4;
             var cacheKey = new DocumentRenditionKey(context, expected, pageIndex, width, height, effectiveRotation);
             bool eligible = purpose == DocumentRenderPurpose.Page && fullPages?.Enabled == true && renderer is IImagePageCacheValidator;

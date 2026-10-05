@@ -18,6 +18,15 @@ native image naming. Duplicate printed replacement and unregistered fax acquisit
 remain capability-gated. Desktop/view wiring and whole-stage acceptance remain pending.
 [Owner assignment](../../docs/features/document-save-catalog-owner-assignment.md).
 
+StandDocumentPageRenderer pins one explicit simulator context and owns one current
+guarded working source, shared by lazy page/thumbnail requests. Initial source
+admission verifies canonical ownership and the independent working-copy digest;
+every frame is surrounded by current metadata/rights/pointer checks. No full-page
+pixel cache or native naming/SQL fallback. One active/eight waiting calls, finite
+deadline/cancellation and observed close release only its source lease; composition
+owns the borrowed provider. Viewer/desktop runtime and whole B13 acceptance remain
+pending. [Viewer assignment](../../docs/features/document-save-viewer-assignment.md).
+
 ProcessDocumentSaveJournal owns the B13 private phase store through bounded
 document-worker filesystem commands. It validates every scalar record/transition,
 uses whole-record CAS and never replays PII-bearing requests. Worker root/ACL/lock/

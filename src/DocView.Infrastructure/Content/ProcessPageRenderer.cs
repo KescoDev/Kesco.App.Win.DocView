@@ -33,6 +33,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     /// <inheritdoc />
     public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
     {
+        if (image.ReadOrigin is DocView.Domain.SimulatorDocumentContext)
+            throw new PreviewException("Для документа стенда требуется отдельный просмотрщик сохранённых файлов.");
         bool mayRetry = Volatile.Read(ref forceCpu) == 0 &&
             !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
         try { return await RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken).ConfigureAwait(false); }
@@ -132,6 +134,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     /// not a filesystem path, authorization grant or cryptographic content checksum.</remarks>
     public async Task<bool> IsSourceCurrentAsync(DocumentImage image, PageFrame cached, CancellationToken cancellationToken)
     {
+        if (image.ReadOrigin is DocView.Domain.SimulatorDocumentContext) return false;
         if (cached.SourceEvidence is not { CopyId: var copy, Stamp: { IsValid: true } expected } || copy == Guid.Empty) return false;
         string? path = image.ArchiveRoots.Take(16).Select(root => ArchiveImagePath.Resolve(root, image.ImageId, image.Format))
             .FirstOrDefault(candidate => CopyIdentity(candidate) == copy);
