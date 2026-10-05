@@ -1,0 +1,196 @@
+ОТЧЁТ О СТОРОННИХ БИБЛИОТЕКАХ НОВОГО DOCVIEW
+Дата: 05.10.2026
+Репозиторий: C:\docView_migration\docView
+Ветка: codex/docview-rewrite
+Исходная ревизия для проверки: 4343bfd; учтено текущее рабочее дерево.
+
+ОБЛАСТЬ И МЕТОД ПРОВЕРКИ
+
+Отчёт относится к новой реализации DocView, её рабочим процессам, тестам и
+инструментам. Проверены 19 существующих проектов src/tests/tools, PackageReference,
+восстановленные obj/project.assets.json и места обращения к API в исходниках.
+Обнаружено 26 различных прямых NuGet-зависимостей и 96 сочетаний «пакет/версия»
+в совокупном восстановленном графе. Удалённые проекты, оставившие старые obj,
+не учитывались. Одинаковый пакет в нескольких проектах не считается новой библиотекой.
+
+«Используется напрямую» означает наличие вызовов/контрактов в коде или подключение
+инструмента сборки/тестирования. «Транзитивная зависимость» означает потребность
+другой библиотеки; это не доказательство вызова каждого её API при обычном запуске.
+Условные сценарии, например SMTP, GPU или Azure-аутентификация, отмечены отдельно.
+Версии ниже — версии NuGet-пакетов, если явно не указан коммит или версия данных;
+они не обязательно совпадают с AssemblyVersion или версией вложенного native engine.
+
+1. БИБЛИОТЕКИ, К API КОТОРЫХ ОБРАЩАЕТСЯ ПРОДУКТОВЫЙ КОД
+
+Название | Версия | Для чего используется
+
+Dapper | 2.1.89 | Параметризованное выполнение SQL/существующих процедур и преобразование результатов в модели. Используется в отдельной сборке DocView.DataAccess, не является ORM с изменением схемы.
+Microsoft.Data.SqlClient | 6.1.7 | ADO.NET-драйвер SQL Server: подключения, команды, параметры, чтение результатов, транзакции, отмена и обработка SQL-ошибок. Используется DataAccess и отдельным SchemaGuard; совместимость драйвера с production SQL Server 2008 R2 требует проверки на таком сервере.
+PDFiumCore | 155.0.8044 | Управляемый доступ к PDFium: чтение и рендеринг PDF по страницам, преобразования страниц, подготовка PDF/TIFF, работа с PDF-аннотациями и сохранение поддерживаемых PDF-операций. Находится в DocView.Imaging и выполняется через изолированный ImageWorker.
+BitMiracle.LibTiff.NET | 2.4.660 | Чтение/декодирование TIFF, обработка тегов, полос/тайлов и запись подготовленных TIFF. Используется DocView.Imaging внутри ImageWorker и генератором тестовых файлов.
+SkiaSharp | 4.153.1 | Декодирование клиентских JPEG/PNG/BMP, рендеринг заметок/штампов, создание PDF appearance, преобразования изображения для preview. SkiaPreviewRenderer пробует отдельный GPU-контекст и возвращается к CPU при недоступности/ошибке; доступность GPU на текущей VM не подтверждена. SQL, PDFium и TIFF-кодеки от этого не становятся GPU-операциями.
+SkiaSharp.HarfBuzz | 4.153.1 | Связь Skia и HarfBuzz при формировании текстовых глифов, измерении и отрисовке текста аннотаций. Используется AnnotationTextLayout в DocView.Imaging.Rasterization.
+CefSharp.Wpf.HwndHost | 152.0.100 | Chromium-контрол электронных веб-форм и страниц выбора значений. CefSharp загружается отдельным процессом DocView.Browser.Host; основной WPF-процесс встраивает его окно. Есть ограничения навигации/внешних действий. Совместимость с отложенными production-страницами пока не проверена.
+System.IO.Hashing | 10.0.0 | CRC32 для проверки целостности PNG-чанков при загрузке штампов и клиентских изображений. Это проверка контейнера, а не криптографическая авторизация.
+Microsoft.Extensions.Logging.Abstractions | 10.0.12 | Общие ILogger/ILogger<T>, уровни, EventId, scopes и типизированные события. Контракты используются в Application, DataAccess, Infrastructure и Presentation; конкретный файловый движок в эти контракты не входит.
+Microsoft.Extensions.Logging | 10.0.12 | Создание общего LoggerFactory, конфигурация фильтрации и подключение провайдера. Используется в композиции логирования и стартовом WPF-коде.
+Microsoft.Extensions.Compliance.Redaction | 10.10.0 | Стандартные .NET-redactors: удаление персональных/конфиденциальных значений и fallback для неизвестных классификаций до передачи в файл, консоль или письмо.
+Microsoft.Extensions.Telemetry | 10.10.0 | Интеграция redaction с ILogger через EnableRedaction и инфраструктура типизированных событий. Сетевые telemetry-exporters в текущей композиции не включены.
+Microsoft.Extensions.Telemetry.Abstractions | 10.10.0 | Контракты и генератор типизированных событий/классифицированных параметров, используемые общими диагностическими событиями Application. Это не отдельная отправка телеметрии наружу.
+Serilog | 4.4.0 | Конкретный движок структурированных логов после безопасной обработки данных; JSON-форматирование и работа собственных sink-адаптеров.
+Serilog.Extensions.Logging | 10.0.0 | Мост из стандартного Microsoft ILogger в SerilogLoggerProvider. Позволяет не привязывать бизнес-код к Serilog.
+Serilog.Sinks.File | 7.0.0 | Запись JSONL-логов, совместный доступ и деление по размеру. Собственный DailyDirectoryFileSink выбирает подкаталог дня и поддерживает retention 14 дней по умолчанию.
+Serilog.Sinks.Async | 2.1.0 | Ограниченная асинхронная очередь файлового логирования; запись выполняется вне UI-потока. Провайдер наблюдает переполнение/ошибки и завершение очереди.
+MailKit | 4.18.1 | Асинхронная SMTP-отправка HTML-отчётов об ошибках с TLS и отменой. Используется SmtpErrorEmailTransport только при явно настроенном production error-mail; автоматическая отправка по умолчанию не подразумевается.
+
+2. ТРАНЗИТИВНЫЕ ДВИЖКИ И БИБЛИОТЕКИ, ЗАДЕЙСТВОВАННЫЕ ЭТИМИ СЦЕНАРИЯМИ
+
+Название | Версия | Для чего используется
+
+bblanchon.PDFium.Win32 | 155.0.8044 | Поставка нативного pdfium.dll для PDFiumCore на Windows, включая текущий win-x64 ImageWorker.
+CefSharp.Common.NETCore | 152.0.100 | Общий managed/native слой CefSharp, обработчики браузера, инициализация CEF и взаимодействие с его subprocess.
+CefSharp.Wpf.NETCore | 152.0.100 | WPF-реализация браузерного слоя, от которой зависит выбранный HwndHost-контрол.
+chromiumembeddedframework.runtime | 152.0.10 | Общий пакет CEF runtime, требуемый CefSharp; поставка движка и платформенных ресурсов.
+chromiumembeddedframework.runtime.win-x64 | 152.0.10 | Нативный Windows x64 CEF/Chromium runtime, библиотеки и браузерные ресурсы отдельного BrowserHost. Вложенные компоненты Chromium не являются отдельными PackageReference.
+SkiaSharp.NativeAssets.Win32 | 4.153.1 | Нативный Skia backend для декодирования, рисования и пробного GPU-рендеринга в Windows ImageWorker.
+HarfBuzzSharp | 14.2.1.301 | Управляемый API HarfBuzz. Код AnnotationTextLayout и AnnotationBidiParagraph обращается к нему напрямую для script/direction-aware shaping и работы с Unicode script properties; пакет приходит через SkiaSharp.HarfBuzz.
+HarfBuzzSharp.NativeAssets.Win32 | 14.2.1.301 | Нативный HarfBuzz для текстовых операций на Windows.
+MimeKit | 4.18.1 | Формирование MIME-письма и HTML/text частей отчёта об ошибке. Код ErrorEmailTransport напрямую создаёт MimeMessage/BodyBuilder; пакет приходит через MailKit.
+BouncyCastle.Cryptography | 2.7.0 | Криптографические функции, требуемые MimeKit. Собственная криптография DocView на этой библиотеке не реализована; каждый её алгоритм при обычной SMTP-отправке не обязательно используется.
+Microsoft.Extensions.Compliance.Abstractions | 10.10.0 | DataClassification и атрибуты классификации логируемых данных. DocViewLogClassifications напрямую использует эти контракты; пакет приходит через Telemetry/Redaction.
+Microsoft.Extensions.DependencyInjection | 10.0.12 | Контейнер служб композиции LoggerFactory/redaction, регистрация и владение соответствующими сервисами.
+Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.12 | IServiceCollection и контракты регистрации сервисов, используемые композицией логирования и зависимостями Microsoft.Extensions.
+Microsoft.Extensions.DependencyInjection.Abstractions | 9.0.11 | Более низкая версия в отдельном восстановленном графе вспомогательного SchemaGuard; это не второй контейнер в основном DocView.
+Microsoft.Data.SqlClient.SNI.runtime | 6.0.3 | Нативный сетевой слой Windows-драйвера SqlClient для подключения к SQL Server.
+
+3. ПЛАТФОРМЕННЫЕ РЕСУРСЫ В ГРАФЕ, НЕ ИСПОЛЬЗУЕМЫЕ WINDOWS X64 ЗАПУСКОМ
+
+Название | Версия | Для чего подключены
+
+bblanchon.PDFium.Linux | 155.0.8044 | Нативный PDFium для Linux, транзитивно через PDFiumCore. Наличие в restore-графе не означает его загрузку Windows-процессом или готовность всего UI к Linux.
+bblanchon.PDFium.macOS | 155.0.8044 | Нативный PDFium для macOS, транзитивно через PDFiumCore; на текущем Windows-стенде не исполняется.
+SkiaSharp.NativeAssets.Linux | 4.153.1 | Явная ссылка на Linux-ресурсы переносимого rasterization-слоя. На текущем Windows-стенде не исполняется.
+SkiaSharp.NativeAssets.macOS | 4.153.1 | Транзитивные macOS-ресурсы Skia; на текущем Windows-стенде не исполняются.
+HarfBuzzSharp.NativeAssets.Linux | 14.2.1.301 | Явная ссылка на Linux-ресурсы текстового rasterization-слоя. На текущем Windows-стенде не исполняется.
+HarfBuzzSharp.NativeAssets.macOS | 14.2.1.301 | Транзитивные macOS-ресурсы HarfBuzz; на текущем Windows-стенде не исполняются.
+
+4. ВСПОМОГАТЕЛЬНЫЕ ТРАНЗИТИВНЫЕ ЗАВИСИМОСТИ
+
+Следующие пакеты реально присутствуют в восстановленных графах существующих
+проектов. Их назначение определяется контрактами родительских библиотек;
+самостоятельных бизнес-интеграций DocView с каждым из них нет.
+
+Название | Версия | Назначение / ограничение использования
+
+Azure.Core | 1.50.0 | Базовые типы credentials и инфраструктура Azure SDK в цепочке SqlClient/Azure.Identity. Наличие пакета не означает использование Azure-сервиса текущим стендом.
+Azure.Identity | 1.17.1 | Поддержка Microsoft Entra/Azure-аутентификации SqlClient. Текущий Windows-auth стенд этот сценарий не использует.
+Microsoft.Identity.Client | 4.84.2 | MSAL: получение identity/access tokens в поддерживаемых SqlClient/Azure.Identity режимах; самостоятельного входа DocView через MSAL нет.
+Microsoft.Identity.Client.Broker | 4.84.2 | Broker-аутентификация в цепочке MSAL, условный режим драйвера.
+Microsoft.Identity.Client.Extensions.Msal | 4.78.0 | Вспомогательное сохранение token cache для MSAL; это не кэш изображений DocView.
+Microsoft.Identity.Client.NativeInterop | 0.20.6 | Нативная поддержка identity broker в цепочке MSAL.
+Microsoft.IdentityModel.Abstractions | 8.14.0 | Общие IdentityModel-контракты в цепочке поддержки аутентификации SqlClient.
+Microsoft.IdentityModel.JsonWebTokens | 7.7.1 | Обработка JSON Web Tokens в зависимостях identity/SqlClient; отдельного JWT-протокола DocView на этой библиотеке нет.
+Microsoft.IdentityModel.Logging | 7.7.1 | Внутренняя диагностика IdentityModel; не основной движок логирования DocView.
+Microsoft.IdentityModel.Protocols | 7.7.1 | Общие identity-протоколы и получение их конфигурации в зависимостях драйвера.
+Microsoft.IdentityModel.Protocols.OpenIdConnect | 7.7.1 | Поддержка OpenID Connect в identity-зависимостях драйвера; отдельной OIDC-интеграции DocView нет.
+Microsoft.IdentityModel.Tokens | 7.7.1 | Криптографические/валидационные типы токенов в identity-зависимостях.
+System.IdentityModel.Tokens.Jwt | 7.7.1 | Чтение/валидация JWT в цепочке identity-зависимостей.
+System.ClientModel | 1.8.0 | Общая инфраструктура клиентских библиотек, требуемая Azure.Core.
+System.Memory.Data | 8.0.1 | BinaryData и буферные модели зависимостей Azure SDK.
+Microsoft.Bcl.AsyncInterfaces | 8.0.0 | Контракты асинхронного перечисления/освобождения для совместимости зависимостей.
+Microsoft.SqlServer.Server | 1.0.0 | Общие SQL Server-типы/контракты, требуемые SqlClient; не установка CLR-сборок на сервер и не отдельная процедура DocView.
+Microsoft.Extensions.Caching.Abstractions | 9.0.11 | Контракты memory-cache в зависимостях SqlClient; не собственный кэш страниц/миниатюр DocView.
+Microsoft.Extensions.Caching.Memory | 9.0.11 | Внутренние memory-cache зависимостей SqlClient; флаг Full Page Cache DocView не управляет этим пакетом.
+Microsoft.Extensions.Options | 10.0.12 | Модели конфигурации redaction/logging и других Microsoft.Extensions-сервисов.
+Microsoft.Extensions.Options | 9.0.11 | Версия options в отдельном восстановленном графе DataAccess/SchemaGuard; основной desktop-граф разрешает 10.0.12.
+Microsoft.Extensions.Options.ConfigurationExtensions | 10.0.12 | Связь options и конфигурационных сервисов в цепочке Microsoft.Extensions.
+Microsoft.Extensions.Primitives | 10.0.12 | Общие примитивы/уведомления конфигурационных и options-сервисов.
+Microsoft.Extensions.Primitives | 9.0.11 | Версия тех же примитивов в отдельных вспомогательных/нижних графах.
+Microsoft.Extensions.Configuration | 10.0.12 | Базовая конфигурационная инфраструктура зависимостей logging/telemetry.
+Microsoft.Extensions.Configuration.Abstractions | 10.0.12 | Контракты конфигурации этих Microsoft.Extensions-сервисов.
+Microsoft.Extensions.Configuration.Binder | 10.0.12 | Привязка конфигурационных значений в зависимостях Microsoft.Extensions; наличие не означает отдельного формата настроек DocView.
+Microsoft.Extensions.Logging.Configuration | 10.0.12 | Конфигурационные extensions стандартного logging в графе зависимостей.
+Microsoft.Extensions.Logging.Abstractions | 9.0.11 | Версия ILogger-контрактов в отдельном графе SchemaGuard; приложение использует 10.0.12.
+Microsoft.Extensions.AmbientMetadata.Application | 10.10.0 | Метаданные приложения в графе Telemetry; самостоятельного сетевого exporter не включает.
+Microsoft.Extensions.DependencyInjection.AutoActivation | 10.10.0 | Активация служб контейнера в зависимостях Microsoft.Extensions.Telemetry.
+Microsoft.Extensions.Diagnostics.Abstractions | 10.0.12 | Общие диагностические контракты зависимостей Microsoft.Extensions.
+Microsoft.Extensions.FileProviders.Abstractions | 10.0.12 | Контракты источников файлов в конфигурационных/служебных зависимостях.
+Microsoft.Extensions.Hosting.Abstractions | 10.0.12 | Контракты жизненного цикла служб в зависимостях Telemetry; не отдельный сервер DocView.
+Microsoft.Extensions.ObjectPool | 10.0.12 | Пул вспомогательных объектов зависимостей Telemetry; не кэш полноразмерных страниц.
+System.Configuration.ConfigurationManager | 9.0.11 | Совместимость конфигурации SqlClient в его отдельном net10.0-графе; не главный конфигурационный механизм нового DocView.
+System.Diagnostics.EventLog | 9.0.11 | Транзитивная зависимость ConfigurationManager; отдельный Windows Event Log sink DocView не настроен.
+System.Security.Cryptography.Pkcs | 10.0.0 | PKCS/CMS-функции в цепочке MimeKit, преимущественно дополнительные MIME/криптографические сценарии. Подписывание почтовых отчётов DocView само по себе не включено.
+System.Security.Cryptography.Pkcs | 9.0.11 | Версия в отдельном графе зависимостей ConfigurationManager/SqlClient.
+System.Security.Cryptography.ProtectedData | 9.0.11 | Windows protected-data совместимость конфигурационных/identity-зависимостей; наличие не означает отдельного хранения паролей DocView этим API.
+
+5. ТЕСТЫ, ИНСТРУМЕНТЫ И СБОРКА — НЕ ПРОДУКТОВЫЙ RUNTIME
+
+Название | Версия | Для чего используется
+
+PdfPig | 0.1.16 | Независимое от PDFium чтение подготовленных PDF в DocView.Tests: порядок/размеры страниц, текст, изображения, ресурсы шрифтов и аннотации. В production-рендеринг не включён.
+xunit | 2.9.3 | Основной framework автоматических тестов, метапакет.
+xunit.core | 2.9.3 | Основные контракты и инфраструктура xUnit.
+xunit.assert | 2.9.3 | Проверки Assert в тестах.
+xunit.extensibility.core | 2.9.3 | Расширяемые контракты исполнения xUnit.
+xunit.extensibility.execution | 2.9.3 | Исполнение тестов xUnit.
+xunit.abstractions | 2.0.3 | Общие контракты обмена test runner/framework.
+xunit.analyzers | 1.18.0 | Анализаторы корректности тестового кода во время сборки.
+xunit.runner.visualstudio | 3.1.4 | Адаптер запуска xUnit через dotnet test/VSTest и Visual Studio.
+Microsoft.NET.Test.Sdk | 17.14.1 | MSBuild/VSTest-интеграция проекта DocView.Tests.
+Microsoft.TestPlatform.TestHost | 17.14.1 | Процесс исполнения тестов, зависимость Test SDK.
+Microsoft.TestPlatform.ObjectModel | 17.14.1 | Модели и контракты test platform/adapters.
+Microsoft.CodeCoverage | 17.14.1 | Инфраструктура сбора покрытия, приходящая с Test SDK; не означает, что сбор покрытия запускается при каждом тесте.
+coverlet.collector | 6.0.4 | Сбор покрытия тестами при запросе соответствующего data collector; не часть приложения.
+Newtonsoft.Json | 13.0.3 | JSON-зависимость VSTest/test platform. Продуктовые IPC/каталог/журнал DocView используют System.Text.Json из .NET, а не Newtonsoft.Json.
+Microsoft.SqlServer.TransactSql.ScriptDom | 180.117.0 | Разбор T-SQL-снимка в отдельном инструменте DocView.SchemaGuard, включая извлечение колонок через TSql160Parser. Проверки схемы и колонок исключены из сборочных операций по требованию пользователя; наличие проекта/пакета их не включает.
+Microsoft.NET.ILLink.Tasks | 10.0.12 | Инструменты SDK для подготовки публикации/анализа single-file и связанных режимов. Не загружается в runtime DocView; наличие не доказывает включение trimming при обычной сборке.
+
+DocView.UiAutomation не имеет внешних PackageReference: использует Windows/WPF
+UI Automation и собственный код. DocView.ImagingFixtures использует перечисленные
+библиотеки через ссылки на проекты, а не отдельный второй набор кодеков.
+
+6. СТОРОННИЙ КОД И ДАННЫЕ, ВКЛЮЧЁННЫЕ В ИСХОДНИКИ БЕЗ NUGET
+
+RichTextKit, только managed bidi core/helpers
+Версия: исходная ревизия e28a3f583a0d9b2221baab25b730f3bc5a863d35.
+Назначение: Unicode bidirectional ordering смешанного RTL/LTR-текста заметок
+перед HarfBuzz shaping. Включён ограниченный набор исходников, а не весь UI/text
+framework RichTextKit. Локальные изменения и исходные хэши описаны в
+src/DocView.Imaging.Rasterization/Annotations/Bidi/Vendor/README.md.
+
+Unicode Character Database — вспомогательные данные, не исполняемая библиотека
+Версия: Unicode 17.0.0.
+Назначение: встроенные DerivedBidiClass и BidiBrackets для направления текста и
+парных скобок. Runtime не скачивает эти данные из интернета.
+Файлы: src/DocView.Imaging.Rasterization/Assets/Unicode/.
+
+7. ГРАНИЦЫ ОТЧЁТА И ИСТОЧНИКИ
+
+.NET 10, WPF, System.Text.Json, Channels и прочие штатные API целевого framework
+не перечислены как отдельные сторонние NuGet-библиотеки. Windows WGL/OpenGL и
+Win32-вызовы — системные API, а не добавленные NuGet-компоненты.
+В текущих проектах нет PackageReference на WebView2, Avalonia, Entity Framework,
+Clayzor.Lib.DALC или System.Drawing.Common. Clayzor служил архитектурным примером,
+его библиотека и исходники в новый DataAccess не включены. Legacy _Assemblies,
+packages.config и старые Kesco-сабмодули не являются зависимостями нового решения.
+
+Это инвентаризация подключения/назначения, а не аудит уязвимостей, полный SBOM
+вложенных нативных компонентов Chromium/PDFium или доказательство production parity.
+Сведения о лицензиях и пока не завершённой комплектности Chromium notices:
+docs/third-party-notices.md и licenses/.
+
+Основные проверенные места использования:
+- src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor*.cs
+- src/DocView.Imaging/Rendering/PageDecoder.cs, Pdf/, Tiff/, Preparation/
+- src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs
+- src/DocView.Imaging.Rasterization/Rendering/, Gpu/, Annotations/
+- src/DocView.Browser.Host/Program.cs, Hosting/BrowserOwnerWindow.cs, RestrictedHandlers.cs
+- src/DocView.Infrastructure/Logging/DocViewLoggingComposition.cs
+- src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs, DailyDirectoryFileSink.cs
+- src/DocView.Infrastructure/Logging/ErrorEmailTransport.cs
+- src/DocView.Application/Diagnostics/DocViewLogClassifications.cs и типизированные события
+- tests/DocView.Tests/Editing/*Pdf*.cs, Editing/AnnotationTextRasterTests.cs
+- tools/DocView.SchemaGuard/SnapshotColumns.cs
+- PackageReference всех существующих src/tests/tools/*.csproj и соответствующие obj/project.assets.json
+
+Обновлять отчёт при изменении версий, состава пакетов или их фактического назначения.
