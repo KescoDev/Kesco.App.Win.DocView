@@ -22,7 +22,10 @@ obtains the exact journal/probe result, then, when the existing stand capability
 and confirmed content permit, a readonly completion review. Required/completed
 groups come from those observations. Unknown, missing journal/content and
 cancelled/failed reads retain the last trusted result, invalidate review/approval
-and explain reconciliation rather than claiming nothing was saved. Native
+and explain reconciliation rather than claiming nothing was saved. A retained
+complete receipt is historical, not a successful current check: the model exposes
+HasCurrentResult and the desktop returns no new observation when checking failed
+or was cancelled. Root keeps its handle with a historical-status caption. Native
 capability remains unavailable for continuation; readonly recovery remains usable.
 Every continuation fetches a new review, checks provenance, prompts explicitly,
 then uses a fresh AttemptId and the existing approval/CAS protocol. Stale approval,

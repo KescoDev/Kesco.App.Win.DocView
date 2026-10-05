@@ -39,10 +39,10 @@ internal sealed partial class DocumentSaveStandDesktop
         {
             window = new(model, logging) { Owner = owner }; recoveryWindow = window;
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
-            return model.Result;
+            return model.HasCurrentResult ? model.Result : null;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
-        { return model.Result; }
+        { return model.HasCurrentResult ? model.Result : null; }
         finally
         {
             if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();

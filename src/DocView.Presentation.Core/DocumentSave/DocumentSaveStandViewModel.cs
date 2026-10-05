@@ -24,7 +24,7 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<bool> OpenFaxAsync(CancellationToken token);
     /// <summary>Captures displayed acquisition and observes save review until actual close.</summary>
     Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
-    /// <summary>Observes an owned readonly recovery view for the exact actual result; completion is separately confirmed there.</summary>
+    /// <summary>Observes exact-result recovery; null means no new coordinator observation, preserving the root's historical handle.</summary>
     Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException("Recovery view is unavailable.");
     /// <summary>Reopens the same captured runtime scope after draft review; never submits content or discovers operations.</summary>
     Task<bool> ReopenAsync(CancellationToken token) => throw new NotSupportedException("Runtime reopen is unavailable.");
@@ -100,12 +100,13 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
 
     private void Saved(DocumentSaveResult? result)
     {
-        if (result is null) { Status = LastSaveResult is null ? "Окно сохранения закрыто." : "Окно закрыто. Предыдущее сохранение доступно для проверки."; return; }
+        if (result is null) { Status = LastSaveResult is null ? "Окно сохранения закрыто." : "Окно закрыто. Предыдущая попытка доступна для проверки."; return; }
         if (result.OperationId == Guid.Empty) throw new InvalidDataException("Actual operation identity is absent.");
         LastSaveResult = result;
         Status = result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
             result.Outcome == DocumentSaveOutcome.OutcomeUnknown ? "Результат сохранения не подтверждён. Проверьте сохранение…" :
-            "Сохранение завершено частично. Проверьте оставшиеся действия…";
+            result.Outcome == DocumentSaveOutcome.Committed ? "Сохранение завершено частично. Проверьте оставшиеся действия…" :
+            "Сохранение не выполнено. Можно проверить состояние попытки.";
     }
     private void InteractionChanged(object? sender, EventArgs args) => Notify();
     private void Notify()

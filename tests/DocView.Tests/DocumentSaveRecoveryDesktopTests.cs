@@ -161,6 +161,51 @@ public sealed class DocumentSaveRecoveryDesktopTests
     }
 
     [Fact]
+    public async Task MissingJournalDoesNotMakeRetainedCompleteReceiptACurrentSuccessfulCheck()
+    {
+        var ports = new Ports { Missing = true }; await using var coordinator = ports.Coordinator();
+        var complete = ports.Original with
+        {
+            Outcome = DocumentSaveOutcome.Committed,
+            Phase = DocumentSavePhase.Completed,
+            Completed = DocumentSaveRequiredSteps.PropertiesAndPersons
+        };
+        await using var model = new DocumentSaveCompletionViewModel(complete.OperationId, coordinator, new Prompt(),
+            NullLogger<DocumentSaveCompletionViewModel>.Instance, complete);
+        Assert.False(model.HasCurrentResult); await model.RecoverCommand.ExecuteAsync();
+        Assert.Same(complete, model.Result); Assert.False(model.HasCurrentResult); Assert.Null(model.Review);
+        Assert.Contains("Запись сохранения не найдена", model.Status); Assert.Contains("предыдущим", model.ContentStatus);
+        Assert.False(model.ContinueCommand.CanExecute(null)); Assert.Equal(0, ports.Effects);
+    }
+
+    [Fact]
+    public async Task RootKeepsHistoricalCompleteHandleWithoutClaimingFailedOrCancelledCheckSucceeded()
+    {
+        var interaction = new StandInteraction { NoCurrentRecovery = true };
+        interaction.Observation = interaction.Observation with
+        {
+            Outcome = DocumentSaveOutcome.Committed,
+            Phase = DocumentSavePhase.Completed,
+            Completed = DocumentSaveRequiredSteps.PropertiesAndPersons
+        };
+        await using var root = Root(interaction); await root.InitializeCommand.ExecuteAsync(); await root.SaveLocalCommand.ExecuteAsync();
+        await root.RecoverCommand.ExecuteAsync(); Assert.Same(interaction.Observation, root.LastSaveResult);
+        Assert.Contains("Предыдущая попытка", root.Status); Assert.DoesNotContain("действия завершены", root.Status);
+    }
+
+    [Theory]
+    [InlineData(DocumentSaveOutcome.NotStarted)]
+    [InlineData(DocumentSaveOutcome.Rejected)]
+    public async Task RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(DocumentSaveOutcome outcome)
+    {
+        var interaction = new StandInteraction(); interaction.Observation = interaction.Observation with
+        { Outcome = outcome, Phase = DocumentSavePhase.Accepted, Identities = null };
+        await using var root = Root(interaction); await root.InitializeCommand.ExecuteAsync(); await root.SaveLocalCommand.ExecuteAsync();
+        Assert.Same(interaction.Observation, root.LastSaveResult); Assert.Contains("не выполнено", root.Status);
+        Assert.DoesNotContain("частично", root.Status); Assert.True(root.RecoverCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task ApprovedFreshReviewCarriesCurrentCountryWarnings()
     {
         var ports = new Ports { CountryWarning = true }; await using var coordinator = ports.Coordinator();
@@ -245,7 +290,7 @@ public sealed class DocumentSaveRecoveryDesktopTests
             new(11, 12), DocumentSaveRequiredSteps.PropertiesAndPersons, 0, DocumentSaveIssue.ReconciliationRequired, [])
         { Backend = DocumentSaveBackend.SimulatorArchive };
         public DocumentSaveResult? Returned, Recovered;
-        public bool CancelSave, HoldRecovery, FailDisposeOnce, Drained;
+        public bool CancelSave, HoldRecovery, FailDisposeOnce, Drained, NoCurrentRecovery;
         public int Saves, Recoveries, Reopens, Subscriptions;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool CanSaveFax => false; public bool IsAvailable => true;
@@ -258,7 +303,7 @@ public sealed class DocumentSaveRecoveryDesktopTests
         {
             Recoveries++; Recovered = original; Entered.TrySetResult();
             if (HoldRecovery) { try { await Task.Delay(Timeout.InfiniteTimeSpan, token); } finally { Drained = true; } }
-            return Returned ?? original;
+            return NoCurrentRecovery ? null : Returned ?? original;
         }
         public Task<bool> ReopenAsync(CancellationToken token) { Reopens++; return Task.FromResult(true); }
         public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token) { Assert.False(HoldRecovery && !Drained); return Task.FromResult(new EditingHostDecision(true)); }

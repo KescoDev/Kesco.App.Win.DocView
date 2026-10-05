@@ -57,6 +57,8 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     public DocumentSaveCompletionReview? Review { get; private set; }
     /// <summary>Actual coordinator observation; positive IDs alone do not establish complete save.</summary>
     public DocumentSaveResult? Result { get; private set; }
+    /// <summary>True only when this action produced a matching coordinator observation; retained historical facts alone are not a new check.</summary>
+    public bool HasCurrentResult { get; private set; }
     /// <summary>Closed UI lifecycle state independent of provider internals.</summary>
     public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
     /// <summary>Concise user-facing outcome without raw errors/paths or document contents.</summary>
@@ -72,8 +74,10 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     /// <summary>Safe identity captions from actual observations; absent identities remain explicitly unknown.</summary>
     public string IdentityStatus => Result?.Identities is { } ids ? $"Документ: {ids.DocumentId}; изображение: {ids.ImageId}" : "Идентификаторы пока не подтверждены.";
     /// <summary>Physical confirmation uses coordinator phase/outcome evidence, never merely positive IDs.</summary>
-    public string ContentStatus => Result is { Outcome: DocumentSaveOutcome.Committed, Phase: DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed }
-        ? "Содержимое сохранённого файла подтверждено." : "Содержимое файла ещё не подтверждено.";
+    public string ContentStatus => Review is { Content.ContentConfirmed: true } ? "Содержимое сохранённого файла подтверждено." :
+        Result is { Outcome: DocumentSaveOutcome.Committed, Phase: DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed }
+        ? HasCurrentResult ? "Содержимое сохранённого файла подтверждено." : "Содержимое подтверждено предыдущим результатом."
+        : "Содержимое файла ещё не подтверждено.";
     /// <summary>Mode comes from current provider review, never inferred from positive IDs.</summary>
     public string CapabilityStatus => !saves.CanContinueCompletion ? "Завершение для этого провайдера недоступно." :
         Review is { } review ? ModeCaption(review.Mode) : "Для завершения сначала проверьте сохранение.";
@@ -160,7 +164,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = linked;
-        Set(state, status);
+        HasCurrentResult = false; Set(state, status);
         try { await action(linked.Token); }
         catch (OperationCanceledException)
         { Review = null; Set(DocumentSaveDialogState.ReconciliationRequired, "Действие отменено. Проверьте фактический результат."); }
@@ -185,7 +189,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
              original.Identities is not null && result.Identities != original.Identities || (result.Completed & original.Completed) != original.Completed) ||
             Result is { } prior && (prior.Identities is not null && result.Identities != prior.Identities || (result.Completed & prior.Completed) != prior.Completed))
             throw new InvalidDataException("Completion escaped original save provenance.");
-        Result = result; Review = null;
+        Result = result; Review = null; HasCurrentResult = true;
         Set(result.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
             result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
                 "Сохранение завершено частично или не подтверждено. Проверьте результат и оставшиеся действия.");
