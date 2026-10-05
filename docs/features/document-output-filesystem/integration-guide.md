@@ -139,3 +139,33 @@ exceptions нельзя писать в telemetry. Counters и closed issue до
 зависимости/логирующий framework не добавлены. Full native-output/annotation/stamp
 fidelity, реальная DB rights/audit и финальный GUI остаются у А; candidates должны
 попасть в единственный shared DIV до production wiring.
+
+## B14.03-C1 lifetime / deadline correction
+
+Constructor теперь валидирует limits и narrow test options **до** создания executor.
+При synchronous отказе не возникает owned asynchronous lifetime, который caller
+не может Dispose. Actual created/started/drained worker tasks доступны только
+opt-in instance `LocalDiskOutputTestOptions.WorkerObserver`; observer не получает
+paths/content, его exceptions изолированы. Callback короткий, неблокирующий,
+без I/O; порядок Created/Started callback относительно scheduling не обещается,
+Dispose await фактических pumps гарантирует все Drained observations.
+
+Третий optional constructor argument `testOptions` — только regression seam:
+`new LocalDiskOutputTestOptions(JobTimeout: TimeSpan.FromSeconds(1))` уменьшает
+internal deadline на **том же** executor linked-token path. В production оставить
+null: job deadline2min, два pumps/max8 admission не изменены. Test timeout только
+1ms..2min; invalid options отвергаются до worker acquisition. Ни global mutable
+counters, ни другой executor не добавлены. Existing constructor calls совместимы.
+
+Publisher сохраняет outer token отдельно от job token. Internal deadline с live
+outer до commit → Failed/TimedOut, cleanup и next permitted item без ложного
+ProtocolViolation. Outer caller cancel → Cancelled; whole-batch timeout/owner close
+продолжают mapping существующего workflow. Если ни один token не отменён, чужой
+OCE по-прежнему даёт ложный Cancelled receipt и existing protocol validation
+останавливает batch. Confirmed rename остаётся Published даже при истечении job
+deadline после него. Genuine Unknown сохраняет bounded reconcile/quarantine;
+автоматического replay нет. Application/Domain не изменены.
+
+Таблица provenance и pre-code contract: implementation-assignment.md, section
+B14.03-C1; отдельные commands/results — correction-handoff.md и validation.md.
+Historical B14.03 handoff/measurements сохранены; production gates выше не сняты.

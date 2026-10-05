@@ -100,3 +100,61 @@ jobs. Cleanup разрешён только для private temporary root, junct
 Это именованные integration gates, не невыполненные обязательные local cases и не
 global SKIP. Реальных production contracts/внешних сред не выдумываем. DIV candidates
 переданы отдельно; единственный shared DIV А обновляет до production wiring.
+
+## B14.03-C1 correction evidence — 06.10.2026
+
+Review B-R1/B-R2 checked completion95464ff; assignment
+`6959801e1741afd998ae7d5ef98c1eaa3c6b547c`, actual starting
+`8df57bbebd7dcbc64e0f3409b7a03975e9daea13`. Таблицы выше — original B14.03
+run, не повторённые performance measurements. Correction-only результаты ниже.
+Все новые методы из
+[LifetimeTimeoutCorrectionTests.cs](../../../tests/DocView.Tests/DocumentOutput/LifetimeTimeoutCorrectionTests.cs).
+
+| Case | Named regression | Actual evidence |
+| --- | --- | --- |
+| B-R1 repeated invalid limits/zero/negative/infinite/>2min test deadline | `RepeatedRejectedConstructionCreatesNoOwnedPumpsAndValidDisposeDrainsBoth` (5 cases ×16 constructor refusals) | PASS, direct observer: 0 Created/Started/Drained до valid construction; valid instance ровно tasks0/1 Created+Started, после awaited Dispose оба Drained, idempotent Dispose не добавляет events |
+| Throwing opt-in observer | `ThrowingTechnicalObserverCannotRefuseConstructionOrOrphanAPump` | PASS, callbacks фиксируют all6 events и бросают; constructor/Dispose остаются успешными, pumps drained |
+| B-R2 production **default2min**, batch deadline5min, caller live | `DefaultInternalJobDeadlineReleasesFirstItemAndPublishesSecondWhileWholeBatchIsLive` | PASS, elapsed120,011.126ms; first Failed/TimedOut, cleanupReleased/no first final/source unchanged, second Published full reopened SHA256, workflowIssueNone, ownerReady, holdsReleased2/all transient counters0 |
+| Same production linked CTS path, explicit short deadline1s | `ShortTestInternalJobDeadlineUsesTheSamePathAndPermitsTheSecondItem` | PASS, elapsed1,019.009ms, identical first/second effects; не fake timeout/другой executor |
+| Caller cancel / owner close / internal timeout after confirmed rename | `OuterCancellationAndConfirmedRenameKeepTheirOwnOutcomeDespiteTheJobDeadline` (3 cases) | PASS, caller/close → Cancelled/no final, close → Closed; late job timeout → Published correct hash, caller live; cleanupReleased/counters0 |
+| Neither token cancelled but hook throws unrelated OCE | `UnrelatedCancellationExceptionStillFailsStopsAsAProtocolViolation` | PASS actual adapter, existing Application validation remains Failed/ProtocolViolation + second NotAttempted; source cleanup/no final |
+| Old cleanup/quarantine/caps/races/unknown/late receipts | Original132 cases, same quick filter | PASS, existing cases не ослаблены/не удалены; no global SKIP |
+
+Controlled red reproduction после создания regressions: временно вернули
+**два reviewed control-flow defects** в своих файлах, сохранив новый narrow
+observer seam: executor acquisition before validation и unconditional Cancelled
+в core OCE catch. Targeted 5 constructor cases + short deadline case:
+6 executed, **6 expected FAIL**, 0 PASS/SKIP, native test exit1. Это явная mutation
+reproduction, **не** утверждение запуска неизменённого исторического binary95464ff.
+Ошибки construction выявлены по actual Task.Run Created callbacks, не GC/heap.
+Mutant testhost завершился; writer jobs там нет. Source восстановлен в finally,
+затем заново format/verify/build и green suites. Mutations не коммитились.
+
+Final commands (из checkout; no SQL/GUI/restore/schema/column hooks):
+
+```powershell
+dotnet build src/DocView.Domain/DocView.Domain.csproj -c Release --no-restore -v:q
+dotnet build src/DocView.Application/DocView.Application.csproj -c Release --no-restore -v:q
+dotnet build src/DocView.Infrastructure/DocView.Infrastructure.csproj -c Release --no-restore -v:q
+dotnet build 'Архив документов.sln' -c Release --no-restore -m:1 -v:q
+dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~DocView.Tests.DocumentOutput&Category!=Performance' -v:q --logger 'console;verbosity=detailed' -- RunConfiguration.TestSessionTimeout=240000 RunConfiguration.TreatNoTestsAsError=true
+dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~ArchitectureTests|FullyQualifiedName~MvvmTests|FullyQualifiedName~DocumentEditingStateTests|FullyQualifiedName~DocumentEditingSessionTests|FullyQualifiedName~EditorDisplayGeometryTests' -v:q -- RunConfiguration.TestSessionTimeout=90000 RunConfiguration.TreatNoTestsAsError=true
+git diff --check
+```
+
+- Focused format+verify: четыре changed Infrastructure .cs и новый test .cs PASS.
+- Все четыре builds: PASS, каждый 0 warnings/errors, exit0.
+- Final quick suite: **144 discovered/executed/PASS, 0 FAIL/SKIP, exit0**, total
+  2.3370min включая runner startup и реальный default2min timeout (132 original+12 new).
+- Existing requested combined filter: **63 discovered/executed/PASS, 0 FAIL/SKIP, exit0**.
+- Default test: independent VSTest session ceiling4min; inner supervisor3min,
+  first-hook wait10s, failure-finally cancels and awaits actual batch up to30s.
+  Other targeted waits10/20/30s finite, all transferred leases owned until cleanup.
+- [VSTest TestSessionTimeout](https://learn.microsoft.com/en-us/visualstudio/test/configure-unit-tests-by-using-a-dot-runsettings-file)
+  ограничивает внешнюю test session; TreatNoTestsAsError исключает false zero-test PASS.
+  Использован штатный runner supervisor, без отдельного process-killing wrapper.
+- Performance category не повторялась: copy loop/buffers/hash алгоритм не менялись;
+  прежние 32/512MiB/1GiB measurements остаются historical, не fresh C1 PASS.
+- Production pin/audit/fidelity/GUI/UNC/crash/hostile directory/SQL gates сохранены.
+  Source-only review coordinator не подменяется independent runtime execution:
+  эти Windows/.NET results исполнены Agent B на VM, await repeat source review.
