@@ -1,49 +1,36 @@
 # Agent A — START HERE
 
-Рабочая ветка: `audit/codex-agent-a-remediation`.
+Рабочая ветка: audit/codex-agent-a-remediation.
 
-## Текущее задание: A-R01, только исправления regression
+## Текущее задание: B13-RD — recovery / explicit completion desktop
 
-Прочитай и выполни:
-[agent-a-regression-fixture-corrections](../../tasks/agent-a-regression-fixture-corrections.md).
+Выполни [agent-a-b13-recovery-desktop](../../tasks/agent-a-b13-recovery-desktop.md).
+A-R01 принят по [повторному review](../../audits/agent-a-regression-fixture-review-2026-10-06.md)
+completion 541242b658f11c0572b05d6b1ed0009d84226a27; source checks и reported
+Windows/SQL runtime results в review разделены.
 
-Основание:
-[review опубликованного remediation HEAD 24ade111](../../audits/agent-a-remediation-review-2026-10-06.md).
+Существующие recovery/stand completion coordinator и portable VM надо подключить
+к concrete owned WPF окнам и explicit stand root, сохраняя exact saved operation,
+read-only recovery, fresh explicit approval и one content publication.
+Ориентир 6–8 часов; native completion/SQL workflow не расширяется.
 
-Основные server-contract исправления подтверждаются source review, но десять
-SQL cases исключены из последнего зелёного regression. Сначала исправить fixtures
-и выполнить полный unfiltered run; затем handoff и повторная проверка координатора.
-Новое функциональное развитие не начинать.
+Expected handoff: docs/audits/agent-a-b13-recovery-desktop-handoff.md.
+Assignment SHA/статус: [coordination-state](../../tasks/coordination-state.json).
+Не повторять A-R01 или выдавать старый remediation handoff за новое completion.
 
-Ожидаемый отчёт:
-`docs/audits/agent-a-regression-fixture-handoff.md`.
-Assignment SHA указан в coordinator-owned
-[coordination-state.json](../../tasks/coordination-state.json); дополнительно
-определяется через git log по task path.
-
-Перед работой перечитай AGENTS и git status. Публикация:
-[branch workflow](../../tasks/agent-branch-workflow.md), обычный push только своей
-ветки; updates этой же origin branch допускают fast-forward/обычный merge.
-Не reset/rebase/force и не импортировать Б.
-
-## История
-
-Первое задание [agent-a-remediation](../agent-a-remediation.md), prompts 01–04,
-имеет [handoff](../../audits/agent-a-remediation-handoff.md) и теперь проверено.
-Его известные native/production/SQL2008R2 gates не сняты. Не повторяй весь
-первоначальный аудит вместо текущих исправлений.
+Перед работой AGENTS, git status и [branch workflow](../../tasks/agent-branch-workflow.md).
+Обычный push только своей ветки; updates своей origin branch fast-forward/merge.
+Coordinator-owned START-HERE/tasks/state не менять; после handoff ждать review.
 
 ## Границы Б
 
-Б выполняет B14.03. Запрещено создавать/менять/форматировать семь roots:
+Б исправляет B14.03 B-R1/B-R2. Его filesystem slice ещё не принят для integration.
+Семь roots read-only: src/DocView.Domain/DocumentOutput/,
+src/DocView.Application/DocumentOutput/, src/DocView.Infrastructure/DocumentOutput/,
+tests/DocView.Tests/DocumentOutput/, docs/features/document-output-planning/,
+docs/features/document-output-disk/, docs/features/document-output-filesystem/.
+Не импортировать Б, не wire publisher и не начинать B14+.
+Whitelist текущего task уже общей области B00–B13.
 
-- `src/DocView.Domain/DocumentOutput/`
-- `src/DocView.Application/DocumentOutput/`
-- `src/DocView.Infrastructure/DocumentOutput/`
-- `tests/DocView.Tests/DocumentOutput/`
-- `docs/features/document-output-planning/`
-- `docs/features/document-output-disk/`
-- `docs/features/document-output-filesystem/`
-
-Whitelist текущей correction task уже прежней общей области B00–B13.
-Не начинать B14+ и не интегрировать filesystem publisher Б.
+B13.01/.02 InProgress; native master/file CAS/merge/delete/SQL2008R2/external
+selectors/production parity gates сохраняются. 1756 reported PASS их не снимают.
