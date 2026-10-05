@@ -64,6 +64,32 @@ of dispatch. Original Similar service is an optional native-only read command,
 using a structurally valid reviewed candidate; its results are private metadata,
 not permission or a chosen existing target. No stand matching rule is fabricated.
 
+### Existing renditions and editing-source capture
+
+DocControl.SaveNew captures selected/all pages or one native-coordinate fragment;
+AddDBDocDialog existing/printed routes retain the existing document and property
+baseline, while reduced file-update replaces exactly the source image. Add portable
+EditorArchiveSaveIntent from the displayed shared graph: DraftId, revision, full
+fresh editing baseline and stable included page IDs in graph order. Validate the
+detached recipe through DocumentSaveGraphPolicy before opening the save dialog.
+No new graph/output/history/dirty checkpoint is produced by this capture.
+
+Creation state can borrow that exact editing capture instead of a local picker;
+the registry reserves the source during preparation. A closed/changed owner fails
+instead of being reopened or substituted. After one submitted action this form
+requires a fresh source capture, even for a known pre-dispatch failure.
+
+Separate DocumentRenditionSaveViewModel takes one immutable existing-target request
+for NewImage/PrintedForm/ReplaceImage/CopyImage. Composition owns any local source
+registration until the action finishes. Validate origins before IO; current
+admission supplies the exact warnings/capabilities and is rechecked after explicit
+confirmation. Submit once with the captured OperationId, never convert a mode to
+NewDocument. Lost/partial response exposes exact-ID recovery only; missing journal
+does not prove no effects. Required completion and backend, not a positive ID or
+prepared file, determine success. The model never checkpoints/discards a B12 draft,
+deletes acquisition files, replaces a remainder or calls native optional ports
+itself. Those separate capability/continuation owners remain explicit pending work.
+
 ## Legacy visual after assigned logic
 
 Source resource layout is710×459 logical units: requisites upper left(326×197),

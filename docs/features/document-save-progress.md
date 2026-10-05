@@ -27,7 +27,8 @@ B13 находится в фазе **логики**, до visual и нового
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
 | Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
 | Desktop | B12 dirty guard сохраняет рабочую копию; Prepare не считается Save | Source-shaped AddDBDoc/SavePart/Similar/recovery MVVM views после всей логики; затем полный stage tests/finite GUI/debug |
-| Creation dialog state | Portable DocumentSaveViewModel: opaque local source lifetime, separate raw/normalized draft, per-dialog native preferences/template or explicit stand choices, current type refresh, separate requisites/archive-options transition with exact warning acceptance, fresh type/facts recheck, native-only Similar metadata command, input freeze, one submitted action, expected-backend complete gate and exact recovery-only unknown state | New-document/local flow compile-checked; existing/printed/replace/subset states, concrete WPF composition/source visual and whole-stage tests/GUI remain pending |
+| Creation dialog state | Portable DocumentSaveViewModel: opaque local source or exact borrowed editing capture, separate raw/normalized draft, per-dialog native preferences/template or explicit stand choices, current type refresh, separate requisites/archive-options transition with exact warning acceptance, fresh type/facts recheck, native-only Similar metadata command, input freeze, one submitted action, expected-backend complete gate and exact recovery-only unknown state | Concrete WPF composition/source visual and whole-stage tests/GUI remain pending |
+| Existing rendition state | DocumentRenditionSaveViewModel captures NewImage/PrintedForm/ReplaceImage/CopyImage, whole source/destination/link baselines and one OperationId; exact current admission/confirmation/recheck, once-only submit, expected backend/required/known-target checks and recovery-only partial/unknown state. EditorArchiveSaveIntent captures all/selected/fragment graph order/revision without mutation; creation can borrow it | Compilation only; concrete desktop and full stage acceptance pending. No automatic remainder replacement/acquisition deletion/dirty checkpoint; native master/CAS, duplicate printed deletion and fax capabilities remain gated |
 
 Standalone owner slice05.10.2026: actual private allocation and durable dispatch
 intent, immutable file publication then pointer CAS, exact read-only native reopen,
@@ -146,3 +147,8 @@ Release0warnings/errors4.71s,37existing architecture/MVVM/viewer regressions
 PASS/0SKIP1s and migration-plan consistency passed. Native settings/template and
 Similar are composed explicitly; stand type reader/options stay independent.
 New B13 functional/GUI tests remain scheduled after all logic and visual.
+
+Existing/editing-source slice validation: focused format/verify passed, full
+Release0warnings/errors5.67s;66existing architecture/MVVM/editor-state/host
+regressions PASS/0SKIP2s. Graph publication/crop/source identity guards and
+existing-target modes compile; actual B13 save/UNC/GUI acceptance is still pending.

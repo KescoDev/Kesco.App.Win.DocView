@@ -21,6 +21,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     private readonly DocumentReadContext origin;
     private readonly DocumentSaveBackend backend;
     private readonly ILogger logger;
+    private readonly EditorArchiveSaveIntent? editingSource;
+    private bool editingSourceConsumed;
     private DocumentSavePickedSource? picked;
     private CancellationTokenSource? active;
     private Task? shutdown;
@@ -30,7 +32,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     public DocumentSaveViewModel(DocumentCreationReviewService review, DocumentSaveCoordinator saves,
         IDocumentSaveInteraction interaction, int actorId, int archiveId, DocumentReadContext origin,
         DocumentSaveBackend backend, DocumentPropertyDraft initial, DocumentSaveDialogServices defaults,
-        ILogger<DocumentSaveViewModel> logger)
+        ILogger<DocumentSaveViewModel> logger, EditorArchiveSaveIntent? editingSource = null)
     {
         if (actorId <= 0 || archiveId <= 0 || !Enum.IsDefined(backend) ||
             (backend == DocumentSaveBackend.SimulatorArchive) != (origin is SimulatorDocumentContext) ||
@@ -42,14 +44,19 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         this.backend = backend; this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Input = initial ?? throw new ArgumentNullException(nameof(initial));
         this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults)); defaults.Validate(backend);
+        editingSource?.Validate();
+        if (editingSource is not null && (editingSource.Source.Baseline.Origin != origin || editingSource.Source.Baseline.Properties.ActorId != actorId))
+            throw new ArgumentException("Editing save source belongs to another scope.");
+        this.editingSource = editingSource;
+        if (editingSource is not null) Format = editingSource.Selection.Format;
         LoadDefaultsCommand = new((_, ct) => LoadDefaultsAsync(ct), logger,
             _ => !closing && !DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy);
         RefreshTypeCommand = new((_, ct) => RefreshTypeAsync(ct), logger, _ => CanEditRequisites && Input.Values.TypeId > 0);
         ReviewRequisitesCommand = new((_, ct) => ReviewRequisitesAsync(ct), logger, _ => CanEditRequisites);
         FindSimilarCommand = new((_, ct) => FindSimilarAsync(ct), logger,
             _ => CanEdit && RequisitesAccepted && defaults.Similar is not null);
-        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit);
-        SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && picked is not null && RequisitesAccepted);
+        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit && editingSource is null);
+        SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && HasSource && RequisitesAccepted);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger,
             _ => !closing && State == DocumentSaveDialogState.ReconciliationRequired && Result is not null && !IsBusy);
         PickSourceCommand.PropertyChanged += CommandChanged;
@@ -76,7 +83,9 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     /// <summary>Actual last result or lowest local uncertainty observation; only IsComplete of the expected backend completes this dialog.</summary>
     public DocumentSaveResult? Result { get; private set; }
     /// <summary>An unconsumed opaque source registration is retained by this dialog.</summary>
-    public bool HasSource => picked is not null;
+    public bool HasSource => picked is not null || editingSource is not null && !editingSourceConsumed;
+    /// <summary>This dialog borrows an exact shared editing graph; it cannot substitute a picked local file.</summary>
+    public bool UsesEditingSource => editingSource is not null;
     /// <summary>Explicit stand provenance shown at entry; it cannot grant native save/checkpoint permission.</summary>
     public bool IsSimulator => backend == DocumentSaveBackend.SimulatorArchive;
     /// <summary>True until the owning command actually completes, including picker and confirmation close.</summary>
@@ -143,7 +152,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     /// <summary>Captures one raw draft, verifies current decisions, then awaits the single coordinator action with retained source ownership.</summary>
     private async Task SaveAsync(CancellationToken token)
     {
-        if (picked is not { } choice) return;
+        var choice = picked;
+        if (!HasSource) return;
         var input = Input; var format = Format; var options = PostSave; Guid operation = Guid.NewGuid(); bool submitted = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
@@ -165,8 +175,11 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             request.Token.ThrowIfCancellationRequested();
             var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, null,
                 current.Review.Validation.Candidate);
-            var save = new DocumentSaveRequest(operation, actorId, origin, null, new LocalDocumentSaveSource(choice.Registration.Selection), intent,
-                new(format, [], []), [], null, warnings)
+            DocumentSaveSource source = editingSource?.Source ?? (DocumentSaveSource)new LocalDocumentSaveSource(choice!.Registration.Selection);
+            var output = editingSource is null ? new DocumentSaveSelection(format, [], []) : editingSource.Selection with
+            { Format = format, Options = editingSource.Selection.Options is { } policies ? policies with { Format = format } : null };
+            var save = new DocumentSaveRequest(operation, actorId, origin, null, source, intent,
+                output, [], null, warnings)
             { PostSave = options };
             Set(DocumentSaveDialogState.Saving, "Сохранение документа…"); submitted = true;
             Accept(await saves.SubmitAsync(save, request.Token));
@@ -184,7 +197,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         }
         finally
         {
-            if (submitted) { choice.Registration.Dispose(); picked = null; }
+            if (submitted) { choice?.Registration.Dispose(); picked = null; editingSourceConsumed = true; }
             active = null; Changed();
         }
     }

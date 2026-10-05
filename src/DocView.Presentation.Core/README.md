@@ -11,6 +11,13 @@ commands without discarding durable recovery evidence. Other save entry modes,
 source-shaped WPF composition and complete B13 tests/GUI remain pending.
 [Desktop assignment](../../docs/features/document-save-desktop-assignment.md).
 
+DocumentRenditionSaveViewModel owns a captured existing-target action and current
+admission/confirmation before its single submission. Partial/unknown results permit
+exact recovery only. EditorArchiveSaveIntent captures stable included page IDs,
+graph revision and source-space crop in graph order; creation may borrow this
+instead of a local picker. Neither state resets dirty/history or silently replaces
+an old remainder. Desktop and whole-stage acceptance remain pending.
+
 DocumentEditorPaneViewModel owns lazy inline entry and shared-host leave before
 workspace/variant replacement. It cancels stale opening, retains a conflicted draft,
 and awaits visual drain before runtime releases its VM/lease. ArchiveWorkspaceViewModel.Navigation
