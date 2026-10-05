@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "repository": "KescoDev/Kesco.App.Win.DocView",
+  "agent": "A",
+  "branch": "audit/codex-agent-a-remediation",
+  "current_task": "docs/codex-prompts/agent-a-remediation.md",
+  "current_task_assignment_sha": "f0a80e943cff77c9149843b372ec2681784165d5",
+  "current_task_status": "awaiting_completion_handoff",
+  "expected_handoff": "docs/audits/agent-a-remediation-handoff.md",
+  "last_reviewed_completion_sha": null,
+  "last_reviewed_handoff": null,
+  "last_review": null,
+  "updated_at": "2026-10-05",
+  "owner": "ChatGPT coordinator",
+  "note": "Coordinate from published code and new current-task handoff. Never treat coordinator task/policy commits as agent completion."
+}

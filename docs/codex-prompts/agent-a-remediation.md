@@ -18,14 +18,18 @@ call path и legacy source.
 
 ## Жёсткая граница с Agent B
 
-Agent B владеет только следующими каталогами:
+По обновлённому заданию B14.03 Agent B владеет следующими семью roots:
 
 - `src/DocView.Domain/DocumentOutput/`
 - `src/DocView.Application/DocumentOutput/`
+- `src/DocView.Infrastructure/DocumentOutput/`
+- `tests/DocView.Tests/DocumentOutput/`
 - `docs/features/document-output-planning/`
+- `docs/features/document-output-disk/`
+- `docs/features/document-output-filesystem/`
 
-**Никогда не создавай, не меняй, не форматируй и не удаляй файлы в этих трёх
-каталогах.** Не интегрируй их в B13, WPF, SQL или solution. Не cherry-pick/rebase
+**Никогда не создавай, не меняй, не форматируй и не удаляй файлы в этих семи
+каталогах, даже если они пока отсутствуют в checkout А.** Не интегрируй их в B13, WPF, SQL или solution. Не cherry-pick/rebase
 ветку Agent B. Если они появились после будущего merge — только читать, не менять.
 
 Все остальные существующие B00–B13 файлы разрешены при необходимости этого
@@ -54,8 +58,12 @@ Agent B владеет только следующими каталогами:
    server contract. Не превращай client preflight/CAS в новую SQL-атомарность.
 6. Unknown/partial outcome не ретраить автоматически и не изображать rollback.
 7. Не выдумывать недоступные master/file/EWS/UDC/fax/scanner contracts.
-8. По текущим правилам Codex — локальные коммиты, без push/merge/rebase чужих
-   веток, пока пользователь отдельно не изменит это правило.
+8. По последнему прямому разрешению пользователя самостоятельно делать обычный
+   push своих checkpoints и финального handoff только в
+   `audit/codex-agent-a-remediation`, без повторного подтверждения.
+   Читать `docs/tasks/agent-branch-workflow.md`; прежний запрет push отменён.
+   Merge/rebase/cherry-pick чужой ветки и переписывание опубликованной истории
+   запрещены. Updates собственной origin branch можно объединять обычным merge.
 
 ---
 
@@ -67,7 +75,7 @@ Agent B владеет только следующими каталогами:
 - зафиксируй branch/head в handoff;
 - сравни `HEAD` с `697eb9adb428ae5c7181f2f6bc8232f6cc042b7f`;
 - не удаляй незнакомые изменения;
-- проверь, что три каталога Agent B не затрагиваются твоим diff.
+- проверь, что семь roots Agent B не затрагиваются твоим diff.
 
 Сначала выполни Release build и текущий быстрый набор существующих architecture/
 migration-plan tests. Это baseline, а не критерий parity.
@@ -182,7 +190,8 @@ migration-plan tests. Это baseline, а не критерий parity.
 8. focused tests должны проверять **wire contract**, а не только итоговое состояние;
 9. только после focused verification обновляй audit/progress.
 
-Каждая исправленная группа — отдельный локальный commit с узким diff.
+Каждая исправленная группа — отдельный локальный commit с узким diff и обычный
+push в свою назначенную audit-ветку после проверок checkpoint.
 
 ---
 
@@ -260,7 +269,7 @@ native boundary отсутствует, строка progress должна че�
 
 # Шаг 7. Финальный regression и handoff
 
-Создай:
+Создай и опубликуй обычным push в свою назначенную ветку:
 
 `docs/audits/agent-a-remediation-handoff.md`
 
@@ -273,7 +282,7 @@ native boundary отсутствует, строка progress должна че�
 - точные executed commands/results;
 - известные FAIL/BLOCKED и condition-to-close;
 - список изменённых файлов;
-- подтверждение: **0 изменений** в трёх каталогах Agent B;
+- подтверждение: **0 изменений** в семи roots Agent B;
 - следующий безопасный шаг для main integrator.
 
 ## Definition of Done Agent A

@@ -45,6 +45,13 @@ existing cancellation semantics and do not change any SQL/server-visible workflo
 | f95b08b | Original country and child-contract scalar reads |
 | fb32faf | Separate historical/current dispositions and implementation/acceptance status |
 | 118c5e1 | B13 lifecycle fixes, accessible captions, actual-worker/fault tests and supervised GUI |
+| 6c14210 | Final Release/1744-test validation, cancellation guard, logging test correction and handoff |
+
+Coordinator-only changes from 52bcb42 and 8412574 were incorporated by ordinary
+merge of this same origin branch after that checkpoint. The sole conflict was
+AGENTS.md publication wording, resolved by retaining the new seven-root ownership,
+same-branch merge permission and the user's final completion/5-minute polling rule.
+No implementation file changed during this merge; no other branch was imported.
 
 ## All 21 NeedsContractEvidence items
 
