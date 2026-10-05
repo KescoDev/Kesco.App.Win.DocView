@@ -2748,3 +2748,27 @@ form/navigation одновременно с message chooser. Новый owned as
 simulated completion никогда не вызывает native follow-ups. Visual/runtime
 проверка после всей B13 logic, сейчас acceptance pending.
 [Задание](features/document-save-followups-assignment.md).
+
+## DIV-126 — Отмена предупреждения об объединении останавливает выбор
+
+Источник: Kesco.App.Win.DocView/Dialogs/MergeDocsDialog.cs:buttonOK_Click150–201,
+в частности сравнение результата предупреждения с DialogResult.No на197.
+Если удаляемый документ имеет EForm и есть конфликт форм/типов, Cancel в legacy
+проходит к End(DialogResult.OK). SimilarDocsDialog затем передаёт выбранные IDs
+в PropertiesDBDocDialog.SaveDoc, который может изменить properties/persons и
+вызвать master delete. Baseline cda8bc4; исходники прочитаны в CP1251.
+
+Решение агента по общему делегированию любого DIV05.10.2026, до кода: только
+явное Yes подтверждает точный список предупреждений. No/Cancel/закрытие/timeout
+сохраняют исходный выбор и останавливают этот шаг. Portable result означает лишь
+принятый выбор; неизвестные transfer/master/transaction contracts не исполняются.
+Сохраняются source preference для единственного signed(type<>101)/EForm документа,
+выбор удаляемого документа и исходные условия появления предупреждения.
+
+DataAccess: правило находится в client choice state, без SQL, новых полей,
+изменения targets/procedures/транзакционных границ или server-owned audit writes.
+Решение не разрешает запись properties перед unavailable merge и не создаёт
+working master adapter. Проверка после всей B13 logic/visual: Yes/No/Cancel/close/
+deadline, сохранение input, immutable targets, отсутствие mutation на отказе.
+Сейчас source-based decision; runtime/GUI и production parity pending.
+[Задание](features/document-archive-mutations-assignment.md).

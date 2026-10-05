@@ -11,6 +11,8 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 
 Concrete standalone composition follows [runtime assignment](document-save-runtime-assignment.md);
 portable creation/existing-source state follows [desktop assignment](document-save-desktop-assignment.md).
+Merge/delete portable review and original execution gates follow
+[B13.02 assignment](document-archive-mutations-assignment.md).
 
 Следующий execution-срез выполняется по [точному nonquery RPC заданию](document-save-dataaccess-assignment.md):
 ADO.NET output parameters, исходные omissions и failure observations без нового SQL contract.

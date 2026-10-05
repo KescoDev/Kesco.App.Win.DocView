@@ -145,6 +145,12 @@ source-based заданий и повторной проверки зависи�
   не пишет SQL, backend/full completion проверяется до native side effects.
   [Задание](../features/document-save-followups-assignment.md); ports/whole-stage
   acceptance pending. ClientOnlyScreened не означает production contract PASS.
+- Дополнение DIV-126: explicit Yes-only merge conflict choice replaces legacy
+  Cancel-through behavior. Portable rules/state do not execute SQL or change
+  fields/targets/transactions; complete master/transfer inventory remains gated.
+  [Задание](../features/document-archive-mutations-assignment.md); whole B13
+  functional/GUI acceptance pending. Historical123-entry audit counts above
+  remain historical; current registry/fingerprints include126 entries.
 - DIV-074: existing B11 matcher заменён original sp_ПохожиеДокументы, actual
   exclusion ID и original scalar types/omissions. B13 creation использует общий
   builder/mapper с source0. Capacity refusal сохраняет CSV100 и bounded original

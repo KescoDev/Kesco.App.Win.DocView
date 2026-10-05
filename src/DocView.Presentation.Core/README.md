@@ -18,6 +18,12 @@ graph revision and source-space crop in graph order; creation may borrow this
 instead of a local picker. Neither state resets dirty/history or silently replaces
 an old remainder. Desktop and whole-stage acceptance remain pending.
 
+DocumentMergeSelectionViewModel owns only the original removed-document,
+description and exact conflict choice. Explicit Yes accepts the immutable intent;
+No/Cancel/close/deadline preserve input(DIV-126). Accepted choice never means a
+completed merge or full transfer preview; unavailable master remains gated before
+property or transfer writes. [Assignment](../../docs/features/document-archive-mutations-assignment.md).
+
 DocumentEditorPaneViewModel owns lazy inline entry and shared-host leave before
 workspace/variant replacement. It cancels stale opening, retains a conflicted draft,
 and awaits visual drain before runtime releases its VM/lease. ArchiveWorkspaceViewModel.Navigation

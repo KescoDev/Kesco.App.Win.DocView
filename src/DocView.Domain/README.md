@@ -13,6 +13,13 @@ actor. Coincident integer IDs cannot authorize native provider access; adapters
 recheck this namespace independently on every operation.
 [B13 assignment/status](../../docs/features/document-save-progress.md).
 
+DocumentMergeRules preserves original signed/EForm survivor preference, explicit
+removed-document and description choices, source conflicts and immediate image
+deletion guards. Its plan is a detached input intent, never permission, complete
+transfer inventory or a persisted merge/delete receipt. Current original server
+history/master contracts remain Application/provider responsibilities.
+[Mutation assignment](../../docs/features/document-archive-mutations-assignment.md).
+
 DocumentCreationRules reviews a new object without an invented property snapshot:
 it retains original input, returns a separate trimmed candidate and explicit
 missing/future-date, name/number/person/country decisions. Current facts and local
