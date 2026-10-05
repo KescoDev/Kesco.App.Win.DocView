@@ -1,5 +1,10 @@
 # DocView.Application
 
+The shared editing registry reserves absence of all affected printed-form owners
+atomically (DIV-131). The root's save boundary holds that bounded group across its
+one observed dispatch; Busy never discards a draft. Shutdown joins the single group
+release observation only after all markers are removed. Native SQL remains unchanged.
+
 DocumentFaxSaveCaptureService reads exact fax acquisition defaults with a finite
 deadline and safe timing logging before file preparation. Facts carry no path,
 lease, archive IDs or dispatch authority. DocumentFaxSaveDefaults appends known

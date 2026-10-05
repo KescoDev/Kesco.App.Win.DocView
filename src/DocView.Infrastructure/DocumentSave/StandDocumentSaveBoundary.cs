@@ -23,6 +23,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
     private readonly int actorId, archiveId;
     private readonly string standRoot;
     private StandSaveDirectory directory;
+    private DocumentEditingOwnerRegistry? editingRegistry;
     private readonly Func<StandSaveFaultPoint, Guid, CancellationToken, Task>? fault;
     // Serializes this owner's state transitions. Repository CAS protects the same private catalog across processes.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -54,6 +55,16 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
     /// <summary>Replaces explicit fixture facts without IO; subsequent calls recheck this whole immutable snapshot.</summary>
     public void ConfigureDirectory(StandSaveDirectory value)
     { ArgumentNullException.ThrowIfNull(value); value.Validate(); Volatile.Write(ref directory, value); }
+
+    /// <summary>Binds the root's actual shared editor registry once before enabling existing-form replacement.</summary>
+    /// <remarks>No IO or ownership transfer. Root owns/drains the registry; this boundary only borrows it
+    /// to reserve absence of affected editors across one dispatch. A different replacement registry is refused.</remarks>
+    public void ConfigureEditingRegistry(DocumentEditingOwnerRegistry value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var prior = Interlocked.CompareExchange(ref editingRegistry, value, null);
+        if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("The editing registry is already bound.");
+    }
 
     /// <summary>Explicitly creates or reopens the private empty namespace; malformed/foreign catalogs never reset.</summary>
     public Task<SimulatorDocumentContext> InitializeAsync(CancellationToken token) => OwnedAsync("Initialize", Guid.Empty, async ct =>
@@ -141,7 +152,10 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (request.Intent.Properties.Values != target.Values)
                 return Admission(DocumentSaveIssue.ReviewRequired, []); // Original existing-image RPC is not a property-save operation.
             if (request.Intent.PrintedFormId is { } form && state.Images.Any(x => x.Metadata.DocumentId == documentId && x.Metadata.PrintedFormId == form))
-                return Admission(DocumentSaveIssue.CapabilityUnavailable, []); // Deletion/history authority belongs to B13.02.
+            {
+                var issue = ReviewPrintedReplacement(state, request, form);
+                if (issue != DocumentSaveIssue.None) return Admission(issue, []);
+            }
         }
         if (request.Source.CapturedEditingBaseline() is { } source)
         {

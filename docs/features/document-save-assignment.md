@@ -1,5 +1,7 @@
 # B13.01 — контракт сохранения перед B12 и полное задание реализации
 
+[Замена существующей печатной формы](document-save-printed-replacement-assignment.md).
+
 [Детальный fax acquisition/association assignment](document-save-fax-assignment.md)
 задаёт source paths, исходные две column writes и отдельные file/contact capabilities.
 

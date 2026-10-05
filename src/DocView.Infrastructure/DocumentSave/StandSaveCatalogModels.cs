@@ -18,6 +18,8 @@ internal sealed record StandSaveCatalog(Guid CatalogId, int ActorId, int Archive
     public ImmutableArray<StandFaxAcquisition> FaxAcquisitions { get; init; } = [];
     /// <summary>Actual private acquisition source intent/seal; independent from facts and completed associations.</summary>
     public ImmutableArray<StandFaxSource> FaxSources { get; init; } = [];
+    /// <summary>Immutable whole-form replacements; retained old content files are not ordinary deletion receipts.</summary>
+    public ImmutableArray<StandPrintedReplacement> PrintedReplacements { get; init; } = [];
     public override string ToString() => nameof(StandSaveCatalog);
 }
 
@@ -64,6 +66,8 @@ internal sealed record StandCatalogOperation(Guid OperationId, DocumentSaveIdent
     public bool FinalizationStarted { get; init; }
     /// <summary>Exact registered acquisition source used by this operation, never inferred from an integer fax ID.</summary>
     public Guid? FaxSourceId { get; init; }
+    /// <summary>Exact full target images/main/old content owners pinned before repeated printed-form dispatch.</summary>
+    public StandPrintedReplacementCapture? PrintedReplacement { get; init; }
     public override string ToString() => nameof(StandCatalogOperation);
 }
 
@@ -113,6 +117,20 @@ internal sealed record StandFaxAcquisition(int FaxId, bool Incoming, int FolderI
 internal sealed record StandFaxSource(Guid SourceId, int FaxId, DocumentSaveArtifact Artifact, bool Sealed)
 {
     public override string ToString() => nameof(StandFaxSource);
+}
+
+/// <summary>Immutable pre-dispatch full image revision and old canonical owners; properties come from PriorDocument.</summary>
+internal sealed record StandPrintedReplacementCapture(ImmutableArray<StandSavedImage> Images, int? MainImageId)
+{
+    public override string ToString() => nameof(StandPrintedReplacementCapture);
+}
+
+/// <summary>Historical full-form replacement, flattened for private serialization without abstract read-context JSON.</summary>
+internal sealed record StandPrintedReplacement(Guid OperationId, int FormId, DocumentPropertySnapshot BeforeProperties,
+    ImmutableArray<DocumentImageMetadata> BeforeImages, int? BeforeMainImageId, DocumentPropertySnapshot AfterProperties,
+    ImmutableArray<DocumentImageMetadata> AfterImages, int? AfterMainImageId, int NewImageId, bool MakeMain, DateTime ReplacedAt)
+{
+    public override string ToString() => nameof(StandPrintedReplacement);
 }
 
 /// <summary>Actual durable required-group observations; completion flags cannot be inferred from unrelated current rows.</summary>

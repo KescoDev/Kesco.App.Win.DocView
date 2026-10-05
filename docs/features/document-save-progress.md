@@ -5,8 +5,8 @@
 Этап всё ещё InProgress, фаза логики. Исторические срезы ниже не заменяют этот
 список и не означают functional/production parity.
 
-- Довести оставшуюся доступную логику маршрутов, включая замену повторной печатной
-  формы и явную работу с незавершёнными required groups; никакого повторного
+- Довести оставшуюся доступную логику маршрутов, включая явную работу с
+  незавершёнными required groups; никакого повторного
   файлового dispatch при неизвестном исходе. Подключить trusted acquisition
   fixture composition; изменённый локальный факс пока требует отдельного владельца.
 - Подключить конкретные окна/команды SaveAll, SavePart, ChangeFile, CopyImage,
@@ -23,6 +23,16 @@
   TIFF/PDF, отзывчивость, cancellation/close/restart и устойчивую partial recovery.
 - Отладить найденное, обновить evidence/limitations реестра и перейти к B14.
   Закрытие доступной stand capability не должно заявлять неподтверждённую parity.
+
+Printed-form replacement logic05.10.2026: stand captures all existing same-form
+renditions and their actual completed owners, reserves affected owner-free editors
+as one group, checks publication capacity before file dispatch, and publishes new
+content/removal/main plus immutable history in one private catalog CAS. Old files
+and operation proofs remain retained. Native full-insert RPC and its server-owned
+deletions are unchanged; see [assignment](document-save-printed-replacement-assignment.md)
+and DIV-131. Focused format/verify passed; full Release0warnings/errors11.12s;
+plan consistency passed and131 DIV fingerprints matched. New functional/crash/UNC/
+GUI acceptance remains pending; this does not establish native atomicity or parity.
 
 Registered unmodified fax-source slice05.10.2026: intent-before-copy, independent
 seal acknowledgment, fresh owned preparation lease, source-bound admission and
@@ -95,7 +105,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
 | Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Stand staging использует retained copy; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
 | Stand staging | StandDocumentSaveStaging → separate filesystem worker, fixed ArchiveId/marked root, private root-bound ownership ledger, ~GUID.PDF/TIF Temp, pooled streaming/independent hash, source held under cross-process lock, no partial copy replay | Нет SQL/native save/dirty checkpoint. Server catalog/dispatch и desktop ещё pending; UNC/crash/runtime acceptance после всей logic/visual |
-| Provenance | SimulatorArchive отдельно от NativeArchive; durable private catalog GUID/context, actual positive private IDs, full source/target guards, immutable file publication/pointer CAS, independent native probe и required persons/links evidence реализованы | Desktop/view composition и whole-stage runtime/fault/UNC/GUI acceptance pending; simulator receipt не разрешает native checkpoint. Registered unmodified stand fax source/required association implemented; native acquisition и duplicate printed deletion capability-gated |
+| Provenance | SimulatorArchive отдельно от NativeArchive; durable private catalog GUID/context, actual positive private IDs, full source/target guards, immutable file publication/pointer CAS, independent native probe и required persons/links evidence реализованы. Stand повторная печатная форма имеет group editor reservation и отдельную immutable replacement history | Desktop/view composition и whole-stage runtime/fault/UNC/GUI acceptance pending; simulator receipt не разрешает native checkpoint. Registered unmodified stand fax source/required association implemented; native file/acquisition capability-gated |
 | Stand viewer | StandDocumentPageRenderer: one current immutable working source, lazy page/thumbnail renders, exact context/root/pointer and full source rechecks; Application retains ReadOrigin and native renderer rejects simulator before IO | Desktop MVVM composition and full runtime/close/revocation/corrupt-file/UNC/large-file acceptance pending. Full-page pixel cache remains off |
 | Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0. SqlDocumentCreationFactsReader сохраняет разные original any-person/country views и TOP1 meaning | Reader implemented; new B13 SQL/functional acceptance ещё pending. Type/template/Similar/source/fax admission и visual не завершены |
 | Template/save choices/type defaults | Immutable application-session template, original checkbox dependencies, bounded preference service and SQL provider: per-dialog sp_Настройки, original scoped-view two/three-column update, forced message field omitted. Current one-type reader and explicit original protection/custom-name defaults | Desktop/follow-up composition and runtime acceptance pending; no native save capability implied. [Source assignment](document-save-defaults-assignment.md) |

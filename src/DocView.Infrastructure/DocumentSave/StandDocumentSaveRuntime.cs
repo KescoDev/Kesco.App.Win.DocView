@@ -92,6 +92,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<DocumentEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>(),
                 fullPageCacheOptions: new DocumentFullPageCacheOptions(Enabled: false));
             owners = new(factory, logging.CreateLogger<DocumentEditingOwnerRegistry>());
+            boundary.ConfigureEditingRegistry(owners);
             var staging = new StandDocumentSaveStaging(artifacts, options.WorkerExecutable,
                 logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
             var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,

@@ -13,13 +13,24 @@ public sealed partial class StandDocumentSaveBoundary
         return OwnedAsync("Dispatch", request.OperationId, async ct =>
         {
             DocumentSaveIdentities? observed = null;
+            IAsyncDisposable? replacementReservation = null;
             try
             {
                 var current = await CurrentAsync(ct).ConfigureAwait(false);
                 var decision = Review(current.State, request, existingOperation: false).Check(request);
                 if (decision != DocumentSaveIssue.None) throw new DocumentSaveOperationException(decision);
                 if (stage.Artifact.Format != request.Selection.Format) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+                if (request.Intent.PrintedFormId is { } form && request.Intent.DocumentId is { } target &&
+                    current.State.Images.Any(value => value.Metadata.DocumentId == target && value.Metadata.PrintedFormId == form))
+                {
+                    var registry = Volatile.Read(ref editingRegistry) ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+                    replacementReservation = await registry.ReservePrintedFormReplacementAsync(
+                        StandSaveCatalogRepository.Facts(current.State, current.State.Documents.Single(value => value.Metadata.DocumentId == target)),
+                        form, ct).ConfigureAwait(false);
+                }
                 var allocation = StandSaveCatalogAllocation.Allocate(current.State, request, stage);
+                if (allocation.Operation.PrintedReplacement is not null)
+                    repository.EnsurePublicationCapacity(PublishContent(allocation.Next, allocation.Operation));
                 current = await repository.WriteObservedAsync(current, allocation.Next, ct).ConfigureAwait(false);
                 observed = allocation.Operation.Identities;
                 ct.ThrowIfCancellationRequested();
@@ -44,6 +55,14 @@ public sealed partial class StandDocumentSaveBoundary
                 // exact reconciliation, never a content-success claim, rollback, cleanup or another dispatch.
                 throw new DocumentSaveDispatchException(observed);
             }
+            finally
+            {
+                if (replacementReservation is not null)
+                {
+                    try { await replacementReservation.DisposeAsync().ConfigureAwait(false); }
+                    catch when (observed is not null) { throw new DocumentSaveDispatchException(observed); }
+                }
+            }
         }, token);
     }
 
@@ -52,6 +71,18 @@ public sealed partial class StandDocumentSaveBoundary
     {
         var intent = operation.Intent; var ids = operation.Identities; var artifact = operation.Stage.Artifact;
         DateTime now = NextTimestamp(state); var documents = state.Documents; var images = state.Images;
+        var replacements = state.PrintedReplacements;
+        DocumentMergeFacts? beforeReplacement = null;
+        if (operation.PrintedReplacement is { } replacement)
+        {
+            var previous = state.Documents.Single(value => value.Metadata.DocumentId == ids.DocumentId);
+            beforeReplacement = StandSaveCatalogRepository.Facts(state, previous);
+            if (operation.PriorDocument is null || !previous.Metadata.HasSameRevision(operation.PriorDocument) ||
+                replacement.MainImageId != previous.MainImageId ||
+                !replacement.Images.SequenceEqual(images.Where(value => value.Metadata.DocumentId == ids.DocumentId)))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            images = images.Where(value => value.Metadata.DocumentId != ids.DocumentId || value.Metadata.PrintedFormId != intent.PrintedFormId).ToImmutableArray();
+        }
         StandSavedDocument document;
         if (intent.Mode == DocumentSaveMode.NewDocument)
         {
@@ -67,7 +98,11 @@ public sealed partial class StandDocumentSaveBoundary
         {
             document = documents.Single(x => x.Metadata.DocumentId == ids.DocumentId);
             var properties = document.Metadata with { ModifiedAt = now, ModifiedBy = actorId };
-            document = document with { Metadata = properties, MainImageId = document.MainImageId is null || intent.MakeMain ? ids.ImageId : document.MainImageId };
+            int? main = document.MainImageId;
+            if (beforeReplacement is not null && main is { } removed && !images.Any(value => value.Metadata.ImageId == removed))
+                main = images.Where(value => value.Metadata.DocumentId == ids.DocumentId).OrderBy(value => value.Metadata.SavedAt)
+                    .ThenBy(value => value.Metadata.ImageId).Select(value => (int?)value.Metadata.ImageId).FirstOrDefault();
+            document = document with { Metadata = properties, MainImageId = main is null || intent.MakeMain ? ids.ImageId : main };
             documents = documents.SetItem(Index(documents, x => x.Metadata.DocumentId == ids.DocumentId), document);
         }
         DocumentImageMetadata image;
@@ -84,11 +119,20 @@ public sealed partial class StandDocumentSaveBoundary
                 format, artifact.Pages, artifact.Bytes, intent.PrintedFormId, intent.PrintedFormId is null ? "" : "Печатная форма");
             images = images.Add(new(image, operation.OperationId));
         }
+        if (beforeReplacement is not null)
+        {
+            var proof = new StandPrintedReplacement(operation.OperationId, intent.PrintedFormId!.Value, beforeReplacement.Properties,
+                beforeReplacement.Images, beforeReplacement.MainImageId, document.Metadata,
+                images.Where(value => value.Metadata.DocumentId == ids.DocumentId).Select(value => value.Metadata).ToImmutableArray(),
+                document.MainImageId, ids.ImageId, intent.MakeMain, now);
+            replacements = replacements.Add(proof);
+        }
         return state with
         {
             Revision = checked(state.Revision + 1),
             Documents = documents,
             Images = images,
+            PrintedReplacements = replacements,
             Operations = state.Operations.SetItem(Index(state.Operations, x => x.OperationId == operation.OperationId),
                 operation with { Phase = StandCatalogSavePhase.FileCommitted })
         };

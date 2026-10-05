@@ -64,7 +64,13 @@ internal static class StandSaveCatalogAllocation
         var operation = new StandCatalogOperation(request.OperationId, new(documentId, imageId), stage, request.Intent,
             StandCatalogSavePhase.Reserved, request.Required, DocumentSaveRequiredSteps.None, target, priorImage, source,
             links.ToImmutable(), request.Fax, new(null, ImmutableArray<StandCatalogLink>.Empty, null))
-        { FaxSourceId = (request.Source as AcquiredFaxDocumentSaveSource)?.SourceId };
+        {
+            FaxSourceId = (request.Source as AcquiredFaxDocumentSaveSource)?.SourceId,
+            PrintedReplacement = request.Intent.PrintedFormId is { } form &&
+                current.Images.Any(value => value.Metadata.DocumentId == documentId && value.Metadata.PrintedFormId == form)
+                ? new(current.Images.Where(value => value.Metadata.DocumentId == documentId).ToImmutableArray(),
+                    current.Documents.Single(value => value.Metadata.DocumentId == documentId).MainImageId) : null
+        };
         var next = current with
         {
             Revision = current.Revision + 1,

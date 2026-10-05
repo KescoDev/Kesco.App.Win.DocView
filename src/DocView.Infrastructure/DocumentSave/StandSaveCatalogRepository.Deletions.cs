@@ -47,7 +47,11 @@ internal sealed partial class StandSaveCatalogRepository
         foreach (var original in before.Images.Where(x => !currentImages.Contains(x.Metadata.ImageId)))
         {
             var proof = after.DeletedImages.SingleOrDefault(x => x.ImageId == original.Metadata.ImageId);
-            if (proof is null || oldProofs.Contains(proof.OperationId) || proof.ContentOperationId != original.OperationId)
+            var replacements = after.PrintedReplacements.Where(value =>
+                !before.PrintedReplacements.Any(old => old.OperationId == value.OperationId) &&
+                value.BeforeImages.Any(image => image.ImageId == original.Metadata.ImageId && image.PrintedFormId == value.FormId)).ToArray();
+            if (proof is null && replacements.Length == 1) continue;
+            if (proof is null || replacements.Length != 0 || oldProofs.Contains(proof.OperationId) || proof.ContentOperationId != original.OperationId)
                 throw new InvalidDataException("Current image disappeared without new deletion evidence.");
         }
         foreach (var proof in after.DeletedImages.Where(x => !oldProofs.Contains(x.OperationId)))

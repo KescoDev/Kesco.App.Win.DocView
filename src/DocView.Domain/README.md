@@ -1,5 +1,11 @@
 # DocView.Domain
 
+DocumentPrintedFormReplacementRules/Receipt describe replacement of all prior
+renditions of one form with one new image, retaining full before/after facts.
+Unlike an ordinary deletion, this can replace the sole printed content. All old
+image signatures deny replacement; main/audit remain provider-owned. Historical
+proof never grants cleanup, undo, current permission or native atomicity.
+
 FaxAcquisitionContext binds native fax identity/direction/current actor separately
 from archived document contexts. A provider must recheck these facts; this context
 grants no document read, physical source ownership or save permission.

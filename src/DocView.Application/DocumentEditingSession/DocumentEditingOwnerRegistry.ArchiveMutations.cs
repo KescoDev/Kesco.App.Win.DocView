@@ -20,6 +20,67 @@ public sealed partial class DocumentEditingOwnerRegistry
     internal Task<IAsyncDisposable> ReserveRemainderReplacementAsync(DocumentEditingAccess current, CancellationToken token) =>
         ReserveArchiveImageWriteAsync(current.Image.ImageId, token);
 
+    /// <summary>Reserves absence of all affected printed-form editors atomically before the stand's one file dispatch.</summary>
+    /// <remarks>DIV-131. Root save boundary supplies actual full facts from its own namespace. Busy never
+    /// discards drafts or waits for a hidden user choice. At most8 image markers; caller holds/disposes
+    /// the lease after actual dispatch outcome. Shutdown observes the group only after every marker releases.</remarks>
+    public async Task<IAsyncDisposable> ReservePrintedFormReplacementAsync(DocumentMergeFacts before, int formId, CancellationToken token)
+    {
+        if (DocumentPrintedFormReplacementRules.Review(before, formId) != DocumentArchiveMutationIssue.None)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+        int[] images = before.Images.Where(image => image.PrintedFormId == formId).Select(image => image.ImageId).ToArray();
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            if (disposed || Volatile.Read(ref closing) != 0 || archiveMutationReservations.Count + images.Length > MaximumOwners ||
+                images.Any(imageId => owners.ContainsKey(imageId) || archiveMutationReservations.ContainsKey(imageId) ||
+                    stampReservations.ContainsKey(imageId) || uncertainStamps.ContainsKey(imageId) || savePreparations.ContainsKey(imageId)))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            foreach (int imageId in images) archiveMutationReservations.Add(imageId, completion);
+        }
+        finally { gate.Release(); }
+        return new PrintedReplacementReservation(this, images, completion);
+    }
+
+    /// <summary>Releases one exact group under the shared gate before completing its single shutdown observation.</summary>
+    private async Task ReleasePrintedReplacementAsync(int[] images, TaskCompletionSource marker)
+    {
+        await gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (images.Any(imageId => !archiveMutationReservations.TryGetValue(imageId, out var current) || !ReferenceEquals(current, marker)))
+                throw new InvalidOperationException("Printed replacement reservation identity changed.");
+            foreach (int imageId in images) archiveMutationReservations.Remove(imageId);
+        }
+        catch (Exception error) { marker.TrySetException(error); throw; }
+        finally { gate.Release(); }
+        marker.TrySetResult();
+    }
+
+    /// <summary>One idempotent asynchronous group release, published before callbacks can reenter disposal.</summary>
+    private sealed class PrintedReplacementReservation(DocumentEditingOwnerRegistry owner, int[] images, TaskCompletionSource marker) : IAsyncDisposable
+    {
+        // Protects the shared release task; no registry callbacks execute under this lock.
+        private readonly object sync = new();
+        private Task? release;
+        public ValueTask DisposeAsync()
+        {
+            TaskCompletionSource completion;
+            lock (sync)
+            {
+                if (release is not null) return new(release);
+                completion = new(TaskCreationOptions.RunContinuationsAsynchronously); release = completion.Task;
+            }
+            _ = ObserveAsync(completion); return new(release);
+        }
+        private async Task ObserveAsync(TaskCompletionSource completion)
+        {
+            try { await owner.ReleasePrintedReplacementAsync(images, marker).ConfigureAwait(false); completion.TrySetResult(); }
+            catch (Exception error) { completion.TrySetException(error); }
+        }
+    }
+
     /// <summary>Shares bounded owner-free write exclusion across deletion and remainder replacement, without source discard.</summary>
     private async Task<IAsyncDisposable> ReserveArchiveImageWriteAsync(int imageId, CancellationToken token)
     {

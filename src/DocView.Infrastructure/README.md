@@ -1,5 +1,14 @@
 # DocView.Infrastructure
 
+Stand printed-form replacement captures full target images/main/old canonical
+owners before its one dispatch. Prospective publication capacity is checked before
+file effects. After independent file publication and fresh full review, one private
+CAS publishes the new rendition, removes matching old metadata and retains a
+separate immutable replacement history. Old files/operations remain intact. Root
+composition binds its actual shared editor registry; without it repeated forms stay
+unavailable. This simulates original server-owned removal; it adds no client SQL DELETE
+or production transaction. See [assignment](../../docs/features/document-save-printed-replacement-assignment.md).
+
 StandDocumentSaveBoundary implements registered fax-default capture in a bounded
 immutable optional version1 catalog collection. Trusted stand composition must
 explicitly register actual namespace/actor/directory-bound synthetic facts; normal

@@ -76,7 +76,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             if (original is null)
             {
                 if (next.Revision != 1 || next.NextDocumentId != 1 || next.NextImageId != 1 || next.NextPersonRoleId != 1 || next.NextSignatureId != 1 ||
-                    !next.Documents.IsEmpty || !next.Images.IsEmpty || !next.Operations.IsEmpty || !next.Links.IsEmpty || !next.Faxes.IsEmpty || !next.DeletedImages.IsEmpty || !next.Remainders.IsEmpty || !next.FaxAcquisitions.IsEmpty || !next.FaxSources.IsEmpty)
+                    !next.Documents.IsEmpty || !next.Images.IsEmpty || !next.Operations.IsEmpty || !next.Links.IsEmpty || !next.Faxes.IsEmpty || !next.DeletedImages.IsEmpty || !next.Remainders.IsEmpty || !next.FaxAcquisitions.IsEmpty || !next.FaxSources.IsEmpty || !next.PrintedReplacements.IsEmpty)
                     throw new InvalidDataException("Invalid first simulator namespace.");
             }
             else
@@ -89,6 +89,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
                     throw new InvalidDataException("Invalid standalone revision progression.");
                 PreserveOperations(original.State, next);
                 PreserveDeletions(original.State, next);
+                PreservePrintedReplacements(original.State, next);
                 PreserveRemainders(original.State, next);
                 PreserveFaxAcquisitions(original.State, next);
             }
@@ -149,6 +150,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
         }
         foreach (var operation in state.Operations) Operation(state, operation);
         ValidateDeletions(state);
+        ValidatePrintedReplacements(state);
         ValidateRemainders(state);
         ValidateFaxAcquisitions(state);
         if (state.Links.Distinct().Count() != state.Links.Length || state.Links.Any(x => x.BasisId == x.ResultId ||

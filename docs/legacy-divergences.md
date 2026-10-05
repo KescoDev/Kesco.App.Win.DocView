@@ -2870,3 +2870,30 @@ DataAccess: дополнительная клиентская координац
 новым acquire/stamp/preparation, Changed source, Busy/cancel/unknown и shutdown.
 Runtime/GUI/production parity пока не подтверждены.
 [Задание](features/document-save-subset-assignment.md).
+
+## DIV-131 — Закрытие затронутых редакторов при замене печатной формы
+
+Источник: DocImageDALC.DocImageInsert405–454 и sp_ИзображенияДокументов_InsUpd12100–12156
+удаляют все прежние изображения выбранной печатной формы в существующей серверной
+операции вставки. Legacy не имеет общего владельца черновиков и может оставить
+независимый редактор удалённого изображения открытым. Baseline cda8bc4; SQL snapshot
+01-Документы.schema.sql, исходники CP1251.
+
+Решение агента по делегированию любого DIV05.10.2026, до реализации: перед заменой
+явно завершить все редакторы затронутых изображений; не отбрасывать их изменения
+автоматически. Общая registry выполняет одну all-or-nothing reservation отсутствия
+владельцев, включая opening/retiring, stamp/save и неопределённые stamp writes.
+Busy сохраняет исходник/выбор и не начинает файловый dispatch. Reservation держится
+до наблюдаемого исхода единственной отправки. Ограничение concurrency не допускает
+скрытого ожидания пользовательского решения. Без реального registry на стенде эта
+замена остаётся unavailable.
+
+DataAccess: новая клиентская координация не добавляет SQL, DELETE, поля, audit,
+процедуры, retry или transaction. Native путь сохраняет единственный исходный
+full-insert RPC с его printed-form параметром и серверными side effects; неизвестная
+master/file capability остаётся gated. Стенд сохраняет старые canonical files и
+точную replacement history в своём private CAS, без заявления production parity.
+После всей B13 logic/visual проверить все владельцы/races, оба main выбора,
+несколько заменяемых изображений, подписи/history, changed capture, crash и recovery.
+Runtime/GUI/production parity пока не подтверждены.
+[Задание](features/document-save-printed-replacement-assignment.md).
