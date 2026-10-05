@@ -20,11 +20,21 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         DocumentSaveIdentities identities, DocumentPropertySnapshot expected, CancellationToken token)
     {
         Validate(request, identities, expected);
+        if (request.Intent.Mode == DocumentSaveMode.CopyImage) return new(DocumentSaveIssue.CapabilityUnavailable);
         var scope = SavedScope(request, identities);
         var current = await ReadCurrentAsync(scope, identities.DocumentId, token).ConfigureAwait(false);
         var issue = Check(current, expected);
         if (issue != DocumentSaveIssue.None) return new(issue);
         ImmutableArray<int> selected = request.Intent.Properties.EditablePersonIds;
+        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage)
+        {
+            // Source SaveImgFile/DocImageFileUpdate has no SetDocPersons continuation or metadata arguments.
+            return request.Intent.Properties.Values == current!.Values &&
+                selected.SequenceEqual(current.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))
+                ? new(DocumentSaveIssue.None, current) : new(DocumentSaveIssue.ReviewRequired);
+        }
+        // Full AddDBDoc calls SetDocPersons only when its personCount is positive; empty selection never clears roles.
+        if (selected.IsEmpty) return new(DocumentSaveIssue.None, current);
         var command = DocumentPersonSql.Build(identities.DocumentId, selected);
         var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Finalize.Persons", command.Sql, command.Values, token).ConfigureAwait(false);
         RequireResponse(rows);

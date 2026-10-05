@@ -2772,3 +2772,28 @@ working master adapter. Проверка после всей B13 logic/visual: Y
 deadline, сохранение input, immutable targets, отсутствие mutation на отказе.
 Сейчас source-based decision; runtime/GUI и production parity pending.
 [Задание](features/document-archive-mutations-assignment.md).
+
+## DIV-127 — Удаление изображения после закрытия его редактора
+
+Источник: legacy DocControl.variantList_DelDocItem_Click3357–3374 показывает
+подтверждение; DelDocItem_DialogEvent5429–5454 вызывает DocImageData.Delete,
+затем копирует архивный файл и обновляет документ. В этом пути нет контракта
+современного shared draft registry или reservation между независимыми окнами.
+Baseline cda8bc4, прочитанные исходники CP1251.
+
+Решение агента по общему делегированию DIV05.10.2026, до изменения: при открытом/
+открывающемся/закрывающемся редакторе выбранного изображения удаление возвращает
+Busy до provider mutation. Пользователь сначала завершает редактор через обычный
+save/discard/cancel; удалить черновик автоматически нельзя. Когда владельца нет,
+короткая reservation закрывает race с новым открытием/stamp/save preparation до
+завершения удаления. Shutdown ждёт release; unknown outcome требует exact recovery,
+не повторения SQL. Это дополнительная клиентская координация, а не право удаления.
+
+DataAccess: нет новых column writes, процедур, транзакций или audit assignments;
+исходный native contract остаётся gated, standalone сохраняет private CAS proof.
+Физический архивный файл и рабочая копия не удаляются. Последствие: пользователь
+закрывает независимый редактор перед удалением его варианта. Проверка после всей
+B13 logic/visual: active/dirty/opening/retiring owner, concurrent acquire/stamp/
+preparation, cancel/reentrant close, shutdown drain, no metadata effects on Busy.
+Runtime/GUI/production parity пока не подтверждены.
+[Задание](features/document-archive-mutations-assignment.md).

@@ -1,5 +1,13 @@
 # DocView.Infrastructure
 
+StandDocumentSaveBoundary.Deletions removes current image metadata and retains
+immutable deletion evidence in the same private catalog CAS. Full before/after
+facts and original canonical-file ownership stay available for exact-ID recovery;
+the file is never deleted. Repository validation prevents lost evidence or reused
+deleted IDs. Runtime drains the finite deletion service before dependencies.
+UnavailableNativeImageDeletionBoundary performs no SQL while native intent/proof
+composition is pending. [Contract](../../docs/features/document-archive-mutations-assignment.md).
+
 ProcessStandSaveCatalog is an internal opaque B13 simulator metadata port over the
 isolated filesystem worker. Whole UTF8 snapshot/digest remains private; business
 catalog binding/IDs/rights/transition validation belongs to StandDocumentSaveBoundary.

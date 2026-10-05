@@ -61,6 +61,53 @@ An explicitly unavailable capability is an error state, never successful simulat
 
 ## Acceptance after all B13 logic/visual
 
+### Image-deletion execution slice, before implementation05.10.2026
+
+Use a distinct image-deletion request/result/receipt, never a file-save mode or
+fake save checkpoint. Capture OperationId, exact origin/actor, complete property,
+image-list and main-pointer baseline. Confirmation belongs to portable view state;
+the boundary rechecks again at the mutation. One bounded finite caller-owned
+workflow, no automatic retry. A lost response/cancellation requires exact-ID
+read-only recovery; missing evidence is unknown, not proof of no effects.
+
+For the standalone catalog, atomically publish removal from the current Images
+array plus an immutable private deleted-image proof in the same existing whole-
+record CAS. Preserve the original canonical-file operation/stage and every prior
+save/finalization receipt. Deleted IDs cannot be reused/reinserted. Proof binds
+the before full facts/current content owner, after historical document facts,
+remaining images/main pointer and private audit time. Later changes do not erase
+it. The file remains intact; there is no TIFF backup, physical deletion or undo
+promise. Recovery returns a historical deletion receipt, not current UI authority.
+An unsupported old master merge/delete/form is still unavailable before writes.
+
+Preserve original image guards, including exact-image signature101, root rights,
+last-content DIV-013/014 and fax history. This catalog only contains explicitly
+owned standalone files; native email/save-disk/print history is never inferred.
+Future simulated output adapters must record their delivery history before this
+capability is shared with them. Native deletion remains unavailable until its
+original RPC, independent deleted-row/current-document proof and private intent
+are composed; no trial procedure call or new SQL fields are introduced here.
+Printed-main deletion selects the remaining earliest SavedAt, as source ORDER BY
+Сохранено (ascending); stand timestamps are strictly monotonic. Document audit and
+main updates belong to the standalone provider, never Domain/Presentation.
+
+Catalog validation additionally preserves all historical deletion captures and
+requires proof for every disappearing current image. Bounded256 deletion records,
+existing2MiB catalog ceiling; reaching capacity is explicit Busy, never eviction
+of recovery evidence. Fault hooks before/after publication are reserved for the
+whole B13 crash/cancel/CAS/UNC test phase. Read paths naturally exclude deleted
+Images; opening/replacing a deleted image is denied without touching its file.
+
+Shared editing coordinator reservation(DIV-127): root composition supplies its
+actual registry to the deletion service. An existing/opening/retiring owner,
+stamp uncertainty/write or save preparation returns Busy before mutation. With
+no owner, reserve the exact image until the awaited boundary task finishes;
+block new editor/stamp/preparation admission and join release during registry
+shutdown. No implicit discard or hidden waiting for UI decisions. A headless
+provider without editing composition has no shared registry; it cannot stand in
+for the root's active editing lifetime. Recovery is read-only and needs no write
+reservation. Test this concurrency after all B13 logic/visual.
+
 Source choice/signature101/100/both-form/type/description cases, exact captures,
 Cancel/No/close/deadline with retained input, changed facts after confirmation and
 unavailable master before writes. Then exact original image-delete descriptors/

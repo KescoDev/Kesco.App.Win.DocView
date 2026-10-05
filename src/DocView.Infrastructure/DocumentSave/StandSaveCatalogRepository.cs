@@ -13,7 +13,7 @@ namespace DocView.Infrastructure;
 /// <remarks>Validates configured actor/archive/root, complete snapshot shapes and references before any metadata write.
 /// The opaque filesystem port owns IO/deadlines. Caller owns awaited tasks and never retries unknown publication.
 /// No SQL, native finalizer, dirty checkpoint or guessed identity is supplied by this repository.</remarks>
-internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage, int actorId, int archiveId, string standRoot)
+internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog storage, int actorId, int archiveId, string standRoot)
 {
     internal const int MaximumDocuments = 256, MaximumImages = 1024, MaximumOperations = 256, MaximumLinks = 8192;
     private static readonly UTF8Encoding Utf8 = new(false, true);
@@ -76,7 +76,7 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
             if (original is null)
             {
                 if (next.Revision != 1 || next.NextDocumentId != 1 || next.NextImageId != 1 || next.NextPersonRoleId != 1 || next.NextSignatureId != 1 ||
-                    !next.Documents.IsEmpty || !next.Images.IsEmpty || !next.Operations.IsEmpty || !next.Links.IsEmpty || !next.Faxes.IsEmpty)
+                    !next.Documents.IsEmpty || !next.Images.IsEmpty || !next.Operations.IsEmpty || !next.Links.IsEmpty || !next.Faxes.IsEmpty || !next.DeletedImages.IsEmpty)
                     throw new InvalidDataException("Invalid first simulator namespace.");
             }
             else
@@ -88,6 +88,7 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
                     next.NextPersonRoleId < original.State.NextPersonRoleId || next.NextSignatureId < original.State.NextSignatureId)
                     throw new InvalidDataException("Invalid standalone revision progression.");
                 PreserveOperations(original.State, next);
+                PreserveDeletions(original.State, next);
             }
             string record = JsonSerializer.Serialize(next, Json);
             if (Utf8.GetByteCount(record) > PrivateStandCatalogProtocol.MaximumPayloadBytes)
@@ -145,6 +146,7 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
                 throw new InvalidDataException("Invalid standalone image ownership.");
         }
         foreach (var operation in state.Operations) Operation(state, operation);
+        ValidateDeletions(state);
         if (state.Links.Distinct().Count() != state.Links.Length || state.Links.Any(x => x.BasisId == x.ResultId ||
             !documents.ContainsKey(x.BasisId) || !documents.ContainsKey(x.ResultId) || x.FieldId is <= 0) ||
             state.Faxes.Distinct().Count() != state.Faxes.Length || state.Faxes.Any(x => x.FaxId <= 0 || !images.ContainsKey(x.ImageId)))

@@ -75,6 +75,20 @@ public sealed partial class StandDocumentSaveBoundary
         if (actual.Image != expected.Image || actual.MainImageId != expected.MainImageId || !actual.Properties.HasSameRevision(expected.Properties))
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
         var facts = Volatile.Read(ref directory);
+        if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage || request.Intent.Properties.EditablePersonIds.IsEmpty)
+        {
+            if (!facts.ActorEnabled) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+            if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage && (request.Intent.Properties.Values != actual.Properties.Values ||
+                !request.Intent.Properties.EditablePersonIds.SequenceEqual(actual.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
+            // Source reduced file replacement and an empty full-insert selection never invoke SetDocPersons.
+            // Persist only observation evidence; no simulated role/document audit mutation is performed here.
+            return await PublishOperationAsync(current, operation with
+            {
+                Completed = operation.Completed | DocumentSaveRequiredSteps.PropertiesAndPersons,
+                Proof = operation.Proof with { Properties = actual.Properties }
+            }, token).ConfigureAwait(false);
+        }
         var type = facts.Types.SingleOrDefault(x => x.TypeId == actual.Properties.Values.TypeId);
         bool personsAuthorized = operation.Intent.Mode == DocumentSaveMode.NewDocument
             ? request.Intent.Properties.EditablePersonIds.Any(facts.VisiblePersonIds.Contains)

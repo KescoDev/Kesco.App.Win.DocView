@@ -22,7 +22,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         try
         {
             if (disposed || Volatile.Read(ref closing) != 0 || savePreparations.ContainsKey(imageId) ||
-                stampReservations.ContainsKey(imageId) || uncertainStamps.ContainsKey(imageId))
+                stampReservations.ContainsKey(imageId) || uncertainStamps.ContainsKey(imageId) || archiveMutationReservations.ContainsKey(imageId))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             if (!owners.TryGetValue(imageId, out entry!) || !entry.Published || entry.Key.Origin != source.Baseline.Origin ||
                 entry.Key.Image != source.Baseline.Image)

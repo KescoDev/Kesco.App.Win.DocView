@@ -62,6 +62,8 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
             try
             {
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0 || disposed, this);
+                if (archiveMutationReservations.ContainsKey(key.Image.ImageId))
+                    throw new DocumentContentException("Удаление изображения ещё выполняется. Редактор пока недоступен.");
                 if (stampReservations.ContainsKey(key.Image.ImageId) || uncertainStamps.ContainsKey(key.Image.ImageId))
                     throw new DocumentContentException("Установка штампа ещё выполняется или требует проверки результата. Редактор пока недоступен.");
                 if (owners.TryGetValue(key.Image.ImageId, out var existing))
@@ -218,7 +220,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         {
             Task[] stampTasks;
             await gate.WaitAsync().ConfigureAwait(false);
-            try { stampTasks = stampReservations.Values.Concat(savePreparations.Values).Select(value => value.Task).ToArray(); }
+            try { stampTasks = stampReservations.Values.Concat(savePreparations.Values).Concat(archiveMutationReservations.Values).Select(value => value.Task).ToArray(); }
             finally { gate.Release(); }
             await Task.WhenAll(stampTasks).ConfigureAwait(false);
             while (true)

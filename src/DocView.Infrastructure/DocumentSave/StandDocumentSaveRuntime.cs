@@ -29,6 +29,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         CreationReview = new(boundary, logging.CreateLogger<DocumentCreationReviewService>());
         CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
         Content = new(boundary, boundary, renderer, logging.CreateLogger<DocumentContentCatalog>());
+        ImageDeletion = new(boundary, logging.CreateLogger<DocumentImageDeletionService>(), owners);
     }
 
     /// <summary>Exact private catalog provenance required by every stand document/image/target read.</summary>
@@ -43,6 +44,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     public DocumentEditingAccessService EditingAccess { get; }
     /// <summary>Whole-phase one-shot save/recovery queue; callers own their awaited tasks and view cancellation.</summary>
     public DocumentSaveCoordinator Saves { get; }
+    /// <summary>Current standalone image deletion and exact historical recovery; no physical deletion or native provider.</summary>
+    public DocumentImageDeletionService ImageDeletion { get; }
     /// <summary>Current explicit creation facts and normalization/confirmation workflow for stand dialogs.</summary>
     public DocumentCreationReviewService CreationReview { get; }
     /// <summary>Current explicit fixture type defaults, without native directories or electronic-form capability.</summary>
@@ -120,6 +123,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         await EditingOwners.DisposeAsync().ConfigureAwait(false);
         lock (shutdownSync) dependenciesStopping = true;
         var failures = new List<Exception>();
+        try { await ImageDeletion.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await renderer.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Artifacts.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }

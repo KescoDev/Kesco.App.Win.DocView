@@ -93,6 +93,18 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+DIV-127 adds a client shared-editor reservation before image deletion. It writes
+no SQL fields/procedures/audit and does not enable the unavailable native boundary.
+Standalone deletion retains private historical CAS evidence and canonical files.
+This is source-based contract screening; whole B13 runtime/GUI acceptance is pending.
+
+B13 source correction: SqlDocumentSaveFinalizationStore now confirms reduced
+DocImageFileUpdate replacement without SetDocPersons DML; full AddDBDoc insert
+omits that batch when personCount is zero, exactly as source. Unknown native
+CopyImage is rejected before finalization effects. Stand observation follows
+the same no-person-write distinction. Native file capability remains unavailable;
+compilation/existing regressions do not establish SQL/runtime B13 acceptance.
+
 - DIV-073/077: signature original dynamic INSERT/GETUTCDATE/@@IDENTITY и ID-only
   DELETE восстановлены; ordinary/form path не пишет дополнительные image/stamp/
   geometry NULL fields. Financial DELETE vwТранзакции → separate signature DELETE

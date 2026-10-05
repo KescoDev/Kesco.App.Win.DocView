@@ -1,5 +1,10 @@
 # DocView.Domain
 
+DocumentArchiveMutations includes exact image-deletion capture/historical receipts,
+full revision comparison and source main/signature/last-content guards. These are
+neither current mutation authority nor physical deletion/undo contracts. Provider
+main/audit changes are checked separately from unchanged business metadata.
+
 DocumentSaveDefaults describes the original template fields and save-choice dependencies.
 It applies no document-name/number/protection defaults implicitly and distinguishes
 the optional message preference from route-forced notification; no SQL/UI dependency.

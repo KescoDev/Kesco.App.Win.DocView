@@ -34,6 +34,19 @@ tЛицаДокументов_Del/InsUpd, vwФаксы и tФаксы_Изобр
 
 ## Реализация в существующем B13 протоколе
 
+Source-pattern correction05.10.2026, before code: full AddDBDocDialog insert
+branch818–852 calls SetDocPersons only when personCount>0. Its separate
+SaveImgFile branch1077–1113 uses the reduced DocImageFileUpdate and returns
+without SetDocPersons. The current native finalizer incorrectly reused its
+person batch for every mode. Restore the distinction: reduced ReplaceImage
+confirms unchanged captured values/position-zero persons by read only; no person
+DML. Full insert with an empty selection likewise performs no person write,
+preserving existing roles. Unknown CopyImage native route is unavailable before
+any finalization effects. Native remainder's full-insert type0 route is distinct
+from reduced replacement and remains separately capability-gated; do not infer
+its RPC matrix from the standalone simulator. Required completion may record
+verified existing metadata without writing it. No new fields/SQL transaction.
+
 Уточнение05.10.2026: constructor/constants DocumentDALC подтверждают view target,
 а не physical table. Shared DocumentPersonSql теперь используется B11 и B13 по
 [source-based restoration](document-properties-pattern-restoration.md).

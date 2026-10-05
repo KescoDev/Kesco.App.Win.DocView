@@ -1,5 +1,11 @@
 # DocView.Application
 
+DocumentArchiveMutations/DocumentImageDeletionService owns bounded confirmed-target
+deletion and exact-ID historical recovery, cancellation/drain and safe operation
+timing. Current facts and durable evidence belong to the provider; it never deletes
+archive bytes, repeats an unknown operation or creates a save checkpoint.
+[Original and standalone contract](../../docs/features/document-archive-mutations-assignment.md).
+
 SavedQueryService serializes current-session commands with finite bounded async
 ownership; original native save/rename/delete have separate completion boundaries.
 SavedQueryException/SavedQueryCanceledException retain closed confirmed step flags

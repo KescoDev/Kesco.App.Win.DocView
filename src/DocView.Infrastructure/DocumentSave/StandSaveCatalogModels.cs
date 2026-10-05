@@ -10,7 +10,17 @@ internal sealed record StandSaveCatalog(Guid CatalogId, int ActorId, int Archive
     ImmutableArray<StandSavedImage> Images, ImmutableArray<StandCatalogOperation> Operations,
     ImmutableArray<StandCatalogLink> Links, ImmutableArray<StandCatalogFax> Faxes, int Version = 1)
 {
+    /// <summary>Immutable historical deletion evidence; current Images excludes these IDs while canonical files remain intact.</summary>
+    public ImmutableArray<StandDeletedImage> DeletedImages { get; init; } = [];
     public override string ToString() => nameof(StandSaveCatalog);
+}
+
+/// <summary>Private same-CAS metadata deletion proof; origin comes from the enclosing validated catalog, never JSON polymorphism.</summary>
+internal sealed record StandDeletedImage(Guid OperationId, int ImageId, Guid ContentOperationId,
+    DocumentPropertySnapshot BeforeProperties, ImmutableArray<DocumentImageMetadata> BeforeImages, int? BeforeMainImageId,
+    DocumentPropertySnapshot AfterProperties, ImmutableArray<DocumentImageMetadata> AfterImages, int? AfterMainImageId, DateTime DeletedAt)
+{
+    public override string ToString() => nameof(StandDeletedImage);
 }
 
 /// <summary>Actual standalone document revision; an ID alone grants no native or simulator permission.</summary>

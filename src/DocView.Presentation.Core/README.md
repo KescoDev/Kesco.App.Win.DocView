@@ -1,5 +1,10 @@
 # DocView.Presentation.Core
 
+DocumentImageDeletionViewModel owns one captured image confirmation/submission and
+recovery-only unknown state. It rechecks full facts before the prompt, joins commands
+and actual prompt closure on shutdown, and never interprets a historical deletion
+receipt as current UI state, archive-file cleanup or a save checkpoint.
+
 DocumentSaveViewModel owns the portable AddDBDoc new-document/local-file flow:
 opaque picker registration, private raw draft, current creation review/explicit
 warnings, one submitted operation and recovery-only uncertainty. Input freezes

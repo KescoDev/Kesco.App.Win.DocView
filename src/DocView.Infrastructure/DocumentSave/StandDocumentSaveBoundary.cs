@@ -13,7 +13,7 @@ namespace DocView.Infrastructure;
 /// Private requisites remain in the catalog, while common typed logging contains only closed outcomes/timing.</remarks>
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
     IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider,
-    IEditingAnnotationAuthorReader
+    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;
@@ -28,6 +28,10 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
 
     /// <summary>Read-only B11 facts adapter for stand editor access checks; native property writes are never substituted.</summary>
     public IDocumentPropertyStore Properties => new StandDocumentSavePropertyReader(this);
+    /// <summary>Explicit standalone provenance; no native server operation or cleanup permission follows.</summary>
+    public DocumentSaveBackend Backend => DocumentSaveBackend.SimulatorArchive;
+    /// <summary>Owned standalone metadata deletion with immutable historical proof; canonical files remain intact.</summary>
+    public bool CanDeleteImages => true;
 
     /// <summary>Captures trusted simulator configuration; construction performs no filesystem or SQL IO.</summary>
     public StandDocumentSaveBoundary(string workerExecutable, ProcessDocumentSaveArtifactStore artifacts,

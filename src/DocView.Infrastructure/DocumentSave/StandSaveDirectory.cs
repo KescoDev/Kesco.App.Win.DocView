@@ -49,5 +49,9 @@ public enum StandSaveFaultPoint
     /// <summary>Exact person-group proof is durable.</summary>
     PersonsPublished,
     /// <summary>Exact whole direct-link-group proof is durable.</summary>
-    LinksPublished
+    LinksPublished,
+    /// <summary>Deletion capture is checked, before its atomic private metadata/proof publication.</summary>
+    ImageDeleteBeforePublish,
+    /// <summary>Deleted metadata and historical proof are durable, before the caller receives its result.</summary>
+    ImageDeleteAfterPublish
 }

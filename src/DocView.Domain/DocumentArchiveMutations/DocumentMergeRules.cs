@@ -26,6 +26,10 @@ public sealed record DocumentMergeFacts(DocumentReadContext Origin, DocumentProp
 
     /// <summary>Excludes document requisites/signatures from accidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentMergeFacts);
+
+    /// <summary>Compares every captured property/capability, ordered image revision and main pointer without array-reference equality.</summary>
+    public bool HasSameRevision(DocumentMergeFacts other) => other is not null && Origin == other.Origin &&
+        Properties.HasSameRevision(other.Properties) && MainImageId == other.MainImageId && Images.SequenceEqual(other.Images);
 }
 
 /// <summary>Closed client review outcomes; Ready is a valid choice intent, never server mutation authority.</summary>
