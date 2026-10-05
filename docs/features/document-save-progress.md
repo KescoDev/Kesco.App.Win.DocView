@@ -21,7 +21,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0. SqlDocumentCreationFactsReader сохраняет разные original any-person/country views и TOP1 meaning | Reader implemented; new B13 SQL/functional acceptance ещё pending. Type/template/Similar/source/fax admission и visual не завершены |
 | Template/save choices/type defaults | Immutable application-session template, original checkbox dependencies, bounded preference service and SQL provider: per-dialog sp_Настройки, original scoped-view two/three-column update, forced message field omitted. Current one-type reader and explicit original protection/custom-name defaults | Desktop/follow-up composition and runtime acceptance pending; no native save capability implied. [Source assignment](document-save-defaults-assignment.md) |
 | Creation Similar | Separate new-document query and bounded async service; exact original sp_ПохожиеДокументы scalar types/omissions/ID0, bounded sequential DataAccess read, CSV100/full-result4096 fail explicitly, visible-only metadata after original result | Desktop selection/recheck and SQL/runtime acceptance pending. Existing B11 extended adapter not replaced. [Source assignment](document-creation-similar-assignment.md) |
-| Optional native follow-ups | Immutable options/Yes continuation, verified completion/provenance gate, template/preferences and typed Work/message/navigation/form ports; bounded owned sequential interactions, explicit forced-Cancel Work fallback, slave-message suppression, safe typed logging | Concrete existing-use-case/Presentation ports and stage acceptance pending; no native save capability. [Source assignment](document-save-followups-assignment.md),DIV-125 |
+| Optional native follow-ups | Immutable options/Yes continuation, verified completion/provenance gate, template/preferences; existing Work/property adapter bound to authenticated actor and concrete Dispatcher/owned-message handoff. Source Work checkbox transitions, explicit user Cancel vs failed/uncertain send and reentrant close are separate; bounded sequential interactions and safe typed logging | Root navigation/form/window/save wiring and stage acceptance pending; no native save capability. [Source assignment](document-save-followups-assignment.md),DIV-125 |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен; UnavailableNativeDocumentSaveBoundary явно отказывает до preparation/SQL и не подменяет native result симулятором | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
@@ -147,6 +147,15 @@ Release0warnings/errors4.71s,37existing architecture/MVVM/viewer regressions
 PASS/0SKIP1s and migration-plan consistency passed. Native settings/template and
 Similar are composed explicitly; stand type reader/options stay independent.
 New B13 functional/GUI tests remain scheduled after all logic and visual.
+
+Concrete native continuation slice: source checkbox transitions, current-actor
+Work/property bridge and Dispatcher/owned-message adapter compile together. Actual
+user close is separate from owner drain, failed/uncertain send and deadline;
+confirmed send closes and joins its existing mailing-list children. Reentrant
+close publishes one observation before cancellation callbacks. Root save/window/
+navigation/form composition and whole-stage acceptance remain pending. Focused
+format/verify passed; full Release0warnings/errors5.85s; existing architecture/
+MVVM/message/Work regressions59PASS/0SKIP/0FAIL,5s. No new B13 tests or GUI claimed.
 
 Existing/editing-source slice validation: focused format/verify passed, full
 Release0warnings/errors5.67s;66existing architecture/MVVM/editor-state/host

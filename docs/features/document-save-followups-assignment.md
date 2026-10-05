@@ -55,6 +55,33 @@ docComponent_DocumentSaved/docControl_DocChanged (navigation/EForm branches).
 
 ## Приёмка после всей B13 logic/visual
 
+### Concrete continuation slice05.10.2026, before code
+
+AddDBDocDialog.checkAddToWork_CheckedChanged1123–1136 clears OpenSaved and
+forces SendMessage when Work is unchecked. Checking Work again enables the
+controls but does not restore the stored old values. Implement that transition
+in Domain and typed Core checkbox methods; a platform view only forwards intent.
+The acquisition's messageRequired remains authoritative even when Work is checked.
+Do not reload preferences or write SQL from a checkbox event.
+
+Bridge AddToWork to the existing DocumentWorkService with captured actual actor
+and root WorkFolderKey(actor,null), including current read/authorization. Source
+WorkDocDALC.AddDocToEmployee392 calls the original AddDocToWorkFolder345–385
+three-column view insert/check, not a stored procedure. No new Work writer,
+audit assignment, outer save transaction or simulator-to-native fallback is added.
+Other actions use a portable desktop handoff port supplied by composition.
+
+The native adapter binds the authenticated actor, freshly reads the original
+DocumentNodeContext before desktop handoffs and rejects absent/changed actor or
+target. It consumes only the complete native follow-up workflow, not the stand
+runtime. A message handoff owns the existing MessageSendViewModel/window and
+returns Accepted only for its confirmed completed result. Explicit user close
+before any send can return Cancelled; deadline/owner close/failed/uncertain send
+returns Failed or propagates cancellation. Always close/drain the owned message
+and mailing-list child before completion, including unexpected interaction states.
+Navigation/form/new-window composition remains separately captured; displaying a
+form never means persistence. Existing services own current rights/provider effects.
+
 Flag matrix OK/Retry/Yes, template remember/clear, original conditional preference
 fields, forced message cancel vs lost response, slave-message suppression,
 current authority/late navigation/context changes, optional failure after required

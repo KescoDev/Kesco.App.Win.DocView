@@ -20,6 +20,8 @@ internal sealed class MessageSendWindow : Window
     private readonly CheckBox checkAll; private MailingListEditorWindow? child; private MailingListViewModel? childViewModel;
     private bool closing, allowClose;
     private Task? closeTask;
+    /// <summary>Actual user close before owner shutdown; cancellation/owner drain never manufactures a user Cancel.</summary>
+    internal bool UserCloseRequested { get; private set; }
     internal MessageSendWindow(MessageSendViewModel controller, Func<MailingListViewModel> mailingFactory)
     {
         this.controller = controller; this.mailingFactory = mailingFactory;
@@ -110,7 +112,19 @@ internal sealed class MessageSendWindow : Window
         var style = new Style(typeof(ListBoxItem)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(key) { StringFormat = format })); box.ItemContainerStyle = style; return box;
     }
     /// <summary>Lets MainWindow await the entire composer/list-editor shutdown before disposing shared services and logs.</summary>
-    internal Task CloseOwnedAsync() => closeTask ??= CloseCoreAsync();
+    internal Task CloseOwnedAsync()
+    {
+        if (closeTask is not null) return closeTask;
+        // Publish before cancellation callbacks can reenter the owner or the post-save completion observer.
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); closeTask = completion.Task;
+        _ = CloseObservedAsync(completion); return closeTask;
+    }
+    /// <summary>Observes one drain and transfers its failure to every owner; no second shutdown is started on reentry.</summary>
+    private async Task CloseObservedAsync(TaskCompletionSource completion)
+    {
+        try { await CloseCoreAsync(); completion.TrySetResult(); }
+        catch (Exception error) { completion.TrySetException(error); }
+    }
     private async Task CloseCoreAsync()
     {
         closing = true; IsEnabled = false;
@@ -118,5 +132,5 @@ internal sealed class MessageSendWindow : Window
         await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
     }
     protected override async void OnClosing(CancelEventArgs e)
-    { base.OnClosing(e); if (allowClose) return; e.Cancel = true; await CloseOwnedAsync(); }
+    { base.OnClosing(e); if (allowClose) return; if (!closing) UserCloseRequested = true; e.Cancel = true; await CloseOwnedAsync(); }
 }

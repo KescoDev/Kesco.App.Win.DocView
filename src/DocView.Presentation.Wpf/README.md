@@ -1,5 +1,10 @@
 # DocView.Presentation.Wpf
 
+`DocumentSave/` supplies the Dispatcher continuation adapter and owned existing
+message-composer handoff. Only a confirmed send completes it; explicit user close,
+failed send and owner/deadline cancellation remain distinct. Root save wiring and
+whole B13 visual/runtime acceptance are pending; it does not enable native save.
+
 Views build C# visual trees and bind portable MVVM state/commands from
 Presentation.Core. ArchiveShellViewModel owns command policy; menus, toolbar and
 keys share commands. FolderNameEditorViewModel and SharedFolderMembershipViewModel

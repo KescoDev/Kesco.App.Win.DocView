@@ -7,6 +7,11 @@ and actual source identity after partial effects. Rename preserves raw original 
 without requiring its parsing or invoking an XML-column save.
 
 DocumentSaveTemplateSession owns the immutable process-local native-session template.
+DocumentSaveNativeActions bridges verified native follow-ups to existing root Work
+and current property use cases, binding the authenticated actor before owned desktop
+handoffs. It adds no SQL writer or save transaction; stand composition excludes it.
+The follow-up coordinator owns timing, one-shot dispatch and common safe logging.
+[Continuation contract](../../docs/features/document-save-followups-assignment.md).
 DocumentSavePreferencesService owns finite queued per-dialog settings load and optional
 choice persistence after required save completion; neither grants native save capability.
 [Original defaults and fields](../../docs/features/document-save-defaults-assignment.md).

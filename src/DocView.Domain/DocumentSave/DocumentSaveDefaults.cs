@@ -36,6 +36,23 @@ public sealed record DocumentSavePreferences(bool AddToWork, bool OpenSaved, boo
 /// The acquisition route owns messageRequired; options do not authorize sending or choose recipients.</remarks>
 public sealed record DocumentSaveOptionChoices(bool AddToWork, bool OpenSaved, bool SendMessage, bool CanChooseMessage)
 {
+    /// <summary>Applies the source Work checkbox event, retaining forced values when Work is checked again.</summary>
+    /// <remarks>Used by B13 portable dialog state. Unchecking Work clears navigation and forces notification;
+    /// rechecking enables choices without restoring an older preference. No preference or provider write occurs.</remarks>
+    public DocumentSaveOptionChoices ChangeWork(bool value, bool messageRequired)
+    {
+        Validate();
+        return new(value, value && OpenSaved, messageRequired || !value || SendMessage, value && !messageRequired);
+    }
+
+    /// <summary>Accepts navigation only while Work is selected; disabled controls cannot introduce an invalid choice.</summary>
+    public DocumentSaveOptionChoices ChangeOpenSaved(bool value)
+    { Validate(); return this with { OpenSaved = AddToWork && value }; }
+
+    /// <summary>Accepts notification changes only when the source checkbox permits them.</summary>
+    public DocumentSaveOptionChoices ChangeSendMessage(bool value)
+    { Validate(); return this with { SendMessage = CanChooseMessage ? value : SendMessage }; }
+
     /// <summary>Checks source dependencies before preferences or optional follow-ups consume the snapshot.</summary>
     public void Validate()
     {

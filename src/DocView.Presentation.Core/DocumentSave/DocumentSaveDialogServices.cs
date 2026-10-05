@@ -17,7 +17,8 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
     {
         ArgumentNullException.ThrowIfNull(Types); Template?.Validate(); StandChoices?.Validate();
         if (backend == DocumentSaveBackend.SimulatorArchive && (Preferences is not null || Template is not null || Similar is not null) ||
-            backend == DocumentSaveBackend.NativeArchive && StandChoices is not null)
+            backend == DocumentSaveBackend.NativeArchive && StandChoices is not null ||
+            MessageRequired && StandChoices is { CanChooseMessage: true })
             throw new ArgumentException("Mixed save dialog services.");
     }
 
