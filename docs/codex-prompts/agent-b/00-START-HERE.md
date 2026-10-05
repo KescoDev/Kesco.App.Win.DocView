@@ -1,36 +1,36 @@
 # Agent B — START HERE
 
-Рабочая remote ветка: `audit/codex-agent-b-b14-output`.
-Локальная ветка может называться `audit/agent-b-b14-output`; переименование не нужно.
-B14.01 и B14.02 завершены в изолированных границах на
-`51a8f67ff50801bd152cf358c31a18e50c30c16e`.
+Рабочая remote ветка: audit/codex-agent-b-b14-output.
+Локальное имя ветки может отличаться; переименование не нужно.
 
-## Актуальное задание
+## Текущее задание: B14.03-C1 — только corrections
 
-Продолжать по [B14.03 — filesystem publisher, hardening и тесты, около 8 часов](../../tasks/second-agent-b14-filesystem-hardening-8h.md).
-Перед кодом прочитать [независимый review B14.02](../../audits/agent-b-b14-02-review-2026-10-05.md)
-и актуальный AGENTS.
+Прочитай [source review B14.03](../../audits/agent-b-b14-03-review-2026-10-06.md)
+completion 95464ffb300c64f56ecb0b114344b0977d48da1c.
+Выполни [lifetime/timeout corrections](../../tasks/agent-b-b14-03-lifetime-timeout-corrections.md):
+B-R1 validation-before-workers; B-R2 internal job timeout provenance.
+B14.03 ещё не принят. Новый этап/production wiring/B15/B16 не начинать.
 
-Координатор ChatGPT самостоятельно публикует/обновляет задания в GitHub.
-По последнему разрешению пользователя Б самостоятельно делает обычный push своих
-implementation/test checkpoints и финального handoff только в
-`audit/codex-agent-b-b14-output`, без повторного подтверждения.
-[Правила публикации](../../tasks/agent-branch-workflow.md); прежний запрет push отменён.
-Новая область adapter/tests разрешена актуальным заданием, а не Git-полномочием.
+Expected handoff: docs/features/document-output-filesystem/correction-handoff.md.
+Original filesystem handoff сохранить как историю, не переиспользовать как
+завершение corrections. Assignment SHA и статус — в
+[coordination-state](../../tasks/coordination-state.json).
 
-## Область B14.03
+Перед работой AGENTS, git status, [branch workflow](../../tasks/agent-branch-workflow.md).
+Обычный push только своей ветки, updates именно своей origin branch
+fast-forward/обычный merge; no force/import чужого агента.
+START-HERE/tasks/state coordinator-owned, исполнитель их не меняет.
 
-- `src/DocView.Domain/DocumentOutput/`
-- `src/DocView.Application/DocumentOutput/`
-- `src/DocView.Infrastructure/DocumentOutput/`
-- `tests/DocView.Tests/DocumentOutput/`
-- `docs/features/document-output-planning/`
-- `docs/features/document-output-disk/`
-- `docs/features/document-output-filesystem/`
+## Границы
 
-Детали и whitelist заданы в B14.03. Presentation, SQL, Imaging, B13, projects/tools
-и общие реестры остаются вне области. А работает с B00–B13; его ветка не нужна.
+Whitelist correction task ограничен existing Infrastructure/DocumentOutput,
+tests/DocumentOutput и filesystem correction docs. Семь прежних B roots
+сохраняют ownership; whitelist этой задачи уже всей B14.03 области.
 
-Prompts 01–04 в этом каталоге и `../agent-b-b14-output.md` — исторический контракт
-B14.01, не повторять законченный этап и не применять его старые узкие границы к
-B14.03. Старые handoff читать как историю фактически выполненных проверок.
+А продолжает B13 desktop recovery/stand completion в своих Core/Wpf/save roots.
+Presentation, SQL, Imaging, DocumentSave, startup/projects/tools/shared DIV/реестры
+вне области Б. Actual native artifact pin/audit/rights/fidelity, UI и B14 integration
+не включать; reported local NTFS tests не production parity.
+
+Historical tasks B14.01/02/03 читать как контекст. После correction handoff ждать
+повторного review, затем новое задание координатора.
