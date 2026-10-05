@@ -205,8 +205,10 @@ B10 viewer не имеет persistent image edits: его guarded readonly prepa
   выбор нового типа с НаличиеФормы>0/currentperson/docDir, и child-form handoff
   через URLs.КодURL=14. GetSlaveType возвращает contract document ID: сохраняется
   join связей/договора обслуживания/типа основания автооплаты. DIV-079 требует
-  явный выбор при нескольких доступных договорах, корректные query parameters
-  и новый read перед launch. Отсутствующие/небезопасные URL — capability limitation.
+  исторически задавал явный выбор при нескольких доступных договорах. После
+  Agent A contract audit native GetSlaveType возвращает original TOP1 scalar,
+  без all-candidates query; корректные query parameters
+  и новый original scalar read перед launch сохраняются. Отсутствующие/небезопасные URL — capability limitation.
 - Application/SQL возвращают bounded страницы типов/договоров и trusted metadata;
   URI adapter находится в Infrastructure. Core владеет выбором/командами/отменой,
   View — браузером. Page load не является persisted-save receipt. Наблюдение
