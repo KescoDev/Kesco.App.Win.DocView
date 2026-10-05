@@ -1,5 +1,11 @@
 # DocView.Persistence.SqlServer
 
+SqlDocumentFaxSaveFactsReader preserves original fax/view association and separate
+sender-contact/folder-person default reads. Supplemental actor/direction checks
+are read-only; no status, association, audit or file writes occur. DataAccess owns
+connections, deadlines and error mapping. Native full save wiring/acceptance remains
+pending. See [fax assignment](../../docs/features/document-save-fax-assignment.md).
+
 SqlDocumentSavePreferencesStore calls the original sp_Настройки for each save dialog
 and updates only the source two/three save-choice columns through vwНастройки.
 Forced message choices omit the message preference assignment and parameter entirely.

@@ -778,6 +778,8 @@ adapter B10; desktop/web selection exchange использует B09 HTTP sessio
 Обязательные phase boundaries, source receipts и задания дальнейшей реализации:
 [Save protocol ADR 0007](adr/0007-document-save-protocol.md) и
 [Document save assignment](features/document-save-assignment.md).
+[Fax acquisition и исходная association-цепочка](features/document-save-fax-assignment.md)
+— обязательное дополнение перед этим route adapter, включая ограничения stand/native.
 
 1. Описать границы client temp → archive Temp → DB transaction → server file
    operation → metadata/links/persons → post-save work/message/navigation.

@@ -1,5 +1,9 @@
 # DocView.Domain
 
+FaxAcquisitionContext binds native fax identity/direction/current actor separately
+from archived document contexts. A provider must recheck these facts; this context
+grants no document read, physical source ownership or save permission.
+
 DocumentArchiveMutations includes exact image-deletion capture/historical receipts,
 full revision comparison and source main/signature/last-content guards. These are
 neither current mutation authority nor physical deletion/undo contracts. Provider

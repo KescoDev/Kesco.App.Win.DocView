@@ -1,5 +1,15 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+Fax read-only acquisition slice05.10.2026: detailed legacy source assignment,
+neutral timed/cancellable capture, separate native acquisition context and original
+SQL fax/contact/folder reader compile. Current association and absent transfer time
+stop before preparation. No file source, association/status/audit write or native
+save composition is enabled. Focused format/verify passed; full Release0warnings/
+errors2.63s;35existing architecture/MVVM/editor-state regressions PASS/0SKIP/0FAIL1s;
+plan consistency passed. No new B13 functional/SQL/GUI acceptance claimed.
+Registered stand acquisition and actual file-owner wiring continue under the
+[fax assignment](document-save-fax-assignment.md).
+
 Latest logic slice05.10.2026: standalone page remainders now have optional durable
 private companion mapping and explicit cleanup history, acknowledged before first
 dispatch, with the second identity pinned before submit. Startup restores readonly

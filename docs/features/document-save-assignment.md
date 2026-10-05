@@ -1,5 +1,8 @@
 # B13.01 — контракт сохранения перед B12 и полное задание реализации
 
+[Детальный fax acquisition/association assignment](document-save-fax-assignment.md)
+задаёт source paths, исходные две column writes и отдельные file/contact capabilities.
+
 Обязательное дополнение [общего задания](../migration-agent-plan.md#18-b13--протокол-сохранения-импорт-merge-и-delete).
 Baseline legacy cda8bc4; прочитанные CP1251 источники и source phase contract
 зафиксированы в [ADR 0007](../adr/0007-document-save-protocol.md).

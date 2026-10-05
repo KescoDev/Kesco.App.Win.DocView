@@ -1,5 +1,11 @@
 # DocView.Application
 
+DocumentFaxSaveCaptureService reads exact fax acquisition defaults with a finite
+deadline and safe timing logging before file preparation. Facts carry no path,
+lease, archive IDs or dispatch authority. Unknown people remain editable defaults;
+missing transfer time and current association are explicit failures. Native reader
+and simulator registration are separate adapters; B13 wiring/acceptance is pending.
+
 DocumentSaveRemainders optionally persists stand companion files before first-save
 preparation completes. Recovery imports immutable source/content/second observations,
 never an executable first request. It opens renewed leases only for copy/replacement,
