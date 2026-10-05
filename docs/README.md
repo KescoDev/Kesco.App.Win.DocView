@@ -1,5 +1,9 @@
 # Документация миграции DocView
 
+Текущее задание: [Agent A START HERE](codex-prompts/agent-a/00-START-HERE.md).
+[Независимый текущий DataAccess audit](audits/dataaccess-current-disposition.md)
+отделяет historical findings, исправления и недоступные native capabilities.
+
 Основной порядок реализации, зависимости и статусы всей известной бизнес-логики:
 [сквозной план миграции](migration-plan.md). Перед новым этапом сверять и обновлять
 его; [parity-plan.md](parity-plan.md) описывает способы сравнения с legacy.
