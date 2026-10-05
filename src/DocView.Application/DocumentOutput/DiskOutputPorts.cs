@@ -26,6 +26,7 @@ public sealed class DiskOutputPreparation<T> where T : class
     {
         if (!Enum.IsDefined(issue) || issue is DiskOutputIssue.None or DiskOutputIssue.PublicationUnconfirmed)
             throw new ArgumentException("Invalid disk preparation refusal.");
+        _ = DiskPublicationOutcome.WithoutPublication(issue == DiskOutputIssue.Cancelled ? DiskOutputStatus.Cancelled : DiskOutputStatus.Failed, issue);
         return new(null, issue);
     }
 }

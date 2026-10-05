@@ -24,6 +24,14 @@ public enum DiskOutputIssue
     None,
     /// <summary>This workflow already owns a batch; no queue or duplicate concurrent release is created.</summary>
     Busy,
+    /// <summary>An earlier lease could not be released; explicit cleanup recovery is required.</summary>
+    CleanupRequired,
+    /// <summary>The owner was closed; it cannot start another publication.</summary>
+    OwnerClosed,
+    /// <summary>The adapter's explicit registrations/leases/bytes/jobs/probe reservation limit was exceeded.</summary>
+    CapacityExceeded,
+    /// <summary>The exact logical name is unsupported by the destination platform; it was not silently repaired.</summary>
+    UnsupportedName,
     /// <summary>An earlier uncertain commit or broken publisher contract stopped later items.</summary>
     NotAttempted,
     /// <summary>Artifact was incomplete or bound to a different immutable request/item.</summary>
@@ -103,12 +111,44 @@ public sealed class DiskPublicationOutcome
     public static DiskPublicationOutcome WithoutPublication(DiskOutputStatus status, DiskOutputIssue issue)
     {
         if (!Enum.IsDefined(status) || status == DiskOutputStatus.Published || !Enum.IsDefined(issue) ||
-            issue == DiskOutputIssue.None ||
-            (status == DiskOutputStatus.Unknown && issue is not (DiskOutputIssue.PublicationUnconfirmed or DiskOutputIssue.ProtocolViolation)))
+            issue == DiskOutputIssue.None || !ValidCombination(status, issue))
             throw new ArgumentException("Invalid disk output outcome.");
         return new(status, issue, null);
     }
+
+    private static bool ValidCombination(DiskOutputStatus status, DiskOutputIssue issue) => status switch
+    {
+        DiskOutputStatus.Cancelled => issue == DiskOutputIssue.Cancelled,
+        DiskOutputStatus.Skipped => issue is DiskOutputIssue.Busy or DiskOutputIssue.NotAttempted or
+            DiskOutputIssue.CleanupRequired or DiskOutputIssue.OwnerClosed,
+        DiskOutputStatus.Unknown => issue is DiskOutputIssue.PublicationUnconfirmed or DiskOutputIssue.ProtocolViolation,
+        DiskOutputStatus.Failed => issue is not (DiskOutputIssue.Cancelled or DiskOutputIssue.PublicationUnconfirmed or
+            DiskOutputIssue.Busy or DiskOutputIssue.NotAttempted or DiskOutputIssue.CleanupRequired or DiskOutputIssue.OwnerClosed),
+        _ => false
+    };
 }
+
+/// <summary>Observable bounded owner lifecycle; a failed close never silently discards unresolved leases.</summary>
+public enum DiskOutputOwnerState
+{
+    /// <summary>No owned operation/resources; a submission may begin.</summary>
+    Ready,
+    /// <summary>One batch owns preparation/publication/cleanup.</summary>
+    Running,
+    /// <summary>At most one item's unresolved leases block further submissions.</summary>
+    Quarantined,
+    /// <summary>One explicit recovery owns idempotent cleanup; publication is forbidden.</summary>
+    Recovering,
+    /// <summary>Close has cancelled the active job and is awaiting its owned completion.</summary>
+    Closing,
+    /// <summary>Closed admission with unresolved resources; recovery remains available.</summary>
+    ClosedQuarantined,
+    /// <summary>Closed admission, all owned resources have been released.</summary>
+    Closed
+}
+
+/// <summary>Explicit cleanup/close result without replaying a file or modifying an earlier publication receipt.</summary>
+public sealed record DiskOutputRecoveryResult(DiskOutputOwnerState State, DiskOutputCleanupStatus Cleanup, DiskOutputIssue Issue);
 
 /// <summary>Exact item outcome plus independent resource/port diagnostics; never rolls back a published receipt.</summary>
 public sealed record DiskOutputItemResult(Guid ItemId, DiskPublicationOutcome Publication,

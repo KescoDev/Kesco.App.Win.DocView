@@ -10,14 +10,13 @@ namespace DocView.Application;
 /// no rollback, automatic retry, SQL/audit write, logging of content, renderer or dependency on B13 internals.
 /// All ports must stop under cancellation/their finite native timeout: this workflow awaits ownership completion
 /// rather than abandoning background tasks. It cannot forcibly stop a nonconforming adapter.</remarks>
-public sealed class DiskOutputWorkflow
+public sealed partial class DiskOutputWorkflow : IAsyncDisposable
 {
     private readonly IDiskOutputArtifactSource artifacts;
     private readonly IDiskOutputPublisher publisher;
     private readonly IDiskOutputReleaseFacts facts;
     private readonly TimeSpan operationTimeout;
     private readonly TimeSpan cleanupTimeout;
-    private int running;
 
     /// <summary>Configures genuine async ports and finite whole-batch/individual-lease cleanup deadlines.</summary>
     public DiskOutputWorkflow(IDiskOutputArtifactSource artifacts, IDiskOutputPublisher publisher,
@@ -41,11 +40,12 @@ public sealed class DiskOutputWorkflow
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (Interlocked.CompareExchange(ref running, 1, 0) != 0)
-            return AllUnattempted(request, DiskOutputStatus.Skipped, DiskOutputIssue.Busy);
+        var admission = EnterBatch();
+        if (admission != DiskOutputIssue.None)
+            return AllUnattempted(request, DiskOutputStatus.Skipped, admission);
         try
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
             deadline.CancelAfter(operationTimeout);
             var results = ImmutableArray.CreateBuilder<DiskOutputItemResult>(request.Plan.Items.Length);
             var publicationIds = new HashSet<Guid>();
@@ -56,18 +56,20 @@ public sealed class DiskOutputWorkflow
                 if (stop)
                     result = Unattempted(item, DiskOutputStatus.Skipped, DiskOutputIssue.NotAttempted);
                 else if (deadline.IsCancellationRequested)
-                    result = Unattempted(item, cancellationToken.IsCancellationRequested ? DiskOutputStatus.Cancelled : DiskOutputStatus.Failed,
-                        cancellationToken.IsCancellationRequested ? DiskOutputIssue.Cancelled : DiskOutputIssue.TimedOut);
+                    result = Unattempted(item, CancellationIssue(cancellationToken) == DiskOutputIssue.Cancelled ? DiskOutputStatus.Cancelled : DiskOutputStatus.Failed,
+                        CancellationIssue(cancellationToken));
                 else
                     result = await ExecuteItemAsync(new(request, item), deadline.Token, cancellationToken).ConfigureAwait(false);
                 if (result.Publication.File is { } file && !publicationIds.Add(file.PublicationId))
                     result = result with { WorkflowIssue = DiskOutputIssue.ProtocolViolation };
                 results.Add(result);
-                stop |= result.Publication.Status == DiskOutputStatus.Unknown || result.WorkflowIssue == DiskOutputIssue.ProtocolViolation;
+                stop |= result.Publication.Status == DiskOutputStatus.Unknown || result.WorkflowIssue == DiskOutputIssue.ProtocolViolation ||
+                    result.Publication.Issue == DiskOutputIssue.ProtocolViolation ||
+                    result.Cleanup is DiskOutputCleanupStatus.Failed or DiskOutputCleanupStatus.TimedOut;
             }
             return new(request.OperationId, results.MoveToImmutable());
         }
-        finally { Volatile.Write(ref running, 0); }
+        finally { ExitOperation(); }
     }
 
     private async Task<DiskOutputItemResult> ExecuteItemAsync(DiskOutputPreparationRequest preparation,
@@ -87,8 +89,7 @@ public sealed class DiskOutputWorkflow
         catch (OperationCanceledException)
         {
             outcome = enteredPublication ? Unknown(DiskOutputIssue.PublicationUnconfirmed) :
-                Failure(callerToken.IsCancellationRequested ? DiskOutputIssue.Cancelled :
-                    operationToken.IsCancellationRequested ? DiskOutputIssue.TimedOut : DiskOutputIssue.DependencyFailure);
+                Failure(operationToken.IsCancellationRequested ? CancellationIssue(callerToken) : DiskOutputIssue.DependencyFailure);
         }
         catch (Exception)
         {
@@ -98,9 +99,16 @@ public sealed class DiskOutputWorkflow
         finally
         {
             if (destination is not null)
+            {
                 cleanup = await ReleaseAsync(destination.ReleaseAsync).ConfigureAwait(false);
+                if (cleanup != DiskOutputCleanupStatus.Released) RetainDestination(destination);
+            }
             if (artifact is not null)
-                cleanup = CombineCleanup(cleanup, await ReleaseAsync(artifact.ReleaseAsync).ConfigureAwait(false));
+            {
+                var artifactCleanup = await ReleaseAsync(artifact.ReleaseAsync).ConfigureAwait(false);
+                if (artifactCleanup != DiskOutputCleanupStatus.Released) RetainArtifact(artifact);
+                cleanup = CombineCleanup(cleanup, artifactCleanup);
+            }
         }
         return new(preparation.Item.ReviewedFacts.ItemId, outcome, cleanup, workflowIssue);
 
@@ -132,6 +140,10 @@ public sealed class DiskOutputWorkflow
             var published = await destination.PublishAsync(artifact, guard, operationToken).ConfigureAwait(false);
             if (published is null)
                 return Unknown(DiskOutputIssue.ProtocolViolation);
+            if (published.Status == DiskOutputStatus.Skipped)
+                return Failure(DiskOutputIssue.ProtocolViolation);
+            if (published.Status == DiskOutputStatus.Cancelled && !callerToken.IsCancellationRequested && !lifetime.IsCancellationRequested)
+                return Failure(operationToken.IsCancellationRequested ? DiskOutputIssue.TimedOut : DiskOutputIssue.ProtocolViolation);
             if (published.Status == DiskOutputStatus.Published)
             {
                 if (!MatchesReceipt(preparation, preparedLength, published.File!))
@@ -147,7 +159,7 @@ public sealed class DiskOutputWorkflow
     private static DiskOutputIssue CheckArtifact(DiskOutputPreparationRequest preparation, IDiskOutputArtifactLease artifact)
     {
         if (artifact.Preparation != preparation || artifact.Length <= 0)
-            return DiskOutputIssue.InvalidPreparation;
+            return DiskOutputIssue.ProtocolViolation;
         if (preparation.Item.ReviewedFacts.Source is ArchiveOutputSource archive)
         {
             var admission = artifact.ArchivePreparation;
@@ -188,7 +200,7 @@ public sealed class DiskOutputWorkflow
             return deadline.IsCancellationRequested ? DiskOutputCleanupStatus.TimedOut : DiskOutputCleanupStatus.Released;
         }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { return DiskOutputCleanupStatus.TimedOut; }
-        catch (Exception) { return DiskOutputCleanupStatus.Failed; }
+        catch (Exception) { return deadline.IsCancellationRequested ? DiskOutputCleanupStatus.TimedOut : DiskOutputCleanupStatus.Failed; }
     }
 
     private static DiskOutputCleanupStatus CombineCleanup(DiskOutputCleanupStatus first, DiskOutputCleanupStatus second) =>

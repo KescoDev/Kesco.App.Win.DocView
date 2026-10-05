@@ -22,3 +22,10 @@ in the publisher. These types own no filesystem resource and do not establish DB
 audit or permission to release. Skipped denotes an unattempted item; single-editor
 replace/decline dialogs are not added to the archive Download contract.
 See [disk contract](../../../docs/features/document-output-disk/implementation-assignment.md).
+
+B14.03 adds closed cleanup/owner/name/capacity diagnostics and observable owner
+state/recovery results. Outcome factories enforce Cancelled only with Cancelled,
+Skipped only for unattempted admission/stop, and Unknown only for commit/protocol
+ambiguity. Platform names and native file identity remain outside Domain. Executed
+planning/receipt tests and local adapter validation are recorded in the
+[filesystem handoff](../../../docs/features/document-output-filesystem/handoff.md).
