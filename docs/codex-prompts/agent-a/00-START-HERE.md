@@ -4,6 +4,8 @@
 Base DocView HEAD: `697eb9adb428ae5c7181f2f6bc8232f6cc042b7f`.
 
 Полный контракт задания: `../agent-a-remediation.md`.
+[Актуальная публикация checkpoints и handoff](../../tasks/agent-branch-workflow.md):
+обычный push только в `audit/codex-agent-a-remediation` теперь разрешён исполнителю.
 
 Выполняй следующие prompts **строго последовательно**, каждый отдельным рабочим циклом и локальным commit checkpoint:
 

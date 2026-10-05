@@ -58,9 +58,12 @@ call path и legacy source.
    server contract. Не превращай client preflight/CAS в новую SQL-атомарность.
 6. Unknown/partial outcome не ретраить автоматически и не изображать rollback.
 7. Не выдумывать недоступные master/file/EWS/UDC/fax/scanner contracts.
-8. По текущим правилам Codex — локальные коммиты, без push/merge/rebase чужих
-   веток. Координатор ChatGPT самостоятельно публикует задания и ownership updates
-   в соответствующих ветках; это не разрешение исполнителям push.
+8. По последнему прямому разрешению пользователя самостоятельно делать обычный
+   push своих checkpoints и финального handoff только в
+   `audit/codex-agent-a-remediation`, без повторного подтверждения.
+   Читать `docs/tasks/agent-branch-workflow.md`; прежний запрет push отменён.
+   Merge/rebase/cherry-pick чужой ветки и переписывание опубликованной истории
+   запрещены. Updates собственной origin branch можно объединять обычным merge.
 
 ---
 
@@ -187,7 +190,8 @@ migration-plan tests. Это baseline, а не критерий parity.
 8. focused tests должны проверять **wire contract**, а не только итоговое состояние;
 9. только после focused verification обновляй audit/progress.
 
-Каждая исправленная группа — отдельный локальный commit с узким diff.
+Каждая исправленная группа — отдельный локальный commit с узким diff и обычный
+push в свою назначенную audit-ветку после проверок checkpoint.
 
 ---
 
@@ -265,7 +269,7 @@ native boundary отсутствует, строка progress должна че�
 
 # Шаг 7. Финальный regression и handoff
 
-Создай:
+Создай и опубликуй обычным push в свою назначенную ветку:
 
 `docs/audits/agent-a-remediation-handoff.md`
 
