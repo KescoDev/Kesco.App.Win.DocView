@@ -57,7 +57,8 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
             var captured = LastSaveResult ?? throw new InvalidOperationException("No actual save observation exists.");
             var observed = await interaction.RecoverAsync(captured, ct);
             if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend ||
-                observed.Required != captured.Required || captured.Identities is not null && observed.Identities != captured.Identities))
+                observed.Required != captured.Required || captured.Identities is not null && observed.Identities != captured.Identities ||
+                (observed.Completed & captured.Completed) != captured.Completed))
                 throw new InvalidDataException("Recovery escaped original result.");
             Saved(observed);
         }, () => initialized && interaction.IsAvailable && LastSaveResult is not null);
@@ -109,10 +110,12 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     private void InteractionChanged(object? sender, EventArgs args) => Notify();
     private void Notify()
     {
-        PropertyChanged?.Invoke(this, new(null)); InitializeCommand?.NotifyCanExecuteChanged(); SaveLocalCommand?.NotifyCanExecuteChanged();
-        OpenFaxCommand?.NotifyCanExecuteChanged(); SaveFaxCommand?.NotifyCanExecuteChanged();
-        RecoverCommand?.NotifyCanExecuteChanged(); ReopenCommand?.NotifyCanExecuteChanged();
+        ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
+        foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, RecoverCommand, ReopenCommand })
+            if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged);
     }
+    /// <summary>View callback failures cannot leave admission busy forever or bypass the root's owned close observation.</summary>
+    private void ObserveNotification(Action notify) { try { notify(); } catch (Exception error) { Failure(error); } }
     private void Failure(Exception error) { try { logger.LogWarning("Standalone desktop action failed with {ExceptionType}", error.GetType().Name); } catch { } }
 
     /// <summary>Shares one close observation; rejection/error permits a subsequent explicit attempt.</summary>
@@ -122,7 +125,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         if (shutdown is { IsCompleted: true }) shutdown = null;
         if (shutdown is not null) return shutdown;
         var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
-        try { closing = true; active?.Cancel(); Notify(); _ = CloseCoreAsync(completion); }
+        try { closing = true; ObserveNotification(() => active?.Cancel()); Notify(); _ = CloseCoreAsync(completion); }
         catch (Exception failure) { closing = false; Failure(failure); completion.TrySetException(failure); }
         return shutdown;
     }

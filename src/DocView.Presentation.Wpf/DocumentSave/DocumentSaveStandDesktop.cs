@@ -45,7 +45,8 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
             unc ? PrivateArchiveStageProtocol.StandUncRoot : PrivateArchiveStageProtocol.StandLocalRoot,
             1, 1, new(true, [new(1, true, false, []), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
             Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
-            Path.Combine(temporary, "docview-save-artifacts-" + scope)) { Fault = recoveryDemo ? LoseOneResponseAsync : null };
+            Path.Combine(temporary, "docview-save-artifacts-" + scope))
+        { Fault = recoveryDemo ? LoseOneResponseAsync : null };
         var opened = await StandDocumentSaveRuntime.OpenAsync(capturedOptions, logging, token);
         try
         {

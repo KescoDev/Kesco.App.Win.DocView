@@ -37,6 +37,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); root.Children.Add(header);
         status = Label(nameof(model.Status), "Status"); header.Children.Add(status);
         header.Children.Add(Label(nameof(model.IdentityStatus), "Identities"));
+        header.Children.Add(Label(nameof(model.ContentStatus), "Content"));
         header.Children.Add(Label(nameof(model.CapabilityStatus), "Capability"));
         var groups = new ListBox { Margin = new Thickness(0, 8, 0, 12) };
         groups.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Groups)));

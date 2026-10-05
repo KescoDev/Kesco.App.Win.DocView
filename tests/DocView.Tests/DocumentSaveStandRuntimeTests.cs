@@ -3,6 +3,7 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using DocView.Infrastructure;
+using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
@@ -10,6 +11,88 @@ namespace DocView.Tests;
 /// <summary>Opt-in actual-worker tests of the marked private save stand; no SQL or native master calls.</summary>
 public sealed class DocumentSaveStandRuntimeTests
 {
+    [SaveStandFact]
+    public Task DesktopLostResponseReopensExactOperationAndRequiresNewApprovalWithoutRepublishing() => DesktopRecoveryAsync(false);
+
+    [SaveStandFact]
+    public Task DesktopPartialPersonsPrefixSurvivesRestartCancelStaleAndRevokedCompletion() => DesktopRecoveryAsync(true);
+
+    private static async Task DesktopRecoveryAsync(bool personsPrefix)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var token = deadline.Token;
+        var scope = Guid.NewGuid().ToString("N"); var temporary = Path.GetTempPath();
+        const string fixture = @"C:\docView_migration\TestArchive\v1\0000\00000001.pdf";
+        byte[] hash;
+        await using (var sourceFile = File.OpenRead(fixture)) hash = await System.Security.Cryptography.SHA256.HashDataAsync(sourceFile, token);
+        var operation = Guid.NewGuid(); int publications = 0, persons = 0, faxes = 0; bool cancelAttempt = false;
+        var directory = new StandSaveDirectory(true, [new(1, true, false, [])], [1, 2], [1]);
+        var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
+            Path.Combine(temporary, "docview-editing-" + scope), PrivateArchiveStageProtocol.StandLocalRoot, 1, 1, directory,
+            Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
+            Path.Combine(temporary, "docview-save-artifacts-" + scope))
+        {
+            Fault = (point, id, _) =>
+            {
+                Assert.Equal(operation, id);
+                if (point == StandSaveFaultPoint.CatalogPublished) { publications++; if (!personsPrefix) throw new IOException("Injected lost response"); }
+                if (point == StandSaveFaultPoint.PersonsPublished) { persons++; if (personsPrefix && persons == 1) throw new IOException("Injected partial persons prefix"); }
+                if (point == StandSaveFaultPoint.FaxPublished) faxes++;
+                if (point == StandSaveFaultPoint.CompletionAttemptRecorded && cancelAttempt) { cancelAttempt = false; throw new OperationCanceledException("Injected cancellation after attempt capture"); }
+                return Task.CompletedTask;
+            }
+        };
+        DocumentSaveResult original;
+        await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token))
+        {
+            var facts = new DocumentFaxSaveFacts(runtime.Context, 1, new(1001, true), 1, new(2026, 10, 5), null,
+                "fixture@example.test", 1, "Sender", 2, "Recipient");
+            var source = await runtime.FaxFixtures.RegisterAsync(Guid.NewGuid(), facts, fixture, token);
+            var request = new DocumentSaveRequest(operation, 1, runtime.Context, null, source,
+                new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null,
+                    new(new(1, "", "", new(2026, 10, 5), false, ""), false, true, [1, 2])),
+                new(EditingOutputFormat.Pdf, [], []), [], facts.Fax, [DocumentPropertyIssue.MissingCustomName]);
+            original = await runtime.Saves.SubmitAsync(request, token); Assert.False(original.IsComplete);
+            Assert.NotNull(original.Identities); Assert.Equal(personsPrefix ? DocumentSaveRequiredSteps.PropertiesAndPersons : 0, original.Completed);
+        }
+        await using var reopened = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token);
+        var prompt = new DesktopPrompt(); await using var model = new DocumentSaveCompletionViewModel(operation, reopened.Saves, prompt,
+            NullLogger<DocumentSaveCompletionViewModel>.Instance, original);
+        Assert.Equal(original, model.Result); Assert.Equal(1, publications);
+        await model.RecoverCommand.ExecuteAsync().WaitAsync(token); Assert.NotNull(model.Review);
+        Assert.Equal(original.Completed, model.Result!.Completed); Assert.Equal(original.Identities, model.Result.Identities);
+        Assert.Equal(0, prompt.Calls); Assert.Equal(0, faxes);
+        await model.ContinueCommand.ExecuteAsync().WaitAsync(token); Assert.Equal(1, prompt.Calls); Assert.False(model.Result.IsComplete);
+        Assert.Equal(1, publications); Assert.Equal(personsPrefix ? 1 : 0, persons); Assert.Equal(0, faxes);
+
+        // Existing attempt-capture fault advances the private revision without applying any missing group.
+        var stale = model.Review!;
+        cancelAttempt = true;
+        var cancelled = await reopened.Saves.ContinueCompletionAsync(new(Guid.NewGuid(), stale, []), token);
+        Assert.False(cancelled.IsComplete); Assert.Equal(original.Completed, cancelled.Completed);
+        var rejected = await reopened.Saves.ContinueCompletionAsync(new(Guid.NewGuid(), stale, []), token);
+        Assert.False(rejected.IsComplete); Assert.Equal(original.Completed, rejected.Completed);
+        prompt.Accept = true; prompt.OnApprove = () => reopened.Boundary.ConfigureDirectory(directory with { ActorEnabled = false });
+        await model.ContinueCommand.ExecuteAsync().WaitAsync(token); Assert.False(model.Result!.IsComplete);
+        Assert.Equal(original.Completed, model.Result.Completed); Assert.Null(model.Review);
+        reopened.Boundary.ConfigureDirectory(directory); prompt.OnApprove = null;
+        await model.RecoverCommand.ExecuteAsync().WaitAsync(token); cancelAttempt = true;
+        await model.ContinueCommand.ExecuteAsync().WaitAsync(token); Assert.False(model.Result!.IsComplete);
+        Assert.Equal(original.Completed, model.Result.Completed); Assert.Null(model.Review);
+        await model.RecoverCommand.ExecuteAsync().WaitAsync(token); await model.ContinueCommand.ExecuteAsync().WaitAsync(token);
+        Assert.True(model.Result!.IsComplete); Assert.False(model.Result.CanCheckpointNativeSource);
+        Assert.Equal(original.Identities, model.Result.Identities); Assert.Equal(operation, model.Result.OperationId);
+        Assert.Equal(1, publications); Assert.Equal(1, persons); Assert.Equal(1, faxes);
+        var before = prompt.Calls; await model.ContinueCommand.ExecuteAsync().WaitAsync(token); await model.RecoverCommand.ExecuteAsync().WaitAsync(token);
+        Assert.Equal(before, prompt.Calls); Assert.Equal(1, publications); Assert.Equal(1, persons); Assert.Equal(1, faxes);
+        await using var finalSource = File.OpenRead(fixture); Assert.Equal(hash, await System.Security.Cryptography.SHA256.HashDataAsync(finalSource, token));
+    }
+
+    private sealed class DesktopPrompt : IDocumentSaveCompletionInteraction
+    {
+        public bool Accept; public int Calls; public Action? OnApprove;
+        public Task<bool> ConfirmAsync(DocumentSaveCompletionReview review, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); Calls++; OnApprove?.Invoke(); return Task.FromResult(Accept); }
+    }
     public sealed class SaveStandFactAttribute : FactAttribute
     {
         public SaveStandFactAttribute()

@@ -38,7 +38,8 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         if (original is not null && original.OperationId != operationId) throw new ArgumentException("Original save identity differs.");
         this.original = original; Result = original;
-        Status = saves.CanContinueCompletion ? "Проверьте незавершённые действия сохранения." :
+        State = original is null ? DocumentSaveDialogState.Editing : original.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired;
+        Status = original?.IsComplete == true ? "Документ сохранён; обязательные действия завершены." : saves.CanContinueCompletion ? "Проверьте незавершённые действия сохранения." :
             "Доступна проверка результата. Завершение действий для этого провайдера недоступно.";
         ReviewCommand = new((_, token) => ReviewAsync(token), logger, _ => !closing && !IsBusy && saves.CanContinueCompletion);
         ContinueCommand = new((_, token) => ContinueAsync(token), logger, _ => !closing && !IsBusy &&
@@ -70,6 +71,9 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     public AsyncUiCommand RecoverCommand { get; }
     /// <summary>Safe identity captions from actual observations; absent identities remain explicitly unknown.</summary>
     public string IdentityStatus => Result?.Identities is { } ids ? $"Документ: {ids.DocumentId}; изображение: {ids.ImageId}" : "Идентификаторы пока не подтверждены.";
+    /// <summary>Physical confirmation uses coordinator phase/outcome evidence, never merely positive IDs.</summary>
+    public string ContentStatus => Result is { Outcome: DocumentSaveOutcome.Committed, Phase: DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed }
+        ? "Содержимое сохранённого файла подтверждено." : "Содержимое файла ещё не подтверждено.";
     /// <summary>Mode comes from current provider review, never inferred from positive IDs.</summary>
     public string CapabilityStatus => !saves.CanContinueCompletion ? "Завершение для этого провайдера недоступно." :
         Review is { } review ? ModeCaption(review.Mode) : "Для завершения сначала проверьте сохранение.";
@@ -79,9 +83,12 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     /// <summary>Shared safe vocabulary used by recovery and explicit confirmation views.</summary>
     public static string ModeCaption(DocumentSaveMode mode) => mode switch
     {
-        DocumentSaveMode.NewDocument => "Новый документ", DocumentSaveMode.NewImage => "Новое изображение",
-        DocumentSaveMode.ReplaceImage => "Замена изображения", DocumentSaveMode.PrintedForm => "Печатная форма",
-        DocumentSaveMode.CopyImage => "Копия изображения", _ => "Режим не подтверждён"
+        DocumentSaveMode.NewDocument => "Новый документ",
+        DocumentSaveMode.NewImage => "Новое изображение",
+        DocumentSaveMode.ReplaceImage => "Замена изображения",
+        DocumentSaveMode.PrintedForm => "Печатная форма",
+        DocumentSaveMode.CopyImage => "Копия изображения",
+        _ => "Режим не подтверждён"
     };
     /// <summary>Formats at most three known required groups; no document contents or personal labels are exposed.</summary>
     public static IReadOnlyList<string> GroupCaptions(DocumentSaveRequiredSteps required, DocumentSaveRequiredSteps completed)
@@ -123,8 +130,9 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     private Task RecoverAsync(CancellationToken token) => RunAsync(DocumentSaveDialogState.Recovering, "Проверка результата сохранения…",
         async ct =>
         {
-            Review = null; Apply(await saves.RecoverAsync(OperationId, ct));
-            if (saves.CanContinueCompletion && Result is { IsComplete: false, Phase: DocumentSavePhase.ContentConfirmed })
+            Review = null;
+            if (Apply(await saves.RecoverAsync(OperationId, ct)) && saves.CanContinueCompletion &&
+                Result is { IsComplete: false, Phase: DocumentSavePhase.ContentConfirmed })
             { Review = ValidateReview(await saves.ReadCompletionAsync(OperationId, ct)); Changed(); }
         }, token);
 
@@ -145,16 +153,24 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         finally { active = null; Changed(); }
     }
 
-    private void Apply(DocumentSaveResult result)
+    private bool Apply(DocumentSaveResult result)
     {
+        if (result.OperationId == OperationId && result is
+            {
+                Outcome: DocumentSaveOutcome.OutcomeUnknown, Phase: DocumentSavePhase.Accepted,
+                Identities: null, Required: DocumentSaveRequiredSteps.None, Issue: DocumentSaveIssue.ReconciliationRequired
+            })
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Запись сохранения не найдена. Требуется сверка результата."); return false; }
         if (result.OperationId != OperationId || original is not null &&
             (result.Backend != original.Backend || result.Required != original.Required ||
-             original.Identities is not null && result.Identities != original.Identities))
+             original.Identities is not null && result.Identities != original.Identities || (result.Completed & original.Completed) != original.Completed) ||
+            Result is { } prior && (prior.Identities is not null && result.Identities != prior.Identities || (result.Completed & prior.Completed) != prior.Completed))
             throw new InvalidDataException("Completion escaped original save provenance.");
         Result = result; Review = null;
         Set(result.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
             result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
                 "Сохранение завершено частично или не подтверждено. Проверьте результат и оставшиеся действия.");
+        return true;
     }
     /// <summary>Binds fresh provider observations to the captured operation; current revisions remain provider-owned.</summary>
     private DocumentSaveCompletionReview ValidateReview(DocumentSaveCompletionReview review)
@@ -170,9 +186,12 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     private void Set(DocumentSaveDialogState state, string status) { State = state; Status = status; Changed(); }
     private void Changed()
     {
-        ReviewCommand.NotifyCanExecuteChanged(); ContinueCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged();
-        PropertyChanged?.Invoke(this, new(null));
+        ObserveNotification(ReviewCommand.NotifyCanExecuteChanged); ObserveNotification(ContinueCommand.NotifyCanExecuteChanged);
+        ObserveNotification(RecoverCommand.NotifyCanExecuteChanged); ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
     }
+    /// <summary>A faulty bound-view callback is logged safely and cannot orphan cancellation/drain or command admission.</summary>
+    private void ObserveNotification(Action notify)
+    { try { notify(); } catch (Exception error) { try { logger.LogWarning("Completion view notification failed with {ExceptionType}", error.GetType().Name); } catch { } } }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
     /// <summary>Publishes one close task before callbacks, cancels and joins prompts/commands; shared services remain borrowed.</summary>
@@ -186,7 +205,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     {
         try
         {
-            closing = true; active?.Cancel(); await ReviewCommand.DisposeAsync(); await ContinueCommand.DisposeAsync(); await RecoverCommand.DisposeAsync();
+            closing = true; ObserveNotification(() => active?.Cancel()); await ReviewCommand.DisposeAsync(); await ContinueCommand.DisposeAsync(); await RecoverCommand.DisposeAsync();
             ReviewCommand.PropertyChanged -= CommandChanged; ContinueCommand.PropertyChanged -= CommandChanged; RecoverCommand.PropertyChanged -= CommandChanged;
             Set(DocumentSaveDialogState.Closed, "Окно проверки закрыто."); completion.TrySetResult();
         }
