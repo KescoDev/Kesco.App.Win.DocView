@@ -18,7 +18,7 @@ public sealed record DocumentSaveRemainder(Guid FirstOperationId, EditingDocumen
 /// <remarks>Created by the save composition with its actual durable journal. The editing queue registers
 /// every new remainder candidate before validation. Sixteen retained slots include failed candidates; no
 /// eviction or automatic replay. One active journal/discard action and sixteen waiting calls, with a
-/// two-minute deadline. Calls capture no UI context; callers own the returned tasks. Unknown first outcomes
+/// two-minute read/copy deadline and five-minute second-save deadline. Calls capture no UI context; callers own the returned tasks. Unknown first/second outcomes
 /// retain their lease. A normal runtime must refuse provider shutdown until explicit discard/transfer.
 /// In-memory ownership is not restart recovery; concrete second-save/show-copy capabilities remain separate.</remarks>
 public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger<DocumentSaveRemainders> logger,
@@ -45,6 +45,10 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         internal DocumentSaveArtifact? Remainder { get; set; }
         internal bool PreparationEnded { get; set; }
         internal List<IEditingArtifactLease> CopyCandidates { get; } = [];
+        internal DocumentSaveRequest? ReplacementRequest { get; set; }
+        internal bool ReplacementSubmitted { get; set; }
+        internal bool ReplacementNoEffects { get; set; }
+        internal DocumentSaveResult? ReplacementResult { get; set; }
     }
 
     /// <summary>Unresolved ownership count; runtime close must not dispose the artifact provider while nonzero.</summary>
@@ -78,6 +82,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
             var slot = Find(operationId);
             var entry = await evidence.ReadAsync(operationId, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); CheckJournal(slot, entry, completed: false);
+            await CheckReplacementDispositionAsync(slot, ct).ConfigureAwait(false);
             IEditingArtifactLease? lease; IEditingArtifactLease[] copies;
             lock (sync)
             {
@@ -190,7 +195,8 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
     }
 
     /// <summary>Owns admission/deadline/serialized dependency work; logs only operation IDs, timing and error types.</summary>
-    private async Task<T> RunAsync<T>(Guid operationId, string action, Func<CancellationToken, Task<T>> run, CancellationToken token)
+    private async Task<T> RunAsync<T>(Guid operationId, string action, Func<CancellationToken, Task<T>> run, CancellationToken token,
+        TimeSpan? timeout = null)
     {
         if (operationId == Guid.Empty) throw new ArgumentException("Missing remainder operation identity.");
         if (Interlocked.Increment(ref admitted) > MaximumSlots + 1)
@@ -202,7 +208,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
             { Interlocked.Decrement(ref admitted); throw new ObjectDisposedException(nameof(DocumentSaveRemainders)); }
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously); observations.Add(completion.Task);
         }
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token, lifetime.Token);
         bool acquired = false; var watch = Stopwatch.StartNew(); string outcome = "Failed";
         try

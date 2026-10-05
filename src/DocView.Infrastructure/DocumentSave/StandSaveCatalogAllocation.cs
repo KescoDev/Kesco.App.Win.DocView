@@ -30,13 +30,13 @@ internal static class StandSaveCatalogAllocation
         }
         StandCatalogSource? source = null;
         DocumentImageMetadata? priorImage = null;
-        if (request.Source is EditingDocumentSaveSource editing)
+        if (request.Source.CapturedEditingBaseline() is { } editing)
         {
-            Origin(current, editing.Baseline.Origin);
-            var actualImage = current.Images.SingleOrDefault(x => x.Metadata.ImageId == editing.Baseline.Image.ImageId)?.Metadata;
-            var actualProperties = current.Documents.SingleOrDefault(x => x.Metadata.DocumentId == editing.Baseline.Properties.DocumentId)?.Metadata;
+            Origin(current, editing.Origin);
+            var actualImage = current.Images.SingleOrDefault(x => x.Metadata.ImageId == editing.Image.ImageId)?.Metadata;
+            var actualProperties = current.Documents.SingleOrDefault(x => x.Metadata.DocumentId == editing.Properties.DocumentId)?.Metadata;
             if (actualImage is null || actualProperties is null) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-            if (actualImage != editing.Baseline.Image || !actualProperties.HasSameRevision(editing.Baseline.Properties) ||
+            if (actualImage != editing.Image || !actualProperties.HasSameRevision(editing.Properties) ||
                 actualImage.DocumentId != actualProperties.DocumentId) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             source = new(current.CatalogId, actualImage, actualProperties);
             if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) priorImage = actualImage;

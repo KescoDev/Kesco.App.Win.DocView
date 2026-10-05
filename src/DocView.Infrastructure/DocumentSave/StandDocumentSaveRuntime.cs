@@ -30,6 +30,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
         Content = new(boundary, boundary, renderer, logging.CreateLogger<DocumentContentCatalog>());
         ImageDeletion = new(boundary, logging.CreateLogger<DocumentImageDeletionService>(), owners);
+        RemainderReplacement = new(context, remainders, access, boundary, saves, owners);
     }
 
     /// <summary>Exact private catalog provenance required by every stand document/image/target read.</summary>
@@ -46,6 +47,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     public DocumentSaveCoordinator Saves { get; }
     /// <summary>Separately retained SavePart outputs; explicit resolution is required before provider shutdown.</summary>
     public DocumentSaveRemainders Remainders { get; }
+    /// <summary>Fresh review/one second save/exact recovery for the same private stand source; native replacement remains gated.</summary>
+    public DocumentSaveRemainderReplacement RemainderReplacement { get; }
     /// <summary>Current standalone image deletion and exact historical recovery; no physical deletion or native provider.</summary>
     public DocumentImageDeletionService ImageDeletion { get; }
     /// <summary>Current explicit creation facts and normalization/confirmation workflow for stand dialogs.</summary>

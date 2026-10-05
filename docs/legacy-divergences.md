@@ -2845,3 +2845,28 @@ DataAccess: только клиентский выбор перед подгот
 zero/out-of-range/overflow/overlaps/reordered/excluded input и сохранение raw text.
 Runtime/GUI/production parity пока не подтверждены.
 [Задание](features/document-save-subset-assignment.md).
+
+## DIV-130 — Сохранение остатка после закрытия исходного редактора
+
+Источник: DocControl.SaveNew2019–2237 показывает SaveChangesDialog и при Save
+записывает отдельно подготовленный imageModelAfterSave в прежний imageID/path.
+Этот путь не имеет modern shared draft registry: независимое окно могло бы
+продолжать редактировать уже заменённый вариант. Baseline cda8bc4, CP1251.
+
+Решение агента по делегированию любого DIV05.10.2026, до реализации: второй
+write допускается только при отсутствии открытого/открывающегося/закрывающегося
+редактора исходного варианта. Пользователь явно завершает его через save/discard/
+cancel, затем заново проверяет текущий source image и реквизиты. Короткая shared
+reservation защищает отсутствие владельца до наблюдаемого результата write.
+Busy не уничтожает черновик, остаток или подтверждение первого сохранения;
+unknown требует exact recovery, повторной отправки нет. Новое окно/редактор
+не получает старый checkpoint после замены файла.
+
+DataAccess: дополнительная клиентская координация не вводит SQL, поля,
+процедуры, новые audit assignments или иной native RPC. Native full remainder
+по-прежнему недоступен до подтверждения исходного контракта. На стенде выполняется
+отдельная private conditional replacement, без заявления production parity.
+После всей B13 logic/visual проверить dirty/clean/opening/retiring owner, race с
+новым acquire/stamp/preparation, Changed source, Busy/cancel/unknown и shutdown.
+Runtime/GUI/production parity пока не подтверждены.
+[Задание](features/document-save-subset-assignment.md).

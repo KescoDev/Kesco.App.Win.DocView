@@ -111,6 +111,12 @@ remain a union. This is a portable pre-preparation choice, with no SQL effects.
 Current fingerprints include129 entries. Independently owned remainder copies
 and reentrant MVVM command drain add no native write route or source checkpoint.
 
+DIV-130 adds owner-free client coordination for a distinct remainder second save.
+Prepared-remainder sources are accepted only by the private simulator replacement
+path and explicitly rejected by the native RPC builder. No native schema/columns/
+audit/person writes are introduced; the original full native remainder stays gated.
+Current fingerprints include130 entries; new B13 execution/GUI tests are pending.
+
 B13 source correction: SqlDocumentSaveFinalizationStore now confirms reduced
 DocImageFileUpdate replacement without SetDocPersons DML; full AddDBDoc insert
 omits that batch when personCount is zero, exactly as source. Unknown native

@@ -92,6 +92,12 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         try
         {
             token.ThrowIfCancellationRequested();
+            if (entry.Request.Source is PreparedRemainderDocumentSaveSource)
+            {
+                // Loan from the separate remainder owner; entry.Leases must never dispose this borrowed file.
+                var borrowed = RemainderOwner.LendReplacementArtifact(entry.Request);
+                token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(borrowed); return;
+            }
             if (entry.Request.Source is EditingDocumentSaveSource)
             {
                 var sharedOutput = await editingOwners!.PrepareSaveOutputAsync(entry.Request, entry, token).ConfigureAwait(false);

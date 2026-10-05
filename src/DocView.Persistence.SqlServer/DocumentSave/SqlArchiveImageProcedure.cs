@@ -23,6 +23,8 @@ internal static partial class SqlArchiveImageProcedure
     internal static ImmutableArray<DatabaseProcedureParameter> Build(DocumentSaveRequest request, DocumentSaveStage stage, string basename)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); ArgumentNullException.ThrowIfNull(stage);
+        if (request.Source is PreparedRemainderDocumentSaveSource)
+            throw new ArgumentException("A stand remainder cannot select the reduced native image RPC.");
         string format = ValidateOwnedStage(stage, basename);
         if (stage.ArchiveId != request.Intent.ArchiveId || stage.Artifact.Format != request.Selection.Format)
             throw new ArgumentException("Original save requires its captured archive/output format.");

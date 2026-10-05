@@ -43,7 +43,8 @@ public sealed record DocumentSaveIntent(DocumentSaveMode Mode, int ArchiveId, in
             Properties.Values.Number is null || Properties.Values.Number.Length > 50 ||
             Properties.Values.Description is null || Properties.Values.Description.Length > 500 ||
             Properties.Values.Date is { Year: < 1753 } ||
-            Properties.EditablePersonIds.IsDefaultOrEmpty || Properties.EditablePersonIds.Length > 1024 ||
+            Properties.EditablePersonIds.IsDefault || Mode != DocumentSaveMode.ReplaceImage && Properties.EditablePersonIds.IsEmpty ||
+            Properties.EditablePersonIds.Length > 1024 ||
             Properties.EditablePersonIds.Any(id => id <= 0) ||
             Properties.EditablePersonIds.Distinct().Count() != Properties.EditablePersonIds.Length ||
             (Mode == DocumentSaveMode.NewDocument ? DocumentId is not null : DocumentId is null) ||

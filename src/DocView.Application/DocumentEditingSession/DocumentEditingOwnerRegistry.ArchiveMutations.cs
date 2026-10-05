@@ -13,19 +13,30 @@ public sealed partial class DocumentEditingOwnerRegistry
     /// the registry. Caller owns/disposes the returned lease only after the provider has observed its outcome.</remarks>
     internal async Task<IAsyncDisposable> ReserveImageDeletionAsync(DocumentImageDeletionRequest request, CancellationToken token)
     {
-        request.Validate(); var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        request.Validate(); return await ReserveArchiveImageWriteAsync(request.ImageId, token).ConfigureAwait(false);
+    }
+
+    /// <summary>Protects owner-free original-image replacement for the separate remainder workflow(DIV-130).</summary>
+    internal Task<IAsyncDisposable> ReserveRemainderReplacementAsync(DocumentEditingAccess current, CancellationToken token) =>
+        ReserveArchiveImageWriteAsync(current.Image.ImageId, token);
+
+    /// <summary>Shares bounded owner-free write exclusion across deletion and remainder replacement, without source discard.</summary>
+    private async Task<IAsyncDisposable> ReserveArchiveImageWriteAsync(int imageId, CancellationToken token)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(imageId);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            if (disposed || Volatile.Read(ref closing) != 0 || owners.ContainsKey(request.ImageId) ||
-                archiveMutationReservations.ContainsKey(request.ImageId) || stampReservations.ContainsKey(request.ImageId) ||
-                uncertainStamps.ContainsKey(request.ImageId) || savePreparations.ContainsKey(request.ImageId) ||
+            if (disposed || Volatile.Read(ref closing) != 0 || owners.ContainsKey(imageId) ||
+                archiveMutationReservations.ContainsKey(imageId) || stampReservations.ContainsKey(imageId) ||
+                uncertainStamps.ContainsKey(imageId) || savePreparations.ContainsKey(imageId) ||
                 archiveMutationReservations.Count >= MaximumOwners)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-            archiveMutationReservations.Add(request.ImageId, completion);
+            archiveMutationReservations.Add(imageId, completion);
         }
         finally { gate.Release(); }
-        return new ImageDeletionReservation(this, request.ImageId, completion);
+        return new ImageDeletionReservation(this, imageId, completion);
     }
 
     /// <summary>Releases only the exact reservation and completes its shutdown observation after leaving the registry gate.</summary>

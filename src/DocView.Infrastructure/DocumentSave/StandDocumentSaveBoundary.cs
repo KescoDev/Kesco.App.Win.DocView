@@ -131,12 +131,12 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (request.Intent.PrintedFormId is { } form && state.Images.Any(x => x.Metadata.DocumentId == documentId && x.Metadata.PrintedFormId == form))
                 return Admission(DocumentSaveIssue.CapabilityUnavailable, []); // Deletion/history authority belongs to B13.02.
         }
-        if (request.Source is EditingDocumentSaveSource source)
+        if (request.Source.CapturedEditingBaseline() is { } source)
         {
-            RequireOrigin(state, source.Baseline.Origin);
-            var properties = RequireDocument(state, source.Baseline.Properties.DocumentId);
-            var image = state.Images.SingleOrDefault(x => x.Metadata.ImageId == source.Baseline.Image.ImageId)?.Metadata;
-            if (image != source.Baseline.Image || !properties.HasSameRevision(source.Baseline.Properties))
+            RequireOrigin(state, source.Origin);
+            var properties = RequireDocument(state, source.Properties.DocumentId);
+            var image = state.Images.SingleOrDefault(x => x.Metadata.ImageId == source.Image.ImageId)?.Metadata;
+            if (image != source.Image || !properties.HasSameRevision(source.Properties))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             if (properties.Signatures.Any(x => x.ImageId == image.ImageId || x.ImageId is null && x.SignedAt > image.ModifiedAt))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
@@ -152,6 +152,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (actual.DocumentId == request.Intent.DocumentId || !actual.HasSameRevision(link.Baseline))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
         }
+        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) return Admission(DocumentSaveIssue.None, []);
         ImmutableArray<DocumentPropertyIssue> confirmations;
         if (target is null)
         {

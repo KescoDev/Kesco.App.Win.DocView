@@ -186,6 +186,25 @@ Validation: focused format and verify passed; final full Release0warnings/errors
 command close fix. Plan consistency and129 exact DIV fingerprints passed.
 These are existing checks; new B13 copy/cleanup/ownership/GUI tests remain pending.
 
+Stand-only second-save logic now has a separate prepared-remainder source, pinned
+fresh current image/document review, actual owner-free reservation(DIV-130), one
+second submit and exact readonly recovery. Preparation borrows only the file owned
+by the exact submitted request, without disposing it on coordinator cleanup.
+Unknown second outcomes additionally block remainder discard; exact Completed/
+Aborted journal proof or an actual pre-admission rejection permits cleanup.
+Reopened decision state retains the observed second result. The first completed
+save remains independent; no old editor checkpoint, source cleanup or native RPC
+is inferred. Native builder explicitly rejects this stand source. Private stand
+replacement confirms metadata/persons without rewriting them; empty readonly
+person selection no longer blocks a file-only replacement. Original full native
+remainder/main capture, durable remainder restart recovery and desktop windows
+remain separate capabilities. Whole-stage supported logic/visual/tests/GUI pending.
+
+Validation of second-save wiring: focused format/verify passed; final full Release
+0warnings/errors5.79s. Existing architecture/MVVM/editor-state regressions35PASS,
+0SKIP/0FAIL9s. This is compilation/existing regression evidence, not new B13
+stand source-replacement, fault/recovery, UNC, GUI or production acceptance.
+
 Image-deletion logic slice: standalone current metadata removal and immutable
 historical proof share one private whole-record CAS; canonical ownership/files
 and previous save proofs are retained. Exact-ID recovery is read-only, deleted

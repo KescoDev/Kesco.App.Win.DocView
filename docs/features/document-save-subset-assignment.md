@@ -109,3 +109,26 @@ Close must publish command disposal ownership before cancellation or view events
 can reenter it. Cancellation/view callback failures are logged by type and cannot
 skip joining the running command or dispose its token source early. This is shared
 MVVM lifetime coordination, with no business-rule or DataAccess change.
+
+## Stand-only second-save composition
+
+The existing stand conditional replacement can consume an independently owned
+remainder through a distinct prepared-remainder source. This source is valid only
+for SimulatorDocumentContext and ReplaceImage; native/local routes remain gated,
+so it cannot select the reduced native RPC instead of the original full matrix.
+An opaque artifact alone grants nothing: the remainder owner must pin a new exact
+request after completed first-journal proof and fresh access to the original image.
+Preparation lends that file only to this pinned second request; normal cleanup
+must not dispose its borrowed remainder lease. Stand captures/readmission retain
+the actual current full document/image baseline, private pointer CAS and required
+readonly replacement finalization. No persons/property DML is added.
+
+The second workflow owns review/explicit warning confirmation, owner-free original
+image reservation (DIV-130), one submit and exact readonly recovery. A source image
+revision change is Conflict; changed document requisites need fresh review, never
+old metadata writes. Second failure/unknown preserves the first completion and
+remainder. After a submit the exact second identity is pinned; no repeated first
+or second dispatch. Success still does not checkpoint or mutate an old editor.
+Stand normal replacement preserves its current main/printed/storage facts; it
+does not claim legacy full native remainder parity. Original main capture and
+native master/conditional file contract remain prerequisites of that native route.

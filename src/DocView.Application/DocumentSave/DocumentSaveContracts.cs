@@ -10,6 +10,28 @@ public sealed record EditingDocumentSaveSource(Guid DraftId, long GraphRevision,
 /// <summary>Explicit registered client file; choosing it grants no archive authority or permission to delete it.</summary>
 public sealed record LocalDocumentSaveSource(EditingImportSelection Selection) : DocumentSaveSource;
 
+/// <summary>Borrowed immutable remainder artifact for a distinct stand-only conditional second save.</summary>
+/// <remarks>Only the actual remainder owner can lend the file to its pinned request. These scalar fields
+/// grant no lease, native RPC, source cleanup or checkpoint authority; native/local replacement is rejected.</remarks>
+public sealed record PreparedRemainderDocumentSaveSource(Guid FirstOperationId, DocumentSaveArtifact Artifact,
+    DocumentEditingAccess Baseline) : DocumentSaveSource
+{
+    /// <summary>Keeps source metadata and integrity fingerprints out of incidental diagnostics.</summary>
+    public override string ToString() => nameof(PreparedRemainderDocumentSaveSource);
+}
+
+/// <summary>Neutral captured source-baseline mapping for save admission/allocation, without reopening an editor or granting file access.</summary>
+public static class DocumentSaveSources
+{
+    /// <summary>Returns the already captured editing facts for shared or prepared-remainder sources; picker input has none.</summary>
+    public static DocumentEditingAccess? CapturedEditingBaseline(this DocumentSaveSource source) => source switch
+    {
+        EditingDocumentSaveSource editing => editing.Baseline,
+        PreparedRemainderDocumentSaveSource prepared => prepared.Baseline,
+        _ => null
+    };
+}
+
 /// <summary>Captured direct-link target to finalize with the saved identity; no synthetic source document ID.</summary>
 public sealed record DocumentSaveLink(DocumentLinkScope Target, DocumentPropertySnapshot Baseline,
     CatalogLinkDirection Direction, int? FieldId);
@@ -64,6 +86,18 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
             case LocalDocumentSaveSource local when local.Selection is { Id: var id } && id != Guid.Empty:
                 if (!Selection.EditingPages.IsEmpty) throw new ArgumentException("A client source requires inspected source indices.");
                 if (Intent.Mode == DocumentSaveMode.ReplaceImage) throw new ArgumentException("Replacement needs a full captured archive baseline.");
+                break;
+            case PreparedRemainderDocumentSaveSource prepared when prepared.FirstOperationId != Guid.Empty &&
+                prepared.FirstOperationId != OperationId && prepared.Baseline is { Origin: SimulatorDocumentContext, Image: not null, Properties: not null } baseline:
+                ArgumentNullException.ThrowIfNull(prepared.Artifact);
+                prepared.Artifact.Validate();
+                if (Intent.Mode != DocumentSaveMode.ReplaceImage || DestinationOrigin != baseline.Origin ||
+                    baseline.Properties.ActorId != ActorId || baseline.Image.DocumentId != Intent.DocumentId ||
+                    baseline.Image.ImageId != Intent.ImageId || baseline.Properties.DocumentId != baseline.Image.DocumentId ||
+                    DestinationBaseline is null || !baseline.Properties.HasSameRevision(DestinationBaseline) ||
+                    Selection.Format != prepared.Artifact.Format || !Selection.EditingPages.IsEmpty || !Selection.ClientPageIndices.IsEmpty ||
+                    Selection.Options is not null || Selection.Fragment is not null || !Links.IsEmpty || Fax is not null || PostSave is not null)
+                    throw new ArgumentException("Invalid stand remainder replacement binding.");
                 break;
             default: throw new ArgumentException("Invalid captured save source.");
         }
