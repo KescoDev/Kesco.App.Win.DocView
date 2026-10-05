@@ -17,7 +17,8 @@ namespace DocView.Application;
 /// it explicitly before artifact-provider shutdown. A missing remainder owner rejects preparation.</remarks>
 public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, IEditingArtifactOutputPreparer outputs,
     ILogger<DocumentSavePreparation> logger, DocumentEditingOwnerRegistry? editingOwners = null,
-    DocumentSaveRemainders? remainders = null, IDocumentSaveFaxSourceReader? faxSources = null) : IDocumentSavePreparation
+    DocumentSaveRemainders? remainders = null, IDocumentSaveFaxSourceReader? faxSources = null,
+    DocumentAcquisitionEditingOwners? acquisitionOwners = null) : IDocumentSavePreparation
 {
     private const int MaximumOperations = 16;
     private readonly IEditingArtifactProvider artifactProvider = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
@@ -50,6 +51,8 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         if (request.Source is EditingDocumentSaveSource && editingOwners is null)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         if (request.Source is AcquiredFaxDocumentSaveSource && faxSources is null)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        if (request.Source is EditedAcquiredFaxDocumentSaveSource && acquisitionOwners is null)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         lock (sync)
         {
@@ -100,9 +103,11 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
                 var borrowed = RemainderOwner.LendReplacementArtifact(entry.Request);
                 token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(borrowed); return;
             }
-            if (entry.Request.Source is EditingDocumentSaveSource)
+            if (entry.Request.Source is EditingDocumentSaveSource or EditedAcquiredFaxDocumentSaveSource)
             {
-                var sharedOutput = await editingOwners!.PrepareSaveOutputAsync(entry.Request, entry, token).ConfigureAwait(false);
+                var sharedOutput = entry.Request.Source is EditedAcquiredFaxDocumentSaveSource
+                    ? await acquisitionOwners!.PrepareSaveOutputAsync(entry.Request, entry, token).ConfigureAwait(false)
+                    : await editingOwners!.PrepareSaveOutputAsync(entry.Request, entry, token).ConfigureAwait(false);
                 Validate(sharedOutput, token);
                 var artifact = new DocumentSaveArtifact(sharedOutput.Id, sharedOutput.PreferredOutput, sharedOutput.NativePages.Length, sharedOutput.Bytes, sharedOutput.Sha256);
                 artifact.Validate();

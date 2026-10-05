@@ -24,7 +24,7 @@ public sealed partial class StandDocumentSaveBoundary
                 if (actual.Identities != content.Identities || actual.Image != content.Image || !actual.Properties.HasSameRevision(content.Properties) ||
                     operation.Completed != completed || !SameIntent(operation.Intent, request.Intent) ||
                     operation.Required != request.Required || operation.Fax != request.Fax || operation.Links.Length != request.Links.Length ||
-                    operation.FaxSourceId != (request.Source as AcquiredFaxDocumentSaveSource)?.SourceId)
+                    operation.FaxSourceId != request.Source.CapturedAcquisition()?.SourceId)
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
                 foreach (var link in request.Links)
                 {

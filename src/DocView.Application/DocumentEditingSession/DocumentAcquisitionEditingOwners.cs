@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Collections.Immutable;
 using System.Threading.Channels;
 using DocView.Domain;
 using Microsoft.Extensions.Logging;
@@ -41,6 +42,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
     { SingleReader = true, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
     // Only the consumer changes this source map; actual sessions serialize their own page graph independently.
     private readonly Dictionary<Guid, DocumentAcquisitionEditingOwner> owners = [];
+    private ImmutableHashSet<Guid> occupiedSources = ImmutableHashSet<Guid>.Empty;
     // Protects admission/drain publication, never callbacks, source preparation or session queue awaits.
     private readonly object admissionSync = new();
     private readonly Task consumer;
@@ -55,6 +57,12 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger)); consumer = Task.Run(ConsumeAsync);
     }
 
+    /// <summary>Composition-only identity check for the actual root; this grants no archive/database permission.</summary>
+    public bool BelongsTo(DocumentEditingOwnerRegistry parent) => ReferenceEquals(Parent, parent);
+    /// <summary>Bounded local opening/published/closing hint; read without awaiting this queue from a boundary gate.</summary>
+    /// <remarks>Only denies a conflicting unmodified source save. It is not authority or a cross-process claim.</remarks>
+    public bool IsSourceOccupied(Guid sourceId) => Volatile.Read(ref occupiedSources).Contains(sourceId);
+
     /// <summary>Gets one exact shared source draft or opens its independently inspected working copy once.</summary>
     public Task<DocumentAcquisitionEditingOpenResult> GetOrOpenAsync(AcquiredFaxDocumentSaveSource source, CancellationToken token)
     {
@@ -67,17 +75,22 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
                 return new(DocumentEditingAvailability.Available, prior);
             }
             if (owners.Count >= 8) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-            var opened = await factory.OpenAsync(source, ct).ConfigureAwait(false);
-            if (opened.Availability != DocumentEditingAvailability.Available)
+            Volatile.Write(ref occupiedSources, occupiedSources.Add(source.SourceId));
+            try
             {
-                if (opened.Session is not null) throw new InvalidDataException("Unavailable acquisition opening returned a session.");
-                return new(opened.Availability);
+                var opened = await factory.OpenAsync(source, ct).ConfigureAwait(false);
+                if (opened.Availability != DocumentEditingAvailability.Available)
+                {
+                    if (opened.Session is not null) throw new InvalidDataException("Unavailable acquisition opening returned a session.");
+                    return new(opened.Availability);
+                }
+                var session = opened.Session ?? throw new InvalidDataException("Acquisition opening omitted its owner.");
+                var owner = new DocumentAcquisitionEditingOwner(source, session);
+                // Transfer is recorded before any handle publication. Late cancellation cannot orphan this running session.
+                owners.Add(source.SourceId, owner);
+                return new(DocumentEditingAvailability.Available, owner);
             }
-            var session = opened.Session ?? throw new InvalidDataException("Acquisition opening omitted its owner.");
-            var owner = new DocumentAcquisitionEditingOwner(source, session);
-            // Transfer is recorded before any handle publication. Late cancellation cannot orphan this running session.
-            owners.Add(source.SourceId, owner);
-            return new(DocumentEditingAvailability.Available, owner);
+            finally { if (!owners.ContainsKey(source.SourceId)) Volatile.Write(ref occupiedSources, occupiedSources.Remove(source.SourceId)); }
         }, token, allowParentClose: false);
     }
 
@@ -87,6 +100,31 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(source); source.Validate(); ArgumentOutOfRangeException.ThrowIfNegative(expectedRevision);
         return Enqueue("Close", source.SourceId, ct => CloseCoreAsync(source, expectedRevision, discardDraft, ct), token, allowParentClose: true);
+    }
+
+    /// <summary>Registry-only exact draft transfer serialized with open/close; receiver owns new output before validation.</summary>
+    /// <remarks>Called by B13 preparation. The session's page queue serializes actual graph/revision and owns source
+    /// borrowing through codec exit. This registry queue keeps close behind transfer; no draft reopen or checkpoint.</remarks>
+    internal Task<IEditingArtifactLease> PrepareSaveOutputAsync(DocumentSaveRequest request, IDocumentSaveArtifactReceiver receiver, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request); request.Validate(); ArgumentNullException.ThrowIfNull(receiver);
+        if (request.Source is not EditedAcquiredFaxDocumentSaveSource source)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        return Enqueue<IEditingArtifactLease>("PrepareSave", source.Acquisition.SourceId, async ct =>
+        {
+            if (!owners.TryGetValue(source.Acquisition.SourceId, out var owner) || owner.DraftId != source.DraftId ||
+                !SameSource(owner.Source, source.Acquisition)) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            var result = await owner.Session.ExecuteAsync(new PrepareEditingSave(request, receiver), ct).ConfigureAwait(false);
+            if (result.SavePrepared is { } output && result.Outcome == EditingRequestOutcome.Unchanged) return output;
+            throw new DocumentSaveOperationException(result.SaveIssue ?? result.Outcome switch
+            {
+                EditingRequestOutcome.Busy => DocumentSaveIssue.Busy,
+                EditingRequestOutcome.Cancelled => DocumentSaveIssue.Cancelled,
+                EditingRequestOutcome.TimedOut => DocumentSaveIssue.TimedOut,
+                EditingRequestOutcome.Unavailable or EditingRequestOutcome.StateChanged or EditingRequestOutcome.Closed => DocumentSaveIssue.Conflict,
+                _ => DocumentSaveIssue.DependencyFailed
+            });
+        }, token, allowParentClose: false);
     }
 
     /// <summary>Parent-only clean closure behind accepted openings; queue stays alive after refusal or successful group closure.</summary>
@@ -164,7 +202,8 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         if (result.State is null && !discard) return new(EditingRequestOutcome.DraftDecisionRequired,
             Error: "Состояние входного черновика неизвестно. Требуется явное решение о закрытии.");
         await owner.Session.DisposeAsync().ConfigureAwait(false);
-        owners.Remove(source.SourceId); return result;
+        owners.Remove(source.SourceId);
+        Volatile.Write(ref occupiedSources, occupiedSources.Remove(source.SourceId)); return result;
     }
 
     /// <summary>Never silently discards dirty/unknown state; changed revision refuses the compound root close.</summary>

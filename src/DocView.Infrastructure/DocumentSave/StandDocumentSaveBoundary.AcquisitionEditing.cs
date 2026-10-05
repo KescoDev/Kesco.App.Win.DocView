@@ -15,6 +15,8 @@ public sealed partial class StandDocumentSaveBoundary
             try { _ = RequireFaxSource(current.State, source); }
             catch (DocumentSaveOperationException failure) when (failure.Issue == DocView.Domain.DocumentSaveIssue.Denied)
             { return DocumentEditingAvailability.Denied; }
+            if (current.State.Operations.Any(value => value.FaxSourceId == source.SourceId))
+                return DocumentEditingAvailability.Conflict;
             return ReadFaxFacts(current.State, source.Capture.Facts.Fax) == source.Capture.Facts
                 ? DocumentEditingAvailability.Available : DocumentEditingAvailability.Conflict;
         }, token);

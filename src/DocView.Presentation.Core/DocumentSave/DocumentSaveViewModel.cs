@@ -22,6 +22,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     private readonly DocumentSaveBackend backend;
     private readonly ILogger logger;
     private readonly EditorArchiveSaveIntent? editingSource;
+    private readonly EditorAcquisitionSaveIntent? acquisitionEditingSource;
     private bool editingSourceConsumed;
     private Guid? submittedOperation;
     private DocumentSaveRequiredSteps submittedRequired;
@@ -34,7 +35,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     public DocumentSaveViewModel(DocumentCreationReviewService review, DocumentSaveCoordinator saves,
         IDocumentSaveInteraction interaction, int actorId, int archiveId, DocumentReadContext origin,
         DocumentSaveBackend backend, DocumentPropertyDraft initial, DocumentSaveDialogServices defaults,
-        ILogger<DocumentSaveViewModel> logger, EditorArchiveSaveIntent? editingSource = null)
+        ILogger<DocumentSaveViewModel> logger, EditorArchiveSaveIntent? editingSource = null,
+        EditorAcquisitionSaveIntent? acquisitionEditingSource = null)
     {
         if (actorId <= 0 || archiveId <= 0 || !Enum.IsDefined(backend) ||
             (backend == DocumentSaveBackend.SimulatorArchive) != (origin is SimulatorDocumentContext) ||
@@ -52,10 +54,19 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         editingSource?.Validate();
         if (editingSource is not null && (editingSource.Source.Baseline.Origin != origin || editingSource.Source.Baseline.Properties.ActorId != actorId))
             throw new ArgumentException("Editing save source belongs to another scope.");
+        acquisitionEditingSource?.Validate();
+        if (acquisitionEditingSource is not null && (editingSource is not null ||
+            defaults.AcquiredFaxSource is not { } original ||
+            acquisitionEditingSource.Source.Acquisition.SourceId != original.SourceId ||
+            acquisitionEditingSource.Source.Acquisition.Artifact != original.Artifact ||
+            acquisitionEditingSource.Source.Acquisition.Capture.Facts != original.Capture.Facts))
+            throw new ArgumentException("Acquisition editing source differs from the registered original.");
         this.editingSource = editingSource;
+        this.acquisitionEditingSource = acquisitionEditingSource;
         if (editingSource is not null) Format = editingSource.Selection.Format;
         if (defaults.AcquiredFaxSource is { } faxSource)
         { Format = faxSource.Artifact.Format; Status = "Заполните реквизиты сохранения факса."; }
+        if (acquisitionEditingSource is not null) Format = acquisitionEditingSource.Selection.Format;
         LoadDefaultsCommand = new((_, ct) => LoadDefaultsAsync(ct), logger,
             _ => !closing && !DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy);
         RefreshTypeCommand = new((_, ct) => RefreshTypeAsync(ct), logger, _ => CanEditRequisites && Input.Values.TypeId > 0);
@@ -96,7 +107,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     /// <summary>Actual transfer time for the separate scan label, never the editable document date.</summary>
     public DateTime? FaxTransferEndedAt => defaults.AcquiredFaxSource?.Capture.Facts.TransferEndedAt;
     /// <summary>This dialog borrows an exact shared editing graph; it cannot substitute a picked local file.</summary>
-    public bool UsesEditingSource => editingSource is not null;
+    public bool UsesEditingSource => editingSource is not null || acquisitionEditingSource is not null;
     /// <summary>Captured optional paper-original location; it is not a filesystem archive path or authority.</summary>
     public int? OriginalStorageId { get; private set; }
     /// <summary>Complete private ordered base/result targets and baselines; changed targets require current admission.</summary>
@@ -207,10 +218,12 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             request.Token.ThrowIfCancellationRequested();
             var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, storage,
                 current.Review.Validation.Candidate);
-            DocumentSaveSource source = (DocumentSaveSource?)defaults.AcquiredFaxSource ?? (DocumentSaveSource?)editingSource?.Source ??
+            DocumentSaveSource source = (DocumentSaveSource?)acquisitionEditingSource?.Source ??
+                (DocumentSaveSource?)defaults.AcquiredFaxSource ?? (DocumentSaveSource?)editingSource?.Source ??
                 new LocalDocumentSaveSource(choice!.Registration.Selection);
-            var output = editingSource is null ? new DocumentSaveSelection(format, [], []) : editingSource.Selection with
-            { Format = format, Options = editingSource.Selection.Options is { } policies ? policies with { Format = format } : null };
+            var recipe = acquisitionEditingSource?.Selection ?? editingSource?.Selection;
+            var output = recipe is null ? new DocumentSaveSelection(format, [], []) : recipe with
+            { Format = format, Options = recipe.Options is { } policies ? policies with { Format = format } : null };
             var save = new DocumentSaveRequest(operation, actorId, origin, null, source, intent,
                 output, links, defaults.AcquiredFaxSource?.Capture.Facts.Fax, warnings)
             { PostSave = options };

@@ -6,8 +6,9 @@
 список и не означают functional/production parity.
 
 - Довести оставшуюся доступную логику маршрутов; никакого повторного файлового
-  dispatch при неизвестном исходе. Изменённый локальный факс пока требует отдельного
-  владельца; native acquisition/file discovery остаётся отдельной capability.
+  dispatch при неизвестном исходе. Изменённый факс имеет общий acquisition-owner
+  и typed SaveAll transfer; его desktop composition ещё не подключена.
+  Native acquisition/file discovery остаётся отдельной capability.
 - Подключить конкретные окна/команды SaveAll, SavePart, ChangeFile, CopyImage,
   AddDB/Similar, выбор судьбы остатка, отдельную копию и recovery. Затем привести
   композицию к legacy; portable ViewModels ещё не означают desktop integration.
@@ -31,9 +32,15 @@ inspection/authority/ownership transfer, with full-page cache off. Stand recheck
 metadata-only and sees current association. Runtime now composes a separate bounded
 shared source-GUID registry with actual borrowed draft handles and conditional close.
 Parent close admission covers both groups; acquisition dirty/unknown refusal does not
-dispose the parent or child's queue. Output/save capture and actual desktop
-composition are still pending; this is not working edited
-fax save. [Assignment](document-save-acquisition-editing-assignment.md), DIV-133.
+dispose the parent or child's queue. Exact draft/revision SaveAll transfer now uses
+the original shared page consumer and registers new output ownership before
+validation. Portable creation dialog accepts the edited capture, preserves original
+fax defaults/date/association, and cannot substitute picker input. A lock-free bounded
+occupied-source hint denies unmodified save while a draft opens/is owned; actual
+reserved source operation denies further acquisition authority. No boundary gate
+awaits the child queue. Subsets/fragments/remainders stay unavailable for this route.
+Actual desktop composition and new functional acceptance remain pending; this is
+not production fax-save parity. [Assignment](document-save-acquisition-editing-assignment.md), DIV-133.
 Validation: focused format/verify passed; full Release0warnings/errors4.75s;
 50existing architecture/MVVM/editor-state/session regressions PASS/0SKIP/0FAIL1s;
 plan consistency and133 DIV fingerprints passed. New acquisition editing/save/
@@ -41,6 +48,9 @@ worker/GUI acceptance has not run; native file capability remains unavailable.
 Shared registry validation: focused format/verify passed; full Release0warnings/
 errors3.92s;59existing architecture/MVVM/editor-state/session/host regressions
 PASS/0SKIP/0FAIL1s. This does not establish acquisition registry/worker/GUI acceptance.
+Edited transfer validation: full Release0warnings/errors6.89s;59existing
+architecture/MVVM/editor-state/session/host regressions PASS/0SKIP/0FAIL1s;
+plan consistency passed. New edited-fax functional/worker/GUI acceptance is pending.
 
 Trusted stand fax fixture composition05.10.2026: runtime now owns a bounded async
 provisioning queue using actual inspected provider leases and original source

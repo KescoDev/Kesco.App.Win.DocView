@@ -21,7 +21,12 @@ internal interface IDocumentSaveArtifactReceiver
 internal sealed record PrepareEditingSave(DocumentSaveRequest Request, IDocumentSaveArtifactReceiver Receiver) : EditingRequest, IEditingRevisionRequest
 {
     /// <summary>Captured graph revision checked by the existing queue before preparation begins.</summary>
-    public long ExpectedRevision => ((EditingDocumentSaveSource)Request.Source).GraphRevision;
+    public long ExpectedRevision => Request.Source switch
+    {
+        EditingDocumentSaveSource archive => archive.GraphRevision,
+        EditedAcquiredFaxDocumentSaveSource acquisition => acquisition.GraphRevision,
+        _ => throw new InvalidOperationException("Save preparation requires a captured editing revision.")
+    };
 }
 
 public sealed partial class DocumentEditingSession
@@ -37,11 +42,18 @@ public sealed partial class DocumentEditingSession
     private async Task<IEditingArtifactLease> PrepareSaveOutputAsync(PrepareEditingSave action, CancellationToken token)
     {
         action.Request.Validate();
-        if (access is null || action.Request.Source is not EditingDocumentSaveSource source || source.DraftId != DraftId ||
+        if (action.Request.Source is EditedAcquiredFaxDocumentSaveSource edited && sourceAuthority.Acquisition is { } acquisition && access is null)
+        {
+            if (edited.DraftId != DraftId || edited.GraphRevision != graph.Revision ||
+                !DocumentAcquisitionEditingOwners.SameSource(edited.Acquisition, acquisition))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+        }
+        else if (access is null || action.Request.Source is not EditingDocumentSaveSource source || source.DraftId != DraftId ||
             source.Baseline.Origin != access.Origin || source.Baseline.Image != access.Image ||
             !source.Baseline.Properties.HasSameRevision(access.Properties) || source.GraphRevision != graph.Revision)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-        if (access.Properties.Signatures.IsDefault || access.Properties.Signatures.Any(signature => signature.ImageId == access.Image.ImageId) ||
+        if (access is { } archived && (archived.Properties.Signatures.IsDefault ||
+            archived.Properties.Signatures.Any(signature => signature.ImageId == archived.Image.ImageId)) ||
             provider is not IEditingArtifactOutputPreparer outputs)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         var snapshot = Capture().Graph;

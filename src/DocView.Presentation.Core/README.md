@@ -1,5 +1,11 @@
 # DocView.Presentation.Core
 
+EditorAcquisitionSaveIntent captures SaveAll of a shared acquisition revision.
+DocumentSaveViewModel requires matching original registered fax defaults, prefers
+the edited source, preserves format policies and prevents picker substitution. It
+never creates an archive key or checkpoints/discards the source after positive IDs.
+Concrete acquisition/editor windows and whole-stage acceptance are still pending.
+
 DocumentSaveViewModel accepts an optional registered acquisition through its dialog
 services. It cannot replace it with picker input or mix it with an archive editing
 source. Fax people are applied once after template loading; transfer time is separate

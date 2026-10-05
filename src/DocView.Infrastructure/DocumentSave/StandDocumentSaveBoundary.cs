@@ -24,6 +24,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
     private readonly string standRoot;
     private StandSaveDirectory directory;
     private DocumentEditingOwnerRegistry? editingRegistry;
+    private DocumentAcquisitionEditingOwners? acquisitionEditingOwners;
     private readonly Func<StandSaveFaultPoint, Guid, CancellationToken, Task>? fault;
     // Serializes this owner's state transitions. Repository CAS protects the same private catalog across processes.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -64,6 +65,16 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         ArgumentNullException.ThrowIfNull(value);
         var prior = Interlocked.CompareExchange(ref editingRegistry, value, null);
         if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("The editing registry is already bound.");
+    }
+
+    /// <summary>Binds actual root acquisition owners once; local occupancy is a denial hint without queue waits under this boundary.</summary>
+    public void ConfigureAcquisitionEditingOwners(DocumentAcquisitionEditingOwners value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var parent = Volatile.Read(ref editingRegistry);
+        if (parent is null || !value.BelongsTo(parent)) throw new InvalidOperationException("Acquisition owners belong to another root.");
+        var prior = Interlocked.CompareExchange(ref acquisitionEditingOwners, value, null);
+        if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("Acquisition owners are already bound.");
     }
 
     /// <summary>Explicitly creates or reopens the private empty namespace; malformed/foreign catalogs never reset.</summary>
@@ -128,9 +139,11 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         if (request.DestinationOrigin is not null) RequireOrigin(state, request.DestinationOrigin);
         if (request.Fax is not null)
         {
-            if (request.Source is not AcquiredFaxDocumentSaveSource acquisition)
+            if (request.Source.CapturedAcquisition() is not { } acquisition)
                 return Admission(DocumentSaveIssue.CapabilityUnavailable, []);
             _ = RequireFaxSource(state, acquisition);
+            if (request.Source is AcquiredFaxDocumentSaveSource && Volatile.Read(ref acquisitionEditingOwners)?.IsSourceOccupied(acquisition.SourceId) == true)
+                return Admission(DocumentSaveIssue.Busy, []);
             if (state.Faxes.Any(value => value.FaxId == request.Fax.FaxId) ||
                 state.Operations.Any(value => value.Fax?.FaxId == request.Fax.FaxId && value.OperationId != request.OperationId &&
                     value.Phase != StandCatalogSavePhase.Finalized))

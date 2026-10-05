@@ -23,6 +23,13 @@ public sealed record PreparedRemainderDocumentSaveSource(Guid FirstOperationId, 
 /// <summary>Neutral captured source-baseline mapping for save admission/allocation, without reopening an editor or granting file access.</summary>
 public static class DocumentSaveSources
 {
+    /// <summary>Returns the original registered acquisition for raw or shared edited fax input, never a saved archive baseline.</summary>
+    public static AcquiredFaxDocumentSaveSource? CapturedAcquisition(this DocumentSaveSource source) => source switch
+    {
+        AcquiredFaxDocumentSaveSource acquisition => acquisition,
+        EditedAcquiredFaxDocumentSaveSource edited => edited.Acquisition,
+        _ => null
+    };
     /// <summary>Returns the already captured editing facts for shared or prepared-remainder sources; picker input has none.</summary>
     public static DocumentEditingAccess? CapturedEditingBaseline(this DocumentSaveSource source) => source switch
     {
@@ -85,6 +92,17 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
                     Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage ||
                     !Selection.EditingPages.IsEmpty)
                     throw new ArgumentException("Invalid acquired-fax source binding.");
+                break;
+            case EditedAcquiredFaxDocumentSaveSource editedFax:
+                editedFax.Validate();
+                var originalFax = editedFax.Acquisition;
+                if (originalFax.SourceId == OperationId || editedFax.DraftId == OperationId ||
+                    originalFax.Capture.Facts.ActorId != ActorId || originalFax.Capture.Facts.Fax != Fax ||
+                    originalFax.Capture.Facts.Origin is SimulatorDocumentContext && originalFax.Capture.Facts.Origin != DestinationOrigin ||
+                    originalFax.Capture.Facts.Origin is not SimulatorDocumentContext && DestinationOrigin is SimulatorDocumentContext ||
+                    Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage ||
+                    !Selection.ClientPageIndices.IsEmpty || !Selection.EditingPages.IsEmpty || Selection.Fragment is not null || Selection.RetainPageRemainder)
+                    throw new ArgumentException("Edited fax requires exact SaveAll acquisition binding.");
                 break;
             case EditingDocumentSaveSource edit when edit.DraftId != Guid.Empty && edit.GraphRevision >= 0 &&
                 edit.Baseline is not null && edit.Baseline.Properties.ActorId == ActorId:

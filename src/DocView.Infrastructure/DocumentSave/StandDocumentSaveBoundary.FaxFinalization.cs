@@ -13,7 +13,7 @@ public sealed partial class StandDocumentSaveBoundary
     private Task<StandCatalogRevision> CompleteFaxAsync(StandCatalogRevision current,
         StandCatalogOperation operation, DocumentSaveRequest request, CancellationToken token)
     {
-        if (request.Source is not AcquiredFaxDocumentSaveSource captured || request.Fax is not { } fax ||
+        if (request.Source.CapturedAcquisition() is not { } captured || request.Fax is not { } fax ||
             operation.FaxSourceId != captured.SourceId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         _ = RequireFaxSource(current.State, captured);

@@ -1,5 +1,12 @@
 # DocView.Application
 
+EditedAcquiredFaxDocumentSaveSource captures an actual shared unarchived draft and
+revision separately from the original registered fax descriptor. SaveAll preparation
+uses that owner's existing page queue, transfers newly encoded output before checking
+it, and preserves dirty/history. No fictitious archive baseline or source lease is
+transferred to Presentation. Acquisition subset/remainder routes remain unavailable.
+See [acquisition assignment](../../docs/features/document-save-acquisition-editing-assignment.md).
+
 The shared editing registry reserves absence of all affected printed-form owners
 atomically (DIV-131). The root's save boundary holds that bounded group across its
 one observed dispatch; Busy never discards a draft. Shutdown joins the single group

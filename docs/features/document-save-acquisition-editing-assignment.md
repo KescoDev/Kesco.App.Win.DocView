@@ -49,6 +49,57 @@ actual owned prepared content; native file capability remains unavailable.
 
 ## Acceptance after logic/visual
 
+### Common editor/view lifetime detail before step8 code
+
+Introduce a small borrowed-draft Application interface for actual DraftId/Lifetime/
+Execute/Subscribe only; both existing archive owner and acquisition owner implement
+it. The presentation host keeps separate archive-image and acquisition-source maps
+under its same bounded context-owned queue. A view has a common draft handle and
+an optional actual archive key or original acquisition source, never a fabricated
+key. Existing archived public entry points keep their behavior and guards.
+
+Reuse last-view review/conditional close and collect-all-before-close shutdown for
+both maps. Draft review supplies nullable archive key plus original acquisition;
+the WPF owner resolver handles both explicitly. Signature preparation always refuses
+acquisition identity; archive scope signing scans archive entries only. Host close
+calls the correct registry, retains refused/failed registrations, and lets the root
+combined registry own final artifact teardown. Multiple acquisition views share one
+draft with independent page selection/viewport and subscription lifetimes.
+
+The common editor ViewModel sends all page/render/annotation commands through its
+borrowed draft. Archive capture/navigation/signature reject absent archive identity
+before accessing it. A separate metadata-only CaptureAcquisitionSave captures
+SaveAll at the exact current published graph revision, verifies at least one included
+page via the existing graph policy, and creates EditorAcquisitionSaveIntent. It never
+captures a subset, performs output/IO, resets dirty or grants save authority.
+
+### Edited save transfer detail before step6 code
+
+This slice enables SaveAll of the current included acquisition graph only. Explicit
+page subset/fragment/retained remainder stays unavailable until the separate legacy
+SavePart fax contract is assigned; do not silently associate a full acquisition to
+an arbitrary fragment. Format/output policies remain captured and independently
+verified. Source metadata and encoded output are separate identities/descriptors.
+
+Use a distinct edited-fax source (actual draft/revision/original registered source),
+with the common exact acquisition binding helper for admission/allocation/fax proof.
+The child registry serializes output transfer with close/open; page consumer validates
+original source plus exact graph before generating new independently owned output.
+Immediate receiver registration survives every later cancellation/validation error.
+Archive-only signatures/stamps/baselines remain archive-only; native SQL stays gated.
+
+Publish a bounded immutable local occupied-source hint before acquisition factory
+open and retain it through actual close. Unmodified fax save rejects an occupied
+source to avoid ignoring edits. Never await child queue while holding the boundary
+gate (factory authorization uses that gate). Actual Reserved source operation denies
+new acquisition authority, closing the last-review/open race without DB fields.
+Hints deny conflicting local actions; they never grant SQL/file authorization or
+cross-process editor claims. Private catalog CAS/current source facts remain authority.
+
+Pass edited capture/selection through the existing portable new-document dialog;
+original transfer date/defaults remain separate from document date. No picker
+substitution, automatic retry, source discard or dirty checkpoint on positive IDs.
+
 ### Shared acquisition lifetime detail before step5 code
 
 Use an acquisition-specific borrowed owner (actual source/draft/lifetime), never an

@@ -104,13 +104,14 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<DocumentAcquisitionEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>());
             acquisitionOwners = new(owners, acquisitionFactory, logging.CreateLogger<DocumentAcquisitionEditingOwners>());
             owners.ConfigureAcquisitionOwners(acquisitionOwners);
+            boundary.ConfigureAcquisitionEditingOwners(acquisitionOwners);
             var staging = new StandDocumentSaveStaging(artifacts, options.WorkerExecutable,
                 logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
             var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,
                 logging.CreateLogger<ProcessDocumentSaveJournal>(), options.JournalRoot);
             remainders = new DocumentSaveRemainders(journal, logging.CreateLogger<DocumentSaveRemainders>(), provider, provider, boundary);
             await remainders.RestoreAsync(linked.Token).ConfigureAwait(false);
-            var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners, remainders, boundary);
+            var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners, remainders, boundary, acquisitionOwners);
             saves = new(boundary, preparation, staging, journal, boundary, boundary, new StandFollowUps(context),
                 logging.CreateLogger<DocumentSaveCoordinator>());
             renderer = new(boundary, context, provider, logging.CreateLogger<StandDocumentPageRenderer>());
