@@ -1,5 +1,12 @@
 # DocView.DataAccess
 
+IBoundedProcedureQueryExecutor retains the exact original read-only RPC/scalar
+wire contract when server paging would require replacing a procedure. Sequential
+async consumption bounds materialization to at most4096 rows and rejects overflow
+or late faults without partial results. It permits no mutation/file workflows,
+outer/ambient transaction, retry or escaping connection/reader. B13 functional
+acceptance remains pending; [source assignment](../../docs/features/document-creation-similar-assignment.md).
+
 Техническая сборка исполнения БД. Единственная точка SqlConnection, ADO.NET,
 Dapper, command timeout, отмены и обработки ошибок SqlClient. Используется
 Persistence.SqlServer через IDatabaseExecutor; не зависит от Domain,

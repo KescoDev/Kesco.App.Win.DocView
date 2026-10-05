@@ -15,7 +15,7 @@ apphosts и общий private .NET runtime; это ранняя упаковк�
 реализованную логику, оставшиеся adapters/visual/tests и production master gates.
 После supported-capability B12 приёмки миграция продолжается по этому заданию.
 
-[Аудит DIV-001–123 и DataAccess-контрактов](audits/div-dataaccess-contracts.md)
+[Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
 source-based задачи восстановления. Предыдущий `StandVerified` не доказывает
 соответствие новому ограничению неизменности контрактов DocView ↔ SQL Server.

@@ -22,6 +22,13 @@ Review нового объекта и явный native capability gate реал
 [creation review assignment](document-creation-review-assignment.md), без вымышленного
 persisted DocumentId=0 и без использования изменённого DIV-074 Similar adapter.
 
+Шаблон реквизитов и original save settings выполняются по
+[source-based defaults assignment](document-save-defaults-assignment.md):
+процессная память для template, original settings fields и условный message write.
+
+Creation Similar переносится по [original RPC assignment](document-creation-similar-assignment.md)
+с source scalar wire/CSV bounds и visible-only projection после original результата.
+
 Финальное уточнение пользователя 05.10.2026: **паттерны доступа к БД из DocView
 с точки зрения серверной СУБД не меняются**. DIV допустимы в этих границах;
 клиент не пишет в дополнительные поля таблиц, в которые legacy-клиент не писал.

@@ -23,4 +23,22 @@ internal static partial class DocumentSaveDiagnosticEvents
     /// <summary>Reports safe dependency type without provider messages, paths or private draft data.</summary>
     [LoggerMessage(2305, LogLevel.Warning, "New document review {OperationId} dependency failed; type {ExceptionType}")]
     internal static partial void CreationFailure(ILogger logger, Guid operationId, string exceptionType);
+    /// <summary>Reports fixed preference outcome/timing without option contents or any settings values.</summary>
+    [LoggerMessage(2306, LogLevel.Information, "Save preferences {OperationId} ended; write {IsWrite}; outcome {Outcome}; elapsed {ElapsedMs} ms")]
+    internal static partial void PreferencesEnded(ILogger logger, Guid operationId, bool isWrite, string outcome, long elapsedMs);
+    /// <summary>Safe dependency type only; an optional settings error never changes the saved-document result.</summary>
+    [LoggerMessage(2307, LogLevel.Warning, "Save preferences {OperationId} dependency failed; type {ExceptionType}")]
+    internal static partial void PreferencesFailure(ILogger logger, Guid operationId, string exceptionType);
+    /// <summary>Reports one current type lookup without captions or requisites.</summary>
+    [LoggerMessage(2308, LogLevel.Information, "Creation type {OperationId} ended {Outcome}; elapsed {ElapsedMs} ms")]
+    internal static partial void TypeOptionsRead(ILogger logger, Guid operationId, string outcome, long elapsedMs);
+    /// <summary>Closed failure type only, excluding provider or private draft values.</summary>
+    [LoggerMessage(2309, LogLevel.Warning, "Creation type {OperationId} dependency failed; type {ExceptionType}")]
+    internal static partial void TypeOptionsFailure(ILogger logger, Guid operationId, string exceptionType);
+    /// <summary>Reports one creation Similar lookup without criteria, names or hidden result counts.</summary>
+    [LoggerMessage(2310, LogLevel.Information, "Creation Similar {OperationId} ended {Outcome}; elapsed {ElapsedMs} ms")]
+    internal static partial void SimilarRead(ILogger logger, Guid operationId, string outcome, long elapsedMs);
+    /// <summary>Closed safe dependency type only; never original procedure payload or raw exception.</summary>
+    [LoggerMessage(2311, LogLevel.Warning, "Creation Similar {OperationId} dependency failed; type {ExceptionType}")]
+    internal static partial void SimilarFailure(ILogger logger, Guid operationId, string exceptionType);
 }

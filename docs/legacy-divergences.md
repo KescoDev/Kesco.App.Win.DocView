@@ -1509,6 +1509,18 @@ fn_ReplaceRusLat. Рекомендуем parameterized provider query с bounded
 порядком document ID. Схема и исходная процедура остаются неизменны.
 Статус: query implemented; tests/GUI pending.
 
+**Уточнение05.10.2026 до B13-кода:** правило server-visible patterns не разрешает
+расширить original SP input до XML или менять server varchar conversion. B13
+creation использует original sp_ПохожиеДокументы с исходными scalar wire types,
+@КодДокумента=0 и source omission @УсловиеПохожести при TypeDefault. Existing B11
+расширенный adapter отдельно; его production preservation не заявлена этим срезом.
+Рекомендуемая клиентская граница: CSV>100 явно отклоняется до RPC, вместо silent
+truncation; original result>4096 rows даёт capacity error без partial success.
+Права!=1 отфильтровываются после original result до выхода в Application (DIV-070).
+Это client bounds/projection, без schema/new column writes/новых server operations.
+Field limits/NULL/omissions/hidden results/late faults и explicit GUI warning входят
+в общую B13 acceptance. [Source assignment](features/document-creation-similar-assignment.md).
+
 ## DIV-075 — Связи: целостная проверка и условная запись
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
@@ -2566,3 +2578,25 @@ wrapper и не продолжает после Cancel. Уже сохранён�
 не объявляются автоматически откатившимися. Проверить prompts, stale captures,
 metadata success→merge failure/lost response и повторное открытие. Отсутствующий
 master/native контракт остаётся gate; financial transfer не придумывается.
+
+## DIV-124 — начальная защита нового документа читает SQL bit корректно
+
+**Источник:** AddDBDocDialog.buttonOK_Click477–486 проверяет свойство типа
+СоздаватьЗащищеным через `is byte`. Полностью прочитанный DocTypeDALC.GetDocTypes
+передаёт column без cast, а snapshot ТипыДокументов объявляет её `bit NOT NULL`.
+ADO.NET DataTable возвращает bool; ветка default protection обычно не срабатывает.
+NameExist действительно tinyint, НаличиеФормы tinyint — эти поля не объединяются
+с protection. Baseline cda8bc4; source select/schema сверены до корректировки reader.
+
+**Решение агента по общему делегированию05.10.2026:** current type reader maps
+protection как bool, при явном переходе к image/options review показывает это
+default в существующем checkbox. После этого пользователь может изменить выбор;
+review/save не переписывает его скрыто. NULL/unavailable не превращаются в default.
+Type/defaults read не пишет в БД. При save используется уже существующее original
+поле/параметр protection, без новых column writes, procedures/schema/server effects.
+
+**Последствия/проверка:** для типа с default=true новый dialog предложит защиту,
+которую legacy мог пропустить из-за CLR type mismatch. Проверить true/false/NULL,
+явный пользовательский override, type change и readonly type query. Runtime/GUI
+acceptance выполняется в общей B13 test phase; сейчас source-based решение,
+не production parity. [Задание](features/document-save-defaults-assignment.md).

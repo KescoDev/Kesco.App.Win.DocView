@@ -18,6 +18,8 @@ B13 находится в фазе **логики**, до visual и нового
 | Stand staging | StandDocumentSaveStaging → separate filesystem worker, fixed ArchiveId/marked root, private root-bound ownership ledger, ~GUID.PDF/TIF Temp, pooled streaming/independent hash, source held under cross-process lock, no partial copy replay | Нет SQL/native save/dirty checkpoint. Server catalog/dispatch и desktop ещё pending; UNC/crash/runtime acceptance после всей logic/visual |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
 | Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0. SqlDocumentCreationFactsReader сохраняет разные original any-person/country views и TOP1 meaning | Reader implemented; new B13 SQL/functional acceptance ещё pending. Type/template/Similar/source/fax admission и visual не завершены |
+| Template/save choices/type defaults | Immutable application-session template, original checkbox dependencies, bounded preference service and SQL provider: per-dialog sp_Настройки, original scoped-view two/three-column update, forced message field omitted. Current one-type reader and explicit original protection/custom-name defaults | Desktop/follow-up composition and runtime acceptance pending; no native save capability implied. [Source assignment](document-save-defaults-assignment.md) |
+| Creation Similar | Separate new-document query and bounded async service; exact original sp_ПохожиеДокументы scalar types/omissions/ID0, bounded sequential DataAccess read, CSV100/full-result4096 fail explicitly, visible-only metadata after original result | Desktop selection/recheck and SQL/runtime acceptance pending. Existing B11 extended adapter not replaced. [Source assignment](document-creation-similar-assignment.md) |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен; UnavailableNativeDocumentSaveBoundary явно отказывает до preparation/SQL и не подменяет native result симулятором | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
@@ -63,3 +65,10 @@ PASS/0 SKIP. Existing folder-rule simulator GUI завершён44.4s, unexpecte
 actual exit; это не native save/copy acceptance. Desktop initial settings Load
 теперь вызывается до Work/notifications без eager catalog pages. Full Release
 build0 warnings/errors,7.53s. Source-shaped B13 visual и полная приёмка pending.
+
+Срез template/preferences/type/creation Similar05.10.2026: focused format/verify
+и full Release build прошли (0 warnings/errors,11.42s);42 existing architecture/
+logging/compliance/startup regressions PASS/0 SKIP,1s. Plan consistency также
+прошла. Это compile/общие regressions: новые SQL/settings/Similar, durable save,
+fault/GUI acceptance B13 ещё не выполнялись. DIV-124 source bit/bool fix записан;
+native server file/master и existing B11 own matcher не объявляются восстановленными.

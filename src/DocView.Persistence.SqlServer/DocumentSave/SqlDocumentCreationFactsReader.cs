@@ -25,7 +25,7 @@ public sealed class SqlDocumentCreationFactsReader(IDatabaseExecutor database) :
         {
             var types = await database.QueryAsync<TypeRow>("Save.Creation.Type", """
                 IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-                SELECT t.КодТипаДокумента AS TypeId,CONVERT(bit,CASE WHEN t.NameExist=1 THEN 1 ELSE 0 END) AS HasCustomName
+                SELECT t.КодТипаДокумента AS TypeId,CONVERT(bit,CASE WHEN t.NameExist>0 THEN 1 ELSE 0 END) AS HasCustomName
                 FROM dbo.ТипыДокументов t WHERE t.КодТипаДокумента=@TypeId AND EXISTS(
                   SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId);
                 """, new { TypeId = input.Values.TypeId, ActorId = actorId }, token).ConfigureAwait(false);

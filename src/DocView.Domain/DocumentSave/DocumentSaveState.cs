@@ -189,7 +189,9 @@ public enum DocumentSaveIssue
     /// <summary>Only an explicit operator reconciliation can identify the result of a lost response.</summary>
     ReconciliationRequired,
     /// <summary>Dependency failed; no private details are exposed.</summary>
-    DependencyFailed
+    DependencyFailed,
+    /// <summary>The exact original query input/result cannot fit the documented client/server read boundary.</summary>
+    CriteriaCapacityExceeded
 }
 
 /// <summary>Canonical save result used by Presentation and the future editor checkpoint guard.</summary>

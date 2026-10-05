@@ -28,8 +28,9 @@ Logic-срез 05.10.2026. Часть [save assignment](document-save-assignment
 5. Original Similar call: `GetSimilarDocs(type, number, date, personsCsv,0,-1)`.
    Существующий адаптер DIV-074 отличается от original contract, что допустимо
    по текущему уточнению (read-only, без новых column writes); этот source-based
-   creation срез пока не объявляет его своим original query. Separate
-   Similar selection и его точный native query adapter ещё pending. Этот review
+   creation срез не объявляет его своим original query. Новый creation adapter
+   реализует [отдельный exact original RPC](document-creation-similar-assignment.md);
+   selection/desktop/runtime acceptance ещё pending. Этот review
    не очищает «Найденные», не выполняет Similar/SQL и не выбирает existing target.
 6. Application reader возвращает creation-only current facts по captured actor/
    draft, без фиктивного persisted snapshot. Backend provider должен сохранять

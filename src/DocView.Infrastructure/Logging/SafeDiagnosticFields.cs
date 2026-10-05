@@ -19,7 +19,8 @@ internal static class SafeDiagnosticFields
         "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs"
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
-    {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable"};
+    {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
+     "IsWrite","DispatchAttempted"}; // Closed execution-kind/dispatch observations; never settings or parameter contents.
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
     {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId"};
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)

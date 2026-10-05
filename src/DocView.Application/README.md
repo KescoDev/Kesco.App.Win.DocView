@@ -1,5 +1,16 @@
 # DocView.Application
 
+DocumentSaveTemplateSession owns the immutable process-local native-session template.
+DocumentSavePreferencesService owns finite queued per-dialog settings load and optional
+choice persistence after required save completion; neither grants native save capability.
+[Original defaults and fields](../../docs/features/document-save-defaults-assignment.md).
+DocumentCreationTypeService lazily reads one current type before requisites review;
+Domain applies its original protection/custom-name defaults explicitly. This grants
+neither EForm authorization nor native save capability.
+DocumentCreationSimilarService owns one finite queued original new-document
+lookup and returns only bounded visible metadata tied to the captured candidate.
+Any selected target requires a separate current rights/revision review.
+
 DocumentSave owns the B13 phase/receipt ports and one bounded save/recovery queue.
 DocumentSaveCoordinator requires durable intent before its single nontransactional
 dispatch, independent exact content confirmation and separate required finalization;

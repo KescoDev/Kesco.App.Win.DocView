@@ -1,5 +1,9 @@
 # DocView.Domain
 
+DocumentSaveDefaults describes the original template fields and save-choice dependencies.
+It applies no document-name/number/protection defaults implicitly and distinguishes
+the optional message preference from route-forced notification; no SQL/UI dependency.
+
 DocumentSave models explicit target modes, inspected PDF/TIFF artifact evidence,
 positive actual identities, required completion and truthful uncertain outcomes.
 Simulator provenance is distinct from native archive authority. Its invariants

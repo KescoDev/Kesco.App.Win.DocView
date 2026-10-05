@@ -1,5 +1,20 @@
 # DocView.Persistence.SqlServer
 
+SqlDocumentSavePreferencesStore calls the original sp_Настройки for each save dialog
+and updates only the source two/three save-choice columns through vwНастройки.
+Forced message choices omit the message preference assignment and parameter entirely.
+Actor preflight is read-only; no client transaction, new column, SID/default/audit
+assignment or retry is introduced. B13 runtime acceptance remains pending.
+[Assignment](../../docs/features/document-save-defaults-assignment.md).
+SqlDocumentCreationTypeReader projects the original one-type creation properties,
+preserving NULL protection rather than guessing a default; no settings/writes occur.
+SqlDocumentCreationSimilarReader calls original sp_ПохожиеДокументы with source
+scalar descriptors/omissions and ID0 exclusion, preserving original CSV100 and
+server number conversion. Rights flags filter hidden metadata before the provider
+returns; oversized input/result is an explicit error, never a truncated success.
+The existing B11 extended SQL matcher is separate and has not been restored by
+this B13 read adapter. [Assignment](../../docs/features/document-creation-similar-assignment.md).
+
 B13 SqlArchiveImageProcedure builds the exact original DocImageInsert or reduced
 DocImageFileUpdate descriptors; no SQL is executed by this builder. Optional fields
 remain omitted, original wire types/default size inference and unqualified procedure
@@ -292,7 +307,12 @@ never become SQL. Cross-database identifiers remain exclusively in this provider
 
 SqlSavedQueryStore reads current-operator names/XML through existing vwЗапросы and atomically saves/renames/deletes via DataAccess. Exact optimistic snapshots protect source/conflict rows (DIV-028); original Cyrillic_General_CI_AS varchar/text representability is checked before writes (DIV-029). No DDL. SQL2008R2 runtime and new SQL tests remain pending B08 validation.
 
-SqlCatalogStore implements B09 against original authorized views with server paging, catalog-only settings CAS and transactional type-8 grants. DataAccess owns all connections/transactions; reads are side-effect free. Runtime validation follows complete B09 logic.
+SqlCatalogStore implements B09 against original authorized views with server paging
+and catalog-only settings CAS. Initial settings load uses original sp_Настройки;
+ordinary subsequent reads are side-effect free. Share calls the original
+sp_ПередатьАрхивнуюПапку with its server-owned grants and RETURN count, without
+a client transaction. DataAccess owns execution; source-based rollback stand tests
+cover settings/share, while SQL2008R2 runtime remains unverified.
 
 SqlCatalogStore.Pins updates only the existing varchar(1000) pinned-document field
 with exact original-string CAS and transactional authorization for added IDs.

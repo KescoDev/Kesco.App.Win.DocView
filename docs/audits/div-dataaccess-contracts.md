@@ -93,6 +93,14 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+- Дополнение DIV-124: source/schema подтверждают bit/bool mismatch начальной
+  protection. New type reader исправляет client default, не вводит новых server
+  operations/column writes. Дополнительная строка CSV не меняет историческую
+  классификацию первых123 DIV; runtime/GUI acceptance B13 остаётся pending.
+- B13 creation Similar использует исходный RPC/scalar inputs/omissions отдельно
+  от B11 own matcher. DIV-074 уточнён client-only capacity refusal: CSV100 и
+  bounded original result, без XML extension/partial success. Это compilation
+  logic-срез, не восстановление existing B11 adapter или production proof.
 - DIV-034: возвращён initial sp_Настройки без новой transaction; procedure снова
   владеет defaults/SID/fallback/activity. Subsequent reload read-only. Удалён
   самостоятельный INSERT SID нового клиента. [Задание](../features/catalog-settings-pattern-restoration.md).
