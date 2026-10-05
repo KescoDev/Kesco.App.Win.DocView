@@ -6,6 +6,8 @@ uses that owner's existing page queue, transfers newly encoded output before che
 it, and preserves dirty/history. No fictitious archive baseline or source lease is
 transferred to Presentation. Acquisition subset/remainder routes remain unavailable.
 See [acquisition assignment](../../docs/features/document-save-acquisition-editing-assignment.md).
+IDocumentEditingDraftOwner exposes only borrowed draft commands/lifetime/notifications;
+archive and acquisition registries retain their distinct identities and disposal.
 
 The shared editing registry reserves absence of all affected printed-form owners
 atomically (DIV-131). The root's save boundary holds that bounded group across its

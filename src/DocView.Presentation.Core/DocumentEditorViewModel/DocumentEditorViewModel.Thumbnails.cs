@@ -48,7 +48,7 @@ public sealed partial class DocumentEditorViewModel
         async Task LoadAsync()
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime, deadline.Token);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime, deadline.Token);
             await thumbnailSlot.RunAsync(async ct =>
             {
                 foreach (var row in rows)
@@ -56,7 +56,7 @@ public sealed partial class DocumentEditorViewModel
                     ct.ThrowIfCancellationRequested();
                     if (!Current()) return false;
                     if (!row.IsIncluded) continue;
-                    var result = await view.Owner.ExecuteAsync(new RenderEditingPage(row.Page, revision, 240, 320,
+                    var result = await view.DraftOwner.ExecuteAsync(new RenderEditingPage(row.Page, revision, 240, 320,
                         capturedView, DocumentRenderPurpose.Thumbnail), ct);
                     if (result.State is not null && !IsClosed)
                         await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
@@ -105,7 +105,7 @@ public sealed partial class DocumentEditorViewModel
     private bool IsThumbnailViewportCurrent(long generation, long revision, long filterRevision)
     {
         if (generation != thumbnailGeneration || filterRevision != annotationViewRevision || IsClosed ||
-            lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+            lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
             State is not { Availability: DocumentEditingAvailability.Available } state || state.Graph.Revision != revision) return false;
         var published = view.Subscription.Current;
         return !published.IsClosed && published.State.Availability == DocumentEditingAvailability.Available && published.State.Graph.Revision == revision;

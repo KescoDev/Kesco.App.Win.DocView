@@ -69,7 +69,11 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Exact original authority/revision; never proof of present permission or successful save.</summary>
-    public DocumentEditingOwnerKey Key => view.Owner.Key;
+    public DocumentEditingOwnerKey Key => ArchiveKey ?? throw new InvalidOperationException("Acquisition editor has no archive key.");
+    /// <summary>Actual archive identity for archive-only navigation/signing/save, otherwise absent.</summary>
+    public DocumentEditingOwnerKey? ArchiveKey => view.ArchiveKey;
+    /// <summary>Original registered acquisition for SaveAll/defaults, otherwise absent; not an output descriptor.</summary>
+    public AcquiredFaxDocumentSaveSource? AcquisitionSource => view.Acquisition;
     /// <summary>Latest immutable shared graph, including soft-deleted rows for explicit restore.</summary>
     public DocumentEditingViewSnapshot? State => projection?.Change.State;
     /// <summary>Metadata rows only; the View must virtualize and request visible page frames separately.</summary>
@@ -195,15 +199,16 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     public Task<bool> CanLeaveAsync(ContentVariantTransition transition, CancellationToken token)
     {
         if (view.IsReleased) return Task.FromResult(true);
-        if (transition.Context != Key.Origin || transition.DocumentId != Key.Image.DocumentId ||
-            transition.Current != new DocumentContentKey(ContentVariantKind.Image, Key.Image.ImageId) || transition.CurrentRevision != Key.Image)
+        if (ArchiveKey is not { } key || transition.Context != key.Origin || transition.DocumentId != key.Image.DocumentId ||
+            transition.Current != new DocumentContentKey(ContentVariantKind.Image, key.Image.ImageId) || transition.CurrentRevision != key.Image)
             return Task.FromResult(false);
         return PrepareLeaveAsync(EditingLeaveReason.Navigation, token);
     }
     /// <inheritdoc />
     public async Task<bool> PrepareAsync(DocumentSignatureScope scope, CancellationToken token)
     {
-        if (resolving || view.IsReleased || scope.Origin != Key.Origin || scope.DocumentId != Key.Image.DocumentId || scope.ImageId != Key.Image.ImageId) return false;
+        if (resolving || view.IsReleased || ArchiveKey is not { } key || scope.Origin != key.Origin ||
+            scope.DocumentId != key.Image.DocumentId || scope.ImageId != key.Image.ImageId) return false;
         resolving = true; Changed();
         try
         {
@@ -231,7 +236,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
                 var action = request(parameter);
                 if (action is PrepareEditingOutput) { preparedOutput = null; status = "Подготовка файла…"; Changed(); }
-                var result = await view.Owner.ExecuteAsync(action, linked.Token);
+                var result = await view.DraftOwner.ExecuteAsync(action, linked.Token);
                 if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
                 string? preparedStatus = ObservePreparedOutput(action, result);
                 if (!view.IsReleased) status = result.Error ?? preparedStatus ?? result.Outcome switch
@@ -298,7 +303,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     public async Task RevalidateAsync(CancellationToken token)
     {
         if (view.IsReleased || resolving) return;
-        var result = await view.Owner.ExecuteAsync(new RevalidateEditing(), token);
+        var result = await view.DraftOwner.ExecuteAsync(new RevalidateEditing(), token);
         if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
     }
     /// <summary>Notifies state/binding/command observers on the owning presentation context.</summary>

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Application;
 
 /// <summary>Borrowed common editor owner for an actual unarchived fax; no archive OwnerKey/DocId/ImageId exists.</summary>
-public sealed class DocumentAcquisitionEditingOwner
+public sealed class DocumentAcquisitionEditingOwner : IDocumentEditingDraftOwner
 {
     internal DocumentEditingSession Session { get; }
     /// <summary>Original immutable source facts/descriptor, distinct from later prepared edited output.</summary>

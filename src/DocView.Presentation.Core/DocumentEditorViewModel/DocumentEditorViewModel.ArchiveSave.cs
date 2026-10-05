@@ -15,10 +15,10 @@ public sealed partial class DocumentEditorViewModel
         EditorCropIntent? fragment = null, bool retainPageRemainder = false)
     {
         ArgumentNullException.ThrowIfNull(baseline);
-        if (!CanEdit || State is not { } current || view.Subscription.Current is not { IsClosed: false } publication ||
+        if (!CanEdit || ArchiveKey is not { } key || State is not { } current || view.Subscription.Current is not { IsClosed: false } publication ||
             publication.State.Availability != DocumentEditingAvailability.Available || publication.State.Graph.Revision != current.Graph.Revision ||
-            baseline.Origin != Key.Origin || baseline.Image != Key.Image ||
-            baseline.Properties.DocumentId != Key.Image.DocumentId)
+            baseline.Origin != key.Origin || baseline.Image != key.Image ||
+            baseline.Properties.DocumentId != key.Image.DocumentId)
             throw new InvalidOperationException("Editing source is not available for this capture.");
         ImmutableArray<Guid> ids = [];
         if (fragment is { } crop)
@@ -36,7 +36,7 @@ public sealed partial class DocumentEditorViewModel
         var output = new DocumentSaveSelection(current.Graph.Format, ids, [], Fragment: fragment?.SourceBounds)
         { RetainPageRemainder = retainPageRemainder };
         _ = DocumentSaveGraphPolicy.Capture(current.Graph, output);
-        var capture = new EditorArchiveSaveIntent(new(view.Owner.DraftId, current.Graph.Revision, baseline), output);
+        var capture = new EditorArchiveSaveIntent(new(view.DraftOwner.DraftId, current.Graph.Revision, baseline), output);
         capture.Validate(); return capture;
     }
 }

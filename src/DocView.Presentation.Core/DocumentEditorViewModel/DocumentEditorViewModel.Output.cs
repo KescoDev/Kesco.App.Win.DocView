@@ -21,7 +21,7 @@ public sealed partial class DocumentEditorViewModel
     {
         get
         {
-            if (preparedOutput is not { } candidate || IsClosed || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+            if (preparedOutput is not { } candidate || IsClosed || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
                 State?.Availability != DocumentEditingAvailability.Available || State.Graph.Revision != candidate.GraphRevision) return null;
             var published = view.Subscription.Current;
             return published.IsClosed || published.State.Availability != DocumentEditingAvailability.Available ||

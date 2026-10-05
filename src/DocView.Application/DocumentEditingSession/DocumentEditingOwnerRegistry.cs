@@ -9,7 +9,7 @@ public sealed record DocumentEditingOwnerKey(DocumentReadContext Origin, Documen
 /// <summary>Borrowed shared editing owner; ViewModels own their request tasks, never its artifact/session disposal.</summary>
 /// <remarks>Main and separate windows borrow the same owner. The portable editor host resolves save/discard/cancel
 /// and calls the registry's conditional CloseAsync; disposing a single View must not silently discard this draft.</remarks>
-public sealed class DocumentEditingOwner
+public sealed class DocumentEditingOwner : IDocumentEditingDraftOwner
 {
     internal DocumentEditingSession Session { get; }
     /// <summary>Original captured authority/revision, not proof of present access or a database save receipt.</summary>

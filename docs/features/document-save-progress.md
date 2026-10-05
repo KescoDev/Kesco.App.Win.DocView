@@ -41,6 +41,16 @@ reserved source operation denies further acquisition authority. No boundary gate
 awaits the child queue. Subsets/fragments/remainders stay unavailable for this route.
 Actual desktop composition and new functional acceptance remain pending; this is
 not production fax-save parity. [Assignment](document-save-acquisition-editing-assignment.md), DIV-133.
+Common editor composition now uses IDocumentEditingDraftOwner commands/subscriptions
+for both source types. The same portable host queue owns separate typed identity
+maps, acquisition view admission and last-view/collect-all shutdown decisions;
+no acquisition can sign or enter archive-only navigation/capture. A metadata-only
+CaptureAcquisitionSave creates the exact SaveAll intent from current publication.
+Concrete stand desktop entry and actual window wiring are still pending.
+Common-view validation: focused format/verify passed; full Release0warnings/errors
+3.79s;59existing architecture/MVVM/editor-state/session/host regressions
+PASS/0SKIP/0FAIL2s; plan consistency passed. New acquisition view/save/GUI acceptance
+has not run. Native owner/signature/server contracts remain unchanged.
 Validation: focused format/verify passed; full Release0warnings/errors4.75s;
 50existing architecture/MVVM/editor-state/session regressions PASS/0SKIP/0FAIL1s;
 plan consistency and133 DIV fingerprints passed. New acquisition editing/save/

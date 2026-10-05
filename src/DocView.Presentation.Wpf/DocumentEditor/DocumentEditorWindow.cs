@@ -29,11 +29,13 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
         Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null)
     {
         ViewModel = model; this.files = files; logger = logging.CreateLogger<DocumentEditorWindow>();
+        if (files is not null && model.ArchiveKey is null)
+            throw new ArgumentException("Archive file observer cannot track an unarchived acquisition.", nameof(files));
         Title = "Редактор изображения"; Width = 1200; Height = 800; MinWidth = 700; MinHeight = 500;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Editor.Window");
         var root = new DockPanel(); DockPanel.SetDock(error, Dock.Bottom); root.Children.Add(error);
         surface = new(model, logging, registerImport, createGroups, physicalDisplay); root.Children.Add(surface); Content = root;
-        files?.Select(model.Key.Origin, model.Key.Image);
+        if (model.ArchiveKey is { } archive) files?.Select(archive.Origin, archive.Image);
     }
     /// <summary>Used by runtime shutdown after the host reviewed all owners; refusal completes with an explicit error.</summary>
     public async Task CloseOwnedAsync()

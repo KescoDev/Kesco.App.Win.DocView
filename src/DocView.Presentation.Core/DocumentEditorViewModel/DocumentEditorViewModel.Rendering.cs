@@ -22,7 +22,7 @@ public sealed partial class DocumentEditorViewModel
     {
         get
         {
-            if (renderedPage is not { } candidate || IsClosed || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+            if (renderedPage is not { } candidate || IsClosed || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
                 activePage != candidate.Page || State?.Graph.Revision != candidate.GraphRevision) return null;
             var published = view.Subscription.Current;
             return published.IsClosed || published.State.Availability != DocumentEditingAvailability.Available ||
@@ -51,10 +51,10 @@ public sealed partial class DocumentEditorViewModel
         long revision = state.Graph.Revision;
         long filterRevision = annotationViewRevision; var capturedView = annotationView;
         InvalidateRenderedPage(); Changed();
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
         await renderSlot.RunAsync(async ct =>
         {
-            var result = await view.Owner.ExecuteAsync(new RenderEditingPage(page.Id, revision, maxWidth, maxHeight, capturedView), ct);
+            var result = await view.DraftOwner.ExecuteAsync(new RenderEditingPage(page.Id, revision, maxWidth, maxHeight, capturedView), ct);
             if (result.State is not null && !IsClosed)
                 await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
             return result;

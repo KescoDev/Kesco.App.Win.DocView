@@ -5,6 +5,12 @@ DocumentSaveViewModel requires matching original registered fax defaults, prefer
 the edited source, preserves format policies and prevents picker substitution. It
 never creates an archive key or checkpoints/discards the source after positive IDs.
 Concrete acquisition/editor windows and whole-stage acceptance are still pending.
+DocumentEditingHostService shares its bounded presentation-context consumer across
+archive/acquisition view maps. DocumentEditingViewLease exposes a common DraftOwner
+and optional actual ArchiveKey/Acquisition; archive-only Owner access refuses an
+acquisition. Last-view and whole-host review retain dirty/refused sources. The common
+DocumentEditorViewModel uses this draft for editing/rendering/annotations and exposes
+CaptureAcquisitionSave without fictitious archive IDs or hidden output preparation.
 
 DocumentSaveViewModel accepts an optional registered acquisition through its dialog
 services. It cannot replace it with picker input or mix it with an archive editing

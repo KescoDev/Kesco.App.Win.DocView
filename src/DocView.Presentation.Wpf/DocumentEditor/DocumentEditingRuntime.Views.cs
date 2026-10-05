@@ -52,7 +52,7 @@ internal sealed partial class DocumentEditingRuntime
             if (SynchronizationContext.Current is not DispatcherSynchronizationContext)
                 throw new InvalidOperationException("Editor host requires the running desktop context.");
             return host ??= new(Owners, new EditingDraftInteraction(applicationOwner!.Dispatcher,
-                review => windows.GetValueOrDefault(review.Key) is { IsVisible: true } editor ? editor : applicationOwner),
+                review => review.Key is { } key && windows.GetValueOrDefault(key) is { IsVisible: true } editor ? editor : applicationOwner),
                 logging.CreateLogger<DocumentEditingHostService>());
         }
     }

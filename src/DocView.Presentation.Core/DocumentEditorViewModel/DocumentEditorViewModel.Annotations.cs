@@ -19,8 +19,8 @@ public sealed partial class DocumentEditorViewModel
     public async Task<ImmutableHashSet<string>> ReadAnnotationGroupsAsync(long expectedRevision, CancellationToken token)
     {
         if (!IsRevisionCurrent(expectedRevision)) throw new DocumentContentException("Состояние редактора изменилось. Откройте список групп заново.");
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime);
-        var result = await view.Owner.ExecuteAsync(new ReadEditingAnnotationGroups(expectedRevision), linked.Token);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
+        var result = await view.DraftOwner.ExecuteAsync(new ReadEditingAnnotationGroups(expectedRevision), linked.Token);
         if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
         linked.Token.ThrowIfCancellationRequested();
         if (result.Outcome != EditingRequestOutcome.Unchanged || result.AnnotationGroups is null || !IsRevisionCurrent(expectedRevision))
@@ -38,7 +38,7 @@ public sealed partial class DocumentEditorViewModel
     {
         get
         {
-            if (IsClosed || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+            if (IsClosed || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
                 ActivePage is not { } page || State is not { Availability: DocumentEditingAvailability.Available } state) return null;
             var current = view.Subscription.Current;
             if (current.IsClosed || current.State.Availability != DocumentEditingAvailability.Available || current.State.Graph.Revision != state.Graph.Revision)
@@ -146,7 +146,7 @@ public sealed partial class DocumentEditorViewModel
     /// <summary>Checks projected and immediate owner publication before passive viewport requests, without granting mutation authority.</summary>
     internal bool IsCurrentPageIntent(Guid page, long revision)
     {
-        if (IsClosed || resolving || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested ||
+        if (IsClosed || resolving || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
             ActivePage is not { IsIncluded: true } active || active.Id != page ||
             State is not { Availability: DocumentEditingAvailability.Available } state || state.Graph.Revision != revision) return false;
         var current = view.Subscription.Current;
@@ -166,8 +166,8 @@ public sealed partial class DocumentEditorViewModel
         inspectingAnnotations = true; Changed();
         try
         {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.Owner.Lifetime);
-            var result = await view.Owner.ExecuteAsync(new ReadEditingAnnotations(page.Id, state.Graph.Revision), linked.Token);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
+            var result = await view.DraftOwner.ExecuteAsync(new ReadEditingAnnotations(page.Id, state.Graph.Revision), linked.Token);
             if (result.State is not null && !IsClosed)
                 await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
             if (ActiveAnnotations is not null) return true;

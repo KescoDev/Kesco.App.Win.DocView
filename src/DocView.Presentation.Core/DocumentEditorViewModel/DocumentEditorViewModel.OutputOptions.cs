@@ -42,7 +42,7 @@ public sealed partial class DocumentEditorViewModel
     /// <summary>Rejects late projection immediately, before an older displayed settings dialog can become an enabled action.</summary>
     private bool IsCurrentOutputOptionsRevision(long revision)
     {
-        if (IsClosed || lifetime.IsCancellationRequested || view.Owner.Lifetime.IsCancellationRequested) return false;
+        if (IsClosed || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested) return false;
         var current = view.Subscription.Current;
         return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available && current.State.Graph.Revision == revision;
     }
