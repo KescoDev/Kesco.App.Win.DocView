@@ -23,6 +23,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     private readonly ILogger logger;
     private readonly EditorArchiveSaveIntent? editingSource;
     private bool editingSourceConsumed;
+    private Guid? submittedOperation;
+    private DocumentSaveRequiredSteps submittedRequired;
     private DocumentSavePickedSource? picked;
     private CancellationTokenSource? active;
     private Task? shutdown;
@@ -86,6 +88,10 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     public bool HasSource => picked is not null || editingSource is not null && !editingSourceConsumed;
     /// <summary>This dialog borrows an exact shared editing graph; it cannot substitute a picked local file.</summary>
     public bool UsesEditingSource => editingSource is not null;
+    /// <summary>Captured optional paper-original location; it is not a filesystem archive path or authority.</summary>
+    public int? OriginalStorageId { get; private set; }
+    /// <summary>Complete private ordered base/result targets and baselines; changed targets require current admission.</summary>
+    public ImmutableArray<DocumentSaveLink> Links { get; private set; } = [];
     /// <summary>Explicit stand provenance shown at entry; it cannot grant native save/checkpoint permission.</summary>
     public bool IsSimulator => backend == DocumentSaveBackend.SimulatorArchive;
     /// <summary>True until the owning command actually completes, including picker and confirmation close.</summary>
@@ -115,9 +121,25 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     public void UpdatePostSave(DocumentSavePostSaveOptions? options)
     {
         options?.Validate(); if (!CanEdit) return;
-        if (defaults.MessageRequired && options is { Choices.CanChooseMessage: true })
+        if (defaults.MessageRequired && options is { Choices.CanChooseMessage: true } || options is { ReturnToSource: true } && !Links.IsEmpty)
             throw new ArgumentException("Message choice is forced for this route.");
         PostSave = options; Changed();
+    }
+    /// <summary>Captures a paper-original directory identity; current provider facts are rechecked before save.</summary>
+    public void ChooseOriginalStorage(int? value)
+    { if (value is <= 0) throw new ArgumentOutOfRangeException(nameof(value)); if (!CanEdit) return; OriginalStorageId = value; Changed(); }
+    /// <summary>Captures complete direct-link targets without query/write or converting a field relationship to a general link.</summary>
+    public void UpdateLinks(ImmutableArray<DocumentSaveLink> values)
+    {
+        if (!CanEdit) return;
+        if (values.IsDefault || values.Length > 1024 || values.Any(x => x is null || x.Target is null ||
+            x.Target.DocumentId <= 0 || x.Target.Origin != origin || x.Baseline is null ||
+            x.Baseline.ActorId != actorId || x.Baseline.DocumentId != x.Target.DocumentId ||
+            x.Direction is not (CatalogLinkDirection.Bases or CatalogLinkDirection.Results) || x.FieldId is <= 0) ||
+            values.Select(x => (x.Target.DocumentId, x.Direction, x.FieldId)).Distinct().Count() != values.Length ||
+            !values.IsEmpty && PostSave is { ReturnToSource: true })
+            throw new ArgumentException("Invalid captured creation links.");
+        Links = values; Changed();
     }
     /// <summary>Requests cooperative cancellation; owner close must still await observed command completion.</summary>
     public void CancelCurrent() => active?.Cancel();
@@ -154,7 +176,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     {
         var choice = picked;
         if (!HasSource) return;
-        var input = Input; var format = Format; var options = PostSave; Guid operation = Guid.NewGuid(); bool submitted = false;
+        var input = Input; var format = Format; var options = PostSave; var links = Links; var storage = OriginalStorageId;
+        Guid operation = Guid.NewGuid(); bool submitted = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
@@ -173,14 +196,15 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             if (!current.IsApproved || current.Review is null)
             { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Условия изменились. Проверьте реквизиты ещё раз."); return; }
             request.Token.ThrowIfCancellationRequested();
-            var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, null,
+            var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, storage,
                 current.Review.Validation.Candidate);
             DocumentSaveSource source = editingSource?.Source ?? (DocumentSaveSource)new LocalDocumentSaveSource(choice!.Registration.Selection);
             var output = editingSource is null ? new DocumentSaveSelection(format, [], []) : editingSource.Selection with
             { Format = format, Options = editingSource.Selection.Options is { } policies ? policies with { Format = format } : null };
             var save = new DocumentSaveRequest(operation, actorId, origin, null, source, intent,
-                output, [], null, warnings)
+                output, links, null, warnings)
             { PostSave = options };
+            save.Validate(); submittedOperation = operation; submittedRequired = save.Required;
             Set(DocumentSaveDialogState.Saving, "Сохранение документа…"); submitted = true;
             Accept(await saves.SubmitAsync(save, request.Token));
         }
@@ -220,7 +244,10 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     {
         bool recovering = State == DocumentSaveDialogState.Recovering;
         Result = result;
-        if (result.Backend != backend)
+        if (recovering && result.OperationId == submittedOperation && result.Phase == DocumentSavePhase.Accepted &&
+            result.Identities is null && result.Issue == DocumentSaveIssue.ReconciliationRequired && result.Required == DocumentSaveRequiredSteps.None)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Запись операции не найдена. Нужна сверка результата."); return; }
+        if (result.Backend != backend || submittedOperation != result.OperationId || result.Required != submittedRequired)
         { Set(DocumentSaveDialogState.ReconciliationRequired, "Источник результата не подтверждён."); return; }
         if (result.IsComplete)
         { Set(DocumentSaveDialogState.Completed, result.FollowUpIssues.IsEmpty ? "Документ сохранён." : "Документ сохранён. Дополнительные действия завершены не полностью."); return; }
@@ -238,7 +265,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     {
         // Accepted is the lowest local observation, not a fabricated durable DispatchIntent or server effect.
         Result = new(operation, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
-            DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
+            submittedRequired, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
         { Backend = backend };
         Set(DocumentSaveDialogState.ReconciliationRequired, "Результат сохранения не подтверждён. Выполните проверку.");
     }

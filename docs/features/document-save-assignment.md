@@ -9,6 +9,9 @@ Baseline legacy cda8bc4; прочитанные CP1251 источники и sou
 
 Текущий срез после перехода от B12: [реализация и остаток B13](document-save-progress.md).
 
+Concrete standalone composition follows [runtime assignment](document-save-runtime-assignment.md);
+portable creation/existing-source state follows [desktop assignment](document-save-desktop-assignment.md).
+
 Следующий execution-срез выполняется по [точному nonquery RPC заданию](document-save-dataaccess-assignment.md):
 ADO.NET output parameters, исходные omissions и failure observations без нового SQL contract.
 

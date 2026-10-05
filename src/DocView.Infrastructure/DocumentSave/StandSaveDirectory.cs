@@ -17,10 +17,14 @@ public sealed record StandSaveType(int TypeId, bool HasCustomName, bool CountryC
 public sealed record StandSaveDirectory(bool ActorEnabled, ImmutableArray<StandSaveType> Types,
     ImmutableArray<int> VisiblePersonIds, ImmutableArray<int> OriginalStorageIds)
 {
+    /// <summary>Explicit fixture attribution for newly edited notes; null means no authenticated stand author.</summary>
+    public string? AnnotationAuthorName { get; init; }
     /// <summary>Rejects incomplete or oversized fixtures before they can participate in admission.</summary>
     public void Validate()
     {
-        if (Types.IsDefault || Types.Length > 4096 || Types.Any(x => x is null || x.TypeId <= 0 || x.PrintedFormIds.IsDefault ||
+        if (AnnotationAuthorName is { } label && (string.IsNullOrWhiteSpace(label) ||
+                label.Length > DocumentEditingState.MaximumAnnotationLabelCharacters || label.Contains('\0')) ||
+            Types.IsDefault || Types.Length > 4096 || Types.Any(x => x is null || x.TypeId <= 0 || x.PrintedFormIds.IsDefault ||
             x.PrintedFormIds.Length > 1024 || x.PrintedFormIds.Any(id => id <= 0) || x.PrintedFormIds.Distinct().Count() != x.PrintedFormIds.Length) ||
             Types.Select(x => x.TypeId).Distinct().Count() != Types.Length ||
             Types.SelectMany(x => x.PrintedFormIds).Distinct().Count() != Types.Sum(x => x.PrintedFormIds.Length) ||

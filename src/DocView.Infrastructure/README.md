@@ -18,6 +18,15 @@ native image naming. Duplicate printed replacement and unregistered fax acquisit
 remain capability-gated. Desktop/view wiring and whole-stage acceptance remain pending.
 [Owner assignment](../../docs/features/document-save-catalog-owner-assignment.md).
 
+StandDocumentSaveRuntime assembles that boundary, isolated preparation/staging/
+journal/save queue, explicit editing registry and lazy renderer before exposure.
+Its context and fixture author/type facts cannot call SQL or native follow-ups.
+The internal deferred artifact-provider accessor resolves construction ordering
+only; the stand provider receives the concrete boundary from construction. Dirty
+shutdown refusal preserves dependencies; accepted shutdown never removes durable
+evidence. Full-page caches remain off. Runtime/GUI acceptance remains pending.
+[Runtime assignment](../../docs/features/document-save-runtime-assignment.md).
+
 StandDocumentPageRenderer pins one explicit simulator context and owns one current
 guarded working source, shared by lazy page/thumbnail requests. Initial source
 admission verifies canonical ownership and the independent working-copy digest;

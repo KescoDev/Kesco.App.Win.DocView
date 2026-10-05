@@ -12,7 +12,8 @@ namespace DocView.Infrastructure;
 /// caller owns awaited tasks. Full private CAS coordinates other owners; failures never retry or delete content.
 /// Private requisites remain in the catalog, while common typed logging contains only closed outcomes/timing.</remarks>
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
-    IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider
+    IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider,
+    IEditingAnnotationAuthorReader
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;
@@ -89,6 +90,13 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         var type = facts.Types.SingleOrDefault(x => x.TypeId == typeId);
         return Task.FromResult<DocumentCreationTypeOptions?>(actorId != this.actorId || !facts.ActorEnabled || type is null
             ? null : new(type.TypeId, type.HasCustomName, type.DefaultProtection, false));
+    }
+
+    /// <summary>Reads only current explicit fixture attribution; native employee lookup and UI-selected identity are unavailable.</summary>
+    public Task<EditingAnnotationAuthor?> ReadCurrentAnnotationAuthorAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested(); var facts = Volatile.Read(ref directory);
+        return Task.FromResult<EditingAnnotationAuthor?>(facts.ActorEnabled && facts.AnnotationAuthorName is { } label ? new(actorId, label) : null);
     }
 
     /// <summary>Validates current fixture rights, complete baselines and pure review without allocating identities or touching files.</summary>

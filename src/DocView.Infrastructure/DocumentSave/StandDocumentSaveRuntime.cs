@@ -1,0 +1,156 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using DocView.Application;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Owns the complete standalone save/edit/view composition; no native database or desktop adapter is accepted.</summary>
+/// <remarks>Factory opens one private namespace before exposure. Presentation borrows services and first drains
+/// its own views on close. Dirty registry refusal preserves all dependencies; a later explicit decision permits
+/// another close attempt. Successful shutdown drains queue/renderer/provider in order without deleting durable
+/// journal, staging or canonical evidence. Full-page caches stay disabled; heavy work remains isolated.</remarks>
+public sealed class StandDocumentSaveRuntime : IAsyncDisposable
+{
+    private readonly StandDocumentPageRenderer renderer;
+    private readonly ILogger logger;
+    // One shared shutdown task protects cleanup ordering; a refused dirty close may be explicitly retried.
+    private readonly object shutdownSync = new();
+    private Task? shutdown;
+    private bool disposed, dependenciesStopping;
+
+    private StandDocumentSaveRuntime(SimulatorDocumentContext context, StandDocumentSaveBoundary boundary,
+        ProcessEditingArtifactProvider artifacts, DocumentEditingOwnerRegistry owners, DocumentEditingAccessService access,
+        DocumentSaveCoordinator saves, StandDocumentPageRenderer renderer, ILoggerFactory logging)
+    {
+        Context = context; Boundary = boundary; Artifacts = artifacts; EditingOwners = owners; EditingAccess = access;
+        Saves = saves; this.renderer = renderer; logger = logging.CreateLogger<StandDocumentSaveRuntime>();
+        CreationReview = new(boundary, logging.CreateLogger<DocumentCreationReviewService>());
+        CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
+        Content = new(boundary, boundary, renderer, logging.CreateLogger<DocumentContentCatalog>());
+    }
+
+    /// <summary>Exact private catalog provenance required by every stand document/image/target read.</summary>
+    public SimulatorDocumentContext Context { get; }
+    /// <summary>Current stand admission/file/required-completion and private directory authority; never a native provider.</summary>
+    public StandDocumentSaveBoundary Boundary { get; }
+    /// <summary>Borrowed private source/picker/codec adapter, owned by this runtime after editing and viewing drain.</summary>
+    public ProcessEditingArtifactProvider Artifacts { get; }
+    /// <summary>Shared standalone drafts; composition must resolve dirty state before runtime close.</summary>
+    public DocumentEditingOwnerRegistry EditingOwners { get; }
+    /// <summary>Current source/signature/revision checks using only the stand property/content boundary.</summary>
+    public DocumentEditingAccessService EditingAccess { get; }
+    /// <summary>Whole-phase one-shot save/recovery queue; callers own their awaited tasks and view cancellation.</summary>
+    public DocumentSaveCoordinator Saves { get; }
+    /// <summary>Current explicit creation facts and normalization/confirmation workflow for stand dialogs.</summary>
+    public DocumentCreationReviewService CreationReview { get; }
+    /// <summary>Current explicit fixture type defaults, without native directories or electronic-form capability.</summary>
+    public DocumentCreationTypeService CreationTypes { get; }
+    /// <summary>Lazy metadata/visible-page use case over operation-named canonical content; no full-page cache.</summary>
+    public DocumentContentCatalog Content { get; }
+
+    /// <summary>Assembles and initializes one explicit stand runtime under a finite startup deadline.</summary>
+    /// <remarks>Caller owns the task; no presentation context is captured. No selected file is read and no save
+    /// request is dispatched. Catalog creation is durable and is not rolled back by later startup failure.
+    /// Only constructed temporary owners are drained on failure; no recursive root or evidence cleanup occurs.</remarks>
+    public static async Task<StandDocumentSaveRuntime> OpenAsync(StandDocumentSaveRuntimeOptions options,
+        ILoggerFactory logging, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(options); options.Validate(); ArgumentNullException.ThrowIfNull(logging);
+        token.ThrowIfCancellationRequested();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        ProcessEditingArtifactProvider? provider = null; DocumentEditingOwnerRegistry? owners = null;
+        DocumentSaveCoordinator? saves = null; StandDocumentPageRenderer? renderer = null;
+        var logger = logging.CreateLogger<StandDocumentSaveRuntime>(); var watch = Stopwatch.StartNew();
+        try
+        {
+            var artifacts = ProcessDocumentSaveArtifactStore.CreateDeferred(
+                () => provider ?? throw new InvalidOperationException("Standalone provider is not composed."),
+                options.WorkerExecutable, logging.CreateLogger<ProcessDocumentSaveArtifactStore>(), options.ArtifactRoot);
+            var boundary = new StandDocumentSaveBoundary(options.WorkerExecutable, artifacts, logging,
+                options.ActorId, options.ArchiveId, options.StandRoot, options.Directory, options.CatalogRoot);
+            provider = new(options.EditingWorkspaceRoot, options.WorkerExecutable, boundary,
+                logging.CreateLogger<ProcessEditingArtifactProvider>(), options.SourceCodePage, boundary);
+            var context = await boundary.InitializeAsync(linked.Token).ConfigureAwait(false);
+            var properties = new DocumentPropertyService(boundary.Properties, logging.CreateLogger<DocumentPropertyService>());
+            var access = new DocumentEditingAccessService(properties, boundary, logging.CreateLogger<DocumentEditingAccessService>());
+            var factory = new DocumentEditingSessionFactory(access, provider, provider, provider, boundary,
+                logging.CreateLogger<DocumentEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>(),
+                fullPageCacheOptions: new DocumentFullPageCacheOptions(Enabled: false));
+            owners = new(factory, logging.CreateLogger<DocumentEditingOwnerRegistry>());
+            var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners);
+            var staging = new StandDocumentSaveStaging(artifacts, options.WorkerExecutable,
+                logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
+            var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,
+                logging.CreateLogger<ProcessDocumentSaveJournal>(), options.JournalRoot);
+            saves = new(boundary, preparation, staging, journal, boundary, boundary, new StandFollowUps(context),
+                logging.CreateLogger<DocumentSaveCoordinator>());
+            renderer = new(boundary, context, provider, logging.CreateLogger<StandDocumentPageRenderer>());
+            linked.Token.ThrowIfCancellationRequested();
+            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, access, saves, renderer, logging);
+            try { logger.LogInformation("Standalone save runtime opened in {ElapsedMs} ms", watch.ElapsedMilliseconds); } catch { }
+            return runtime;
+        }
+        catch
+        {
+            if (saves is not null) await ObserveCleanupAsync(() => saves.DisposeAsync(), logger).ConfigureAwait(false);
+            if (owners is not null) await ObserveCleanupAsync(() => owners.DisposeAsync(), logger).ConfigureAwait(false);
+            if (renderer is not null) await ObserveCleanupAsync(() => renderer.DisposeAsync(), logger).ConfigureAwait(false);
+            if (provider is not null) await ObserveCleanupAsync(() => provider.DisposeAsync(), logger).ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    /// <summary>Drains after presentation close; a dirty registry refusal leaves the save/provider/renderer usable for an explicit decision.</summary>
+    public ValueTask DisposeAsync()
+    {
+        lock (shutdownSync)
+        {
+            if (shutdown is { IsCompleted: true } && !disposed && !dependenciesStopping) shutdown = null;
+            return new(shutdown ??= Task.Run(DrainAsync));
+        }
+    }
+
+    /// <summary>Closes clean/resolved drafts before stopping queue and technical dependencies; no durable files are removed.</summary>
+    private async Task DrainAsync()
+    {
+        var watch = Stopwatch.StartNew();
+        await EditingOwners.DisposeAsync().ConfigureAwait(false);
+        lock (shutdownSync) dependenciesStopping = true;
+        var failures = new List<Exception>();
+        try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        try { await renderer.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        try { await Artifacts.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
+        try
+        {
+            logger.LogInformation("Standalone save runtime closed with {Outcome} in {ElapsedMs} ms",
+            failures.Count == 0 ? "Completed" : "Incomplete", watch.ElapsedMilliseconds);
+        }
+        catch { }
+        if (failures.Count != 0) throw new DocumentContentException("Освобождение рабочих файлов стенда завершено не полностью.");
+        lock (shutdownSync) disposed = true;
+    }
+
+    /// <summary>Observes startup cleanup failure without replacing the original error or exposing private exception messages.</summary>
+    private static async Task ObserveCleanupAsync(Func<ValueTask> cleanup, ILogger logger)
+    {
+        try { await cleanup().ConfigureAwait(false); }
+        catch (Exception error) { try { logger.LogWarning("Standalone startup cleanup failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    }
+
+    /// <summary>Explicitly unavailable native continuation; stand completion is never projected into native IDs/settings/actions.</summary>
+    private sealed class StandFollowUps(SimulatorDocumentContext origin) : IDocumentSaveFollowUps
+    {
+        public Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveResult completion, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (request.DestinationOrigin != origin || request.ActorId != origin.ActorId ||
+                completion.Backend != DocumentSaveBackend.SimulatorArchive || !completion.IsComplete ||
+                completion.OperationId != request.OperationId || completion.Required != request.Required)
+                return Task.FromResult<ImmutableArray<DocumentSaveIssue>>([DocumentSaveIssue.InvalidReceipt]);
+            return Task.FromResult<ImmutableArray<DocumentSaveIssue>>(request.PostSave is null ? [] : [DocumentSaveIssue.CapabilityUnavailable]);
+        }
+    }
+}

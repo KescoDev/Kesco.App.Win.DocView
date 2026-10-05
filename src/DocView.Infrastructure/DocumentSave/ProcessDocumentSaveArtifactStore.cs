@@ -11,7 +11,7 @@ namespace DocView.Infrastructure;
 /// Files stay until explicit ReleaseAsync after the coordinator records proven abort/required completion.</remarks>
 public sealed class ProcessDocumentSaveArtifactStore
 {
-    private readonly ProcessEditingArtifactProvider source;
+    private readonly Func<ProcessEditingArtifactProvider> source;
     private readonly string root;
     private readonly EditingWorkerTransport transport;
     // Serializes this store's copy/read/delete admission; the worker separately locks the root across processes.
@@ -24,6 +24,18 @@ public sealed class ProcessDocumentSaveArtifactStore
     /// <summary>Validates trusted configuration without creating folders or touching a source on the caller's context.</summary>
     public ProcessDocumentSaveArtifactStore(ProcessEditingArtifactProvider source, string workerExecutable,
         ILogger<ProcessDocumentSaveArtifactStore> logger, string? root = null)
+        : this(() => source, workerExecutable, logger, root)
+    { ArgumentNullException.ThrowIfNull(source); }
+
+    /// <summary>Breaks only the private stand composition cycle; runtime binds the provider before exposing any task.</summary>
+    /// <remarks>Read/verify/delete depend solely on persisted private ownership and never call the accessor.
+    /// The accessor is stable after synchronous composition, not a mutable dependency or native fallback.</remarks>
+    internal static ProcessDocumentSaveArtifactStore CreateDeferred(Func<ProcessEditingArtifactProvider> source,
+        string workerExecutable, ILogger<ProcessDocumentSaveArtifactStore> logger, string? root = null) =>
+        new(source, workerExecutable, logger, root);
+
+    private ProcessDocumentSaveArtifactStore(Func<ProcessEditingArtifactProvider> source, string workerExecutable,
+        ILogger<ProcessDocumentSaveArtifactStore> logger, string? root)
     {
         this.source = source ?? throw new ArgumentNullException(nameof(source));
         this.root = PrivateSaveArtifactProtocol.ValidateRoot(root ?? PrivateSaveArtifactProtocol.DefaultRoot);
@@ -35,7 +47,7 @@ public sealed class ProcessDocumentSaveArtifactStore
     public Task RetainAsync(Guid operationId, DocumentSaveArtifact artifact, CancellationToken token) => RunAsync(async ct =>
     {
         _ = Descriptor(operationId, artifact);
-        await source.RetainSaveArtifactAsync(root, operationId, artifact, ct).ConfigureAwait(false);
+        await source().RetainSaveArtifactAsync(root, operationId, artifact, ct).ConfigureAwait(false);
     }, token);
 
     /// <summary>Independently verifies an exact persisted artifact, including after the temporary source provider has closed.</summary>

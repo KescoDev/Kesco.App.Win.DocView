@@ -75,8 +75,6 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     {
         lock (admissionSync)
         {
-            if (closing || job.Token.IsCancellationRequested)
-                return Task.FromResult(Empty(job.Id, DocumentSaveIssue.Cancelled));
             if (known.TryGetValue(job.Id, out var previous))
             {
                 if (job.Request is not null)
@@ -86,7 +84,9 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 }
                 if (!previous.Completion.Task.IsCompleted) return previous.Completion.Task;
             }
-            if (!queue.Writer.TryWrite(job)) return Task.FromResult(Empty(job.Id, DocumentSaveIssue.Busy));
+            if (closing || job.Token.IsCancellationRequested)
+                return Task.FromResult(Unobserved(job, DocumentSaveIssue.Cancelled));
+            if (!queue.Writer.TryWrite(job)) return Task.FromResult(Unobserved(job, DocumentSaveIssue.Busy));
             known[job.Id] = job;
             foreach (var id in known.Where(pair => pair.Key != job.Id && pair.Value.Completion.Task.IsCompleted)
                 .Take(Math.Max(0, known.Count - 128)).Select(pair => pair.Key).ToArray()) known.Remove(id);
@@ -102,7 +102,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             var remaining = timeout - Stopwatch.GetElapsedTime(job.AcceptedAt);
             if (remaining <= TimeSpan.Zero)
             {
-                job.Completion.TrySetResult(Empty(job.Id, DocumentSaveIssue.TimedOut));
+                job.Completion.TrySetResult(Unobserved(job, DocumentSaveIssue.TimedOut));
                 continue;
             }
             using var deadline = new CancellationTokenSource(remaining);
@@ -116,9 +116,9 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             catch (OperationCanceledException)
             {
                 var issue = deadline.IsCancellationRequested ? DocumentSaveIssue.TimedOut : DocumentSaveIssue.Cancelled;
-                result = job.Request is not null ? Empty(job.Id, issue) :
-                    new(job.Id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
-                        DocumentSaveRequiredSteps.None, DocumentSaveRequiredSteps.None, issue, []);
+                // An unread journal may belong to an earlier dispatched operation. This invocation's
+                // lack of a dispatch is not proof that the operation has never had server effects.
+                result = Unobserved(job, issue);
             }
             catch (Exception error)
             {
@@ -337,10 +337,23 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             entry.Phase, entry.Identities, entry.Required, entry.Completed, issue, [])
         { Backend = entry.Backend };
 
-    /// <summary>Returns a no-effects queue/admission result with no fabricated target identities.</summary>
-    private static DocumentSaveResult Empty(Guid id, DocumentSaveIssue issue) =>
-        new(id, DocumentSaveOutcome.NotStarted, DocumentSavePhase.Accepted, null, DocumentSaveRequiredSteps.None,
-            DocumentSaveRequiredSteps.None, issue, []);
+    /// <summary>Reports an absent recovery journal without inferring that a previous operation never dispatched.</summary>
+    private static DocumentSaveResult MissingJournal(Guid id) =>
+        new(id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null, DocumentSaveRequiredSteps.None,
+            DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, []);
+
+    /// <summary>Keeps cancellation/queue expiry before durable observation uncertain, including a reused historical operation ID.</summary>
+    private static DocumentSaveResult Unobserved(Job job, DocumentSaveIssue issue) =>
+        new(job.Id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
+            job.Request?.Required ?? DocumentSaveRequiredSteps.None,
+            DocumentSaveRequiredSteps.None, issue, [])
+        {
+            // Scope hint for the uncertain caller observation only. It is never persisted as admission
+            // evidence or used to grant a complete/checkpoint receipt; the real provider pins journal provenance.
+            Backend = job.Request?.DestinationOrigin is SimulatorDocumentContext ||
+                job.Request?.Source is EditingDocumentSaveSource { Baseline.Origin: SimulatorDocumentContext }
+                ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive
+        };
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

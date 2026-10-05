@@ -90,6 +90,15 @@ prepared file, determine success. The model never checkpoints/discards a B12 dra
 deletes acquisition files, replaces a remainder or calls native optional ports
 itself. Those separate capability/continuation owners remain explicit pending work.
 
+Creation also captures an optional paper-original storage identity and complete
+ordered base/result link targets, with full same-origin/actor property baselines.
+These choices do not resolve archive paths or write metadata; admission and ordered
+required finalization retain their existing authority. Capture the entire required
+mask before dispatch, including links, so an unexpected task failure cannot
+fabricate a Properties-only recovery result. Optional ReturnToSource cannot carry
+desktop links. No fax acquisition is inferred from a numeric ID without its assigned
+owner. Public success must match the submitted operation identity and required mask.
+
 ## Legacy visual after assigned logic
 
 Source resource layout is710×459 logical units: requisites upper left(326×197),

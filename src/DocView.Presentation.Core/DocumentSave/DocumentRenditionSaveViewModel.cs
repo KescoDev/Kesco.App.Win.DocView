@@ -130,6 +130,9 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     private void Accept(DocumentSaveResult result)
     {
         bool recovering = State == DocumentSaveDialogState.Recovering; Result = result;
+        if (recovering && result.OperationId == Captured.OperationId && result.Phase == DocumentSavePhase.Accepted &&
+            result.Identities is null && result.Issue == DocumentSaveIssue.ReconciliationRequired && result.Required == DocumentSaveRequiredSteps.None)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Запись операции не найдена. Нужна сверка результата."); return; }
         if (result.OperationId != Captured.OperationId || result.Backend != backend || result.Required != Captured.Required ||
             result.Identities is { } ids && (ids.DocumentId != Captured.Intent.DocumentId ||
                 Captured.Intent.ImageId is { } imageId && imageId != ids.ImageId))

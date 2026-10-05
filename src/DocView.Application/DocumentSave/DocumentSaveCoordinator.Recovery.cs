@@ -11,7 +11,7 @@ public sealed partial class DocumentSaveCoordinator
     private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token)
     {
         var entry = await journal.ReadAsync(operationId, token).ConfigureAwait(false);
-        if (entry is null) return Empty(operationId, DocumentSaveIssue.ReconciliationRequired);
+        if (entry is null) return MissingJournal(operationId);
         DocumentSaveJournalRules.Validate(entry);
         if (entry.Phase == DocumentSavePhase.Aborted) return FromEntry(entry, DocumentSaveIssue.None);
         if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)

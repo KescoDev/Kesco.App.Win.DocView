@@ -152,3 +152,16 @@ Existing/editing-source slice validation: focused format/verify passed, full
 Release0warnings/errors5.67s;66existing architecture/MVVM/editor-state/host
 regressions PASS/0SKIP2s. Graph publication/crop/source identity guards and
 existing-target modes compile; actual B13 save/UNC/GUI acceptance is still pending.
+
+Standalone runtime composition now connects preparation/staging/journal/save queue,
+stand editing registry/current access, explicit author/type fixtures and lazy content
+renderer without SQL or native optional adapters. Its private deferred source
+accessor resolves the construction dependency cycle before exposure. Close refuses
+dirty drafts before disposing dependencies and never removes durable evidence.
+Creation captures original-storage/link baselines and the full required mask.
+Early queue/cancellation and absent-journal results now remain uncertain; duplicate
+known tasks join even during cancellation, without relabelling old effects NotStarted.
+Validation: focused format/verify passed, full Release0warnings/errors3.04s and
+66existing architecture/MVVM/editor-state/host regressions PASS/0SKIP2s; plan
+consistency passed. No new B13 runtime/UNC/GUI/fault tests claimed. Remaining
+logic/capability gates and source-shaped desktop composition continue next.
