@@ -8,13 +8,14 @@ B13 находится в фазе **логики**, до visual и нового
 | Часть | Реализовано | Оставшееся / границы |
 | --- | --- | --- |
 | Neutral контракты | Mode/target/property/person draft, full source/destination/link baselines, captured subset/fragment/output, inspected artifact, actual IDs, printed/original/main receipt facts, phase/required/optional result | Подключение конкретных подготовки/preflight/finalization adapters |
-| Preparation | DocumentSavePreparation: one-shot local picker либо exact shared editing draft → captured native page graph/crop/options → existing TIF/PDF writer and independent geometry evidence;16 retained operations, alias-safe lease ownership/observed cleanup; closed Application issue types не меняют SQL errors | Durable staging/recovery transfer ещё pending; desktop Save не подключён. Новый adapter проверен пока только сборкой |
+| Preparation | DocumentSavePreparation: one-shot local picker либо exact shared editing draft → captured native page graph/crop/options → existing TIF/PDF writer and independent geometry evidence;16 retained operations, alias-safe lease ownership/observed cleanup; closed Application issue types не меняют SQL errors | Temporary/durable lifetime подключает stand staging; desktop Save не подключён. Новые adapters пока не прошли функциональную приёмку |
 | Shared editing source | DraftId + exact origin/full baseline/revision, registry preparation reservation, internal typed queue request, independent output ownership before validation, original annotations/selected page order preserved | Нет checkpoint/reset dirty. Race/cancellation/shutdown acceptance tests входят в общую test phase B13 |
 | Save queue | Один consumer,16 waiting, bounded duplicate cache, deadline включая очередь, current recheck, durable intent до единственного dispatch | Stage fault/race/cancellation acceptance после всей логики и visual |
 | Partial finalization | Original persons/link/fax operations не объединяются в новую transaction; подтверждённые partial-step receipts монотонно сохраняются в journal без replay/checkpoint. Exact recovery probe также сохраняет новые partial bits, а потерю прежних отклоняет как InvalidReceipt | Concrete original-boundary adapters и fault tests ещё pending |
 | Receipt/recovery | Exact IDs/archive/format/pages/bytes/hash, canonical image/actor/printed/original/main and properties, actual required-step mask; probe без resend, typed safe logging. Failure с наблюдёнными положительными output IDs сохраняет их без автоматических probe/finalization/cleanup | Explicit required-finalization review after lost response; startup/event wiring; unknown new IDs требуют operator reconciliation |
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
-| Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Архивное staging/stand catalog/desktop ещё не подключены; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
+| Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Stand staging использует retained copy; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
+| Stand staging | StandDocumentSaveStaging → separate filesystem worker, fixed ArchiveId/marked root, private root-bound ownership ledger, ~GUID.PDF/TIF Temp, pooled streaming/independent hash, source held under cross-process lock, no partial copy replay | Нет SQL/native save/dirty checkpoint. Server catalog/dispatch и desktop ещё pending; UNC/crash/runtime acceptance после всей logic/visual |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
@@ -36,8 +37,15 @@ architecture tests — PASS (0 SKIP). Предыдущий session/host/architec
 
 Дополнение local preparation и failed-RPC ID retention проверено compilation;
 это Application logic без выполнения SQL. Concrete native dispatch, durability
-передачи artifact и функциональная приёмка по-прежнему pending.
+передачи artifact и функциональная приёмка по-прежнему pending. Stand staging
+реализовано отдельным logic-срезом, но ещё не выполнялось на SMB/GUI.
 
 [Аудит DIV/DataAccess](../audits/div-dataaccess-contracts.md) выполнен до продолжения
 этапа. Он содержит выявленные, пока не исправленные изменения earlier SQL adapters;
 B13 native adapter не должен наследовать их как допустимый server contract.
+
+Срез stand staging 05.10.2026: focused format/verify, full Release build
+(0 warnings/errors,11.50s), четыре architecture regressions (4 PASS,0 SKIP,24ms)
+и migration-plan consistency прошли. Реальная передача по SMB, crash/retention
+и GUI ещё не проверялись. Исправления найденных нарушений DIV пользователь
+отложил отдельным указанием; этот срез не меняет earlier SQL adapters.

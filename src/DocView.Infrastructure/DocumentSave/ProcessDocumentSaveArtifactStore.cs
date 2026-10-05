@@ -18,6 +18,9 @@ public sealed class ProcessDocumentSaveArtifactStore
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
+    /// <summary>Trusted filesystem scope shared only with stand staging; never a Presentation/Application path.</summary>
+    internal string PrivateRoot => root;
+
     /// <summary>Validates trusted configuration without creating folders or touching a source on the caller's context.</summary>
     public ProcessDocumentSaveArtifactStore(ProcessEditingArtifactProvider source, string workerExecutable,
         ILogger<ProcessDocumentSaveArtifactStore> logger, string? root = null)

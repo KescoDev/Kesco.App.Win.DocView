@@ -1,0 +1,39 @@
+using DocView.Imaging.Contracts;
+
+namespace DocView.Infrastructure;
+
+internal sealed partial class EditingWorkerTransport
+{
+    /// <summary>Owns one finite stand copy/read/delete process, including closed framing and actual zero exit.</summary>
+    /// <remarks>Private roots/hash travel only over stdin. No codec/GPU fallback, filesystem replay or SQL
+    /// command occurs. Missing ownership can acknowledge cleanup but cannot return a successful stage.</remarks>
+    internal Task<PrivateArchiveStageReply> ArchiveStageAsync(PrivateArchiveStageRequest request, CancellationToken token)
+    {
+        PrivateArchiveStageProtocol.Validate(request);
+        return RunAsync("--private-archive-stage-v1-stdio",
+            (input, ct) => WriteRequestAsync(input, request, PrivateArchiveStageProtocol.MaximumMessageBytes, ct),
+            async (output, ct) =>
+            {
+                var reply = await ReadAsync<PrivateArchiveStageReply>(output, PrivateArchiveStageProtocol.MaximumMessageBytes, ct).ConfigureAwait(false);
+                if (reply.Version != 1 || reply.OperationId != request.OperationId ||
+                    reply.Error is not (null or "Conflict" or "Incomplete" or "Capacity" or "AccessDenied" or "IntegrityViolation" or "StageIOFailed"))
+                    throw new InvalidDataException("Malformed stand staging acknowledgement.");
+                if (reply.Error is not null)
+                {
+                    if (reply.Sealed || reply.Removed || reply.StageToken != Guid.Empty)
+                        throw new InvalidDataException("Contradictory stand staging failure.");
+                    throw new PrivateArchiveStageException(reply.Error);
+                }
+                if (request.Action == "Delete" ? !reply.Removed || reply.Sealed : !reply.Sealed || reply.Removed || reply.StageToken == Guid.Empty)
+                    throw new InvalidDataException("Incomplete stand staging acknowledgement.");
+                return reply;
+            }, request.Action == "Delete" ? TimeSpan.FromSeconds(10) : TimeSpan.FromMinutes(2), token);
+    }
+}
+
+/// <summary>Closed stand filesystem failure with no paths, content, hashes or native exception messages.</summary>
+internal sealed class PrivateArchiveStageException(string code) : IOException("Stand archive staging did not complete.")
+{
+    /// <summary>Fixed technical outcome mapped by the stand adapter to a safe Application issue.</summary>
+    internal string Code { get; } = code;
+}

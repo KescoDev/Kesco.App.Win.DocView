@@ -59,6 +59,39 @@ owned basename после proven boundary. Перемена настроенно
 не разрешает удалять файл в другом каталоге. Native staging/RPC не подключать
 без source-compatible archive/native capability и exact content probe.
 
+### Задание реализации stand staging, 05.10.2026
+
+- Infrastructure adapter привязан к одному положительному ArchiveId и immutable
+  root. Разрешены только существующая `\\localhost\DocViewMigration_SaveSim`,
+  её точный физический stand root либо уникальный TEMP `docview-save-archive-GUID`.
+  SMB marker проверяется, но не создаётся/не меняется приложением; TEMP fixture
+  использует отдельный marker/ACL. Никакого arbitrary/production root.
+- Новый business-neutral worker mode выполняет только файловый copy/read/delete.
+  Stand root, private root и SHA передаются по stdin, не CLI/логам. Deadlines
+  copy/read2min, cleanup10s; no retry после lost response. Imaging worker не
+  получает Domain, SQL, свойства документа или бизнес-правила сохранения.
+- Ownership ledger находится в private SaveArtifacts/Stages под общим cross-process
+  artifact lock. Запись содержит operation/archive/token/descriptor, hash точного
+  настроенного root, Copying/Sealed и durable FileCreated. Basename строго
+  `~{StageToken:D}.PDF/TIF`. Другой root/ArchiveId/descriptor для той же операции —
+  conflict до файловых side effects, в том числе при cleanup после restart.
+- Copy использует только exact Sealed private source record. Private source
+  удерживается общим lock до closed-output verification; новая shared bounded
+  streaming utility не меняет поведение уже написанного private artifact path.
+  Sealed stage нельзя повторно копировать: допускается только exact observation.
+  Interrupted copy сохраняется, не достраивается/не отправляется автоматически.
+- Stage records <=256, reserved4GiB; temp record inventory также ограничен.
+  Никакого sweeping/recursive delete, чужих filenames или удаления исходника.
+  Missing record не даёт права удалять target. FileCreated=false при существующем
+  target требует review; FileCreated=true допускает exact owned cleanup.
+- Adapter сначала Retain private artifact, потом Stage. Cleanup: stage -> private
+  artifact, только после решения coordinator о proven abort/completion. Partial
+  cleanup не освобождает последующую evidence раньше предыдущей. Unknown остаётся
+  retained. Probe после restart проверяет физический stage без temporary provider.
+- Это **не** server catalog/dispatch, SQL receipt или checkpoint. Standalone
+  server/finalization и desktop composition остаются следующим logic-срезом.
+  Реальная UNC/crash/cancellation/capacity приёмка — после всей B13 logic/visual.
+
 ## Приёмка после всей logic и visual B13
 
 Normal/cancel/lost response/crash в каждой copy/flush/record boundary, reopened

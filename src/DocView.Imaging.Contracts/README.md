@@ -8,6 +8,12 @@ no Domain, SQL, UI, handles or replayable save request enter this assembly.
 Physical copy durability is separate from native/archive save and authority.
 [Assignment](../../docs/features/document-save-artifact-storage.md).
 
+PrivateArchiveStageProtocol adds only a filesystem stand boundary with fixed
+archive labels, marked local/UNC or unique TEMP scopes and GUID Temp basenames.
+Opaque roots remain private stdin data. It carries no business save request, SQL
+signature/receipt or authority to clear a native draft. Ledger ownership and actual
+physical IO remain worker responsibilities, with finite parent transport lifetime.
+
 `NativeSourceFormat` describes private working encodings (including local JPG/PNG/BMP),
 not archive storage eligibility. `NativeRasterPage` retains raw orientation and
 independent optional DPI; normalized geometry is validated on both IPC ends.

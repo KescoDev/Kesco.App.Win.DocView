@@ -15,6 +15,14 @@ saves. Private ownership metadata and fingerprints never enter diagnostics. This
 does not implement archive staging or a successful SQL save; desktop wiring and
 runtime acceptance remain pending. [Assignment](../../docs/features/document-save-artifact-storage.md).
 
+StandDocumentSaveStaging implements only the explicit test archive Temp boundary.
+Composition pins a marked stand root and archive ID; shared artifact ownership lock
+reserves durable source while isolated copy/hash/flush runs. Private stage records
+bind operation/token/descriptor to the exact root, including after restart. Unknown
+operations retain evidence; cleanup removes owned stage before private source.
+No SQL/server receipt, production save, source checkpoint or timer is introduced.
+Server simulator/desktop and runtime/crash/UNC acceptance remain pending.
+
 Display/WindowsPhysicalDisplayReader binds a viewport to one current monitor,
 reads a bounded exact-instance EDID and requires consistent digital preferred/native
 geometry before returning manufacturer-reported density. Identifiable remote/mirrored

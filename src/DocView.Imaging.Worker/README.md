@@ -18,6 +18,15 @@ bounded. Shared PrivateOwnedFileScope provides marker/ACL/reparse guards for bot
 private hosts. Parent owns finite process/teardown deadlines. Runtime/crash
 acceptance follows complete B13 logic/visual; no SQL or archive completion implied.
 
+PrivateArchiveStageHost (`--private-archive-stage-v1-stdio`) copies only a sealed
+private artifact into a marked stand archive Temp. Ownership records stay private
+and bind the exact root/archive/token before exclusive creation; Copying/FileCreated/
+Sealed distinguish interrupted IO from physical readiness. Existing partial copies
+are not retried. Read requires independent bytes/hash; delete requires exact owned
+evidence and never traverses the archive. VerifiedArtifactFiles shares bounded
+streaming with private retention. No Domain/SQL/codec dependency or save receipt.
+Parent owns finite teardown; runtime/crash/UNC acceptance belongs to final B13 tests.
+
 Display hosts compose the optional Skia GPU renderer, lazily probing hardware;
 `DOCVIEW_RENDER_BACKEND=cpu` disables driver initialization for diagnostics and
 parent recovery. This internal environment override introduces no UI setting.

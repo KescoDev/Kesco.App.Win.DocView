@@ -1,6 +1,4 @@
-using System.Buffers;
 using System.Buffers.Binary;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DocView.Imaging.Contracts;
@@ -78,7 +76,7 @@ internal static class PrivateSaveArtifactHost
         if (current is not null)
         {
             if (current.State != "Sealed") throw new ArtifactIncompleteException();
-            VerifyFile(PrivateSaveArtifactProtocol.Resolve(root, current.OperationId, current.Artifact), current.Artifact);
+            VerifiedArtifactFiles.Verify(PrivateSaveArtifactProtocol.Resolve(root, current.OperationId, current.Artifact), current.Artifact);
             return new(request.OperationId, current.Artifact.ArtifactId, Sealed: true);
         }
         if (request.Action == "Read") throw new ArtifactIncompleteException();
@@ -103,51 +101,29 @@ internal static class PrivateSaveArtifactHost
         PrivateOwnedFileScope.RejectReparse(destination);
         if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(destination), OperatingSystem.IsWindows() ?
             StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) throw new InvalidDataException("Source aliases private target.");
-        CopyFile(source, destination, descriptor, () =>
+        VerifiedArtifactFiles.Copy(source, destination, descriptor, () =>
         {
             // Exclusive creation is known, but must become durable before copying or authorizing later cleanup.
             current = current with { FileCreated = true };
             WriteRecord(recordPath, current, overwrite: true);
         });
-        VerifyFile(destination, descriptor);
+        VerifiedArtifactFiles.Verify(destination, descriptor);
         WriteRecord(recordPath, current with { State = "Sealed" }, overwrite: true);
         return new(request.OperationId, descriptor.ArtifactId, Sealed: true);
     }
 
-    /// <summary>Copies one immutable source with a pooled bounded buffer; fsync and hash agreement precede readiness.</summary>
-    private static void CopyFile(string source, string target, PrivateSaveArtifactDescriptor expected, Action recordCreation)
+    /// <summary>Resolves an exact sealed source for stand staging while the caller holds this store's root lock.</summary>
+    /// <remarks>Used only by PrivateArchiveStageHost. The lock must stay held through its copy so private cleanup
+    /// cannot remove the source. This check binds persisted ownership to the descriptor before any stand IO.</remarks>
+    internal static string RequireSealedPath(string root, Guid operationId, PrivateSaveArtifactDescriptor expected)
     {
-        using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 128 * 1024, FileOptions.SequentialScan);
-        if (input.Length != expected.Bytes) throw new InvalidDataException("Source bytes differ from prepared evidence.");
-        using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 128 * 1024,
-            FileOptions.SequentialScan | FileOptions.WriteThrough);
-        recordCreation();
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256); byte[] buffer = ArrayPool<byte>.Shared.Rent(128 * 1024);
-        try
-        {
-            long copied = 0; int count;
-            while ((count = input.Read(buffer, 0, 128 * 1024)) != 0)
-            {
-                copied = checked(copied + count);
-                if (copied > expected.Bytes) throw new InvalidDataException("Source grew during private copy.");
-                hash.AppendData(buffer, 0, count); output.Write(buffer, 0, count);
-            }
-            if (copied != expected.Bytes || !string.Equals(Convert.ToHexString(hash.GetHashAndReset()), expected.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Source fingerprint differs from prepared evidence.");
-            output.Flush(flushToDisk: true);
-        }
-        finally { ArrayPool<byte>.Shared.Return(buffer, clearArray: true); }
-    }
-
-    /// <summary>Independently rereads exact physical bytes before publishing or returning a sealed durable artifact.</summary>
-    private static void VerifyFile(string path, PrivateSaveArtifactDescriptor expected)
-    {
-        PrivateOwnedFileScope.RejectReparse(path);
-        using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 128 * 1024, FileOptions.SequentialScan);
-        if (input.Length != expected.Bytes) throw new InvalidDataException("Private artifact length differs from evidence.");
-        string actual = Convert.ToHexString(SHA256.HashData(input));
-        if (input.Length != expected.Bytes || !string.Equals(actual, expected.Sha256, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Private artifact fingerprint differs from evidence.");
+        string records = Path.Combine(root, "Records"), files = Path.Combine(root, "Files");
+        PrivateOwnedFileScope.RejectReparse(records); PrivateOwnedFileScope.RejectReparse(files);
+        var record = ReadRecord(Path.Combine(records, operationId.ToString("N") + ".json"));
+        if (record is null || record.State != "Sealed" || record.Artifact != expected)
+            throw new InvalidDataException("Exact sealed private source is required.");
+        string source = PrivateSaveArtifactProtocol.Resolve(root, operationId, expected);
+        VerifiedArtifactFiles.Verify(source, expected); return source;
     }
 
     /// <summary>Reads bounded scalar ownership and binds it to its GUID filename before any cleanup is allowed.</summary>
