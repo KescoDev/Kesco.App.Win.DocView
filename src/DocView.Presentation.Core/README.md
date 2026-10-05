@@ -1,5 +1,11 @@
 # DocView.Presentation.Core
 
+DocumentSaveViewModel accepts an optional registered acquisition through its dialog
+services. It cannot replace it with picker input or mix it with an archive editing
+source. Fax people are applied once after template loading; transfer time is separate
+from document date. One immutable submission includes fax/source identity and then
+permits recovery only for uncertainty. No WPF, file IO or database access is added.
+
 DocumentImageDeletionViewModel owns one captured image confirmation/submission and
 recovery-only unknown state. It rechecks full facts before the prompt, joins commands
 and actual prompt closure on shutdown, and never interprets a historical deletion

@@ -63,7 +63,8 @@ internal static class StandSaveCatalogAllocation
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
         var operation = new StandCatalogOperation(request.OperationId, new(documentId, imageId), stage, request.Intent,
             StandCatalogSavePhase.Reserved, request.Required, DocumentSaveRequiredSteps.None, target, priorImage, source,
-            links.ToImmutable(), request.Fax, new(null, ImmutableArray<StandCatalogLink>.Empty, null));
+            links.ToImmutable(), request.Fax, new(null, ImmutableArray<StandCatalogLink>.Empty, null))
+        { FaxSourceId = (request.Source as AcquiredFaxDocumentSaveSource)?.SourceId };
         var next = current with
         {
             Revision = current.Revision + 1,

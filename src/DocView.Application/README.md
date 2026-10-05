@@ -2,9 +2,12 @@
 
 DocumentFaxSaveCaptureService reads exact fax acquisition defaults with a finite
 deadline and safe timing logging before file preparation. Facts carry no path,
-lease, archive IDs or dispatch authority. Unknown people remain editable defaults;
-missing transfer time and current association are explicit failures. Native reader
-and simulator registration are separate adapters; B13 wiring/acceptance is pending.
+lease, archive IDs or dispatch authority. DocumentFaxSaveDefaults appends known
+people after template initialization without changing document date/requisites.
+AcquiredFaxDocumentSaveSource binds an independently registered descriptor;
+preparation retains a fresh source lease before validation and native output.
+Missing date/current association are explicit failures. Native file adapter,
+desktop wiring and B13 functional/GUI acceptance remain pending.
 
 DocumentSaveRemainders optionally persists stand companion files before first-save
 preparation completes. Recovery imports immutable source/content/second observations,

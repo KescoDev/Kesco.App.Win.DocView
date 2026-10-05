@@ -12,13 +12,18 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
     DocumentCreationSimilarService? Similar = null, bool MessageRequired = false,
     DocumentSaveOptionChoices? StandChoices = null)
 {
+    /// <summary>Exact registered unmodified fax source for this review; no picker substitution or owned file lease.</summary>
+    public AcquiredFaxDocumentSaveSource? AcquiredFaxSource { get; init; }
     /// <summary>Rejects mixed native/simulator composition before any preference, file or provider operation.</summary>
     public void Validate(DocumentSaveBackend backend)
     {
         ArgumentNullException.ThrowIfNull(Types); Template?.Validate(); StandChoices?.Validate();
+        AcquiredFaxSource?.Validate();
         if (backend == DocumentSaveBackend.SimulatorArchive && (Preferences is not null || Template is not null || Similar is not null) ||
             backend == DocumentSaveBackend.NativeArchive && StandChoices is not null ||
-            MessageRequired && StandChoices is { CanChooseMessage: true })
+            MessageRequired && StandChoices is { CanChooseMessage: true } ||
+            AcquiredFaxSource is not null && (!MessageRequired ||
+                (backend == DocumentSaveBackend.SimulatorArchive) != (AcquiredFaxSource.Capture.Facts.Origin is SimulatorDocumentContext)))
             throw new ArgumentException("Mixed save dialog services.");
     }
 

@@ -76,6 +76,16 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
             throw new ArgumentException("The source-only continuation does not dispatch desktop links.");
         switch (Source)
         {
+            case AcquiredFaxDocumentSaveSource acquisition:
+                acquisition.Validate();
+                if (acquisition.SourceId == OperationId || acquisition.Capture.Facts.ActorId != ActorId ||
+                    acquisition.Capture.Facts.Fax != Fax ||
+                    acquisition.Capture.Facts.Origin is SimulatorDocumentContext && acquisition.Capture.Facts.Origin != DestinationOrigin ||
+                    acquisition.Capture.Facts.Origin is not SimulatorDocumentContext && DestinationOrigin is SimulatorDocumentContext ||
+                    Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage ||
+                    !Selection.EditingPages.IsEmpty)
+                    throw new ArgumentException("Invalid acquired-fax source binding.");
+                break;
             case EditingDocumentSaveSource edit when edit.DraftId != Guid.Empty && edit.GraphRevision >= 0 &&
                 edit.Baseline is not null && edit.Baseline.Properties.ActorId == ActorId:
                 if (!Selection.ClientPageIndices.IsEmpty) throw new ArgumentException("An editing source requires stable page identities.");

@@ -16,6 +16,8 @@ internal sealed record StandSaveCatalog(Guid CatalogId, int ActorId, int Archive
     public ImmutableArray<StandSavedRemainder> Remainders { get; init; } = [];
     /// <summary>Explicit immutable acquisition defaults; these records grant no selected-file or save authority.</summary>
     public ImmutableArray<StandFaxAcquisition> FaxAcquisitions { get; init; } = [];
+    /// <summary>Actual private acquisition source intent/seal; independent from facts and completed associations.</summary>
+    public ImmutableArray<StandFaxSource> FaxSources { get; init; } = [];
     public override string ToString() => nameof(StandSaveCatalog);
 }
 
@@ -60,6 +62,8 @@ internal sealed record StandCatalogOperation(Guid OperationId, DocumentSaveIdent
 {
     /// <summary>Durable one-shot finalization barrier; restart may observe groups but cannot implicitly execute missing ones.</summary>
     public bool FinalizationStarted { get; init; }
+    /// <summary>Exact registered acquisition source used by this operation, never inferred from an integer fax ID.</summary>
+    public Guid? FaxSourceId { get; init; }
     public override string ToString() => nameof(StandCatalogOperation);
 }
 
@@ -103,6 +107,12 @@ internal sealed record StandFaxAcquisition(int FaxId, bool Incoming, int FolderI
     string SenderAddress, int SenderPersonId, string SenderName, int RecipientPersonId, string RecipientName)
 {
     public override string ToString() => nameof(StandFaxAcquisition);
+}
+
+/// <summary>Intent-before-copy and independently acknowledged persistent TIFF/PDF fixture source.</summary>
+internal sealed record StandFaxSource(Guid SourceId, int FaxId, DocumentSaveArtifact Artifact, bool Sealed)
+{
+    public override string ToString() => nameof(StandFaxSource);
 }
 
 /// <summary>Actual durable required-group observations; completion flags cannot be inferred from unrelated current rows.</summary>

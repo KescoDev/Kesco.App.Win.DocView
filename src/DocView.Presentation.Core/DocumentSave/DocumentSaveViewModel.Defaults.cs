@@ -60,6 +60,8 @@ public sealed partial class DocumentSaveViewModel
         {
             var preferences = defaults.Preferences is null ? null : await defaults.Preferences.LoadAsync(actorId, request.Token);
             var input = defaults.Template is null ? Input : defaults.Template.Apply(Input);
+            if (defaults.AcquiredFaxSource is { } acquisition)
+                input = DocumentFaxSaveDefaults.Apply(acquisition.Capture, input);
             var type = input.Values.TypeId <= 0 ? null : await defaults.Types.ReadAsync(actorId, input.Values.TypeId, request.Token);
             var choices = preferences?.ForDialog(defaults.MessageRequired) ?? defaults.StandChoices;
             request.Token.ThrowIfCancellationRequested();

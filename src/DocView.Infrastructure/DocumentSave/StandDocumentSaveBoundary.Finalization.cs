@@ -23,7 +23,8 @@ public sealed partial class StandDocumentSaveBoundary
                 var actual = CurrentContent(current.State, operation);
                 if (actual.Identities != content.Identities || actual.Image != content.Image || !actual.Properties.HasSameRevision(content.Properties) ||
                     operation.Completed != completed || !SameIntent(operation.Intent, request.Intent) ||
-                    operation.Required != request.Required || operation.Fax != request.Fax || operation.Links.Length != request.Links.Length)
+                    operation.Required != request.Required || operation.Fax != request.Fax || operation.Links.Length != request.Links.Length ||
+                    operation.FaxSourceId != (request.Source as AcquiredFaxDocumentSaveSource)?.SourceId)
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
                 foreach (var link in request.Links)
                 {
@@ -45,7 +46,12 @@ public sealed partial class StandDocumentSaveBoundary
                     operation = RequireOperation(current.State, request.OperationId); completed = operation.Completed;
                     await FaultAsync(StandSaveFaultPoint.LinksPublished, request.OperationId, ct).ConfigureAwait(false);
                 }
-                if (request.Fax is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+                if (request.Fax is not null)
+                {
+                    current = await CompleteFaxAsync(current, operation, request, ct).ConfigureAwait(false);
+                    operation = RequireOperation(current.State, request.OperationId); completed = operation.Completed;
+                    await FaultAsync(StandSaveFaultPoint.FaxPublished, request.OperationId, ct).ConfigureAwait(false);
+                }
                 if (completed != request.Required) throw new DocumentSaveOperationException(DocumentSaveIssue.FinalizationIncomplete);
                 _ = await PublishOperationAsync(current, operation with { Phase = StandCatalogSavePhase.Finalized }, ct).ConfigureAwait(false);
                 return completed;

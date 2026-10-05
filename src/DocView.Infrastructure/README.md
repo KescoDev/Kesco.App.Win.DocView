@@ -5,7 +5,12 @@ immutable optional version1 catalog collection. Trusted stand composition must
 explicitly register actual namespace/actor/directory-bound synthetic facts; normal
 Presentation cannot register them. Reading observes current association separately.
 StandDocumentSaveRuntime exposes the neutral capture service. These records grant
-no file lease or save/finalization capability; SQL is never called by this path.
+no file lease or save/finalization capability. Separate source registration uses
+intent-before-copy and independent seal verification of this provider's actual
+encoded TIFF/PDF. Source IDs/descriptors remain immutable private fixture evidence;
+preparation borrows a fresh owned copy. Admission and finalization recheck that
+source, current association and exact operation/content before the separate fax
+group. SQL is never called by this path; native contracts remain unchanged.
 
 StandDocumentSaveBoundary implements private page-remainder persistence through
 bounded optional version1 catalog records and ProcessDocumentSaveArtifactStore.

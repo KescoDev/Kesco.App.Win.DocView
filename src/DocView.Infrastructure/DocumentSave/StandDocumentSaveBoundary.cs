@@ -13,7 +13,8 @@ namespace DocView.Infrastructure;
 /// Private requisites remain in the catalog, while common typed logging contains only closed outcomes/timing.</remarks>
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
     IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider,
-    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary, IDocumentSaveRemainderPersistence, IDocumentFaxSaveFactsReader
+    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary, IDocumentSaveRemainderPersistence, IDocumentFaxSaveFactsReader,
+    IDocumentSaveFaxSourceReader
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;
@@ -114,7 +115,16 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         if (!existingOperation && state.Operations.Any(x => x.OperationId == request.OperationId))
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
         if (request.DestinationOrigin is not null) RequireOrigin(state, request.DestinationOrigin);
-        if (request.Fax is not null) return Admission(DocumentSaveIssue.CapabilityUnavailable, []);
+        if (request.Fax is not null)
+        {
+            if (request.Source is not AcquiredFaxDocumentSaveSource acquisition)
+                return Admission(DocumentSaveIssue.CapabilityUnavailable, []);
+            _ = RequireFaxSource(state, acquisition);
+            if (state.Faxes.Any(value => value.FaxId == request.Fax.FaxId) ||
+                state.Operations.Any(value => value.Fax?.FaxId == request.Fax.FaxId && value.OperationId != request.OperationId &&
+                    value.Phase != StandCatalogSavePhase.Finalized))
+                return Admission(DocumentSaveIssue.Conflict, []);
+        }
         if (request.Intent.Mode == DocumentSaveMode.CopyImage && request.Source is not EditingDocumentSaveSource)
             return Admission(DocumentSaveIssue.ReviewRequired, []);
         var type = facts.Types.SingleOrDefault(x => x.TypeId == request.Intent.Properties.Values.TypeId);

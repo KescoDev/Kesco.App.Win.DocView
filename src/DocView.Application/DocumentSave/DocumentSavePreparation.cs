@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Prepares an explicit local file or exact shared editing draft for B13 through owned isolated output codecs.</summary>
+/// <summary>Prepares an explicit local file, registered fax or exact shared editing draft through owned isolated output codecs.</summary>
 /// <remarks>Called by DocumentSaveCoordinator after admission and journal creation. The picker token is consumed
 /// once; source/output leases remain owned until ReleaseAsync after a proven abort or required completion.
 /// An unknown dispatch retains them. Sixteen operations bound retained metadata/leases; the injected artifact
@@ -17,7 +17,7 @@ namespace DocView.Application;
 /// it explicitly before artifact-provider shutdown. A missing remainder owner rejects preparation.</remarks>
 public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, IEditingArtifactOutputPreparer outputs,
     ILogger<DocumentSavePreparation> logger, DocumentEditingOwnerRegistry? editingOwners = null,
-    DocumentSaveRemainders? remainders = null) : IDocumentSavePreparation
+    DocumentSaveRemainders? remainders = null, IDocumentSaveFaxSourceReader? faxSources = null) : IDocumentSavePreparation
 {
     private const int MaximumOperations = 16;
     private readonly IEditingArtifactProvider artifactProvider = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
@@ -48,6 +48,8 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); token.ThrowIfCancellationRequested();
         if (request.Source is EditingDocumentSaveSource && editingOwners is null)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        if (request.Source is AcquiredFaxDocumentSaveSource && faxSources is null)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         lock (sync)
         {
@@ -108,8 +110,14 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
                     await RemainderOwner.PersistPreparedAsync(entry.Request.OperationId, token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(artifact); return;
             }
-            var source = await artifactProvider.OpenImportAsync(((LocalDocumentSaveSource)entry.Request.Source).Selection, token).ConfigureAwait(false);
+            var source = entry.Request.Source is AcquiredFaxDocumentSaveSource acquisition
+                ? await faxSources!.OpenAsync(acquisition, token).ConfigureAwait(false)
+                : await artifactProvider.OpenImportAsync(((LocalDocumentSaveSource)entry.Request.Source).Selection, token).ConfigureAwait(false);
             Register(entry, source); Validate(source, token);
+            if (entry.Request.Source is AcquiredFaxDocumentSaveSource captured &&
+                (source.NativePages.Length != captured.Artifact.Pages || source.PreferredOutput != captured.Artifact.Format ||
+                source.Bytes != captured.Artifact.Bytes || !string.Equals(source.Sha256, captured.Artifact.Sha256, StringComparison.OrdinalIgnoreCase)))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
             var graph = CreateGraph(entry.Request.Selection, source, token);
             var expected = graph.Pages.Select(page => EditingOutputGeometryPolicy.For(page, graph.Format)).ToImmutableArray();
             var output = await outputPreparer.PrepareNativeOutputAsync(graph, [source], token).ConfigureAwait(false);

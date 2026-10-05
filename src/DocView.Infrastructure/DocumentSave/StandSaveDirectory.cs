@@ -50,6 +50,8 @@ public enum StandSaveFaultPoint
     PersonsPublished,
     /// <summary>Exact whole direct-link-group proof is durable.</summary>
     LinksPublished,
+    /// <summary>Exact registered fax/image association and required-group proof are durable.</summary>
+    FaxPublished,
     /// <summary>Deletion capture is checked, before its atomic private metadata/proof publication.</summary>
     ImageDeleteBeforePublish,
     /// <summary>Deleted metadata and historical proof are durable, before the caller receives its result.</summary>
