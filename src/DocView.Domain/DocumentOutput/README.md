@@ -14,3 +14,11 @@ copies / layout request, even when supplied facts claim adapter support.
 
 Contract/evidence and deferred test matrix:
 [`docs/features/document-output-planning`](../../../docs/features/document-output-planning/implementation-assignment.md).
+
+B14.02 adds `DiskOutputRequest` (Download plan, opaque destination, attempt identity,
+confirmed CopyName intent), pure `DiskOutputReleaseReview`, and typed per-item
+publication/cleanup receipts. OS collision probing and reserved-name policy remain
+in the publisher. These types own no filesystem resource and do not establish DB
+audit or permission to release. Skipped denotes an unattempted item; single-editor
+replace/decline dialogs are not added to the archive Download contract.
+See [disk contract](../../../docs/features/document-output-disk/implementation-assignment.md).
