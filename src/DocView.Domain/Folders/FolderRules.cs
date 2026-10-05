@@ -58,7 +58,7 @@ public sealed record FolderRuleSnapshot(int Id, WorkFolderKey Destination, Folde
 public sealed record FolderRulePage(IReadOnlyList<FolderRuleSnapshot> Items, bool HasMore);
 
 /// <summary>Captured manual application scope; root means null and the owner must match the rule destination.</summary>
-/// <remarks>Preview is advisory. The write rechecks this revision, scope and permissions inside its transaction.</remarks>
+/// <remarks>Preview is advisory. Native execution preserves its original server scope after a non-atomic preflight.</remarks>
 public sealed record FolderRuleApplyRequest(FolderRuleSnapshot Rule, WorkFolderKey Source, bool IncludeSubfolders)
 {
     /// <summary>Rejects malformed identities or cross-owner scope without trusting loaded UI permissions.</summary>
@@ -90,7 +90,9 @@ public enum FolderRuleOutcome
     /// <summary>A selected condition identity is missing or unauthorized.</summary>
     InvalidReference,
     /// <summary>The action exceeds a declared bounded match/history capacity.</summary>
-    CapacityExceeded
+    CapacityExceeded,
+    /// <summary>The operation returned normally without exact causally attributed transitions; refresh, never invent undo entries.</summary>
+    AppliedWithoutTransitionReceipt
 }
 
 /// <summary>Confirmed post-trigger rule state, or a conflict with no mutation.</summary>
@@ -101,7 +103,11 @@ public sealed record FolderRuleDeleteResult(FolderRuleOutcome Outcome, int Delet
 
 /// <summary>Read-only match counts and a bounded identity sample; never retains document contents or visual objects.</summary>
 public sealed record FolderRulePreview(FolderRuleOutcome Outcome, int Matched = 0, int WouldAdd = 0,
-    int WouldRemoveRoot = 0, IReadOnlyList<int>? Sample = null);
+    int WouldRemoveRoot = 0, IReadOnlyList<int>? Sample = null)
+{
+    /// <summary>The underlying operation uses the legacy authorized-view scope; root/subtree may include other visible workspaces.</summary>
+    public bool UsesAuthorizedViewScope { get; init; }
+}
 
-/// <summary>Confirmed manual application transitions for the existing whole-action undo/redo history.</summary>
+/// <summary>Exact transitions only when supplied by the owning operation; acknowledged-without-receipt cannot enter undo history.</summary>
 public sealed record FolderRuleApplyResult(FolderRuleOutcome Outcome, int Matched = 0, WorkBatchReceipt? Receipt = null);

@@ -27,6 +27,9 @@ SavePreferences при expected=null самостоятельно INSERT-ил SI
    initialization скрытно. Новый store — explicit new session, не retry loop.
 3. После успешного Load ReadSession использует прежнюю read-only projection,
    как original ReloadSettings. Actor/caption mapping выше provider не меняется.
+   Desktop startup вызывает owned InitializeSessionAsync до загрузки Work/
+   уведомлений; original settings operation не откладывается до открытия Archive.
+   Это не eager catalog/docs/visual load: загружается только small session state.
 4. SavePreferences прежде обеспечивает original Load. Cold expected=null получает
    actual initialized preferences как CAS baseline; explicit UI read уже передаёт
    nonnull captured baseline. После этого **UPDATE только существующих пяти

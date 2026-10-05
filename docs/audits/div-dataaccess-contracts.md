@@ -102,6 +102,18 @@ source-based заданий и повторной проверки зависи�
   Preflight не обещает атомарности с RPC. [Задание](../features/catalog-share-pattern-restoration.md).
   Original procedure stand regression с protected/idempotent/unchanged Work и
   существующие catalog/architecture проверки:22 PASS/0 SKIP,20s. Все SQL effects rollback.
+- DIV-057/059: manual own matcher/membership DML заменены original RPC без outer
+  transaction, original scope/source omission/defaults; native preview follows
+  original predicate и известный negative defect. Exact history не выдумывается.
+  [Задание](../features/folder-rule-apply-pattern-restoration.md).
+- DIV-063: enabled RPC restored Int InputOutput Wait=1/no outer transaction,
+  actual membership/queue reconciliation. Native capability остаётся disabled;
+  implicit original opening replication не заявлена восстановленной.
+  [Задание](../features/archive-copy-pattern-restoration.md).
+- Исправления057/059/063 проверены41 focused tests PASS/0 SKIP,9s; native manual
+  procedure — synthetic SQL rollback, copy RPC — boundary fake без master EXEC.
+  Exact typed parameters/omissions, uncertain responses, original broad root scope,
+  acknowledgement without guessed history проверены отдельно. Это не native GUI parity.
 - Проверка новых column writes должна читать активный call path: актуальный
   Business/Documents/FolderRule.SaveRule действительно пишет все13 полей нового
   save-rule mapping, включая MessageText/TypeExpansion/NotSigner/NotPerson/

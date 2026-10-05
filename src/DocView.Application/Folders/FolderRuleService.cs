@@ -6,8 +6,9 @@ namespace DocView.Application;
 
 /// <summary>Folder rule CRUD and manual sorting use cases, initiated by the three folder-rule presentation windows.</summary>
 /// <remarks>Callable on any context, without WPF. Each call owns a finite cancellation deadline and is awaited
-/// by the presentation queue. Save never applies; apply re-evaluates current facts and returns actual committed
-/// transitions. No retry after writes, including unknown transport/commit outcomes. Providers own transactions.</remarks>
+/// by the presentation queue. Save never applies. Apply supplies exact transitions only when the underlying
+/// operation can prove them; original server acknowledgements require refresh instead of guessed history.
+/// No retry after writes, including unknown transport/commit outcomes. Providers own original boundaries.</remarks>
 public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWriter writer,
     IFolderRuleApplication application, ILogger<FolderRuleService> logger, TimeSpan? timeout = null)
 {
@@ -83,13 +84,15 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         }, token);
     }
 
-    /// <summary>Applies once, then validates the exact destination/root transitions supplied by the transaction.</summary>
+    /// <summary>Applies once; validates exact evidence or an explicit acknowledgement with no invented transitions/count.</summary>
     public Task<FolderRuleApplyResult> ApplyAsync(FolderRuleApplyRequest request, CancellationToken token)
     {
         request.Validate();
         return RunAsync("Apply", async ct =>
         {
             var result = await application.ApplyAsync(request, ct).ConfigureAwait(false);
+            if (result.Outcome == FolderRuleOutcome.AppliedWithoutTransitionReceipt && (result.Receipt is not null || result.Matched != 0))
+                throw new InvalidDataException("Unproven rule application transitions.");
             if (result.Outcome == FolderRuleOutcome.Completed)
             {
                 var receipt = result.Receipt ?? throw new InvalidDataException("Missing rule application receipt.");
@@ -121,14 +124,18 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
     {
         using var limit = new CancellationTokenSource(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(),
-            ["Operation"] = "FolderRule." + action, ["Provider"] = reader.GetType().Name });
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["OperationId"] = Guid.NewGuid(),
+            ["Operation"] = "FolderRule." + action,
+            ["Provider"] = reader.GetType().Name
+        });
         var elapsed = Stopwatch.StartNew(); string outcome = "Failed";
         logger.LogInformation("Folder rule operation started");
         try { linked.Token.ThrowIfCancellationRequested(); var result = await operation(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (limit.IsCancellationRequested) { outcome = "TimedOut"; throw new TimeoutException("Операция правил превысила время ожидания."); }
-        catch (Exception error) { logger.LogError(error,"Folder rule operation failed: {ErrorType}", error.GetType().Name); throw; }
+        catch (Exception error) { logger.LogError(error, "Folder rule operation failed: {ErrorType}", error.GetType().Name); throw; }
         finally { logger.LogInformation("Folder rule operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); }
     }
 }

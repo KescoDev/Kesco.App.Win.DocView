@@ -114,6 +114,15 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
     public Task<bool> HasDirectLinksAsync(DocumentReadContext context, int documentId, CancellationToken token) => browser.HasDirectLinksAsync(context, documentId, token);
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Initializes the provider-owned session on application startup without loading catalog pages or visuals.</summary>
+    /// <remarks>The shared startup owner awaits this queue operation before work/notification initialization.
+    /// SQL preserves original initial settings/default/activity effects; later catalog refresh only reloads them.</remarks>
+    public Task InitializeSessionAsync() => Submit(false, async token =>
+    {
+        var session = await browser.SessionAsync(token); token.ThrowIfCancellationRequested();
+        EmployeeId = session?.EmployeeId; Preferences = session?.Preferences; organizationCaption = session?.CurrentOrganizationCaption;
+        Status = session is null ? "Текущий сотрудник не определён." : Preferences is null ? "Настройки каталога недоступны." : "Настройки каталога загружены.";
+    });
     /// <summary>Reads authoritative settings and resets lazy navigation after errors or context changes.</summary>
     public Task RefreshAsync() => Submit(false, async token =>
     {

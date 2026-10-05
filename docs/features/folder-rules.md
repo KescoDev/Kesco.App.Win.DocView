@@ -26,21 +26,21 @@ No-op не обновляет audit; stale/conflict/denied не закрывае
 Удаление выбранных правил атомарно: устаревшая запись отменяет весь набор.
 Удаление правила не удаляет уже распределённые документы.
 
-Ручное применение выбирает одно исходное рабочее расположение того же employee,
-что и папка назначения, и признак подпапок. Root передаётся как null. Назначение
-исключается по ID, а одинаковые названия других папок допустимы. Preview только
-читает; смена области сбрасывает подтверждение. Apply заново проверяет права,
-revision и текущие факты, затем одной транзакцией добавляет отсутствующие записи
-назначения и, только при исходном root, удаляет root данного employee. Из обычной
-папки документ копируется, исходная запись остаётся. Архивные документы не удаляются,
-прочтение сообщений не меняется.
+После уточнения пользователя05.10.2026 native ручное применение восстановлено
+к original sp_ПрименитьПравилоПапкиДокументов: rule Int, optional source Int
+omitted для root, include-subfolders Bit. Нет outer client transaction/own
+membership DML. Preflight проверяет известный stale/denied перед RPC, но не
+обещает atomic CAS до commit. Native preview читает original matching и scope,
+root/subtree может затрагивать другие authorized workspaces; предупреждение
+видно до Apply. Из обычной папки исходная запись остаётся. Архив не удаляется.
 
-После исходных triggers возвращаются фактические transitions. Общая история
-отменяет целое действие, сохраняя ранее существовавшие memberships. No-op не
-создаёт историю. До mutation отклоняется более 1000 совпадений или более 10000
-transitions; результат не обрезается. Preview возвращает максимум 100 примеров.
-Это сознательный предел текущего bounded receipt, не заявленная поддержка
-неограниченного массового распределения.
+Original procedure не возвращает exact transitions/counts. Normal completion
+имеет explicit AppliedWithoutTransitionReceipt: refresh рабочего списка, без
+фиктивной нулевой receipt или guessed undo. Simulator по-прежнему возвращает
+exact atomic transitions и whole-action history; его поведение не является
+native server evidence. Preview ограничен100 samples/1000 distinct matches;
+capacity отказ происходит до dispatch, но не обещает ограничения race между
+preview и original RPC. [Source-based исправление](folder-rule-apply-pattern-restoration.md).
 
 ## Matching и автоматическая маршрутизация
 
@@ -48,10 +48,11 @@ transitions; результат не обрезается. Preview возвра�
 EXISTS, как в ручной legacy процедуре. Они могут относиться к разным сообщениям.
 Подписавший — effective substitute/author; служебный тип 101 исключается.
 Тип включает anchor, выбранные descendants и synonyms под unnamed parent.
-Связи обходятся двумя отдельными направленными frontier: основания и вытекающие.
-Посещение ограничено множеством ID, поэтому циклы завершаются, а соседние ветви
-через общего родителя не становятся связанными. Отрицательное ручное условие —
-точное дополнение положительного, включая anchor (DIV-057).
+Native preview сохраняет original directed closure/IGNORE_DUP_KEY и известный
+дефект negative predicate, поскольку Apply authority остаётся original server
+procedure. Исправленный complement и efficient frontier в Domain/simulator
+сохраняются отдельно; они не объявляются исправлением серверной процедуры.
+Решения DIV-057/059 пересмотрены в едином регистре согласно последнему указанию.
 
 SQL использует существующий Inventory.fn_ReplaceKeySymbols: поисковая копия
 заменяет tab/LF/CR/NBSP и экранирует LIKE [, _, %. Это уже буквальное contains;

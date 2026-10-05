@@ -37,10 +37,18 @@ local SQL runtime/production compatibility remain separately unverified.
 B10 in progress: SqlDocumentContentReader reads complete authorized metadata,
 exact-page rotation, read-only copy roots and electronic form URL via DataAccess.
 SqlArchiveCopyRequester is disabled by default; only explicitly enabled production
-native capability queues Wait=0 in a serializable transaction, with no uncertain
-retry. SqlWebSelectionValidator validates every submitted ID/captured document
+native capability calls the original Int InputOutput Wait=1 RPC without an outer
+transaction; the server selects copy/queue. Read-only preflight/receipt are not
+atomic with that call, and uncertain results never retry. [Restored contract](../../docs/features/archive-copy-pattern-restoration.md).
+SqlWebSelectionValidator validates every submitted ID/captured document
 context for both HTTP and embedded callbacks. No DDL/trigger changes; SQL2008R2
 runtime and these new mappings/tests are unverified. [B10 progress](../../docs/features/document-content-progress.md).
+
+B13 SqlDocumentCreationFactsReader supplies current creation-only type, any-person
+and country facts without settings/document writes or invented persisted identity.
+Original holding-current/person views remain distinct; bounded Int parameters replace
+raw CSV, and original unordered TOP1 country meaning is preserved. ReadCommitted
+observations do not grant native save capability. [Source contract](../../docs/features/document-creation-review-assignment.md).
 
 SqlSharedFolderStore uses DataAccess for incoming shared-grant plus independent
 document authorization, inherited MAX rights and post-trigger atomic membership
@@ -49,8 +57,11 @@ SharedFolderSqlStandTests covers original triggers/rollback-only fixtures; SQL20
 runtime is unverified. [Scope and constraints](../../docs/features/shared-folders.md).
 
 SqlFolderRuleStore uses the shared DataAccess executor for authorized rule CRUD,
-full-field/audit CAS, preview and atomic manual distribution with post-trigger
-receipts. Existing DB objects remain unchanged; parameterized XML/base64 preserves
+full-field/audit CAS and read-only source-compatible preview. Manual distribution
+uses its original RPC, omitted root source and server-owned scope/defaults, without
+outer client transaction. Normal completion supplies no invented transition history.
+[Restored boundary](../../docs/features/folder-rule-apply-pattern-restoration.md).
+Existing DB objects remain unchanged; parameterized XML/base64 preserves
 raw CRLF snapshots. FolderRuleSqlStandTests uses rollback-only DML. SQL2008R2
 runtime remains unverified; [contract](../../docs/features/folder-rules.md).
 

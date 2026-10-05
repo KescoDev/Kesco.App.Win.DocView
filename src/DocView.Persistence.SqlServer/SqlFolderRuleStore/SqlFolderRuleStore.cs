@@ -117,7 +117,5 @@ public sealed partial class SqlFolderRuleStore(ITransactionalDatabaseExecutor da
         public int Added { get; set; }
         public int Removed { get; set; }
         public int? DocumentId { get; set; }
-        public int? ChangedFolderId { get; set; }
-        public bool? Present { get; set; }
     }
 }

@@ -47,7 +47,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
     public FolderRulePreview? Preview { get; private set; }
     /// <summary>Monotonic confirmed save marker, retained even if a follow-up page read fails.</summary>
     public long SavedVersion { get; private set; }
-    /// <summary>Monotonic application marker; callers close only after a confirmed transaction.</summary>
+    /// <summary>Monotonic completion marker, including an explicit server acknowledgement without exact undo transitions.</summary>
     public long AppliedVersion { get; private set; }
     /// <summary>Main workspace must refresh after a confirmed or unknown membership write.</summary>
     public bool NeedsWorkspaceRefresh { get; private set; }
@@ -131,6 +131,8 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             Preview = await service.PreviewAsync(request, token);
             previewed = Preview.Outcome == FolderRuleOutcome.Completed ? request : null;
             Status = Preview.Outcome == FolderRuleOutcome.Completed ? $"Найдено: {Preview.Matched}; добавить: {Preview.WouldAdd}; убрать из корня: {Preview.WouldRemoveRoot}." : Outcome(Preview.Outcome);
+            if (Preview.Outcome == FolderRuleOutcome.Completed && Preview.UsesAuthorizedViewScope)
+                Status += " Сервер использует все доступные рабочие пространства; корень и вложенные папки могут затронуть другие пространства.";
         });
     }
     /// <summary>Whether the exact scope has a successful preview and may be explicitly applied.</summary>
@@ -144,6 +146,12 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
         {
             NeedsWorkspaceRefresh = true;
             var result = await service.ApplyAsync(request, token); Status = Outcome(result.Outcome);
+            if (result.Outcome == FolderRuleOutcome.AppliedWithoutTransitionReceipt)
+            {
+                AppliedVersion++; Applying = null; InvalidatePreview();
+                Status = "Правило выполнено сервером. Рабочий список будет обновлён; точное число изменений недоступно.";
+                return;
+            }
             if (result.Outcome != FolderRuleOutcome.Completed) { InvalidatePreview(); return; }
             history?.RecordBatch(result.Receipt!); AppliedVersion++; Applying = null; InvalidatePreview();
             Status = $"Правило применено: найдено {result.Matched}, добавлено {result.Receipt!.Added}, удалено из корня {result.Receipt.Removed}.";
@@ -196,6 +204,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
         FolderRuleOutcome.InvalidEncoding => "Текст нельзя сохранить в исходной кодировке БД без потери символов.",
         FolderRuleOutcome.InvalidReference => "Один из выбранных объектов удалён или недоступен.",
         FolderRuleOutcome.CapacityExceeded => "Область содержит слишком много совпадений. Выберите более узкую исходную папку.",
+        FolderRuleOutcome.AppliedWithoutTransitionReceipt => "Правило выполнено сервером; обновите рабочий список.",
         _ => "Неизвестный результат операции."
     };
     private void Changed() => PropertyChanged?.Invoke(this, new(null));

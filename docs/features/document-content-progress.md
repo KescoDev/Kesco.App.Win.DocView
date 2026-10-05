@@ -19,8 +19,9 @@ legacy → automated tests и simulator GUI → debug/validation → следу�
   safe integrity/revoke errors, owned bounded session registry, 16 MiB/64-entry LRU.
 - SQL: scoped work/catalog/found/document/shared guarded reads, rotation, data
   existence, form URL. Separate copy requester **disabled by default**, без native
-  calls на стенде. Enabled production path использует Wait=0, serializable queue
-  receipt; uncertain response не ретраится. Это не проверка production capability.
+  calls на стенде. Enabled production path восстановлен к original Wait=1 RPC,
+  без новой outer transaction; copy/queue выбирает сервер, actual membership/queue
+  перечитываются после RPC. Uncertain response не ретраится. Это не проверка production capability.
 - Worker: positive known file size, bounded format header и positive known page
   count сверяются с metadata; read lease запрещает concurrent Windows write/delete.
   MissingFile fallback отделён от integrity error. Проверка не является checksum.

@@ -48,6 +48,30 @@ Logic-срез 05.10.2026. Часть [save assignment](document-save-assignment
 
 ## Приёмка в общей B13 test phase
 
+### Concrete SQL current-facts assignment — до provider-кода, 05.10.2026
+
+Повторно прочитаны PersonDALC constants/constructor и оба AddDBDoc country call
+paths. **CheckPersons читает vwЛицаХолдингаАктуальные**, а CheckPersonsCountry
+читает **vwЛица**; не объединять эти разные области в один authorization query.
+Type.NameExist читается по текущему типу, actor — unique SID employee, сравнить
+с captured ActorId. В queries нет persisted document ID, INSERT, default repair,
+settings/activity writes, Similar или source/file dispatch.
+
+Any-person: SELECT TOP(1) КодЛица из original holding-current view по selected
+positive IDs, empty selection даёт false без IN(). Country: SELECT TOP(1)
+КодТерритории из original person view с **<>188**, без ORDER BY. Для2283/2070
+confirm iff returned territory !=0 && !=188 (все компании должны быть резидентами);
+для2071/2284 confirm iff returned territory==0 (нужен хотя бы один нерезидент).
+Остальные типы не выполняют country query. Сохранить NULL/no row→0 source meaning,
+не подставлять guessed country и не менять original TOP1 на all-country aggregation.
+
+IDs передаются отдельными Int parameters Dapper, максимум1024 (<2100), без raw CSV
+интерполяции. Name/number/description не входят в SQL вообще. No NOLOCK debt:
+independent ReadCommitted observations, не snapshot/CAS; current recheck выполняет
+тот же порт. DataAccess владеет connections/readers/errors/deadlines. Safe failed
+query переводится в closed DocumentSaveIssue.DependencyFailed, без raw provider
+message/inner exception. Этот reader не означает native capability или finished B13.
+
 Original input сохранён, candidate trims/defaults, все prompts/cancel/renewed
 NoNumber, passport/other type, Unicode numbers, malformed persons и any-vs-all fact,
 changed type/country/rights между review/recheck, queue/cancel/deadline/redaction.

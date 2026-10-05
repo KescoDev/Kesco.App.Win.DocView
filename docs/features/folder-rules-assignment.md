@@ -80,9 +80,10 @@ save/load. Он не включён в новый редактор и не об�
 - Matching добавляется в destination только при отсутствии membership. Root
   membership удаляется, если исходный scope NULL; при non-root scope исходная
   папка сохраняется. Это не универсальный move и не end-work. Архив не удаляется.
-- В процедуре нет явной общей transaction; новый provider должен атомарно
-  захватить revision/scope, прочитать matching, insert/delete и фактический receipt
-  через существующий DataAccess transaction, сохраняя исходные triggers.
+- В процедуре нет явной общей transaction. По уточнению пользователя05.10.2026
+  provider сохраняет именно original call boundary без новой outer transaction;
+  [обязательное source-based задание исправления](folder-rule-apply-pattern-restoration.md)
+  заменяет историческое требование собственного atomic matcher/receipt ниже.
 
 ## Порядок реализации
 
@@ -126,9 +127,10 @@ fn_ТекущийСотрудник возвращает SID-сотрудник�
 уровень текущих замещений. Это не own-only view. WorkAuthorizationSql уже содержит
 проверку уникального SID и locked write guard этой модели; применять её и к правилам.
 CRUD доступен authorized владельцу папки/замещающему; создание папки остаётся own-only.
-Ручное применение ограничивается captured employee назначения: legacy NULL scope
-может захватить root всех видимых employees и удалить их размещения. Исправление
-согласовано по делегированному DIV-059, без новых прав или изменения схемы.
+Legacy NULL scope может захватить root всех видимых employees и удалить их
+размещения. Native путь снова следует original procedure; preview предупреждает
+о scope, но не подменяет его own employee DML. Corrected simulator scope остаётся
+отдельным. Исторический DIV-059 ниже пересмотрен в едином регистре05.10.2026.
 
 Полный поиск CREATE objects в трёх schema exports выявил два automatic callers:
 sp_ДоставкаСообщений (received rules) и sp_ОтправкаСообщения (sent rules).

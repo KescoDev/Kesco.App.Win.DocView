@@ -17,7 +17,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Stand staging использует retained copy; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
 | Stand staging | StandDocumentSaveStaging → separate filesystem worker, fixed ArchiveId/marked root, private root-bound ownership ledger, ~GUID.PDF/TIF Temp, pooled streaming/independent hash, source held under cross-process lock, no partial copy replay | Нет SQL/native save/dirty checkpoint. Server catalog/dispatch и desktop ещё pending; UNC/crash/runtime acceptance после всей logic/visual |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
-| Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0 | Concrete current fact/type/template/Similar/source/fax admission и visual ещё pending; новый код проверяется compilation, не SQL/GUI |
+| Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0. SqlDocumentCreationFactsReader сохраняет разные original any-person/country views и TOP1 meaning | Reader implemented; new B13 SQL/functional acceptance ещё pending. Type/template/Similar/source/fax admission и visual не завершены |
 | Production file save | Контракт original procedure/nontransactional DataAccess установлен; UnavailableNativeDocumentSaveBoundary явно отказывает до preparation/SQL и не подменяет native result симулятором | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
@@ -55,3 +55,11 @@ earlier SQL adapters возобновлены последним поручен�
 и GUI ещё не проверялись. Сам stand-staging срез не меняет earlier SQL adapters.
 Последующее поручение пользователя возобновило исправления DIV-033/034 отдельно;
 их источники и проверка отражены в [актуализации аудита](../audits/div-dataaccess-contracts.md).
+
+Следующий срез05.10.2026: current creation fact reader реализован и build-checked,
+без новых B13 functional tests (общая phase ещё не наступила). Восстановлены
+native manual rule RPC и enabled replication RPC;41 existing/fix-focused tests
+PASS/0 SKIP. Existing folder-rule simulator GUI завершён44.4s, unexpected dialogs0,
+actual exit; это не native save/copy acceptance. Desktop initial settings Load
+теперь вызывается до Work/notifications без eager catalog pages. Full Release
+build0 warnings/errors,7.53s. Source-shaped B13 visual и полная приёмка pending.

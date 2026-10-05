@@ -24,7 +24,7 @@ public interface IFolderRuleApplication
 {
     /// <summary>Reads counts without changing memberships; at most 100 sample identities escape the provider.</summary>
     Task<FolderRulePreview> PreviewAsync(FolderRuleApplyRequest request, CancellationToken token);
-    /// <summary>Re-evaluates the captured rule within one atomic membership transaction, with no automatic retry.</summary>
+    /// <summary>Applies once through the provider's original boundary; absence of exact transition evidence has a distinct outcome.</summary>
     Task<FolderRuleApplyResult> ApplyAsync(FolderRuleApplyRequest request, CancellationToken token);
 }
 

@@ -305,6 +305,7 @@ internal sealed partial class MainWindow : Window
         Loaded += async (_, _) => await RunAsync(async () =>
         {
             await InitializeDisplayAsync();
+            await workspace.Catalog.InitializeSessionAsync();
             if (model.ReadMarks is { } reads) await reads.InitializeAsync(); await model.RefreshAsync();
             await workspace.Catalog.LoadPinnedAsync();
             if (closing) return;

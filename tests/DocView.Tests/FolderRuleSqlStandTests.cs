@@ -47,7 +47,7 @@ public sealed class FolderRuleSqlStandTests
     }
 
     [SqlStandFact]
-    public async Task ManualApplyUsesLiteralTextCopiesNonRootAndMovesOnlyOwnRootAtomically()
+    public async Task OriginalManualApplyUsesLiteralTextAndDoesNotInventUndoTransitions()
     {
         await using var db = await Fixture.CreateAsync(); var folder = await Folder(db); var store = new SqlFolderRuleStore(db);
         await SeedMessage(db, 123, "DV-RULE literal [%]_ marker"); await SeedMessage(db, 124, "DV-RULE literal xyz marker");
@@ -55,18 +55,18 @@ public sealed class FolderRuleSqlStandTests
         var request = new FolderRuleApplyRequest(rule, new(1), false);
         var preview = await store.PreviewAsync(request, default); Assert.Equal(1, preview.Matched); Assert.Equal(new[] { 123 }, preview.Sample);
         Assert.Empty((await new SqlArchiveReader(db).GetDocumentsAsync(folder, new(), default)).Items);
-        var applied = await store.ApplyAsync(request, default); Assert.Equal(1, applied.Receipt!.Added); Assert.Equal(1, applied.Receipt.Removed);
-        Assert.Equal(new[] { true, false }, applied.Receipt.Changes.OrderByDescending(x => x.Present).Select(x => x.Present));
-        Assert.All(applied.Receipt.Changes, x => { Assert.Equal(123, x.DocumentId); Assert.Equal(1, x.Folder.EmployeeId); });
-        Assert.Empty((await store.ApplyAsync(request, default)).Receipt!.Changes);
-        await new SqlWorkBatchStore(db).ReplayBatchAsync(applied.Receipt.Changes.Select(x => x with { Present = !x.Present }).ToArray(), default);
-        Assert.Equal(1, (await store.PreviewAsync(request, default)).WouldRemoveRoot);
+        Assert.True(preview.UsesAuthorizedViewScope);
+        var applied = await store.ApplyAsync(request, default); Assert.Equal(FolderRuleOutcome.AppliedWithoutTransitionReceipt, applied.Outcome); Assert.Null(applied.Receipt);
+        Assert.Equal(123, Assert.Single((await new SqlArchiveReader(db).GetDocumentsAsync(folder, new(), default)).Items).DocumentId);
+        Assert.DoesNotContain((await new SqlArchiveReader(db).GetDocumentsAsync(new(1), new(0, 200), default)).Items, x => x.DocumentId == 123);
+        Assert.Equal(FolderRuleOutcome.AppliedWithoutTransitionReceipt, (await store.ApplyAsync(request, default)).Outcome);
+        Assert.Equal(0, (await store.PreviewAsync(request, default)).WouldRemoveRoot);
         Assert.Equal(FolderRuleOutcome.Completed, (await store.PreviewAsync(new(rule, folder, false), default)).Outcome);
         Assert.Equal(0, (await store.PreviewAsync(new(rule, folder, false), default)).Matched);
     }
 
     [SqlStandFact]
-    public async Task NegativeLinkMatchesComplementAndIndependentMessagesRemainIndependent()
+    public async Task NativePreviewPreservesOriginalNegativeLinkDefectAndIndependentMessages()
     {
         await using var db = await Fixture.CreateAsync(); var folder = await Folder(db); var store = new SqlFolderRuleStore(db);
         await SeedMessage(db, 123, "DV-RULE directional", 2); await SeedMessage(db, 124, "DV-RULE directional", 2);
@@ -78,13 +78,15 @@ public sealed class FolderRuleSqlStandTests
             """);
         var rule = await Rule(store, folder, new("negative", SenderId: 2, MessageText: "DV-RULE directional", UnrelatedDocumentId: 123));
         var preview = await store.PreviewAsync(new(rule, new(1), false), default);
-        Assert.Equal(new[] { 122 }, preview.Sample); Assert.Equal(1, preview.Matched);
+        Assert.Empty(preview.Sample!); Assert.Equal(0, preview.Matched);
+        Assert.Equal(FolderRuleOutcome.AppliedWithoutTransitionReceipt, (await store.ApplyAsync(new(rule, new(1), false), default)).Outcome);
+        Assert.Empty((await new SqlArchiveReader(db).GetDocumentsAsync(folder, new(), default)).Items);
         var positive = await Rule(store, folder, new("positive", MessageText: "DV-RULE directional", RelatedDocumentId: 123));
         Assert.Equal(new[] { 123, 124, 125 }, (await store.PreviewAsync(new(positive, new(1), false), default)).Sample);
     }
 
     [SqlStandFact]
-    public async Task CapturedSubstitutionOwnerDoesNotTouchOperatorRootAndRevocationBlocksRules()
+    public async Task OriginalServerRootScopeIncludesVisibleWorkspacesAndRevocationBlocksNewCalls()
     {
         await using var db = await Fixture.CreateAsync(); await db.GrantAsync(0);
         await SeedMessage(db, 123, "DV-RULE-substitution");
@@ -95,9 +97,11 @@ public sealed class FolderRuleSqlStandTests
         var store = new SqlFolderRuleStore(db);
         var rule = await Rule(store, folder, new("substitution", MessageText: "DV-RULE-substitution"));
         var result = await store.ApplyAsync(new(rule, new(2), false), default);
-        Assert.Equal(1, result.Receipt!.Added); Assert.Equal(1, result.Receipt.Removed);
-        Assert.All(result.Receipt.Changes, x => Assert.Equal(2, x.Folder.EmployeeId));
-        Assert.Contains((await new SqlArchiveReader(db).GetDocumentsAsync(new(1), new(0, 200), default)).Items, x => x.DocumentId == 123);
+        Assert.Equal(FolderRuleOutcome.AppliedWithoutTransitionReceipt, result.Outcome); Assert.Null(result.Receipt);
+        var destination = (await new SqlArchiveReader(db).GetDocumentsAsync(folder, new(), default)).Items;
+        Assert.Contains(destination, x => x.DocumentId == 123); Assert.Contains(destination, x => x.DocumentId == 139);
+        Assert.DoesNotContain((await new SqlArchiveReader(db).GetDocumentsAsync(new(1), new(0, 200), default)).Items, x => x.DocumentId == 123);
+        Assert.DoesNotContain((await new SqlArchiveReader(db).GetDocumentsAsync(new(2), new(0, 200), default)).Items, x => x.DocumentId == 123);
         // Existing triggers prohibit retroactive changes to an active assignment. Roll back the
         // synthetic grant to its saved baseline, rather than disabling those production safeguards.
         await db.ResetGrantAsync();
@@ -106,7 +110,7 @@ public sealed class FolderRuleSqlStandTests
     }
 
     [SqlStandFact]
-    public async Task FaultBetweenAdditionAndRootRemovalRollsBackTheEntireProviderWrite()
+    public async Task MissingOriginalRpcBoundaryRejectsBeforeAnyMembershipMutation()
     {
         await using var db = await Fixture.CreateAsync(); var folder = await Folder(db);
         await SeedMessage(db, 123, "DV-RULE-rollback");
@@ -131,7 +135,8 @@ public sealed class FolderRuleSqlStandTests
         Assert.Equal(0, (await store.PreviewAsync(new(rule, source.Key, false), default)).Matched);
         Assert.Equal(1, (await store.PreviewAsync(new(rule, source.Key, true), default)).Matched);
         var result = await store.ApplyAsync(new(rule, source.Key, true), default);
-        Assert.Equal(1, result.Receipt!.Added); Assert.Equal(0, result.Receipt.Removed);
+        Assert.Equal(FolderRuleOutcome.AppliedWithoutTransitionReceipt, result.Outcome); Assert.Null(result.Receipt);
+        Assert.Equal(123, Assert.Single((await new SqlArchiveReader(db).GetDocumentsAsync(destination.Key, new(), default)).Items).DocumentId);
         Assert.Contains((await new SqlArchiveReader(db).GetDocumentsAsync(new(1), new(0, 200), default)).Items, x => x.DocumentId == 123);
         Assert.Single((await new SqlArchiveReader(db).GetDocumentsAsync(child.Key, new(), default)).Items);
     }

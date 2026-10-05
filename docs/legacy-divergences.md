@@ -1212,6 +1212,13 @@ sp_ПрименитьПравилоПапкиДокументов отрицат
 и не объявлен исправленным изменением ручного клиента. Подробности —
 [B05 rule assignment](features/folder-rules-assignment.md).
 
+**Пересмотр native исполнения 05.10.2026 по указанию сохранить server-visible patterns:**
+native Apply снова вызывает original sp_ПрименитьПравилоПапкиДокументов;
+исправленный отрицательный matcher не подменяет её predicate. Native advisory
+preview следует original source, включая известный дефект; корректный Domain/
+simulator matcher остаётся отдельным и не объявляется исправлением SQL server.
+Own membership INSERT/DELETE удаляются. [Задание](features/folder-rule-apply-pattern-restoration.md).
+
 ## DIV-058 — Надёжное редактирование и подтверждение записи правил папок
 
 Решение Codex по делегированному правилу, до реализации 02.10.2026, B05.03.
@@ -1246,6 +1253,17 @@ scope больше не охватывает другие authorized employees. 
 root/subtree/non-root/equal captions/substitute isolation и rollback второй записи
 проверены; supervised GUI подтвердил preview/apply/whole-action undo. Живое expiry,
 SQL2008R2 runtime и конкуренция legacy остаются открытыми.
+
+**Пересмотр native scope/receipt 05.10.2026 по указанию пользователя:**
+original procedure получает rule ID, optional source ID (для root omitted) и Bit,
+без нового employee parameter/outer transaction. Native preview показывает
+исходный authorized-view scope; root может затрагивать другие видимые workspaces,
+что явно предупреждается перед Apply. Normal completion не возвращает exact
+transitions/counts: новый explicit acknowledged-without-transition-receipt outcome
+требует refresh, без guessed undo history. Source omission/server-owned employee
+defaults восстанавливаются; simulator exact employee-only receipt не является native
+доказательством. Preflight не гарантирует CAS до RPC, uncertain EXEC не повторяется.
+[Source-based задание](features/folder-rule-apply-pattern-restoration.md).
 
 ## DIV-060 — Восстановление общих папок с отдельной областью полномочий
 
@@ -1307,6 +1325,14 @@ GetFileNameFromData сначала выбирает random local copy; local dis
 без зависимостей; simulator явный. Schema/procs не меняются. Статус: source analysis,
 read-only ordering, separate disabled production queue adapter и explicit simulator
 реализованы; build verified only. Native production validation и stage tests pending.
+
+**Пересмотр native adapter 05.10.2026 по указанию сохранить server-visible patterns:**
+enabled request снова передаёт original `@Wait=1` Int InputOutput в original
+`sp_ИзображенияДокументов_Copy`, без outer client transaction. Сервер выбирает
+copy/queue; клиент не подменяет этот выбор своим0 и не пишет новые fields.
+Actual membership/queue перечитываются после success без automatic retry.
+На стенде native capability остаётся disabled, поэтому original implicit opening
+replication не заявлена восстановленной. [Source-based задание](features/archive-copy-pattern-restoration.md).
 
 ## DIV-064 — Структурированные параметры и разрешённые origin электронных форм
 

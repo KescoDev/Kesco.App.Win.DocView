@@ -82,6 +82,26 @@ public sealed class FolderRuleCoordinationTests
         var synonyms = (await service.SaveAsync(Folder, new("syn", TypeId: 4, TypeExpansion: FolderRuleTypeExpansion.Synonyms, MessageText: "needle"), null, default)).Rule!;
         Assert.Equal(new[] { 1003 }, (await service.PreviewAsync(new(synonyms, new(1), false), default)).Sample);
     }
+    [Fact]
+    public async Task Original_acknowledgement_closes_apply_refreshes_workspace_and_never_invents_history()
+    {
+        var fake = new Fake
+        {
+            Preview = _ => Task.FromResult(new FolderRulePreview(FolderRuleOutcome.Completed) { UsesAuthorizedViewScope = true }),
+            Apply = _ => Task.FromResult(new FolderRuleApplyResult(FolderRuleOutcome.AppliedWithoutTransitionReceipt))
+        };
+        var archive = new SimulatedArchiveReader();
+        await using var history = new WorkHistoryViewModel(new(new(archive, NullLogger<WorkBatchService>.Instance)));
+        await using var model = new FolderRulesViewModel(Folder, "test", Service(fake), new(archive, NullLogger<ArchiveBrowser>.Instance), history);
+        await model.LoadAsync(); await model.BeginApplyAsync(model.Items.Single()); await model.PreviewAsync(new(1), false);
+        Assert.Contains("другие", model.Status); Assert.True(model.CanApply(new(1), false));
+        await model.ApplyAsync(new(1), false);
+        Assert.Equal(1, model.AppliedVersion); Assert.Null(model.Applying); Assert.True(model.NeedsWorkspaceRefresh);
+        Assert.False(model.IsUncertain); Assert.Empty(history.Undo); Assert.Contains("недоступно", model.Status);
+        fake.Apply = _ => Task.FromResult(new FolderRuleApplyResult(FolderRuleOutcome.AppliedWithoutTransitionReceipt, 1, new(1, 0, 0)));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Service(fake).ApplyAsync(new(Rule, new(1), false), default));
+    }
+
     private sealed class Fake : IFolderRuleReader, IFolderRuleWriter, IFolderRuleApplication
     {
         internal int ReadCalls, SaveCalls;
