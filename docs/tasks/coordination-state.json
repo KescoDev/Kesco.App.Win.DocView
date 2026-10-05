@@ -3,22 +3,24 @@
   "repository": "KescoDev/Kesco.App.Win.DocView",
   "agent": "A",
   "branch": "audit/codex-agent-a-remediation",
-  "current_task": "docs/tasks/agent-a-regression-fixture-corrections.md",
-  "current_task_assignment_sha": "f5614e1dff8af148258d330e097f87a420e931b4",
+  "current_task": "docs/tasks/agent-a-b13-recovery-desktop.md",
+  "current_task_assignment_sha": "6bd61c7de48f06d979e1e4272bb09ae33aa9fc4d",
   "current_task_status": "awaiting_completion_handoff",
-  "expected_handoff": "docs/audits/agent-a-regression-fixture-handoff.md",
-  "last_reviewed_completion_sha": "24ade1113d4c2a0f9646c2cc7d23c63aa29d9beb",
-  "last_reviewed_handoff": "docs/audits/agent-a-remediation-handoff.md",
-  "last_review": "docs/audits/agent-a-remediation-review-2026-10-06.md",
+  "expected_handoff": "docs/audits/agent-a-b13-recovery-desktop-handoff.md",
+  "last_reviewed_completion_sha": "541242b658f11c0572b05d6b1ed0009d84226a27",
+  "last_reviewed_handoff": "docs/audits/agent-a-regression-fixture-handoff.md",
+  "last_review": "docs/audits/agent-a-regression-fixture-review-2026-10-06.md",
   "updated_at": "2026-10-06",
   "owner": "ChatGPT coordinator",
-  "note": "Published completion 24ade111 reviewed. Only SQL-fixture corrections assigned; ten excluded cases and unfiltered full regression must be checked. Old remediation handoff is not completion of A-R01. No new feature work before re-review; previous native/SQL2008R2/B13 gates remain.",
-  "last_reviewed_task": "docs/codex-prompts/agent-a-remediation.md",
-  "last_review_outcome": "changes_requested",
-  "open_review_items": [
-    "A-R1",
-    "A-R2",
-    "A-R3",
-    "A-R4"
-  ]
+  "note": "A-R01 accepted after source audit; 23 SQL facts independently counted, 0 product/B changes. 1756 unfiltered plus 23 post-full PASS are executor-reported VM evidence, not independently run here. Next B13 stand recovery/explicit completion desktop only; native SQL/master/parity gates stay open. B14.03 in B is changes-requested; no import/wiring.",
+  "last_reviewed_task": "docs/tasks/agent-a-regression-fixture-corrections.md",
+  "last_review_outcome": "accepted_correction_slice",
+  "open_review_items": [],
+  "last_review_independent_checks": [
+    "GitHub source/diff/ownership review",
+    "23 SqlStandFact declarations in six affected classes",
+    "No production/coordinator/Agent B diff"
+  ],
+  "last_review_runtime_provenance": "executor_reported_windows_sql_results",
+  "previous_task_assignment_sha": "f5614e1dff8af148258d330e097f87a420e931b4"
 }
