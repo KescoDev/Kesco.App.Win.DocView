@@ -3,14 +3,28 @@
   "repository": "KescoDev/Kesco.App.Win.DocView",
   "agent": "B",
   "branch": "audit/codex-agent-b-b14-output",
-  "current_task": "docs/tasks/second-agent-b14-filesystem-hardening-8h.md",
-  "current_task_assignment_sha": "03f9c6465528a5dc0377772a63ab859535798a99",
+  "current_task": "docs/tasks/agent-b-b14-03-lifetime-timeout-corrections.md",
+  "current_task_assignment_sha": "6959801e1741afd998ae7d5ef98c1eaa3c6b547c",
   "current_task_status": "awaiting_completion_handoff",
-  "expected_handoff": "docs/features/document-output-filesystem/handoff.md",
-  "last_reviewed_completion_sha": "51a8f67ff50801bd152cf358c31a18e50c30c16e",
-  "last_reviewed_handoff": "docs/features/document-output-disk/handoff.md",
-  "last_review": "docs/audits/agent-b-b14-02-review-2026-10-05.md",
-  "updated_at": "2026-10-05",
+  "expected_handoff": "docs/features/document-output-filesystem/correction-handoff.md",
+  "last_reviewed_completion_sha": "95464ffb300c64f56ecb0b114344b0977d48da1c",
+  "last_reviewed_handoff": "docs/features/document-output-filesystem/handoff.md",
+  "last_review": "docs/audits/agent-b-b14-03-review-2026-10-06.md",
+  "updated_at": "2026-10-06",
   "owner": "ChatGPT coordinator",
-  "note": "B14.01/B14.02 already reviewed. Current B14.03 is assigned, not completed; do not reuse the old disk handoff as completion."
+  "note": "New B14.03 completion 95464ffb source-reviewed; only corrections assigned. Constructor starts unowned pumps before limits validation; internal executor deadline can become Cancelled then false ProtocolViolation. No functional extension before correction re-review. 132+2 source cases counted independently; Windows/NTFS runtime results executor-reported. A continues B13 stand recovery desktop; seven B roots unchanged.",
+  "last_reviewed_task": "docs/tasks/second-agent-b14-filesystem-hardening-8h.md",
+  "last_review_outcome": "changes_requested",
+  "open_review_items": [
+    "B-R1",
+    "B-R2"
+  ],
+  "last_review_independent_checks": [
+    "GitHub full changed-source and ownership review",
+    "All 28 changed files within seven B roots",
+    "132 quick Fact/InlineData cases plus 2 Performance facts counted from source",
+    "Constructor/deadline control-flow tracing"
+  ],
+  "last_review_runtime_provenance": "executor_reported_windows_ntfs_results",
+  "previous_task_assignment_sha": "03f9c6465528a5dc0377772a63ab859535798a99"
 }
