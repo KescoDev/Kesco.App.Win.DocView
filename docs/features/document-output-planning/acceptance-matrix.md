@@ -1,8 +1,9 @@
 # B14.01 acceptance matrix for the integration test phase
 
-This is a specification, **not an executed test report**. Agent B cannot change
-tests/tools or start GUI/native workflows in this isolated slice. Existing
-regressions establish compatibility of existing code, not new output-rule coverage.
+This table was a specification, **not an executed test report at B14.01**. Tests/tools
+and GUI/native workflows were outside that original slice. The B14.03 task subsequently
+authorized new output tests and a local filesystem adapter; executed coverage is
+recorded below. Historical B14.01 handoff/baseline remains unchanged.
 Exact source paths/methods/lines are in [legacy analysis](legacy-analysis.md).
 
 Notation: S = immutable selection; F = completed current facts for selected slots;
@@ -65,3 +66,29 @@ Future unit inputs must be synthetic values rather than real document content.
 Scope gates apply to positive expectations: a valid plan does not prove native
 fidelity, OS filename usability, fresh SQL authorization, delivery, audit parity
 or production behavior. See [decision candidates](decision-candidates.md).
+
+## Executed B14.03 coverage — 06.10.2026
+
+New quick suite: 132 executed/PASS, 0 FAIL/SKIP, covering plan, workflow and local
+adapter together; this is not 132 planner-only tests. Exact commands, real/injected
+classification and integration gates:
+[filesystem validation](../document-output-filesystem/validation.md).
+All method names below belong to
+[OutputPlanTests.cs](../../../tests/DocView.Tests/DocumentOutput/OutputPlanTests.cs)
+and use the real public builder with synthetic fixtures.
+
+| Closed scenario groups from this specification | Actual test methods | Result / limit |
+| --- | --- | --- |
+| Empty/default/unchecked, duplicate identities, malformed/default enums/IDs, contradictory OriginalFile | `InvalidCompositionNeverProducesAPlan`, `PageCapacityAndOriginalFileContradictionsAreNotSilentlyTruncatedOrConverted` | PASS; bounded metadata, no native bytes |
+| Independent transport rights, mixed chosen rights without partial plan, explicit subset, Print contract gate | `TransportRightsAreIndependentAndPrintStillHasItsContractGate`, `MixedRightsRefuseTheWholeCaptureUntilAnExplicitSubsetIsChosen` | PASS on synthetic current facts; actual SQL source remains integration gate |
+| Stale/unavailable/source/version/revision facts; missing/extra/mismatched facts | `FreshFactsCannotRetargetAnImmutableCapture`, `MissingExtraAndMismatchedFactsNeverAuthorizeOutput` | PASS; no retarget/fallback |
+| Current selected order/original source indices, immutable captured options/crop/colour, excluded/unknown/out-of-range pages | `SelectedMembershipProjectsCurrentOrderAndRetainsCapturedOptions`, `InvalidPagesHaveTypedRefusals` | PASS metadata; real encoded pages/stamps/annotations remain gate |
+| Download fragment refusal and Print fragment contract gate | `DirectDownloadFragmentRemainsGatedAndPrintFragmentStillNeedsB16` | PASS; no Print/fragment rendering implementation |
+| Raw/custom/automatic names, nonmain index, raw reason, captured order, string/item/page capacities | `NamesReasonsOrderAndMetadataBoundsArePreservedWithoutFilesystemPolicy`, `PageCapacityAndOriginalFileContradictionsAreNotSilentlyTruncatedOrConverted` | PASS; Windows naming separately tested in adapter |
+| Strict disk outcome status/issue combinations | `MisleadingOutcomeCombinationsAreRejected` | PASS, new B14.03 hardening |
+
+Local OriginalFile plans also drive real copy/reopen/hash in LocalDiskOutputTests.
+Archive admission, final guard, cancellation/owner/busy and stale facts at release
+are tested in DiskOutputWorkflowTests; see the disk matrix and validation above.
+UI sorting/drag/focus/settings/body-only mail, real linked/provenance SQL rights,
+native layer/format fidelity and delivery/audit parity are not closed by these tests.

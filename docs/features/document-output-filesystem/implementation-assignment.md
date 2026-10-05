@@ -53,8 +53,15 @@ cloud-synced location без подтверждения owner не приним�
 Owned off-context async executor: 2 workers, bounded admission 8 jobs, без очереди
 retry/без Task.Run для каждой операции. Один owned pump на worker допускает
 unavoidable synchronous metadata/rename/delete/open; async file copy использует
-настоящие async streams. Все jobs наблюдаемы и drained при close, cooperative native
+настоящие async streams. Каждый executor job имеет собственный cooperative 2 min
+deadline, даже без workflow. Все jobs наблюдаемы и drained при close, cooperative native
 timeouts честно не названы принудительным kill произвольного local kernel call.
+
+Окончательное lifecycle уточнение (06.10.2026): registration close ждёт holds до
+30 s; при timeout оставляет закрытый ID и explicit CleanupRequired. Publisher
+Dispose при transferred unresolved leases **отказывает**, сохраняя executor для
+reconcile/cleanup; после их освобождения повторный Dispose drains jobs. Он не
+должен ждать бесконечно неизвестного внешнего release и не забывает leases.
 
 Publisher: максимум 2 transferred destination leases одновременно; max artifact
 2 GiB, staging budget 4 GiB, collision probes 4096, buffer 64 KiB на publication.
