@@ -28,13 +28,19 @@ source-bound authority strategy. Archived sessions retain original access/signat
 revision checks; acquisitions carry actual registered fax source and have no archived
 baseline or synthetic DocId/ImageId. Dedicated factory performs authority/open/exact
 inspection/authority/ownership transfer, with full-page cache off. Stand recheck is
-metadata-only and sees current association. Shared acquisition registry, output/save
-capture and actual desktop composition are still pending; this is not working edited
+metadata-only and sees current association. Runtime now composes a separate bounded
+shared source-GUID registry with actual borrowed draft handles and conditional close.
+Parent close admission covers both groups; acquisition dirty/unknown refusal does not
+dispose the parent or child's queue. Output/save capture and actual desktop
+composition are still pending; this is not working edited
 fax save. [Assignment](document-save-acquisition-editing-assignment.md), DIV-133.
 Validation: focused format/verify passed; full Release0warnings/errors4.75s;
 50existing architecture/MVVM/editor-state/session regressions PASS/0SKIP/0FAIL1s;
 plan consistency and133 DIV fingerprints passed. New acquisition editing/save/
 worker/GUI acceptance has not run; native file capability remains unavailable.
+Shared registry validation: focused format/verify passed; full Release0warnings/
+errors3.92s;59existing architecture/MVVM/editor-state/session/host regressions
+PASS/0SKIP/0FAIL1s. This does not establish acquisition registry/worker/GUI acceptance.
 
 Trusted stand fax fixture composition05.10.2026: runtime now owns a bounded async
 provisioning queue using actual inspected provider leases and original source

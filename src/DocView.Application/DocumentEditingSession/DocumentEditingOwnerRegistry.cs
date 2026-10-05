@@ -37,6 +37,22 @@ public sealed record DocumentEditingOwnerOpenResult(DocumentEditingAvailability 
 /// dirty/unknown state, allowing a later retry after explicit user decisions. No WPF/timers/provider code here.</remarks>
 public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory factory, ILogger<DocumentEditingOwnerRegistry> logger) : IAsyncDisposable
 {
+    private DocumentAcquisitionEditingOwners? acquisitionOwners;
+    /// <summary>Current compound root admission barrier; acquisition actions must also verify actual group binding.</summary>
+    internal bool AcquisitionAdmissionClosed => Volatile.Read(ref closing) != 0;
+    internal bool IsAcquisitionGroupBound(DocumentAcquisitionEditingOwners value) => ReferenceEquals(Volatile.Read(ref acquisitionOwners), value);
+
+    /// <summary>Binds the actual acquisition child group once before root exposure, without transferring its queue ownership.</summary>
+    /// <remarks>Root shutdown asks this group to close clean drafts before disposing the combined registry.
+    /// A refusal leaves both admissions/dependencies reusable. Runtime stops the child's empty queue afterwards.</remarks>
+    public void ConfigureAcquisitionOwners(DocumentAcquisitionEditingOwners value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (!ReferenceEquals(value.Parent, this) || AcquisitionAdmissionClosed)
+            throw new InvalidOperationException("Acquisition group has a different or closing parent.");
+        var prior = Interlocked.CompareExchange(ref acquisitionOwners, value, null);
+        if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("Acquisition group is already bound.");
+    }
     /// <summary>Opening and retiring owners still occupy a resource slot until their cleanup is observed.</summary>
     public const int MaximumOwners = 8;
     private readonly Dictionary<int, Entry> owners = [];
@@ -261,6 +277,8 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                 if (result.Outcome != EditingRequestOutcome.Closed)
                     throw new DocumentContentException("Черновик изменился во время закрытия. Повторите решение о сохранении.");
             }
+            if (Volatile.Read(ref acquisitionOwners) is { } acquisitions)
+                await acquisitions.CloseCleanDraftsAsync(CancellationToken.None).ConfigureAwait(false);
             await lifetime.CancelAsync().ConfigureAwait(false); lifetime.Dispose(); disposed = true;
         }
         finally { if (!disposed) Interlocked.Exchange(ref closing, 0); }

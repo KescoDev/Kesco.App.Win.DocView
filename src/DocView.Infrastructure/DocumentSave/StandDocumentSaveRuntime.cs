@@ -21,10 +21,11 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     private bool disposed, dependenciesStopping;
 
     private StandDocumentSaveRuntime(SimulatorDocumentContext context, StandDocumentSaveBoundary boundary,
-        ProcessEditingArtifactProvider artifacts, DocumentEditingOwnerRegistry owners, DocumentEditingAccessService access,
+        ProcessEditingArtifactProvider artifacts, DocumentEditingOwnerRegistry owners, DocumentAcquisitionEditingOwners acquisitionOwners, DocumentEditingAccessService access,
         DocumentSaveCoordinator saves, DocumentSaveRemainders remainders, StandDocumentPageRenderer renderer, ILoggerFactory logging)
     {
         Context = context; Boundary = boundary; Artifacts = artifacts; EditingOwners = owners; EditingAccess = access;
+        AcquisitionEditingOwners = acquisitionOwners;
         Saves = saves; Remainders = remainders; this.renderer = renderer; logger = logging.CreateLogger<StandDocumentSaveRuntime>();
         CreationReview = new(boundary, logging.CreateLogger<DocumentCreationReviewService>());
         CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
@@ -43,6 +44,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     public ProcessEditingArtifactProvider Artifacts { get; }
     /// <summary>Shared standalone drafts; composition must resolve dirty state before runtime close.</summary>
     public DocumentEditingOwnerRegistry EditingOwners { get; }
+    /// <summary>Actual source-GUID acquisition drafts, sharing parent close admission without synthetic archive keys.</summary>
+    public DocumentAcquisitionEditingOwners AcquisitionEditingOwners { get; }
     /// <summary>Current source/signature/revision checks using only the stand property/content boundary.</summary>
     public DocumentEditingAccessService EditingAccess { get; }
     /// <summary>Whole-phase one-shot save/recovery queue; callers own their awaited tasks and view cancellation.</summary>
@@ -76,6 +79,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         ProcessEditingArtifactProvider? provider = null; DocumentEditingOwnerRegistry? owners = null;
+        DocumentAcquisitionEditingOwners? acquisitionOwners = null;
         DocumentSaveCoordinator? saves = null; StandDocumentPageRenderer? renderer = null;
         DocumentSaveRemainders? remainders = null;
         var logger = logging.CreateLogger<StandDocumentSaveRuntime>(); var watch = Stopwatch.StartNew();
@@ -96,6 +100,10 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 fullPageCacheOptions: new DocumentFullPageCacheOptions(Enabled: false));
             owners = new(factory, logging.CreateLogger<DocumentEditingOwnerRegistry>());
             boundary.ConfigureEditingRegistry(owners);
+            var acquisitionFactory = new DocumentAcquisitionEditingSessionFactory(boundary, boundary, provider, provider, provider, boundary,
+                logging.CreateLogger<DocumentAcquisitionEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>());
+            acquisitionOwners = new(owners, acquisitionFactory, logging.CreateLogger<DocumentAcquisitionEditingOwners>());
+            owners.ConfigureAcquisitionOwners(acquisitionOwners);
             var staging = new StandDocumentSaveStaging(artifacts, options.WorkerExecutable,
                 logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
             var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,
@@ -107,7 +115,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<DocumentSaveCoordinator>());
             renderer = new(boundary, context, provider, logging.CreateLogger<StandDocumentPageRenderer>());
             linked.Token.ThrowIfCancellationRequested();
-            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, access, saves, remainders, renderer, logging);
+            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, acquisitionOwners, access, saves, remainders, renderer, logging);
             try { logger.LogInformation("Standalone save runtime opened in {ElapsedMs} ms", watch.ElapsedMilliseconds); } catch { }
             return runtime;
         }
@@ -116,6 +124,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
             if (saves is not null) await ObserveCleanupAsync(() => saves.DisposeAsync(), logger).ConfigureAwait(false);
             if (remainders is not null) await ObserveCleanupAsync(() => remainders.DisposeAsync(), logger).ConfigureAwait(false);
             if (owners is not null) await ObserveCleanupAsync(() => owners.DisposeAsync(), logger).ConfigureAwait(false);
+            if (acquisitionOwners is not null) await ObserveCleanupAsync(() => acquisitionOwners.DisposeAsync(), logger).ConfigureAwait(false);
             if (renderer is not null) await ObserveCleanupAsync(() => renderer.DisposeAsync(), logger).ConfigureAwait(false);
             if (provider is not null) await ObserveCleanupAsync(() => provider.DisposeAsync(), logger).ConfigureAwait(false);
             throw;
@@ -139,6 +148,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);
         await EditingOwners.DisposeAsync().ConfigureAwait(false);
         var failures = new List<Exception>();
+        try { await AcquisitionEditingOwners.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await FaxFixtures.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await ImageDeletion.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }

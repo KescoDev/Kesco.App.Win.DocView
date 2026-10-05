@@ -348,3 +348,7 @@ StandDocumentSaveBoundary rechecks actual registered acquisition source identity
 immutable descriptor/seal and current association for the shared private page engine.
 This reads metadata without recopying a file on every edit. Working leases independently
 own guarded pixels; no artificial archived IDs or native editing authority are granted.
+
+StandDocumentSaveRuntime composes the acquisition session factory/shared owner group
+against its actual boundary/provider. Combined parent close retains both groups after
+dirty refusal, then stops the empty acquisition queue before provider teardown.
