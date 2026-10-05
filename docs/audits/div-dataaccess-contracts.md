@@ -93,6 +93,16 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+- DIV-061: original individual AddShare/SCOPE_IDENTITY, SetRights/RemoveShare
+  восстановлены, byte Rights/Int IDs и input order сохранены; XML batch/client
+  transaction удалены. Same-value rights UPDATE сохраняет mandatory trigger audit.
+  Read-only owner/revision checks не выдаются за atomic CAS. Independently verified
+  prefix/possible effects доходят до MVVM quarantine без ложного rollback/retry.
+  [Задание](../features/shared-grants-pattern-restoration.md),47 focused tests PASS/
+  0SKIP8s с реальными rollback-only SQL effects, включая смену владельца после
+  первого receipt. Два finite GUI runs failed/exit1: popup not exposed, затем
+  Windows refused owned-window foreground; input не отправлялся. GUI acceptance
+  pending, никаких production/visual parity claims; независимая миграция продолжается.
 - DIV-067/076: native metadata+persons client transaction удалена; original
   vwДокументы UPDATE six fields → separate original ordered vwЛицаДокументов
   DELETE/individual INSERT, safe independently verified partial mask. B13 persons

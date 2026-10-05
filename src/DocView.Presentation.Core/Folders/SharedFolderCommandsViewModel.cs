@@ -63,7 +63,7 @@ public sealed class SharedFolderCommandsViewModel : INotifyPropertyChanged, IAsy
         if (!IdentityInput.TryParse(selection, 100, out var ids, out _)) { Status = "Выберите от 1 до 100 сотрудников с положительными кодами."; Changed(); return Task.CompletedTask; }
         return AddRecipientsAsync(ids);
     }
-    /// <summary>Changes only captured direct grants; no partial update if any original is stale.</summary>
+    /// <summary>Changes captured direct grants through original individual commands; later failure may leave a confirmed prefix.</summary>
     public Task SetAccessAsync(IReadOnlyList<SharedFolderGrant> selection, SharedFolderAccess access) => EditAsync(Capture(selection).Select(x => new SharedGrantEdit(x.RecipientId, access, x)).ToArray());
     /// <summary>Called only after the View explicitly confirms removal; archive/memberships are unaffected.</summary>
     public Task RemoveAsync(IReadOnlyList<SharedFolderGrant> selection) => EditAsync(Capture(selection).Select(x => new SharedGrantEdit(x.RecipientId, null, x)).ToArray());
@@ -101,6 +101,13 @@ public sealed class SharedFolderCommandsViewModel : INotifyPropertyChanged, IAsy
         {
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); current = cancellation;
             try { await job.Operation(cancellation.Token); }
+            catch (SharedFolderException error) when (job.Write)
+            {
+                IsUncertain = error.MayHaveCommitted || error.ConfirmedCount > 0; Available = false;
+                Status = error.ConfirmedCount > 0 ?
+                    $"Подтверждено операций: {error.ConfirmedCount}. Общий результат не подтверждён. Обновите данные перед повторным действием." :
+                    "Результат записи не подтверждён. Обновите данные перед повторным действием.";
+            }
             catch (Exception) { if (job.Write) IsUncertain = true; Available = false; Status = job.Write ? "Результат записи не подтверждён. Обновите данные перед повторным действием." : "Не удалось прочитать общий доступ. Обновите данные."; }
             finally { current = null; IsBusy = false; Changed(); job.Completion.TrySetResult(); }
         }

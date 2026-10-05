@@ -66,7 +66,7 @@ public sealed class DocumentViewerContentSqlStandTests
         var writer = new SqlFolderWriter(db);
         var root = (await writer.CreateAsync(new(1), "DV-Content-root", default))!.Key;
         var child = (await writer.CreateAsync(root, "DV-Content-child", default))!.Key;
-        var grants = new SqlSharedFolderStore(db);
+        var grants = new SqlSharedFolderStore(db, db);
         Assert.Equal(SharedGrantOutcome.Completed, (await grants.EditGrantsAsync(root, [new(1, SharedFolderAccess.ReadOnly, null)], default)).Outcome);
         await db.ExecuteAsync("""
             UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@Root,@Child);

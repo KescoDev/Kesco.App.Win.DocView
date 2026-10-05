@@ -1,5 +1,9 @@
 # B05.04 — общие рабочие папки
 
+Native grants уточняются по [original individual command assignment](shared-grants-pattern-restoration.md)
+05.10.2026. Исторические claims whole-grant atomicity/no-op ниже superseded:
+отдельные original операции, mandatory SetRights audit, truthful partial/quarantine.
+
 Реализация следует [детальному заданию](shared-folders-assignment.md) и
 [DIV-060/061](../legacy-divergences.md). Источники: WorkFolderNode,
 SharedWorkFolderNode, ShareWorkFolder, PropertiesSharedWorkFolderDialog,

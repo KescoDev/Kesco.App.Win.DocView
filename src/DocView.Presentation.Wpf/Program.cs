@@ -65,7 +65,7 @@ internal static class Program
         IArchiveReader reader = database is not null ? new SqlArchiveReader(database) :
             substitutions ? new SimulatedSubstitutionArchive(simulated!) : simulated!;
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
-        ISharedFolderStore sharedStore = database is null ? new SimulatedSharedFolderStore(simulated!) : new SqlSharedFolderStore(database);
+        ISharedFolderStore sharedStore = database is null ? new SimulatedSharedFolderStore(simulated!) : new SqlSharedFolderStore(database, database);
         var sharedService = new SharedFolderService(sharedStore, (ISharedGrantStore)sharedStore, logging.CreateLogger<SharedFolderService>());
         using var simulatedCatalog = demo ? CatalogDemo.Create(reader) : null;
         if (simulatedCatalog is not null) simulatedCatalog.SharedSource = sharedStore;

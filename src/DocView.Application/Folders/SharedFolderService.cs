@@ -24,15 +24,22 @@ public interface ISharedGrantStore
 {
     /// <summary>Returns direct grants only to the actual owner, or null for an unavailable folder/principal.</summary>
     Task<IReadOnlyList<SharedFolderGrant>?> ReadGrantsAsync(WorkFolderKey folder, CancellationToken token);
-    /// <summary>Applies a bounded captured-set CAS atomically and returns the post-trigger owner snapshot.</summary>
+    /// <summary>Preflights a captured set, performs original individual commands and returns a verified complete owner snapshot.</summary>
+    /// <remarks>Preflight does not promise atomic authorization. Later faults can retain a confirmed prefix;
+    /// implementations report it safely and never retry or claim whole-set rollback.</remarks>
     Task<SharedGrantReceipt> EditGrantsAsync(WorkFolderKey folder, IReadOnlyList<SharedGrantEdit> edits, CancellationToken token);
 }
 
 /// <summary>Sanitized shared-access dependency failure; presentation reconciles uncertain writes without retry.</summary>
-public sealed class SharedFolderException(string reference) : Exception("Не удалось выполнить операцию общего доступа. Обновите данные.")
+public sealed class SharedFolderException(string reference, bool mayHaveCommitted = false, int confirmedCount = 0)
+    : Exception("Не удалось выполнить операцию общего доступа. Обновите данные.")
 {
     /// <summary>Opaque correlation for safe diagnostics, never SQL, credentials or employee captions.</summary>
     public string DiagnosticReference { get; } = reference;
+    /// <summary>Original individual dispatch may already have effects; cancellation does not prove rollback.</summary>
+    public bool MayHaveCommitted { get; } = mayHaveCommitted;
+    /// <summary>Number of independently verified original commands in the captured input prefix; no employee payload.</summary>
+    public int ConfirmedCount { get; } = confirmedCount is >= 0 and <= 100 ? confirmedCount : throw new ArgumentOutOfRangeException(nameof(confirmedCount));
 }
 
 /// <summary>Database-neutral B05.04 browsing, owner grants and shared-folder-only writes, called by MVVM controllers.</summary>
@@ -97,7 +104,7 @@ public sealed class SharedFolderService(ISharedFolderStore folders, ISharedGrant
         NonRoot(folder); return RunAsync("Grants", async ct => { var result = await grants.ReadGrantsAsync(folder, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested(); if (result is not null) ValidateGrants(folder, result); return result; }, token);
     }
 
-    /// <summary>Applies a captured immediate batch, preserving draft on stale/denied and confirmed writes after late cancellation.</summary>
+    /// <summary>Applies captured immediate individual grants, preserving draft and partial evidence after failure/cancellation.</summary>
     public Task<SharedGrantReceipt> EditGrantsAsync(WorkFolderKey folder, IReadOnlyList<SharedGrantEdit> edits, CancellationToken token)
     {
         NonRoot(folder); var captured = edits.ToArray();

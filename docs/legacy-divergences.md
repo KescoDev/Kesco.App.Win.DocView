@@ -1311,6 +1311,18 @@ GUI подтверждает FullAccess после reload, scoped history и ф�
 Общий прогон 1136 PASS; потерянный сетевой ответ COMMIT и production права
 здесь не имитировались. [Подробности](features/shared-folders.md).
 
+Уточнение05.10.2026 по финальному server-visible pattern требованию пользователя:
+client whole-set grant transaction/XML set-based DML отменяются. FolderDALC
+AddShare/SetRights/RemoveShare выполняются по одному в source input order через
+original table/column targets и trigger. Actual-owner/delete guards и read-only
+full/individual revision preflights сохраняются, но не обещают atomic CAS.
+**SetRights при прежних правах также вызывает UPDATE**, как в source: mandatory
+trigger audit не пропускается старым no-op решением. UI duplicate Add skip остаётся.
+Safe confirmed prefix count/possible effects survive later failure/cancel; UI
+quarantine требует явного reload без replay или whole-set rollback. Simulator
+отражает ту же sequential/partial семантику, с явными stand-only fault hooks.
+Источник/последствия/проверка: [задание восстановления](features/shared-grants-pattern-restoration.md).
+
 ## DIV-062 — Сохранение выбранного варианта при внешнем обновлении
 
 Решение Codex по делегированию до реализации B10, 02.10.2026.

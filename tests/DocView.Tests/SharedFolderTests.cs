@@ -81,12 +81,39 @@ public sealed class SharedFolderTests
     }
 
     [Fact]
-    public async Task DirectGrantCasNoOpAndAtomicStaleSetPreserveCurrentRevision()
+    public async Task LaterIndividualGrantFaultRetainsPrefixAndQuarantinesUiUntilExplicitRead()
+    {
+        var store = new SimulatedSharedFolderStore(new SimulatedArchiveReader()); var service = Service(store);
+        await using var model = new SharedFolderCommandsViewModel(service, ownerFolder: Own); await model.LoadAsync();
+        store.BeforeGrantWrite = recipient => { if (recipient == 3) throw new IOException("Stand second-recipient fault"); };
+        await model.AddRecipientsAsync([2, 3]);
+        Assert.True(model.IsUncertain); Assert.False(model.Available); Assert.Equal(0, model.CommittedVersion);
+        Assert.Contains("Подтверждено операций: 1", model.Status); Assert.Empty(model.Grants);
+        Assert.Equal(2, Assert.Single((await service.ReadGrantsAsync(Own, default))!).RecipientId);
+        await model.AddRecipientsAsync([2, 3]); Assert.Single((await service.ReadGrantsAsync(Own, default))!);
+        await model.LoadAsync(); Assert.False(model.IsUncertain); Assert.True(model.Available); Assert.Equal(2, Assert.Single(model.Grants).RecipientId);
+        store.BeforeGrantWrite = null; await model.AddRecipientsAsync([2, 3]); Assert.Equal(2, model.Grants.Count); Assert.Equal(1, model.CommittedVersion);
+    }
+
+    [Fact]
+    public async Task LostSimulatorGrantResponseRetainsActualEffectWithoutInventedConfirmedPrefix()
+    {
+        var store = new SimulatedSharedFolderStore(new SimulatedArchiveReader()); var service = Service(store);
+        store.AfterGrantWrite = _ => throw new IOException("Stand lost first acknowledgement");
+        var error = await Assert.ThrowsAsync<SharedFolderException>(() => service.EditGrantsAsync(Own,
+            [new(2, SharedFolderAccess.ReadOnly, null), new(3, SharedFolderAccess.ReadOnly, null)], default));
+        Assert.True(error.MayHaveCommitted); Assert.Equal(0, error.ConfirmedCount);
+        Assert.Equal(2, Assert.Single((await service.ReadGrantsAsync(Own, default))!).RecipientId);
+    }
+
+    [Fact]
+    public async Task DirectGrantPreflightStaleSetAndOriginalSameRightsAuditPreserveCurrentState()
     {
         var store = new SimulatedSharedFolderStore(new SimulatedArchiveReader()); var service = Service(store);
         var added = await service.EditGrantsAsync(Own, [new(2, SharedFolderAccess.ReadOnly, null), new(3, SharedFolderAccess.ReadOnly, null)], default);
         var first = added.Grants[0]; var second = added.Grants[1];
-        var noop = await service.EditGrantsAsync(Own, [new(first.RecipientId, first.Access, first)], default); Assert.Equal(SharedGrantOutcome.Unchanged, noop.Outcome); Assert.Equal(added.Grants, noop.Grants);
+        var repeated = await service.EditGrantsAsync(Own, [new(first.RecipientId, first.Access, first)], default);
+        Assert.Equal(SharedGrantOutcome.Completed, repeated.Outcome); Assert.True(repeated.Grants.Single(x => x.RecipientId == first.RecipientId).ModifiedUtc > first.ModifiedUtc);
         Assert.Equal(SharedGrantOutcome.Duplicate, (await service.EditGrantsAsync(Own, [new(2, SharedFolderAccess.FullAccess, null)], default)).Outcome);
         var updated = await service.EditGrantsAsync(Own, [new(second.RecipientId, SharedFolderAccess.FullAccess, second)], default);
         Assert.Equal(SharedGrantOutcome.Stale, (await service.EditGrantsAsync(Own, [new(first.RecipientId, null, first), new(second.RecipientId, null, second)], default)).Outcome);

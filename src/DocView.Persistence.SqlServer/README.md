@@ -71,7 +71,12 @@ observations do not grant native save capability. [Source contract](../../docs/f
 
 SqlSharedFolderStore uses DataAccess for incoming shared-grant plus independent
 document authorization, inherited MAX rights and post-trigger atomic membership
-receipts. Actual SID owner grants use full captured CAS, including guarded DELETE.
+receipts. Actual SID owner grants preflight full captured revisions, including a
+read-only owner guard before DELETE, then use original individual autocommit
+commands in captured input order. This is not an atomic CAS. Same-value SetRights
+still executes the server audit trigger; safe partial counts quarantine UI writes
+until explicit reload. No XML batch, client audit assignment or outer grant transaction.
+See [restored grant boundary](../../docs/features/shared-grants-pattern-restoration.md).
 SharedFolderSqlStandTests covers original triggers/rollback-only fixtures; SQL2008R2
 runtime is unverified. [Scope and constraints](../../docs/features/shared-folders.md).
 

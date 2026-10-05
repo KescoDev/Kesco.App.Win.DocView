@@ -1,5 +1,5 @@
-using System.Globalization;
-using System.Xml.Linq;
+using DocView.Application;
+using DocView.DataAccess;
 using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
@@ -7,82 +7,173 @@ namespace DocView.Persistence.SqlServer;
 public sealed partial class SqlSharedFolderStore
 {
     /// <inheritdoc />
-    public Task<IReadOnlyList<SharedFolderGrant>?> ReadGrantsAsync(WorkFolderKey folder,CancellationToken token)=>TranslateAsync(async()=>
+    public Task<IReadOnlyList<SharedFolderGrant>?> ReadGrantsAsync(WorkFolderKey folder, CancellationToken token) => TranslateAsync(async () =>
     {
-        var rows=await database.QueryAsync<GrantRow>("Shared.Grants",OwnerGuard(false)+GrantProjection(SharedGrantOutcome.Unchanged),
-            new {OwnerId=folder.EmployeeId,folder.FolderId},token).ConfigureAwait(false);
-        return rows.Count==0?null:(IReadOnlyList<SharedFolderGrant>)rows.Where(x=>x.Id is not null).Select(x=>Grant(x,folder)).ToArray();
+        var rows = await grantDatabase.QueryAsync<GrantRow>("Shared.Grants", OwnerGuard + GrantProjection,
+            new { OwnerId = folder.EmployeeId, folder.FolderId }, token).ConfigureAwait(false);
+        if (rows.Count == 0) return null;
+        var grants = rows.Where(row => row.Id is not null).Select(row => Grant(row, folder)).ToArray();
+        ValidateGrants(grants); return (IReadOnlyList<SharedFolderGrant>)grants;
     });
+
     /// <inheritdoc />
-    public Task<SharedGrantReceipt> EditGrantsAsync(WorkFolderKey folder,IReadOnlyList<SharedGrantEdit> edits,CancellationToken token)=>TranslateAsync(async()=>
+    public Task<SharedGrantReceipt> EditGrantsAsync(WorkFolderKey folder, IReadOnlyList<SharedGrantEdit> edits, CancellationToken token) =>
+        TranslateAsync(() => EditOriginalAsync(folder, edits.ToArray(), token));
+
+    /// <summary>Preflights the captured set then preserves original input-order autocommit writes and independent receipts.</summary>
+    /// <remarks>Individual preflight is not atomic with a later write. Same-value rights updates still execute the
+    /// original trigger/audit. Partial failures retain the independently verified prefix and never resend a command.</remarks>
+    private async Task<SharedGrantReceipt> EditOriginalAsync(WorkFolderKey folder, SharedGrantEdit[] edits, CancellationToken token)
     {
-        var xml=new XElement("Edits",edits.Select(x=>new XElement("E",new XAttribute("Recipient",x.RecipientId),
-            x.Access is {} access?new XAttribute("Access",(byte)access):null,x.Original is {} original?new object[]{new XAttribute("Id",original.Id),
-                new XAttribute("OriginalAccess",(byte)original.Access),new XAttribute("ModifiedBy",original.ModifiedBy),
-                new XAttribute("ModifiedUtc",original.ModifiedUtc.ToString("yyyy-MM-ddTHH:mm:ss.fff",CultureInfo.InvariantCulture))}:null))).ToString(SaveOptions.DisableFormatting);
-        var rows=await database.WriteAsync<GrantRow>("Shared.EditGrants",GrantWrite,
-            new {OwnerId=folder.EmployeeId,folder.FolderId,Edits=xml},token).ConfigureAwait(false);
-        if(rows.Count==0)return new SharedGrantReceipt(SharedGrantOutcome.Unavailable,[]);
-        return new SharedGrantReceipt(rows[0].Outcome,rows.Where(x=>x.Id is not null).Select(x=>Grant(x,folder)).ToArray());
-    });
-    private static SharedFolderGrant Grant(GrantRow row,WorkFolderKey folder)=>new(row.Id!.Value,folder,row.RecipientId,row.RecipientName??"",(SharedFolderAccess)row.Access,row.ModifiedBy,row.ModifiedUtc);
+        if (folder.FolderId is null || edits.Length is < 1 or > 100 || edits.Select(edit => edit.RecipientId).Distinct().Count() != edits.Length ||
+            edits.Any(edit => edit.RecipientId <= 0 || edit.Access is { } access && !Enum.IsDefined(access) ||
+                edit.Original is null && edit.Access is null || edit.Original is { } original &&
+                (original.Id <= 0 || original.Folder != folder || original.RecipientId != edit.RecipientId)))
+            throw new ArgumentException("Invalid captured original grant series.");
+        var current = await ReadGrantsAsync(folder, token).ConfigureAwait(false);
+        if (current is null) return new(SharedGrantOutcome.Unavailable, []);
+        foreach (var edit in edits)
+        {
+            var outcome = Check(edit, current.SingleOrDefault(grant => grant.RecipientId == edit.RecipientId));
+            if (outcome != SharedGrantOutcome.Completed) return new(outcome, current);
+        }
+        if (current.Count + edits.Count(edit => edit.Original is null) > 10000)
+            throw new SharedFolderException(Guid.NewGuid().ToString("N"));
+        var recipients = new Dictionary<string, object?>(); var names = new string[edits.Length];
+        for (int index = 0; index < edits.Length; index++)
+        { names[index] = "@Recipient" + index; recipients[names[index][1..]] = edits[index].RecipientId; }
+        var known = await grantDatabase.QueryAsync<int>("Shared.GrantRecipients", $"SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника IN({string.Join(',', names)})",
+            recipients, token).ConfigureAwait(false);
+        if (known.Count != edits.Length || !known.ToHashSet().SetEquals(edits.Select(edit => edit.RecipientId)))
+            return new(SharedGrantOutcome.Unavailable, current);
+        int confirmed = 0; bool dispatched = false;
+        try
+        {
+            foreach (var edit in edits)
+            {
+                token.ThrowIfCancellationRequested();
+                var latest = await ReadIndividualAsync(folder, edit.RecipientId, "Shared.GrantCurrent", token).ConfigureAwait(false);
+                var outcome = Check(edit, latest);
+                if (outcome != SharedGrantOutcome.Completed)
+                {
+                    if (!dispatched) return new(outcome, current);
+                    throw new SharedFolderException(Guid.NewGuid().ToString("N"), true, confirmed);
+                }
+                var values = new Dictionary<string, object?>(); string sql; string operation;
+                int actualId = edit.Original?.Id ?? 0;
+                if (edit.Original is null)
+                {
+                    operation = "Shared.GrantAdd"; values["FolderID"] = folder.FolderId.Value;
+                    values["ClientID"] = edit.RecipientId; values["Rights"] = (byte)edit.Access!.Value;
+                    sql = "INSERT INTO ПапкиДокументовОбщийДоступ(КодПапкиДокументов,КодСотрудника,Права) VALUES(@FolderID,@ClientID,@Rights); SELECT SCOPE_IDENTITY() AS Id;";
+                }
+                else if (edit.Access is { } access)
+                {
+                    operation = "Shared.GrantRights"; values["ID"] = edit.Original.Id; values["Rights"] = (byte)access;
+                    sql = "UPDATE ПапкиДокументовОбщийДоступ SET Права=@Rights WHERE КодПапкиДокументовОбщегоДоступа=@ID; SELECT 1 AS Responded;";
+                }
+                else
+                {
+                    operation = "Shared.GrantRemove"; values["ID"] = edit.Original.Id;
+                    sql = "DELETE ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументовОбщегоДоступа=@ID; SELECT 1 AS Responded;";
+                }
+                token.ThrowIfCancellationRequested(); dispatched = true;
+                var rows = await grantDatabase.ExecuteNonAtomicAsync<GrantResponse>(operation, sql, values, token).ConfigureAwait(false);
+                if (rows.Count != 1) throw new InvalidDataException("Missing original grant response.");
+                if (edit.Original is null)
+                {
+                    decimal id = rows[0].Id ?? 0;
+                    if (id <= 0 || id > int.MaxValue || decimal.Truncate(id) != id) throw new InvalidDataException("Invalid original grant identity.");
+                    actualId = checked((int)id);
+                }
+                else if (rows[0].Responded != 1) throw new InvalidDataException("Incomplete original grant response.");
+                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var after = await ReadIndividualAsync(folder, edit.RecipientId, "Shared.GrantReceipt", observation.Token).ConfigureAwait(false);
+                if (edit.Access is null ? after is not null : after is null || after.Id != actualId || after.Access != edit.Access || after.ModifiedBy != folder.EmployeeId)
+                    throw new InvalidDataException("Original grant receipt does not match its captured recipient.");
+                confirmed++;
+            }
+            // Final snapshot is independently observed after all normal individual responses, including late cancellation.
+            using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var afterAll = await ReadGrantsAsync(folder, completion.Token).ConfigureAwait(false);
+            if (afterAll is null || edits.Any(edit => edit.Access is null ? afterAll.Any(grant => grant.RecipientId == edit.RecipientId) :
+                !afterAll.Any(grant => grant.RecipientId == edit.RecipientId && grant.Access == edit.Access)))
+                throw new InvalidDataException("Whole original grant series lacks a current authorized receipt.");
+            return new(SharedGrantOutcome.Completed, afterAll);
+        }
+        catch (SharedFolderException error) when (dispatched)
+        { throw new SharedFolderException(error.DiagnosticReference, true, Math.Max(confirmed, error.ConfirmedCount)); }
+        catch (Exception error) when (dispatched)
+        {
+            string reference = error is DatabaseFailureException failure ? failure.OperationId.ToString("N") : Guid.NewGuid().ToString("N");
+            throw new SharedFolderException(reference, true, confirmed);
+        }
+    }
 
-    /// <summary>Actual SID owner guard covers DELETE too, since the original grant table has no delete authorization trigger.</summary>
-    private static string OwnerGuard(bool write)=>SharedFolderSql.Actor(write)+(write?"""
-        IF @Actor<>@OwnerId RETURN;
-        IF NOT EXISTS(SELECT 1 FROM dbo.ПапкиДокументов WITH(UPDLOCK,HOLDLOCK) WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@OwnerId) RETURN;
-        SELECT @AuthorizationLock=КодПапкиДокументовОбщегоДоступа FROM dbo.ПапкиДокументовОбщийДоступ WITH(UPDLOCK,HOLDLOCK) WHERE КодПапкиДокументов=@FolderId;
+    /// <summary>Reads a single current/receipt recipient under actual-owner authority; an authorized missing row is distinct from denial.</summary>
+    private async Task<SharedFolderGrant?> ReadIndividualAsync(WorkFolderKey folder, int recipientId, string operation, CancellationToken token)
+    {
+        string sql = OwnerGuard + """
+            SELECT TOP(2) g.КодПапкиДокументовОбщегоДоступа AS Id,g.КодСотрудника AS RecipientId,
+              ISNULL(e.Сотрудник,'') AS RecipientName,g.Права AS Access,g.Изменил AS ModifiedBy,g.Изменено AS ModifiedUtc
+            FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.ПапкиДокументовОбщийДоступ g
+              ON g.КодПапкиДокументов=@FolderId AND g.КодСотрудника=@RecipientId
+            LEFT JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=g.КодСотрудника;
+            """;
+        var rows = await grantDatabase.QueryAsync<GrantRow>(operation, sql,
+            new { OwnerId = folder.EmployeeId, folder.FolderId, RecipientId = recipientId }, token).ConfigureAwait(false);
+        if (rows.Count != 1) throw new InvalidDataException("Original grant authority or single-recipient scope changed.");
+        if (rows[0].Id is null) return null;
+        var grant = Grant(rows[0], folder); ValidateGrants([grant]);
+        return grant.RecipientId == recipientId ? grant : throw new InvalidDataException("Unexpected grant recipient.");
+    }
 
-        """:"""
+    /// <summary>Caption changes do not change grant authority; identity/access and server audit are the original revision.</summary>
+    private static SharedGrantOutcome Check(SharedGrantEdit edit, SharedFolderGrant? current) => edit.Original is null ?
+        current is null ? SharedGrantOutcome.Completed : SharedGrantOutcome.Duplicate :
+        current is not null && current.Id == edit.Original.Id && current.Folder == edit.Original.Folder &&
+        current.RecipientId == edit.Original.RecipientId && current.Access == edit.Original.Access &&
+        current.ModifiedBy == edit.Original.ModifiedBy && current.ModifiedUtc == edit.Original.ModifiedUtc ?
+            SharedGrantOutcome.Completed : SharedGrantOutcome.Stale;
+
+    private static SharedFolderGrant Grant(GrantRow row, WorkFolderKey folder) =>
+        new(row.Id!.Value, folder, row.RecipientId, row.RecipientName ?? "", (SharedFolderAccess)row.Access, row.ModifiedBy, row.ModifiedUtc);
+
+    /// <summary>Rejects corrupt or unbounded owner snapshots before they can authorize a subsequent command.</summary>
+    private static void ValidateGrants(IReadOnlyList<SharedFolderGrant> rows)
+    {
+        if (rows.Count > 10000 || rows.Any(row => row.Id <= 0 || row.RecipientId <= 0 || !Enum.IsDefined(row.Access)) ||
+            rows.Select(row => row.Id).Distinct().Count() != rows.Count || rows.Select(row => row.RecipientId).Distinct().Count() != rows.Count)
+            throw new InvalidDataException("Invalid original grant snapshot.");
+    }
+
+    /// <summary>Read-only actual SID owner guard covers DELETE; original grant trigger has no delete authorization check.</summary>
+    private static string OwnerGuard => SharedFolderSql.Actor(false) + """
         IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@OwnerId AND SID=SUSER_SID()) RETURN;
         IF NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@OwnerId) RETURN;
+        """;
 
-        """);
-
-    // One sentinel distinguishes an authorized empty owner list from a denied read or confirmed all-grants delete.
-    private static string GrantProjection(SharedGrantOutcome outcome)=>$"""
-        SELECT TOP(10001) {(int)outcome} AS Outcome,g.КодПапкиДокументовОбщегоДоступа AS Id,g.КодСотрудника AS RecipientId,
+    // The sentinel distinguishes an authorized empty owner list from a denied read after all-grants deletion.
+    private const string GrantProjection = """
+        SELECT TOP(10001) g.КодПапкиДокументовОбщегоДоступа AS Id,g.КодСотрудника AS RecipientId,
           ISNULL(e.Сотрудник,'') AS RecipientName,g.Права AS Access,g.Изменил AS ModifiedBy,g.Изменено AS ModifiedUtc
         FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.ПапкиДокументовОбщийДоступ g ON g.КодПапкиДокументов=@FolderId
         LEFT JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=g.КодСотрудника
         ORDER BY e.Сотрудник,g.КодПапкиДокументовОбщегоДоступа;
         """;
 
-    private static string GrantWrite=>OwnerGuard(true)+"""
-        DECLARE @Input xml,@Changed int; SET @Input=CONVERT(xml,@Edits);
-        DECLARE @EditsTable table(Recipient int PRIMARY KEY,Access tinyint NULL,Id int NULL,OriginalAccess tinyint NULL,ModifiedBy int NULL,ModifiedUtc datetime NULL);
-        INSERT @EditsTable SELECT n.value('@Recipient','int'),n.value('(@Access)[1]','tinyint'),n.value('(@Id)[1]','int'),
-          n.value('(@OriginalAccess)[1]','tinyint'),n.value('(@ModifiedBy)[1]','int'),n.value('(@ModifiedUtc)[1]','datetime') FROM @Input.nodes('/Edits/E') x(n);
-        IF EXISTS(SELECT 1 FROM @EditsTable e WHERE NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники s WHERE s.КодСотрудника=e.Recipient))
-          BEGIN SELECT 4 AS Outcome;RETURN;END;
-        IF (SELECT COUNT(*) FROM dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@FolderId)+
-          (SELECT COUNT(*) FROM @EditsTable WHERE Id IS NULL)>10000 BEGIN RAISERROR('Grant capacity exceeded',16,1);RETURN;END;
-        IF EXISTS(SELECT 1 FROM @EditsTable e WHERE e.Id IS NOT NULL AND NOT EXISTS(
-          SELECT 1 FROM dbo.ПапкиДокументовОбщийДоступ g WHERE g.КодПапкиДокументовОбщегоДоступа=e.Id AND g.КодПапкиДокументов=@FolderId
-            AND g.КодСотрудника=e.Recipient AND g.Права=e.OriginalAccess AND g.Изменил=e.ModifiedBy AND g.Изменено=e.ModifiedUtc))
-          BEGIN SELECT 2 AS Outcome;RETURN;END;
-        IF EXISTS(SELECT 1 FROM @EditsTable e WHERE e.Id IS NULL AND EXISTS(SELECT 1 FROM dbo.ПапкиДокументовОбщийДоступ g WHERE g.КодПапкиДокументов=@FolderId AND g.КодСотрудника=e.Recipient))
-          BEGIN SELECT 3 AS Outcome;RETURN;END;
-        SET @Changed=(SELECT COUNT(*) FROM @EditsTable WHERE Id IS NULL OR Access IS NULL OR Access<>OriginalAccess);
-        IF @Changed=0
-        """+"BEGIN\n"+GrantProjection(SharedGrantOutcome.Unchanged)+"RETURN;END;\n"+"""
-        DELETE g FROM dbo.ПапкиДокументовОбщийДоступ g INNER JOIN @EditsTable e ON e.Id=g.КодПапкиДокументовОбщегоДоступа WHERE e.Access IS NULL;
-        UPDATE g SET Права=e.Access FROM dbo.ПапкиДокументовОбщийДоступ g INNER JOIN @EditsTable e ON e.Id=g.КодПапкиДокументовОбщегоДоступа
-          WHERE e.Access IS NOT NULL AND e.Access<>e.OriginalAccess;
-        INSERT dbo.ПапкиДокументовОбщийДоступ(КодПапкиДокументов,КодСотрудника,Права) SELECT @FolderId,Recipient,Access FROM @EditsTable WHERE Id IS NULL;
-        IF EXISTS(SELECT 1 FROM @EditsTable e WHERE (e.Access IS NULL AND EXISTS(SELECT 1 FROM dbo.ПапкиДокументовОбщийДоступ g WHERE g.КодПапкиДокументов=@FolderId AND g.КодСотрудника=e.Recipient))
-          OR (e.Access IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.ПапкиДокументовОбщийДоступ g WHERE g.КодПапкиДокументов=@FolderId AND g.КодСотрудника=e.Recipient AND g.Права=e.Access)))
-          BEGIN RAISERROR('Grant receipt mismatch',16,1);RETURN;END;
-        """+GrantProjection(SharedGrantOutcome.Completed);
-
+    private sealed class GrantResponse
+    {
+        public decimal? Id { get; set; }
+        public int Responded { get; set; }
+    }
     private sealed class GrantRow
     {
-        public SharedGrantOutcome Outcome {get;set;}
-        public int? Id {get;set;}
-        public int RecipientId {get;set;}
-        public string? RecipientName {get;set;}
-        public byte Access {get;set;}
-        public int ModifiedBy {get;set;}
-        public DateTime ModifiedUtc {get;set;}
+        public int? Id { get; set; }
+        public int RecipientId { get; set; }
+        public string? RecipientName { get; set; }
+        public byte Access { get; set; }
+        public int ModifiedBy { get; set; }
+        public DateTime ModifiedUtc { get; set; }
     }
 }
