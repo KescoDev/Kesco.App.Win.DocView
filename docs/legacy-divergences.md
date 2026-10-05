@@ -802,6 +802,22 @@ production acceptance distinct from source/regression checks.
 и предложить явное изменение контекста. Проверку видимости нельзя подменять
 отсутствием в одной странице. Статус: принято до реализации, проверка — B09.
 
+### Current rule correction05.10.2026
+
+Restore original sp_DocFullPath with exact scalar wire/NULL/InputOutput/Size2000,
+source SavedAt check and original server-owned noncatalog date-filter reset.
+No own unified matcher or client settings write. Independently verified settings
+receipt is adopted in MVVM; source-invalid document remains safe denied (DIV-070),
+not save authority. Original captured noncatalog hint must remain unchanged; no
+invented prefix. Saved path uses source GetFullPath/Kod0, then lazy visibility.
+[Assignment](features/catalog-resolve-pattern-restoration.md) before code; source
+contract restoration, simulated facts, runtime and production parity distinct.
+
+Original source callers also preserve person-only hints irrespective of TL/LT:
+validate returned route, not input hint as an expandable folder. Default crossing
+from Work/Found/DocumentNode uses original '|', same-catalog uses captured path.
+No stale previous folder is substituted for an explicit person or source root.
+
 ## DIV-033 — повторная проверка контекста передачи каталожной папки (B09.01)
 
 Источники: `CatalogNode.Mf_DialogEvent`, `sp_ПередатьАрхивнуюПапку` читает текущие

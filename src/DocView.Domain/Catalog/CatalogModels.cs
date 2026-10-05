@@ -155,7 +155,11 @@ public sealed record CatalogSession(int EmployeeId, CatalogPreferences? Preferen
     public string? CurrentOrganizationCaption { get; init; }
 }
 /// <summary>Resolved valid context or explicit reason for failure; absence never broadens authorization.</summary>
-public sealed record CatalogResolution(CatalogPath? Path, string? Reason, IReadOnlyList<CatalogPath>? Route = null);
+public sealed record CatalogResolution(CatalogPath? Path, string? Reason, IReadOnlyList<CatalogPath>? Route = null)
+{
+    /// <summary>Independently observed session after original server-owned filter change; never a client settings write.</summary>
+    public CatalogSession? ReconciledSession { get; init; }
+}
 
 /// <summary>Catalogs used by search/property pickers; each provider supplies its own authorized source.</summary>
 public enum LookupKind

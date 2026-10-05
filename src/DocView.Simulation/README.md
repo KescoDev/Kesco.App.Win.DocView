@@ -201,6 +201,12 @@ individual, bank, verified/unverified, themes, responsibility and project condit
 SimulatedSavedQueryStore owns an atomic current-operator dictionary protected by one asynchronous semaphore. Fixtures may inject an encoding policy; production collation is not claimed. Composition disposes the adapter after controllers drain. New scenarios remain pending the B08 testing phase.
 
 SimulatedCatalogStore is the B09 synthetic catalog/lookup/settings/grant adapter. It has explicit facts, injectable time/precommit failures and copy/publish grants; no SQL fallback or SQL collation emulation.
+Original resolve simulation uses separately captured SavedAt facts, preserving the
+catalog-hint no-reset and noncatalog-hint document-filter reset. Unknown SavedAt
+under an active filter fails before any simulated change; image archive dates are
+never substituted. Person hints remain independent of grouping order. Native
+unordered selection/collation are approximations, not production parity.
+[Resolve contract](../../docs/features/catalog-resolve-pattern-restoration.md).
 
 CatalogDemo explicitly supplies 125 archive documents, all lookup kinds and a
 cyclic direct-link graph. Pins use exact original-string CAS; unavailable IDs are

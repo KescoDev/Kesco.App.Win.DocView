@@ -262,14 +262,16 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     }
     /// <summary>Cancels current owned reads; an uncertain catalog write remains quarantined.</summary>
     public void Cancel() { if (IsShared) Shared!.Cancel(); else if (IsSearch) Search!.Cancel(); else if (IsCatalog) Catalog.Cancel(); else work.Cancel(); }
-    /// <summary>Switches to the catalog and resolves an authorized document under unchanged preferences.</summary>
+    /// <summary>Switches to catalog with the original root hint outside catalog, or the captured current catalog path.</summary>
     public async Task GoToCatalogAsync(int? documentId = null, int? personId = null)
     {
-        if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync()) return; Switch(true); long revision = selectionRevision; work.DeactivateReadContext();
+        if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync()) return;
+        var sourceHint = IsCatalog && !Catalog.IsDocumentNode ? Catalog.Path : CatalogPath.Root;
+        Switch(true); long revision = selectionRevision; work.DeactivateReadContext();
         if (display is not null) Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
         if (Catalog.Preferences is null) await Catalog.RefreshAsync();
         if (closed || revision != selectionRevision || !Catalog.CanNavigate) return;
-        if (documentId is { } id) await Catalog.GoToDocumentAsync(id, personId);
+        if (documentId is { } id) await Catalog.GoToDocumentAsync(id, personId, sourceHint);
         else await Catalog.NavigateAsync(CatalogPath.Root);
         Publish();
         if (revision == selectionRevision) AdoptCurrentDocument();

@@ -54,13 +54,14 @@ public sealed partial class SqlCatalogStore
     }
 
     /// <summary>Checks captured settings and unique current principal; no locks, initialization, audit or new writes.</summary>
-    private async Task CheckOriginalReadContextAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token)
+    private async Task<int> CheckOriginalReadContextAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token)
     {
         var rows = await database.QueryAsync<int>("Catalog.OriginalReadContext", $"""
             SELECT CASE WHEN (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())=1
-              AND ({CatalogSql.MatchesPreferences}) THEN 1 ELSE 0 END;
+              AND ({CatalogSql.MatchesPreferences}) THEN (SELECT TOP(1) КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()) ELSE 0 END;
             """, CatalogSql.Parameters(path, preferences), token).ConfigureAwait(false);
-        if (rows.Count != 1 || rows[0] != 1) throw new CatalogAccessException(Guid.NewGuid(), false);
+        if (rows.Count != 1 || rows[0] <= 0) throw new CatalogAccessException(Guid.NewGuid(), false);
+        return rows[0];
     }
 
     /// <summary>Maps original display rows without extending TOP1001 or requiring the optional accounting column.</summary>

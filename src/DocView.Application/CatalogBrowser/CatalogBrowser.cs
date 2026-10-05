@@ -13,16 +13,22 @@ public interface ICatalogReader
     Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token);
     /// <summary>Finds one visual page offset in the provider's bounded original child result.</summary>
     Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences preferences, CancellationToken token);
-    /// <summary>Reads the nested-type route for a saved context; it does not change filters or authorize document access.</summary>
+    /// <summary>Restores a saved path through the original full-path operation; it never authorizes document access.</summary>
     Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token);
     /// <summary>Reads one visual page of the original server-selected bounded display metadata.</summary>
     Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token);
-    /// <summary>Resolves an authorized document under current filters, retaining a compatible preferred person where possible.</summary>
+    /// <summary>Uses original full-path matching for the supplied catalog hint, with independently observed settings effects.</summary>
     Task<CatalogResolution> ResolveAsync(int documentId, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token);
     /// <summary>Reads an authorized metadata card without marking messages read or assuming work membership.</summary>
     Task<DocumentDetails?> ReadDetailsAsync(int documentId, CatalogPath path, CatalogPreferences preferences, CancellationToken token);
     /// <summary>Returns one direct-link page; callers own cycle protection and do not recursively load a graph.</summary>
     Task<CatalogDocumentPage> ReadLinkedAsync(int documentId, CatalogLinkDirection direction, PageRequest page, CancellationToken token);
+}
+/// <summary>Original full-path operation for captured noncatalog return/save navigation, without inventing a replacement hint.</summary>
+public interface ICatalogOriginalPathResolver
+{
+    /// <summary>Preserves the original hint and server-owned date-reset behavior; failed response may require settings reconciliation.</summary>
+    Task<CatalogResolution> ResolveOriginalAsync(int documentId, CatalogResolutionHint hint, CatalogPreferences preferences, CancellationToken token);
 }
 /// <summary>Provider-neutral lazy catalog lookup; original literal text is preserved by the caller.</summary>
 public interface ILookupReader
@@ -107,15 +113,38 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         ValidateContext(path, preferences);
         var result = await reader.ReadDocumentsAsync(path, preferences, page, ct).ConfigureAwait(false); ValidatePage(result, page); return result;
     }, token);
-    /// <summary>Resolves within existing filters without resetting them or silently changing the current organization.</summary>
+    /// <summary>Resolves through original catalog-hint matching; reconciles only verified original server settings effects.</summary>
     public Task<CatalogResolution> ResolveAsync(int id, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token) => Run("Catalog.Resolve", async ct =>
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ValidateContext(preferred, preferences);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ArgumentNullException.ThrowIfNull(preferred); ArgumentNullException.ThrowIfNull(preferences);
         var result = await reader.ResolveAsync(id, preferred, preferences, ct).ConfigureAwait(false);
-        if (result.Path is { } path)
-        { ValidateContext(path, preferences); if (result.Route is { } route && (route.Count > 131 || route.Count == 0 || route[0] != CatalogPath.Root || route[^1] != path || route.Any(x => !preferences.Accepts(x)))) throw new InvalidDataException("Invalid catalog route."); }
+        ValidateResolution(result, preferences);
         return result;
     }, token);
+    /// <summary>Runs the source full-path operation for an explicitly captured original return context; no implicit source fabrication.</summary>
+    public Task<CatalogResolution> ResolveOriginalAsync(int id, CatalogResolutionHint hint, CatalogPreferences preferences, CancellationToken token) => Run("Catalog.ResolveOriginal", async ct =>
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ArgumentNullException.ThrowIfNull(hint);
+        ArgumentNullException.ThrowIfNull(preferences);
+        var port = reader as ICatalogOriginalPathResolver ?? throw new NotSupportedException("Original return-path capability unavailable.");
+        var result = await port.ResolveOriginalAsync(id, hint, preferences, ct).ConfigureAwait(false);
+        ValidateResolution(result, preferences); return result;
+    }, token);
+    /// <summary>Validates a bounded neutral route against the original or explicitly reconciled session, never save authority.</summary>
+    private static void ValidateResolution(CatalogResolution result, CatalogPreferences preferences)
+    {
+        if (result.ReconciledSession is { } session)
+        {
+            if (session.EmployeeId <= 0 || session.Preferences is null) throw new InvalidDataException("Invalid reconciled catalog session.");
+            preferences = session.Preferences;
+        }
+        if (result.Path is { } path)
+        {
+            ValidateContext(path, preferences);
+            if (result.Route is { } route && (route.Count > 131 || route.Count == 0 || route[0] != CatalogPath.Root || route[^1] != path || route.Distinct().Count() != route.Count || route.Any(x => !preferences.Accepts(x))))
+                throw new InvalidDataException("Invalid catalog route.");
+        }
+    }
     /// <summary>Loads only the selected document's metadata under the captured catalog filters.</summary>
     public Task<DocumentDetails?> DetailsAsync(int id, CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Run("Catalog.Details", async ct =>
     {

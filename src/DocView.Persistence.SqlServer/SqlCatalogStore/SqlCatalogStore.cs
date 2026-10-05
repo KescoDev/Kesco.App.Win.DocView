@@ -48,6 +48,11 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     public Task<CatalogSession?> ReadSessionAsync(CancellationToken token) => Translate(async () =>
     {
         await EnsureSettingsLoadedAsync(token).ConfigureAwait(false);
+        return await ReadCurrentSessionAsync(token).ConfigureAwait(false);
+    });
+    /// <summary>Read-only ReloadSettings projection used by normal reload and independent original full-path receipts.</summary>
+    private async Task<CatalogSession?> ReadCurrentSessionAsync(CancellationToken token)
+    {
         var rows = await database.QueryAsync<SessionRow>("Catalog.Session", """
             SELECT TOP(2) employee.КодСотрудника AS EmployeeId,settings.КодЛица AS Organization,
               settings.ПорядокГруппировки AS Grouping,settings.ДокументыПодуровней AS Sublevels,
@@ -56,7 +61,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
               LEFT JOIN Справочники.dbo.vwЛица person ON person.КодЛица=settings.КодЛица WHERE employee.SID=SUSER_SID();
             """, null, token).ConfigureAwait(false);
         var row = rows.SingleOrDefault(); return row is null ? null : new CatalogSession(row.EmployeeId, row.Grouping is null ? null : new(row.Organization, CatalogPreferences.ParseGrouping(row.Grouping), row.Sublevels ?? false, row.DocumentFilter ?? 0, row.ArchiveFilter ?? 0)) { CurrentOrganizationCaption = row.OrganizationCaption };
-    });
+    }
     /// <inheritdoc />
     public Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
     {
@@ -65,16 +70,11 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         return (int?)null;
     });
     /// <inheritdoc />
-    public Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
+    public Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Translate<IReadOnlyList<CatalogPath>>(async () =>
     {
-        var parameters = CatalogSql.Parameters(path, preferences);
-        var ancestors = await database.QueryAsync<int>("Catalog.Route", CatalogSql.ReadGuard + """
-            SELECT TOP(129) parent.КодТипаДокумента FROM dbo.ТипыДокументов child
-              JOIN dbo.ТипыДокументов parent ON child.L>=parent.L AND child.R<=parent.R
-              WHERE child.КодТипаДокумента=@Type ORDER BY parent.L;
-            """, parameters, token).ConfigureAwait(false);
-        if (path.TypeId is not null && ancestors.Count == 0) throw new CatalogPathUnavailableException();
-        return CatalogRoute.Create(path, preferences, ancestors);
+        var result = await OriginalFullPathAsync(0, new(path.Value), preferences, token).ConfigureAwait(false);
+        if (result.Route.Count == 0 || result.Route[^1] != path) throw new CatalogPathUnavailableException();
+        return result.Route;
     });
     /// <inheritdoc />
     public Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token) => Translate(async () =>
@@ -103,24 +103,8 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
             """, parameters, token).ConfigureAwait(false); return rows.SingleOrDefault();
     });
     /// <inheritdoc />
-    public Task<CatalogResolution> ResolveAsync(int documentId, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
-    {
-        var parameters = CatalogSql.Parameters(CatalogPath.Root, preferences); parameters["Id"] = documentId; parameters["PreferredPerson"] = preferred.PersonId;
-        var rows = await database.QueryAsync<ResolveRow>("Catalog.Resolve", CatalogSql.ReadGuard + CatalogSql.Dates + $"""
-            SELECT d.КодТипаДокумента AS TypeId,COALESCE((SELECT TOP(1) person.КодЛица FROM dbo.vwЛицаДокументов person
-              WHERE person.КодДокумента=d.КодДокумента AND (@Organization IS NULL OR person.КодЛица<>@Organization)
-              ORDER BY CASE WHEN person.КодЛица=@PreferredPerson THEN 0 ELSE 1 END,person.КодЛица),0) AS PersonId
-            FROM dbo.vwДокументы d WHERE d.КодДокумента=@Id AND {CatalogSql.BaseFilter};
-            """, parameters, token).ConfigureAwait(false);
-        var row = rows.SingleOrDefault(); if (row is null) return new CatalogResolution(null, "Документ недоступен или исключён текущей организацией/датами. Настройки не изменены.");
-        var path = CatalogPath.Root; foreach (char axis in preferences.Order) path = path.With(axis == 'L' ? CatalogAxis.Person : CatalogAxis.Type, axis == 'L' ? row.PersonId : row.TypeId);
-        var ancestors = path.TypeId is null ? [] : await database.QueryAsync<int>("Catalog.TypeRoute", """
-            SELECT TOP(129) parent.КодТипаДокумента FROM dbo.ТипыДокументов child
-              JOIN dbo.ТипыДокументов parent ON child.L>=parent.L AND child.R<=parent.R
-              WHERE child.КодТипаДокумента=@TypeId ORDER BY parent.L;
-            """, new { row.TypeId }, token).ConfigureAwait(false);
-        return new CatalogResolution(path, null, CatalogRoute.Create(path, preferences, ancestors));
-    });
+    public Task<CatalogResolution> ResolveAsync(int documentId, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token)
+        => ResolveOriginalAsync(documentId, new(preferred.Value), preferences, token);
     /// <inheritdoc />
     public Task<CatalogDocumentPage> ReadLinkedAsync(int documentId, CatalogLinkDirection direction, PageRequest page, CancellationToken token) => Translate(async () =>
     {
@@ -149,5 +133,5 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         catch (DatabaseResultCapacityException error) { throw new CatalogCapacityException(error.MayHaveChangedSettings); }
     }
     private sealed record SessionRow(int EmployeeId, int? Organization, string? Grouping, bool? Sublevels, int? DocumentFilter, int? ArchiveFilter, string? OrganizationCaption);
-    private sealed record ResolveRow(int TypeId, int PersonId);
+
 }

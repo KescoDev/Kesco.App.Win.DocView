@@ -4,190 +4,195 @@ using DocView.Domain;
 namespace DocView.Simulation;
 
 /// <summary>Synthetic catalog type facts; hierarchy parent is explicit and independent of WPF.</summary>
-public sealed record SimulatedCatalogType(int Id,int? Parent,string Caption,bool SynonymGroup=false);
+public sealed record SimulatedCatalogType(int Id, int? Parent, string Caption, bool SynonymGroup = false);
 /// <summary>Authorized synthetic row with independent person/date/protection facts for catalog workflows.</summary>
-public sealed record SimulatedCatalogDocument(CatalogDocument Row,IReadOnlyList<int> People,IReadOnlyList<DateTime> ArchivedAt,byte Protection=0);
+public sealed record SimulatedCatalogDocument(CatalogDocument Row, IReadOnlyList<int> People, IReadOnlyList<DateTime> ArchivedAt, byte Protection = 0)
+{
+    /// <summary>Separate source document-save timestamp; unknown with an active resolve filter is refused rather than guessed from images.</summary>
+    public DateTime? SavedAt { get; init; }
+}
 
 /// <summary>Stand-only B09 adapter with exact captured settings, paged data and atomic copy/publish grant semantics.</summary>
 /// <remarks>Does not emulate SQL collation, SQL triggers or production stamp permission. One gate owns
 /// mutable preferences/rights. Fault hooks run before publication; cancellation then leaves state unchanged.
 /// Presentation owns tasks and lifetime; the store owns/disposes its semaphore.</remarks>
-public sealed partial class SimulatedCatalogStore : ICatalogReader,ILookupReader,ICatalogSettingsStore,ICatalogShareStore,IDisposable
+public sealed partial class SimulatedCatalogStore : ICatalogReader, ILookupReader, ICatalogSettingsStore, ICatalogShareStore, ICatalogOriginalPathResolver, IDisposable
 {
     private readonly IReadOnlyList<SimulatedCatalogDocument> documents;
     private readonly IReadOnlyList<SimulatedCatalogType> types;
-    private readonly IReadOnlyDictionary<LookupKind,IReadOnlyList<LookupEntry>> lookups;
+    private readonly IReadOnlyDictionary<LookupKind, IReadOnlyList<LookupEntry>> lookups;
     private readonly IReadOnlySet<int> physicalPeople;
     private readonly TimeProvider time;
     // Serializes settings CAS and grant copy/publish against reads of those same invariants.
-    private readonly SemaphoreSlim gate=new(1,1);
-    private HashSet<(int DocumentId,int RecipientId)> rights=[];
-    private IReadOnlyList<(int DocumentId,int RecipientId,byte Type)> existingRights=[];
-    private IReadOnlyList<(int Basis,int Result)> links=[];
-    private IReadOnlyList<SimulatedDocumentLink> pairLinkFacts=[];
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private HashSet<(int DocumentId, int RecipientId)> rights = [];
+    private IReadOnlyList<(int DocumentId, int RecipientId, byte Type)> existingRights = [];
+    private IReadOnlyList<(int Basis, int Result)> links = [];
+    private IReadOnlyList<SimulatedDocumentLink> pairLinkFacts = [];
     private CatalogPreferences? preferences;
     /// <summary>Optional deterministic cancellation/failure barrier before any simulated mutation becomes visible.</summary>
-    public Func<CancellationToken,Task>? BeforeCommit { get; set; }
+    public Func<CancellationToken, Task>? BeforeCommit { get; set; }
     /// <summary>Creates an explicitly authorized synthetic catalog; omitted lookup collections are deliberately empty fixtures.</summary>
-    public SimulatedCatalogStore(IReadOnlyList<SimulatedCatalogDocument> documents,IReadOnlyList<SimulatedCatalogType> types,
-        IReadOnlyDictionary<LookupKind,IReadOnlyList<LookupEntry>> lookups,CatalogPreferences? preferences=null,
-        IReadOnlySet<int>? physicalPeople=null,TimeProvider? time=null,string pinnedDocuments="")
-    {this.documents=documents.Select(x=>x with{People=Array.AsReadOnly(x.People.ToArray()),ArchivedAt=Array.AsReadOnly(x.ArchivedAt.ToArray())}).ToArray();
-     this.types=types.ToArray();this.lookups=lookups.ToDictionary(x=>x.Key,x=>(IReadOnlyList<LookupEntry>)Array.AsReadOnly(x.Value.ToArray()));
-     this.preferences=preferences;pins=preferences is null?null:new(pinnedDocuments);this.physicalPeople=physicalPeople?.ToHashSet()??new HashSet<int>();this.time=time??TimeProvider.System;}
+    public SimulatedCatalogStore(IReadOnlyList<SimulatedCatalogDocument> documents, IReadOnlyList<SimulatedCatalogType> types,
+        IReadOnlyDictionary<LookupKind, IReadOnlyList<LookupEntry>> lookups, CatalogPreferences? preferences = null,
+        IReadOnlySet<int>? physicalPeople = null, TimeProvider? time = null, string pinnedDocuments = "")
+    {
+        this.documents = documents.Select(x => x with { People = Array.AsReadOnly(x.People.ToArray()), ArchivedAt = Array.AsReadOnly(x.ArchivedAt.ToArray()) }).ToArray();
+        this.types = types.ToArray(); this.lookups = lookups.ToDictionary(x => x.Key, x => (IReadOnlyList<LookupEntry>)Array.AsReadOnly(x.Value.ToArray()));
+        this.preferences = preferences; pins = preferences is null ? null : new(pinnedDocuments); this.physicalPeople = physicalPeople?.ToHashSet() ?? new HashSet<int>(); this.time = time ?? TimeProvider.System;
+    }
     /// <inheritdoc />
     public async Task<CatalogSession?> ReadSessionAsync(CancellationToken token)
-    {await gate.WaitAsync(token);try{return new(1,preferences){CurrentOrganizationCaption=Entries(LookupKind.Person).FirstOrDefault(x=>x.Id==preferences?.CurrentOrganizationId)?.Caption};}finally{gate.Release();}}
+    { await gate.WaitAsync(token); try { return new(1, preferences) { CurrentOrganizationCaption = Entries(LookupKind.Person).FirstOrDefault(x => x.Id == preferences?.CurrentOrganizationId)?.Caption }; } finally { gate.Release(); } }
     /// <inheritdoc />
-    public async Task<int?> LocateChildAsync(CatalogPath parent,CatalogPath child,CatalogPreferences context,CancellationToken token)
+    public async Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences context, CancellationToken token)
     {
-        int offset=0;
-        while(true){var page=await ReadChildrenAsync(parent,context,new(offset),token);token.ThrowIfCancellationRequested();
-            int index=page.Items.ToList().FindIndex(x=>x.Path==child);if(index>=0)return ((offset+index)/100)*100;if(!page.HasMore)return null;offset=checked(offset+100);}
-    }
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path,CatalogPreferences context,CancellationToken token)
-    {
-        await gate.WaitAsync(token);try
-        {Check(context);var ancestors=new List<int>();int? currentType=path.TypeId;var visited=new HashSet<int>();
-         while(currentType is {} next){if(!visited.Add(next)||ancestors.Count>=128)throw new InvalidDataException("Invalid type hierarchy.");
-            var type=types.SingleOrDefault(x=>x.Id==next);
-            if(type is null){if(ancestors.Count==0)throw new CatalogPathUnavailableException();throw new InvalidDataException("Missing type ancestor.");}
-            ancestors.Add(next);currentType=type.Parent;}
-         ancestors.Reverse();return CatalogRoute.Create(path,context,ancestors);}
-        finally{gate.Release();}
-    }
-    /// <inheritdoc />
-    public async Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path,CatalogPreferences context,PageRequest page,CancellationToken token)
-    {
-        await gate.WaitAsync(token);try
+        int offset = 0;
+        while (true)
         {
-            Check(context);var nodes=new List<(CatalogNode Node,int Level,int Sort)>();int consumed=path.Order.Length;
-            void Types(int? parent,int level)
+            var page = await ReadChildrenAsync(parent, context, new(offset), token); token.ThrowIfCancellationRequested();
+            int index = page.Items.ToList().FindIndex(x => x.Path == child); if (index >= 0) return ((offset + index) / 100) * 100; if (!page.HasMore) return null; offset = checked(offset + 100);
+        }
+    }
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences context, CancellationToken token)
+    {
+        await gate.WaitAsync(token); try
+        {
+            Check(context); var ancestors = new List<int>(); int? currentType = path.TypeId; var visited = new HashSet<int>();
+            while (currentType is { } next)
             {
-                foreach(var type in types.Where(x=>x.Parent==parent))
+                if (!visited.Add(next) || ancestors.Count >= 128) throw new InvalidDataException("Invalid type hierarchy.");
+                var type = types.SingleOrDefault(x => x.Id == next);
+                if (type is null) { if (ancestors.Count == 0) throw new CatalogPathUnavailableException(); throw new InvalidDataException("Missing type ancestor."); }
+                ancestors.Add(next); currentType = type.Parent;
+            }
+            ancestors.Reverse(); return CatalogRoute.Create(path, context, ancestors);
+        }
+        finally { gate.Release(); }
+    }
+    /// <inheritdoc />
+    public async Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences context, PageRequest page, CancellationToken token)
+    {
+        await gate.WaitAsync(token); try
+        {
+            Check(context); var nodes = new List<(CatalogNode Node, int Level, int Sort)>(); int consumed = path.Order.Length;
+            void Types(int? parent, int level)
+            {
+                foreach (var type in types.Where(x => x.Parent == parent))
                 {
-                    var descendants=Descendants(type.Id);
-                    if(!Eligible(CatalogPath.Root.With(CatalogAxis.Person,path.PersonId??0),context,filterPerson:path.PersonId is not null).Any(x=>descendants.Contains(x.Row.TypeId)))continue;
-                    int after=path.TypeId is null?consumed+1:consumed;
-                    nodes.Add((new(path.With(CatalogAxis.Type,type.Id),type.Caption,type.SynonymGroup?CatalogNodeKind.SynonymGroup:CatalogNodeKind.Type,
-                        types.Any(x=>x.Parent==type.Id)||after<context.Order.Length),level,Array.IndexOf(types.ToArray(),type)));
+                    var descendants = Descendants(type.Id);
+                    if (!Eligible(CatalogPath.Root.With(CatalogAxis.Person, path.PersonId ?? 0), context, filterPerson: path.PersonId is not null).Any(x => descendants.Contains(x.Row.TypeId))) continue;
+                    int after = path.TypeId is null ? consumed + 1 : consumed;
+                    nodes.Add((new(path.With(CatalogAxis.Type, type.Id), type.Caption, type.SynonymGroup ? CatalogNodeKind.SynonymGroup : CatalogNodeKind.Type,
+                        types.Any(x => x.Parent == type.Id) || after < context.Order.Length), level, Array.IndexOf(types.ToArray(), type)));
                 }
             }
-            if(path.Segments.LastOrDefault()?.Axis==CatalogAxis.Type)Types(path.TypeId,0);
-            if(consumed<context.Order.Length)
+            if (path.Segments.LastOrDefault()?.Axis == CatalogAxis.Type) Types(path.TypeId, 0);
+            if (consumed < context.Order.Length)
             {
-                if(context.Order[consumed]=='T')Types(null,1);
+                if (context.Order[consumed] == 'T') Types(null, 1);
                 else
                 {
-                    var candidates=Eligible(CatalogPath.Root,context).Where(x=>path.TypeId is null||x.Row.TypeId==path.TypeId)
-                        .SelectMany(x=>x.People.Where(id=>id!=context.CurrentOrganizationId).DefaultIfEmpty(0)).Distinct();
-                    foreach(int id in candidates)
+                    var candidates = Eligible(CatalogPath.Root, context).Where(x => path.TypeId is null || x.Row.TypeId == path.TypeId)
+                        .SelectMany(x => x.People.Where(id => id != context.CurrentOrganizationId).DefaultIfEmpty(0)).Distinct();
+                    foreach (int id in candidates)
                     {
-                        string? caption=id==0?context.CurrentOrganizationId is null?"<лицо не указано>":$"{Entries(LookupKind.Person).FirstOrDefault(x=>x.Id==context.CurrentOrganizationId)?.Caption} <внутренние документы>":Entries(LookupKind.Person).FirstOrDefault(x=>x.Id==id)?.Caption;
-                        if(caption is null)continue;
-                        var kind=id==0?context.CurrentOrganizationId is null?CatalogNodeKind.NoPerson:CatalogNodeKind.Internal:physicalPeople.Contains(id)?CatalogNodeKind.Person:CatalogNodeKind.Organization;
-                        nodes.Add((new(path.With(CatalogAxis.Person,id),caption,kind,consumed+1<context.Order.Length),1,0));
+                        string? caption = id == 0 ? context.CurrentOrganizationId is null ? "<лицо не указано>" : $"{Entries(LookupKind.Person).FirstOrDefault(x => x.Id == context.CurrentOrganizationId)?.Caption} <внутренние документы>" : Entries(LookupKind.Person).FirstOrDefault(x => x.Id == id)?.Caption;
+                        if (caption is null) continue;
+                        var kind = id == 0 ? context.CurrentOrganizationId is null ? CatalogNodeKind.NoPerson : CatalogNodeKind.Internal : physicalPeople.Contains(id) ? CatalogNodeKind.Person : CatalogNodeKind.Organization;
+                        nodes.Add((new(path.With(CatalogAxis.Person, id), caption, kind, consumed + 1 < context.Order.Length), 1, 0));
                     }
                 }
             }
-            var rows=nodes.OrderBy(x=>x.Level).ThenBy(x=>x.Sort).ThenBy(x=>x.Node.Caption,StringComparer.Ordinal).ThenBy(x=>x.Node.Path.Value,StringComparer.Ordinal)
-                .Skip(page.Offset).Take(page.Size+1).Select(x=>x.Node).ToArray();return new(rows.Take(page.Size).ToArray(),rows.Length>page.Size);
-        }finally{gate.Release();}
+            var rows = nodes.OrderBy(x => x.Level).ThenBy(x => x.Sort).ThenBy(x => x.Node.Caption, StringComparer.Ordinal).ThenBy(x => x.Node.Path.Value, StringComparer.Ordinal)
+                .Skip(page.Offset).Take(page.Size + 1).Select(x => x.Node).ToArray(); return new(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
+        }
+        finally { gate.Release(); }
     }
     /// <inheritdoc />
-    public async Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path,CatalogPreferences context,PageRequest page,CancellationToken token)
-    {await gate.WaitAsync(token);try{Check(context);return Page(context.ShowsDocuments(path)?Eligible(path,context).Select(x=>x.Row):[],page);}finally{gate.Release();}}
+    public async Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path, CatalogPreferences context, PageRequest page, CancellationToken token)
+    { await gate.WaitAsync(token); try { Check(context); return Page(context.ShowsDocuments(path) ? Eligible(path, context).Select(x => x.Row) : [], page); } finally { gate.Release(); } }
     /// <inheritdoc />
-    public async Task<CatalogResolution> ResolveAsync(int id,CatalogPath preferred,CatalogPreferences context,CancellationToken token)
-    {
-        await gate.WaitAsync(token);try
-        {
-            Check(context);var doc=Eligible(CatalogPath.Root,context).SingleOrDefault(x=>x.Row.DocumentId==id);
-            if(doc is null)return new(null,"Документ недоступен или исключён текущей организацией/датами. Настройки не изменены.");
-            int person=doc.People.Where(x=>x!=context.CurrentOrganizationId).OrderBy(x=>x==preferred.PersonId?0:1).ThenBy(x=>x).FirstOrDefault();
-            var path=CatalogPath.Root;foreach(char axis in context.Order)path=path.With(axis=='L'?CatalogAxis.Person:CatalogAxis.Type,axis=='L'?person:doc.Row.TypeId);
-            var ancestors=new List<int>();int? currentType=path.TypeId;var visited=new HashSet<int>();
-            while(currentType is {} next)
-            {if(!visited.Add(next)||ancestors.Count>=128)throw new InvalidDataException("Invalid type hierarchy.");
-             var type=types.SingleOrDefault(x=>x.Id==next)??throw new InvalidDataException("Missing document type.");ancestors.Add(next);currentType=type.Parent;}
-            ancestors.Reverse();return new(path,null,CatalogRoute.Create(path,context,ancestors));
-        }finally{gate.Release();}
-    }
+    public Task<CatalogResolution> ResolveAsync(int id, CatalogPath preferred, CatalogPreferences context, CancellationToken token)
+        => ResolveOriginalAsync(id, new(preferred.Value), context, token);
     /// <inheritdoc />
-    public async Task<DocumentDetails?> ReadDetailsAsync(int id,CatalogPath path,CatalogPreferences context,CancellationToken token)
+    public async Task<DocumentDetails?> ReadDetailsAsync(int id, CatalogPath path, CatalogPreferences context, CancellationToken token)
     {
-        await gate.WaitAsync(token);try
+        await gate.WaitAsync(token); try
         {
-            Check(context);var doc=Eligible(path,context).SingleOrDefault(x=>x.Row.DocumentId==id);if(doc is null)return null;
-            var row=doc.Row;var date=doc.ArchivedAt.FirstOrDefault();return new(id,row.Title,row.TypeName,row.Number,row.DocumentDate,row.Description,doc.Protection,row.MainImageId,date,date);
-        }finally{gate.Release();}
+            Check(context); var doc = Eligible(path, context).SingleOrDefault(x => x.Row.DocumentId == id); if (doc is null) return null;
+            var row = doc.Row; var date = doc.ArchivedAt.FirstOrDefault(); return new(id, row.Title, row.TypeName, row.Number, row.DocumentDate, row.Description, doc.Protection, row.MainImageId, date, date);
+        }
+        finally { gate.Release(); }
     }
     /// <summary>Explicit synthetic graph; only a requested direct level is read, never eager recursion.</summary>
-    public IReadOnlyList<(int Basis,int Result)> Links
-    {get=>links;init{links=Array.AsReadOnly(value.ToArray());pairLinkFacts=Array.AsReadOnly(links.Select((x,i)=>new SimulatedDocumentLink(i+1,x.Basis,x.Result,null,i)).ToArray());}}
+    public IReadOnlyList<(int Basis, int Result)> Links
+    { get => links; init { links = Array.AsReadOnly(value.ToArray()); pairLinkFacts = Array.AsReadOnly(links.Select((x, i) => new SimulatedDocumentLink(i + 1, x.Basis, x.Result, null, i)).ToArray()); } }
     /// <summary>Explicit preexisting stand rights of any type; archive sharing must not add type 8 when another right exists.</summary>
-    public IReadOnlyList<(int DocumentId,int RecipientId,byte Type)> ExistingRights {get=>existingRights;init=>existingRights=Array.AsReadOnly(value.ToArray());}
+    public IReadOnlyList<(int DocumentId, int RecipientId, byte Type)> ExistingRights { get => existingRights; init => existingRights = Array.AsReadOnly(value.ToArray()); }
     /// <inheritdoc />
-    public Task<CatalogDocumentPage> ReadLinkedAsync(int id,CatalogLinkDirection direction,PageRequest page,CancellationToken token)
+    public Task<CatalogDocumentPage> ReadLinkedAsync(int id, CatalogLinkDirection direction, PageRequest page, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();if(!documents.Any(x=>x.Row.DocumentId==id))return Task.FromResult(new CatalogDocumentPage([],false));
-        var related=RelatedIds(id,direction);
-        return Task.FromResult(Page(documents.Where(x=>related.Contains(x.Row.DocumentId)).Select(x=>x.Row),page));
+        token.ThrowIfCancellationRequested(); if (!documents.Any(x => x.Row.DocumentId == id)) return Task.FromResult(new CatalogDocumentPage([], false));
+        var related = RelatedIds(id, direction);
+        return Task.FromResult(Page(documents.Where(x => related.Contains(x.Row.DocumentId)).Select(x => x.Row), page));
     }
     /// <inheritdoc />
-    public Task<LookupPage> ReadLookupAsync(LookupKind kind,string text,PageRequest page,CancellationToken token)
+    public Task<LookupPage> ReadLookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();var rows=Entries(kind).Where(x=>x.Caption.Contains(text,StringComparison.OrdinalIgnoreCase))
-            .OrderBy(x=>x.Caption,StringComparer.Ordinal).ThenBy(x=>x.Id).Skip(page.Offset).Take(page.Size+1).ToArray();return Task.FromResult(new LookupPage(rows.Take(page.Size).ToArray(),rows.Length>page.Size));
+        token.ThrowIfCancellationRequested(); var rows = Entries(kind).Where(x => x.Caption.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.Caption, StringComparer.Ordinal).ThenBy(x => x.Id).Skip(page.Offset).Take(page.Size + 1).ToArray(); return Task.FromResult(new LookupPage(rows.Take(page.Size).ToArray(), rows.Length > page.Size));
     }
     /// <inheritdoc />
-    public async Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value,CatalogPreferences? expected,CancellationToken token)
+    public async Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token)
     {
-        await gate.WaitAsync(token);try
+        await gate.WaitAsync(token); try
         {
-            if(preferences!=expected)return new(CatalogWriteOutcome.ContextChanged);
-            if(!Entries(LookupKind.CurrentOrganization).Any(x=>x.Id==(value.CurrentOrganizationId??0)))return new(CatalogWriteOutcome.OrganizationDenied);
-            if(BeforeCommit is {} hook)await hook(token);token.ThrowIfCancellationRequested();preferences=value;pins??=new("");return new(CatalogWriteOutcome.Completed,1);
-        }finally{gate.Release();}
+            if (preferences != expected) return new(CatalogWriteOutcome.ContextChanged);
+            if (!Entries(LookupKind.CurrentOrganization).Any(x => x.Id == (value.CurrentOrganizationId ?? 0))) return new(CatalogWriteOutcome.OrganizationDenied);
+            if (BeforeCommit is { } hook) await hook(token); token.ThrowIfCancellationRequested(); preferences = value; pins ??= new(""); return new(CatalogWriteOutcome.Completed, 1);
+        }
+        finally { gate.Release(); }
     }
     /// <inheritdoc />
-    public async Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request,CancellationToken token)
+    public async Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request, CancellationToken token)
     {
-        await gate.WaitAsync(token);try
+        await gate.WaitAsync(token); try
         {
-            if(preferences!=request.Preferences)return new(CatalogWriteOutcome.ContextChanged);
-            if(!Entries(LookupKind.Employee).Any(x=>x.Id==request.RecipientId))return new(CatalogWriteOutcome.RecipientMissing);
-            if(!types.Any(x=>x.Id==request.Path.TypeId)||request.Path.PersonId is >0 && !Entries(LookupKind.Person).Any(x=>x.Id==request.Path.PersonId))return new(CatalogWriteOutcome.PathMissing);
-            var copy=new HashSet<(int DocumentId,int RecipientId)>(rights);int count=0;
-            if(request.Preferences.ShowsDocuments(request.Path))foreach(var doc in Eligible(request.Path,request.Preferences).Where(x=>x.Protection==0))
-                if(!existingRights.Any(x=>x.DocumentId==doc.Row.DocumentId&&x.RecipientId==request.RecipientId)&&copy.Add((doc.Row.DocumentId,request.RecipientId)))count++;
-            if(BeforeCommit is {} hook)await hook(token);token.ThrowIfCancellationRequested();rights=copy;return new(CatalogWriteOutcome.Completed,count);
-        }finally{gate.Release();}
+            if (preferences != request.Preferences) return new(CatalogWriteOutcome.ContextChanged);
+            if (!Entries(LookupKind.Employee).Any(x => x.Id == request.RecipientId)) return new(CatalogWriteOutcome.RecipientMissing);
+            if (!types.Any(x => x.Id == request.Path.TypeId) || request.Path.PersonId is > 0 && !Entries(LookupKind.Person).Any(x => x.Id == request.Path.PersonId)) return new(CatalogWriteOutcome.PathMissing);
+            var copy = new HashSet<(int DocumentId, int RecipientId)>(rights); int count = 0;
+            if (request.Preferences.ShowsDocuments(request.Path)) foreach (var doc in Eligible(request.Path, request.Preferences).Where(x => x.Protection == 0))
+                if (!existingRights.Any(x => x.DocumentId == doc.Row.DocumentId && x.RecipientId == request.RecipientId) && copy.Add((doc.Row.DocumentId, request.RecipientId))) count++;
+            if (BeforeCommit is { } hook) await hook(token); token.ThrowIfCancellationRequested(); rights = copy; return new(CatalogWriteOutcome.Completed, count);
+        }
+        finally { gate.Release(); }
     }
     /// <summary>Observed type-8 simulation grants, separate from operator identity/work membership.</summary>
-    public IReadOnlyCollection<(int DocumentId,int RecipientId)> Grants => rights.ToArray();
-    private IReadOnlyList<LookupEntry> Entries(LookupKind kind)=>lookups.GetValueOrDefault(kind)??[];
-    private void Check(CatalogPreferences context){if(preferences!=context)throw new InvalidOperationException("Catalog context changed; refresh required.");}
+    public IReadOnlyCollection<(int DocumentId, int RecipientId)> Grants => rights.ToArray();
+    private IReadOnlyList<LookupEntry> Entries(LookupKind kind) => lookups.GetValueOrDefault(kind) ?? [];
+    private void Check(CatalogPreferences context) { if (preferences != context) throw new InvalidOperationException("Catalog context changed; refresh required."); }
     /// <summary>Uses visited IDs so malformed synthetic type cycles terminate without recursively loading documents.</summary>
     private HashSet<int> Descendants(int id)
-    {var result=new HashSet<int>();var pending=new Queue<int>();if(types.Any(x=>x.Id==id))pending.Enqueue(id);while(pending.TryDequeue(out int next))if(result.Add(next))foreach(var child in types.Where(x=>x.Parent==next))pending.Enqueue(child.Id);return result;}
-    private IEnumerable<SimulatedCatalogDocument> Eligible(CatalogPath path,CatalogPreferences context,bool filterPerson=true)
+    { var result = new HashSet<int>(); var pending = new Queue<int>(); if (types.Any(x => x.Id == id)) pending.Enqueue(id); while (pending.TryDequeue(out int next)) if (result.Add(next)) foreach (var child in types.Where(x => x.Parent == next)) pending.Enqueue(child.Id); return result; }
+    private IEnumerable<SimulatedCatalogDocument> Eligible(CatalogPath path, CatalogPreferences context, bool filterPerson = true)
     {
-        DateTime now=time.GetUtcNow().UtcDateTime;DateTime docFrom=From(context.DocumentDateFilter,now),archiveFrom=From(context.ArchiveDateFilter,now);
-        var accepted=path.TypeId is {} type?context.IncludeSublevels?Descendants(type):new HashSet<int>{type}:null;
-        return documents.Where(x=>(context.CurrentOrganizationId is null||x.People.Contains(context.CurrentOrganizationId.Value))
-            &&(context.DocumentDateFilter==0||x.Row.DocumentDate>=docFrom)&&(context.ArchiveDateFilter==0||x.ArchivedAt.Any(d=>d>=archiveFrom))
-            &&(!filterPerson||path.PersonId is null||path.PersonId>0&&x.People.Contains(path.PersonId.Value)||path.PersonId==0&&!x.People.Any(p=>p!=context.CurrentOrganizationId))
-            &&(accepted is null||accepted.Contains(x.Row.TypeId)));
+        DateTime now = time.GetUtcNow().UtcDateTime; DateTime docFrom = From(context.DocumentDateFilter, now), archiveFrom = From(context.ArchiveDateFilter, now);
+        var accepted = path.TypeId is { } type ? context.IncludeSublevels ? Descendants(type) : new HashSet<int> { type } : null;
+        return documents.Where(x => (context.CurrentOrganizationId is null || x.People.Contains(context.CurrentOrganizationId.Value))
+            && (context.DocumentDateFilter == 0 || x.Row.DocumentDate >= docFrom) && (context.ArchiveDateFilter == 0 || x.ArchivedAt.Any(d => d >= archiveFrom))
+            && (!filterPerson || path.PersonId is null || path.PersonId > 0 && x.People.Contains(path.PersonId.Value) || path.PersonId == 0 && !x.People.Any(p => p != context.CurrentOrganizationId))
+            && (accepted is null || accepted.Contains(x.Row.TypeId)));
     }
     /// <summary>Calendar equivalent of Filter2Date; server UTC is simulated by the injected TimeProvider.</summary>
-    private static DateTime From(int filter,DateTime now)
+    private static DateTime From(int filter, DateTime now)
     {
-        var month=new DateTime(now.Year,now.Month,1);return filter switch{1=>month.AddMonths(-((now.Month-1)%3)),2=>month.AddMonths(-3-((now.Month-1)%3)),3=>month,4=>month.AddMonths(-1),5=>new(now.Year,1,1),6=>new(now.Year-1,1,1),_=>DateTime.MinValue};
+        var month = new DateTime(now.Year, now.Month, 1); return filter switch { 1 => month.AddMonths(-((now.Month - 1) % 3)), 2 => month.AddMonths(-3 - ((now.Month - 1) % 3)), 3 => month, 4 => month.AddMonths(-1), 5 => new(now.Year, 1, 1), 6 => new(now.Year - 1, 1, 1), _ => DateTime.MinValue };
     }
-    private static CatalogDocumentPage Page(IEnumerable<CatalogDocument> rows,PageRequest page)
-    {var items=SimulatedDocumentOrder.Catalog(rows,page.Sort).Skip(page.Offset).Take(page.Size+1).ToArray();return new(items.Take(page.Size).ToArray(),items.Length>page.Size);}
+    private static CatalogDocumentPage Page(IEnumerable<CatalogDocument> rows, PageRequest page)
+    { var items = SimulatedDocumentOrder.Catalog(rows, page.Sort).Skip(page.Offset).Take(page.Size + 1).ToArray(); return new(items.Take(page.Size).ToArray(), items.Length > page.Size); }
     /// <inheritdoc />
-    public void Dispose()=>gate.Dispose();
+    public void Dispose() => gate.Dispose();
 }

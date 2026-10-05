@@ -42,6 +42,7 @@ source-based задачи восстановления. Предыдущий `St
 [исходные операции подписей, штампов и финансового удаления](features/document-signature-pattern-restoration.md),
 [исходный RPC поиска похожих и общий mapper B11/B13](features/document-similar-pattern-restoration.md),
 [исходные процедуры дерева и списка каталога](features/catalog-read-pattern-restoration.md),
+[исходная навигация каталога и серверные изменения фильтра](features/catalog-resolve-pattern-restoration.md),
 [просмотр сообщений и счётчики](features/messages.md),
 [ручное и автоматическое прочтение с общей историей](features/message-read.md), а также
 [отправка сообщений и списки рассылки B06.02](features/message-send.md) и

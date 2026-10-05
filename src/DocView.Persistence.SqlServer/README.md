@@ -339,7 +339,13 @@ cover settings/share, while SQL2008R2 runtime remains unverified.
 
 SqlCatalogStore.Pins updates only the existing varchar(1000) pinned-document field
 with exact original-string CAS and transactional authorization for added IDs.
-Route reads bounded ancestors; Locate seeks within the bounded original child
+Route restoration and document resolution call original sp_DocFullPath with source
+scalar/output descriptors and no client transaction. Original SavedAt matching and
+noncatalog-hint date-filter reset stay server-owned. Independent finite settings
+receipts survive late cancellation; uncertain responses never retry. MVVM adopts
+only the verified original reset before rebuilding lazy navigation.
+[Resolve restoration](../../docs/features/catalog-resolve-pattern-restoration.md).
+Locate seeks within the bounded original child
 result without creating all UI nodes. SqlCatalogStore.People reads
 only a captured document's counterparties, rechecking Work/Catalog/DocumentNode
 access. Images and messages use the same typed read contexts; no fabricated

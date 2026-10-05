@@ -1,5 +1,7 @@
 # B09 — каталог, организация и справочники
 
+Current DIV-032 correction: [original full-path RPC assignment](catalog-resolve-pattern-restoration.md) supersedes historical unified resolve/date and no-settings-effect statements. Native source matching/effects stay server-owned; MVVM reconciles returned settings.
+
 Current DIV-031 correction: [original metadata RPC assignment](catalog-read-pattern-restoration.md) supersedes the historical own SQL/full display selection below. Original procedures/settings effects retained; client visual pagination stays lazy.
 
 Реализация по B09.01 a–h из [подробного задания](../migration-agent-plan.md).
@@ -89,12 +91,14 @@ vwЛицаХолдингаСотрудника organization и CAS пяти св
 не перезаписывает. NULL organization разрешается только существующим серверным
 правилом ролей 11/12/21. [Исправление DIV-034](catalog-settings-pattern-restoration.md).
 
-Дерево, список, resolve path и share используют authorized views, одни даты
-Filter2Date/UTC и L/R/прямое совпадение типа в зависимости от Sublevels.
-Nested type children и следующая группировка возвращаются вместе в legacy
-level/L/caption порядке, с дополнительным стабильным ключом. Страницы —
-100 (предел API 200) плюс одна look-ahead row; между страницами нет snapshot.
-Полный каталог больше TOP 1001 доступен постранично, не в одном UI buffer.
+Дерево и список используют исходные sp_TreeSubNodes/sp_DocsList; порядок дерева
+сохраняется, а lazy visual pages ограничены исходным результатом. Список сохраняет
+TOP1001 без расширения серверной выборки; UI сообщает о достижении границы.
+Resolve вызывает исходную sp_DocFullPath: она проверяет Сохранено, тогда как
+список проверяет ДатаДокумента. Noncatalog hint может сбросить фильтр документа;
+клиент принимает только независимо подтверждённый исходный эффект и перестраивает
+lazy navigation. Нет собственного SQL matcher, новой записи настройки или
+атомарности read preflight с RPC. Между отдельными чтениями нет snapshot.
 
 Передача папки — отдельный authorization workflow. Подтверждение содержит
 path/preferences/recipient; read-only preflight проверяет известные изменения,

@@ -195,19 +195,43 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
     });
     /// <summary>Clears the catalog metadata selection when the shared grid has zero or multiple selected rows.</summary>
     public void ClearDocumentSelection() { if (writing) return; current?.Cancel(); Details = null; LinkedDocuments = []; Changed(); }
-    /// <summary>Resolves a document/person context using existing organization/dates; no implicit filter reset.</summary>
-    public Task GoToDocumentAsync(int id, int? person = null) => Submit(false, async token =>
+    /// <summary>Resolves a supplied catalog hint through the original operation and adopts only its verified settings effect.</summary>
+    public Task GoToDocumentAsync(int id, int? person = null, CatalogPath? sourceCatalogHint = null) => Submit(false, async token =>
     {
         if (Preferences is not { } prefs) return;
-        var preferred = person is { } value && prefs.Order.Contains('L') ? CatalogPath.Root.With(CatalogAxis.Person, value) : Path;
-        if (!prefs.Accepts(preferred)) preferred = Path;
-        var resolved = await browser.ResolveAsync(id, preferred, prefs, token); token.ThrowIfCancellationRequested();
+        var preferred = person is { } value && prefs.Order.Contains('L') ? CatalogPath.Root.With(CatalogAxis.Person, value) : sourceCatalogHint ?? Path;
+        var resolved = await browser.ResolveAsync(id, preferred, prefs, token);
+        await ApplyResolvedDocumentAsync(id, resolved, prefs, token);
+    });
+    /// <summary>Original return/save navigation with an explicitly captured source context, never a guessed noncatalog prefix.</summary>
+    public Task GoToOriginalDocumentAsync(int id, CatalogResolutionHint hint) => Submit(false, async token =>
+    {
+        if (Preferences is not { } prefs) return;
+        var resolved = await browser.ResolveOriginalAsync(id, hint, prefs, token);
+        await ApplyResolvedDocumentAsync(id, resolved, prefs, token);
+    });
+    /// <summary>Publishes only a current route/card, retaining a verified settings receipt even when late cancellation rejects navigation.</summary>
+    private async Task ApplyResolvedDocumentAsync(int id, CatalogResolution resolved, CatalogPreferences prefs, CancellationToken token)
+    {
+        if (resolved.ReconciledSession is { } session) AdoptResolvedSession(session);
+        token.ThrowIfCancellationRequested();
+        prefs = Preferences ?? prefs;
         if (resolved.Path is null) { Status = resolved.Reason ?? "Контекст недоступен."; return; }
         if (resolved.Route is { } route && !await RestoreRouteAsync(route, prefs, token)) return;
         selectionTarget = resolved.Path; pinnedSelectionTarget = null; await LoadPathAsync(resolved.Path, 0, true, token);
         // The resolved row may lie beyond the first page. Read its authorized card independently of viewport membership.
         var details = await browser.DetailsAsync(id, Path, prefs, token); token.ThrowIfCancellationRequested(); Details = details;
-    });
+    }
+    /// <summary>Adopts an independently verified original server settings change before any path/card is published under it.</summary>
+    private void AdoptResolvedSession(CatalogSession session)
+    {
+        if (session.EmployeeId != EmployeeId || session.Preferences is not { } preferences) throw new CatalogAccessException(Guid.NewGuid(), true);
+        Preferences = preferences; organizationCaption = session.CurrentOrganizationCaption; back.Clear(); confirmation = null;
+        Documents = []; Details = null; LinkedDocuments = []; Offset = 0; HasMore = false; nodeContext = null; ClearPinnedSelection();
+        Path = selectionTarget = CatalogPath.Root; pinnedSelectionTarget = null;
+        Roots = [new(new(CatalogPath.Root, RootCaption, CatalogNodeKind.Type, preferences.Order.Length > 0)) { IsSelected = true }];
+        RequiresReconciliation = false;
+    }
     /// <summary>Expands only route ancestors and seeks one bounded child page; missing nodes retain the nearest valid context.</summary>
     private async Task<bool> RestoreRouteAsync(IReadOnlyList<CatalogPath> route, CatalogPreferences prefs, CancellationToken token)
     {
