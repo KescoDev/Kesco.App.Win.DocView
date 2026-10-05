@@ -12,7 +12,7 @@ namespace DocView.Infrastructure;
 /// caller owns awaited tasks. Full private CAS coordinates other owners; failures never retry or delete content.
 /// Private requisites remain in the catalog, while common typed logging contains only closed outcomes/timing.</remarks>
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
-    IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentContentReader, IArchiveLocationProvider
+    IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;
@@ -80,6 +80,15 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         return Task.FromResult<DocumentCreationFacts?>(actorId != this.actorId || !facts.ActorEnabled || type is null ? null :
             new(type.TypeId, type.HasCustomName, !input.EditablePersonIds.IsDefault && input.EditablePersonIds.Any(facts.VisiblePersonIds.Contains),
                 type.CountryConfirmationRequired));
+    }
+
+    /// <summary>Reads current explicit fixture type defaults without SQL, catalog IO or granting electronic-form capability.</summary>
+    public Task<DocumentCreationTypeOptions?> ReadAsync(int actorId, int typeId, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested(); var facts = Volatile.Read(ref directory);
+        var type = facts.Types.SingleOrDefault(x => x.TypeId == typeId);
+        return Task.FromResult<DocumentCreationTypeOptions?>(actorId != this.actorId || !facts.ActorEnabled || type is null
+            ? null : new(type.TypeId, type.HasCustomName, type.DefaultProtection, false));
     }
 
     /// <summary>Validates current fixture rights, complete baselines and pure review without allocating identities or touching files.</summary>

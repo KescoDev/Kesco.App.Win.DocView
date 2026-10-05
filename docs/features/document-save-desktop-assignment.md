@@ -42,6 +42,28 @@ facts or IDs are projected into the stand. Existing source/template settings and
 Similar routes follow their assigned contracts and remain visible pending work
 until concretely wired. No fabricated successful fallback for missing integrations.
 
+### Two-step requisites and defaults integration
+
+Source AddDBDocDialog.buttonOK_Click(baseEdit) applies current type defaults at
+the explicit requisites transition; protection remains editable afterwards.
+Portable state exposes initialization, current-type refresh, requisites review,
+back-to-requisites and save as separate owned commands. Initialization captures
+the native session template once and loads original preferences once per dialog;
+failed/missing preferences never invent production defaults. Explicit stand choices
+are separate fixtures and cannot call native settings/template/Similar adapters.
+Stand type fixtures gain nullable DefaultProtection and a read-only type port;
+OffersElectronicForm stays false while the stand form capability is unavailable.
+
+Requisites review applies defaults to a detached draft, confirms the exact current
+warnings and then exposes archive options. Raw strings stay unchanged. Later
+protection/optional choices do not reapply type defaults; ordinary requisites
+changes invalidate the transition and any Similar list. Before dispatch re-read
+the same type options, review the current draft, compare the exact accepted warning
+list and recheck current facts. Changed facts/defaults return to requisites instead
+of dispatch. Original Similar service is an optional native-only read command,
+using a structurally valid reviewed candidate; its results are private metadata,
+not permission or a chosen existing target. No stand matching rule is fabricated.
+
 ## Legacy visual after assigned logic
 
 Source resource layout is710×459 logical units: requisites upper left(326×197),

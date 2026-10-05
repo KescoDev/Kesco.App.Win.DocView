@@ -451,3 +451,12 @@ frame replacement cancel without retargeting; actual receipt/history precede ref
 Platform interactions own finite chooser/pointer visuals, while Application owns
 final authority/reservation/write. Dirty save remains B13; new acceptance is pending.
 [Stamp assignment](../../docs/features/document-stamps-assignment.md).
+
+DocumentSaveViewModel owns new-document initialization, requisites review and
+archive-options state, with exact warning acceptance and fresh type/facts checks.
+Raw strings remain detached from normalization. Original settings/template/Similar
+services belong to native composition; explicit stand type/options fixtures never
+call those native adapters. Protection may change on the second page without
+reapplying type defaults. Save/recovery and close own finite observed commands;
+concrete desktop and whole-stage acceptance remain pending.
+[Desktop assignment](../../docs/features/document-save-desktop-assignment.md).

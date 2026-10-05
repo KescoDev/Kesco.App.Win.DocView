@@ -12,7 +12,7 @@ namespace DocView.Presentation.Core;
 /// Local registration stays alive through submission, then requires fresh selection. Unknown outcomes permit
 /// exact-ID recovery only, never a reconstructed dispatch. Close cancels/joins interaction and command tasks;
 /// durable recovery evidence belongs to the coordinator/adapters, not this view. No native dirty checkpoint.</remarks>
-public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly DocumentCreationReviewService review;
     private readonly DocumentSaveCoordinator saves;
@@ -29,7 +29,8 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
     /// <summary>Captures an explicit native or same-catalog simulator scope; no source file or worker is opened.</summary>
     public DocumentSaveViewModel(DocumentCreationReviewService review, DocumentSaveCoordinator saves,
         IDocumentSaveInteraction interaction, int actorId, int archiveId, DocumentReadContext origin,
-        DocumentSaveBackend backend, DocumentPropertyDraft initial, ILogger<DocumentSaveViewModel> logger)
+        DocumentSaveBackend backend, DocumentPropertyDraft initial, DocumentSaveDialogServices defaults,
+        ILogger<DocumentSaveViewModel> logger)
     {
         if (actorId <= 0 || archiveId <= 0 || !Enum.IsDefined(backend) ||
             (backend == DocumentSaveBackend.SimulatorArchive) != (origin is SimulatorDocumentContext) ||
@@ -40,13 +41,24 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
         this.actorId = actorId; this.archiveId = archiveId; this.origin = origin ?? throw new ArgumentNullException(nameof(origin));
         this.backend = backend; this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Input = initial ?? throw new ArgumentNullException(nameof(initial));
+        this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults)); defaults.Validate(backend);
+        LoadDefaultsCommand = new((_, ct) => LoadDefaultsAsync(ct), logger,
+            _ => !closing && !DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy);
+        RefreshTypeCommand = new((_, ct) => RefreshTypeAsync(ct), logger, _ => CanEditRequisites && Input.Values.TypeId > 0);
+        ReviewRequisitesCommand = new((_, ct) => ReviewRequisitesAsync(ct), logger, _ => CanEditRequisites);
+        FindSimilarCommand = new((_, ct) => FindSimilarAsync(ct), logger,
+            _ => CanEdit && RequisitesAccepted && defaults.Similar is not null);
         PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit);
-        SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && picked is not null);
+        SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && picked is not null && RequisitesAccepted);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger,
             _ => !closing && State == DocumentSaveDialogState.ReconciliationRequired && Result is not null && !IsBusy);
         PickSourceCommand.PropertyChanged += CommandChanged;
         SaveCommand.PropertyChanged += CommandChanged;
         RecoverCommand.PropertyChanged += CommandChanged;
+        LoadDefaultsCommand.PropertyChanged += CommandChanged;
+        RefreshTypeCommand.PropertyChanged += CommandChanged;
+        ReviewRequisitesCommand.PropertyChanged += CommandChanged;
+        FindSimilarCommand.PropertyChanged += CommandChanged;
     }
 
     /// <inheritdoc />
@@ -68,9 +80,10 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
     /// <summary>Explicit stand provenance shown at entry; it cannot grant native save/checkpoint permission.</summary>
     public bool IsSimulator => backend == DocumentSaveBackend.SimulatorArchive;
     /// <summary>True until the owning command actually completes, including picker and confirmation close.</summary>
-    public bool IsBusy => PickSourceCommand.IsRunning || SaveCommand.IsRunning || RecoverCommand.IsRunning;
+    public bool IsBusy => PickSourceCommand.IsRunning || SaveCommand.IsRunning || RecoverCommand.IsRunning ||
+        LoadDefaultsCommand.IsRunning || RefreshTypeCommand.IsRunning || ReviewRequisitesCommand.IsRunning || FindSimilarCommand.IsRunning;
     /// <summary>Permits raw draft changes only while idle, excluding unknown outcomes and shutdown.</summary>
-    public bool CanEdit => !closing && State == DocumentSaveDialogState.Editing && !IsBusy;
+    public bool CanEdit => !closing && DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy;
     /// <summary>Owns one picker and transfers only a validated opaque registration to this dialog.</summary>
     public AsyncUiCommand PickSourceCommand { get; }
     /// <summary>Owns exact creation review/confirmation and one accepted file-save request.</summary>
@@ -80,13 +93,23 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
 
     /// <summary>Accepts user edits only while idle; never changes a draft already captured by review or dispatch.</summary>
     public void UpdateInput(DocumentPropertyDraft input)
-    { ArgumentNullException.ThrowIfNull(input); if (!CanEdit) return; Input = input; Changed(); }
+    {
+        ArgumentNullException.ThrowIfNull(input); ArgumentNullException.ThrowIfNull(input.Values);
+        if (!CanEditRequisites) return;
+        if (Input.Values.TypeId != input.Values.TypeId) TypeOptions = null;
+        Input = input; ClearRequisites(); Changed();
+    }
     /// <summary>Captures an explicit output choice for the next accepted action; no conversion or file IO here.</summary>
     public void ChooseFormat(EditingOutputFormat format)
     { if (!Enum.IsDefined(format)) throw new ArgumentOutOfRangeException(nameof(format)); if (!CanEdit) return; Format = format; Changed(); }
     /// <summary>Captures source checkbox choices without writing settings or starting optional actions.</summary>
     public void UpdatePostSave(DocumentSavePostSaveOptions? options)
-    { options?.Validate(); if (!CanEdit) return; PostSave = options; Changed(); }
+    {
+        options?.Validate(); if (!CanEdit) return;
+        if (defaults.MessageRequired && options is { Choices.CanChooseMessage: true })
+            throw new ArgumentException("Message choice is forced for this route.");
+        PostSave = options; Changed();
+    }
     /// <summary>Requests cooperative cancellation; owner close must still await observed command completion.</summary>
     public void CancelCurrent() => active?.Cancel();
 
@@ -127,21 +150,18 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
         try
         {
+            var type = await defaults.Types.ReadAsync(actorId, input.Values.TypeId, request.Token);
+            if (type is null || type != reviewedType)
+            { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Настройки типа изменились. Проверьте реквизиты ещё раз."); return; }
             var candidate = await review.ReviewAsync(operation, actorId, input, request.Token);
-            if (candidate is null) { Set(DocumentSaveDialogState.Editing, "Тип документа или выбранные лица недоступны."); return; }
-            if (!candidate.Validation.IsValid) { Set(DocumentSaveDialogState.Editing, Blocking(candidate.Validation.Errors)); return; }
+            if (candidate is null) { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Тип документа или выбранные лица недоступны."); return; }
+            if (!candidate.Validation.IsValid) { ClearRequisites(); Set(DocumentSaveDialogState.Editing, Blocking(candidate.Validation.Errors)); return; }
             var warnings = candidate.Validation.Confirmations;
-            if (warnings.Contains(DocumentPropertyIssue.MissingNumber))
-            { Set(DocumentSaveDialogState.Editing, "Заполните номер или выберите «Без номера»."); return; }
-            if (!warnings.IsEmpty)
-            {
-                Set(DocumentSaveDialogState.Confirming, "Подтвердите реквизиты документа.");
-                if (!await interaction.ConfirmAsync(warnings, request.Token))
-                { Set(DocumentSaveDialogState.Editing, "Сохранение отменено."); return; }
-            }
+            if (!warnings.SequenceEqual(acceptedWarnings))
+            { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Условия изменились. Проверьте реквизиты ещё раз."); return; }
             var current = await review.RecheckAsync(candidate, warnings, request.Token);
             if (!current.IsApproved || current.Review is null)
-            { Set(DocumentSaveDialogState.Editing, "Условия изменились. Проверьте реквизиты ещё раз."); return; }
+            { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Условия изменились. Проверьте реквизиты ещё раз."); return; }
             request.Token.ThrowIfCancellationRequested();
             var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, null,
                 current.Review.Validation.Candidate);
@@ -219,6 +239,8 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
     private void Changed()
     {
         PickSourceCommand.NotifyCanExecuteChanged(); SaveCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged();
+        LoadDefaultsCommand.NotifyCanExecuteChanged(); RefreshTypeCommand.NotifyCanExecuteChanged();
+        ReviewRequisitesCommand.NotifyCanExecuteChanged(); FindSimilarCommand.NotifyCanExecuteChanged();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
     /// <summary>Publishes busy/input availability after actual command completion, without a requery timer.</summary>
@@ -243,8 +265,12 @@ public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDispos
     private async Task DrainAsync()
     {
         closing = true; active?.Cancel();
-        await Task.WhenAll(PickSourceCommand.DisposeAsync().AsTask(), SaveCommand.DisposeAsync().AsTask(), RecoverCommand.DisposeAsync().AsTask());
+        await Task.WhenAll(PickSourceCommand.DisposeAsync().AsTask(), SaveCommand.DisposeAsync().AsTask(), RecoverCommand.DisposeAsync().AsTask(),
+            LoadDefaultsCommand.DisposeAsync().AsTask(), RefreshTypeCommand.DisposeAsync().AsTask(),
+            ReviewRequisitesCommand.DisposeAsync().AsTask(), FindSimilarCommand.DisposeAsync().AsTask());
         PickSourceCommand.PropertyChanged -= CommandChanged; SaveCommand.PropertyChanged -= CommandChanged; RecoverCommand.PropertyChanged -= CommandChanged;
+        LoadDefaultsCommand.PropertyChanged -= CommandChanged; RefreshTypeCommand.PropertyChanged -= CommandChanged;
+        ReviewRequisitesCommand.PropertyChanged -= CommandChanged; FindSimilarCommand.PropertyChanged -= CommandChanged;
         picked?.Registration.Dispose(); picked = null; State = DocumentSaveDialogState.Closed; Changed();
     }
 }

@@ -4,7 +4,11 @@ using DocView.Domain;
 namespace DocView.Infrastructure;
 
 /// <summary>Explicit simulator type facts, independent of native SQL directories and electronic-form integrations.</summary>
-public sealed record StandSaveType(int TypeId, bool HasCustomName, bool CountryConfirmationRequired, ImmutableArray<int> PrintedFormIds);
+public sealed record StandSaveType(int TypeId, bool HasCustomName, bool CountryConfirmationRequired, ImmutableArray<int> PrintedFormIds)
+{
+    /// <summary>Explicit fixture default for the requisites transition; null preserves the user's existing protection.</summary>
+    public bool? DefaultProtection { get; init; }
+}
 
 /// <summary>Immutable current fixture authority for standalone save review; numeric IDs grant no native authority.</summary>
 /// <remarks>The fixture controller may replace the whole snapshot to simulate revocation/directory changes.

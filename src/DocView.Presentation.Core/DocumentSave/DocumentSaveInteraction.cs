@@ -29,6 +29,10 @@ public enum DocumentSaveDialogState
 {
     /// <summary>Idle raw input may change; no review or dispatch is running.</summary>
     Editing,
+    /// <summary>Original settings/template/current type defaults are being loaded by this dialog.</summary>
+    LoadingDefaults,
+    /// <summary>Original Similar metadata is being read for the reviewed creation candidate.</summary>
+    FindingSimilar,
     /// <summary>One owned cancellable picker is awaiting an explicit local source.</summary>
     ChoosingSource,
     /// <summary>Current creation facts and normalized candidate are being checked.</summary>

@@ -27,7 +27,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
 | Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
 | Desktop | B12 dirty guard сохраняет рабочую копию; Prepare не считается Save | Source-shaped AddDBDoc/SavePart/Similar/recovery MVVM views после всей логики; затем полный stage tests/finite GUI/debug |
-| Creation dialog state | Portable DocumentSaveViewModel: opaque local source lifetime, separate raw/normalized draft, current creation review and exact confirmations/recheck, input freeze, one submitted action, expected-backend complete gate and exact recovery-only unknown state | New-document/local flow compile-checked; type/default/template/Similar and existing/printed/replace/subset states, WPF composition/source visual and whole-stage tests/GUI remain pending |
+| Creation dialog state | Portable DocumentSaveViewModel: opaque local source lifetime, separate raw/normalized draft, per-dialog native preferences/template or explicit stand choices, current type refresh, separate requisites/archive-options transition with exact warning acceptance, fresh type/facts recheck, native-only Similar metadata command, input freeze, one submitted action, expected-backend complete gate and exact recovery-only unknown state | New-document/local flow compile-checked; existing/printed/replace/subset states, concrete WPF composition/source visual and whole-stage tests/GUI remain pending |
 
 Standalone owner slice05.10.2026: actual private allocation and durable dispatch
 intent, immutable file publication then pointer CAS, exact read-only native reopen,
@@ -140,3 +140,9 @@ submission, recovery-only unknown state and reentrant close/drain compile togeth
 Stand renderer now preserves typed revoked-access/stale-source failures for the
 viewer. No new B13 functional/GUI acceptance claimed; type/defaults/template,
 remaining save routes and concrete desktop composition continue next.
+
+Defaults/requisites integration validation: focused format/verify passed; full
+Release0warnings/errors4.71s,37existing architecture/MVVM/viewer regressions
+PASS/0SKIP1s and migration-plan consistency passed. Native settings/template and
+Similar are composed explicitly; stand type reader/options stay independent.
+New B13 functional/GUI tests remain scheduled after all logic and visual.
