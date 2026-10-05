@@ -30,7 +30,7 @@ git diff --check
 | Existing combined regression filter | 63 discovered/executed, 63 PASS, 0 FAIL, 0 SKIP |
 | New Performance category | 2 discovered/executed, 2 PASS, 0 FAIL, 0 SKIP; внутри 32/512/1024 MiB, cancel и race |
 | Focused dotnet format + verify-no-changes | PASS для собственных изменённых/new .cs во всех четырёх projects |
-| Whitelist / whitespace | Только семь roots task, git diff --check PASS |
+| Whitelist / whitespace | Собственный diff относительно полученного coordinator HEAD только в семи roots; git diff --check PASS. Общий diff от task SHA также содержит восемь incoming instruction/state files координатора, не правки Б; см. handoff |
 
 Zero tests не считается PASS. Detailed performance numbers/reproducer находятся в
 [performance.md](performance.md). Команды выполнялись на данном Windows стенде;
