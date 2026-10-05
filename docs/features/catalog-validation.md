@@ -1,5 +1,11 @@
 # B09 — проверочная фаза
 
+Current DIV-031 source restoration05.10.2026:
+[original metadata RPC assignment](catalog-read-pattern-restoration.md). Original
+VarChar path/noSize/noCodesOnly, TOP1001, tree order and server initialization
+effects restored. Historical acceptance below does not prove this correction's
+GUI/production parity. Current Windows foreground gate remains open.
+
 Локальная проверка B09.01 завершена: StandVerified. Основа — B09.01 в [детализированном задании](../migration-agent-plan.md),
 [контракты каталога](catalog.md) и [обязательная legacy-композиция](../legacy-ui-composition.md).
 
@@ -164,3 +170,7 @@ unexpected dialogs = 0, owned windows/processes закрылись. Артефа
 Отдельный полный просмотрщик — B10. Не проверены production corpus/permissions,
 SQL Server 2008 R2 execution и отложенные Web.UserDialog/PersonDialog; точный
 matched baseline и polish относятся к B19.
+
+Current correction:57 focused regressions PASS/0SKIP29s, including actual TOP1001 on1050 additional synthetic rows, no-result/optional column, source descriptors, capacity/lost response/current-context changes and portable limit/quarantine. Original triggers stay enabled; SQL effects external rollback only. One initial failure was a fixture raw SQLException on stale preflight; typed scalar guard now yields closed CatalogAccessException, and rerun passed. GUI remains pending from known Windows foreground refusal.
+
+Expanded verification:61 tests PASS/0SKIP13s, including native autocommit DataAccess parser/completion and unchanged pre-existing settings. Initial expanded run failed two fixture assumptions: a scalar parser shape instead of production row class, and absence of settings after restored startup. Source-shaped native row projections and rollback-only explicit absent-settings fixture fixed them; production behavior did not change for either adjustment. Release0warnings/errors5.29s and focused format/verify passed; final recheck follows these test corrections.

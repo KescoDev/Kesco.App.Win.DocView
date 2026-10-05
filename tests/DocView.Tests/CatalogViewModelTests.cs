@@ -108,12 +108,39 @@ public sealed class CatalogViewModelTests
         Assert.Empty(controller.Documents); Assert.Equal(CatalogPath.Root, controller.Path);
     }
 
+    [Fact]
+    public async Task Original_display_limit_is_visible_without_creating_additional_visual_rows()
+    {
+        using var store = CatalogWorkflowTests.Store(new(1, CatalogGrouping.None), docs: Enumerable.Range(1, 205).Select(x => CatalogWorkflowTests.Doc(x)).ToArray());
+        var probe = new CatalogProbe(store);
+        probe.Documents = async (path, prefs, page, token) => (await store.ReadDocumentsAsync(path, prefs, page, token)) with { ReachedOriginalLimit = true };
+        await using var model = new CatalogViewModel(probe.Browser());
+        await model.RefreshAsync(); Assert.Equal(100, model.Documents.Count); Assert.Contains("исходный лимит", model.Status);
+        Assert.False(Assert.Single(model.Roots).Loaded);
+        await model.PageAsync(1); Assert.Equal(100, model.Offset); Assert.Equal(100, model.Documents.Count); Assert.Contains("исходный лимит", model.Status);
+    }
+
+    [Fact]
+    public async Task Oversized_child_response_preserves_current_page_and_requires_explicit_settings_refresh()
+    {
+        using var store = CatalogWorkflowTests.Store(); var probe = new CatalogProbe(store);
+        await using var model = new CatalogViewModel(probe.Browser());
+        await model.RefreshAsync(); await model.NavigateAsync(CatalogPath.Parse("|\\L:2\\T:10"));
+        var previous = model.Documents; var path = model.Path; var root = Assert.Single(model.Roots);
+        probe.Children = (_, _, _, _) => throw new CatalogCapacityException(true);
+        await model.ChildrenAsync(root);
+        Assert.Same(previous, model.Documents); Assert.Equal(path, model.Path); Assert.False(root.Loaded);
+        Assert.True(model.RequiresReconciliation); Assert.Contains("слишком велика", model.Status); Assert.False(model.IsBusy);
+        probe.Children = null; await model.RefreshAsync(); Assert.False(model.RequiresReconciliation);
+    }
+
     private sealed class CatalogProbe(SimulatedCatalogStore store) : ICatalogReader, IPinnedDocumentStore
     {
         public Func<CatalogPath, CatalogPreferences, PageRequest, CancellationToken, Task<CatalogDocumentPage>>? Documents { get; set; }
+        public Func<CatalogPath, CatalogPreferences, PageRequest, CancellationToken, Task<CatalogNodePage>>? Children { get; set; }
         public CatalogBrowser Browser() => new(this, store, store, store, NullLogger<CatalogBrowser>.Instance);
         public Task<CatalogSession?> ReadSessionAsync(CancellationToken token) => store.ReadSessionAsync(token);
-        public Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences prefs, PageRequest page, CancellationToken token) => store.ReadChildrenAsync(path, prefs, page, token);
+        public Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences prefs, PageRequest page, CancellationToken token) => (Children ?? store.ReadChildrenAsync)(path, prefs, page, token);
         public Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences prefs, CancellationToken token) => store.LocateChildAsync(parent, child, prefs, token);
         public Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences prefs, CancellationToken token) => store.ReadRouteAsync(path, prefs, token);
         public Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path, CatalogPreferences prefs, PageRequest page, CancellationToken token) => (Documents ?? store.ReadDocumentsAsync)(path, prefs, page, token);

@@ -1,5 +1,7 @@
 # B09 — каталог, организация и справочники
 
+Current DIV-031 correction: [original metadata RPC assignment](catalog-read-pattern-restoration.md) supersedes the historical own SQL/full display selection below. Original procedures/settings effects retained; client visual pagination stays lazy.
+
 Реализация по B09.01 a–h из [подробного задания](../migration-agent-plan.md).
 Legacy: CatalogNode family, PropertiesCurrentPersonDialog (файл
 PropertesCurrentPersonDialog.cs), SettingsGroupOrderDialog,

@@ -11,8 +11,21 @@ namespace DocView.DataAccess;
 public sealed partial class SqlDatabaseExecutor
 {
     /// <inheritdoc />
-    public async Task<IReadOnlyList<T>> ReadProcedureAsync<T>(string operationName, string procedureName,
+    public Task<IReadOnlyList<T>> ReadProcedureAsync<T>(string operationName, string procedureName,
         ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, CancellationToken token)
+        => ReadOriginalRowsAsync<T>(operationName, procedureName, parameters, maximumRows, false, token);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<T>> ReadCatalogProcedureAsync<T>(string operationName, string procedureName,
+        ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, CancellationToken token)
+    {
+        if (procedureName is not ("sp_TreeSubNodes" or "sp_DocsList")) throw new ArgumentException("Not an original catalog metadata procedure.", nameof(procedureName));
+        return ReadOriginalRowsAsync<T>(operationName, procedureName, parameters, maximumRows, true, token);
+    }
+
+    /// <summary>Owns bounded metadata resources; catalog initialization uncertainty differs from a strictly read-only RPC.</summary>
+    private async Task<IReadOnlyList<T>> ReadOriginalRowsAsync<T>(string operationName, string procedureName,
+        ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, bool catalogSettingsEffects, CancellationToken token)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(operationName); ArgumentException.ThrowIfNullOrWhiteSpace(procedureName);
         if (maximumRows is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumRows));
@@ -21,7 +34,7 @@ public sealed partial class SqlDatabaseExecutor
             throw new ArgumentException("Invalid original read parameters.");
         if (Transaction.Current is not null) throw new InvalidOperationException("Original read RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
-        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null;
+        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         var connection = new SqlConnection(connectionString); var command = connection.CreateCommand(); SqlDataReader? reader = null;
@@ -38,6 +51,7 @@ public sealed partial class SqlDatabaseExecutor
                 command.Parameters.Add(parameter);
             }
             await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
+            dispatchAttempted = true;
             reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, deadline.Token).ConfigureAwait(false);
             var rows = new List<T>(Math.Min(maximumRows, 128)); bool mapped = false;
             do
@@ -49,27 +63,36 @@ public sealed partial class SqlDatabaseExecutor
                 {
                     if (rows.Count == maximumRows)
                     {
-                        // This API permits only read-only RPCs: cancel server work and expose no partial/hidden data.
+                        // Stop oversized metadata without exposing partial rows; original catalog settings effects may remain.
                         try { command.Cancel(); } catch { }
-                        throw new DatabaseResultCapacityException(id);
+                        throw new DatabaseResultCapacityException(id, catalogSettingsEffects);
                     }
                     rows.Add(parse(reader));
                 }
             } while (await reader.NextResultAsync(deadline.Token).ConfigureAwait(false));
-            if (!mapped) throw new InvalidDataException("Original read result set is missing.");
+            if (!mapped && !catalogSettingsEffects) throw new InvalidDataException("Original read result set is missing.");
             deadline.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return rows.AsReadOnly();
         }
         catch (DatabaseResultCapacityException) { outcome = "CapacityExceeded"; throw; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            outcome = "Cancelled";
+            if (catalogSettingsEffects) throw new DatabaseCatalogReadCanceledException(id, dispatchAttempted, token);
+            throw;
+        }
         catch (Exception error)
         {
             if (token.IsCancellationRequested)
-            { outcome = "Cancelled"; throw new OperationCanceledException(token); }
+            {
+                outcome = "Cancelled";
+                if (catalogSettingsEffects) throw new DatabaseCatalogReadCanceledException(id, dispatchAttempted, token);
+                throw new OperationCanceledException(token);
+            }
             var kind = deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sql ? Classify(sql.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
             try { logger.LogError(error, "Original bounded read failed: {Kind}, type {ExceptionType}", kind, error.GetType().Name); } catch { }
-            throw new DatabaseFailureException(kind, id, false);
+            throw new DatabaseFailureException(kind, id, catalogSettingsEffects && dispatchAttempted);
         }
         finally
         {

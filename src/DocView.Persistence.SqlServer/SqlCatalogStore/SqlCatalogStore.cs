@@ -60,9 +60,9 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     /// <inheritdoc />
     public Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
     {
-        var parameters = CatalogSql.Parameters(parent, preferences); parameters["TargetPath"] = child.Value;
-        var positions = await database.QueryAsync<long>("Catalog.Locate", CatalogSql.Children(parent, preferences, parameters, true), parameters, token).ConfigureAwait(false);
-        return positions.Count == 0 ? (int?)null : checked((int)(positions.Single() / 100) * 100);
+        var rows = await OriginalChildrenAsync(parent, preferences, token).ConfigureAwait(false);
+        for (int index = 0; index < rows.Count; index++) if (rows[index].Path == child) return (int?)(index / 100 * 100);
+        return (int?)null;
     });
     /// <inheritdoc />
     public Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
@@ -79,23 +79,17 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     /// <inheritdoc />
     public Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token) => Translate(async () =>
     {
-        var parameters = CatalogSql.Parameters(path, preferences, page);
-        var rows = await database.QueryAsync<NodeRow>("Catalog.Children", CatalogSql.Children(path, preferences, parameters), parameters, token).ConfigureAwait(false);
-        return new CatalogNodePage(rows.Take(page.Size).Select(x => new CatalogNode(CatalogPath.Parse(x.Path), x.Caption, (CatalogNodeKind)x.Kind, x.HasChildren)).ToArray(), rows.Count > page.Size);
+        var rows = await OriginalChildrenAsync(path, preferences, token).ConfigureAwait(false);
+        var visible = rows.Skip(page.Offset).Take(page.Size + 1).ToArray();
+        return new CatalogNodePage(visible.Take(page.Size).ToArray(), visible.Length > page.Size);
     });
     /// <inheritdoc />
     public Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token) => Translate(async () =>
     {
-        if (!preferences.ShowsDocuments(path)) return new CatalogDocumentPage([], false);
-        string sql = CatalogSql.ReadGuard + CatalogSql.Dates + CatalogSql.DocumentPrelude + $"""
-            ;WITH Visible AS (SELECT {CatalogSql.DocumentColumns}
-              FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента WHERE {CatalogSql.DocumentFilter}),
-            Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY {DocumentOrderSql.For(page.Sort, "DocumentId ASC")}) AS RowNumber FROM Visible)
-            SELECT DocumentId,TypeId,TypeName,Title,Number,DocumentDate,Description,IsRead,MainImageId,AccountingMarks FROM Ordered
-            WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
-            """;
-        var rows = await database.QueryAsync<CatalogDocument>("Catalog.Documents", sql, CatalogSql.Parameters(path, preferences, page), token).ConfigureAwait(false);
-        return new CatalogDocumentPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
+        var rows = await OriginalRowsAsync<OriginalDocumentRow>("Catalog.Documents", "sp_DocsList", path, preferences, 1001, token).ConfigureAwait(false);
+        if (rows.Select(x => x.КодДокумента).Distinct().Count() != rows.Count) throw new InvalidDataException("Duplicate original display document.");
+        var visible = OrderOriginalDocuments(rows.Select(MapOriginalDocument), page.Sort).Skip(page.Offset).Take(page.Size + 1).ToArray();
+        return new CatalogDocumentPage(visible.Take(page.Size).ToArray(), visible.Length > page.Size) { ReachedOriginalLimit = rows.Count == 1001 };
     });
     /// <inheritdoc />
     public Task<DocumentDetails?> ReadDetailsAsync(int documentId, CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
@@ -151,8 +145,9 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         catch (DatabaseFailureException error) { throw new CatalogAccessException(error.OperationId, error.CommitOutcomeUnknown); }
         catch (DatabaseNonQueryException error) { throw new CatalogAccessException(error.Failure.OperationId, error.Failure.CommitOutcomeUnknown); }
         catch (DatabaseNonQueryCanceledException error) when (error.DispatchAttempted) { throw new CatalogAccessException(error.OperationId, true); }
+        catch (DatabaseCatalogReadCanceledException error) when (error.DispatchAttempted) { throw new CatalogAccessException(error.OperationId, true); }
+        catch (DatabaseResultCapacityException error) { throw new CatalogCapacityException(error.MayHaveChangedSettings); }
     }
     private sealed record SessionRow(int EmployeeId, int? Organization, string? Grouping, bool? Sublevels, int? DocumentFilter, int? ArchiveFilter, string? OrganizationCaption);
-    private sealed record NodeRow(string Path, string Caption, int Kind, bool HasChildren);
     private sealed record ResolveRow(int TypeId, int PersonId);
 }

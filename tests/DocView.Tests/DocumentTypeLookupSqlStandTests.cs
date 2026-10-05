@@ -12,6 +12,8 @@ public sealed class DocumentTypeLookupSqlStandTests
     public async Task Named_type_pages_names_and_locate_are_read_only_without_catalog_settings()
     {
         await using var db = await Fixture.CreateAsync(); var store = new SqlCatalogStore(db);
+        // Startup now correctly preserves original settings initialization; isolate the absent-settings case within rollback.
+        await db.ExecuteAsync("DELETE dbo.Настройки WHERE SID=SUSER_SID();");
         Assert.Equal(0, Assert.Single(await db.QueryAsync<int>("Test.NoInitialSettings", "SELECT COUNT(*) FROM dbo.Настройки WHERE SID=SUSER_SID();", null, default)));
         var all = await store.ReadTypeLookupAsync(DocumentTypeLookupSection.All, null, "", new(), default); Assert.Equal(new[] { 1, 2, 3 }, all.Items.Select(x => x.Id).Order());
         Assert.Equal(0, await store.LocateTypeLookupAsync(2, default)); Assert.Null(await store.LocateTypeLookupAsync(999, default));

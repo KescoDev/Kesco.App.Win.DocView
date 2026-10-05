@@ -15,8 +15,10 @@ public interface IBoundedProcedureQueryExecutor : IDatabaseExecutor
 }
 
 /// <summary>Closed original read-result capacity failure without returned rows, SQL, parameter values or hidden counts.</summary>
-public sealed class DatabaseResultCapacityException(Guid operationId) : Exception("Original read result exceeds client capacity.")
+public sealed class DatabaseResultCapacityException(Guid operationId, bool mayHaveChangedSettings = false) : Exception("Original read result exceeds client capacity.")
 {
     /// <summary>Safe execution correlation; not an original result identity or returned row count.</summary>
     public Guid OperationId { get; } = operationId;
+    /// <summary>Only the dedicated original catalog read may already have performed source settings initialization.</summary>
+    public bool MayHaveChangedSettings { get; } = mayHaveChangedSettings;
 }

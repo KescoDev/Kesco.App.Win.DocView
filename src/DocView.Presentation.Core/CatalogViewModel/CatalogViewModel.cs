@@ -132,7 +132,7 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
         nodeContext = null; ClearPinnedSelection(); await ReloadPinsAsync(token);
         Roots = session is null ? [] : [new(new(CatalogPath.Root, RootCaption, CatalogNodeKind.Type, session.Preferences is not null && session.Preferences.Order.Length > 0)) { IsSelected = true }];
         Status = session is null ? "Текущий сотрудник не определён." : Preferences is null ? "Выберите доступную организацию и сохраните настройки каталога." : "Выберите ветку архива.";
-        if (Preferences is { } prefs) { var page = await browser.DocumentsAsync(Path, prefs, new(sort: Sort), token); token.ThrowIfCancellationRequested(); Documents = page.Items; HasMore = page.HasMore; }
+        if (Preferences is { } prefs) { var page = await browser.DocumentsAsync(Path, prefs, new(sort: Sort), token); token.ThrowIfCancellationRequested(); Documents = page.Items; HasMore = page.HasMore; if (page.ReachedOriginalLimit) Status += " Достигнут исходный лимит списка: уточните фильтры каталога."; }
     });
     /// <summary>Loads one direct child viewport; expanding a node never loads its descendants.</summary>
     public Task ChildrenAsync(CatalogNavigationNode node, int offset = 0) => Submit(false, async token =>
@@ -159,6 +159,7 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
         nodeContext = null; foreach (var pinned in PinnedNodes.SelectMany(x => x.Children.Prepend(x))) pinned.IsSelected = false;
         foreach (var node in Flatten(Roots)) node.IsSelected = node.Item.Path == path;
         Status = Documents.Count == 0 ? "В этом контексте документов нет." : $"Документы: {Offset + 1}–{Offset + Documents.Count}.";
+        if (page.ReachedOriginalLimit) Status += " Достигнут исходный лимит списка: уточните фильтры каталога.";
     }
     /// <summary>Next explicit history target, used by the workspace to prepare its display style before the read.</summary>
     public DocumentReadContext? BackContext => back.TryPeek(out var context) ? context : null;
@@ -247,6 +248,7 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
         Roots = [new(new(CatalogPath.Root, RootCaption, CatalogNodeKind.Type, value.Order.Length > 0)) { IsSelected = true }];
         var page = await browser.DocumentsAsync(Path, value, new(sort: Sort), token); token.ThrowIfCancellationRequested(); Documents = page.Items; HasMore = page.HasMore; Offset = 0;
         RequiresReconciliation = false; Status = "Настройки каталога сохранены.";
+        if (page.ReachedOriginalLimit) Status += " Достигнут исходный лимит списка: уточните фильтры каталога.";
     });
     /// <summary>Captures a separate folder-grant confirmation; editing/context navigation invalidates it.</summary>
     public void RequestShare(int recipient)
@@ -299,6 +301,8 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
             current = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             try { await operation.Action(current.Token); }
             catch (OperationCanceledException) { if (operation.Version == revision) Status = RequiresReconciliation ? "Операция отменена. Обновите каталог: запись могла сохраниться." : "Загрузка отменена."; }
+            catch (CatalogCapacityException error) { if (operation.Version == revision) { RequiresReconciliation |= error.MayHaveChangedSettings; Status = error.Message; } }
+            catch (CatalogAccessException error) { if (operation.Version == revision) { RequiresReconciliation |= error.CommitOutcomeUnknown; Status = error.Message; } }
             catch (Exception) { if (operation.Version == revision) Status = RequiresReconciliation ? "Операция не завершена. Обновите каталог перед повтором записи." : "Не удалось загрузить каталог. Обновите контекст."; }
             finally { current.Dispose(); current = null; if (operation.Write) writing = false; if (!queue.Reader.TryPeek(out _)) IsBusy = false; Changed(); operation.Completion.TrySetResult(); }
         }

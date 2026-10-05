@@ -11,11 +11,11 @@ public interface ICatalogReader
     Task<CatalogSession?> ReadSessionAsync(CancellationToken token);
     /// <summary>Reads one direct child page for the captured context, including nested type replacements.</summary>
     Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token);
-    /// <summary>Finds the stable page offset containing one direct child; never loads all children across the provider boundary.</summary>
+    /// <summary>Finds one visual page offset in the provider's bounded original child result.</summary>
     Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences preferences, CancellationToken token);
     /// <summary>Reads the nested-type route for a saved context; it does not change filters or authorize document access.</summary>
     Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token);
-    /// <summary>Reads a bounded document page with the same organization/date/person/type rules as navigation.</summary>
+    /// <summary>Reads one visual page of the original server-selected bounded display metadata.</summary>
     Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token);
     /// <summary>Resolves an authorized document under current filters, retaining a compatible preferred person where possible.</summary>
     Task<CatalogResolution> ResolveAsync(int documentId, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token);
@@ -49,6 +49,12 @@ public sealed class CatalogAccessException(Guid operationId, bool commitOutcomeU
     public Guid OperationId { get; } = operationId;
     /// <summary>The caller cannot infer whether a failed write response followed commit.</summary>
     public bool CommitOutcomeUnknown { get; } = commitOutcomeUnknown;
+}
+/// <summary>Closed original metadata capacity warning; the current tree/page remains intact until explicit refresh.</summary>
+public sealed class CatalogCapacityException(bool mayHaveChangedSettings) : Exception("Ветка каталога слишком велика. Уточните группировку или фильтры и обновите каталог.")
+{
+    /// <summary>The original procedure may have initialized settings before the oversized response.</summary>
+    public bool MayHaveChangedSettings { get; } = mayHaveChangedSettings;
 }
 
 /// <summary>Orchestrates B09 archive navigation, catalog preferences, lookups and explicit folder grants.</summary>
@@ -86,7 +92,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
             throw new InvalidDataException("Invalid catalog node page.");
         return result;
     }, token);
-    /// <summary>Locates a saved selection with a single server-side ordered query instead of scanning whole child pages.</summary>
+    /// <summary>Locates a saved selection in one bounded original child result, without creating all visual nodes.</summary>
     public Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences prefs, CancellationToken token) => Run("Catalog.Locate", async ct =>
     { ValidateContext(parent, prefs); ValidateContext(child, prefs); var offset = await reader.LocateChildAsync(parent, child, prefs, ct); if (offset is { } position && (position < 0 || position % 100 != 0)) throw new InvalidDataException("Invalid child offset."); return offset; }, token);
     /// <summary>Reads a saved path's ancestry; actual child existence/visibility is rechecked during lazy restoration.</summary>

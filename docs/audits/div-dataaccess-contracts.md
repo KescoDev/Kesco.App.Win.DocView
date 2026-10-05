@@ -234,3 +234,6 @@ imaging, без нового SQL server operation. Это не повторна�
 превращает пользовательское поручение «проверить» в массовую смену SQL поведения.
 
 Final focused format/verify and full Release passed (0 warnings/errors,3.29s);81 selected current Similar/property/signature/link/architecture regressions PASS/0SKIP9s. Plan consistency passed21areas/42scenarios; not a parity claim.
+
+
+DIV-031 current correction: original sp_TreeSubNodes/sp_DocsList restored with sole original VarChar path/noSize/noCodesOnly, source TOP1001 and client lazy visual pages. [Assignment](../features/catalog-read-pattern-restoration.md).61 selected tests PASS/0SKIP13s, including original runtime/large rollback fixture and native DataAccess parser, no partial/stale response/retry. GUI remains pending from Windows foreground refusal; DIV-032 resolve and production/SQL2008R2 gates remain open.

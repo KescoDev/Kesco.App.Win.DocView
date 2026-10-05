@@ -143,7 +143,11 @@ public sealed record CatalogNodePage(IReadOnlyList<CatalogNode> Items, bool HasM
 public sealed record CatalogDocument(int DocumentId, int TypeId, string TypeName, string Title, string Number, DateTime? DocumentDate,
     string Description, bool IsRead, int? MainImageId, string AccountingMarks);
 /// <summary>A document page never contains the whole archive merely to render the first viewport.</summary>
-public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items, bool HasMore);
+public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items, bool HasMore)
+{
+    /// <summary>The original server display limit was reached; visual pages cover only that returned set.</summary>
+    public bool ReachedOriginalLimit { get; init; }
+}
 /// <summary>Registered operator and existing preferences; missing preferences require an explicit initialization workflow.</summary>
 public sealed record CatalogSession(int EmployeeId, CatalogPreferences? Preferences)
 {

@@ -326,16 +326,21 @@ retained for explicit read reconciliation, without a multi-command atomicity cla
 [Restoration assignment](../../docs/features/saved-query-pattern-restoration.md).
 SQL2008R2 runtime and production parity remain unverified.
 
-SqlCatalogStore implements B09 against original authorized views with server paging
-and catalog-only settings CAS. Initial settings load uses original sp_Настройки;
-ordinary subsequent reads are side-effect free. Share calls the original
+SqlCatalogStore implements B09 tree/display through original sp_TreeSubNodes and
+sp_DocsList with sole original VarChar path. Display retains source TOP1001;
+client sort and lazy visual pages never extend that set. Original tree order and
+optional accounting fields are mapped without a replacement matcher. Read-only
+before/after guards are not atomic; original fallback settings effects may remain
+after a lost/oversized response. Initial settings load uses original sp_Настройки.
+[Read restoration](../../docs/features/catalog-read-pattern-restoration.md). Share calls the original
 sp_ПередатьАрхивнуюПапку with its server-owned grants and RETURN count, without
 a client transaction. DataAccess owns execution; source-based rollback stand tests
 cover settings/share, while SQL2008R2 runtime remains unverified.
 
 SqlCatalogStore.Pins updates only the existing varchar(1000) pinned-document field
 with exact original-string CAS and transactional authorization for added IDs.
-Route/Locate read only bounded ancestor/child pages. SqlCatalogStore.People reads
+Route reads bounded ancestors; Locate seeks within the bounded original child
+result without creating all UI nodes. SqlCatalogStore.People reads
 only a captured document's counterparties, rechecking Work/Catalog/DocumentNode
 access. Images and messages use the same typed read contexts; no fabricated
 WorkFolderKey or schema modification is introduced. SQL2008R2 runtime remains unverified.

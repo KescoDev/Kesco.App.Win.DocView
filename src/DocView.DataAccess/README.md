@@ -44,3 +44,10 @@ failure/cancellation, without coercion or a claim that unchanged IDs are new rec
 Exceptions expose only safe failure metadata and private observations to Persistence;
 these values must never be logged. SQL/native save is not enabled by this technical API.
 [Source-based assignment](../../docs/features/document-save-dataaccess-assignment.md).
+
+IOriginalCatalogQueryExecutor is restricted to sp_TreeSubNodes/sp_DocsList and
+shares bounded asynchronous reader ownership with read-only RPCs. Their original
+server fallback settings writes remain possible; overflow/cancellation/execution
+failure never promises rollback or automatic retry. Source early RETURN without a
+result is empty, not a failed mapping. This API must not execute image/save/grant
+mutations. [Assignment](../../docs/features/catalog-read-pattern-restoration.md).

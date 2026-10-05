@@ -780,6 +780,17 @@ DIV-030: old/explicit modes в unit, new contains в editor GUI.
 не обещается. Состав прав/фильтров не менять, DDL не добавлять.
 Статус: записано до реализации; тесты/GUI — после полной логики B09.
 
+### Current rule correction05.10.2026
+
+Original server-visible patterns override extending the display set: restore
+sp_TreeSubNodes/sp_DocsList with sole original VarChar@Path/noSize/noCodesOnly.
+Original TOP1001 display retained, with client sorting/lazy visual pagination and
+visible limit notice. Bounded all-or-error tree4096 refusal and truthful possible
+settings initialization effects; no new SQL matcher, write columns or transaction.
+[Assignment](features/catalog-read-pattern-restoration.md) recorded before code.
+Original source matching/setting effects remain server-owned; native GUI and
+production acceptance distinct from source/regression checks.
+
 ## DIV-032 — согласованные даты и переходы каталога (B09.01)
 
 Источник: `sp_DocFullPath` проверяет фильтр даты документа по `Сохранено`, а
