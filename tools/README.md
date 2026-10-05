@@ -3,6 +3,12 @@
 Run these commands from `C:\docView_migration\docView` in Windows PowerShell.
 The .NET 10 SDK and Windows Desktop runtime are already available on this stand.
 
+The main executable's `--demo-save` entry opens the standalone B13 save/fax UI over
+the already marked physical SMB stand; `--demo-save-unc` uses its existing share.
+Both return before native DB composition. Distinct pinned TEMP protocol roots keep
+catalog/journal/artifacts between launches; never automatically delete them. No SMB
+provisioning or schema check runs. Whole-stage supervised scenarios are still pending.
+
 `Publish-DocViewStand.ps1 -SharedRuntime` creates a new separate Windows x64
 distribution with single-file main/imaging EXEs and one private Core/Desktop
 runtime. BrowserHost retains the native CEF resources/subprocess. It refuses

@@ -16,7 +16,7 @@ namespace DocView.Presentation.Wpf;
 /// The scope releases its hook, callback root and pending Dispatcher cancellation before returning.</remarks>
 internal static class CancellableEditorFilePicker
 {
-    internal static string? Select(Window owner, CancellationToken token)
+    internal static string? Select(Window owner, CancellationToken token, string title = "Добавить страницы из файла")
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         var ownerHandle = new WindowInteropHelper(owner).EnsureHandle();
@@ -58,7 +58,7 @@ internal static class CancellableEditorFilePicker
             token.ThrowIfCancellationRequested();
             var picker = new OpenFileDialog
             {
-                Title = "Добавить страницы из файла",
+                Title = title,
                 Multiselect = false,
                 CheckFileExists = true,
                 Filter = "Изображения и документы|*.tif;*.tiff;*.pdf;*.jpg;*.jpeg;*.png;*.bmp|TIFF/PDF|*.tif;*.tiff;*.pdf|Все файлы|*.*"

@@ -7,10 +7,12 @@
 
 - Довести оставшуюся доступную логику маршрутов; никакого повторного файлового
   dispatch при неизвестном исходе. Изменённый факс имеет общий acquisition-owner
-  и typed SaveAll transfer; его desktop composition ещё не подключена.
+  и typed SaveAll transfer; отдельная stand desktop composition подключена,
+  но новые runtime/GUI проверки ещё не выполнены.
   Native acquisition/file discovery остаётся отдельной capability.
-- Подключить конкретные окна/команды SaveAll, SavePart, ChangeFile, CopyImage,
-  AddDB/Similar, выбор судьбы остатка, отдельную копию и recovery. Затем привести
+- Довести окна/команды SaveAll, SavePart, ChangeFile, CopyImage,
+  AddDB/Similar, выбор судьбы остатка, отдельную копию и recovery. Первое окно
+  AddDB для нового документа/изменённого факса на стенде подключено. Затем привести
   композицию к legacy; portable ViewModels ещё не означают desktop integration.
 - Подключить root continuation для Work/message/navigation/forms к фактическому
   завершению и владению окнами, не к предполагаемым положительным IDs.
@@ -39,14 +41,27 @@ fax defaults/date/association, and cannot substitute picker input. A lock-free b
 occupied-source hint denies unmodified save while a draft opens/is owned; actual
 reserved source operation denies further acquisition authority. No boundary gate
 awaits the child queue. Subsets/fragments/remainders stay unavailable for this route.
-Actual desktop composition and new functional acceptance remain pending; this is
+Remaining desktop routes and new functional acceptance remain pending; this is
 not production fax-save parity. [Assignment](document-save-acquisition-editing-assignment.md), DIV-133.
 Common editor composition now uses IDocumentEditingDraftOwner commands/subscriptions
 for both source types. The same portable host queue owns separate typed identity
 maps, acquisition view admission and last-view/collect-all shutdown decisions;
 no acquisition can sign or enter archive-only navigation/capture. A metadata-only
 CaptureAcquisitionSave creates the exact SaveAll intent from current publication.
-Concrete stand desktop entry and actual window wiring are still pending.
+The common-view slice alone did not wire a desktop entry; the subsequent slice below does.
+Standalone desktop entry slice05.10.2026: --demo-save/--demo-save-unc return before
+native DB composition and use distinct pinned TEMP protocol scopes, with the existing
+marked local/share archive. Portable DocumentSaveStandViewModel owns commands/status/
+finite cancellation/conditional close; WPF adapter owns runtime/shared acquisition
+editor and each modeless save review. Initial source-shaped AddDB window preserves
+narrow requisites → expanded Description/Image/Links/choices layout and two-step OK.
+Original no-number/name/date/person input stays raw; separate second-page description
+update preserves reviewed requisites and is revalidated before dispatch. Virtualized
+bounded fixture lists grant no authority. Picker/typed warning windows observe actual
+close and supply finite cancellation; no native Work/message/form fallback or cache
+enablement. Required stand completion never clears the acquisition draft. These are
+compiled capabilities, not runtime/GUI acceptance. Remaining existing/subset/remainder/
+copy/recovery/delete windows and actual root native continuation remain pending.
 Common-view validation: focused format/verify passed; full Release0warnings/errors
 3.79s;59existing architecture/MVVM/editor-state/session/host regressions
 PASS/0SKIP/0FAIL2s; plan consistency passed. New acquisition view/save/GUI acceptance
@@ -299,6 +314,16 @@ Release0warnings/errors4.71s,37existing architecture/MVVM/viewer regressions
 PASS/0SKIP1s and migration-plan consistency passed. Native settings/template and
 Similar are composed explicitly; stand type reader/options stay independent.
 New B13 functional/GUI tests remain scheduled after all logic and visual.
+
+Standalone save desktop slice validation05.10.2026: focused format/verify passed;
+final full Release build0warnings/errors6.29s. Existing architecture/MVVM/editor
+state/session/host and logging/compliance regressions97PASS/0SKIP/0FAIL,2s.
+Plan consistency passed. Local-file and edited-fax save desktop composition is
+compiled, with portable command/lifetime state and finite owned child dialogs.
+These checks do not establish new B13 worker/fault/recovery/UNC/GUI acceptance;
+whole-stage supported logic, remaining desktop routes and acceptance are pending.
+The independent B14.01 output-planning assignment is reserved for the second
+agent; it does not complete B14 or change B13 ownership.
 
 Selected-page/remainder slice05.10.2026 follows
 [subset assignment](document-save-subset-assignment.md). Domain captures both

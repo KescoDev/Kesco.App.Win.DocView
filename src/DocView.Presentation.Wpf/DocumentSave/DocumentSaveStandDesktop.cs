@@ -1,0 +1,165 @@
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+using DocView.Infrastructure;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Platform composition for the explicit private B13 desktop stand; native DB services are never created.</summary>
+/// <remarks>The portable root owns each request. This adapter owns common editor host/runtime and modeless
+/// child windows, retaining refused drafts and durable evidence. Calls/events use the owning Dispatcher;
+/// private roots and synthetic fixture facts are composition values, not WPF input event business logic.</remarks>
+internal sealed class DocumentSaveStandDesktop(Window owner, bool unc, ILoggerFactory logging) : IDocumentSaveStandInteraction
+{
+    private StandDocumentSaveRuntime? runtime;
+    private DocumentEditingHostService? host;
+    private DocumentEditorWindow? faxEditor;
+    private readonly List<DocumentSaveWindow> saveWindows = [];
+    private readonly List<DocumentEditorViewModel> pendingEditors = [];
+    private bool stopping, disposed;
+    /// <inheritdoc />
+    public bool IsAvailable => runtime is not null && host is not null && !stopping;
+    /// <inheritdoc />
+    public bool CanSaveFax => IsAvailable && faxEditor is { ViewModel.CanEdit: true };
+    /// <inheritdoc />
+    public event EventHandler? Changed;
+    private static readonly LookupEntry[] Types = [new(1, "Тестовый договор"), new(2, "Тестовый акт")];
+    private static readonly LookupEntry[] Persons = [new(1, "Тестовый отправитель"), new(2, "Тестовый получатель")];
+    private static readonly LookupEntry[] Storages = [new(1, "Тестовое хранилище оригиналов")];
+    private static readonly Guid FaxSourceId = Guid.Parse("d478a7e5-54e0-44e2-ae96-ea61d12251aa");
+    /// <inheritdoc />
+    public async Task InitializeAsync(CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        if (stopping || disposed) throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
+        if (IsAvailable) return;
+        var scope = unc ? "4bdf1b321dbd431590f773451d6fe893" : "407d7f1cba8946a8a685785c77464c2e";
+        var temporary = Path.GetTempPath();
+        var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing", "SaveGui", scope),
+            unc ? PrivateArchiveStageProtocol.StandUncRoot : PrivateArchiveStageProtocol.StandLocalRoot,
+            1, 1, new(true, [new(1, true, false, []), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
+            Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
+            Path.Combine(temporary, "docview-save-artifacts-" + scope));
+        var opened = await StandDocumentSaveRuntime.OpenAsync(options, logging, token);
+        try
+        {
+            host = new(opened.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review => faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor : owner),
+                logging.CreateLogger<DocumentEditingHostService>(), opened.AcquisitionEditingOwners);
+            runtime = opened;
+        }
+        catch { await opened.DisposeAsync(); throw; }
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Owns common save review until actual HWND/command teardown; output/dispatch belongs to Application.</summary>
+    private async Task<DocumentSaveResult?> ShowSaveAsync(AcquiredFaxDocumentSaveSource? acquisition, EditorAcquisitionSaveIntent? editing, CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        if (!IsAvailable) throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
+        var current = runtime ?? throw new InvalidOperationException("Standalone runtime is unavailable.");
+        if (saveWindows.Count >= 8) throw new DocumentContentException("Достигнут предел окон сохранения.");
+        DocumentSaveWindow? window = null;
+        var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? throw new InvalidOperationException("Save view is unavailable."), current.Artifacts.RegisterImport);
+        var input = new DocumentPropertyDraft(new(1, "", "", null, false, ""), false, false, []);
+        var services = new DocumentSaveDialogServices(current.CreationTypes, MessageRequired: acquisition is not null) { AcquiredFaxSource = acquisition };
+        var model = new DocumentSaveViewModel(current.CreationReview, current.Saves, interaction, current.Context.ActorId, 1, current.Context,
+            DocumentSaveBackend.SimulatorArchive, input, services, logging.CreateLogger<DocumentSaveViewModel>(), acquisitionEditingSource: editing);
+        try
+        {
+            window = new(model, logging, Types, Persons, Storages) { Owner = owner }; saveWindows.Add(window);
+            await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
+            return model.Result;
+        }
+        finally
+        {
+            if (window is not null)
+            {
+                await window.CloseOwnedAsync(); saveWindows.Remove(window);
+            }
+            else await model.DisposeAsync();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> OpenFaxAsync(CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        if (!IsAvailable) throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
+        if (faxEditor is { ViewModel.IsClosed: false } existing)
+        {
+            if (!existing.IsVisible) throw new DocumentContentException("Редактор не открыт. Завершите его закрытие.");
+            if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal; existing.Activate(); return true;
+        }
+        var current = runtime!;
+        var fax = new DocumentSaveFax(1001, true);
+        var source = await current.Boundary.ReadFaxSourceAsync(current.Context, fax, token);
+        if (source is null)
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+            var path = CancellableEditorFilePicker.Select(owner, request.Token, "Тестовый факс TIF/PDF");
+            if (path is null) return false;
+            var facts = new DocumentFaxSaveFacts(current.Context, current.Context.ActorId, fax, 1, new DateTime(2026, 10, 5, 12, 0, 0), null,
+                "fixture@example.test", 1, Persons[0].Caption, 2, Persons[1].Caption);
+            source = await current.FaxFixtures.RegisterAsync(FaxSourceId, facts, path, token);
+        }
+        if (pendingEditors.Count >= 8) throw new DocumentContentException("Завершите закрытие ранее открытых редакторов.");
+        var lease = await host!.AcquireAcquisitionAsync(source, token);
+        var model = new DocumentEditorViewModel(lease, logging.CreateLogger<DocumentEditorViewModel>());
+        pendingEditors.Add(model);
+        try
+        {
+            faxEditor = new(model, logging, null, current.Artifacts.RegisterImport,
+                editor => new EditorAnnotationGroupsViewModel(editor, current.Boundary, logging.CreateLogger<EditorAnnotationGroupsViewModel>()),
+                new WindowsPhysicalDisplayReader(logging.CreateLogger<WindowsPhysicalDisplayReader>()))
+            { Owner = owner };
+            model.PropertyChanged += FaxChanged;
+            faxEditor.Closed += (_, _) => { model.PropertyChanged -= FaxChanged; Changed?.Invoke(this, EventArgs.Empty); };
+            faxEditor.Show(); pendingEditors.Remove(model);
+        }
+        catch
+        {
+            // A constructed window retains its actual model/surface for root's observed close, even if Show failed.
+            if (faxEditor?.ViewModel == model) pendingEditors.Remove(model);
+            else { await model.DisposeAsync(); pendingEditors.Remove(model); }
+            throw;
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+    /// <inheritdoc />
+    public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        if (!CanSaveFax) throw new DocumentContentException("Входной черновик недоступен для сохранения.");
+        var capture = faxEditor!.ViewModel.CaptureAcquisitionSave();
+        return ShowSaveAsync(capture.Source.Acquisition, capture, token);
+    }
+
+    /// <inheritdoc />
+    public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) => ShowSaveAsync(null, null, token);
+    private void FaxChanged(object? sender, PropertyChangedEventArgs args) => Changed?.Invoke(this, EventArgs.Empty);
+    /// <inheritdoc />
+    public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        return host is null ? Task.FromResult(new EditingHostDecision(true)) : host.PrepareShutdownAsync(token);
+    }
+    /// <summary>Drains actual child views before host/runtime dependencies; failed teardown can be observed again.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        owner.Dispatcher.VerifyAccess(); if (disposed) return; stopping = true; Changed?.Invoke(this, EventArgs.Empty);
+        foreach (var window in saveWindows.ToArray()) { await window.CloseOwnedAsync(); saveWindows.Remove(window); }
+        if (faxEditor is not null) await faxEditor.CloseOwnedAsync();
+        foreach (var editor in pendingEditors.ToArray()) { await editor.DisposeAsync(); pendingEditors.Remove(editor); }
+        if (host is not null) await host.DisposeAsync();
+        if (runtime is not null) await runtime.DisposeAsync();
+        disposed = true;
+    }
+}

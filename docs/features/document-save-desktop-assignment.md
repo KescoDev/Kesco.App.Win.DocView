@@ -17,6 +17,23 @@ save. Separate acquisition/merge/deletion contracts remain assigned capability g
 
 ## Presentation logic before visual
 
+### WPF source/confirmation adapter detail before code (05.10.2026)
+
+Reuse the existing owner/thread-filtered cancellable Windows picker; supply a save
+title without changing the editor's default title. A selected path goes directly to
+the injected opaque registration factory, never to portable state/logs. Registration
+is metadata-only here; decode/format validation/conversion remains in the isolated
+preparer. PDF extension is only the initial output hint; other inputs default to TIF.
+No borrowed archive/source descriptor is created from a picker filename.
+
+One WPF interaction scope rejects overlapping prompts, supplies a two-minute linked
+deadline and returns after actual native/modeless close. Explicit save warning window
+shows the closed typed warning list without requisites/paths/provider messages; Cancel,
+Esc, title-bar close and cancellation do not approve. Unknown/non-confirmable issue
+values fail before showing a prompt. Observe actual Closed through OwnedWindowRequest;
+no MessageBox, timers, blocking async waits or detached window lifetime. GUI scenarios
+still require their independent supervisor for stalled native shell/UI states.
+
 Portable MVVM owns type/name/number/date/protection/description/person choices,
 output format and an opaque local import registration. Picker and explicit warning
 confirmation are UI ports with caller cancellation and finite deadlines, not file
@@ -41,6 +58,72 @@ persons/types/defaults and optional navigation are explicit fixtures; no native
 facts or IDs are projected into the stand. Existing source/template settings and
 Similar routes follow their assigned contracts and remain visible pending work
 until concretely wired. No fabricated successful fallback for missing integrations.
+
+### Source second-page description behavior before code
+
+AddDBDocDialog.Edit changes from requisites to archive options: groupDescription
+becomes editable after the type/number/date/person review. Portable state must expose
+a separate UpdateDescription(raw string) at that transition, like UpdateProtection.
+It preserves accepted requisites/warnings and invalidates Similar metadata; current
+creation review still checks length/content before dispatch. Do not route description
+changes through UpdateInput (requisites-only) or trim/rewrite user text. No provider
+write, normalization, implicit retry or previous acceptance of new warnings.
+
+### New-document WPF composition before layout code
+
+Reproduce AddDBDocDialog.Edit341–404 and base/ru resources: initial narrow left
+column with Document(326x197) over Persons(326x132), then expand for the right
+Description/Image/Links groups and lower original protection/Work/message/template/
+navigation choices. Preserve two-step OK, explicit Изменить, no-number/name inputs,
+separate acquisition date and archive-original location. Use C# WPF panels and
+virtualized lists, not fixed legacy pixel bugs. No long technical tooltips.
+
+Initial standalone layout receives bounded explicit LookupEntry directory choices
+without manufacturing native document/person/storages. Current facts/review still
+authorize saves. Native lazy selectors, external person pages and link/Similar target
+actions are separately composed capabilities; do not enable empty successful handlers.
+An exact editing/acquisition source cannot be replaced by the local picker. Ordinary
+file choice goes through the owned interaction, converts only in preparation and stores
+only TIF/PDF. Unknown/partial state freezes inputs and exposes exact recovery.
+
+Window owns/drains the ViewModel, initialization task, child prompts and Closed signal.
+Cancellation/Esc/Cancel starts observed close rather than abandoning active save;
+the durable operation remains coordinator-owned. Failed close retains the window and
+permits an explicit retry. All roots/callers must supply finite lifetime deadlines.
+This layout alone does not wire root native save or establish stage GUI parity.
+
+### Explicit standalone desktop entry before composition code
+
+Add --demo-save (physical marked SMB stand) and --demo-save-unc (actual existing
+share) as exclusive development entries, returning before any native DB composition.
+Use distinct pinned TEMP catalog/journal/artifact protocol scopes for local and UNC,
+retained across restart; never clean these roots automatically. The worker enforces
+existing root/marker/ownership limits. Do not provision or change SMB components.
+Composition owns runtime, common editor host and each modeless save/editor window.
+
+Expose local new-document save and a single pinned explicit synthetic fax fixture
+(two known stand persons, transfer time separate from document date). Fixture input
+must be TIF/PDF; registered sources are reused without substituting another picker
+file. The same editor/view host renders/edits it, captures exact SaveAll and opens
+common new-document review. After confirmed original association, do not create
+another fake source or reset the association. Native Work/message/form follow-ups
+stay disabled; stand receipts never checkpoint the acquisition graph.
+
+Owned presentation commands serialize entry actions, supply finite request/window
+deadlines, observe registration/open/close and report safe type-only failure logging.
+Root shutdown cancels/joins active child interaction, resolves all shared drafts,
+then closes child windows/host/runtime and flushes logging. Dirty refusal preserves
+dependencies and enables a later explicit decision; no automatic discard or orphan
+session. Concrete SavePart/existing/recovery/deletion windows remain separate work.
+
+Standalone root commands/status/availability/close decision belong to a portable
+DocumentSaveStandViewModel. A typed presentation interaction port owns platform
+window/runtime composition, reports saved results and actual editor availability,
+and raises events on the serialized presentation context. The WPF root only binds
+state/commands and observes close. Preserve separate command/window ownership,
+finite scopes, cancellation/join and refused-close retry; no database/worker/runtime
+types enter Presentation.Core. Development fixture construction stays in the
+desktop composition adapter, not WPF input event handlers.
 
 ### Two-step requisites and defaults integration
 

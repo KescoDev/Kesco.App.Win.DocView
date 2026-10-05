@@ -1,0 +1,70 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Infrastructure;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Development stand root binding portable commands/state to explicit standalone desktop composition.</summary>
+/// <remarks>No fixture, save or dependency logic lives in input handlers. The ViewModel owns requests and
+/// close decisions; platform adapter owns children/runtime. This root owns actual HWND/log flush. Refused
+/// close preserves the visible window; fatal GUI states remain subject to the external test supervisor.</remarks>
+internal sealed class DocumentSaveStandWindow : Window
+{
+    private readonly DocumentSaveStandViewModel model;
+    private readonly JsonFileLoggerProvider logs;
+    private readonly ILogger logger;
+    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12) };
+    private bool closing, allowClose;
+    private Task? shutdown;
+
+    internal DocumentSaveStandWindow(bool unc, JsonFileLoggerProvider logs, ILoggerFactory logging)
+    {
+        this.logs = logs; logger = logging.CreateLogger<DocumentSaveStandWindow>();
+        model = new(new DocumentSaveStandDesktop(this, unc, logging), logging.CreateLogger<DocumentSaveStandViewModel>());
+        DataContext = model;
+        Title = "DocView — тестовый стенд сохранения"; WindowState = WindowState.Maximized;
+        MinWidth = 750; MinHeight = 450; Background = SystemColors.ControlBrush;
+        AutomationProperties.SetAutomationId(this, "Save.Stand.Window");
+        var root = new DockPanel(); Content = root; DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
+        status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSaveStandViewModel.Status)));
+        AutomationProperties.SetAutomationId(status, "Save.Stand.Status");
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12) }; DockPanel.SetDock(actions, Dock.Top); root.Children.Add(actions);
+        Add("Сохранить документ…", "New", model.SaveLocalCommand); Add("Открыть тестовый факс…", "OpenFax", model.OpenFaxCommand);
+        Add("Сохранить факс…", "SaveFax", model.SaveFaxCommand); Add("Подключить стенд", "Initialize", model.InitializeCommand);
+        root.Children.Add(new TextBlock { Text = "Сохранение документов и работа с тестовым факсом", Margin = new Thickness(16), FontSize = 18 });
+        Loaded += async (_, _) => await model.InitializeCommand.ExecuteAsync();
+        void Add(string caption, string id, AsyncUiCommand command)
+        {
+            var button = new Button { Content = caption, Command = command, Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(4) };
+            AutomationProperties.SetAutomationId(button, "Save.Stand." + id); actions.Children.Add(button);
+        }
+    }
+
+    protected override async void OnClosing(CancelEventArgs args)
+    {
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
+        closing = true; shutdown = CloseCoreAsync(); await shutdown;
+    }
+
+    /// <summary>Observes portable close decision and log flush before actual HWND teardown; failure permits retry.</summary>
+    private async Task CloseCoreAsync()
+    {
+        try
+        {
+            if (!await model.PrepareCloseAsync()) return;
+            await logs.DisposeAsync();
+            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        }
+        catch (Exception failure)
+        {
+            try { logger.LogWarning("Standalone root close failed with {ExceptionType}", failure.GetType().Name); } catch { }
+            status.SetCurrentValue(TextBlock.TextProperty, "Стенд не удалось закрыть. Повторите закрытие.");
+        }
+        finally { if (!allowClose) closing = false; }
+    }
+}

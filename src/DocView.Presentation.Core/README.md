@@ -1,5 +1,12 @@
 # DocView.Presentation.Core
 
+DocumentSaveStandViewModel owns standalone desktop commands/status and conditional
+close through IDocumentSaveStandInteraction, without worker/provider/WPF references.
+One finite command scope disables overlapping actions; shutdown cancels/joins it,
+reviews all drafts and disposes platform ownership only after approval. Refusal
+restores admission. Typed stand completion never checkpoints native or acquisition
+drafts. New B13 interaction/lifetime/GUI acceptance is still pending.
+
 EditorAcquisitionSaveIntent captures SaveAll of a shared acquisition revision.
 DocumentSaveViewModel requires matching original registered fax defaults, prefers
 the edited source, preserves format policies and prevents picker substitution. It

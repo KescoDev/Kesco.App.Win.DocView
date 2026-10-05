@@ -1,5 +1,14 @@
 # DocView.Presentation.Wpf
 
+`--demo-save`/`--demo-save-unc` open a separate standalone B13 desktop before native
+database composition. DocumentSaveStandWindow binds portable state; its desktop
+adapter owns the actual simulator runtime/editor and modeless reviews. DocumentSaveWindow
+reproduces the source two-step AddDB layout using bounded virtualized stand directories;
+native follow-ups are disabled. Picker and warning adapters own finite cancellation
+and actual child close. Source/partial/unknown operations remain Application-owned.
+This initial local/edited-fax composition still needs whole-stage runtime/GUI validation;
+it does not enable native save, other B13 dialogs or full-page cache.
+
 `DocumentSave/` supplies the Dispatcher continuation adapter and owned existing
 message-composer handoff. Only a confirmed send completes it; explicit user close,
 failed send and owner/deadline cancellation remain distinct. Root save wiring and

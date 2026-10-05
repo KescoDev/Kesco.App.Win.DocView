@@ -40,6 +40,16 @@ internal static class Program
     private static int Run(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging)
     {
         string[] args = startup.RemainingArguments.ToArray();
+        if (args.Contains("--demo-save", StringComparer.OrdinalIgnoreCase) || args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase))
+        {
+            if (args.Any(value => value.StartsWith("--sql", StringComparison.OrdinalIgnoreCase)) ||
+                args.Contains("--demo-save", StringComparer.OrdinalIgnoreCase) && args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase))
+                throw new ArgumentException("Standalone save entry requires one explicit non-native scope.");
+            var standApplication = new System.Windows.Application();
+            var standWindow = new DocumentSaveStandWindow(args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase), sink, logging);
+            using var standExceptions = new DesktopExceptionObserver(standApplication, standWindow, logging.CreateLogger<DesktopExceptionObserver>());
+            return Math.Max(standApplication.Run(standWindow), standExceptions.ExitCode);
+        }
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
         bool notificationDemo = args.Contains("--demo-notifications", StringComparer.OrdinalIgnoreCase);

@@ -1,0 +1,133 @@
+using System.Collections.Immutable;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using DocView.Domain;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Source-shaped two-step AddDBDoc new-document review over portable save state and explicit directory choices.</summary>
+/// <remarks>Composition supplies borrowed current services and bounded stand choices, never a native fallback.
+/// This window owns its ViewModel/initialization/actual Closed observation. UI events replace detached input
+/// or invoke commands; no SQL, filesystem or encoding logic belongs here. Unknown outcomes expose recovery
+/// only. Cancellation drains commands/prompts before closure and preserves coordinator-owned durable evidence.</remarks>
+internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
+{
+    private readonly DocumentSaveViewModel model;
+    private readonly ILogger logger;
+    private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly ComboBox type;
+    private readonly TextBox name = new(), number = new(), description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+    private readonly DatePicker date = new();
+    private readonly CheckBox customName = new() { Content = "Документ имеет название, отличное от типа" };
+    private readonly CheckBox noNumber = new() { Content = "у документа нет номера" };
+    private readonly ListBox people;
+    private readonly StackPanel right = new(), options = new();
+    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap }, received = new();
+    private readonly Button accept = new() { Content = "ОК", MinWidth = 87 }, back = new() { Content = "Изменить" };
+    private readonly Button recovery = new() { Content = "Проверить результат" }, pick = new() { Content = "Выбрать файл…" };
+    private bool changing, closing, allowClose;
+    private Task initialization = Task.CompletedTask;
+    private Task? shutdown;
+    private readonly Grid body;
+
+    /// <summary>Constructs visual sections only; directory display does not authorize writes or open selected files.</summary>
+    internal DocumentSaveWindow(DocumentSaveViewModel model, ILoggerFactory logging,
+        IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, IReadOnlyList<LookupEntry> storages)
+    {
+        this.model = model ?? throw new ArgumentNullException(nameof(model));
+        logger = logging.CreateLogger<DocumentSaveWindow>(); ValidateChoices(types); ValidateChoices(persons); ValidateChoices(storages);
+        if (!model.IsSimulator) throw new ArgumentException("This directory composition requires explicit stand provenance.", nameof(model));
+        Title = "Сохранение документа в архив"; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;
+        Background = SystemColors.ControlBrush; FontSize = 12; AutomationProperties.SetAutomationId(this, "Save.New.Window");
+        var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
+        var footer = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions);
+        var cancel = new Button { Content = "Отмена", MinWidth = 87 }; cancel.Click += (_, _) => Close();
+        foreach (var button in new[] { recovery, accept, cancel }) { button.Margin = new Thickness(5, 0, 0, 0); button.Padding = new Thickness(7, 4, 7, 4); actions.Children.Add(button); }
+        accept.Click += async (_, _) =>
+        {
+            if (model.State == DocumentSaveDialogState.Completed) { Close(); return; }
+            if (model.RequisitesAccepted) await model.SaveCommand.ExecuteAsync(); else await model.ReviewRequisitesCommand.ExecuteAsync();
+        };
+        recovery.Command = model.RecoverCommand; footer.Children.Add(status);
+        Id(accept, "Accept"); Id(cancel, "Cancel"); Id(recovery, "Recover"); Id(status, "Status");
+        body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(326) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(0) }); root.Children.Add(body);
+        var left = new StackPanel(); body.Children.Add(left);
+        type = Choices(types); people = new ListBox { ItemsSource = persons, DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Multiple, MinHeight = 105, MaxHeight = 105 };
+        Virtualize(people); Id(people, "Persons");
+        BuildRequisites(left); BuildArchiveOptions(left, right, storages);
+        Grid.SetColumn(right, 1); right.Margin = new Thickness(6, 0, 0, 0); body.Children.Add(right);
+        WireInput(); model.PropertyChanged += ModelChanged;
+        Closed += (_, _) => closed.TrySetResult();
+        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+        Render();
+    }
+
+    /// <summary>Shows and owns initialization until actual close; callers observe cancellation through OwnedWindowRequest.</summary>
+    internal async Task ShowAsync()
+    {
+        Show(); initialization = model.LoadDefaultsCommand.ExecuteAsync(); await initialization; await closed.Task;
+    }
+
+    /// <summary>Rejects malformed/unbounded fixture lists without assuming native directory authority.</summary>
+    private static void ValidateChoices(IReadOnlyList<LookupEntry> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (values.Count > 1024 || values.Any(x => x is null || x.Id <= 0 || string.IsNullOrWhiteSpace(x.Caption)) || values.Select(x => x.Id).Distinct().Count() != values.Count)
+            throw new ArgumentException("Invalid stand directory choices.");
+    }
+
+    private static void Id(DependencyObject value, string id) => AutomationProperties.SetAutomationId(value, "Save.New." + id);
+    /// <summary>Uses recycled item containers; supplying display choices performs no rendering/file or current permission read.</summary>
+    private static void Virtualize(ItemsControl items)
+    {
+        VirtualizingPanel.SetIsVirtualizing(items, true); VirtualizingPanel.SetVirtualizationMode(items, VirtualizationMode.Recycling);
+        ScrollViewer.SetCanContentScroll(items, true);
+        items.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
+    }
+    private static ComboBox Choices(IReadOnlyList<LookupEntry> values)
+    {
+        var combo = new ComboBox { ItemsSource = values, DisplayMemberPath = nameof(LookupEntry.Caption), SelectedValuePath = nameof(LookupEntry.Id), MinWidth = 150 };
+        Virtualize(combo); return combo;
+    }
+    private void ModelChanged(object? sender, PropertyChangedEventArgs args) => Render();
+
+    /// <summary>Copies raw UI input to a detached draft; selected persons keep existing order before newly added choices.</summary>
+    private void WireInput()
+    {
+        void InputChanged()
+        {
+            if (changing || !model.CanEditRequisites) return;
+            var selected = people.SelectedItems.Cast<LookupEntry>().Select(x => x.Id).ToArray();
+            var ordered = model.Input.EditablePersonIds.Where(selected.Contains).Concat(selected.Where(x => !model.Input.EditablePersonIds.Contains(x))).ToImmutableArray();
+            model.UpdateInput(model.Input with
+            {
+                Values = model.Input.Values with
+                {
+                    TypeId = type.SelectedValue is int id ? id : 0,
+                    Name = name.Text,
+                    Number = number.Text,
+                    Date = date.SelectedDate is { } value ? DateOnly.FromDateTime(value) : null
+                },
+                UseCustomName = customName.IsChecked == true,
+                NoNumber = noNumber.IsChecked == true,
+                EditablePersonIds = ordered
+            });
+        }
+        type.SelectionChanged += async (_, _) => { if (changing) return; InputChanged(); await model.RefreshTypeCommand.ExecuteAsync(); };
+        people.SelectionChanged += (_, _) => InputChanged(); name.TextChanged += (_, _) => InputChanged(); number.TextChanged += (_, _) => InputChanged();
+        date.SelectedDateChanged += (_, _) => InputChanged();
+        customName.Checked += (_, _) => InputChanged(); customName.Unchecked += (_, _) => InputChanged();
+        noNumber.Checked += (_, _) => InputChanged(); noNumber.Unchecked += (_, _) => InputChanged();
+        description.TextChanged += (_, _) => { if (!changing) model.UpdateDescription(description.Text); };
+    }
+}

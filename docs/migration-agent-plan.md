@@ -842,6 +842,11 @@ adapter/evidence; при недоступности симуляция явно 
 
 ## 19. B14 — единый вывод и сохранение на диск
 
+Независимый срез анализа и чистого планирования вывода выделен второму агенту:
+[детализированное задание и исключительные границы файлов](tasks/second-agent-b14-output-planning.md).
+Он не выполняет транспорт/DB side effects и не завершает B14; общую интеграцию,
+визуал и тестовую фазу после логики этапа выполняет основной агент после review/merge.
+
 **Основа:** L14; SendDocumentsOut, SendDocumentsFromArchiveDialog,
 DocumentModelToSend/ItemToSend, SendRightsHolder/DocImageToSendDALC.
 Зависимости: B05/B10/B12 и готовые file ownership/contracts B13.

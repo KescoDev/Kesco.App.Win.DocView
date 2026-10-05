@@ -43,6 +43,17 @@ public sealed partial class DocumentSaveViewModel
         Input = Input with { Values = Input.Values with { Protected = value } }; SimilarResults = null; Changed();
     }
 
+    /// <summary>Preserves raw second-page description without reopening or implicitly approving changed requisites.</summary>
+    /// <remarks>Source AddDBDocDialog enables description after its requisites transition. Save still reviews
+    /// this updated detached candidate against current facts and the exact warning list before dispatch.
+    /// No text normalization, file/provider operation or template persistence occurs here.</remarks>
+    public void UpdateDescription(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (!CanEdit || !RequisitesAccepted) return;
+        Input = Input with { Values = Input.Values with { Description = value } }; SimilarResults = null; Changed();
+    }
+
     /// <summary>Captures a new Similar mode and invalidates prior rows before any next lookup.</summary>
     public void ChooseSimilarMode(SimilarDocumentMode value)
     {

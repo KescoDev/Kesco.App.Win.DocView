@@ -1,0 +1,123 @@
+using System.ComponentModel;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Platform-owned standalone save/editor interactions, without runtime/provider or WPF types.</summary>
+/// <remarks>Methods/events run on the caller's serialized presentation context. Implementation owns child
+/// windows and dependency disposal; ViewModel owns every request. Results are actual save observations,
+/// never guessed success from positive IDs. No simulator receipt grants native workflow permission.</remarks>
+public interface IDocumentSaveStandInteraction : IAsyncDisposable
+{
+    /// <summary>Displayed acquisition can currently capture SaveAll.</summary>
+    bool CanSaveFax { get; }
+    /// <summary>Initialized composition remains available for new actions.</summary>
+    bool IsAvailable { get; }
+    /// <summary>Current availability changed on the owning presentation context.</summary>
+    event EventHandler? Changed;
+    /// <summary>Opens standalone dependencies without a native database executor.</summary>
+    Task InitializeAsync(CancellationToken token);
+    /// <summary>Owns new-document review until actual close and returns its observed result.</summary>
+    Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token);
+    /// <summary>Displays a registered shared fax; false means explicit picker cancel.</summary>
+    Task<bool> OpenFaxAsync(CancellationToken token);
+    /// <summary>Captures displayed acquisition and observes save review until actual close.</summary>
+    Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
+    /// <summary>Resolves shared drafts before teardown; refusal preserves their owners/windows.</summary>
+    Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token);
+}
+
+/// <summary>Portable development desktop commands/status and retryable close, independent of WPF and runtime implementations.</summary>
+/// <remarks>One active command owns a fifteen-minute interaction scope. Close cancels/joins commands before
+/// finite draft review and disposes composition only after approval. Refusal restores admission. Caller
+/// owns tasks and closes the actual view only after success; no automatic source discard/checkpoint.</remarks>
+public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncDisposable
+{
+    private readonly IDocumentSaveStandInteraction interaction;
+    private readonly ILogger logger;
+    private CancellationTokenSource? active;
+    private bool initialized, closing, closed;
+    private Task<bool>? shutdown;
+
+    /// <summary>Creates state without opening any dependencies/windows.</summary>
+    public DocumentSaveStandViewModel(IDocumentSaveStandInteraction interaction, ILogger<DocumentSaveStandViewModel> logger)
+    {
+        this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction)); this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        InitializeCommand = Command(async ct => { await interaction.InitializeAsync(ct); initialized = true; Status = "Стенд подключён. Выберите действие."; }, () => !initialized);
+        SaveLocalCommand = Command(async ct => Saved(await interaction.SaveLocalAsync(ct)), () => initialized && interaction.IsAvailable);
+        OpenFaxCommand = Command(async ct => { if (await interaction.OpenFaxAsync(ct)) Status = "Тестовый факс открыт."; }, () => initialized && interaction.IsAvailable);
+        SaveFaxCommand = Command(async ct => Saved(await interaction.SaveFaxAsync(ct)), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
+        interaction.Changed += InteractionChanged;
+    }
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Concise safe status, without paths/raw errors/document data.</summary>
+    public string Status { get; private set; } = "Подготовка стенда…";
+    /// <summary>Finite startup, retryable before successful initialization.</summary>
+    public AsyncUiCommand InitializeCommand { get; }
+    /// <summary>Owns new-document save review and actual close.</summary>
+    public AsyncUiCommand SaveLocalCommand { get; }
+    /// <summary>Owns fixture selection or registered editor reuse.</summary>
+    public AsyncUiCommand OpenFaxCommand { get; }
+    /// <summary>Owns current shared acquisition capture and save review.</summary>
+    public AsyncUiCommand SaveFaxCommand { get; }
+
+    private AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> available) => new(async (_, token) =>
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request; Notify();
+        try { await action(request.Token); }
+        catch (OperationCanceledException) { Status = "Действие отменено. Состояние сохранения не сброшено."; }
+        catch (Exception failure) { Failure(failure); Status = "Действие не завершено. Проверьте состояние и повторите действие."; }
+        finally { active = null; Notify(); }
+    }, logger, _ => !closing && !closed && active is null && available());
+
+    private void Saved(DocumentSaveResult? result) => Status = result is { IsComplete: true, Backend: DocumentSaveBackend.SimulatorArchive }
+        ? "Документ сохранён на стенде." : "Окно сохранения закрыто.";
+    private void InteractionChanged(object? sender, EventArgs args) => Notify();
+    private void Notify()
+    {
+        PropertyChanged?.Invoke(this, new(null)); InitializeCommand?.NotifyCanExecuteChanged(); SaveLocalCommand?.NotifyCanExecuteChanged();
+        OpenFaxCommand?.NotifyCanExecuteChanged(); SaveFaxCommand?.NotifyCanExecuteChanged();
+    }
+    private void Failure(Exception error) { try { logger.LogWarning("Standalone desktop action failed with {ExceptionType}", error.GetType().Name); } catch { } }
+
+    /// <summary>Shares one close observation; rejection/error permits a subsequent explicit attempt.</summary>
+    public Task<bool> PrepareCloseAsync()
+    {
+        if (closed) return Task.FromResult(true);
+        if (shutdown is { IsCompleted: true }) shutdown = null;
+        if (shutdown is not null) return shutdown;
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
+        try { closing = true; active?.Cancel(); Notify(); _ = CloseCoreAsync(completion); }
+        catch (Exception failure) { closing = false; Failure(failure); completion.TrySetException(failure); }
+        return shutdown;
+    }
+    /// <summary>Joins commands and reviews drafts before accepted platform disposal; every failure resolves its completion.</summary>
+    private async Task CloseCoreAsync(TaskCompletionSource<bool> completion)
+    {
+        bool allowed = false;
+        try
+        {
+            await Task.WhenAll(InitializeCommand.ExecutionTask, SaveLocalCommand.ExecutionTask, OpenFaxCommand.ExecutionTask, SaveFaxCommand.ExecutionTask);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+            var decision = await interaction.PrepareShutdownAsync(deadline.Token);
+            if (!decision.Allowed) { Status = decision.Error.Length == 0 ? "Закрытие отменено. Черновик сохранён." : decision.Error; return; }
+            await interaction.DisposeAsync(); interaction.Changed -= InteractionChanged;
+            await InitializeCommand.DisposeAsync(); await SaveLocalCommand.DisposeAsync(); await OpenFaxCommand.DisposeAsync(); await SaveFaxCommand.DisposeAsync();
+            closed = true; allowed = true;
+        }
+        catch (Exception failure) { Failure(failure); Status = "Стенд не закрыт. Разрешите незавершённые действия и повторите закрытие."; }
+        finally
+        {
+            if (!closed) closing = false;
+            try { Notify(); }
+            catch (Exception failure) { Failure(failure); }
+            finally { completion.TrySetResult(allowed); }
+        }
+    }
+    /// <summary>Observed disposal refuses unresolved drafts instead of translating close into discard.</summary>
+    public async ValueTask DisposeAsync()
+    { if (!await PrepareCloseAsync()) throw new InvalidOperationException("Standalone close was refused."); }
+}
