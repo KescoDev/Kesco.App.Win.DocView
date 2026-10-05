@@ -2,8 +2,10 @@
 
 > Историческое задание B14.01 завершено. Актуальная работа:
 > [B14.03 filesystem/hardening/tests](../tasks/second-agent-b14-filesystem-hardening-8h.md).
-> Расширенные границы adapter/tests задаёт B14.03; локальные commits без push
-> сохраняются. Источники и результаты старого этапа остаются историей.
+> Расширенные границы adapter/tests задаёт B14.03. По последнему разрешению
+> обычный push в свою ветку разрешён исполнителю:
+> [agent-branch-workflow.md](../tasks/agent-branch-workflow.md).
+> Источники и результаты старого этапа остаются историей.
 
 Дата аудита: 2026-10-05  
 Базовая ветка: `codex/docview-rewrite`  
