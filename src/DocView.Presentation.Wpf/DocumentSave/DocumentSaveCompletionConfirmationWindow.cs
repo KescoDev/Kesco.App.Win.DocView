@@ -17,7 +17,7 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
 
     internal DocumentSaveCompletionConfirmationWindow(DocumentSaveCompletionReview review)
     {
-        Title = "Завершение сохранения"; Width = 520; Height = 360; MinWidth = 440; MinHeight = 300;
+        Title = "Завершение сохранения"; Width = 520; Height = 420; MinWidth = 440; MinHeight = 360;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Completion.Window");
         var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
@@ -28,14 +28,20 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
         AutomationProperties.SetAutomationId(cancel, "Save.Completion.Cancel"); AutomationProperties.SetAutomationId(accept, "Save.Completion.Accept");
         cancel.Click += (_, _) => Close(); accept.Click += (_, _) => { Accepted = true; Close(); };
         buttons.Children.Add(cancel); buttons.Children.Add(accept);
-        var body = new StackPanel(); root.Children.Add(body);
+        var body = new StackPanel(); DockPanel.SetDock(body, Dock.Top); root.Children.Add(body);
         body.Children.Add(new TextBlock { Text = $"{DocumentSaveCompletionViewModel.ModeCaption(review.Mode)}\nДокумент: {review.Content.Identities.DocumentId}; изображение: {review.Content.Identities.ImageId}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
         body.Children.Add(new TextBlock { Text = "Будут выполнены только оставшиеся действия:", Margin = new Thickness(0, 0, 0, 8) });
-        var groups = new ListBox { ItemsSource = DocumentSaveCompletionViewModel.GroupCaptions(review.Missing, 0), MaxHeight = 100 };
+        var groups = new ListBox { ItemsSource = DocumentSaveCompletionViewModel.GroupCaptions(review.Missing, 0), Height = 70 };
         VirtualizingPanel.SetIsVirtualizing(groups, true); VirtualizingPanel.SetVirtualizationMode(groups, VirtualizationMode.Recycling);
         AutomationProperties.SetAutomationId(groups, "Save.Completion.Groups"); body.Children.Add(groups);
         if (!review.RequiredConfirmations.IsEmpty)
-            body.Children.Add(new TextBlock { Text = "Страна лиц отличается от страны документа. Продолжить с этим предупреждением?", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) });
+        {
+            var warning = new TextBlock { Text = "Страна лиц отличается от страны документа. Продолжить с этим предупреждением?", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
+            DockPanel.SetDock(warning, Dock.Bottom); root.Children.Add(warning);
+        }
+        var details = new ListBox { ItemsSource = DocumentSaveCompletionViewModel.CompletionDetails(review), Margin = new Thickness(0, 8, 0, 8) };
+        VirtualizingPanel.SetIsVirtualizing(details, true); VirtualizingPanel.SetVirtualizationMode(details, VirtualizationMode.Recycling);
+        ScrollViewer.SetCanContentScroll(details, true); AutomationProperties.SetAutomationId(details, "Save.Completion.Details"); root.Children.Add(details);
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
         Closed += (_, _) => closed.TrySetResult();
     }

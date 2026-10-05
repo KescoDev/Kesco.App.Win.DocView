@@ -87,6 +87,8 @@ try{
     if($identities -notmatch 'Документ: [1-9][0-9]*; изображение: [1-9][0-9]*'){throw 'Actual positive identities were not displayed'}
     Snapshot '04-partial';Act 'invoke' 'Save.Recovery.Continue'
     Wait {($script:handle=Window 'Save.Completion.Window') -ne 0} 'fresh explicit approval prompt opened'
+    $details=Find 'Save.Completion.Details'
+    if(-not $details -or -not $details.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Лицо: 1'))){throw 'Fresh confirmation did not show the actual missing person identity'}
     Snapshot '05-confirmation';Act 'invoke' 'Save.Completion.Cancel'
     Wait {(Window 'Save.Completion.Window') -eq 0} 'cancelled prompt actually closed'
     $script:handle=Window 'Save.Recovery.Window';Wait {(Find 'Save.Recovery.Continue').Current.IsEnabled} 'cancelled approval retains incomplete state'

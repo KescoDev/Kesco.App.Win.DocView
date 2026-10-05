@@ -50,7 +50,9 @@ no reset, cleanup, new-source registration or latest-file search.
 status, actual document/image identities, mode/capability, bounded virtualized
 group rows and Check / Complete remaining / Close actions. The completion prompt
 is owned by recovery, shows exact fresh groups/identities/mode and typed warnings,
-and defaults to Cancel. Escape, title-close and caller cancellation never approve.
+and defaults to Cancel. The prompt also lists the actual type/person IDs, current
+link target/direction/field IDs and fax identity for missing groups only; it does
+not dump personal labels or raw requisites. Escape, title-close and caller cancellation never approve.
 No private paths, requisites, revisions, leases or exception text are displayed.
 
 Root commands serialize save/recovery/reopen with finite owned deadlines.
@@ -76,7 +78,10 @@ Implement logic/composition, then C# WPF visual, then portable/actual-worker tes
 and finite supervised local/UNC GUI scenarios. Assert unchanged source hash,
 same operation/document/image IDs, one content publication, readonly opening and
 restart, cancel-before-effects, fresh approval, missing-groups only and owned
-clean shutdown. Existing stale/revoked/cancellation seams remain authoritative.
+clean shutdown. Actual-worker prefix cases include persons and whole link group
+confirmation before a fax remains. A link target is seeded via the existing stand
+save before the operation under test; its separate fixture publication is not
+miscounted as the original operation's content. Existing stale/revoked/cancellation seams remain authoritative.
 Run focused formatting, Release build, related regressions, one unfiltered full
 suite with guarded SQL/save opt-ins, plan validator and seven Agent B roots check.
 Evidence belongs in the validation/handoff documents; TEMP screenshots/logs/TRX

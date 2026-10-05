@@ -100,6 +100,25 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         void Add(DocumentSaveRequiredSteps group, string caption)
         { if ((required & group) != 0) groups.Add(caption + ((completed & group) != 0 ? " — подтверждено" : " — осталось завершить")); }
     }
+    /// <summary>Shows exact current scalar targets of missing groups for user approval without dumping private requisites.</summary>
+    /// <remarks>At most 2050 rows are derived from a validated immutable review. The owned prompt virtualizes
+    /// these rows; captions/target IDs are presentation data and are never operational log payloads.</remarks>
+    public static IReadOnlyList<string> CompletionDetails(DocumentSaveCompletionReview review)
+    {
+        review.Validate(); var details = new List<string>();
+        if ((review.Missing & DocumentSaveRequiredSteps.PropertiesAndPersons) != 0)
+        {
+            details.Add($"Тип документа: {review.OriginalProperties.Values.TypeId}");
+            foreach (var person in review.OriginalProperties.EditablePersonIds) details.Add($"Лицо: {person}");
+        }
+        if ((review.Missing & DocumentSaveRequiredSteps.Links) != 0)
+            foreach (var link in review.Links)
+                details.Add($"{(link.Direction == CatalogLinkDirection.Bases ? "Основание" : "Результат")}: документ {link.Target.DocumentId}" +
+                    (link.FieldId is { } field ? $"; поле {field}" : "") + (link.AlreadyPresent ? " (уже есть)" : ""));
+        if ((review.Missing & DocumentSaveRequiredSteps.FaxAssociation) != 0 && review.Fax is { } fax)
+            details.Add($"{(fax.Incoming ? "Входящий" : "Исходящий")} факс: {fax.FaxId}");
+        return details;
+    }
     /// <summary>Requests cancellation while ownership remains with the awaited command.</summary>
     public void CancelCurrent() => active?.Cancel();
 

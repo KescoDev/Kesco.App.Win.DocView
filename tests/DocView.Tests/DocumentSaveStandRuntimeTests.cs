@@ -17,14 +17,17 @@ public sealed class DocumentSaveStandRuntimeTests
     [SaveStandFact]
     public Task DesktopPartialPersonsPrefixSurvivesRestartCancelStaleAndRevokedCompletion() => DesktopRecoveryAsync(true);
 
-    private static async Task DesktopRecoveryAsync(bool personsPrefix)
+    [SaveStandFact]
+    public Task DesktopConfirmedLinksPrefixIsNotReplayedWhenOnlyFaxRemains() => DesktopRecoveryAsync(true, true);
+
+    private static async Task DesktopRecoveryAsync(bool personsPrefix, bool linksPrefix = false)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var token = deadline.Token;
         var scope = Guid.NewGuid().ToString("N"); var temporary = Path.GetTempPath();
         const string fixture = @"C:\docView_migration\TestArchive\v1\0000\00000001.pdf";
         byte[] hash;
         await using (var sourceFile = File.OpenRead(fixture)) hash = await System.Security.Cryptography.SHA256.HashDataAsync(sourceFile, token);
-        var operation = Guid.NewGuid(); int publications = 0, persons = 0, faxes = 0; bool cancelAttempt = false;
+        var operation = Guid.NewGuid(); int publications = 0, persons = 0, faxes = 0, links = 0; bool cancelAttempt = false;
         var directory = new StandSaveDirectory(true, [new(1, true, false, [])], [1, 2], [1]);
         var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
             Path.Combine(temporary, "docview-editing-" + scope), PrivateArchiveStageProtocol.StandLocalRoot, 1, 1, directory,
@@ -33,9 +36,10 @@ public sealed class DocumentSaveStandRuntimeTests
         {
             Fault = (point, id, _) =>
             {
-                Assert.Equal(operation, id);
+                if (id != operation) return Task.CompletedTask; // Separate authorized link-target fixture, before recovery.
                 if (point == StandSaveFaultPoint.CatalogPublished) { publications++; if (!personsPrefix) throw new IOException("Injected lost response"); }
-                if (point == StandSaveFaultPoint.PersonsPublished) { persons++; if (personsPrefix && persons == 1) throw new IOException("Injected partial persons prefix"); }
+                if (point == StandSaveFaultPoint.PersonsPublished) { persons++; if (personsPrefix && !linksPrefix && persons == 1) throw new IOException("Injected partial persons prefix"); }
+                if (point == StandSaveFaultPoint.LinksPublished) { links++; if (linksPrefix && links == 1) throw new IOException("Injected confirmed links prefix"); }
                 if (point == StandSaveFaultPoint.FaxPublished) faxes++;
                 if (point == StandSaveFaultPoint.CompletionAttemptRecorded && cancelAttempt) { cancelAttempt = false; throw new OperationCanceledException("Injected cancellation after attempt capture"); }
                 return Task.CompletedTask;
@@ -44,15 +48,28 @@ public sealed class DocumentSaveStandRuntimeTests
         DocumentSaveResult original;
         await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token))
         {
+            ImmutableArray<DocumentSaveLink> originalLinks = [];
+            if (linksPrefix)
+            {
+                using var targetSelection = runtime.Artifacts.RegisterImport(fixture);
+                var targetRequest = new DocumentSaveRequest(Guid.NewGuid(), 1, runtime.Context, null, new LocalDocumentSaveSource(targetSelection.Selection),
+                    new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null,
+                        new(new(1, "", "", new(2026, 10, 5), false, ""), false, true, [1, 2])),
+                    new(EditingOutputFormat.Pdf, [], []), [], null, [DocumentPropertyIssue.MissingCustomName]);
+                var target = await runtime.Saves.SubmitAsync(targetRequest, token); Assert.True(target.IsComplete);
+                var baseline = Assert.IsType<DocumentPropertySnapshot>(await runtime.Boundary.ReadPropertiesAsync(runtime.Context, target.Identities!.DocumentId, token));
+                originalLinks = [new(new(runtime.Context, baseline.DocumentId), baseline, CatalogLinkDirection.Bases, null)];
+            }
             var facts = new DocumentFaxSaveFacts(runtime.Context, 1, new(1001, true), 1, new(2026, 10, 5), null,
                 "fixture@example.test", 1, "Sender", 2, "Recipient");
             var source = await runtime.FaxFixtures.RegisterAsync(Guid.NewGuid(), facts, fixture, token);
             var request = new DocumentSaveRequest(operation, 1, runtime.Context, null, source,
                 new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null,
                     new(new(1, "", "", new(2026, 10, 5), false, ""), false, true, [1, 2])),
-                new(EditingOutputFormat.Pdf, [], []), [], facts.Fax, [DocumentPropertyIssue.MissingCustomName]);
+                new(EditingOutputFormat.Pdf, [], []), originalLinks, facts.Fax, [DocumentPropertyIssue.MissingCustomName]);
             original = await runtime.Saves.SubmitAsync(request, token); Assert.False(original.IsComplete);
-            Assert.NotNull(original.Identities); Assert.Equal(personsPrefix ? DocumentSaveRequiredSteps.PropertiesAndPersons : 0, original.Completed);
+            var confirmed = (personsPrefix ? DocumentSaveRequiredSteps.PropertiesAndPersons : 0) | (linksPrefix ? DocumentSaveRequiredSteps.Links : 0);
+            Assert.NotNull(original.Identities); Assert.Equal(confirmed, original.Completed);
         }
         await using var reopened = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token);
         var prompt = new DesktopPrompt(); await using var model = new DocumentSaveCompletionViewModel(operation, reopened.Saves, prompt,
@@ -81,9 +98,9 @@ public sealed class DocumentSaveStandRuntimeTests
         await model.RecoverCommand.ExecuteAsync().WaitAsync(token); await model.ContinueCommand.ExecuteAsync().WaitAsync(token);
         Assert.True(model.Result!.IsComplete); Assert.False(model.Result.CanCheckpointNativeSource);
         Assert.Equal(original.Identities, model.Result.Identities); Assert.Equal(operation, model.Result.OperationId);
-        Assert.Equal(1, publications); Assert.Equal(1, persons); Assert.Equal(1, faxes);
+        Assert.Equal(1, publications); Assert.Equal(1, persons); Assert.Equal(1, faxes); Assert.Equal(linksPrefix ? 1 : 0, links);
         var before = prompt.Calls; await model.ContinueCommand.ExecuteAsync().WaitAsync(token); await model.RecoverCommand.ExecuteAsync().WaitAsync(token);
-        Assert.Equal(before, prompt.Calls); Assert.Equal(1, publications); Assert.Equal(1, persons); Assert.Equal(1, faxes);
+        Assert.Equal(before, prompt.Calls); Assert.Equal(1, publications); Assert.Equal(1, persons); Assert.Equal(1, faxes); Assert.Equal(linksPrefix ? 1 : 0, links);
         await using var finalSource = File.OpenRead(fixture); Assert.Equal(hash, await System.Security.Cryptography.SHA256.HashDataAsync(finalSource, token));
     }
 

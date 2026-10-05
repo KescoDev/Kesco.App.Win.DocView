@@ -171,6 +171,26 @@ public sealed class DocumentSaveRecoveryDesktopTests
     }
 
     [Fact]
+    public async Task ConfirmationListsExactMissingTargetsWithoutRawPrivateRequisitesOrConfirmedGroups()
+    {
+        var ports = new Ports(); await using var coordinator = ports.Coordinator();
+        var original = await coordinator.ReadCompletionAsync(ports.Entry.OperationId, CancellationToken.None);
+        var review = original with
+        {
+            Required = DocumentSaveRequiredSteps.PropertiesAndPersons | DocumentSaveRequiredSteps.Links | DocumentSaveRequiredSteps.FaxAssociation,
+            OriginalProperties = original.OriginalProperties with { Values = original.OriginalProperties.Values with { Name = "private-canary" }, EditablePersonIds = [3, 4] },
+            Links = [new(original.Content.Properties with { DocumentId = 22 }, CatalogLinkDirection.Bases, 3, true)],
+            Fax = new(1001, true)
+        };
+        var captions = DocumentSaveCompletionViewModel.CompletionDetails(review);
+        Assert.Contains("Лицо: 3", captions); Assert.Contains("Лицо: 4", captions);
+        Assert.Contains("Основание: документ 22; поле 3 (уже есть)", captions); Assert.Contains("Входящий факс: 1001", captions);
+        Assert.DoesNotContain("private-canary", string.Join("\n", captions));
+        var prefix = review with { Content = review.Content with { Completed = DocumentSaveRequiredSteps.PropertiesAndPersons | DocumentSaveRequiredSteps.Links } };
+        Assert.Equal("Входящий факс: 1001", Assert.Single(DocumentSaveCompletionViewModel.CompletionDetails(prefix)));
+    }
+
+    [Fact]
     public async Task ClosingDuringSubmittedCompletionRetainsLateActualCompleteObservation()
     {
         var ports = new Ports { CompleteAfterCancellation = true }; await using var coordinator = ports.Coordinator();
@@ -191,7 +211,12 @@ public sealed class DocumentSaveRecoveryDesktopTests
         await model.RecoverCommand.ExecuteAsync(); Assert.Equal(identities, model.Result.Identities); Assert.Null(model.Review);
         var prefix = new Ports(); await using var prefixCoordinator = prefix.Coordinator();
         await using var prefixModel = new DocumentSaveCompletionViewModel(prefix.Entry.OperationId, prefixCoordinator, new Prompt(),
-            NullLogger<DocumentSaveCompletionViewModel>.Instance, prefix.Original with { Completed = DocumentSaveRequiredSteps.PropertiesAndPersons });
+            NullLogger<DocumentSaveCompletionViewModel>.Instance, prefix.Original with
+            {
+                Completed = DocumentSaveRequiredSteps.PropertiesAndPersons,
+                Outcome = DocumentSaveOutcome.Committed,
+                Phase = DocumentSavePhase.ContentConfirmed
+            });
         await prefixModel.RecoverCommand.ExecuteAsync(); Assert.Equal(DocumentSaveRequiredSteps.PropertiesAndPersons, prefixModel.Result!.Completed);
         Assert.Null(prefixModel.Review); Assert.Equal(0, ports.Effects); Assert.Equal(0, prefix.Effects);
     }
