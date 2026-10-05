@@ -1,5 +1,20 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+Latest logic slice05.10.2026: standalone page remainders now have optional durable
+private companion mapping and explicit cleanup history, acknowledged before first
+dispatch, with the second identity pinned before submit. Startup restores readonly
+metadata only; a renewed temporary lease is opened lazily for actual copy/replacement.
+Root close transfers only independently verified companions; unknown first/second
+outcomes are retained without replay. Source and canonical files/SQL contracts remain
+unchanged. See [subset assignment](document-save-subset-assignment.md).
+Native/local restart, concrete desktop windows and new whole-stage crash/UNC/GUI
+acceptance remain pending; compilation/existing regressions are distinct evidence.
+
+Validation of durable companion wiring: focused dotnet format/verify passed;
+final full Release0warnings/errors4.75s. Existing architecture/MVVM/editor-state
+regressions35PASS/0SKIP/0FAIL1s. Migration-plan consistency passed and130 DIV
+fingerprints matched. No new B13 retention/pin/crash/UNC/GUI tests have run.
+
 Срез 05.10.2026. B12 завершил supported-capability stand acceptance;
 B13 находится в фазе **логики**, до visual и нового stage test/GUI corpus.
 Работать только по [save assignment](document-save-assignment.md) и

@@ -1,5 +1,15 @@
 # DocView.Application
 
+DocumentSaveRemainders optionally persists stand companion files before first-save
+preparation completes. Recovery imports immutable source/content/second observations,
+never an executable first request. It opens renewed leases only for copy/replacement,
+checks the original pinned second token on readonly recovery and transfers verified
+companions before provider shutdown. PendingOperationIds includes dormant durable
+metadata; PendingCount represents temporary ownership that blocks disposal.
+This uses IDocumentSaveRemainderPersistence, without SQL/filesystem/WPF types.
+See [subset/recovery assignment](../../docs/features/document-save-subset-assignment.md);
+new fault/crash/GUI acceptance follows the remaining B13 logic/visual.
+
 DocumentArchiveMutations/DocumentImageDeletionService owns bounded confirmed-target
 deletion and exact-ID historical recovery, cancellation/drain and safe operation
 timing. Current facts and durable evidence belong to the provider; it never deletes

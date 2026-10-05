@@ -20,9 +20,11 @@ public sealed record DocumentSaveRemainder(Guid FirstOperationId, EditingDocumen
 /// eviction or automatic replay. One active journal/discard action and sixteen waiting calls, with a
 /// two-minute read/copy deadline and five-minute second-save deadline. Calls capture no UI context; callers own the returned tasks. Unknown first/second outcomes
 /// retain their lease. A normal runtime must refuse provider shutdown until explicit discard/transfer.
-/// In-memory ownership is not restart recovery; concrete second-save/show-copy capabilities remain separate.</remarks>
+/// Optional stand persistence transfers sealed companions independently of temporary leases. Restart imports
+/// observation-only captures, never executable requests; concrete desktop decisions remain separate.</remarks>
 public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger<DocumentSaveRemainders> logger,
-    IEditingArtifactOutputPreparer? copyPreparer = null, IEditingArtifactRenderer? copyRenderer = null) : IAsyncDisposable
+    IEditingArtifactOutputPreparer? copyPreparer = null, IEditingArtifactRenderer? copyRenderer = null,
+    IDocumentSaveRemainderPersistence? persistence = null) : IAsyncDisposable
 {
     private const int MaximumSlots = 16;
     private readonly IDocumentSaveJournal evidence = journal ?? throw new ArgumentNullException(nameof(journal));
@@ -37,9 +39,34 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
     // Serializes journal-backed user decisions and disposal; encoding registers under sync independently.
     private readonly SemaphoreSlim gate = new(1, 1);
     private int admitted;
-    private sealed class Slot(DocumentSaveRequest request)
+    /// <summary>Owns one live preparation or observation-only recovered capture; a recovered slot never contains an executable first request.</summary>
+    private sealed class Slot
     {
-        internal DocumentSaveRequest Request { get; } = request;
+        internal Slot(DocumentSaveRequest request)
+        {
+            Request = request; Source = (EditingDocumentSaveSource)request.Source;
+            ExpectedFirst = new(request.OperationId, 0, request.ActorId, request.Intent.Mode, request.Intent.ArchiveId,
+                request.Intent.DocumentId, request.Intent.ImageId, DocumentSavePhase.Accepted, null, null, null,
+                request.Required, DocumentSaveRequiredSteps.None)
+            {
+                Backend = Source.Baseline.Origin is SimulatorDocumentContext ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive,
+                ExpectedImage = new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+                    request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument)
+            };
+        }
+        internal Slot(DocumentSaveRemainderPersistenceRecord record)
+        {
+            Source = record.Capture.Source; ExpectedFirst = record.Capture.First; Selected = ExpectedFirst.Artifact;
+            Remainder = record.Capture.Remainder; DurableCapture = record.Capture; DurableState = record.State;
+            SecondCapture = record.Second; ReplacementSubmitted = record.Second is not null; PreparationEnded = true;
+        }
+        internal DocumentSaveRequest? Request { get; }
+        internal EditingDocumentSaveSource Source { get; }
+        internal DocumentSaveJournalEntry ExpectedFirst { get; set; }
+        internal DocumentSaveRemainderPersistenceCapture? DurableCapture { get; set; }
+        internal DocumentSaveRemainderPersistenceState? DurableState { get; set; }
+        internal DocumentSaveRemainderSecondCapture? SecondCapture { get; set; }
+        internal bool WorkingVerified { get; set; }
         internal IEditingArtifactLease? Lease { get; set; }
         internal DocumentSaveArtifact? Selected { get; set; }
         internal DocumentSaveArtifact? Remainder { get; set; }
@@ -52,7 +79,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
     }
 
     /// <summary>Unresolved ownership count; runtime close must not dispose the artifact provider while nonzero.</summary>
-    public int PendingCount { get { lock (sync) return slots.Count + openCopies.Count; } }
+    public int PendingCount { get { lock (sync) return slots.Values.Count(OwnsTemporaryFiles) + openCopies.Count; } }
     /// <summary>Whether this composition can encode and lazily display an independently owned native copy.</summary>
     public bool CanOpenCopy { get { lock (sync) return shutdown is null && copyPreparer is not null && copyRenderer is not null; } }
 
@@ -66,7 +93,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
             lock (sync)
             {
                 if (slot.Remainder is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
-                return new DocumentSaveRemainder(operationId, (EditingDocumentSaveSource)slot.Request.Source,
+                return new DocumentSaveRemainder(operationId, slot.Source,
                     slot.Remainder, entry!.Backend);
             }
         }, token);
@@ -89,6 +116,11 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
                 if (!slot.PreparationEnded) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
                 lease = slot.Lease;
                 copies = slot.CopyCandidates.AsEnumerable().Reverse().ToArray();
+            }
+            if (slot.DurableCapture is { } capture)
+            {
+                await DurableOwner.ReleaseAsync(capture, ct).ConfigureAwait(false);
+                lock (sync) slot.DurableState = DocumentSaveRemainderPersistenceState.Released;
             }
             foreach (var copy in copies)
             {
@@ -149,6 +181,8 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
                 remainder.Sha256 != lease.Sha256 || remainder.Pages != lease.NativePages.Length || remainder.Format != lease.PreferredOutput)
                 throw new InvalidDataException("Remainder differs from its owned inspected output.");
             slot.Selected = selected; slot.Remainder = remainder;
+            slot.ExpectedFirst = slot.ExpectedFirst with { Phase = DocumentSavePhase.Prepared, Artifact = selected };
+            slot.WorkingVerified = true;
         }
     }
 
@@ -175,17 +209,13 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
     {
         if (entry is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
         DocumentSaveJournalRules.Validate(entry);
-        var request = slot.Request;
-        var expectedBackend = ((EditingDocumentSaveSource)request.Source).Baseline.Origin is SimulatorDocumentContext ?
-            DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive;
-        var expectedImage = new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
-            request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
+        var expected = slot.ExpectedFirst;
         lock (sync)
         {
-            if (entry.OperationId != request.OperationId || entry.ActorId != request.ActorId || entry.Mode != request.Intent.Mode ||
-                entry.ArchiveId != request.Intent.ArchiveId || entry.TargetDocumentId != request.Intent.DocumentId ||
-                entry.TargetImageId != request.Intent.ImageId || entry.Required != request.Required || entry.Backend != expectedBackend ||
-                entry.ExpectedImage != expectedImage)
+            if (entry.OperationId != expected.OperationId || entry.ActorId != expected.ActorId || entry.Mode != expected.Mode ||
+                entry.ArchiveId != expected.ArchiveId || entry.TargetDocumentId != expected.TargetDocumentId ||
+                entry.TargetImageId != expected.TargetImageId || entry.Required != expected.Required || entry.Backend != expected.Backend ||
+                entry.ExpectedImage != expected.ExpectedImage)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
             if (!completed && entry.Phase == DocumentSavePhase.Aborted) return;
             if (entry.Phase != DocumentSavePhase.Completed || entry.Completed != entry.Required || slot.Selected is null ||
@@ -236,7 +266,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         lock (sync)
         {
             if (shutdown is not null) return new(shutdown);
-            if (slots.Count != 0 || openCopies.Count != 0) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            if (slots.Values.Any(OwnsTemporaryFiles) || openCopies.Count != 0) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
             pending = observations.ToArray();
         }

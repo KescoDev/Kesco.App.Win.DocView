@@ -12,6 +12,8 @@ internal sealed record StandSaveCatalog(Guid CatalogId, int ActorId, int Archive
 {
     /// <summary>Immutable historical deletion evidence; current Images excludes these IDs while canonical files remain intact.</summary>
     public ImmutableArray<StandDeletedImage> DeletedImages { get; init; } = [];
+    /// <summary>Bounded immutable companion captures/dispositions; absent in older version1 records and never implicitly replayed.</summary>
+    public ImmutableArray<StandSavedRemainder> Remainders { get; init; } = [];
     public override string ToString() => nameof(StandSaveCatalog);
 }
 
@@ -63,6 +65,20 @@ internal sealed record StandCatalogOperation(Guid OperationId, DocumentSaveIdent
 internal sealed record StandCatalogSource(Guid CatalogId, DocumentImageMetadata Image, DocumentPropertySnapshot Properties)
 {
     public override string ToString() => nameof(StandCatalogSource);
+}
+
+/// <summary>Private first-source/companion mapping with flattened provenance; no abstract origin or executable first request is serialized.</summary>
+internal sealed record StandSavedRemainder(Guid RetentionOperationId, DocumentSaveJournalEntry First, Guid DraftId,
+    long GraphRevision, StandCatalogSource Source, DocumentSaveArtifact Artifact, DocumentSaveRemainderPersistenceState State,
+    StandSavedRemainderSecond? Second)
+{
+    public override string ToString() => nameof(StandSavedRemainder);
+}
+
+/// <summary>Historical second barrier; exact submitted artifact token remains distinct from a later recovered working copy.</summary>
+internal sealed record StandSavedRemainderSecond(Guid OperationId, DocumentSaveArtifact Artifact, StandCatalogSource Source)
+{
+    public override string ToString() => nameof(StandSavedRemainderSecond);
 }
 
 /// <summary>Captured same-catalog direct-link target, validated again by the finalization owner.</summary>

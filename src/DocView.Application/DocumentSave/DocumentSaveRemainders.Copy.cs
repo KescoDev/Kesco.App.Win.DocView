@@ -18,6 +18,7 @@ public sealed partial class DocumentSaveRemainders
             var slot = Find(operationId);
             var entry = await evidence.ReadAsync(operationId, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); CheckJournal(slot, entry, completed: true);
+            await EnsureWorkingRemainderAsync(slot, ct).ConfigureAwait(false);
             IEditingArtifactLease source;
             lock (sync)
             {

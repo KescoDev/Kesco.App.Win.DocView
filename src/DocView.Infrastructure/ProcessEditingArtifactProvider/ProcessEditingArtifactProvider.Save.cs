@@ -5,6 +5,17 @@ namespace DocView.Infrastructure;
 
 public sealed partial class ProcessEditingArtifactProvider
 {
+    /// <summary>Copies only a trusted store-verified companion path into a new independently guarded provider artifact.</summary>
+    /// <remarks>Called internally by ProcessDocumentSaveArtifactStore while its bounded copy gate is held;
+    /// no UI path/picker ticket is manufactured. Existing worker preparation rechecks exact format, pages,
+    /// bytes and hash, and owns partial cleanup on error. Caller owns the returned newly registered lease.</remarks>
+    internal Task<DocView.Application.IEditingArtifactLease> OpenSaveCompanionAsync(string path,
+        DocumentSaveArtifact artifact, CancellationToken token)
+    {
+        artifact.Validate();
+        return RunPreparationAsync(ct => PrepareOneAsync(path, artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF",
+            artifact.Bytes, artifact.Pages, ct, artifact.Sha256), token);
+    }
     /// <summary>Lends one exact sealed native output to an isolated durable-copy process without transferring source ownership.</summary>
     /// <remarks>Called only by ProcessDocumentSaveArtifactStore after B13 preparation. The existing reader gate
     /// protects the source through actual worker exit; closing the provider/lease cancels and drains that reader.

@@ -62,7 +62,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
             await using var reservation = await owners.ReserveRemainderReplacementAsync(source.Baseline, ct).ConfigureAwait(false);
             _ = Available(await currentAccess.RecheckAsync(source.Baseline, ct).ConfigureAwait(false));
             await CheckAdmissionAsync(review.Request, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
-            ownership.MarkReplacementSubmitted(review.Request);
+            await ownership.MarkReplacementSubmittedAsync(review.Request, ct).ConfigureAwait(false);
             var result = await coordinator.SubmitAsync(review.Request, ct).ConfigureAwait(false);
             ValidateResult(review.Request, result); ownership.ObserveReplacementResult(review.Request, result); return result;
         }, token);
@@ -77,7 +77,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
                 (observed.IsComplete || observed.Phase == DocumentSavePhase.Aborted ||
                     observed is { Outcome: DocumentSaveOutcome.Rejected, Phase: DocumentSavePhase.Accepted })) return observed;
             var result = await coordinator.RecoverAsync(request.OperationId, ct).ConfigureAwait(false);
-            ValidateResult(request, result); ownership.ObserveReplacementResult(request, result); return result;
+            ValidateRecoveredResult(request, result); ownership.ObserveRecoveredReplacementResult(firstOperationId, request, result); return result;
         }, token);
 
     private async Task CheckAdmissionAsync(DocumentSaveRequest request, CancellationToken token)
@@ -102,6 +102,16 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
         if (result.OperationId != request.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive || result.Required != request.Required ||
             result.IsComplete && (result.Issue != DocumentSaveIssue.None || result.Completed != result.Required ||
                 result.Identities?.DocumentId != request.Intent.DocumentId || result.Identities?.ImageId != request.Intent.ImageId))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+    }
+
+    /// <summary>Checks observation-only restart capture, including actual saved targets, without manufacturing an executable request.</summary>
+    private static void ValidateRecoveredResult(DocumentSaveRemainderSecondCapture capture, DocumentSaveResult result)
+    {
+        if (result.OperationId != capture.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||
+            result.Required != DocumentSaveRequiredSteps.PropertiesAndPersons || result.IsComplete &&
+            (result.Issue != DocumentSaveIssue.None || result.Completed != result.Required ||
+             result.Identities?.DocumentId != capture.Baseline.Image.DocumentId || result.Identities?.ImageId != capture.Baseline.Image.ImageId))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
     }
 }

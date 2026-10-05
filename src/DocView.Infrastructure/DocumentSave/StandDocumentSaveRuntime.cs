@@ -93,7 +93,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
             var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,
                 logging.CreateLogger<ProcessDocumentSaveJournal>(), options.JournalRoot);
-            remainders = new DocumentSaveRemainders(journal, logging.CreateLogger<DocumentSaveRemainders>(), provider, provider);
+            remainders = new DocumentSaveRemainders(journal, logging.CreateLogger<DocumentSaveRemainders>(), provider, provider, boundary);
+            await remainders.RestoreAsync(linked.Token).ConfigureAwait(false);
             var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners, remainders);
             saves = new(boundary, preparation, staging, journal, boundary, boundary, new StandFollowUps(context),
                 logging.CreateLogger<DocumentSaveCoordinator>());
@@ -128,12 +129,12 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     private async Task DrainAsync()
     {
         var watch = Stopwatch.StartNew();
-        if (Remainders.PendingCount != 0) throw new DocumentContentException("Завершите обработку остатка страниц перед закрытием.");
+        await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);
         await EditingOwners.DisposeAsync().ConfigureAwait(false);
         var failures = new List<Exception>();
         try { await ImageDeletion.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
-        if (Remainders.PendingCount != 0) throw new DocumentContentException("Завершите обработку остатка страниц перед закрытием.");
+        await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);
         try { await Remainders.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         lock (shutdownSync) dependenciesStopping = true;
         try { await renderer.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }

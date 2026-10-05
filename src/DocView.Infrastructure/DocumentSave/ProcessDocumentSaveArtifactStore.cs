@@ -56,6 +56,23 @@ public sealed class ProcessDocumentSaveArtifactStore
         await transport.SaveArtifactAsync(new(root, "Read", operationId, Descriptor(operationId, artifact)), ct).ConfigureAwait(false);
     }, token);
 
+    /// <summary>Independently verifies then copies an exact durable companion to this provider's new guarded working lease.</summary>
+    /// <remarks>The store gate excludes local deletion during the bounded preparation. Cross-process loss or
+    /// replacement fails the provider's bytes/pages/hash checks; the caller receives no partial or foreign lease.
+    /// Caller owns the returned lease. Durable file ownership never transfers to the temporary provider.</remarks>
+    internal async Task<DocView.Application.IEditingArtifactLease> OpenCompanionAsync(Guid operationId,
+        DocumentSaveArtifact artifact, CancellationToken token)
+    {
+        DocView.Application.IEditingArtifactLease? result = null;
+        await RunAsync(async ct =>
+        {
+            var descriptor = Descriptor(operationId, artifact);
+            await transport.SaveArtifactAsync(new(root, "Read", operationId, descriptor), ct).ConfigureAwait(false);
+            result = await source().OpenSaveCompanionAsync(PrivateSaveArtifactProtocol.Resolve(root, operationId, descriptor), artifact, ct).ConfigureAwait(false);
+        }, token).ConfigureAwait(false);
+        return result ?? throw new InvalidDataException("Companion copy did not transfer its lease.");
+    }
+
     /// <summary>Removes only this operation's proven owned durable file/record; unknown dispatch must not call this.</summary>
     /// <remarks>Missing file is idempotent cleanup only with validated ownership; incomplete creation evidence
     /// or malformed ownership refuses deletion. There is no automatic dispose/expiry cleanup of unresolved saves.</remarks>

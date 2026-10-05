@@ -13,10 +13,11 @@ namespace DocView.Infrastructure;
 /// Private requisites remain in the catalog, while common typed logging contains only closed outcomes/timing.</remarks>
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
     IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider,
-    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary
+    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary, IDocumentSaveRemainderPersistence
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;
+    private readonly ProcessDocumentSaveArtifactStore artifacts;
     private readonly ILogger logger;
     private readonly int actorId, archiveId;
     private readonly string standRoot;
@@ -43,6 +44,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         this.actorId = actorId; this.archiveId = archiveId;
         this.standRoot = Imaging.Contracts.PrivateArchiveStageProtocol.ValidateStandRoot(standRoot);
         this.directory = directory; this.fault = fault;
+        this.artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
         logger = logging.CreateLogger<StandDocumentSaveBoundary>();
         repository = new(new ProcessStandSaveCatalog(workerExecutable, logger, catalogRoot), actorId, archiveId, this.standRoot);
         files = new(artifacts, workerExecutable, logging.CreateLogger<StandDocumentSaveFiles>(), archiveId, this.standRoot);

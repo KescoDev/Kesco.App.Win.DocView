@@ -103,7 +103,10 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
                 var sharedOutput = await editingOwners!.PrepareSaveOutputAsync(entry.Request, entry, token).ConfigureAwait(false);
                 Validate(sharedOutput, token);
                 var artifact = new DocumentSaveArtifact(sharedOutput.Id, sharedOutput.PreferredOutput, sharedOutput.NativePages.Length, sharedOutput.Bytes, sharedOutput.Sha256);
-                artifact.Validate(); token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(artifact); return;
+                artifact.Validate();
+                if (entry.Request.Selection.RetainPageRemainder)
+                    await RemainderOwner.PersistPreparedAsync(entry.Request.OperationId, token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(artifact); return;
             }
             var source = await artifactProvider.OpenImportAsync(((LocalDocumentSaveSource)entry.Request.Source).Selection, token).ConfigureAwait(false);
             Register(entry, source); Validate(source, token);

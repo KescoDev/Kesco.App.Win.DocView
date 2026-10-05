@@ -1,5 +1,15 @@
 # DocView.Infrastructure
 
+StandDocumentSaveBoundary implements private page-remainder persistence through
+bounded optional version1 catalog records and ProcessDocumentSaveArtifactStore.
+Intent precedes the one copy; independent sealed verification precedes acknowledgment.
+Existing worker ownership/ACL/hash/budgets are reused. Cleanup retains history, and
+readonly restart capture cannot issue first/second replay or native SQL mutations.
+Trusted companion opening prepares a new guarded temporary file through the provider,
+without manufacturing a user-picker selection. See the
+[subset/recovery assignment](../../docs/features/document-save-subset-assignment.md).
+Supported runtime/crash/UNC/GUI acceptance remains pending after the whole stage.
+
 StandDocumentSaveBoundary.Deletions removes current image metadata and retains
 immutable deletion evidence in the same private catalog CAS. Full before/after
 facts and original canonical-file ownership stay available for exact-ID recovery;

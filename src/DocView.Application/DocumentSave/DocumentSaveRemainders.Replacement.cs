@@ -12,11 +12,12 @@ public sealed partial class DocumentSaveRemainders
             var slot = Find(operationId);
             var first = await evidence.ReadAsync(operationId, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); CheckJournal(slot, first, completed: true);
+            await EnsureWorkingRemainderAsync(slot, ct).ConfigureAwait(false);
             lock (sync)
             {
-                var original = ((EditingDocumentSaveSource)slot.Request.Source).Baseline;
+                var original = slot.Source.Baseline;
                 if (current.Origin is not SimulatorDocumentContext || current.Origin != original.Origin || current.Image != original.Image ||
-                    current.Properties.ActorId != slot.Request.ActorId || current.Properties.DocumentId != original.Image.DocumentId ||
+                    current.Properties.ActorId != slot.ExpectedFirst.ActorId || current.Properties.DocumentId != original.Image.DocumentId ||
                     current.Properties.AllowedFields != DocumentPropertyFields.All)
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
                 if (slot.ReplacementSubmitted) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
@@ -25,27 +26,32 @@ public sealed partial class DocumentSaveRemainders
                 var draft = new DocumentPropertyDraft(current.Properties.Values, false, string.IsNullOrEmpty(current.Properties.Values.Number),
                     current.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId).ToImmutableArray());
                 var source = new PreparedRemainderDocumentSaveSource(operationId, slot.Remainder, current);
-                var intent = new DocumentSaveIntent(DocumentSaveMode.ReplaceImage, slot.Request.Intent.ArchiveId,
+                var intent = new DocumentSaveIntent(DocumentSaveMode.ReplaceImage, slot.ExpectedFirst.ArchiveId,
                     current.Image.DocumentId, current.Image.ImageId, null, false, null, draft);
-                var request = new DocumentSaveRequest(Guid.NewGuid(), slot.Request.ActorId, current.Origin, current.Properties,
+                var request = new DocumentSaveRequest(Guid.NewGuid(), slot.ExpectedFirst.ActorId, current.Origin, current.Properties,
                     source, intent, new(slot.Remainder.Format, [], []), [], null, []);
                 request.Validate(); slot.ReplacementRequest = request; return request;
             }
         }, token);
 
     /// <summary>Marks the exact reviewed request before its one submit; an accepted identity is never reused for another candidate.</summary>
-    internal void MarkReplacementSubmitted(DocumentSaveRequest request)
+    internal async Task MarkReplacementSubmittedAsync(DocumentSaveRequest request, CancellationToken token)
     {
         request.Validate();
         if (request.Source is not PreparedRemainderDocumentSaveSource source)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        Slot slot;
+        DocumentSaveRemainderSecondCapture second;
         lock (sync)
         {
-            var slot = Find(source.FirstOperationId);
+            slot = Find(source.FirstOperationId);
             if (slot.ReplacementRequest != request || slot.ReplacementSubmitted || slot.Lease is null || slot.Remainder != source.Artifact)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-            slot.ReplacementSubmitted = true;
+            second = new(request.OperationId, source.Artifact, source.Baseline);
+            slot.SecondCapture = second; slot.ReplacementSubmitted = true;
         }
+        if (slot.DurableCapture is { } capture)
+            await DurableOwner.PinSecondAsync(capture, second, token).ConfigureAwait(false);
     }
 
     /// <summary>Lends only the immutable file registered to the actual submitted second request; no lease ownership escapes.</summary>
@@ -65,14 +71,14 @@ public sealed partial class DocumentSaveRemainders
     }
 
     /// <summary>Returns the pinned second identity for readonly recovery; a missing/never-submitted request grants no such authority.</summary>
-    internal DocumentSaveRequest GetSubmittedReplacement(Guid firstOperationId)
+    internal DocumentSaveRemainderSecondCapture GetSubmittedReplacement(Guid firstOperationId)
     {
         lock (sync)
         {
             var slot = Find(firstOperationId);
-            if (!slot.ReplacementSubmitted || slot.ReplacementRequest is null)
+            if (!slot.ReplacementSubmitted || slot.SecondCapture is null)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
-            return slot.ReplacementRequest;
+            return slot.SecondCapture;
         }
     }
 
@@ -106,30 +112,44 @@ public sealed partial class DocumentSaveRemainders
     internal DocumentSaveResult? LastReplacementResult(Guid firstOperationId)
     { lock (sync) return Find(firstOperationId).ReplacementResult; }
 
+    /// <summary>Retains an actual readonly coordinator response against the exact durable second capture, without creating a replay request.</summary>
+    internal void ObserveRecoveredReplacementResult(Guid firstOperationId, DocumentSaveRemainderSecondCapture second, DocumentSaveResult result)
+    {
+        lock (sync)
+        {
+            var slot = Find(firstOperationId);
+            if (!slot.ReplacementSubmitted || slot.SecondCapture is null || !SameSecondCapture(slot.SecondCapture, second) ||
+                result.OperationId != second.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||
+                result.Required != DocumentSaveRequiredSteps.PropertiesAndPersons)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            slot.ReplacementResult = result;
+        }
+    }
+
     /// <summary>Unknown second outcomes keep the remainder; only exact completed/aborted evidence or observed pre-admission rejection permits cleanup.</summary>
     private async Task CheckReplacementDispositionAsync(Slot slot, CancellationToken token)
     {
-        DocumentSaveRequest? request;
+        DocumentSaveRemainderSecondCapture? capture;
         lock (sync)
         {
             if (!slot.ReplacementSubmitted || slot.ReplacementNoEffects) return;
-            request = slot.ReplacementRequest;
+            capture = slot.SecondCapture;
         }
-        if (request is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
-        var second = await evidence.ReadAsync(request.OperationId, token).ConfigureAwait(false);
+        if (capture is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        var second = await evidence.ReadAsync(capture.OperationId, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if (second is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
         DocumentSaveJournalRules.Validate(second);
-        var baseline = ((PreparedRemainderDocumentSaveSource)request.Source).Baseline;
+        var baseline = capture.Baseline;
         var expected = new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false);
-        if (second.OperationId != request.OperationId || second.ActorId != request.ActorId || second.Mode != request.Intent.Mode ||
-            second.ArchiveId != request.Intent.ArchiveId || second.TargetDocumentId != request.Intent.DocumentId ||
-            second.TargetImageId != request.Intent.ImageId || second.Required != request.Required ||
+        if (second.OperationId != capture.OperationId || second.ActorId != slot.ExpectedFirst.ActorId || second.Mode != DocumentSaveMode.ReplaceImage ||
+            second.ArchiveId != slot.ExpectedFirst.ArchiveId || second.TargetDocumentId != baseline.Image.DocumentId ||
+            second.TargetImageId != baseline.Image.ImageId || second.Required != DocumentSaveRequiredSteps.PropertiesAndPersons ||
             second.ExpectedImage != expected || second.Backend != DocumentSaveBackend.SimulatorArchive)
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         if (second.Phase == DocumentSavePhase.Aborted) return;
-        if (second.Phase != DocumentSavePhase.Completed || second.Completed != second.Required || second.Artifact != slot.Remainder ||
-            second.Identities?.DocumentId != request.Intent.DocumentId || second.Identities?.ImageId != request.Intent.ImageId)
+        if (second.Phase != DocumentSavePhase.Completed || second.Completed != second.Required || second.Artifact != capture.Artifact ||
+            second.Identities?.DocumentId != baseline.Image.DocumentId || second.Identities?.ImageId != baseline.Image.ImageId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
     }
 }

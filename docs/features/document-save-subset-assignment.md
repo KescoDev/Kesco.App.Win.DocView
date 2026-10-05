@@ -80,10 +80,11 @@ selected artifact, actor, mode, required mask and native/simulator provenance.
 Aborted first operations may explicitly discard the private remainder; uncertain
 ones retain it. An explicit discard releases only that owned lease and no source,
 canonical file, editor graph or history. A failed lease disposal keeps the slot.
-Normal runtime shutdown refuses pending remainders before provider disposal.
+Volatile-only compositions refuse pending remainders before provider disposal.
+The explicit stand composition may transfer verified companions durably as described below.
 No automatic second save, restart replay, dirty checkpoint or source cleanup.
-Restart recovery of this private remainder and concrete save/show-copy adapters
-remain separate capability work; in-memory ownership is not durable recovery proof.
+In-memory ownership alone is not recovery proof. Stand restart logic is implemented
+below; native/local persistence and concrete desktop save/show-copy adapters remain pending.
 
 ## Independent copy and portable continuation
 
@@ -132,3 +133,71 @@ or second dispatch. Success still does not checkpoint or mutate an old editor.
 Stand normal replacement preserves its current main/printed/storage facts; it
 does not claim legacy full native remainder parity. Original main capture and
 native master/conditional file contract remain prerequisites of that native route.
+
+## Durable stand remainder and readonly restart recovery
+
+Before the first save can cross its dispatch barrier, copy the already verified
+remainder into the existing private durable artifact store under a distinct
+retention operation ID. Record the mapping before copying, then independently
+verify the sealed file and acknowledge the mapping. The original first-save
+operation keeps its own artifact/release semantics; cleanup cannot remove this
+companion. Reuse the worker's root ownership, FileCreated proof, pooled copy/hash,
+4GiB reserved budget and finite process deadline; no new executable or DB schema.
+
+The private stand catalog gains a bounded optional remainder collection, preserving
+version1 backward compatibility. Flatten the simulator context/source metadata
+instead of serializing abstract DocumentReadContext. Capture first operation actor,
+archive/mode/target/required mask/expected image and selected artifact, the original
+draft/revision/full image/document baseline, companion ID and immutable remainder
+format/pages/bytes/hash. Private baseline data is not a runtime log or generic
+non-PII coordinator journal. Existing catalog ACL/marker/namespace/actor/CAS/2MiB
+rules apply; sixteen active companions, no eviction or automatic replay.
+
+Second-save identity/target/source capture must be durably pinned before submit.
+After restart, expose retained first/second observations and only readonly exact
+recovery. A missing second journal does not authorize another submit. A recovered
+working copy gets a new temporary token; content proof uses the immutable durable
+descriptor and the separately pinned second artifact token. No forged first request
+or source draft is reconstructed for execution. An operator may reopen an owned
+remainder only through a verified bounded copy from the exact companion file.
+
+Cleanup records explicit disposition before deleting the companion file. Worker
+FileCreated proof permits removing its partial owned copy; missing creation proof
+refuses an existing file. Interrupted cleanup resumes only exact owned deletion,
+never a new save or source/canonical cleanup. Keep historical mapping/disposition
+proof in the bounded catalog. A malformed/foreign/incomplete file/mapping stays
+visible as reconciliation required; never replace it with an empty recovered slot.
+Normal provider shutdown is allowed only after retained in-memory ownership has
+transferred durably or explicit discard; open copied windows still close first.
+
+Native/local remainder restart support remains unavailable. Whole-stage tests after
+logic/visual cover process death before/after companion intent/create/seal, lost
+acknowledgment, first completion/abort, second pin/submit/response, changed roots,
+wrong namespace/actor, deletion interruption, token renewal and exact recovery.
+Durability against process death does not establish storage/power-loss guarantees.
+
+Implementation05.10.2026: the optional Application persistence port is implemented
+by StandDocumentSaveBoundary/StandSaveCatalogRepository remainder partials. Version1
+catalogs without Remainders load with an empty collection; immutable captures,
+one-way states, exact operation/source cross-references and historical second pins
+are enforced on every whole-catalog write. Recovery imports metadata only, with no
+forged first request or initial file open. Copy/replacement lazily prepares a new
+lease through the existing worker and rechecks content proof while retaining the
+candidate before validation/cancellation. ReadConfirmed remains metadata-only.
+
+Preparation waits for companion retention before acknowledging the selected output
+to the first coordinator. Second pin is acknowledged before its single submit;
+lost pin/submit responses remain uncertain and cannot create another second write.
+Readonly second recovery compares the originally pinned artifact token, not the
+token of a renewed working copy. Completed/aborted first and exact second disposition
+remain prerequisites of explicit discard. Cleanup-state companions cannot reopen.
+If mapping creation failed before its ordered copy authority, an exact absent
+mapping permits releasing only temporary ownership and never a guessed durable file.
+
+Stand close transfers only independently verified sealed companions and joins
+temporary lease disposal. It refuses open copied windows, failed candidates,
+active preparation and unproven transfer; dormant metadata remains in the private
+catalog after service shutdown. Runtime restores records before exposing services.
+This is logic/compilation, not crash/UNC/GUI acceptance; whole-stage tests follow
+remaining supported logic and legacy desktop composition. No new SQL/procedure,
+column write, native overwrite or image fidelity claim is introduced.
