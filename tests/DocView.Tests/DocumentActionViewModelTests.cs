@@ -109,6 +109,17 @@ public sealed class DocumentActionViewModelTests
         Assert.Equal("Wanted", model.PendingMerge.Review.Draft.Values.Description); Assert.Equal(0, f.PropertyStore.Saves); Assert.Empty(f.History.Undo);
     }
     [Fact]
+    public async Task SimilarCapacityWarningKeepsDraftAndDoesNotAuthorizeSaveOrMerge()
+    {
+        await using var f = new Fixture(); f.Similar.CapacityExceeded = true;
+        await using var model = f.Properties(); await EditAsync(model); model.Description = "Retained input";
+        await model.SaveCommand.ExecuteAsync();
+        Assert.Equal(DocumentPropertyEditorState.Editing, model.State); Assert.Equal("Retained input", model.Description);
+        Assert.Contains("Уточните условия", model.Status); Assert.Equal(0, f.PropertyStore.Saves);
+        Assert.Empty(f.History.Undo); Assert.False(f.History.IsUncertain); Assert.Null(model.PendingMerge);
+        Assert.Null(model.LastReceipt); Assert.False(model.NeedsRefresh);
+    }
+    [Fact]
     public async Task RefusedRealDocumentPreparationCancelsBeforeChooserAndSigning()
     {
         await using var f = new Fixture(); f.Preparation.Allowed = false; await using var model = f.Signatures(); await model.LoadCommand.ExecuteAsync();
@@ -210,10 +221,11 @@ public sealed class DocumentActionViewModelTests
     internal sealed class SimilarPort : ISimilarDocumentReader, IDocumentSimilarityInteraction
     {
         internal int Reads;
+        internal bool CapacityExceeded;
         internal ImmutableArray<SimilarDocument> Items = [];
         internal SimilarDocumentDecision Decision = new(SimilarDocumentChoice.KeepOwn);
         public Task<SimilarDocumentPage?> ReadAsync(SimilarDocumentQuery query, PageRequest page, CancellationToken token)
-        { Reads++; return Task.FromResult<SimilarDocumentPage?>(new(Items, false)); }
+        { Reads++; if (CapacityExceeded) throw new SimilarDocumentCapacityException(); return Task.FromResult<SimilarDocumentPage?>(new(Items, false)); }
         public Task<SimilarDocumentDecision> ChooseAsync(SimilarDocumentsViewModel viewModel, CancellationToken token)
         { if (Decision.Choice == SimilarDocumentChoice.Merge) viewModel.Select(Decision.TargetDocumentId); return Task.FromResult(Decision); }
     }

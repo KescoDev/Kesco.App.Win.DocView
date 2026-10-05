@@ -1566,6 +1566,15 @@ truncation; original result>4096 rows даёт capacity error без partial suc
 Field limits/NULL/omissions/hidden results/late faults и explicit GUI warning входят
 в общую B13 acceptance. [Source assignment](features/document-creation-similar-assignment.md).
 
+
+Уточнение05.10.2026 до исправления B11: собственный XML/Unicode matcher отменяется
+также для persisted property editor. Общий original sp_ПохожиеДокументы RPC builder
+с B13 сохраняет wire types/optional omission и server normalization; B11 передаёт
+actual edited DocID, B13 original0. CSV>100/result>4096 даёт явный capacity error,
+не обрезание и не successful empty/partial result. Hidden rows остаются private,
+права на выбранный target требуют отдельного recheck. Existing visual/draft/history
+сохраняются; no Found/Work/schema writes. [Задание](features/document-similar-pattern-restoration.md).
+
 ## DIV-075 — Связи: целостная проверка и условная запись
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.

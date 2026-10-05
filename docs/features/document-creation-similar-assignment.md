@@ -1,5 +1,8 @@
 # B13 — original Similar lookup для нового документа
 
+Common original RPC/result mapping и исправление существующего B11 matcher:
+[current source correction](document-similar-pattern-restoration.md). Ниже сохраняется
+creation-specific original ID0, capacity и whole-stage acceptance.
 Source-based задание05.10.2026, до кода. Прочитаны AddDBDocDialog608–638,
 DocumentDALC.GetSimilarDocs1360–1388, SelectDocDialog constructor/SearchType
 и полный snapshot sp_ПохожиеДокументы. Связано с DIV-070/074 и новым правилом
@@ -22,7 +25,8 @@ DocumentDALC.GetSimilarDocs1360–1388, SelectDocDialog constructor/SearchType
   **до RPC**; не передавать обрезанный список, не находить по части input и не
   выдавать пустой successful result. Unicode number передаётся original wire type;
   original server varchar conversion/normalization остаются на сервере.
-  Расширенный B11 DIV-074 normalization/XML adapter — отдельный existing путь.
+  B11 также восстановлен на original RPC с actual exclusion ID; оба пути используют
+  [общий provider mapper](document-similar-pattern-restoration.md), без XML matcher.
 - Original rows содержат права/есть-данные и оба type captions. В provider после
   получения original результата, **до** Domain/Presentation, исключить Права!=1
   (DIV-070); не выводить hidden IDs/counts/captions. Значения flags0/1, IDs,

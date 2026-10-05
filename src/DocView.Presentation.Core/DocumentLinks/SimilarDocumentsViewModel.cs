@@ -77,6 +77,7 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
                 Status = page is null ? "Документ или права недоступны." : page.Items.IsEmpty ? "Похожие документы не найдены." : "";
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested) { Status = "Поиск похожих документов отменён."; }
+            catch (SimilarDocumentCapacityException error) { Status = error.Message; }
             catch (Exception) { Status = "Не удалось получить похожие документы. Повторите загрузку."; throw; }
             finally { Changed(); }
         }, logger, _ => !stopping);

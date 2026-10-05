@@ -4,6 +4,8 @@
 [исходные раздельные записи реквизитов/лиц](document-properties-pattern-restoration.md).
 Для подписи/штампа и финансовых операций выполнять также
 [исходные раздельные команды](document-signature-pattern-restoration.md).
+[Поиск похожих документов](document-similar-pattern-restoration.md) возвращает
+original RPC для B11 и общий source mapper с B13.
 Оно заменяет историческую atomic-store формулировку ниже; partial effects не
 выдаются за rollback. Runtime proof исправления отслеживается отдельно от старой приёмки.
 

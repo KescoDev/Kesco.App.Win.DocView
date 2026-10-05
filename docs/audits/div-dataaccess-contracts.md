@@ -145,10 +145,12 @@ source-based заданий и повторной проверки зависи�
   не пишет SQL, backend/full completion проверяется до native side effects.
   [Задание](../features/document-save-followups-assignment.md); ports/whole-stage
   acceptance pending. ClientOnlyScreened не означает production contract PASS.
-- B13 creation Similar использует исходный RPC/scalar inputs/omissions отдельно
-  от B11 own matcher. DIV-074 уточнён client-only capacity refusal: CSV100 и
-  bounded original result, без XML extension/partial success. Это compilation
-  logic-срез, не восстановление existing B11 adapter или production proof.
+- DIV-074: existing B11 matcher заменён original sp_ПохожиеДокументы, actual
+  exclusion ID и original scalar types/omissions. B13 creation использует общий
+  builder/mapper с source0. Capacity refusal сохраняет CSV100 и bounded original
+  result, без XML extension/partial success.41 focused tests PASS/0SKIP5s,
+  including actual RPC and portable retained draft. [Задание](../features/document-similar-pattern-restoration.md).
+  Current GUI foreground gate и production/SQL2008R2 parity остаются pending.
 - DIV-034: возвращён initial sp_Настройки без новой transaction; procedure снова
   владеет defaults/SID/fallback/activity. Subsequent reload read-only. Удалён
   самостоятельный INSERT SID нового клиента. [Задание](../features/catalog-settings-pattern-restoration.md).
@@ -230,3 +232,5 @@ imaging, без нового SQL server operation. Это не повторна�
 Полный список ошибок/решений остаётся в legacy-divergences. Этот файл не разрешает
 новый контракт, не обозначает рекомендованные fixes как реализованные и не
 превращает пользовательское поручение «проверить» в массовую смену SQL поведения.
+
+Final focused format/verify and full Release passed (0 warnings/errors,3.29s);81 selected current Similar/property/signature/link/architecture regressions PASS/0SKIP9s. Plan consistency passed21areas/42scenarios; not a parity claim.

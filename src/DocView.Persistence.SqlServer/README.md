@@ -12,8 +12,8 @@ SqlDocumentCreationSimilarReader calls original sp_ПохожиеДокумен�
 scalar descriptors/omissions and ID0 exclusion, preserving original CSV100 and
 server number conversion. Rights flags filter hidden metadata before the provider
 returns; oversized input/result is an explicit error, never a truncated success.
-The existing B11 extended SQL matcher is separate and has not been restored by
-this B13 read adapter. [Assignment](../../docs/features/document-creation-similar-assignment.md).
+The persisted B11 editor shares the original builder/result mapper, passing its
+actual exclusion ID. [Restoration](../../docs/features/document-similar-pattern-restoration.md).
 
 B13 SqlArchiveImageProcedure builds the exact original DocImageInsert or reduced
 DocImageFileUpdate descriptors; no SQL is executed by this builder. Optional fields
@@ -40,13 +40,16 @@ finalization shares the same original persons builder. No schema changes.
 [Restoration assignment](../../docs/features/document-properties-pattern-restoration.md).
 
 SqlDocumentSignatureStore reuses sp_ПодписиДокумента's display/output contract,
-including creator/editor pseudo-rows. Mutations lock/check full property, content,
-employee and financial facts; deletion of confirmation transactions and final sign
-is one transaction. Before/after row sets identify the inserted signature safely.
-Electronic content/financial opaque revisions are bounded, never presentation fields.
-SqlSimilarDocumentReader preserves sp_ПохожиеДокументы predicates with bounded XML
-IDs, Unicode normalization and authorized page projection (DIV-070/074). These new
-queries are build-checked only; SQL runtime and full B11 acceptance remain pending.
+including creator/editor pseudo-rows. Original conditional signature columns,
+GETUTCDATE and @@IDENTITY remain server-owned. Financial removal and signature
+deletion are separate original commands; independently verified financial prefixes
+survive a later failure. Read-only revision checks are not atomic write authority.
+[Restoration](../../docs/features/document-signature-pattern-restoration.md).
+SqlSimilarDocumentReader calls original sp_ПохожиеДокументы after read-only origin
+and person checks. CSV100/result4096 capacity fails explicitly; only authorized
+metadata leaves the provider. Visual pagination never replaces the server matcher.
+Current SQL regressions passed; current GUI foreground gate and production parity
+remain separately open.
 
 SqlDocumentRightsReader provides exact-origin authorized pages of the source rights
 list, preserving Login/excluded-employee/work indicators. It grants no rights and

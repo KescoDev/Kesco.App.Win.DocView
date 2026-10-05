@@ -2,6 +2,13 @@
 
 ## Текущая корректировка server-visible patterns05.10.2026
 
+DIV-074: [исходный Similar RPC](document-similar-pattern-restoration.md) восстановлен
+для existing B11; B13 creation использует общий mapper с source exclusion0.41
+focused tests PASS/0SKIP5s с actual procedure и rollback-only fixtures: wire types,
+omissions, NULL/midnight, all modes, hidden/current exclusion, Found unchanged,
+explicit capacity and portable draft retention. Current GUI remains pending из-за
+Windows foreground refusal; no new visual/production parity claim.
+
 Подписи/штампы и финансовое снятие исправлены также по
 [original command assignment](document-signature-pattern-restoration.md): source
 optional columns/GETUTCDATE/@@IDENTITY, separate financial and signature DELETE,
@@ -137,3 +144,5 @@ Application tests; реальная внешняя бухгалтерия ост
 B12 реализует dirty image guard и stamp/internal geometry UI; B13 — actual file/
 form save, merge и post-save work placement. До этих этапов handoff не выдаётся
 за сохранённый новый документ или готовый image editor.
+
+Final focused format/verify and full Release passed (0 warnings/errors,3.29s);81 selected current Similar/property/signature/link/architecture regressions PASS/0SKIP9s. Plan consistency passed21areas/42scenarios; not a parity claim.

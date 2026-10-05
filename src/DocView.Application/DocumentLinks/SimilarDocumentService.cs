@@ -14,7 +14,8 @@ public interface ISimilarDocumentReader
 
 /// <summary>B11 duplicate-warning lookup for a captured property review; merge/use-existing remains an explicit B13 handoff.</summary>
 /// <remarks>Caller owns the read task and invalidates it on any draft change. One finite deadline, no UI context,
-/// writes, found-set mutation or retry. Typed/derived/signature-protected people are combined without legacy CSV truncation.
+/// writes, found-set mutation or retry. Typed/derived/signature-protected people are combined; native input capacity
+/// fails explicitly rather than truncating the original procedure's CSV. Raw input remains in the detached draft.
 /// This warning does not guarantee uniqueness against concurrent edits to other documents.</remarks>
 public sealed class SimilarDocumentService(ISimilarDocumentReader reader, ILogger<SimilarDocumentService> logger)
 {
@@ -52,7 +53,15 @@ public sealed class SimilarDocumentService(ISimilarDocumentReader reader, ILogge
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new DocumentPropertyException(id, false); }
+        catch (SimilarDocumentCapacityException) { outcome = "CapacityExceeded"; logger.LogWarning("Similarity criteria or result exceed capacity"); throw; }
         catch (Exception error) { logger.LogError(error, "Similarity read failed: {ExceptionType}", error.GetType().Name); throw new DocumentPropertyException(id, false); }
         finally { logger.LogInformation("Similarity read ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
+}
+
+/// <summary>Closed native similarity capacity refusal; never a successful empty/partial result or hidden row count.</summary>
+public sealed class SimilarDocumentCapacityException : Exception
+{
+    /// <summary>Safe message instructs the owner to refine conditions while retaining its detached draft.</summary>
+    public SimilarDocumentCapacityException() : base("Слишком много выбранных лиц или найденных документов для поиска похожих. Уточните условия.") { }
 }
