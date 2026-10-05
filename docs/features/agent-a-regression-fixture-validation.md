@@ -97,5 +97,16 @@ This simulates ownership loss inside a transaction, not an external client's
 concurrent edit. Partial setup failure/cancellation and forgotten receipt IDs
 also restore exact baseline and original tree without repeated creation.
 Focused format + verify PASS; final Release build 0 warnings/errors, 4.54s.
-The required unfiltered full regression and post-full affected repeat are pending;
-no full PASS claimed yet.
+First unfiltered full TRX: **1756 PASS / 0 FAIL / 0 SKIP, 3m58s**. The original
+PowerShell Start-Process wrapper did not retain the child exit-code property;
+the outer shell exited 0 but that is not substituted for captured native status.
+Post-full affected repeat on the same stand: **23 PASS / 0 FAIL / 0 SKIP, 6s**,
+native dotnet command exit 0, without reset. Final unfiltered repeat with an
+explicitly owned/cached process handle: **1756 PASS / 0 FAIL / 0 SKIP, 3m33s**,
+captured native runner exit **0**. This repeat closed only the supervisor evidence
+gap; no source or runner configuration changed. Affected repeat after that final
+full run: **23 PASS / 0 FAIL / 0 SKIP, 6s**, command exit **0**, same stand/no reset.
+All ten original cases are present and passed in the final full TRX. Plan validator
+PASS; production code/configuration, coordinator files and all seven Agent B roots
+have zero changes. A-R1–A-R4 are implemented/verified, awaiting coordinator review.
+Previous native/production/SQL2008R2/B13 gates are unchanged.
