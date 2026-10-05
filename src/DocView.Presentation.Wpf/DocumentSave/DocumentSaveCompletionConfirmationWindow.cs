@@ -1,0 +1,47 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using DocView.Application;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Owned modeless approval of one immutable fresh completion review; closing never implies approval.</summary>
+/// <remarks>Created only by the completion interaction. It borrows the review, owns its HWND and returns
+/// after actual Closed. Safe group captions/IDs omit private requisites, revisions and paths.</remarks>
+internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedLookupWindow
+{
+    private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    internal bool Accepted { get; private set; }
+
+    internal DocumentSaveCompletionConfirmationWindow(DocumentSaveCompletionReview review)
+    {
+        Title = "Завершение сохранения"; Width = 520; Height = 360; MinWidth = 440; MinHeight = 300;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        AutomationProperties.SetAutomationId(this, "Save.Completion.Window");
+        var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        DockPanel.SetDock(buttons, Dock.Bottom); root.Children.Add(buttons);
+        var cancel = new Button { Content = "Отмена", IsDefault = true, MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8) };
+        var accept = new Button { Content = "Завершить", MinWidth = 100, Margin = new Thickness(4), Padding = new Thickness(8) };
+        AutomationProperties.SetAutomationId(cancel, "Save.Completion.Cancel"); AutomationProperties.SetAutomationId(accept, "Save.Completion.Accept");
+        cancel.Click += (_, _) => Close(); accept.Click += (_, _) => { Accepted = true; Close(); };
+        buttons.Children.Add(cancel); buttons.Children.Add(accept);
+        var body = new StackPanel(); root.Children.Add(body);
+        body.Children.Add(new TextBlock { Text = $"{DocumentSaveCompletionViewModel.ModeCaption(review.Mode)}\nДокумент: {review.Content.Identities.DocumentId}; изображение: {review.Content.Identities.ImageId}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+        body.Children.Add(new TextBlock { Text = "Будут выполнены только оставшиеся действия:", Margin = new Thickness(0, 0, 0, 8) });
+        var groups = new ListBox { ItemsSource = DocumentSaveCompletionViewModel.GroupCaptions(review.Missing, 0), MaxHeight = 100 };
+        VirtualizingPanel.SetIsVirtualizing(groups, true); VirtualizingPanel.SetVirtualizationMode(groups, VirtualizationMode.Recycling);
+        AutomationProperties.SetAutomationId(groups, "Save.Completion.Groups"); body.Children.Add(groups);
+        if (!review.RequiredConfirmations.IsEmpty)
+            body.Children.Add(new TextBlock { Text = "Страна лиц отличается от страны документа. Продолжить с этим предупреждением?", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) });
+        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+        Closed += (_, _) => closed.TrySetResult();
+    }
+
+    /// <summary>Displays once and waits for the actual owned HWND closure.</summary>
+    internal Task ReviewAsync() { Show(); return closed.Task; }
+    /// <inheritdoc />
+    public async Task CloseOwnedAsync() { Dispatcher.VerifyAccess(); if (!closed.Task.IsCompleted) Close(); await closed.Task; }
+}
