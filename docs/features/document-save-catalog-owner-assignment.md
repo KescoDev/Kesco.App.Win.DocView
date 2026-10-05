@@ -46,6 +46,12 @@ belong to the save owner. Whole-revision conditional publication uses exact dige
    complete stage/content facts. Independently verify file bytes/hash and native
    reopen format/pages/length before ContentConfirmed. No lookup by name/date,
    suffix-only proof, caller-provided guessed IDs or automatic dispatch replay.
+   Native inspection reuses SourcePreparationDecoder's bounded PDF/TIFF page
+   traversal in a read-only API: no prepared copy, raster or rewrite. A separate
+   framed probe worker holds exact canonical ledger/root/stand-marker/read-share
+   leases across hash/native inspection. Its private scalar reply must match the
+   captured stage and actual zero process exit; codec initialization stays out of
+   filesystem-only commit commands. Parent owns finite process/queue deadlines.
 5. Required persons then captured direct links then fax association each receive
    durable exact step evidence. Keep verified partial bits on failure; never call
    native finalization. Last group publication precedes completion. Recovery probes
@@ -60,6 +66,39 @@ belong to the save owner. Whole-revision conditional publication uses exact dige
 
 ## Implementation and acceptance order
 
+Concrete owner slice: explicit initialization creates only an empty catalog and
+returns its SimulatorDocumentContext. Configured stand directory fixtures (types,
+persons, country confirmations, printed forms and storage IDs) are immutable
+snapshots replaceable by the fixture controller; recheck before each publication.
+No native directory access or synthetic fax authorization by integer coincidence.
+Unregistered acquisition fax and replacement of a duplicate printed-form image
+stay capability-gated until their assigned acquisition/deletion owners exist.
+One active/sixteen waiting owner calls, five-minute deadline including queue wait;
+publication uses whole private CAS, with an independent ten-second exact digest
+observation after a lost write response. A reserved operation may return its actual
+private allocated IDs on failure, but never content success or another dispatch.
+File publication precedes a fresh full source/target/link and directory recheck;
+new document/image/main pointers publish together. Required groups publish in
+persons → bases → results → fax order, keeping earlier exact durable proof on
+failure and explicit fault checkpoints. Current finalization/probe authority must
+reject a changed rendition or any changed prior group; durable old completion
+evidence alone does not authorize current pixels or reset a dirty native source.
+Unknown publication retains all evidence; no automatic retry or file deletion.
+Finalization also has a durable one-shot barrier before its first group; a restart
+or second direct call cannot silently complete missing groups. Exact complete
+operations may be observed without rewriting them. Read adapters expose only
+same-catalog current snapshots. Existing B11 property-edit port is deliberately
+read-only in this stand composition until its separate simulator mutation contract
+is provided. The canonical source resolver remains Infrastructure-only; a B12
+working-copy import must independently match its exact digest, followed by a fresh
+full source/property/pointer recheck. Default native archive path naming is never
+used to guess operation-named standalone content. Public viewer roots are only
+trusted configuration; they cannot select arbitrary paths or native origins.
+Original reduced file replacement carries no printed/storage/main changes. Its
+recovery expectations must retain the captured source image's printed-form and
+paper-storage IDs, rather than substituting insert defaults NULL/0. This restores
+the existing client contract without extra SQL parameters or database writes.
+
 First strict catalog mapping/repository/context, then actual admission/dispatch/
 probe/finalization and stand source/view adapters, then programmatic legacy save
 layout/MVVM composition. Whole B13 tests/finite GUI follow all logic and visual.
@@ -69,4 +108,4 @@ modes, source/target rights/signatures, partial groups, native-provenance quaran
 and 100MiB performance belong to whole-stage acceptance. No production parity is
 inferred from this simulator or successful compilation.
 
-Mapped catalog slice validation: focused format/verify passed; full Release0warnings/errors13.63s, existing architecture4PASS/0SKIP20ms and plan21areas/42scenarios passed. Final indexed document/image reference check also compiled after avoiding repeated full image scans. New B13 runtime/functional tests remain deferred to the whole logic/visual phase. Actual allocation/admission/dispatch/reopen/finalization wiring remains next.
+Mapped catalog slice validation: focused format/verify passed; full Release0warnings/errors13.63s, existing architecture4PASS/0SKIP20ms and plan21areas/42scenarios passed. Final indexed document/image reference check also compiled after avoiding repeated full image scans. Subsequent owner logic now implements allocation/admission/one-shot dispatch/native reopen/finalization and read/source ports; compile verification is separate from runtime acceptance. New B13 functional tests remain deferred to the whole logic/visual phase. Viewer/desktop, acquisition/deletion capability slices and full acceptance remain next.

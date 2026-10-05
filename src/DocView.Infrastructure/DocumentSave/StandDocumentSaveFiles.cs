@@ -8,7 +8,7 @@ namespace DocView.Infrastructure;
 /// <summary>Standalone B13 server file owner; publishes immutable canonical content without any SQL/archive call.</summary>
 /// <remarks>The simulator catalog must record dispatch intent before PublishAsync and bind its own identities
 /// before reporting a document receipt. One active/sixteen waiting calls; five-minute overall publication,
-/// two-minute observation and twenty-second explicit removal deadlines include queue wait. Workers own
+/// two-minute observation, three-minute native inspection and twenty-second explicit removal deadlines include queue wait. Workers own
 /// streams, hashing, durable records and cross-process locks. Caller owns tasks; no replay or expiry cleanup.</remarks>
 public sealed class StandDocumentSaveFiles
 {
@@ -42,6 +42,15 @@ public sealed class StandDocumentSaveFiles
     public Task VerifyAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token) =>
         RunAsync(Request(operationId, stage, "Read"), TimeSpan.FromMinutes(2), token);
 
+    /// <summary>Checks exact sealed ownership, bytes/hash and every native PDF/TIFF page before content confirmation.</summary>
+    /// <remarks>Uses a separate read-only worker under this owner's file queue. No prepared copy, raster,
+    /// SQL access or catalog publication; caller must still verify current catalog references and authorization.</remarks>
+    internal Task<StoredDocumentInspection> InspectAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token)
+    {
+        var request = Request(operationId, stage, "Read");
+        return RunOwnedAsync(ct => transport.ArchiveProbeAsync(request, ct), TimeSpan.FromMinutes(3), token);
+    }
+
     /// <summary>Removes only exact operation-owned canonical content after the simulator proves it is unreferenced.</summary>
     /// <remarks>Never use for unknown dispatch, while a catalog pointer still refers to it, or for stage cleanup.
     /// Missing ownership cannot grant permission to delete a file. Preparation/stage release is independent.</remarks>
@@ -71,7 +80,11 @@ public sealed class StandDocumentSaveFiles
     }
 
     /// <summary>Owns queue admission, timeout and observed completion; uncertainty retains every durable record/file.</summary>
-    private async Task RunAsync(PrivateArchiveCommitRequest request, TimeSpan timeout, CancellationToken token)
+    private Task RunAsync(PrivateArchiveCommitRequest request, TimeSpan timeout, CancellationToken token) =>
+        RunOwnedAsync(ct => transport.ArchiveCommitAsync(request, ct), timeout, token);
+
+    /// <summary>Serializes file owners with bounded admission; owns timeout and observes the entire worker task.</summary>
+    private async Task<T> RunOwnedAsync<T>(Func<CancellationToken, Task<T>> operation, TimeSpan timeout, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17)
         { Interlocked.Decrement(ref waiting); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
@@ -81,7 +94,19 @@ public sealed class StandDocumentSaveFiles
         try
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
-            _ = await transport.ArchiveCommitAsync(request, linked.Token).ConfigureAwait(false);
+            return await operation(linked.Token).ConfigureAwait(false);
+        }
+        catch (PrivateArchiveProbeException error)
+        {
+            throw new DocumentSaveOperationException(error.Code switch
+            {
+                "Conflict" => DocumentSaveIssue.Conflict,
+                "Incomplete" => DocumentSaveIssue.ReconciliationRequired,
+                "AccessDenied" => DocumentSaveIssue.Denied,
+                "IntegrityViolation" => DocumentSaveIssue.InvalidReceipt,
+                "Unsupported" => DocumentSaveIssue.CapabilityUnavailable,
+                _ => DocumentSaveIssue.DependencyFailed
+            });
         }
         catch (PrivateArchiveCommitException error)
         {

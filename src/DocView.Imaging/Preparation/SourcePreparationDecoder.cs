@@ -70,6 +70,39 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
     }
 
+    /// <summary>Independently reopens a stored PDF/TIFF and checks all page metadata without copying or rasterizing its bytes.</summary>
+    /// <remarks>Used only by the isolated canonical-file probe after private ownership validation. Caller pins the
+    /// trusted path; this engine borrows it read-only, owns/disposes its read/hash/native handles and returns scalar
+    /// facts. Parent process deadline supplies cancellation; calls never overlap on one decoder. No write/delete.
+    /// A verified digest does not grant document rights or prove required business finalization.</remarks>
+    public StoredDocumentInspection InspectStored(string path, long expectedBytes, string expectedFormat, int expectedPages, string expectedSha256)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (string.IsNullOrWhiteSpace(path) || path.Length > 2048 || !Path.IsPathFullyQualified(path) ||
+            expectedBytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes || expectedFormat is not ("PDF" or "TIF") ||
+            expectedPages is <= 0 or > SourcePreparationProtocol.MaximumPages || expectedSha256 is null ||
+            expectedSha256.Length != 64 || expectedSha256.Any(c => !char.IsAsciiHexDigit(c))) throw new ArgumentException("Invalid stored inspection context.");
+        using var input = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (input.Length != expectedBytes || !HasExtension(path, expectedFormat)) throw new FileMetadataMismatchException();
+        string format = InspectFormat(input);
+        if (format != expectedFormat) throw new FileMetadataMismatchException();
+        input.Position = 0;
+        using var fingerprint = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] buffer = new byte[128 * 1024]; long observed = 0; int read;
+        while ((read = input.Read(buffer)) != 0)
+        {
+            observed = checked(observed + read); if (observed > expectedBytes) throw new FileMetadataMismatchException();
+            fingerprint.AppendData(buffer, 0, read);
+        }
+        string hash = Convert.ToHexString(fingerprint.GetHashAndReset());
+        if (observed != expectedBytes || !string.Equals(hash, expectedSha256, StringComparison.OrdinalIgnoreCase)) throw new FileMetadataMismatchException();
+        // Private inspection methods borrow PreparedPath only; this alias never enters the copy/CreateNew API.
+        var request = new SourcePreparationRequest(path, path, expectedBytes, expectedFormat, expectedPages);
+        int pages = format == "PDF" ? InspectPdf(request, expectedBytes, static _ => { }) : InspectTiff(request, expectedBytes, static _ => { });
+        if (pages != expectedPages) throw new FileMetadataMismatchException();
+        return new(format, pages, observed, hash);
+    }
+
     /// <summary>Reads source magic with a fixed small buffer instead of trusting a filename extension.</summary>
     private static string InspectFormat(FileStream source)
     {

@@ -44,6 +44,8 @@ internal sealed record StandCatalogOperation(Guid OperationId, DocumentSaveIdent
     DocumentPropertySnapshot? PriorDocument, DocumentImageMetadata? PriorImage, StandCatalogSource? Source,
     ImmutableArray<StandCatalogLinkIntent> Links, DocumentSaveFax? Fax, StandCatalogCompletion Proof)
 {
+    /// <summary>Durable one-shot finalization barrier; restart may observe groups but cannot implicitly execute missing ones.</summary>
+    public bool FinalizationStarted { get; init; }
     public override string ToString() => nameof(StandCatalogOperation);
 }
 

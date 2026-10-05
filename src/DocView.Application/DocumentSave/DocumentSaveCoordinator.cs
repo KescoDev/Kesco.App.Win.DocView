@@ -153,8 +153,10 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             null, null, null, request.Required, DocumentSaveRequiredSteps.None)
         {
             Backend = DocumentSaveBackend.NativeArchive,
-            ExpectedImage = new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
-                request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument)
+            ExpectedImage = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source is EditingDocumentSaveSource replacement
+                ? new(replacement.Baseline.Image.PrintedFormId, replacement.Baseline.Image.OriginalStorageId, false)
+                : new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+                    request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument)
         };
         bool owned = false, dispatched = false;
         try

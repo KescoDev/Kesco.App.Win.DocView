@@ -53,11 +53,13 @@ internal sealed class ProcessStandSaveCatalog
     /// <summary>Owns bounded admission/deadline and observes process completion on a worker context without UI dependencies.</summary>
     private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken token)
     {
-        if (Interlocked.Increment(ref waiting) > 33) { Interlocked.Decrement(ref waiting); throw new IOException("Private simulator catalog is busy."); }
+        if (Interlocked.Increment(ref waiting) > 33) { Interlocked.Decrement(ref waiting); throw new PrivateStandCatalogException("Capacity"); }
         bool entered = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         try { await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true; return await operation(linked.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
+        { throw new TimeoutException("Private simulator catalog deadline elapsed."); }
         finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }
     }
 }

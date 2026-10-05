@@ -29,6 +29,27 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
     };
     private readonly string rootBinding = PrivateArchiveStageProtocol.ValidateStandRoot(standRoot);
 
+    /// <summary>Observes exact whole-record publication after a lost response without ever repeating a write.</summary>
+    /// <remarks>Caller still handles late cancellation and partial workflow outcomes. Independent ten-second
+    /// observation can confirm only the exact requested digest; another revision or failed read preserves uncertainty.</remarks>
+    internal async Task<StandCatalogRevision> WriteObservedAsync(StandCatalogRevision? original, StandSaveCatalog next, CancellationToken token)
+    {
+        Validate(next);
+        string expected = Convert.ToHexString(SHA256.HashData(Utf8.GetBytes(JsonSerializer.Serialize(next, Json))));
+        try { return await WriteAsync(original, next, token).ConfigureAwait(false); }
+        catch (Exception error) when (error is DocumentSaveOperationException or OperationCanceledException or TimeoutException)
+        {
+            try
+            {
+                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var actual = await ReadAsync(observation.Token).ConfigureAwait(false);
+                if (actual is not null && actual.Sha256 == expected) return actual;
+            }
+            catch { /* Original publication uncertainty is preserved, never translated into a retry. */ }
+            throw;
+        }
+    }
+
     /// <summary>Reads one strict actual private state or absence; malformed state never becomes an empty/new catalog.</summary>
     internal async Task<StandCatalogRevision?> ReadAsync(CancellationToken token)
     {
@@ -141,6 +162,8 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
             operation.Intent.ImageId is { } targetImage && targetImage != operation.Identities.ImageId ||
             (operation.Required & ~all) != 0 || (operation.Required & DocumentSaveRequiredSteps.PropertiesAndPersons) == 0 ||
             (operation.Completed & ~operation.Required) != 0 || operation.Phase == StandCatalogSavePhase.Reserved && operation.Completed != DocumentSaveRequiredSteps.None ||
+            operation.Phase == StandCatalogSavePhase.Reserved && operation.FinalizationStarted ||
+            operation.Completed != DocumentSaveRequiredSteps.None && !operation.FinalizationStarted ||
             operation.Phase == StandCatalogSavePhase.Finalized && operation.Completed != operation.Required)
             throw new InvalidDataException("Invalid standalone operation evidence.");
         Bound(operation.Links, 1024);
@@ -220,6 +243,7 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
         {
             if (!next.TryGetValue(current.OperationId, out var value) || (int)value.Phase < (int)current.Phase ||
                 (int)value.Phase > (int)current.Phase + 1 || (current.Completed & ~value.Completed) != 0 ||
+                current.FinalizationStarted && !value.FinalizationStarted ||
                 Capture(current) != Capture(value)) throw new InvalidDataException("Standalone operation history changed.");
             if (current.Proof.Properties is { } properties && (value.Proof.Properties is null || !properties.HasSameRevision(value.Proof.Properties)) ||
                 !current.Proof.Links.IsEmpty && !current.Proof.Links.SequenceEqual(value.Proof.Links) ||
@@ -227,7 +251,12 @@ internal sealed class StandSaveCatalogRepository(ProcessStandSaveCatalog storage
                 throw new InvalidDataException("Standalone completion proof disappeared.");
         }
         static string Capture(StandCatalogOperation value) => JsonSerializer.Serialize(value with
-        { Phase = StandCatalogSavePhase.Reserved, Completed = DocumentSaveRequiredSteps.None, Proof = new(null, ImmutableArray<StandCatalogLink>.Empty, null) }, Json);
+        {
+            Phase = StandCatalogSavePhase.Reserved,
+            Completed = DocumentSaveRequiredSteps.None,
+            FinalizationStarted = false,
+            Proof = new(null, ImmutableArray<StandCatalogLink>.Empty, null)
+        }, Json);
     }
     /// <summary>Maps only closed technical failures, never private payloads or filesystem exception messages, to Application.</summary>
     private static DocumentSaveOperationException Map(PrivateStandCatalogException error) => new(error.Code switch

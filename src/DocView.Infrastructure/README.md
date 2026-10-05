@@ -2,7 +2,7 @@
 
 ProcessStandSaveCatalog is an internal opaque B13 simulator metadata port over the
 isolated filesystem worker. Whole UTF8 snapshot/digest remains private; business
-catalog binding/IDs/rights/transition validation belongs to its forthcoming owner.
+catalog binding/IDs/rights/transition validation belongs to StandDocumentSaveBoundary.
 One active/32waiting jobs and finite deadlines; no replay after unknown completion.
 It does not use SQL, reset native dirty state or grant a document save capability.
 [Assignment](../../docs/features/document-save-private-catalog-assignment.md).
@@ -10,7 +10,12 @@ StandSaveCatalogRepository strictly maps configured catalog/actor/archive/root,
 bounded metadata, ownership and captured operations. Whole-record CAS preserves
 operation capture and monotonic phase/completion proofs across later publications.
 SimulatorDocumentContext is an explicit namespace, never a Work/SQL origin.
-Allocation/admission/file dispatch/reopen/finalization wiring remains unfinished.
+StandSaveCatalogAllocation allocates private IDs before one-shot dispatch. The
+stand owner implements admission, file publication then pointer CAS, exact native
+probe, durable one-shot finalization and independently observed person/link proofs.
+Read ports and explicit B12 source resolution cannot fall through to native SQL or
+native image naming. Duplicate printed replacement and unregistered fax acquisition
+remain capability-gated. Desktop/view wiring and whole-stage acceptance remain pending.
 [Owner assignment](../../docs/features/document-save-catalog-owner-assignment.md).
 
 ProcessDocumentSaveJournal owns the B13 private phase store through bounded
@@ -40,8 +45,10 @@ StandDocumentSaveFiles owns immutable simulator canonical-file publication throu
 the same isolated transport. Publication/observation requires exact stage/archive/
 operation ownership and independent byte/hash verification. Its canonical file and
 private Commits ledger survive preparation/stage release. This is filesystem proof,
-not a native SQL receipt; simulator catalog publication and independent native reopen
-are still required before document completion. Unknown attempts retain evidence;
+not a native SQL receipt. Separate native probe holds exact canonical ownership and
+read-share leases while checking bytes/hash and PDF/TIFF page metadata, with no
+prepared copy or raster. Catalog/probe/finalization are distinct completion facts.
+Unknown attempts retain evidence;
 no retry, expiry sweep or production fallback. Runtime acceptance remains pending.
 [Simulator assignment](../../docs/features/document-save-simulator-assignment.md).
 

@@ -16,7 +16,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Private journal | Business-neutral worker command,10s deadline/finite teardown; owned local/TEMP root, ACL/marker, exclusive lock,8KiB record,256 active, whole-record CAS, terminal relocation recovery | Process crash/power-loss/lock/corrupt-record integration corpus ещё не выполнен; не подключён к production Save |
 | Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Stand staging использует retained copy; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
 | Stand staging | StandDocumentSaveStaging → separate filesystem worker, fixed ArchiveId/marked root, private root-bound ownership ledger, ~GUID.PDF/TIF Temp, pooled streaming/independent hash, source held under cross-process lock, no partial copy replay | Нет SQL/native save/dirty checkpoint. Server catalog/dispatch и desktop ещё pending; UNC/crash/runtime acceptance после всей logic/visual |
-| Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
+| Provenance | SimulatorArchive отдельно от NativeArchive; durable private catalog GUID/context, actual positive private IDs, full source/target guards, immutable file publication/pointer CAS, independent native probe и required persons/links evidence реализованы | Desktop/view composition и whole-stage runtime/fault/UNC/GUI acceptance pending; simulator receipt не разрешает native checkpoint. Fax acquisition и duplicate printed deletion capability-gated |
 | Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0. SqlDocumentCreationFactsReader сохраняет разные original any-person/country views и TOP1 meaning | Reader implemented; new B13 SQL/functional acceptance ещё pending. Type/template/Similar/source/fax admission и visual не завершены |
 | Template/save choices/type defaults | Immutable application-session template, original checkbox dependencies, bounded preference service and SQL provider: per-dialog sp_Настройки, original scoped-view two/three-column update, forced message field omitted. Current one-type reader and explicit original protection/custom-name defaults | Desktop/follow-up composition and runtime acceptance pending; no native save capability implied. [Source assignment](document-save-defaults-assignment.md) |
 | Creation Similar | Separate new-document query and bounded async service; exact original sp_ПохожиеДокументы scalar types/omissions/ID0, bounded sequential DataAccess read, CSV100/full-result4096 fail explicitly, visible-only metadata after original result | Desktop selection/recheck and SQL/runtime acceptance pending. Existing B11 extended adapter not replaced. [Source assignment](document-creation-similar-assignment.md) |
@@ -26,6 +26,18 @@ B13 находится в фазе **логики**, до visual и нового
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
 | Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
 | Desktop | B12 dirty guard сохраняет рабочую копию; Prepare не считается Save | Source-shaped AddDBDoc/SavePart/Similar/recovery MVVM views после всей логики; затем полный stage tests/finite GUI/debug |
+
+Standalone owner slice05.10.2026: actual private allocation and durable dispatch
+intent, immutable file publication then pointer CAS, exact read-only native reopen,
+one-shot finalization barrier, ordered person/link evidence and read/source adapters
+implemented. Original reduced replacement recovery keeps captured printed/storage
+facts instead of insert defaults; no additional SQL parameters/writes. All125 DIV
+fingerprints and migration-plan consistency matched. Focused format/verify and full
+Release build0warnings/errors9.74s passed;7existing architecture/native source-copy
+and TIFF preparation regressions PASS/0SKIP6s. These are existing regressions,
+not new B13 functional/fault/UNC/GUI acceptance. Viewer/desktop, acquisition/deletion
+capabilities and whole-stage validation remain pending; native master/CAS remains
+unavailable. Catalog/read-only property adapter cannot authorize a native checkpoint.
 
 Сборка этих classes не доказывает работоспособность сохранения. Новые B13 tests
 ещё не пишутся: сохраняется установленный порядок stage logic → visual → tests/GUI.

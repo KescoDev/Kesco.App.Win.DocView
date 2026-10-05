@@ -1,5 +1,12 @@
 # DocView.Imaging.Worker
 
+PrivateArchiveProbeHost (`--private-archive-probe-v1-stdio`) independently reopens
+operation-owned sealed standalone PDF/TIF. Canonical ledger/root/stand-marker/read
+leases span one streamed SHA256 and native page traversal. Strict scalar framing,
+closed error codes, EOF and actual zero exit; parent owns two-minute deadline and
+teardown. No copy, raster, SQL or catalog mutation, and no codec initialization in
+the separate filesystem commit command. New B13 runtime acceptance remains pending.
+
 PrivateStandCatalogHost runs before codec/GPU initialization and owns standalone
 opaque metadata reads/CAS under a private root marker and exclusive process lock.
 Two-MiB catalog, at most32 interrupted temporary files, fsync before same-directory

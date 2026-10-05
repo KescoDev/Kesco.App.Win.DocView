@@ -58,6 +58,8 @@ public sealed record DocumentSaveIntent(DocumentSaveMode Mode, int ArchiveId, in
 /// Only TIF/PDF output may cross this boundary; other local formats are converted during preparation.</remarks>
 public sealed record DocumentSaveArtifact(Guid Token, EditingOutputFormat Format, int Pages, long Bytes, string Sha256)
 {
+    /// <summary>Keeps the private document fingerprint out of accidental record interpolation.</summary>
+    public override string ToString() => nameof(DocumentSaveArtifact);
     /// <summary>Validates finite scalar facts without opening, trusting a suffix or buffering a file.</summary>
     public void Validate()
     {

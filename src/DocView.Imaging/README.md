@@ -1,5 +1,12 @@
 # DocView.Imaging
 
+SourcePreparationDecoder.InspectStored is a read-only, worker-only PDF/TIFF reopen
+API for B13 canonical content. It owns/disposes read/hash/native handles, checks
+expected bytes/format/digest and all native page metadata with bounded batches,
+and makes no copy/raster/write. The private adapter must validate file ownership
+first; content facts grant no document rights or business-finalization receipt.
+Existing source-copy behavior stays separate. New B13 API runtime acceptance is pending.
+
 Local JPEG/PNG/BMP source preparation retains original encoded bytes and SHA256,
 with metadata-only Skia inspection through `IRasterPageDecoder`. `RasterDensityReader`
 reads bounded JFIF/EXIF/pHYs/BMP density metadata; unknown DPI remains null. Raw

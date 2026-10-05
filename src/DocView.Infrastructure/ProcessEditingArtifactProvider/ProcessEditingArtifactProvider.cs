@@ -39,6 +39,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     /// <summary>Bounds owned file identities, including failed partial cleanup targets.</summary>
     public const int MaximumRetainedArtifacts = 64;
     private readonly IArchiveLocationProvider locations;
+    private readonly StandDocumentSaveBoundary? standaloneSources;
     private readonly ILogger<ProcessEditingArtifactProvider> logger;
     private readonly EditingWorkerTransport worker;
     private readonly string workspace;
@@ -68,13 +69,15 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     /// <param name="locations">Borrowed exact-origin archive-copy discovery adapter.</param>
     /// <param name="logger">Shared safe structured operation logging.</param>
     /// <param name="sourceCodePage">Explicit captured TIFF source encoding profile; null keeps unknown text opaque rather than guessing.</param>
+    /// <param name="standaloneSources">Optional explicit stand owner; operation-named content never falls through to native archive naming.</param>
     public ProcessEditingArtifactProvider(string workspaceRoot, string executable, IArchiveLocationProvider locations,
-        ILogger<ProcessEditingArtifactProvider> logger, int? sourceCodePage = null)
+        ILogger<ProcessEditingArtifactProvider> logger, int? sourceCodePage = null, StandDocumentSaveBoundary? standaloneSources = null)
     {
         if (string.IsNullOrWhiteSpace(workspaceRoot) || !Path.IsPathFullyQualified(workspaceRoot) || workspaceRoot.Length > 1900)
             throw new ArgumentException("Invalid working-copy root.", nameof(workspaceRoot));
         if (sourceCodePage is <= 0) throw new ArgumentException("Invalid source encoding profile.", nameof(sourceCodePage));
         this.sourceCodePage = sourceCodePage;
+        this.standaloneSources = standaloneSources;
         workspace = Path.Combine(Path.GetFullPath(workspaceRoot), Guid.NewGuid().ToString("N"));
         this.locations = locations; this.logger = logger; worker = new(executable, logger); lifetimeToken = lifetime.Token;
     }
@@ -102,6 +105,20 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         return RunPreparationAsync(async ct =>
         {
             var image = access.Image;
+            if (access.Origin is SimulatorDocumentContext)
+            {
+                if (standaloneSources is null) throw new DocumentContentException("Источник стенда сохранения не подключён.");
+                var captured = await standaloneSources.ResolveEditingSourceAsync(access, ct).ConfigureAwait(false);
+                var prepared = await PrepareOneAsync(captured.Path, image.Format, image.Bytes, image.Pages, ct, captured.Artifact.Sha256).ConfigureAwait(false);
+                bool transferred = false;
+                try
+                {
+                    if (!await standaloneSources.RecheckEditingSourceAsync(access, captured, ct).ConfigureAwait(false))
+                        throw new DocumentContentException("Источник стенда изменился во время подготовки.");
+                    transferred = true; return prepared;
+                }
+                finally { if (!transferred) await prepared.DisposeAsync().ConfigureAwait(false); }
+            }
             var copies = await locations.ReadAsync(access.Origin, image.DocumentId, image.ImageId, ct).ConfigureAwait(false);
             if (copies is null) throw new DocumentContentException("Доступ к исходному изображению отозван.");
             if (copies.Count > DocumentContentCatalog.MaximumCopies || copies.Any(copy => copy.ArchiveId <= 0 ||
@@ -291,7 +308,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     }
 
     /// <summary>Registers private ownership before dispatch; retains a file only after a complete verified worker receipt.</summary>
-    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token)
+    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token, string? expectedSha256 = null)
     {
         var id = Guid.NewGuid(); var target = new PrivateArtifactCleanupRequest(workspace, id, format);
         string preparedPath = PrivateArtifactCleanupProtocol.Resolve(target); bool transferred = false; FileStream? guard = null;
@@ -306,6 +323,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             token.ThrowIfCancellationRequested();
             if (result.Format != format || expectedBytes is { } bytes && result.Bytes != bytes || expectedPages > 0 && result.Pages.Length != expectedPages)
                 throw new InvalidDataException("Inconsistent working-copy receipt.");
+            if (expectedSha256 is not null && !string.Equals(expectedSha256, result.Sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Working-copy fingerprint differs from standalone canonical content.");
             guard = File.Open(preparedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (guard.Length != result.Bytes) throw new InvalidDataException("Private copy length changed after inspection.");
             var pages = result.Pages.Select(page => new EditingPageGeometry(page.Width, page.Height, page.DpiX, page.DpiY,

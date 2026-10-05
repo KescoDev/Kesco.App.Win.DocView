@@ -96,6 +96,36 @@ internal static class PrivateArchiveCommitHost
         return new(request.OperationId, Sealed: true);
     }
 
+    /// <summary>Pins exact sealed ownership and a canonical read share for the independent native inspector.</summary>
+    /// <remarks>Transfers root/marker/file leases to the caller; the inspector checks length/hash/pages once
+    /// while these leases stay held. Ownership validation alone never confirms content or document rights.</remarks>
+    internal static CanonicalReadLease OpenForProbe(PrivateArchiveCommitRequest request)
+    {
+        PrivateArchiveCommitProtocol.Validate(request);
+        if (request.Action != "Read") throw new ArgumentException("Only canonical observation may open a native probe.");
+        FileStream? rootLease = null, marker = null, guard = null; bool transferred = false;
+        try
+        {
+            string root = PrivateSaveArtifactProtocol.ValidateRoot(request.PrivateRoot);
+            string stand = PrivateArchiveStageProtocol.ValidateStandRoot(request.StandRoot);
+            PrivateOwnedFileScope.Initialize(root, ".docview-save-artifacts", PrivateSaveArtifactProtocol.Marker);
+            string lockPath = Path.Combine(root, ".artifact-lock"); PrivateOwnedFileScope.RejectReparse(lockPath);
+            rootLease = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            string records = Path.Combine(root, "Commits"); PrivateOwnedFileScope.RejectReparse(records);
+            var current = ReadRecord(Path.Combine(records, request.OperationId.ToString("N") + ".json"));
+            if (current is null || current.State != "Sealed") throw new OwnedCanonicalReadException("Incomplete");
+            if (current.RootSha256 != PrivateArchiveStageHost.RootFingerprint(stand) || current.ArchiveId != request.ArchiveId ||
+                current.StageToken != request.StageToken || current.Artifact != request.Artifact) throw new OwnedCanonicalReadException("Conflict");
+            marker = PrivateArchiveStageHost.OpenStandMarker(stand);
+            string path = PrivateArchiveCommitProtocol.Resolve(stand, request.OperationId, request.Artifact);
+            PrivateOwnedFileScope.RejectReparse(path);
+            guard = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (guard.Length != current.Artifact.Bytes) throw new InvalidDataException("Canonical length differs from sealed ownership.");
+            var result = new CanonicalReadLease(path, rootLease, marker, guard); transferred = true; return result;
+        }
+        finally { if (!transferred) { guard?.Dispose(); marker?.Dispose(); rootLease?.Dispose(); } }
+    }
+
     /// <summary>Reserves canonical disk bytes without sweeping partial or completed ownership.</summary>
     private static void CheckCapacity(string records, PrivateSaveArtifactDescriptor artifact)
     {
@@ -146,4 +176,19 @@ internal static class PrivateArchiveCommitHost
     private sealed class CommitConflictException : Exception;
     private sealed class CommitIncompleteException : Exception;
     private sealed class CommitCapacityException : Exception;
+}
+
+/// <summary>Worker-owned exact canonical read guard; native decoders borrow Path until deterministic disposal.</summary>
+internal sealed class CanonicalReadLease(string path, FileStream rootLease, FileStream marker, FileStream guard) : IDisposable
+{
+    /// <summary>Trusted private path; never CLI/logging or a document authority receipt.</summary>
+    internal string Path { get; } = path;
+    /// <summary>Releases the canonical read share before the marker/root ownership lock; creates/deletes no content.</summary>
+    public void Dispose() { guard.Dispose(); marker.Dispose(); rootLease.Dispose(); }
+}
+
+/// <summary>Closed ownership failure with no private path, record or original exception message.</summary>
+internal sealed class OwnedCanonicalReadException(string code) : IOException("Canonical ownership observation failed.")
+{
+    internal string Code { get; } = code;
 }
