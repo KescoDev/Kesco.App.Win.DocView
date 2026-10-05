@@ -9,7 +9,8 @@ files have registered GUID identities and no fake archive IDs or page graph.
 Application owns facts reads and artifact leases; Domain owns only bounded metadata.
 Plan is not permission to publish. No path, stream, pixels, codec, SQL, settings,
 audit, WPF, logging or transport is used here. Print rights exist independently;
-an adapter must prove support for exact print-filter/copies/area semantics first.
+Print plans return PrintContractRequired until B16 adds the full neutral filter /
+copies / layout request, even when supplied facts claim adapter support.
 
 Contract/evidence and deferred test matrix:
 [`docs/features/document-output-planning`](../../../docs/features/document-output-planning/implementation-assignment.md).

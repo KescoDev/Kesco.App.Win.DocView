@@ -27,19 +27,20 @@ drop and geometry helpers, not a separate authorization or ordering rule.
 | `Kesco.App.Win.DocView/FolderTree/FolderNodes/WorkNodes/WorkFolderNode.cs`, `SendDocumentsOut` 332–365 | Reads folder documents, fetches rights, opens dialog. Saved-parameter alternative is gated off. |
 | `Kesco.Lib.Win.Document/Components/DocumentsCollection.cs`, constructors/AddDocumentAsFile/AddDBDocument | Archive document IDs vs file model/name/path. File source provenance includes Free/Image/Scan/Fax folders. No valid archive image identity is manufactured for a file (item constructor uses 0). |
 | `Components/DocumentModelToSend.cs`, constructors / ValidImages | Copies archive ImagesForView (Tune if needed) or one local item. ValidImages excludes Error. Rights belong to parent document, not to an image-ID token. |
-| `Components/DocumentModelItemToSend.cs`, constructors 145–170 | Archive preserves real image ID, ImageIndex, IsMainImage, creation time; HaveToSend = prior selected image AND readable file. Local item uses parent file and HaveToSend = readable. CheckFileAccess 235–249 opens exclusive OpenOrCreate/read; this is legacy behavior, not a planning side effect to reproduce. |
+| `Components/DocumentModelItemToSend.cs`, constructors 152/166 | Archive preserves real image ID, ImageIndex, IsMainImage, creation time; HaveToSend = prior selected image AND readable file. Local item uses parent file and HaveToSend = readable. CheckFileAccess 238 opens exclusive OpenOrCreate/read; this is legacy behavior, not a planning side effect to reproduce. |
 
 `SelectImagesControl.UpdateDocumentsWithDocumentsCollection` 242–269 traverses
 documents as received. `AddDoc` 544–587 tunes, restores selected image ID, rejects
 duplicate documents, wrong transport right, and no valid image; accepted and
-rejected collections are separate. `ProcessAcceptionAndRejection`/notification
-around 509–522 presents rejected documents. This is an **explicit partial admission**
+rejected collections are separate. `ProcessAcceptionAndRejection` 762 calls
+`NotifyAboutNotAddedDocs` 507, creating RejectedDocumentsNotifyDialog at 515.
+This is an **explicit partial admission**
 workflow, not silent filtering. `TheDocIsNew` 652–672 compares archive DocID or exact
 local FileName. Future local registry must assign one stable registration identity
 per source; Domain never compares OS paths.
 
 Linked documents: context-menu `SearchLinkedDocuments` 777–786 reads root rights,
-opens `Dialogs/LinkedDocumentsSelectDialog.cs`; `SetDCS` around 138–139 obtains
+opens `Dialogs/LinkedDocumentsSelectDialog.cs`; `SelectDocumentsEventArgs` 136–139 obtains
 rights for the chosen linked IDs separately. Selection re-enters the same AddDoc
 path. No automatic recursive expansion or inherited authorization is justified.
 
@@ -80,7 +81,7 @@ ImageModel.GetExtension 1344–1347: Unknown format uses original extension (wit
 dot); otherwise the chosen format enum text. BuildFileToSendName adds the dot and
 extension later. ReadWriteDrawExtensions.GetImageModelBytes 1280–1297 returns
 original bytes if unmodified/no mark, otherwise TIFF/PDF writers or original bytes
-for other formats. Download TryToDownloadFile 467–517 copies unchanged/unknown/
+for other formats. Download TryToDownloadFile 392 copies unchanged/unknown/
 unconverted local plain files, otherwise saves; archive always requests a mark.
 Therefore represent OriginalFile explicitly for registered local sources, with
 no invented pages, and PDF/TIFF page output using existing EditingOutputFormat.
@@ -109,7 +110,7 @@ on OR custom name is null/empty; no trimming of nonempty custom names. Automatic
 `DocumentEnvironment.RepairDocumentLinkNameForFileSystem` 2199–2215 replaces OS
 invalid filename chars with `_`, falls back to «Неизвестный документ» for empty
 display name, then appends `_ImageIndex` only for nonmain index >= 1.
-`SendFromArchiveDialogImageEditor.OptionalImageModelAction` 24–38 updates custom
+`SendFromArchiveDialogImageEditor.OptionalImageModelAction` 21 updates custom
 name and auto flag from DocumentNameChosen. Raw display/custom names must survive.
 Local FileInfo.Name can already contain an extension; legacy appends chosen
 extension anyway (possible `scan.pdf.Pdf`), so do not strip it as a convenience.
@@ -122,7 +123,7 @@ trailing dots/spaces, case folding, length etc. remain adapter responsibilities)
 Unsafe custom name requires review. No legacy raw-name maximum was found; bounded
 string budgets below are technical reservations, not user truncation rules.
 
-Download `TryToDownloadFile` 479–491 with overwriteFiles=false probes disk and
+Download `TryToDownloadFile` 392 (collision loop 402–411) with overwriteFiles=false probes disk and
 uses `_copy_N` until free. Email GenerateAttachment 870–889 just appends extension;
 no same-name resolution is present there. Two logical names can collide in the
 plan; neither path nor OS collision winner is invented here.
@@ -154,17 +155,17 @@ authorization receipt; actual release must recheck again.
 
 | Effect | Exact legacy route; integration constraint |
 | --- | --- |
-| Parameters read/write | `DocImageToSendDALC.cs`, GetDocImagesToSend / DocImageToSendInsertORUpdate (59–211): view `vwИзображенияДокументовНаОтправкуВПапках`; key image/folder/employee/send-type; pages type/text, format, colour, notes, stamps, filename. INSERT explicitly editor=0/edited=GETUTCDATE; UPDATE only parameter fields. Reads include editor/edited, not permission to add writes. Dialog UseParametersToSave=false 83; NeedToBeUpdatedWithParameters=false; parameter list population commented at 654. Do not revive this workflow implicitly. |
-| Disk audit | CreateDownloadControl.MakeDownloadTask 569–610 logs archive doc/image/machine/path/reason **before** saving; failure to log prevents output. Local files do not log. Returned LogId/SendType produces ImageToSendLogParameters.BuildMark 88–111. Error lists track unlogged vs undownloaded separately; some errors swallowed. This ordering is a server-visible gate for integrator, not permission to move it after publication. |
+| Parameters read/write | `DocImageToSendDALC.cs`, GetDocImagesToSend 52/78 / DocImageToSendInsertORUpdate 114: view `vwИзображенияДокументовНаОтправкуВПапках`; key image/folder/employee/send-type; pages type/text, format, colour, notes, stamps, filename. INSERT explicitly editor=0/edited=GETUTCDATE; UPDATE only parameter fields. Reads include editor/edited, not permission to add writes. Dialog UseParametersToSave=false 83; NeedToBeUpdatedWithParameters=false; parameter list population commented at 654. Do not revive this workflow implicitly. |
+| Disk audit | CreateDownloadControl.MakeDownloadTask 488 calls LogDownloadedFile (446) at 503, **before** saving at 514; failure to log prevents output. Local files do not log. Returned LogId/SendType produces ImageToSendLogParameters.BuildMark 70. Error lists track unlogged vs undownloaded separately; some errors swallowed. This ordering is a server-visible gate for integrator, not permission to move it after publication. |
 | Email audit | CreateEmailControl.Send 718–855: per archive image × recipient LogEmail before attaching/sending, abort on failed log; last log ID used for mark. EWS subscription writes conversation/item IDs in SetConversationIdAndEmailId 495; fax resend marking 849–850. No equivalent local archive audit. |
 | Print audit | DocPrintDialog.Print 191 logs ImageID/machine/printer/reason before native print; retries once on exception 257–259. Printer and reason settings belong to B16. |
 
-Download requires Trim(reason).Length >= 2 (CheckForEmptyReason 391–414), preserves
+Download requires Trim(reason).Length >= 2 (CheckForEmptyReason 322), preserves
 raw reason separately from later SearchOptionsHandler.PrepareTextParameter. No
 equivalent reason minimum is inferred for Email/Print. Download empty attachments
-blocks (417–440); Email empty attachments can proceed after explicit confirmation
+blocks (CheckForEmptyAttachments 342); Email empty attachments can proceed after explicit confirmation
 (603–621). A document-output plan never succeeds empty; body-only email belongs to
-the future mail flow. Download downloadStarted/choosePathStarted (538–566) and Email
+the future mail flow. Download downloadStarted/choosePathStarted (StartDownload 452) and Email
 preSendStarted/sendStarted (538–547/718–735) prevent duplicate UI submission.
 Planning is synchronous/pure/reentrant; duplicate release suppression belongs to
 the future owner. Email attachment cancellation is local CTS, not durable release

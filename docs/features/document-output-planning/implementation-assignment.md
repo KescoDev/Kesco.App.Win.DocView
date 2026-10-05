@@ -78,7 +78,7 @@ time and bounded metadata memory; no pixels or file buffering.
 Fresh reads are necessary for release but the source/provider contract is not part
 of this slice. Avoid inventing an async reader. Add a small synchronous
 `OutputPlanReview` entry taking already completed typed `OutputFactsReadResult`:
-Success + immutable current rows, Unavailable or TimedOut. Cancellation propagates
+Completed + immutable current rows, Unavailable or TimedOut. Cancellation propagates
 as OperationCanceledException before/after pure bounded review. No Task.Run,
 timer, retry, queue, ILogger or SQL dependency is warranted for this pure entry.
 Integrator owns finite deadlines/cancellation/concurrency of genuine facts I/O,
