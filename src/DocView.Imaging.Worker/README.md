@@ -1,5 +1,13 @@
 # DocView.Imaging.Worker
 
+PrivateStandCatalogHost runs before codec/GPU initialization and owns standalone
+opaque metadata reads/CAS under a private root marker and exclusive process lock.
+Two-MiB catalog, at most32 interrupted temporary files, fsync before same-directory
+publication; no blind retry/deletion/native SQL/business validation. This technical
+store alone proves no document permission or save receipt. Runtime/crash/ACL and
+directory-rename durability acceptance remain pending the complete B13 test phase.
+[Assignment](../../docs/features/document-save-private-catalog-assignment.md).
+
 PrivateFiles/PrivateJournalHost is a business-agnostic metadata filesystem command
 for the B13 recovery store (`--private-journal-v1-stdio`). It does not initialize
 codecs/GPU or reference Domain/DB. Opaque scalar records, per-user/unique-TEMP scope,

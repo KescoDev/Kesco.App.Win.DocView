@@ -35,6 +35,9 @@ master/file implementation не найден; simulator не подменяет 
 
 ## Canonical simulator catalog и orchestration
 
+Technical durable storage is specified separately in
+[private catalog assignment](document-save-private-catalog-assignment.md).
+
 - Explicit SimulatorArchive, own positive document/image IDs и canonical
   metadata/rights/persons/link/fax state. Native DB adapters/checkpoint/Work/settings
   никогда не получают эти IDs. Source properties сохраняются только в отдельном

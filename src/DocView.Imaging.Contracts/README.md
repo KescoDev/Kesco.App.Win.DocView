@@ -1,5 +1,11 @@
 # DocView.Imaging.Contracts
 
+PrivateStandCatalogProtocol is the bounded opaque B13 simulator metadata exchange:
+two-MiB payload/four-MiB private base64 frame, exact request identity and full-record
+digest CAS. It carries no native save authority. Roots are private per-user/owned
+TEMP scopes; default formatting excludes payload/root/digest.
+[Assignment](../../docs/features/document-save-private-catalog-assignment.md).
+
 B13 PrivateSaveArtifactProtocol carries only scalar operation/artifact evidence
 and private copy/read/delete requests. Default per-user or unique-TEMP roots,
 native TIF/PDF,1GiB artifact/4GiB store/256 operations and bounded JSON are enforced

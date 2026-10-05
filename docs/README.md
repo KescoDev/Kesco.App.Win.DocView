@@ -14,6 +14,9 @@ apphosts и общий private .NET runtime; это ранняя упаковк�
 [Текущий B13 save/recovery](features/document-save-progress.md) разделяет уже
 реализованную логику, оставшиеся adapters/visual/tests и production master gates.
 После supported-capability B12 приёмки миграция продолжается по этому заданию.
+[Приватное хранилище каталога симулятора](features/document-save-private-catalog-assignment.md)
+задаёт текущий технический срез; логика идентификаторов/прав и полная B13-приёмка
+остаются отдельной следующей работой.
 
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и

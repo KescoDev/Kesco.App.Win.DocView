@@ -1,5 +1,12 @@
 # DocView.Infrastructure
 
+ProcessStandSaveCatalog is an internal opaque B13 simulator metadata port over the
+isolated filesystem worker. Whole UTF8 snapshot/digest remains private; business
+catalog binding/IDs/rights/transition validation belongs to its forthcoming owner.
+One active/32waiting jobs and finite deadlines; no replay after unknown completion.
+It does not use SQL, reset native dirty state or grant a document save capability.
+[Assignment](../../docs/features/document-save-private-catalog-assignment.md).
+
 ProcessDocumentSaveJournal owns the B13 private phase store through bounded
 document-worker filesystem commands. It validates every scalar record/transition,
 uses whole-record CAS and never replays PII-bearing requests. Worker root/ACL/lock/
