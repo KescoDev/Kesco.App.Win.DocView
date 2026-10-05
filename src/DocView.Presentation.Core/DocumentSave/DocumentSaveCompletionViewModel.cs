@@ -25,15 +25,19 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     private CancellationTokenSource? active;
     private Task? shutdown;
     private bool closing;
+    private readonly DocumentSaveResult? original;
 
     /// <summary>Captures exact operation and borrowed services without initiating file/database IO.</summary>
     public DocumentSaveCompletionViewModel(Guid operationId, DocumentSaveCoordinator saves,
-        IDocumentSaveCompletionInteraction interaction, ILogger<DocumentSaveCompletionViewModel> logger)
+        IDocumentSaveCompletionInteraction interaction, ILogger<DocumentSaveCompletionViewModel> logger,
+        DocumentSaveResult? original = null)
     {
         if (operationId == Guid.Empty) throw new ArgumentException("An exact saved operation is required.");
         OperationId = operationId; this.saves = saves ?? throw new ArgumentNullException(nameof(saves));
         this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        if (original is not null && original.OperationId != operationId) throw new ArgumentException("Original save identity differs.");
+        this.original = original; Result = original;
         Status = saves.CanContinueCompletion ? "Проверьте незавершённые действия сохранения." :
             "Доступна проверка результата. Завершение действий для этого провайдера недоступно.";
         ReviewCommand = new((_, token) => ReviewAsync(token), logger, _ => !closing && !IsBusy && saves.CanContinueCompletion);
@@ -64,13 +68,38 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     public AsyncUiCommand ContinueCommand { get; }
     /// <summary>Reads/journals only the exact operation's outcome, without replaying groups or optional actions.</summary>
     public AsyncUiCommand RecoverCommand { get; }
+    /// <summary>Safe identity captions from actual observations; absent identities remain explicitly unknown.</summary>
+    public string IdentityStatus => Result?.Identities is { } ids ? $"Документ: {ids.DocumentId}; изображение: {ids.ImageId}" : "Идентификаторы пока не подтверждены.";
+    /// <summary>Mode comes from current provider review, never inferred from positive IDs.</summary>
+    public string CapabilityStatus => !saves.CanContinueCompletion ? "Завершение для этого провайдера недоступно." :
+        Review is { } review ? ModeCaption(review.Mode) : "Для завершения сначала проверьте сохранение.";
+    /// <summary>Closed, bounded list of original groups and their actual confirmation state.</summary>
+    public IReadOnlyList<string> Groups => GroupCaptions(Review?.Required ?? Result?.Required ?? DocumentSaveRequiredSteps.None,
+        Review?.Content.Completed ?? Result?.Completed ?? DocumentSaveRequiredSteps.None);
+    /// <summary>Shared safe vocabulary used by recovery and explicit confirmation views.</summary>
+    public static string ModeCaption(DocumentSaveMode mode) => mode switch
+    {
+        DocumentSaveMode.NewDocument => "Новый документ", DocumentSaveMode.NewImage => "Новое изображение",
+        DocumentSaveMode.ReplaceImage => "Замена изображения", DocumentSaveMode.PrintedForm => "Печатная форма",
+        DocumentSaveMode.CopyImage => "Копия изображения", _ => "Режим не подтверждён"
+    };
+    /// <summary>Formats at most three known required groups; no document contents or personal labels are exposed.</summary>
+    public static IReadOnlyList<string> GroupCaptions(DocumentSaveRequiredSteps required, DocumentSaveRequiredSteps completed)
+    {
+        var groups = new List<string>(3);
+        Add(DocumentSaveRequiredSteps.PropertiesAndPersons, "Свойства и лица");
+        Add(DocumentSaveRequiredSteps.Links, "Связи документов"); Add(DocumentSaveRequiredSteps.FaxAssociation, "Привязка факса");
+        return groups;
+        void Add(DocumentSaveRequiredSteps group, string caption)
+        { if ((required & group) != 0) groups.Add(caption + ((completed & group) != 0 ? " — подтверждено" : " — осталось завершить")); }
+    }
     /// <summary>Requests cancellation while ownership remains with the awaited command.</summary>
     public void CancelCurrent() => active?.Cancel();
 
     private Task ReviewAsync(CancellationToken token) => RunAsync(DocumentSaveDialogState.Reviewing, "Проверка сохранённого документа…",
         async ct =>
         {
-            Review = await saves.ReadCompletionAsync(OperationId, ct);
+            Review = ValidateReview(await saves.ReadCompletionAsync(OperationId, ct));
             Set(DocumentSaveDialogState.Editing, Review.Missing == DocumentSaveRequiredSteps.None ?
                 "Обязательные действия завершены. Проверьте результат операции." : "Проверьте оставшиеся действия перед подтверждением.");
         }, token);
@@ -79,7 +108,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     private Task ContinueAsync(CancellationToken token) => RunAsync(DocumentSaveDialogState.Reviewing, "Обновление данных перед завершением…",
         async ct =>
         {
-            Review = await saves.ReadCompletionAsync(OperationId, ct); Changed();
+            Review = ValidateReview(await saves.ReadCompletionAsync(OperationId, ct)); Changed();
             if (Review.Missing == DocumentSaveRequiredSteps.None)
             { Apply(await saves.RecoverAsync(OperationId, ct)); return; }
             Set(DocumentSaveDialogState.Confirming, "Подтвердите завершение оставшихся действий.");
@@ -92,7 +121,12 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         }, token);
 
     private Task RecoverAsync(CancellationToken token) => RunAsync(DocumentSaveDialogState.Recovering, "Проверка результата сохранения…",
-        async ct => { Review = null; Apply(await saves.RecoverAsync(OperationId, ct)); }, token);
+        async ct =>
+        {
+            Review = null; Apply(await saves.RecoverAsync(OperationId, ct));
+            if (saves.CanContinueCompletion && Result is { IsComplete: false, Phase: DocumentSavePhase.ContentConfirmed })
+            { Review = ValidateReview(await saves.ReadCompletionAsync(OperationId, ct)); Changed(); }
+        }, token);
 
     /// <summary>Owns deadline/prompt/provider task and safe errors; no review data is sent to the logging engine.</summary>
     private async Task RunAsync(DocumentSaveDialogState state, string status, Func<CancellationToken, Task> action, CancellationToken token)
@@ -113,11 +147,25 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
 
     private void Apply(DocumentSaveResult result)
     {
-        if (result.OperationId != OperationId) throw new InvalidDataException("Completion escaped original operation.");
+        if (result.OperationId != OperationId || original is not null &&
+            (result.Backend != original.Backend || result.Required != original.Required ||
+             original.Identities is not null && result.Identities != original.Identities))
+            throw new InvalidDataException("Completion escaped original save provenance.");
         Result = result; Review = null;
         Set(result.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
             result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
                 "Сохранение завершено частично или не подтверждено. Проверьте результат и оставшиеся действия.");
+    }
+    /// <summary>Binds fresh provider observations to the captured operation; current revisions remain provider-owned.</summary>
+    private DocumentSaveCompletionReview ValidateReview(DocumentSaveCompletionReview review)
+    {
+        review.Validate();
+        if (review.OperationId != OperationId || original is not null &&
+            (review.Content.Backend != original.Backend || review.Required != original.Required ||
+             original.Identities is not null && review.Content.Identities != original.Identities) ||
+            Result?.Identities is { } ids && review.Content.Identities != ids)
+            throw new InvalidDataException("Review escaped original save provenance.");
+        return review;
     }
     private void Set(DocumentSaveDialogState state, string status) { State = state; Status = status; Changed(); }
     private void Changed()

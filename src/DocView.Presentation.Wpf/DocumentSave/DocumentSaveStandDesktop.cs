@@ -14,7 +14,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>The portable root owns each request. This adapter owns common editor host/runtime and modeless
 /// child windows, retaining refused drafts and durable evidence. Calls/events use the owning Dispatcher;
 /// private roots and synthetic fixture facts are composition values, not WPF input event business logic.</remarks>
-internal sealed class DocumentSaveStandDesktop(Window owner, bool unc, ILoggerFactory logging) : IDocumentSaveStandInteraction
+internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, ILoggerFactory logging, bool recoveryDemo = false) : IDocumentSaveStandInteraction
 {
     private StandDocumentSaveRuntime? runtime;
     private DocumentEditingHostService? host;
@@ -38,15 +38,15 @@ internal sealed class DocumentSaveStandDesktop(Window owner, bool unc, ILoggerFa
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         if (stopping || disposed) throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
         if (IsAvailable) return;
-        var scope = unc ? "4bdf1b321dbd431590f773451d6fe893" : "407d7f1cba8946a8a685785c77464c2e";
+        var scope = recoveryScope ?? (unc ? "4bdf1b321dbd431590f773451d6fe893" : "407d7f1cba8946a8a685785c77464c2e");
         var temporary = Path.GetTempPath();
-        var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
+        capturedOptions ??= new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing", "SaveGui", scope),
             unc ? PrivateArchiveStageProtocol.StandUncRoot : PrivateArchiveStageProtocol.StandLocalRoot,
             1, 1, new(true, [new(1, true, false, []), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
             Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
-            Path.Combine(temporary, "docview-save-artifacts-" + scope));
-        var opened = await StandDocumentSaveRuntime.OpenAsync(options, logging, token);
+            Path.Combine(temporary, "docview-save-artifacts-" + scope)) { Fault = recoveryDemo ? LoseOneResponseAsync : null };
+        var opened = await StandDocumentSaveRuntime.OpenAsync(capturedOptions, logging, token);
         try
         {
             host = new(opened.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review => faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor : owner),
@@ -76,6 +76,8 @@ internal sealed class DocumentSaveStandDesktop(Window owner, bool unc, ILoggerFa
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
             return model.Result;
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested && model.Result is not null)
+        { return model.Result; }
         finally
         {
             if (window is not null)
@@ -155,11 +157,7 @@ internal sealed class DocumentSaveStandDesktop(Window owner, bool unc, ILoggerFa
     public async ValueTask DisposeAsync()
     {
         owner.Dispatcher.VerifyAccess(); if (disposed) return; stopping = true; Changed?.Invoke(this, EventArgs.Empty);
-        foreach (var window in saveWindows.ToArray()) { await window.CloseOwnedAsync(); saveWindows.Remove(window); }
-        if (faxEditor is not null) await faxEditor.CloseOwnedAsync();
-        foreach (var editor in pendingEditors.ToArray()) { await editor.DisposeAsync(); pendingEditors.Remove(editor); }
-        if (host is not null) await host.DisposeAsync();
-        if (runtime is not null) await runtime.DisposeAsync();
+        await DrainRuntimeAsync();
         disposed = true;
     }
 }
