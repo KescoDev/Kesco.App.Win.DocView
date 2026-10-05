@@ -1,0 +1,250 @@
+using System.Collections.Immutable;
+using System.ComponentModel;
+using DocView.Application;
+using DocView.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Portable source AddDBDoc new-document review/save state, detached from WPF, files and database providers.</summary>
+/// <remarks>Composition supplies current creation review, the owned save queue and UI interaction ports.
+/// One observed command owns each action; input freezes while active. Normalization captures a separate candidate.
+/// Local registration stays alive through submission, then requires fresh selection. Unknown outcomes permit
+/// exact-ID recovery only, never a reconstructed dispatch. Close cancels/joins interaction and command tasks;
+/// durable recovery evidence belongs to the coordinator/adapters, not this view. No native dirty checkpoint.</remarks>
+public sealed class DocumentSaveViewModel : INotifyPropertyChanged, IAsyncDisposable
+{
+    private readonly DocumentCreationReviewService review;
+    private readonly DocumentSaveCoordinator saves;
+    private readonly IDocumentSaveInteraction interaction;
+    private readonly int actorId, archiveId;
+    private readonly DocumentReadContext origin;
+    private readonly DocumentSaveBackend backend;
+    private readonly ILogger logger;
+    private DocumentSavePickedSource? picked;
+    private CancellationTokenSource? active;
+    private Task? shutdown;
+    private bool closing;
+
+    /// <summary>Captures an explicit native or same-catalog simulator scope; no source file or worker is opened.</summary>
+    public DocumentSaveViewModel(DocumentCreationReviewService review, DocumentSaveCoordinator saves,
+        IDocumentSaveInteraction interaction, int actorId, int archiveId, DocumentReadContext origin,
+        DocumentSaveBackend backend, DocumentPropertyDraft initial, ILogger<DocumentSaveViewModel> logger)
+    {
+        if (actorId <= 0 || archiveId <= 0 || !Enum.IsDefined(backend) ||
+            (backend == DocumentSaveBackend.SimulatorArchive) != (origin is SimulatorDocumentContext) ||
+            origin is SimulatorDocumentContext stand && stand.ActorId != actorId) throw new ArgumentException("Invalid save dialog scope.");
+        this.review = review ?? throw new ArgumentNullException(nameof(review));
+        this.saves = saves ?? throw new ArgumentNullException(nameof(saves));
+        this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction));
+        this.actorId = actorId; this.archiveId = archiveId; this.origin = origin ?? throw new ArgumentNullException(nameof(origin));
+        this.backend = backend; this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        Input = initial ?? throw new ArgumentNullException(nameof(initial));
+        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit);
+        SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && picked is not null);
+        RecoverCommand = new((_, ct) => RecoverAsync(ct), logger,
+            _ => !closing && State == DocumentSaveDialogState.ReconciliationRequired && Result is not null && !IsBusy);
+        PickSourceCommand.PropertyChanged += CommandChanged;
+        SaveCommand.PropertyChanged += CommandChanged;
+        RecoverCommand.PropertyChanged += CommandChanged;
+    }
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Private raw input; UI edits replace the whole detached draft and never overwrite it with normalization.</summary>
+    public DocumentPropertyDraft Input { get; private set; }
+    /// <summary>Captured optional source choices; absent capture never invents Work/mail/form actions.</summary>
+    public DocumentSavePostSaveOptions? PostSave { get; private set; }
+    /// <summary>Explicit PDF/TIF output for the next action; choosing it performs no conversion.</summary>
+    public EditingOutputFormat Format { get; private set; } = EditingOutputFormat.Tiff;
+    /// <summary>Distinct lifecycle phase used to freeze input and expose recovery separately.</summary>
+    public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
+    /// <summary>Concise safe user status, never a provider error, filename or document content.</summary>
+    public string Status { get; private set; } = "Выберите файл документа.";
+    /// <summary>Actual last result or lowest local uncertainty observation; only IsComplete of the expected backend completes this dialog.</summary>
+    public DocumentSaveResult? Result { get; private set; }
+    /// <summary>An unconsumed opaque source registration is retained by this dialog.</summary>
+    public bool HasSource => picked is not null;
+    /// <summary>Explicit stand provenance shown at entry; it cannot grant native save/checkpoint permission.</summary>
+    public bool IsSimulator => backend == DocumentSaveBackend.SimulatorArchive;
+    /// <summary>True until the owning command actually completes, including picker and confirmation close.</summary>
+    public bool IsBusy => PickSourceCommand.IsRunning || SaveCommand.IsRunning || RecoverCommand.IsRunning;
+    /// <summary>Permits raw draft changes only while idle, excluding unknown outcomes and shutdown.</summary>
+    public bool CanEdit => !closing && State == DocumentSaveDialogState.Editing && !IsBusy;
+    /// <summary>Owns one picker and transfers only a validated opaque registration to this dialog.</summary>
+    public AsyncUiCommand PickSourceCommand { get; }
+    /// <summary>Owns exact creation review/confirmation and one accepted file-save request.</summary>
+    public AsyncUiCommand SaveCommand { get; }
+    /// <summary>Observes the last known operation identity; never resubmits its source request.</summary>
+    public AsyncUiCommand RecoverCommand { get; }
+
+    /// <summary>Accepts user edits only while idle; never changes a draft already captured by review or dispatch.</summary>
+    public void UpdateInput(DocumentPropertyDraft input)
+    { ArgumentNullException.ThrowIfNull(input); if (!CanEdit) return; Input = input; Changed(); }
+    /// <summary>Captures an explicit output choice for the next accepted action; no conversion or file IO here.</summary>
+    public void ChooseFormat(EditingOutputFormat format)
+    { if (!Enum.IsDefined(format)) throw new ArgumentOutOfRangeException(nameof(format)); if (!CanEdit) return; Format = format; Changed(); }
+    /// <summary>Captures source checkbox choices without writing settings or starting optional actions.</summary>
+    public void UpdatePostSave(DocumentSavePostSaveOptions? options)
+    { options?.Validate(); if (!CanEdit) return; PostSave = options; Changed(); }
+    /// <summary>Requests cooperative cancellation; owner close must still await observed command completion.</summary>
+    public void CancelCurrent() => active?.Cancel();
+
+    private async Task PickAsync(CancellationToken token)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
+        Set(DocumentSaveDialogState.ChoosingSource, "Выбор файла…");
+        try
+        {
+            var selected = await interaction.PickSourceAsync(request.Token);
+            if (selected is not null)
+            {
+                bool transferred = false;
+                try
+                {
+                    request.Token.ThrowIfCancellationRequested();
+                    if (selected.Registration is null || selected.Registration.Selection is not { Id: var id } || id == Guid.Empty ||
+                        !Enum.IsDefined(selected.SuggestedFormat)) throw new InvalidDataException("Invalid opaque source choice.");
+                    picked?.Registration.Dispose(); picked = selected; Format = selected.SuggestedFormat; transferred = true;
+                }
+                finally { if (!transferred) selected.Registration?.Dispose(); }
+            }
+            Set(DocumentSaveDialogState.Editing, picked is null ? "Файл не выбран." : "Файл выбран. Проверьте реквизиты.");
+        }
+        catch (OperationCanceledException) { Set(DocumentSaveDialogState.Editing, "Выбор файла отменён."); }
+        catch (Exception error) { Failure(error); Set(DocumentSaveDialogState.Editing, "Не удалось выбрать файл."); }
+        finally { active = null; Changed(); }
+    }
+
+    /// <summary>Captures one raw draft, verifies current decisions, then awaits the single coordinator action with retained source ownership.</summary>
+    private async Task SaveAsync(CancellationToken token)
+    {
+        if (picked is not { } choice) return;
+        var input = Input; var format = Format; var options = PostSave; Guid operation = Guid.NewGuid(); bool submitted = false;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
+        Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
+        try
+        {
+            var candidate = await review.ReviewAsync(operation, actorId, input, request.Token);
+            if (candidate is null) { Set(DocumentSaveDialogState.Editing, "Тип документа или выбранные лица недоступны."); return; }
+            if (!candidate.Validation.IsValid) { Set(DocumentSaveDialogState.Editing, Blocking(candidate.Validation.Errors)); return; }
+            var warnings = candidate.Validation.Confirmations;
+            if (warnings.Contains(DocumentPropertyIssue.MissingNumber))
+            { Set(DocumentSaveDialogState.Editing, "Заполните номер или выберите «Без номера»."); return; }
+            if (!warnings.IsEmpty)
+            {
+                Set(DocumentSaveDialogState.Confirming, "Подтвердите реквизиты документа.");
+                if (!await interaction.ConfirmAsync(warnings, request.Token))
+                { Set(DocumentSaveDialogState.Editing, "Сохранение отменено."); return; }
+            }
+            var current = await review.RecheckAsync(candidate, warnings, request.Token);
+            if (!current.IsApproved || current.Review is null)
+            { Set(DocumentSaveDialogState.Editing, "Условия изменились. Проверьте реквизиты ещё раз."); return; }
+            request.Token.ThrowIfCancellationRequested();
+            var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, null,
+                current.Review.Validation.Candidate);
+            var save = new DocumentSaveRequest(operation, actorId, origin, null, new LocalDocumentSaveSource(choice.Registration.Selection), intent,
+                new(format, [], []), [], null, warnings)
+            { PostSave = options };
+            Set(DocumentSaveDialogState.Saving, "Сохранение документа…"); submitted = true;
+            Accept(await saves.SubmitAsync(save, request.Token));
+        }
+        catch (OperationCanceledException)
+        {
+            if (submitted) Unknown(operation);
+            else Set(DocumentSaveDialogState.Editing, "Сохранение отменено.");
+        }
+        catch (Exception error)
+        {
+            Failure(error);
+            if (submitted) Unknown(operation);
+            else Set(DocumentSaveDialogState.Editing, "Не удалось проверить реквизиты.");
+        }
+        finally
+        {
+            if (submitted) { choice.Registration.Dispose(); picked = null; }
+            active = null; Changed();
+        }
+    }
+
+    /// <summary>Observes the same known operation only; no original user request is reconstructed or resent.</summary>
+    private async Task RecoverAsync(CancellationToken token)
+    {
+        if (Result is not { } previous) return;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
+        Set(DocumentSaveDialogState.Recovering, "Проверка результата сохранения…");
+        try { Accept(await saves.RecoverAsync(previous.OperationId, request.Token)); }
+        catch (OperationCanceledException) { Set(DocumentSaveDialogState.ReconciliationRequired, "Проверка отменена. Повторная отправка запрещена."); }
+        catch (Exception error) { Failure(error); Set(DocumentSaveDialogState.ReconciliationRequired, "Результат не подтверждён. Повторная отправка запрещена."); }
+        finally { active = null; Changed(); }
+    }
+
+    /// <summary>Publishes only verified complete expected-backend success; all uncertain/partial results keep recovery-only state.</summary>
+    private void Accept(DocumentSaveResult result)
+    {
+        bool recovering = State == DocumentSaveDialogState.Recovering;
+        Result = result;
+        if (result.Backend != backend)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Источник результата не подтверждён."); return; }
+        if (result.IsComplete)
+        { Set(DocumentSaveDialogState.Completed, result.FollowUpIssues.IsEmpty ? "Документ сохранён." : "Документ сохранён. Дополнительные действия завершены не полностью."); return; }
+        if (recovering && result.Outcome == DocumentSaveOutcome.NotStarted && result.Phase == DocumentSavePhase.Accepted)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Запись операции не найдена. Нужна сверка результата."); return; }
+        if (result.Outcome == DocumentSaveOutcome.OutcomeUnknown || result.Phase is DocumentSavePhase.DispatchIntent or DocumentSavePhase.ServerReturned or
+            DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Результат сохранения не подтверждён. Выполните проверку."); return; }
+        Set(DocumentSaveDialogState.Editing, result.Issue == DocumentSaveIssue.CapabilityUnavailable
+            ? "Сохранение в выбранный архив пока недоступно." : "Документ не сохранён. Проверьте данные и заново выберите файл.");
+    }
+
+    /// <summary>Retains only the local operation identity after an unexpected submitted-task failure; no fake saved identity is invented.</summary>
+    private void Unknown(Guid operation)
+    {
+        // Accepted is the lowest local observation, not a fabricated durable DispatchIntent or server effect.
+        Result = new(operation, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
+            DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
+        { Backend = backend };
+        Set(DocumentSaveDialogState.ReconciliationRequired, "Результат сохранения не подтверждён. Выполните проверку.");
+    }
+    private static string Blocking(ImmutableArray<DocumentPropertyIssue> errors) => errors.Contains(DocumentPropertyIssue.MissingPersons)
+        ? "Выберите хотя бы одно лицо." : errors.Contains(DocumentPropertyIssue.InvalidType) ? "Выберите тип документа."
+        : errors.Contains(DocumentPropertyIssue.InvalidPersons) ? "Проверьте выбранные лица."
+        : errors.Contains(DocumentPropertyIssue.FieldTooLong) ? "Сократите слишком длинные реквизиты." : "Проверьте реквизиты документа.";
+    private void Failure(Exception error) { try { logger.LogWarning("Save dialog failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    private void Set(DocumentSaveDialogState state, string status)
+    { if (closing) return; State = state; Status = status; Changed(); }
+    private void Changed()
+    {
+        PickSourceCommand.NotifyCanExecuteChanged(); SaveCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged();
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+    /// <summary>Publishes busy/input availability after actual command completion, without a requery timer.</summary>
+    private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
+
+    /// <summary>Cancels/drains only this view's commands and unused selection; durable save evidence remains adapter-owned.</summary>
+    public ValueTask DisposeAsync()
+    {
+        if (shutdown is not null) return new(shutdown);
+        // Install the shared observation before cancellation/command notifications can reenter window close.
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        shutdown = completion.Task;
+        _ = DrainObservedAsync(completion);
+        return new(shutdown);
+    }
+    /// <summary>Owns the sole drain and translates every failure into the already published observation task.</summary>
+    private async Task DrainObservedAsync(TaskCompletionSource completion)
+    {
+        try { await DrainAsync(); completion.TrySetResult(); }
+        catch (Exception error) { completion.TrySetException(error); }
+    }
+    private async Task DrainAsync()
+    {
+        closing = true; active?.Cancel();
+        await Task.WhenAll(PickSourceCommand.DisposeAsync().AsTask(), SaveCommand.DisposeAsync().AsTask(), RecoverCommand.DisposeAsync().AsTask());
+        PickSourceCommand.PropertyChanged -= CommandChanged; SaveCommand.PropertyChanged -= CommandChanged; RecoverCommand.PropertyChanged -= CommandChanged;
+        picked?.Registration.Dispose(); picked = null; State = DocumentSaveDialogState.Closed; Changed();
+    }
+}

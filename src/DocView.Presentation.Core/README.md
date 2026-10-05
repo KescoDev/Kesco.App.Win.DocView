@@ -1,5 +1,16 @@
 # DocView.Presentation.Core
 
+DocumentSaveViewModel owns the portable AddDBDoc new-document/local-file flow:
+opaque picker registration, private raw draft, current creation review/explicit
+warnings, one submitted operation and recovery-only uncertainty. Input freezes
+during owned commands; normalization is captured separately. It never touches
+files, SQL, WPF, native dirty checkpoints or guessed server identities. Source
+registration survives through actual submission, then requires fresh selection.
+UI ports own finite cancellable picker/confirmation lifetime; close drains all
+commands without discarding durable recovery evidence. Other save entry modes,
+source-shaped WPF composition and complete B13 tests/GUI remain pending.
+[Desktop assignment](../../docs/features/document-save-desktop-assignment.md).
+
 DocumentEditorPaneViewModel owns lazy inline entry and shared-host leave before
 workspace/variant replacement. It cancels stale opening, retains a conflicted draft,
 and awaits visual drain before runtime releases its VM/lease. ArchiveWorkspaceViewModel.Navigation

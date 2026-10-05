@@ -45,7 +45,8 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
             ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
             var properties = await owner.ReadPropertiesAsync(origin, image.DocumentId, linked.Token).ConfigureAwait(false);
             var actual = await owner.ReadPageAsync(origin, image.DocumentId, image.ImageId, pageIndex, linked.Token).ConfigureAwait(false);
-            if (properties is null || actual is null || actual.Image.Format != image.Format || actual.Image.Pages != image.DeclaredPages ||
+            if (properties is null || actual is null) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+            if (actual.Image.Format != image.Format || actual.Image.Pages != image.DeclaredPages ||
                 actual.Image.Bytes != image.DeclaredBytes || actual.StoredQuarterTurns != image.StoredQuarterTurns)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             var copies = await ((IArchiveLocationProvider)owner).ReadAsync(origin, image.DocumentId, image.ImageId, linked.Token).ConfigureAwait(false);
@@ -81,6 +82,10 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) { throw; }
         catch (OperationCanceledException) { throw new PreviewException("Время просмотра документа стенда истекло."); }
+        catch (DocumentSaveOperationException error) when (error.Issue == DocumentSaveIssue.Denied)
+        { throw new DocumentContentException("Доступ к изображению отозван."); }
+        catch (DocumentSaveOperationException error) when (error.Issue == DocumentSaveIssue.Conflict)
+        { throw new DocumentContentException("Изображение изменилось. Обновите список вариантов."); }
         catch (Exception error)
         {
             // Common default-deny logging admits the fixed operation/outcome and reviewed CLR type only.

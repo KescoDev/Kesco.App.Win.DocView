@@ -27,6 +27,7 @@ B13 находится в фазе **логики**, до visual и нового
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
 | Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
 | Desktop | B12 dirty guard сохраняет рабочую копию; Prepare не считается Save | Source-shaped AddDBDoc/SavePart/Similar/recovery MVVM views после всей логики; затем полный stage tests/finite GUI/debug |
+| Creation dialog state | Portable DocumentSaveViewModel: opaque local source lifetime, separate raw/normalized draft, current creation review and exact confirmations/recheck, input freeze, one submitted action, expected-backend complete gate and exact recovery-only unknown state | New-document/local flow compile-checked; type/default/template/Similar and existing/printed/replace/subset states, WPF composition/source visual and whole-stage tests/GUI remain pending |
 
 Standalone owner slice05.10.2026: actual private allocation and durable dispatch
 intent, immutable file publication then pointer CAS, exact read-only native reopen,
@@ -131,3 +132,11 @@ Validation of this technical slice: focused format/verify passed, final full Rel
 Strict standalone mapping logic: explicit SimulatorDocumentContext and internal StandSaveCatalogRepository/models enforce configured namespace/actor/archive/root, bounded metadata/references, exact operation capture and monotonic phase/actual required-group proof retention across whole-record CAS. Compilation passed0warnings/errors12.10s; runtime validation remains pending whole B13 test phase. Allocation/admission/file dispatch/reopen/finalization and desktop integration remain next logic slices.
 
 Mapped catalog slice validation: focused format/verify passed; full Release0warnings/errors13.63s, existing architecture4PASS/0SKIP20ms and plan21areas/42scenarios passed. Final indexed document/image reference check also compiled after avoiding repeated full image scans. New B13 runtime/functional tests remain deferred to the whole logic/visual phase. Actual allocation/admission/dispatch/reopen/finalization wiring remains next.
+
+Creation-dialog MVVM slice validation: focused format/verify passed, full Release
+0warnings/errors7.99s; existing architecture/MVVM/viewer regressions37PASS/0SKIP1s.
+Opaque selection ownership, frozen review, exact warning confirmation, one-shot
+submission, recovery-only unknown state and reentrant close/drain compile together.
+Stand renderer now preserves typed revoked-access/stale-source failures for the
+viewer. No new B13 functional/GUI acceptance claimed; type/defaults/template,
+remaining save routes and concrete desktop composition continue next.
