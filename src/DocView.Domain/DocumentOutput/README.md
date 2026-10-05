@@ -1,0 +1,15 @@
+# DocumentOutput — Domain
+
+`OutputPlanBuilder.Build` validates an immutable `OutputSelection` against completed
+current `OutputItemFacts`, returning one `OutputPlanResult`. Exact attachment order,
+editor page order, original source indices, PDF/TIFF choice and per-page colour /
+annotation / stamp intent are captured using existing editing types. Local original
+files have registered GUID identities and no fake archive IDs or page graph.
+
+Application owns facts reads and artifact leases; Domain owns only bounded metadata.
+Plan is not permission to publish. No path, stream, pixels, codec, SQL, settings,
+audit, WPF, logging or transport is used here. Print rights exist independently;
+an adapter must prove support for exact print-filter/copies/area semantics first.
+
+Contract/evidence and deferred test matrix:
+[`docs/features/document-output-planning`](../../../docs/features/document-output-planning/implementation-assignment.md).

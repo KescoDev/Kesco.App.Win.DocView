@@ -32,8 +32,10 @@ DocumentOutput and this directory only. No changes to projects, tests, DIV or B1
   pending decision. Already cropped editing graph is preserved for any transport.
 * OutputFormat is the captured graph's PDF/TIFF choice; OriginalFile captures exact
   original extension and has no fake pages/options. OriginalFile is local only.
-  Unsupported print adapter must report no Print capability; its full filter,
-  fit/copies/printer semantics are not recreated in the portable plan.
+  Its full print filter, fit/copies/printer semantics are not recreated here:
+  Print rights are evaluated but successful Print plans are gated with
+  PrintContractRequired even when a caller claims support. Fragment shape is
+  represented and validated for future B16 integration, without enabling print.
 * Raw display/requested names and source extension are retained verbatim. A supplied
   automatic basename has already passed the future platform naming projection;
   builder appends nonmain `_index`, uses custom exactly when nonempty and not auto,
@@ -57,6 +59,12 @@ graph pages/artifact declarations/selected IDs (DocumentEditingState.MaximumPage
 per name/reason (existing annotation text reservation). These reject excess;
 they never truncate raw names, silently drop pages or claim a legacy filename maximum.
 Per-page annotations reuse MaximumAnnotationsPerPage and the existing label/text rules.
+
+Derived basename/extension characters also count against the budget. Duplicate
+archive ImageId or local RegistrationId is refused even if a caller changes the
+parent DocId/provenance on a second slot. Plan items retain artifact page-count
+inspection facts as well as selected page/annotation metadata. Success is restricted
+to Download/Email at this checkpoint; Print's full neutral request is an integration gate.
 
 Perform shape/budget/enum/source/graph validation before rights outcome; then current
 facts identity/freshness, chosen transport capability and rights; only then publish

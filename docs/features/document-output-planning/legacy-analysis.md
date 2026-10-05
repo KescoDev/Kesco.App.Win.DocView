@@ -98,7 +98,8 @@ Print differs: `Dialogs/PrintDialogs/DocPrintDialog.cs`, Print 166–243 uses cu
 annotation view groups/filter and print checkbox, plus fit/orientation/print area,
 copies and printer. Its image graph still uses GetSortedPages. Print transport
 right must be represented separately, but full print behavior is **unsupported**
-until an adapter supplies that contract. No generic Burn choice substitutes for
+until B16 supplies a neutral request/adapter contract (builder enforces this gate
+even if a caller claims Print capability). No generic Burn choice substitutes for
 filtered print annotations. EForm/document-main/all-image printing is separate B16.
 
 ## Names
