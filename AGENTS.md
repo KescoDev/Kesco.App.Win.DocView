@@ -3,7 +3,9 @@
 ## Контекст и восстановление работы
 
 - Разработка: `C:\docView_migration\docView`, локальная ветка
-  `codex/docview-rewrite`. Legacy: `C:\docView_migration\docView_old`, источник
+  `audit/codex-agent-a-remediation` по поручению пользователя. Текущее задание:
+  [Agent A START HERE](docs/codex-prompts/agent-a/00-START-HERE.md), шаги выполнять
+  последовательно, после handoff остановиться без B14+. Legacy: `C:\docView_migration\docView_old`, источник
   поведения, без изменений в рамках новой реализации.
 - Сначала определить текущий сценарий и незавершённую работу по
   [реестру](docs/migration-progress.csv) и [детальным заданиям B00–B20](docs/migration-agent-plan.md).
