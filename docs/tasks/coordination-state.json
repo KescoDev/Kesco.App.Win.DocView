@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "repository": "KescoDev/Kesco.App.Win.DocView",
+  "agent": "B",
+  "branch": "audit/codex-agent-b-b14-output",
+  "current_task": "docs/tasks/second-agent-b14-filesystem-hardening-8h.md",
+  "current_task_assignment_sha": "03f9c6465528a5dc0377772a63ab859535798a99",
+  "current_task_status": "awaiting_completion_handoff",
+  "expected_handoff": "docs/features/document-output-filesystem/handoff.md",
+  "last_reviewed_completion_sha": "51a8f67ff50801bd152cf358c31a18e50c30c16e",
+  "last_reviewed_handoff": "docs/features/document-output-disk/handoff.md",
+  "last_review": "docs/audits/agent-b-b14-02-review-2026-10-05.md",
+  "updated_at": "2026-10-05",
+  "owner": "ChatGPT coordinator",
+  "note": "B14.01/B14.02 already reviewed. Current B14.03 is assigned, not completed; do not reuse the old disk handoff as completion."
+}

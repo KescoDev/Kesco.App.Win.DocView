@@ -76,11 +76,12 @@ Program/composition root, Imaging/Worker/Contracts, существующие Doc
 ProcessEditingArtifactProvider/EditingWorkerTransport, Persistence/DataAccess,
 другие tests, tools, AGENTS, root README, shared DIV/реестр/общий план,
 task/prompt-файлы. Новые NuGet/project references не нужны.
-Не merge/rebase/cherry-pick А; не push и не переписывать историю.
-Последнее разрешение пользователя относится только к координатору ChatGPT:
-он самостоятельно создаёт/обновляет задания в GitHub-ветках агентов.
-Оно не разрешает исполнителям push. Б сохраняет implementation/test/handoff
-локальными коммитами; публикация его кода по-прежнему отдельно координируется.
+Не merge/rebase/cherry-pick А и не переписывать опубликованную историю.
+По последнему прямому разрешению пользователя Б самостоятельно делает обычный
+push своих implementation/test checkpoints и финального handoff только в
+`audit/codex-agent-b-b14-output`, без отдельного подтверждения.
+Правила получения coordinator updates и точный refspec:
+`docs/tasks/agent-branch-workflow.md`. В чужую ветку/main не писать.
 
 А остаётся владельцем B00–B13, визуала, подготовки точного native artifact,
 SQL audit/rights/mark wiring и финальной интеграции. Новый adapter не включать
@@ -383,8 +384,10 @@ bounds/collision/cancel/cleanup проверены, большой файл из
 паритет. BLOCKED внешней production интеграции не мешает выполнить local slice.
 
 Собственные локальные коммиты разделить на hardening, adapter, tests/measurements
-и handoff. В итоговом сообщении передать точный local HEAD, список commits и
-путь handoff; самостоятельно push не выполнять.
+и handoff. После проверенных checkpoints делать обычный push в свою назначенную
+remote branch. Финальные implementation/test commits и handoff обязательно
+опубликовать. В итоговом сообщении передать точный SHA опубликованного HEAD,
+список commits, путь handoff и фактические results; проверить remote SHA.
 Перед передачей показать `git status --short --branch`, `git diff --check` и
 `git diff --name-only <actual-starting-SHA>...HEAD`. Итоговый список сверить
 с whitelist; постороннее форматирование удалить только из собственных изменений.

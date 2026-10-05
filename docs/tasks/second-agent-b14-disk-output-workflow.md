@@ -2,8 +2,9 @@
 
 > Этап завершён на `51a8f67ff50801bd152cf358c31a18e50c30c16e`.
 > Продолжение: [B14.03 filesystem/hardening/tests](second-agent-b14-filesystem-hardening-8h.md).
-> Новое задание расширяет область на adapter/tests. Implementation/handoff
-> исполнителя остаются локальными commits без push.
+> Новое задание расширяет область на adapter/tests. По последнему разрешению
+> исполнитель публикует implementation/handoff обычным push в свою ветку:
+> [agent-branch-workflow.md](agent-branch-workflow.md).
 
 Дата: 05.10.2026.
 
