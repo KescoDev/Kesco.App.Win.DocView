@@ -23,6 +23,15 @@ operations retain evidence; cleanup removes owned stage before private source.
 No SQL/server receipt, production save, source checkpoint or timer is introduced.
 Server simulator/desktop and runtime/crash/UNC acceptance remain pending.
 
+StandDocumentSaveFiles owns immutable simulator canonical-file publication through
+the same isolated transport. Publication/observation requires exact stage/archive/
+operation ownership and independent byte/hash verification. Its canonical file and
+private Commits ledger survive preparation/stage release. This is filesystem proof,
+not a native SQL receipt; simulator catalog publication and independent native reopen
+are still required before document completion. Unknown attempts retain evidence;
+no retry, expiry sweep or production fallback. Runtime acceptance remains pending.
+[Simulator assignment](../../docs/features/document-save-simulator-assignment.md).
+
 UnavailableNativeDocumentSaveBoundary explicitly rejects missing original
 master/native save capability before preparation/staging. It performs no SQL/IO,
 cannot return invented IDs or claim a physical probe/finalization receipt, and

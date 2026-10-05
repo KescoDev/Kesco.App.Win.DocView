@@ -37,6 +37,10 @@ Captured post-save choices и optional work/message/navigation/form действ
 выполняются по [follow-up assignment](document-save-followups-assignment.md),
 с проверкой provenance полного completion до любого native side effect.
 
+Standalone server-file simulator/canonical catalog реализуется по
+[отдельному заданию](document-save-simulator-assignment.md); marked stand IO
+и SimulatorArchive receipt не подменяют native master/SQL capability.
+
 Финальное уточнение пользователя 05.10.2026: **паттерны доступа к БД из DocView
 с точки зрения серверной СУБД не меняются**. DIV допустимы в этих границах;
 клиент не пишет в дополнительные поля таблиц, в которые legacy-клиент не писал.

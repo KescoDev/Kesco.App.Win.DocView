@@ -104,7 +104,7 @@ internal static class PrivateArchiveStageHost
     /// <summary>Checks the provisioned SMB marker without adopting its directory or changing share/NTFS permissions.</summary>
     /// <remarks>The returned stream is owned by Execute until all stand IO closes. TEMP fixtures may be adopted
     /// only when empty; their independent marker/ACL does not grant authority over the legacy fixture archive.</remarks>
-    private static FileStream OpenStandMarker(string stand)
+    internal static FileStream OpenStandMarker(string stand)
     {
         PrivateOwnedFileScope.RejectAncestors(stand);
         bool smb = PrivateArchiveStageProtocol.IsSmbStand(stand);
@@ -125,7 +125,7 @@ internal static class PrivateArchiveStageHost
     }
 
     /// <summary>Separates changes of configured roots, including local/UNC aliases, without persisting private path strings.</summary>
-    private static string RootFingerprint(string root) => Convert.ToHexString(SHA256.HashData(
+    internal static string RootFingerprint(string root) => Convert.ToHexString(SHA256.HashData(
         Encoding.UTF8.GetBytes(OperatingSystem.IsWindows() ? root.ToUpperInvariant() : root)));
 
     /// <summary>Bounds new admissions without sweeping incomplete ownership or preventing exact observation/cleanup.</summary>
@@ -175,6 +175,20 @@ internal static class PrivateArchiveStageHost
     /// <summary>Private non-PII stage ownership; it does not encode or reconstruct a server save command.</summary>
     private sealed record StageRecord(Guid OperationId, int ArchiveId, string RootSha256, Guid StageToken,
         PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1);
+
+    /// <summary>Verifies exact sealed staging for immutable stand publication; caller owns the shared artifact lock and stand marker lease.</summary>
+    /// <remarks>No re-copy/retry or new lease is acquired. The returned path is borrowed under that caller's
+    /// lock until all source reads close; malformed/missing/changed ownership cannot become a canonical file.</remarks>
+    internal static string RequireSealedStage(string privateRoot, string standRoot, int archiveId, Guid operationId,
+        Guid stageToken, PrivateSaveArtifactDescriptor artifact)
+    {
+        var record = ReadRecord(Path.Combine(privateRoot, "Stages", operationId.ToString("N") + ".json"));
+        if (record is null || record.OperationId != operationId || record.ArchiveId != archiveId ||
+            record.RootSha256 != RootFingerprint(standRoot) || record.StageToken != stageToken || record.Artifact != artifact ||
+            record.State != "Sealed" || !record.FileCreated) throw new InvalidDataException("Unconfirmed stand source ownership.");
+        string source = PrivateArchiveStageProtocol.Resolve(standRoot, stageToken, artifact);
+        VerifiedArtifactFiles.Verify(source, artifact); return source;
+    }
     private sealed class StageConflictException : Exception;
     private sealed class StageIncompleteException : Exception;
     private sealed class StageCapacityException : Exception;

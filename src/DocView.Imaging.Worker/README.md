@@ -27,6 +27,15 @@ evidence and never traverses the archive. VerifiedArtifactFiles shares bounded
 streaming with private retention. No Domain/SQL/codec dependency or save receipt.
 Parent owns finite teardown; runtime/crash/UNC acceptance belongs to final B13 tests.
 
+PrivateArchiveCommitHost (`--private-archive-commit-v1-stdio`) publishes an immutable
+operation-named file in the marked stand Saved directory. It requires an exact sealed
+stage under the shared artifact lock and records Copying/FileCreated/Sealed before
+acknowledging independently verified content. Existing incomplete attempts are never
+resumed. Canonical files/records survive stage cleanup; explicit exact removal is a
+separate simulator catalog responsibility. Same1GiB/4GiB/256 bounds, pooled128KiB,
+fsync, marker/reparse guards; private scalar framing only, no SQL/business identities.
+Runtime/crash/UNC acceptance follows complete B13 logic and visual implementation.
+
 Display hosts compose the optional Skia GPU renderer, lazily probing hardware;
 `DOCVIEW_RENDER_BACKEND=cpu` disables driver initialization for diagnostics and
 parent recovery. This internal environment override introduces no UI setting.

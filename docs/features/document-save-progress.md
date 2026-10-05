@@ -90,3 +90,18 @@ logging/compliance/startup regressions PASS/0SKIP1s;125 DIV fingerprints matched
 Native/simulator functional/GUI acceptance B13 ещё не выполнялась. Следующий
 logic-срез — standalone server-file simulator/canonical catalog/recovery, затем
 оставшиеся admission/acquisition/merge/delete routes и source-shaped visual.
+
+Standalone canonical-file logic05.10.2026: отдельный filesystem worker command и
+StandDocumentSaveFiles реализованы по [заданию симулятора](document-save-simulator-assignment.md).
+Exact sealed stage/root/archive/operation → immutable Saved content + private
+Copying/FileCreated/Sealed ownership; streamed copy, fsync и independent bytes/hash
+verify. Stage/preparation cleanup не удаляет canonical file. Interrupted copy не
+replay; явное удаление требует private ownership и отдельного catalog решения.
+SQL/native IDs и business request отсутствуют в техническом worker. Canonical
+catalog/server identity, reopen, finalization, runtime/crash/UNC/GUI acceptance ещё
+pending; этот срез не означает успешный SimulatorArchive save или production parity.
+
+Проверка canonical-file logic: focused format/verify PASS, full Release build
+0warnings/errors24.91s,42 existing architecture/logging/compliance/startup
+regressions PASS/0SKIP1s, plan consistency PASS. New B13 functional/crash/UNC/GUI
+tests пока не выполнялись; stage остаётся InProgress.

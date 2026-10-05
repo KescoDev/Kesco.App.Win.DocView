@@ -1,0 +1,149 @@
+using System.Buffers.Binary;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using DocView.Imaging.Contracts;
+
+namespace DocView.Imaging.Worker;
+
+/// <summary>Isolated immutable stand file publication with durable exact ownership, separate from native SQL and codecs.</summary>
+/// <remarks>Parent owns finite process deadlines. One shared artifact lock and held stand marker protect all source/
+/// target IO and ledger updates. Interrupted copies are retained, never resumed automatically. Canonical files survive
+/// preparation/stage cleanup; only explicit exact ledger deletion may remove them. No document metadata/checkpoint.</remarks>
+internal static class PrivateArchiveCommitHost
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        MaxDepth = 8,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true
+    };
+
+    /// <summary>Consumes one bounded scalar stdin frame and EOF; emits closed acknowledgements without paths or exception text.</summary>
+    internal static int Run()
+    {
+        using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
+        Console.SetError(TextWriter.Null); byte[] prefix = new byte[4]; Guid operation = Guid.Empty;
+        PrivateArchiveCommitReply reply;
+        try
+        {
+            input.ReadExactly(prefix); int count = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+            if (count is < 1 or > PrivateArchiveCommitProtocol.MaximumMessageBytes) return 3;
+            byte[] bytes = new byte[count]; input.ReadExactly(bytes);
+            var request = JsonSerializer.Deserialize<PrivateArchiveCommitRequest>(bytes, Json) ?? throw new InvalidDataException();
+            PrivateArchiveCommitProtocol.Validate(request); operation = request.OperationId;
+            if (input.ReadByte() != -1) throw new InvalidDataException("Trailing canonical command.");
+            reply = Execute(request);
+        }
+        catch (CommitConflictException) { reply = new(operation, Error: "Conflict"); }
+        catch (CommitIncompleteException) { reply = new(operation, Error: "Incomplete"); }
+        catch (CommitCapacityException) { reply = new(operation, Error: "Capacity"); }
+        catch (UnauthorizedAccessException) { reply = new(operation, Error: "AccessDenied"); }
+        catch (Exception error) when (error is ArgumentException or InvalidDataException or JsonException)
+        { reply = new(operation, Error: "IntegrityViolation"); }
+        catch { reply = new(operation, Error: "CommitIOFailed"); }
+        try
+        {
+            byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(reply);
+            if (bytes.Length > PrivateArchiveCommitProtocol.MaximumMessageBytes) return 4;
+            BinaryPrimitives.WriteInt32LittleEndian(prefix, bytes.Length); output.Write(prefix); output.Write(bytes); output.Flush(); return 0;
+        }
+        catch { return 4; }
+    }
+
+    /// <summary>Publishes/observes/deletes only an exact operation-owned stand file under the shared durable artifact lease.</summary>
+    private static PrivateArchiveCommitReply Execute(PrivateArchiveCommitRequest request)
+    {
+        string root = PrivateSaveArtifactProtocol.ValidateRoot(request.PrivateRoot);
+        string stand = PrivateArchiveStageProtocol.ValidateStandRoot(request.StandRoot);
+        PrivateOwnedFileScope.Initialize(root, ".docview-save-artifacts", PrivateSaveArtifactProtocol.Marker);
+        string lockPath = Path.Combine(root, ".artifact-lock"); PrivateOwnedFileScope.RejectReparse(lockPath);
+        using var rootLease = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        string records = Path.Combine(root, "Commits"); PrivateOwnedFileScope.EnsureDirectory(records);
+        string recordPath = Path.Combine(records, request.OperationId.ToString("N") + ".json");
+        var current = ReadRecord(recordPath);
+        string rootHash = PrivateArchiveStageHost.RootFingerprint(stand);
+        if (current is not null && (current.RootSha256 != rootHash || current.ArchiveId != request.ArchiveId ||
+            current.StageToken != request.StageToken || current.Artifact != request.Artifact)) throw new CommitConflictException();
+        if (current is null && request.Action == "Delete") return new(request.OperationId, Removed: true);
+        if (current is null && request.Action == "Read") throw new CommitIncompleteException();
+        using var marker = PrivateArchiveStageHost.OpenStandMarker(stand);
+        PrivateOwnedFileScope.EnsureDirectory(Path.Combine(stand, "Saved"));
+        string target = PrivateArchiveCommitProtocol.Resolve(stand, request.OperationId, request.Artifact);
+        PrivateOwnedFileScope.RejectReparse(target);
+        if (current is not null)
+        {
+            if (request.Action == "Delete")
+            {
+                if (!current.FileCreated && (File.Exists(target) || Directory.Exists(target))) throw new CommitIncompleteException();
+                File.Delete(target); File.Delete(recordPath); return new(request.OperationId, Removed: true);
+            }
+            if (current.State != "Sealed") throw new CommitIncompleteException();
+            VerifiedArtifactFiles.Verify(target, current.Artifact); return new(request.OperationId, Sealed: true);
+        }
+        CheckCapacity(records, request.Artifact);
+        string source = PrivateArchiveStageHost.RequireSealedStage(root, stand, request.ArchiveId, request.OperationId,
+            request.StageToken, request.Artifact);
+        current = new(request.OperationId, request.ArchiveId, rootHash, request.StageToken, request.Artifact, "Copying", false);
+        WriteRecord(recordPath, current, overwrite: false);
+        VerifiedArtifactFiles.Copy(source, target, current.Artifact, () =>
+        {
+            current = current with { FileCreated = true }; WriteRecord(recordPath, current, overwrite: true);
+        });
+        VerifiedArtifactFiles.Verify(target, current.Artifact);
+        WriteRecord(recordPath, current with { State = "Sealed" }, overwrite: true);
+        return new(request.OperationId, Sealed: true);
+    }
+
+    /// <summary>Reserves canonical disk bytes without sweeping partial or completed ownership.</summary>
+    private static void CheckCapacity(string records, PrivateSaveArtifactDescriptor artifact)
+    {
+        if (Directory.EnumerateFileSystemEntries(records).Take(2 * PrivateSaveArtifactProtocol.MaximumOperations + 1).Count() >
+            2 * PrivateSaveArtifactProtocol.MaximumOperations) throw new CommitCapacityException();
+        var paths = Directory.EnumerateFiles(records, "*.json").Take(PrivateSaveArtifactProtocol.MaximumOperations + 1).ToArray();
+        if (paths.Length >= PrivateSaveArtifactProtocol.MaximumOperations) throw new CommitCapacityException();
+        long reserved = 0;
+        foreach (string path in paths) reserved = checked(reserved + (ReadRecord(path) ?? throw new InvalidDataException()).Artifact.Bytes);
+        if (reserved > PrivateSaveArtifactProtocol.MaximumRetainedBytes - artifact.Bytes) throw new CommitCapacityException();
+    }
+
+    /// <summary>Reads bounded root-bound ownership; malformed metadata never grants physical file access/deletion.</summary>
+    private static CommitRecord? ReadRecord(string path)
+    {
+        PrivateOwnedFileScope.RejectReparse(path); if (!File.Exists(path)) return null;
+        using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (input.Length is < 1 or > PrivateSaveArtifactProtocol.MaximumRecordBytes) throw new InvalidDataException("Invalid canonical record size.");
+        byte[] bytes = new byte[checked((int)input.Length)]; input.ReadExactly(bytes);
+        if (input.ReadByte() != -1) throw new InvalidDataException("Canonical record changed during read.");
+        var record = JsonSerializer.Deserialize<CommitRecord>(bytes, Json) ?? throw new InvalidDataException();
+        if (record.Version != 1 || record.OperationId == Guid.Empty || record.StageToken == Guid.Empty || record.ArchiveId <= 0 ||
+            record.RootSha256 is null || record.RootSha256.Length != 64 || record.RootSha256.Any(value => !char.IsAsciiHexDigit(value)) ||
+            record.State is not ("Copying" or "Sealed") || record.State == "Sealed" && !record.FileCreated ||
+            !Guid.TryParseExact(Path.GetFileNameWithoutExtension(path), "N", out var id) || id != record.OperationId)
+            throw new InvalidDataException("Invalid canonical ownership.");
+        PrivateSaveArtifactProtocol.ValidateDescriptor(record.Artifact); return record;
+    }
+
+    /// <summary>Flushes complete technical metadata before same-directory conditional publication under the shared lock.</summary>
+    private static void WriteRecord(string target, CommitRecord record, bool overwrite)
+    {
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(record, Json);
+        if (bytes.Length > PrivateSaveArtifactProtocol.MaximumRecordBytes) throw new InvalidDataException("Unbounded canonical record.");
+        string temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, FileOptions.WriteThrough))
+            { output.Write(bytes); output.Flush(flushToDisk: true); }
+            PrivateOwnedFileScope.RejectReparse(target); File.Move(temporary, target, overwrite);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+
+    /// <summary>Private scalar content ownership only; database identity/properties and replayable requests are absent.</summary>
+    private sealed record CommitRecord(Guid OperationId, int ArchiveId, string RootSha256, Guid StageToken,
+        PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1);
+    private sealed class CommitConflictException : Exception;
+    private sealed class CommitIncompleteException : Exception;
+    private sealed class CommitCapacityException : Exception;
+}

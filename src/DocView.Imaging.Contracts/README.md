@@ -14,6 +14,11 @@ Opaque roots remain private stdin data. It carries no business save request, SQL
 signature/receipt or authority to clear a native draft. Ledger ownership and actual
 physical IO remain worker responsibilities, with finite parent transport lifetime.
 
+PrivateArchiveCommitProtocol binds immutable stand Saved content to its exact stage,
+operation and native artifact descriptor. Copy/read/delete use the existing root
+allowlist and8KiB scalar bound; acknowledgement proves only physical content.
+Database IDs/properties, arbitrary basenames and native save authority are absent.
+
 `NativeSourceFormat` describes private working encodings (including local JPG/PNG/BMP),
 not archive storage eligibility. `NativeRasterPage` retains raw orientation and
 independent optional DPI; normalized geometry is validated on both IPC ends.
