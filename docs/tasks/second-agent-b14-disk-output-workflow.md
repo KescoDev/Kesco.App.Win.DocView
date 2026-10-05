@@ -1,5 +1,10 @@
 # Задание второму агенту: B14.02 — безопасный вывод на диск
 
+> Этап завершён на `51a8f67ff50801bd152cf358c31a18e50c30c16e`.
+> Продолжение: [B14.03 filesystem/hardening/tests](second-agent-b14-filesystem-hardening-8h.md).
+> Новое задание расширяет область на adapter/tests. Implementation/handoff
+> исполнителя остаются локальными commits без push.
+
 Дата: 05.10.2026.
 
 B14.01 завершён и передан через
