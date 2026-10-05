@@ -32,6 +32,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         Content = new(boundary, boundary, renderer, logging.CreateLogger<DocumentContentCatalog>());
         ImageDeletion = new(boundary, logging.CreateLogger<DocumentImageDeletionService>(), owners);
         RemainderReplacement = new(context, remainders, access, boundary, saves, owners);
+        FaxFixtures = new(context, boundary, artifacts, logging.CreateLogger<StandFaxAcquisitionFixtures>());
     }
 
     /// <summary>Exact private catalog provenance required by every stand document/image/target read.</summary>
@@ -58,6 +59,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     public DocumentCreationTypeService CreationTypes { get; }
     /// <summary>Read-only registered stand fax capture; it grants no source lease or saved-image authority.</summary>
     public DocumentFaxSaveCaptureService FaxCapture { get; }
+    /// <summary>Explicit synthetic TIF/PDF acquisition provisioning; this runtime owns its finite queue/drain.</summary>
+    public StandFaxAcquisitionFixtures FaxFixtures { get; }
     /// <summary>Lazy metadata/visible-page use case over operation-named canonical content; no full-page cache.</summary>
     public DocumentContentCatalog Content { get; }
 
@@ -136,6 +139,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);
         await EditingOwners.DisposeAsync().ConfigureAwait(false);
         var failures = new List<Exception>();
+        try { await FaxFixtures.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await ImageDeletion.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);

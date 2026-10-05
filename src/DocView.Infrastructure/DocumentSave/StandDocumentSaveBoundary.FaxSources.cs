@@ -74,8 +74,9 @@ public sealed partial class StandDocumentSaveBoundary
             if (facts is null) return null;
             if (facts.AssociatedImageId is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             var actual = current.State.FaxSources.SingleOrDefault(value => value.FaxId == fax.FaxId);
-            return actual is not { Sealed: true } ? null :
-                new AcquiredFaxDocumentSaveSource(actual.SourceId, new(Guid.NewGuid(), facts), actual.Artifact);
+            if (actual is null) return null;
+            if (!actual.Sealed) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+            return new AcquiredFaxDocumentSaveSource(actual.SourceId, new(Guid.NewGuid(), facts), actual.Artifact);
         }, token);
     }
 

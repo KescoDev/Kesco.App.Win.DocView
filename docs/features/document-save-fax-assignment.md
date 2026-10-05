@@ -1,5 +1,8 @@
 # B13 — fax acquisition capture and original save association
 
+[Trusted fixture/runtime composition](document-save-fax-fixtures-assignment.md)
+is the mandatory detailed assignment for synthetic source provisioning.
+
 Assignment05.10.2026 before implementation. Legacy baseline cda8bc4; sources read
 as CP1251. This supplements [save assignment](document-save-assignment.md),
 [route analysis](document-save-routes-analysis.md) and the

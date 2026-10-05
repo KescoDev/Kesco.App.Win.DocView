@@ -786,6 +786,9 @@ adapter B10; desktop/web selection exchange использует B09 HTTP sessio
 [Явное завершение частичного сохранения на стенде](features/document-save-completion-continuation-assignment.md)
 — новая review/approval без повторной отправки файла и без native retry workflow.
 
+[Trusted fax fixture composition](features/document-save-fax-fixtures-assignment.md)
+— inspected source provisioning, повтор только чтением и конечное runtime shutdown.
+
 1. Описать границы client temp → archive Temp → DB transaction → server file
    operation → metadata/links/persons → post-save work/message/navigation.
    Для каждого шага: владелец, commit point, повтор, probe результата, cleanup.

@@ -337,3 +337,9 @@ private namespace. Immutable attempt captures precede effects; current canonical
 content and targets are rechecked, confirmed groups skipped, and actual prefixes
 retained. No native SQL continuation or file replay is enabled. Whole-stage tests
 and recovery-window integration remain pending.
+
+StandFaxAcquisitionFixtures composes trusted TIF/PDF fixtures with independently
+inspected temporary leases and persistent registered source seals. Its bounded
+queue is runtime-owned/drained before provider disposal. Repeats verify old durable
+evidence without reading the original path; unsealed prior intent never recopies.
+Synthetic facts and paths stay out of logs; native fax acquisition is not enabled.

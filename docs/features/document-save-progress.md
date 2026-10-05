@@ -6,8 +6,8 @@
 список и не означают functional/production parity.
 
 - Довести оставшуюся доступную логику маршрутов; никакого повторного файлового
-  dispatch при неизвестном исходе. Подключить trusted acquisition
-  fixture composition; изменённый локальный факс пока требует отдельного владельца.
+  dispatch при неизвестном исходе. Изменённый локальный факс пока требует отдельного
+  владельца; native acquisition/file discovery остаётся отдельной capability.
 - Подключить конкретные окна/команды SaveAll, SavePart, ChangeFile, CopyImage,
   AddDB/Similar, выбор судьбы остатка, отдельную копию и recovery. Затем привести
   композицию к legacy; portable ViewModels ещё не означают desktop integration.
@@ -22,6 +22,18 @@
   TIFF/PDF, отзывчивость, cancellation/close/restart и устойчивую partial recovery.
 - Отладить найденное, обновить evidence/limitations реестра и перейти к B14.
   Закрытие доступной stand capability не должно заявлять неподтверждённую parity.
+
+Trusted stand fax fixture composition05.10.2026: runtime now owns a bounded async
+provisioning queue using actual inspected provider leases and original source
+intent/seal operations. Repeats verify durable source without reopening input;
+pending unsealed evidence refuses another copy. Source/working cleanup are separate;
+root dirty-close refusal retains the service, accepted shutdown drains it before
+provider teardown. [Assignment](document-save-fax-fixtures-assignment.md).
+Only synthetic stand capability; no native acquisition/save authority or new stage
+functional/crash/UNC/GUI acceptance claimed.
+Validation: focused format/verify passed; full Release0warnings/errors4.40s;
+35existing architecture/MVVM/editor-state regressions PASS/0SKIP/0FAIL1s and plan
+consistency passed. Fixture/worker/lost-response/restart runtime acceptance pending.
 
 Explicit partial-completion logic05.10.2026: optional standalone port and portable
 MVVM review current exact content, original person/link/fax identities and refreshed
