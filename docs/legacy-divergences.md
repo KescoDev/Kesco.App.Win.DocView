@@ -865,6 +865,11 @@ default/fallback/activity effects. Рекомендация агента «чт�
 
 ## DIV-035 — защита списка закреплённых DocumentNode от потери чужих изменений (B09.01)
 
+Agent A remediation 05.10.2026: прежняя client transaction не разрешена текущим
+требованием сохранить server pattern. Запись возвращается в vwНастройки через
+original autocommit; captured checks — advisory, не lease/atomic preflight.
+Unknown response блокирует повтор. Задание: features/agent-a-contract-restoration.md.
+
 Источники: `FolderTree.AddDocumentNode`, `DocumentNode.delItem_Click`,
 `UserSettings.LinkDocIDs/Save`: изменение локальной коллекции и сохранение настроек
 не защищает список от одновременного редактирования другим окном. Выбор Codex
@@ -1320,6 +1325,11 @@ defaults восстанавливаются; simulator exact employee-only recei
 
 ## DIV-060 — Восстановление общих папок с отдельной областью полномочий
 
+Agent A remediation 05.10.2026: native membership writes должны использовать
+original vwДокументыВРаботе, без base-table bypass и outer transaction.
+Shared grant сам по себе не разрешает обойти refusal исходного view. Отдельные
+эффекты могут сохраниться; partial/unknown требует reconciliation, без retry.
+
 Решение Codex по делегированию до реализации B05.04, 02.10.2026. Legacy отключил
 shared loaders, а SharedFolderDALC/WorkNode путают current recipient и actual owner.
 Восстанавливаем отдельный shared root и typed context; объединяем наследуемые
@@ -1528,6 +1538,11 @@ Schema/procedures неизменны. Статус: source/решение; provi
 
 ## DIV-071 — Проверка страны учитывает все выбранные лица
 
+Agent A remediation 05.10.2026: позднее прямое требование пользователя сохранить
+server pattern заменяет агентский выбор EXISTS ниже. Native provider возвращает
+original TOP1 scalar/checkin relation; zero/no-row mapping и отсутствие ORDER BY
+сохраняются. Улучшенный simulator predicate не выдаётся за native contract.
+
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
 PersonDALC.CheckPersonsCountry использует TOP 1 без ORDER BY среди территорий,
 отличных от России. При наличии неизвестной территории 0 вместе с известной
@@ -1728,6 +1743,11 @@ server rights/autodate/audit не компенсируются клиентом.
 [Source assignment](features/document-link-pattern-restoration.md).
 
 ## DIV-079 — Дочерняя веб-форма получает явный договор и корректные параметры
+
+Agent A remediation 05.10.2026: native provider возвращает original GetSlaveType
+TOP1 scalar без расширения до полного server candidate set. Native UI получает
+максимум один actual contract; URI docid/contractid separation сохраняется.
+Старое all-candidates решение ниже историческое; текущий SQL contract имеет приоритет.
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
 DocTypeDALC.GetSlaveType фактически возвращает ID договора, а не типа: TOP 1 без

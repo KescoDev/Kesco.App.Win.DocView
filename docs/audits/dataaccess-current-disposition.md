@@ -161,3 +161,18 @@ pending native boundaries documented. Five initial rows require remediation:
 production parity. All other Preserved verdicts are source conclusions with test
 gaps above, not a blanket live contract PASS. No behavior code changed in Step01.
 Agent B's three reserved roots: zero changes.
+
+## Step02 — текущая remediation disposition
+
+034/035: **Violation fixed, source + focused SQL verified**. Preferences/pins
+пишутся в vwНастройки через ExecuteNonAtomicAsync без write locks/transaction.
+SID фильтруется самим view (такой колонки в выдаче нет); captured condition
+проверяется также самим UPDATE. Pins используют ANSI VarChar исходного CSV.
+Missing/lost/cancelled response после admission даёт uncertain exception,
+0 автоматических повторов. Initial sp_Настройки сохранён.
+
+Catalog focused set с DOCVIEW_TEST_SQL=1: **34 PASS/0 SKIP/0 FAIL,30s**.
+Предшествующий запуск25 FAIL/9 PASS выявил ошибочный WHERE SID на view в первой
+правке; она исправлена, все34 повторены. Начальный opt-out8 PASS/23 SKIP не был
+SQL evidence. Тестовый rollback принадлежит stand fixture, production executor
+не получил outer transaction. Production/SQL2008R2/GUI parity не повышается.
