@@ -27,13 +27,17 @@ The [DIV contract audit](../../docs/audits/div-dataaccess-contracts.md) found ou
 contract changes in earlier adapters described below. Their previous stand acceptance
 does not establish conformity to the current original DataAccess-contract rule.
 
-B11 SqlDocumentPropertyStore reads an exact-origin full snapshot and conditionally
-saves requisites plus editable people in one DataAccess transaction. Serializable
-reads and raw-dependency locks compensate for legacy authorization NOLOCK functions;
-all person/signature revisions and type/country facts are rechecked before DML.
-Original writable views/triggers normalize numbers and own audit/rights/notifications.
-Receipts preserve raw dates and expose reduced capabilities if an intentional edit
-leaves the captured catalog/filter. No schema changes. Runtime/stage coverage is pending.
+B11 SqlDocumentPropertyStore reads an exact-origin full snapshot and performs original
+separate vwДокументы metadata then vwЛицаДокументов person commands through the
+nontransactional executor. Read-only full-revision/rights/facts checks are not atomic
+write authority. DocumentPersonSql preserves individual ordered inserts and original
+signature-date guard; server audit/defaults/rights/replication stay server-owned.
+Independent ten-second authorized receipts preserve actual normalization/raw dates
+and survive late cancellation. Partial failures carry verified Metadata/Persons bits,
+never fake rollback/replay or a whole-action history receipt. Catalog/query receipts
+use a newly authorized pinned card; Work/Shared retain exact constraints. B13 required
+finalization shares the same original persons builder. No schema changes.
+[Restoration assignment](../../docs/features/document-properties-pattern-restoration.md).
 
 SqlDocumentSignatureStore reuses sp_ПодписиДокумента's display/output contract,
 including creator/editor pseudo-rows. Mutations lock/check full property, content,
@@ -397,7 +401,7 @@ SqlElectronicFormCreationReader uses named form-present types and the original
 service-contract/auto-payment basis join, paged deterministically. URLs code 14
 is only a configured handoff, never a database save. Hidden contracts remain absent.
 SQL2008R2 syntax is targeted; B11 rollback-only local runtime tests now cover the
-original property/signature/link procedures and their actual receipts, atomic
+original property/signature/link operations and their actual receipts, whole-action
 history and hidden Similar filtering. Empty XML sets map to explicit empty roots;
 missing image/form revisions never receive that fallback. Synthetic document 125
 has lasting persons 1/2, respecting the original last-person trigger; GUI fixture

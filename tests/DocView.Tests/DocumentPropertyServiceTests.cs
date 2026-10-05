@@ -16,6 +16,7 @@ public sealed class DocumentPropertyServiceTests
         internal DocumentPropertyFacts? CurrentFacts = Facts();
         internal int Saves;
         internal bool Denied, ThrowOnWrite, MissingReceipt;
+        internal DocumentPropertyConfirmedSteps PartialFailure;
         internal Func<CancellationToken, Task>? BeforeRead;
         public async Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int id, CancellationToken token)
         { if (BeforeRead is not null) await BeforeRead(token); token.ThrowIfCancellationRequested(); return Denied ? null : Current; }
@@ -24,6 +25,11 @@ public sealed class DocumentPropertyServiceTests
         public Task<DocumentPropertyWrite> SaveAsync(DocumentReadContext context, DocumentPropertyReview review, CancellationToken token)
         {
             token.ThrowIfCancellationRequested(); Saves++; if (ThrowOnWrite) throw new IOException("Test transport receipt lost");
+            if (PartialFailure != DocumentPropertyConfirmedSteps.None)
+            {
+                Current = Current! with { Values = review.Validation.Candidate };
+                throw new DocumentPropertyException("PartialFixture", true, PartialFailure);
+            }
             return Task.FromResult(new DocumentPropertyWrite(DocumentPropertyWriteOutcome.Saved, MissingReceipt ? null : Current! with { Values = review.Validation.Candidate }));
         }
     }

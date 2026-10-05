@@ -93,6 +93,15 @@ source-based заданий и повторной проверки зависи�
 
 ### Исправление явных нарушений после уточнения правила, 05.10.2026
 
+- DIV-067/076: native metadata+persons client transaction удалена; original
+  vwДокументы UPDATE six fields → separate original ordered vwЛицаДокументов
+  DELETE/individual INSERT, safe independently verified partial mask. B13 persons
+  finalization использует тот же original view builder: physical-table target
+  исправлен. Read-only full baseline/rights guards не выдаются за atomic authority;
+  history/quarantine не выдумывает rollback. [Задание](../features/document-properties-pattern-restoration.md),
+  82 focused regressions PASS/0SKIP8s, SQL effects rollback-only. Native properties
+  GUI PASS76.3s/actual exit0, owned documents125/126 Restored=true. Production/
+  SQL2008R2 parity и остальные исторические findings этим не объявляются устранёнными.
 - DIV-075/078: restored native graph RPC/return observation и general creation,
   original autocommit view deletion/order; own Graph и outer serializable/range
   locks удалены. Native desktop не создаёт field links вне active original route.

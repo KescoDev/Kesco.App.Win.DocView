@@ -6,7 +6,7 @@ using Fixture = DocView.Tests.SubstitutionSqlStandTests.Fixture;
 
 namespace DocView.Tests;
 
-/// <summary>B11 rollback-only real SQL mapping/CAS tests on the guarded synthetic stand, with original business triggers.</summary>
+/// <summary>B11 rollback-only real SQL mapping/preflight tests on the guarded synthetic stand, with original business triggers.</summary>
 [Collection("SQL stand")]
 public sealed class DocumentPropertiesSqlStandTests
 {
@@ -48,11 +48,11 @@ public sealed class DocumentPropertiesSqlStandTests
         Assert.Equal("DOCVIEW-TEST-v1:B11 concurrent", (await service.ReadAsync(Scope, 125, default))!.Values.Description);
     }
     [SqlStandFact]
-    public async Task MetadataAndEditablePersonsAreOneRollbackableActionWithCanonicalReceipt()
+    public async Task MetadataThenEditablePersonsReturnCanonicalReceiptUnderExternalRollbackIsolation()
     {
         await using var db = await Fixture.CreateAsync(); await SeedPeopleAsync(db); var service = Service(db); var before = (await service.ReadAsync(Scope, 125, default))!;
         await db.ExecuteAsync("SAVE TRANSACTION BeforeProperties");
-        var draft = DocumentPropertyRulesTests.Draft(before) with { EditablePersonIds = [2], Values = before.Values with { Description = "DOCVIEW-TEST-v1:B11 people atomic" } };
+        var draft = DocumentPropertyRulesTests.Draft(before) with { EditablePersonIds = [2], Values = before.Values with { Description = "DOCVIEW-TEST-v1:B11 people separate" } };
         var review = (await service.ReviewAsync(Scope, before, draft, default))!; Assert.True(review.Validation.IsValid);
         var result = await service.SaveAsync(review, review.Validation.Confirmations, default); Assert.Equal(DocumentPropertyWriteOutcome.Saved, result.Outcome);
         Assert.Equal(2, Assert.Single(result.Snapshot!.Persons).PersonId); Assert.Equal(draft.Values.Description, result.Snapshot.Values.Description);
@@ -70,7 +70,7 @@ public sealed class DocumentPropertiesSqlStandTests
         Assert.Equal(DocumentPropertyWriteOutcome.Denied, (await service.SaveAsync(review, review.Validation.Confirmations, default)).Outcome);
     }
     [SqlStandFact]
-    public async Task ActualImageSignatureLocksRequisitesWhileDescriptionRemainsAnAtomicAllowedEdit()
+    public async Task ActualImageSignatureLocksRequisitesWhileDescriptionRemainsAnAllowedEdit()
     {
         await using var db = await Fixture.CreateAsync(); var service = Service(db);
         var scope = new DocumentSignatureScope(Scope, 125, (await new SqlDocumentContentReader(db, Environment.MachineName).ReadAsync(Scope, 125, default))!.Images[0].ImageId);

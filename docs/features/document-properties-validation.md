@@ -1,5 +1,24 @@
 # B11.01 — проверка реквизитов, подписей, связей и веб-форм
 
+## Текущая корректировка server-visible patterns05.10.2026
+
+По [заданию восстановления](document-properties-pattern-restoration.md) native
+properties/person writes разделены и возвращены к vwДокументы/vwЛицаДокументов,
+без новой client transaction. Full preflight не означает atomic CAS. Историческая
+atomicity формулировка ниже описывает предыдущую реализацию и не является
+текущим контрактом. 82 focused tests PASS/0SKIP8s: real SQL separate-step/fault/
+cancel/revoke/receipt tests с external rollback, property/rules/history/link и
+portable partial-status quarantine и отказ от unsafe empty-person branch.
+Full Release0warnings/errors4.16s, focused format/verify PASS. Native SQL GUI
+PASS76.3s/actual exit0, eight checks; documents125/126 Restored=true. TEMP artifacts:
+`docview-properties-ui-f1bd2f664f504367ac5dab06ebebcb2a`. GUI metadata не
+симулированы; same-timestamp competing input — fixture injection. New partial
+warning state проверен portable MVVM test, не этим GUI. Production/SQL2008R2 parity
+не подтверждается. First rare-branch fixture неправильно задавал server-owned
+audit timestamps; исправлен с сохранением triggers и external rollback, final82 PASS.
+
+## Историческая приёмка03.10.2026
+
 Проверка 03.10.2026 по [заданию B11](document-properties-assignment.md).
 Базовый legacy: `docView_old` cda8bc4; современная ветка `codex/docview-rewrite`.
 Статус: StandVerified; локальная проверка логики, SQL, visual и GUI выполнена.

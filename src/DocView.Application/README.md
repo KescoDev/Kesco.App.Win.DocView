@@ -261,8 +261,9 @@ surface independently; there are no implicit writes on opening or loading names.
 
 B11 DocumentPropertyService owns read/review/confirmed-save orchestration through
 IDocumentPropertyStore. Confirmations bind to immutable input and facts; full
-snapshot conflict retains the draft. Provider rechecks/locks through atomic commit.
-Writes never retry, and uncertain cancellation/commit outcomes require reconciliation.
+snapshot conflict retains the draft. Native provider preserves original independent
+metadata/person writes; preflights do not promise atomic authority. Safe confirmed
+step masks survive later failure. Writes never retry; partial/unknown outcomes require reconciliation.
 Portable action/chooser state is implemented; View wiring and stage tests/SQL/GUI are pending.
 
 DocumentSignatureService rechecks full scope/content/employee/financial reviews
@@ -277,7 +278,7 @@ add/delete/order receipts describe actual relations after source trigger effects
 Native providers use original graph/procedure and view mutations with their own
 effect boundaries. A separate current preflight is not an atomic authorization
 promise; failed/lost responses require explicit reconciliation before replay.
-DocumentActionHistoryService replays atomic metadata/person actions and own signatures
+DocumentActionHistoryService replays whole metadata/person actions and own signatures
 through current rights and conditional providers. WorkHistory shares these LIFO stacks
 with placement/message actions; redo updates actual signature IDs/dates. Financial or
 foreign signature removal has no safe undo and clears redo. Property replay warnings

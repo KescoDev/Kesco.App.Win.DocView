@@ -1,5 +1,10 @@
 # B11.01 — реквизиты, связи, подписи и защита
 
+Текущее native исправление server-visible patterns05.10.2026:
+[исходные раздельные записи реквизитов/лиц](document-properties-pattern-restoration.md).
+Оно заменяет историческую atomic-store формулировку ниже; partial effects не
+выдаются за rollback. Runtime proof исправления отслеживается отдельно от старой приёмки.
+
 Обязательное дополнение [migration-agent-plan](../migration-agent-plan.md#16-b11--свойства-формы-связи-подписи-и-защита).
 Baseline: `docView_old` cda8bc4; исходники CP1251 читать с явной encoding.
 Статус 03.10.2026: B10 и B11 приняты на локальном стенде (StandVerified).

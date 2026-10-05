@@ -257,7 +257,12 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         { if (attemptedWrite) reservation.MarkUncertain(); State = attemptedWrite ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing; Status = attemptedWrite ? "Состояние записи требует проверки." : "Сохранение отменено."; }
         catch (DocumentPropertyException error)
-        { if (error.MayHaveCommitted) reservation.MarkUncertain(); State = error.MayHaveCommitted ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing; Status = error.Message; }
+        {
+            if (error.MayHaveCommitted) reservation.MarkUncertain();
+            State = error.MayHaveCommitted ? DocumentPropertyEditorState.Uncertain : DocumentPropertyEditorState.Editing;
+            Status = error.ConfirmedSteps.HasFlag(DocumentPropertyConfirmedSteps.Metadata) ?
+                "Реквизиты записаны. Сохранение лиц не подтверждено. Обновите данные перед повторным действием." : error.Message;
+        }
         catch
         {
             bool confirmed = LastReceipt?.Outcome is DocumentPropertyWriteOutcome.Saved or DocumentPropertyWriteOutcome.Unchanged;

@@ -12,7 +12,7 @@ tЛицаДокументов_Del/InsUpd, vwФаксы и tФаксы_Изобр
 ## Исходные серверные операции
 
 - После подтверждённых doc/image IDs SetDocPersons выполняет один autocommit
-  batch: DELETE ЛицаДокументов для этого документа, Положение=0, отсутствующих
+  batch: DELETE **vwЛицаДокументов** для этого документа, Положение=0, отсутствующих
   в выбранных лицах и не защищённых подписью с Дата=Изменено. Затем **по порядку**
   отдельные IF NOT EXISTS(any position, NOLOCK) → INSERT(КодДокумента,КодЛица).
   Не писать Положение/Изменил/Изменено: defaults/triggers владеют ими, правами
@@ -33,6 +33,11 @@ tЛицаДокументов_Del/InsUpd, vwФаксы и tФаксы_Изобр
   исходный composite PK допускает несколько разных изображений.
 
 ## Реализация в существующем B13 протоколе
+
+Уточнение05.10.2026: constructor/constants DocumentDALC подтверждают view target,
+а не physical table. Shared DocumentPersonSql теперь используется B11 и B13 по
+[source-based restoration](document-properties-pattern-restoration.md).
+View filter current directory codes сохраняется; new column writes отсутствуют.
 
 1. Application finalizer вызывает provider ports в этом порядке, без WPF,
    filesystem или DataAccess. Один active+16waiting, конечный2min deadline

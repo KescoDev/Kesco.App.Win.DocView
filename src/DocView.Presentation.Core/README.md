@@ -284,7 +284,9 @@ on the stand; production limits are recorded in document-content-progress.md.
 B11 DocumentPropertiesViewModel owns immutable input, field availability, sequential
 named confirmations and single-write commands. Its portable interaction port returns
 explicit cancel/edit/accept/no-number decisions. Conflict preserves input; uncertain
-writes require successful explicit reload. All commands are observed and drained
+writes require successful explicit reload. Verified first-step metadata plus failed
+persons shows partial status and quarantines whole-action history without a retry.
+All commands are observed and drained
 on close. SimilarDocumentsViewModel keeps a bounded visible page and explicit
 keep-own/cancel/merge-to-B13 decision. DocumentPropertyPersonsViewModel coalesces
 viewport reads with one active and one pending request, cancelling obsolete dates

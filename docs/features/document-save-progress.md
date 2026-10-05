@@ -105,3 +105,9 @@ pending; этот срез не означает успешный SimulatorArchi
 0warnings/errors24.91s,42 existing architecture/logging/compliance/startup
 regressions PASS/0SKIP1s, plan consistency PASS. New B13 functional/crash/UNC/GUI
 tests пока не выполнялись; stage остаётся InProgress.
+
+Проверка original write targets05.10.2026: SetDocPersons native target исправлен
+с physical table на original **vwЛицаДокументов**, shared ordered builder с B11.
+Это source-based defect fix ([задание](document-properties-pattern-restoration.md)),
+не новый B13 functional test cycle. B11 restoration82 regressions/finite native
+GUI прошли; целиком B13/runtime stand canonical save по-прежнему pending.

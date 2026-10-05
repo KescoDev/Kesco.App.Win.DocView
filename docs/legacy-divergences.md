@@ -1423,6 +1423,18 @@ comparison под locks; конфликт сохраняет draft и требу
 derived/signed persons и server triggers сохраняются. Schema не меняется.
 Статус: source analysis/решение; provider/GUI/test acceptance ещё не выполнены.
 
+Уточнение05.10.2026 по финальному указанию пользователя: client transaction
+metadata+persons отменяется как нарушение original server-visible pattern.
+SetDocProperties → SetDocPersons остаются самостоятельными original operations,
+vwДокументы/vwЛицаДокументов и исходные column sets; audit/defaults/server triggers
+не заменяются. Full baseline/rights checks — read-only preflight, не atomic CAS.
+Отдельные independent verified receipts и safe Metadata/Persons mask сохраняют
+частично совершённое действие; later failure/cancel требует reload, без replay.
+История возможна только после полного подтверждения. Empty editable selection
+с signed position0 rows получает ReviewRequired до writes, потому что original
+empty branch удаляет их без signature guard. Это client refusal, не новая запись.
+Источник и проверка: [задание восстановления](features/document-properties-pattern-restoration.md).
+
 ## DIV-068 — Cancel проверки номера не продолжает сохранение
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
@@ -1583,6 +1595,12 @@ UndoRedoCommands.EditDocProp/RedoEditDocProp и AddPerson/RemovePerson выпо�
 предоставляет права. Изменение другим действием не перезаписывается. Audit/derived
 persons восстанавливаются только исходными triggers, не поддельными timestamps.
 Статус: решение до implementation; tests/GUI pending.
+
+Уточнение05.10.2026: whole user-action history сохраняется, но native replay
+исполняет original separate metadata/person commands (DIV-067 уточнение).
+Новая общая transaction запрещена; partial/unknown receipt не добавляется в
+history и блокирует дальнейший replay до явного перечитывания. Audit/signature/
+derived roles не восстанавливаются прямыми writes.
 
 ## DIV-077 — История подписи сохраняет scope, employee-for и безопасные границы
 

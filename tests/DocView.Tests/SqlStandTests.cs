@@ -108,3 +108,13 @@ internal sealed class SqlStandFactAttribute : FactAttribute
         if (Environment.GetEnvironmentVariable("DOCVIEW_TEST_SQL") != "1") Skip = "Set DOCVIEW_TEST_SQL=1 for localhost synthetic-stand checks; folder tests restore their fixture names.";
     }
 }
+
+/// <summary>Explicit opt-in for parameterized real-SQL regressions; every case also verifies the owned synthetic stand.</summary>
+internal sealed class SqlStandTheoryAttribute : TheoryAttribute
+{
+    public SqlStandTheoryAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("DOCVIEW_TEST_SQL") != "1")
+            Skip = "Set DOCVIEW_TEST_SQL=1 for localhost synthetic-stand checks with fixture rollback.";
+    }
+}

@@ -9,10 +9,11 @@ using DocView.Domain;
 namespace DocView.Persistence.SqlServer;
 
 /// <summary>B11 exact-origin property persistence; DataAccess alone owns connections, readers, transactions and SQL diagnostics.</summary>
-/// <remarks>SQL2008R2 syntax, original writable views/triggers and server audit. A write uses one serializable batch
-/// inside the executor's transaction, compares full baseline, rechecks type/country/selection facts and returns canonical
-/// post-trigger state. No implicit retry. Production SQL2008R2 runtime and complete B11 acceptance are pending.</remarks>
-public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor database) : IDocumentPropertyStore
+/// <remarks>SQL2008R2 syntax and original vwДокументы/vwЛицаДокументов write targets. Full-revision/rights checks are
+/// read-only preflights, followed by separate original autocommit commands and independent ten-second receipts.
+/// Server triggers own normalization/audit/rights. Partial effects are retained in safe exceptions; no outer
+/// transaction, set-based person insertion or retry. Production SQL2008R2 runtime remains a separate gate.</remarks>
+public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor database) : IDocumentPropertyStore
 {
     /// <inheritdoc />
     public async Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token)
@@ -49,35 +50,110 @@ public sealed class SqlDocumentPropertyStore(ITransactionalDatabaseExecutor data
         var original = review.Original;
         if (original.Persons.IsDefault || original.Persons.Length > 1024 || original.Signatures.IsDefault || original.Signatures.Length > 4096)
             throw new ArgumentException("Invalid property baseline.", nameof(review));
-        var values = Parameters(context, original.DocumentId, out var prelude, out var filter);
-        AddExpected(values, original);
         var candidate = review.Validation.Candidate;
-        DateTime? newDate = candidate.Date == original.Values.Date ? original.PersistedDate : candidate.Date?.ToDateTime(TimeOnly.MinValue);
-        Put(values, "New", candidate, newDate);
-        values["PersonsXml"] = Selection(review.Draft.EditablePersonIds);
-        values["ExpectedHasName"] = review.Facts.HasCustomName; values["ExpectedCountry"] = review.Facts.CountryConfirmationRequired;
-        var sql = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;" + DocumentPropertySql.Actor + DocumentPropertySql.WriteLocks + DocumentPropertySql.AuthorityLocks(context) + prelude + $"""
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
-            IF ({DocumentPropertySql.Allowed(context)})<>127 RETURN;
-            DECLARE @PropertyOutcome int=0;
-            """ + DocumentPropertySql.Compare + $"""
-            IF @PropertyOutcome=2 BEGIN {DocumentPropertySql.Snapshot(context, filter)} RETURN; END;
-            """ + DocumentPropertySql.Selections + $"""
-            IF @PersonsAuthorized=0 OR NOT EXISTS(SELECT 1 FROM @Selected) OR
-              NOT EXISTS(SELECT 1 FROM dbo.ТипыДокументов WHERE КодТипаДокумента=@NewType AND
-                CASE WHEN NameExist=1 THEN 1 ELSE 0 END=@ExpectedHasName) OR @Country<>@ExpectedCountry
-              BEGIN SET @PropertyOutcome=4; {DocumentPropertySql.Snapshot(context, filter)} RETURN; END;
-            """ + DocumentPropertySql.ReadonlyGuard + $"""
-            IF @PropertyOutcome=3 BEGIN {DocumentPropertySql.Snapshot(context, filter)} RETURN; END;
-            """ + DocumentPropertySql.Write + DocumentPropertySql.Snapshot(context, filter, receipt: true);
-        IReadOnlyList<PropertyRow> rows;
-        try { rows = await database.WriteAsync<PropertyRow>("Properties.Save", sql, values, token).ConfigureAwait(false); }
-        catch (DatabaseFailureException error) { throw new DocumentPropertyException(error.OperationId.ToString(), error.CommitOutcomeUnknown); }
-        if (rows.Count == 0) return new(DocumentPropertyWriteOutcome.Denied);
-        var snapshot = Snapshot(rows, original.DocumentId)!;
-        if (!Enum.IsDefined(typeof(DocumentPropertyWriteOutcome), rows[0].Outcome)) throw new InvalidDataException("Invalid property outcome.");
-        return new((DocumentPropertyWriteOutcome)rows[0].Outcome, snapshot);
+        var current = await ReadAsync(context, original.DocumentId, token).ConfigureAwait(false);
+        if (current is null || current.ActorId != original.ActorId || current.AllowedFields != DocumentPropertyFields.All)
+            return new(DocumentPropertyWriteOutcome.Denied);
+        if (!original.HasSameRevision(current)) return new(DocumentPropertyWriteOutcome.Conflict, current);
+        var facts = await ReadFactsAsync(context, original.DocumentId, review.Draft, token).ConfigureAwait(false);
+        if (facts is null) return new(DocumentPropertyWriteOutcome.Denied);
+        var validation = DocumentPropertyRules.Review(current, review.Draft, facts, DateOnly.FromDateTime(DateTime.Today));
+        if (facts != review.Facts || !validation.IsValid || validation.Candidate != candidate)
+            return new(DocumentPropertyWriteOutcome.ReviewRequired, current);
+        bool metadataChanged = candidate != current.Values;
+        var selected = review.Draft.EditablePersonIds;
+        bool personsChanged = !current.Persons.Where(person => person.Position == 0 && !person.SignatureProtected)
+            .Select(person => person.PersonId).ToHashSet().SetEquals(selected);
+        if (personsChanged && selected.IsEmpty && current.Persons.Any(person => person.Position == 0 && person.SignatureProtected))
+            return new(DocumentPropertyWriteOutcome.ReviewRequired, current);
+        if (!metadataChanged && !personsChanged) return new(DocumentPropertyWriteOutcome.Unchanged, current);
+        var confirmed = DocumentPropertyConfirmedSteps.None; bool dispatched = false;
+        var receiptOrigin = ReceiptOrigin(context, original.DocumentId);
+        try
+        {
+            if (metadataChanged)
+            {
+                token.ThrowIfCancellationRequested();
+                DateTime? newDate = candidate.Date == original.Values.Date ? original.PersistedDate : candidate.Date?.ToDateTime(TimeOnly.MinValue);
+                var values = new Dictionary<string, object?>
+                {
+                    ["DocID"] = original.DocumentId,
+                    ["TypeID"] = candidate.TypeId,
+                    ["Name"] = candidate.Name,
+                    ["Number"] = candidate.Number,
+                    ["Protected"] = candidate.Protected ? (byte)1 : (byte)0,
+                    ["Descr"] = candidate.Description
+                };
+                if (newDate is { } date) values["Date"] = date;
+                string sql = $"""
+                    UPDATE vwДокументы SET КодТипаДокумента=@TypeID,НазваниеДокумента=@Name,НомерДокумента=@Number,
+                      ДатаДокумента={(newDate is null ? "NULL" : "@Date")},Защищен=@Protected,Описание=@Descr WHERE КодДокумента=@DocID;
+                    SELECT 1 AS Responded;
+                    """;
+                dispatched = true;
+                RequireResponse(await database.ExecuteNonAtomicAsync<WriteResponse>("Properties.Metadata", sql, values, token).ConfigureAwait(false));
+                var after = await ObserveAsync(receiptOrigin, original.DocumentId, original.ActorId, "Properties.Metadata.Receipt").ConfigureAwait(false);
+                // Original tДокументы_InsUpd normalizes only SQL spaces in the persisted number.
+                string number = candidate.TypeId is 2140 or 2144 ? candidate.Number.Replace(" ", "", StringComparison.Ordinal) : candidate.Number;
+                var normalized = candidate with { Number = number.Trim(' ') };
+                if (after.Values != normalized || after.PersistedDate != newDate ||
+                    !current.Persons.SequenceEqual(after.Persons) || !current.Signatures.SequenceEqual(after.Signatures))
+                    throw new InvalidDataException("Metadata receipt does not match the original action.");
+                current = after; confirmed |= DocumentPropertyConfirmedSteps.Metadata;
+            }
+            if (personsChanged)
+            {
+                token.ThrowIfCancellationRequested();
+                var latest = await ReadAsync(receiptOrigin, original.DocumentId, token).ConfigureAwait(false);
+                if (latest is null || !current.HasSameRevision(latest)) throw new InvalidDataException("Intermediate property authority changed.");
+                var command = DocumentPersonSql.Build(original.DocumentId, selected);
+                dispatched = true;
+                RequireResponse(await database.ExecuteNonAtomicAsync<WriteResponse>("Properties.Persons", command.Sql, command.Values, token).ConfigureAwait(false));
+                var after = await ObserveAsync(receiptOrigin, original.DocumentId, original.ActorId, "Properties.Persons.Receipt").ConfigureAwait(false);
+                if (!SameMetadata(current, after) || !current.Signatures.SequenceEqual(after.Signatures) ||
+                    selected.Any(id => !after.Persons.Any(person => person.PersonId == id)) ||
+                    after.Persons.Any(person => person.Position == 0 && !person.SignatureProtected && !selected.Contains(person.PersonId)) ||
+                    current.Persons.Where(person => person.Position != 0 || person.SignatureProtected).Any(person => !after.Persons.Contains(person)))
+                    throw new InvalidDataException("Persons receipt does not match the original action.");
+                current = after; confirmed |= DocumentPropertyConfirmedSteps.Persons;
+            }
+            return new(DocumentPropertyWriteOutcome.Saved, current);
+        }
+        catch (DocumentPropertyException) { throw; }
+        catch (Exception error) when (dispatched)
+        {
+            string reference = error is DatabaseFailureException failure ? failure.OperationId.ToString("N") : Guid.NewGuid().ToString("N");
+            throw new DocumentPropertyException(reference, true, confirmed);
+        }
     }
+
+    /// <summary>Observes normal original completion independently of late caller cancellation; no raw write response is canonical proof.</summary>
+    private async Task<DocumentPropertySnapshot> ObserveAsync(DocumentReadContext origin, int id, int actorId, string operation)
+    {
+        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var values = Parameters(origin, id, out var prelude, out var filter);
+        var rows = await database.QueryAsync<PropertyRow>(operation, DocumentPropertySql.Actor + prelude +
+            "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(origin, filter), values, observation.Token).ConfigureAwait(false);
+        var after = Snapshot(rows, id);
+        return after is not null && after.ActorId == actorId && after.AllowedFields == DocumentPropertyFields.All ? after :
+            throw new InvalidDataException("Original property operation lacks an authorized receipt.");
+    }
+
+    /// <summary>Navigation filters may change through the action; Work/Shared never acquire broader receipt authority.</summary>
+    private static DocumentReadContext ReceiptOrigin(DocumentReadContext origin, int id) => origin switch
+    { CatalogDocumentContext or SearchResultsContext => new DocumentNodeContext(id), _ => origin };
+
+    /// <summary>Persons triggers own their rows; document metadata and signature facts must survive unchanged.</summary>
+    private static bool SameMetadata(DocumentPropertySnapshot before, DocumentPropertySnapshot after) =>
+        before.Values == after.Values && before.PersistedDate == after.PersistedDate && before.SavedBy == after.SavedBy &&
+        before.SavedAt == after.SavedAt && before.ModifiedBy == after.ModifiedBy && before.ModifiedAt == after.ModifiedAt &&
+        before.HasElectronicData == after.HasElectronicData && before.HasCustomName == after.HasCustomName && before.AutoNumberMode == after.AutoNumberMode;
+
+    /// <summary>Only a complete normal response to every original statement may begin independent receipt observation.</summary>
+    private static void RequireResponse(IReadOnlyList<WriteResponse> rows)
+    { if (rows.Count != 1 || rows[0].Responded != 1) throw new InvalidDataException("Missing original property response."); }
+
+    private sealed record WriteResponse(int Responded);
 
     /// <summary>Shared B11 provider helper for exact-origin read parameters; returned values contain no connection/transaction.</summary>
     internal static Dictionary<string, object?> Parameters(DocumentReadContext context, int documentId, out string prelude, out string filter)

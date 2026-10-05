@@ -2,10 +2,11 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 property snapshots and one conditional metadata/person transaction; original triggers own normalization.</summary>
-/// <remarks>Used only by SqlDocumentPropertyStore. Write batches run inside DataAccess's transaction with serializable
-/// reads: full document/person/signature revisions and authorization ranges remain locked through commit. No DDL,
-/// NOLOCK, retry or client-generated audit fields. XML is bounded structured parameter data, never executable SQL.</remarks>
+/// <summary>Bounded SQL2008R2 property projections and shared provider comparison fragments; original triggers own normalization.</summary>
+/// <remarks>Property reads/B13 receipts share detached mapping. Original metadata/person writes are separate
+/// commands in SqlDocumentPropertyStore/DocumentPersonSql, without these lock fragments or an outer transaction.
+/// Signature providers still use the shared locks/comparison pending their own original-pattern review.
+/// XML is bounded structured parameter data, never executable SQL; no DDL or client audit assignment.</remarks>
 internal static class DocumentPropertySql
 {
     internal const string Actor = """
@@ -110,44 +111,4 @@ internal static class DocumentPropertySql
           SET @PropertyOutcome=2;
         """;
 
-    /// <summary>Final server-side permission defense for direct port calls, independent of Application preflight.</summary>
-    internal const string ReadonlyGuard = """
-        IF EXISTS(SELECT 1 FROM dbo.ПодписиДокументов WHERE КодДокумента=@DocumentId) AND
-          (@NewType<>@ExpectedType OR CONVERT(varbinary(max),@NewNumber)<>CONVERT(varbinary(max),@ExpectedNumber)
-            OR (@NewDate IS NULL AND @ExpectedDate IS NOT NULL) OR (@NewDate IS NOT NULL AND @ExpectedDate IS NULL)
-            OR @NewDate<>@ExpectedDate) SET @PropertyOutcome=3;
-        IF @ExpectedData=1 AND (@NewType<>@ExpectedType OR (@ExpectedAutoNumber=2 AND
-          CONVERT(varbinary(max),@NewNumber)<>CONVERT(varbinary(max),@ExpectedNumber))) SET @PropertyOutcome=3;
-        IF EXISTS(SELECT 1 FROM dbo.ПодписиДокументов WHERE КодДокумента=@DocumentId AND ТипПодписи<>101) AND
-          (CONVERT(varbinary(max),@NewName)<>CONVERT(varbinary(max),@ExpectedName) OR @NewProtection<>@ExpectedProtection) SET @PropertyOutcome=3;
-        IF EXISTS(SELECT 1 FROM @Input.nodes('/Persons/P') n(p) JOIN dbo.ЛицаДокументов original
-          ON original.КодДокумента=@DocumentId AND original.КодЛица=p.value('@Id','int')
-          WHERE original.Положение<>0 OR EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s
-            WHERE s.КодДокумента=original.КодДокумента AND s.Дата=original.Изменено)) SET @PropertyOutcome=3;
-        """;
-
-    internal const string Write = """
-        DECLARE @Changed bit=0;
-        IF @NewType<>@ExpectedType OR CONVERT(varbinary(max),@NewName)<>CONVERT(varbinary(max),@ExpectedName)
-          OR CONVERT(varbinary(max),@NewNumber)<>CONVERT(varbinary(max),@ExpectedNumber)
-          OR (@NewDate IS NULL AND @ExpectedDate IS NOT NULL) OR (@NewDate IS NOT NULL AND @ExpectedDate IS NULL) OR @NewDate<>@ExpectedDate
-          OR @NewProtection<>@ExpectedProtection OR CONVERT(varbinary(max),@NewDescription)<>CONVERT(varbinary(max),@ExpectedDescription)
-        BEGIN
-          UPDATE dbo.vwДокументы SET КодТипаДокумента=@NewType,НазваниеДокумента=@NewName,НомерДокумента=@NewNumber,
-            ДатаДокумента=@NewDate,Защищен=@NewProtection,Описание=@NewDescription WHERE КодДокумента=@DocumentId;
-          IF @@ROWCOUNT<>1 BEGIN RAISERROR('Property write identity mismatch',16,1); RETURN; END;
-          SET @Changed=1;
-        END;
-        DELETE p FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=@DocumentId AND p.Положение=0
-          AND NOT EXISTS(SELECT 1 FROM @Selected x WHERE x.PersonId=p.КодЛица)
-          AND NOT EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=p.КодДокумента AND s.Дата=p.Изменено);
-        IF @@ROWCOUNT>0 SET @Changed=1;
-        INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица)
-          SELECT @DocumentId,x.value('@Id','int') FROM @Input.nodes('/Persons/P') input(x)
-          WHERE NOT EXISTS(SELECT 1 FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=@DocumentId AND p.КодЛица=x.value('@Id','int'));
-        IF @@ROWCOUNT>0 SET @Changed=1;
-        SET @PropertyOutcome=CASE WHEN @Changed=1 THEN 0 ELSE 1 END;
-        IF (SELECT COUNT(*) FROM dbo.ЛицаДокументов WHERE КодДокумента=@DocumentId)>1024
-          BEGIN RAISERROR('Property person receipt capacity exceeded',16,1); RETURN; END;
-        """;
 }

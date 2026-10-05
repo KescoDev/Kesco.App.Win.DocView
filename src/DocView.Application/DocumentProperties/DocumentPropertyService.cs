@@ -5,22 +5,22 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Provider boundary for exact-origin property reads, current validation facts and atomic conditional writes.</summary>
-/// <remarks>No connection/transaction escapes the provider. Save locks/rechecks original fields/person/capability
-/// facts and authorization until commit; derived/signed persons and original trigger side effects are preserved.
-/// A transport/commit error can leave the outcome unknown, and must never trigger an automatic write retry.</remarks>
+/// <summary>Provider boundary for exact-origin reads, current validation facts and original separate property/person writes.</summary>
+/// <remarks>No connection/transaction escapes the provider. Full-revision/rights preflights do not promise atomic
+/// authorization across original server operations. Partial effects and transport uncertainty require reconciliation;
+/// neither cancellation nor a later failed step authorizes automatic retry or rollback claims.</remarks>
 public interface IDocumentPropertyStore
 {
     /// <summary>Returns the current immutable property baseline or null when this exact origin is no longer authorized.</summary>
     Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token);
     /// <summary>Resolves current type/country facts for the captured draft without writing or changing the found set.</summary>
     Task<DocumentPropertyFacts?> ReadFactsAsync(DocumentReadContext context, int documentId, DocumentPropertyDraft draft, CancellationToken token);
-    /// <summary>Atomically compares the full baseline and writes metadata plus editable position-zero people.</summary>
+    /// <summary>Rechecks the full baseline and performs original independent metadata/person commands with actual receipts.</summary>
     /// <returns>Committed canonical snapshot, a conflict/denied outcome, or unchanged snapshot for a no-op.</returns>
     Task<DocumentPropertyWrite> SaveAsync(DocumentReadContext context, DocumentPropertyReview review, CancellationToken token);
 }
 
-/// <summary>Property transaction outcome; conflict/denial are distinct from an unconfirmed commit.</summary>
+/// <summary>Whole property action outcome; conflict/denial are distinct from partial or unconfirmed effects.</summary>
 public enum DocumentPropertyWriteOutcome
 {
     /// <summary>The mutation committed and includes its actual normalized snapshot.</summary>
@@ -43,20 +43,36 @@ public sealed record DocumentPropertyReview(DocumentReadContext Context, Documen
 public sealed record DocumentPropertyWrite(DocumentPropertyWriteOutcome Outcome, DocumentPropertySnapshot? Snapshot = null,
     DocumentPropertyReview? Review = null);
 
+/// <summary>Independently verified original write groups; later failure cannot roll them back.</summary>
+[Flags]
+public enum DocumentPropertyConfirmedSteps
+{
+    /// <summary>No original write group has a confirmed canonical receipt.</summary>
+    None = 0,
+    /// <summary>Original six-field metadata update and independent receipt completed.</summary>
+    Metadata = 1,
+    /// <summary>Original ordered editable-person command and independent receipt completed.</summary>
+    Persons = 2
+}
+
 /// <summary>Safe failure for property operations; the owner must reconcile an uncertain write before retrying.</summary>
-public sealed class DocumentPropertyException(string reference, bool mayHaveCommitted) : Exception(
+public sealed class DocumentPropertyException(string reference, bool mayHaveCommitted,
+    DocumentPropertyConfirmedSteps confirmedSteps = DocumentPropertyConfirmedSteps.None) : Exception(
     mayHaveCommitted ? "Результат сохранения не подтверждён. Обновите реквизиты перед повторной записью." : "Не удалось выполнить операцию с реквизитами документа.")
 {
     /// <summary>Correlation reference to structured diagnostics, without document text or provider details.</summary>
     public string DiagnosticReference { get; } = reference;
     /// <summary>True when a write may already have committed; cancellation also requires write reconciliation.</summary>
     public bool MayHaveCommitted { get; } = mayHaveCommitted;
+    /// <summary>Earlier verified effects, without properties/person values, SQL or provider exception details.</summary>
+    public DocumentPropertyConfirmedSteps ConfirmedSteps { get; } = confirmedSteps;
 }
 
 /// <summary>B11 property read/review/save orchestration, independent of UI and the database implementation.</summary>
 /// <remarks>The property ViewModel owns/awaits calls and serializes its commands. Service never captures a UI context.
-/// Reads have finite deadlines, writes never retry, approval binds to one immutable review, and provider CAS closes
-/// the final read/write race. Confirmation cancellation is handled before SaveAsync and therefore cannot mutate data.
+/// Reads have finite deadlines, writes never retry and approval binds to one immutable review. Provider preflights
+/// preserve original separate server boundaries; final trigger authority does not imply client atomic CAS.
+/// Confirmation cancellation happens before SaveAsync and therefore cannot mutate data.
 /// SQL provider and complete stage wiring/coverage are separately tracked in the B11 assignment.</remarks>
 public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogger<DocumentPropertyService> logger,
     TimeProvider? clock = null, TimeSpan? timeout = null)
@@ -75,7 +91,7 @@ public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogge
             return facts is null ? null : Review(context, original, draft, facts);
         }, token);
 
-    /// <summary>Rechecks the captured review, then submits one conditional atomic write after all confirmations are accepted.</summary>
+    /// <summary>Rechecks the captured review, then submits original independent writes after explicit confirmations.</summary>
     /// <remarks>Returns Conflict/Denied/ReviewRequired without writing. A changed input is a new review, never an
     /// added confirmation on this one. MissingNumber requires explicit NoNumber input and a renewed review.</remarks>
     public Task<DocumentPropertyWrite> SaveAsync(DocumentPropertyReview approved,

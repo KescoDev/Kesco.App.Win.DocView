@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Data;
-using System.Text;
 using DocView.Application;
 using DocView.DataAccess;
 using DocView.Domain;
@@ -26,27 +25,8 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         var issue = Check(current, expected);
         if (issue != DocumentSaveIssue.None) return new(issue);
         ImmutableArray<int> selected = request.Intent.Properties.EditablePersonIds;
-        var values = new Dictionary<string, object?> { ["DocID"] = identities.DocumentId };
-        var names = new string[selected.Length];
-        for (int index = 0; index < selected.Length; index++)
-        {
-            names[index] = "@SavePerson" + index;
-            values[names[index][1..]] = selected[index];
-        }
-        // Preserve the original ordered statements. Set-based INSERT changes trigger batching/effects;
-        // Position and audit values must continue to come from existing defaults/triggers.
-        var sql = new StringBuilder("DELETE FROM ЛицаДокументов WHERE КодДокумента=@DocID AND Положение=0 AND КодЛица NOT IN (")
-            .AppendJoin(',', names).Append("""
-            ) AND NOT EXISTS(SELECT * FROM ПодписиДокументов
-              WHERE ПодписиДокументов.КодДокумента=ЛицаДокументов.КодДокумента
-                AND ПодписиДокументов.Дата=ЛицаДокументов.Изменено);
-            """);
-        foreach (string name in names)
-            sql.Append("IF NOT EXISTS(SELECT * FROM ЛицаДокументов(NOLOCK) WHERE КодДокумента=@DocID AND КодЛица=")
-                .Append(name).Append(") INSERT INTO ЛицаДокументов(КодДокумента,КодЛица) VALUES(@DocID,")
-                .Append(name).Append(");");
-        sql.Append("SELECT 1 AS Responded;"); // Read-only normal completion observation, never a rollback guarantee.
-        var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Finalize.Persons", sql.ToString(), values, token).ConfigureAwait(false);
+        var command = DocumentPersonSql.Build(identities.DocumentId, selected);
+        var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Finalize.Persons", command.Sql, command.Values, token).ConfigureAwait(false);
         RequireResponse(rows);
         using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var after = await ReadCurrentAsync(scope, identities.DocumentId, observation.Token).ConfigureAwait(false);

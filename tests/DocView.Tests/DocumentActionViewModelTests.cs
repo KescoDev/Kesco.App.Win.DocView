@@ -77,6 +77,19 @@ public sealed class DocumentActionViewModelTests
         await model.SaveCommand.ExecuteAsync(); Assert.Equal(1, f.PropertyStore.Saves); Assert.Null(model.LastReceipt);
     }
     [Fact]
+    public async Task VerifiedMetadataWithFailedPersonsShowsPartialStatusAndQuarantinesWholeActionHistory()
+    {
+        await using var f = new Fixture(); f.PropertyStore.PartialFailure = DocumentPropertyConfirmedSteps.Metadata;
+        await using var model = f.Properties(); await EditAsync(model); model.Description = "Partially written";
+        await model.SaveCommand.ExecuteAsync();
+        Assert.Equal(DocumentPropertyEditorState.Uncertain, model.State); Assert.Equal("Partially written", model.Description);
+        Assert.Contains("Реквизиты записаны", model.Status); Assert.Contains("Сохранение лиц не подтверждено", model.Status);
+        Assert.True(f.History.IsUncertain); Assert.Empty(f.History.Undo); Assert.Null(model.LastReceipt);
+        Assert.False(model.SaveCommand.CanExecute(null)); await model.SaveCommand.ExecuteAsync(); Assert.Equal(1, f.PropertyStore.Saves);
+        await model.LoadCommand.ExecuteAsync(); Assert.Equal(DocumentPropertyEditorState.Viewing, model.State);
+        Assert.Equal("Partially written", model.Description);
+    }
+    [Fact]
     public async Task ClosingPendingWarningCancelsJoinsAndWritesNothing()
     {
         await using var f = new Fixture(); f.PropertyPrompt.Wait = true;
