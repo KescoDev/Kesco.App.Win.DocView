@@ -89,7 +89,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 () => provider ?? throw new InvalidOperationException("Standalone provider is not composed."),
                 options.WorkerExecutable, logging.CreateLogger<ProcessDocumentSaveArtifactStore>(), options.ArtifactRoot);
             var boundary = new StandDocumentSaveBoundary(options.WorkerExecutable, artifacts, logging,
-                options.ActorId, options.ArchiveId, options.StandRoot, options.Directory, options.CatalogRoot);
+                options.ActorId, options.ArchiveId, options.StandRoot, options.Directory, options.CatalogRoot, options.Fault);
             provider = new(options.EditingWorkspaceRoot, options.WorkerExecutable, boundary,
                 logging.CreateLogger<ProcessEditingArtifactProvider>(), options.SourceCodePage, boundary);
             var context = await boundary.InitializeAsync(linked.Token).ConfigureAwait(false);

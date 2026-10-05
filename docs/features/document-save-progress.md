@@ -1,5 +1,46 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+## Agent A: current supported-scope acceptance, 05.10.2026
+
+This audit branch stops after its handoff; it does not advance to B14. The older
+compiled-only paragraphs below are historical evidence, superseded for the tested
+capabilities by [current validation](agent-a-b13-validation.md).
+
+Two confirmed runtime defects were fixed: namespace-wide remainder restoration
+and shutdown transfer used an empty operation ID that the per-operation admission
+guard rejected. Only those two lifecycle paths admit namespace observation;
+save/mutation IDs remain mandatory. Realized person items now expose the displayed
+caption to accessibility/UI Automation through a WPF container binding.
+
+Current GUI: `tools/Test-DocViewSave.ps1` completed local and actual UNC
+new-document save, explicit warning/requisites transition, cancelled native picker,
+source hash preservation and actual process exit. `-Fax` completed acquired-source
+editing, dirty root close/Cancel, usable retained editor, explicit Discard and actual
+child/root exit. Independent supervisor owns finite scenario/step deadlines;
+screenshots/results are in TEMP, not Git. Initial failed runs exposed the lifecycle
+defects; they are not counted as acceptance. No native archive parity is claimed.
+
+Actual-worker tests: `DocumentSaveStandRuntimeTests` exercises edited fax SaveAll
+with exact association and refused implicit dirty shutdown; SavePart with an
+independent remainder/copy/discard; printed-form replacement; restart observation;
+and lost published response followed by explicit reviewed completion without a
+second file publication. `DocumentSaveDispatchBoundaryTests` covers lost/cancelled
+responses, duplicate submit, pre-dispatch rejection and no replay after restart.
+`DocumentSaveOwnershipTests` covers lifecycle restoration/transfer, cancellation
+join and refused/retryable close. Simulator receipts cannot checkpoint native edits.
+
+Desktop entry remains deliberately restricted to the composed new-document and
+acquired-fax routes. Existing-rendition/printed/SavePart/remainder/copy/deletion/
+reviewed-completion windows have portable/Application implementations but are not
+all composed into this root and have no current GUI acceptance. They must not be
+labelled StandVerified as complete end-to-end scenarios. Integrator must compose
+each assigned view/ownership route and run finite GUI before advancing those statuses.
+Native CopyImage/merge/document/form delete and native source/file replacement
+remain disabled until exact master/file/conditional-effect contracts are available.
+Work/message/navigation/forms remain unavailable in simulator composition rather
+than sending private stand IDs to native B04/B06/B11 ports. Production URL/hardware,
+SQL2008R2 runtime comparison and whole-stage production parity remain outstanding.
+
 ## Актуальный остаток B13 (05.10.2026)
 
 Этап всё ещё InProgress, фаза логики. Исторические срезы ниже не заменяют этот

@@ -57,6 +57,10 @@ B10–B12 включают веб-формы, свойства, подписи �
 Актуальный охват и ограничения каждого сценария: [реестр миграции](docs/migration-progress.csv),
 [B13 progress](docs/features/document-save-progress.md) и
 [текущий аудит серверных контрактов](docs/audits/dataaccess-current-disposition.md).
+Текущая приёмка поддерживаемого save-среза: [Agent A B13](docs/features/agent-a-b13-validation.md).
+Запуск отдельного стенда: `--demo-save` или `--demo-save-unc`, без native SQL.
+GUI: `tools/Test-DocViewSave.ps1` (`-Unc`, `-Fax`); подробные acceptance tests
+требуют явного `DOCVIEW_TEST_SAVE_STAND=1` и существующего маркированного архива.
 Совместимость с SQL Server 2008 R2 требует отдельного
 испытания. Реализованная область и проверки: [рабочий архив](docs/features/workspace-browser.md).
 

@@ -10,6 +10,10 @@ public sealed record StandDocumentSaveRuntimeOptions(string WorkerExecutable, st
     string StandRoot, int ActorId, int ArchiveId, StandSaveDirectory Directory, string? CatalogRoot = null,
     string? JournalRoot = null, string? ArtifactRoot = null, int? SourceCodePage = null)
 {
+    /// <summary>Optional explicit simulator fault port used by acceptance tests; native composition never consumes these options.</summary>
+    /// <remarks>The runtime awaits the callback under its existing finite operation deadline. It is not a retry policy.</remarks>
+    public Func<StandSaveFaultPoint, Guid, CancellationToken, Task>? Fault { get; init; }
+
     /// <summary>Validates immutable trusted paths/fixtures before any worker, catalog or source IO.</summary>
     public void Validate()
     {
