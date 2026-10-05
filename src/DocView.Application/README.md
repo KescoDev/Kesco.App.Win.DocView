@@ -10,6 +10,14 @@ results from checkpointing native archive sources. No UI/SQL/file
 APIs enter these use cases. Concrete adapters, visual and stage acceptance remain
 in progress: [B13 status](../../docs/features/document-save-progress.md).
 
+DocumentCreationReviewService uses a creation-only current-fact port rather than
+a fake DocumentId=0 persisted snapshot. Immutable input/facts/candidate and exact
+explicit decisions are rechecked under bounded one-active/sixteen-wait admission;
+30s includes queue. MissingNumber requires a renewed NoNumber input. Safe typed
+events contain no requisites/person values. No SQL/file mutation or native save
+capability is implied. Concrete reader/type/template/Similar/desktop acceptance
+follows [the creation assignment](../../docs/features/document-creation-review-assignment.md).
+
 Display/IPhysicalDisplayReader is the optional platform port used by editor Views
 for manufacturer-reported physical sizing. Only a device-pixel rectangle and
 independent densities cross the boundary; no HWND, device identity or UI dependency.

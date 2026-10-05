@@ -94,7 +94,9 @@ public enum DocumentPropertyIssue
     /// <summary>Explicitly confirm the source single-person warning.</summary>
     SinglePerson,
     /// <summary>Explicitly confirm type/country mismatch.</summary>
-    CountryMismatch
+    CountryMismatch,
+    /// <summary>Explicitly confirm a missing business date in the new-document workflow.</summary>
+    MissingDate
 }
 
 /// <summary>Pure review result; errors block all writes and confirmations authorize only its captured candidate.</summary>

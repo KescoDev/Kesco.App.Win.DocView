@@ -44,37 +44,37 @@ public sealed record CatalogPath
     public int? TypeId => Segments.FirstOrDefault(x => x.Axis == CatalogAxis.Type)?.Id;
     /// <summary>Which grouping components this path has consumed.</summary>
     public string Order => string.Concat(Segments.Select(x => x.Axis == CatalogAxis.Person ? "L" : "T"));
-    private CatalogPath(string value, CatalogSegment[] segments) { Value=value; Segments=Array.AsReadOnly(segments); }
+    private CatalogPath(string value, CatalogSegment[] segments) { Value = value; Segments = Array.AsReadOnly(segments); }
     /// <summary>Rejects unsupported kinds, duplicate axes, overlong values and nonnumeric identities before adapter calls.</summary>
     public static CatalogPath Parse(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (value.Length is < 1 or > 50 || value[0] != '|') throw new ArgumentException("Invalid catalog path.",nameof(value));
-        if (value == "|") return new(value,[]);
-        if (value.Length < 5 || value[1] != '\\') throw new ArgumentException("Invalid catalog path.",nameof(value));
+        if (value.Length is < 1 or > 50 || value[0] != '|') throw new ArgumentException("Invalid catalog path.", nameof(value));
+        if (value == "|") return new(value, []);
+        if (value.Length < 5 || value[1] != '\\') throw new ArgumentException("Invalid catalog path.", nameof(value));
         var parts = value[2..].Split('\\');
-        if (parts.Length > 2) throw new ArgumentException("Invalid catalog path.",nameof(value));
+        if (parts.Length > 2) throw new ArgumentException("Invalid catalog path.", nameof(value));
         var segments = new List<CatalogSegment>();
         foreach (string part in parts)
         {
             if (part.Length < 3 || part[1] != ':' || part[0] is not ('L' or 'T') ||
                 part[2..].Any(c => c is < '0' or > '9') ||
-                !int.TryParse(part.AsSpan(2),NumberStyles.None,CultureInfo.InvariantCulture,out int id) || part[0]=='T' && id==0)
-                throw new ArgumentException("Invalid catalog segment.",nameof(value));
-            var axis = part[0]=='L' ? CatalogAxis.Person : CatalogAxis.Type;
-            if (segments.Any(x=>x.Axis==axis)) throw new ArgumentException("Duplicate catalog axis.",nameof(value));
-            segments.Add(new(axis,id));
+                !int.TryParse(part.AsSpan(2), NumberStyles.None, CultureInfo.InvariantCulture, out int id) || part[0] == 'T' && id == 0)
+                throw new ArgumentException("Invalid catalog segment.", nameof(value));
+            var axis = part[0] == 'L' ? CatalogAxis.Person : CatalogAxis.Type;
+            if (segments.Any(x => x.Axis == axis)) throw new ArgumentException("Duplicate catalog axis.", nameof(value));
+            segments.Add(new(axis, id));
         }
-        string canonical="|"+string.Concat(segments.Select(x=>$"\\{(x.Axis==CatalogAxis.Person?'L':'T')}:{x.Id}"));
-        return new(canonical,segments.ToArray());
+        string canonical = "|" + string.Concat(segments.Select(x => $"\\{(x.Axis == CatalogAxis.Person ? 'L' : 'T')}:{x.Id}"));
+        return new(canonical, segments.ToArray());
     }
     /// <summary>Adds the next grouping or replaces an existing type component for a nested type.</summary>
-    public CatalogPath With(CatalogAxis axis,int id)
+    public CatalogPath With(CatalogAxis axis, int id)
     {
-        if (!Enum.IsDefined(axis) || id < 0 || axis==CatalogAxis.Type && id==0) throw new ArgumentOutOfRangeException(nameof(id));
-        var parts=Segments.ToList(); int index=parts.FindIndex(x=>x.Axis==axis);
-        if(index>=0) parts[index]=new(axis,id); else parts.Add(new(axis,id));
-        return Parse("|"+string.Concat(parts.Select(x=>$"\\{(x.Axis==CatalogAxis.Person?'L':'T')}:{x.Id}")));
+        if (!Enum.IsDefined(axis) || id < 0 || axis == CatalogAxis.Type && id == 0) throw new ArgumentOutOfRangeException(nameof(id));
+        var parts = Segments.ToList(); int index = parts.FindIndex(x => x.Axis == axis);
+        if (index >= 0) parts[index] = new(axis, id); else parts.Add(new(axis, id));
+        return Parse("|" + string.Concat(parts.Select(x => $"\\{(x.Axis == CatalogAxis.Person ? 'L' : 'T')}:{x.Id}")));
     }
     /// <inheritdoc />
     public override string ToString() => Value;
@@ -100,23 +100,23 @@ public sealed record CatalogPreferences
     /// <summary>Legacy image-archive-date calendar period.</summary>
     public int ArchiveDateFilter { get; }
     /// <summary>Legacy serialized grouping, shared by path validation and provider mapping.</summary>
-    public string Order => Grouping switch {CatalogGrouping.PersonType=>"LT",CatalogGrouping.TypePerson=>"TL",CatalogGrouping.Person=>"L",CatalogGrouping.Type=>"T",_=>""};
+    public string Order => Grouping switch { CatalogGrouping.PersonType => "LT", CatalogGrouping.TypePerson => "TL", CatalogGrouping.Person => "L", CatalogGrouping.Type => "T", _ => "" };
     /// <summary>Captures immutable validated preferences without a clock or database connection.</summary>
-    public CatalogPreferences(int? currentOrganizationId,CatalogGrouping grouping=CatalogGrouping.PersonType,
-        bool includeSublevels=false,int documentDateFilter=0,int archiveDateFilter=0)
+    public CatalogPreferences(int? currentOrganizationId, CatalogGrouping grouping = CatalogGrouping.PersonType,
+        bool includeSublevels = false, int documentDateFilter = 0, int archiveDateFilter = 0)
     {
         if (currentOrganizationId is <= 0 || !Enum.IsDefined(grouping) || documentDateFilter is < 0 or > 6 || archiveDateFilter is < 0 or > 6)
             throw new ArgumentOutOfRangeException(nameof(currentOrganizationId));
-        CurrentOrganizationId=currentOrganizationId;Grouping=grouping;IncludeSublevels=includeSublevels;
-        DocumentDateFilter=documentDateFilter;ArchiveDateFilter=archiveDateFilter;
+        CurrentOrganizationId = currentOrganizationId; Grouping = grouping; IncludeSublevels = includeSublevels;
+        DocumentDateFilter = documentDateFilter; ArchiveDateFilter = archiveDateFilter;
     }
     /// <summary>Tests grouping compatibility independently of whether a referenced catalog entry still exists.</summary>
-    public bool Accepts(CatalogPath path) => Order.StartsWith(path.Order,StringComparison.Ordinal);
+    public bool Accepts(CatalogPath path) => Order.StartsWith(path.Order, StringComparison.Ordinal);
     /// <summary>Controls list eligibility, preserving leaf-only vs descendant display rules.</summary>
-    public bool ShowsDocuments(CatalogPath path) => Accepts(path) && (IncludeSublevels || path.Order==Order);
+    public bool ShowsDocuments(CatalogPath path) => Accepts(path) && (IncludeSublevels || path.Order == Order);
     /// <summary>Strict conversion of a persisted grouping, without silently replacing corrupt settings.</summary>
     public static CatalogGrouping ParseGrouping(string value) => value switch
-    { "LT"=>CatalogGrouping.PersonType,"TL"=>CatalogGrouping.TypePerson,"L"=>CatalogGrouping.Person,"T"=>CatalogGrouping.Type,""=>CatalogGrouping.None,_=>throw new ArgumentException("Unsupported catalog grouping.") };
+    { "LT" => CatalogGrouping.PersonType, "TL" => CatalogGrouping.TypePerson, "L" => CatalogGrouping.Person, "T" => CatalogGrouping.Type, "" => CatalogGrouping.None, _ => throw new ArgumentException("Unsupported catalog grouping.") };
 }
 
 /// <summary>Visible catalog node roles; obsolete WinForms controls do not enter this contract.</summary>
@@ -136,22 +136,22 @@ public enum CatalogNodeKind
     Internal
 }
 /// <summary>One authorized lazily expandable catalog item; replacing type paths differs from adding group components.</summary>
-public sealed record CatalogNode(CatalogPath Path,string Caption,CatalogNodeKind Kind,bool HasChildren);
+public sealed record CatalogNode(CatalogPath Path, string Caption, CatalogNodeKind Kind, bool HasChildren);
 /// <summary>Bounded ordered child page with an explicit look-ahead indicator.</summary>
-public sealed record CatalogNodePage(IReadOnlyList<CatalogNode> Items,bool HasMore);
+public sealed record CatalogNodePage(IReadOnlyList<CatalogNode> Items, bool HasMore);
 /// <summary>Authorized catalog row with legacy read/accounting observations, without work-membership assumptions.</summary>
-public sealed record CatalogDocument(int DocumentId,int TypeId,string TypeName,string Title,string Number,DateTime? DocumentDate,
-    string Description,bool IsRead,int? MainImageId,string AccountingMarks);
+public sealed record CatalogDocument(int DocumentId, int TypeId, string TypeName, string Title, string Number, DateTime? DocumentDate,
+    string Description, bool IsRead, int? MainImageId, string AccountingMarks);
 /// <summary>A document page never contains the whole archive merely to render the first viewport.</summary>
-public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items,bool HasMore);
+public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items, bool HasMore);
 /// <summary>Registered operator and existing preferences; missing preferences require an explicit initialization workflow.</summary>
-public sealed record CatalogSession(int EmployeeId,CatalogPreferences? Preferences)
+public sealed record CatalogSession(int EmployeeId, CatalogPreferences? Preferences)
 {
     /// <summary>Authorized name of the existing current organization; absence never selects a replacement organization.</summary>
-    public string? CurrentOrganizationCaption {get;init;}
+    public string? CurrentOrganizationCaption { get; init; }
 }
 /// <summary>Resolved valid context or explicit reason for failure; absence never broadens authorization.</summary>
-public sealed record CatalogResolution(CatalogPath? Path,string? Reason,IReadOnlyList<CatalogPath>? Route=null);
+public sealed record CatalogResolution(CatalogPath? Path, string? Reason, IReadOnlyList<CatalogPath>? Route = null);
 
 /// <summary>Catalogs used by search/property pickers; each provider supplies its own authorized source.</summary>
 public enum LookupKind
@@ -184,13 +184,13 @@ public enum LookupKind
     Accounting
 }
 /// <summary>One stable catalog identity; zero is allowed only for the explicitly authorized all-organizations entry.</summary>
-public sealed record LookupEntry(int Id,string Caption);
+public sealed record LookupEntry(int Id, string Caption);
 /// <summary>Bounded lookup result, which may retain missing selected identities outside its current page.</summary>
-public sealed record LookupPage(IReadOnlyList<LookupEntry> Items,bool HasMore);
+public sealed record LookupPage(IReadOnlyList<LookupEntry> Items, bool HasMore);
 /// <summary>Neutral outcome of settings/share mutation; read reconciliation is required after unknown failures.</summary>
 public enum CatalogWriteOutcome
 {
-    /// <summary>Confirmed settings/grant transaction.</summary>
+    /// <summary>Confirmed settings/grant operation; not a promise of a common client transaction.</summary>
     Completed,
     /// <summary>The captured settings no longer match authoritative state.</summary>
     ContextChanged,
@@ -204,9 +204,9 @@ public enum CatalogWriteOutcome
     PathMissing
 }
 /// <summary>Confirmed write with count; share never changes ownership or work placements.</summary>
-public sealed record CatalogWriteReceipt(CatalogWriteOutcome Outcome,int ChangedCount=0);
-/// <summary>Exact confirmed share intent; the provider recomputes current eligible documents in one transaction.</summary>
-public sealed record CatalogShareRequest(CatalogPath Path,CatalogPreferences Preferences,int RecipientId);
+public sealed record CatalogWriteReceipt(CatalogWriteOutcome Outcome, int ChangedCount = 0);
+/// <summary>Exact confirmed share intent; the original server operation owns selection and grants after a non-atomic preflight.</summary>
+public sealed record CatalogShareRequest(CatalogPath Path, CatalogPreferences Preferences, int RecipientId);
 /// <summary>Authorized related-document direction for DocumentNode navigation.</summary>
 public enum CatalogLinkDirection
 {

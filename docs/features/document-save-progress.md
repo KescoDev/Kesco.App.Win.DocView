@@ -17,7 +17,8 @@ B13 находится в фазе **логики**, до visual и нового
 | Durable private artifacts | Separate worker copy/read/delete, exact provider reader reservation, pooled128KiB/hash/fsync, durable Copying/FileCreated/Sealed,4GiB/256-operation limits; private copy переживает temporary provider disposal | Compilation прошла. Stand staging использует retained copy; real copy/crash/ACL/retention acceptance — в общей B13 test phase |
 | Stand staging | StandDocumentSaveStaging → separate filesystem worker, fixed ArchiveId/marked root, private root-bound ownership ledger, ~GUID.PDF/TIF Temp, pooled streaming/independent hash, source held under cross-process lock, no partial copy replay | Нет SQL/native save/dirty checkpoint. Server catalog/dispatch и desktop ещё pending; UNC/crash/runtime acceptance после всей logic/visual |
 | Provenance | SimulatorArchive отдельно от NativeArchive; simulator receipt не разрешает checkpoint реального SQL/archive source | Отдельный server-file simulator и его canonical catalog/reopen ещё не реализованы |
-| Production file save | Контракт original procedure/nontransactional DataAccess установлен | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
+| Creation review | Pure DocumentCreationRules и bounded async DocumentCreationReviewService: separate normalized candidate, local business day, current creation facts, explicit confirmations/recheck; без fictitious persisted DocId=0 | Concrete current fact/type/template/Similar/source/fax admission и visual ещё pending; новый код проверяется compilation, не SQL/GUI |
+| Production file save | Контракт original procedure/nontransactional DataAccess установлен; UnavailableNativeDocumentSaveBoundary явно отказывает до preparation/SQL и не подменяет native result симулятором | Нет master/native source и proven in-place CAS: unavailable до достоверной спецификации; никакого пробного EXEC или DDL |
 | Original nonquery execution | Additive DataAccess API для одного exact stored-procedure ExecuteNonQueryAsync, исходных параметров/omissions и наблюдаемых outputs при failure/cancel; общий deadline/логирование без values | Compilation прошла; native save не подключён. Runtime output/error/transaction tests входят в общую test phase B13 |
 | Original RPC descriptors | Pure SQL-provider builder сохраняет full insert и reduced file-update matrix, unqualified procedure name, driver size inference и positive Int32 observations без coercion | Никакого EXEC; CopyImage/move/replication требуют отдельного proven route. Wire/runtime tests ещё pending |
 | Merge/delete | Source UI/wrappers/image/form/trigger restrictions прочитаны | Полный master merge/delete transfer/transaction contract отсутствует; не выдумывать перенос financial/rights/messages |
@@ -40,12 +41,17 @@ architecture tests — PASS (0 SKIP). Предыдущий session/host/architec
 передачи artifact и функциональная приёмка по-прежнему pending. Stand staging
 реализовано отдельным logic-срезом, но ещё не выполнялось на SMB/GUI.
 
-[Аудит DIV/DataAccess](../audits/div-dataaccess-contracts.md) выполнен до продолжения
-этапа. Он содержит выявленные, пока не исправленные изменения earlier SQL adapters;
-B13 native adapter не должен наследовать их как допустимый server contract.
+[Первый аудит DIV/DataAccess](../audits/div-dataaccess-contracts.md) выполнен до продолжения
+этапа. Пользователь затем уточнил правило: server-visible access patterns сохраняются,
+DIV допустимы в этих границах; новые column writes запрещены. Исторические17 differences
+не следует автоматически называть17 нарушениями нынешнего правила. Исправления
+earlier SQL adapters возобновлены последним поручением пользователя: сначала явные
+нарушения server-visible patterns, затем продолжение B13. Каждый native path
+требует source-based evidence; массового отката всех исторических differences нет.
 
 Срез stand staging 05.10.2026: focused format/verify, full Release build
 (0 warnings/errors,11.50s), четыре architecture regressions (4 PASS,0 SKIP,24ms)
 и migration-plan consistency прошли. Реальная передача по SMB, crash/retention
-и GUI ещё не проверялись. Исправления найденных нарушений DIV пользователь
-отложил отдельным указанием; этот срез не меняет earlier SQL adapters.
+и GUI ещё не проверялись. Сам stand-staging срез не меняет earlier SQL adapters.
+Последующее поручение пользователя возобновило исправления DIV-033/034 отдельно;
+их источники и проверка отражены в [актуализации аудита](../audits/div-dataaccess-contracts.md).

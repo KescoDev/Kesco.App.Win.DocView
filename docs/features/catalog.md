@@ -80,11 +80,12 @@ CatalogPath — `|`, `|\L:id`, `|\T:id`, LT/TL сочетания. Подуро�
 organization либо внутренние документы при выбранной organization.
 CurrentOrganizationId/PersonId/ExecutingEmployeeId имеют разный смысл.
 
-Read API не создаёт/не сбрасывает настройки. Explicit preferences workflow
-проверяет доступную vwЛицаХолдингаСотрудника organization и CAS пяти своих
-полей; остальные настройки не перезаписывает. NULL organization разрешается
-только существующим серверным правилом ролей 11/12/21. Без доступной настройки
-нужен явный выбор; данные не расширяются произвольным default ID.
+Первый session Load сохраняет исходные initialization/fallback/activity эффекты
+sp_Настройки; дальнейший Reload читает без них. Provider не вставляет SID/defaults
+самостоятельно. Explicit preferences workflow проверяет доступную
+vwЛицаХолдингаСотрудника organization и CAS пяти своих полей; остальные настройки
+не перезаписывает. NULL organization разрешается только существующим серверным
+правилом ролей 11/12/21. [Исправление DIV-034](catalog-settings-pattern-restoration.md).
 
 Дерево, список, resolve path и share используют authorized views, одни даты
 Filter2Date/UTC и L/R/прямое совпадение типа в зависимости от Sublevels.
@@ -94,10 +95,13 @@ level/L/caption порядке, с дополнительным стабильн
 Полный каталог больше TOP 1001 доступен постранично, не в одном UI buffer.
 
 Передача папки — отдельный authorization workflow. Подтверждение содержит
-path/preferences/recipient; одна write transaction повторно проверяет их,
-получает текущий состав и выдаёт только ТипПрав=8 незащищённым документам
-без имеющихся прав. Нет ownership/work transfer/будущей подписки и auto retry.
-Unknown outcome требует refresh; отмена ответа не является доказательством rollback.
+path/preferences/recipient; read-only preflight проверяет известные изменения,
+затем original sp_ПередатьАрхивнуюПапку сама получает состав и выдаёт ТипПрав=8
+незащищённым документам без имеющихся прав. Новая client transaction/own grant
+INSERT удалены. Preflight не гарантирует атомарный CAS до commit. Нет ownership/
+work transfer/будущей подписки и auto retry. Actual return count наблюдается лишь
+после успешного RPC; unknown outcome требует refresh, отмена ответа не доказывает
+rollback. [Исправление DIV-033](catalog-share-pattern-restoration.md).
 
 Локальный read-only исходный procedure benchmark внутри rollback:
 organization=1, без связанных документов — 0 nodes/206 ms, 0 docs/66 ms.

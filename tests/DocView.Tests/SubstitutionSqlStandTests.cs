@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Data;
 using Dapper;
 using DocView.Application;
@@ -97,7 +98,7 @@ public sealed class SubstitutionSqlStandTests
     /// <summary>Test-only execution boundary: a single connection/transaction sees its own uncommitted grants.
     /// Never commits. Original business triggers run; no schema, SQL login or SQL database-role changes.
     /// Application role 31 and two synthetic positions only satisfy the existing substitution-management trigger.</summary>
-    internal sealed class Fixture(SqlConnection connection, SqlTransaction transaction) : ITransactionalDatabaseExecutor, IAsyncDisposable
+    internal sealed class Fixture(SqlConnection connection, SqlTransaction transaction) : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IAsyncDisposable
     {
         internal static async Task<Fixture> CreateAsync()
         {
@@ -160,6 +161,25 @@ public sealed class SubstitutionSqlStandTests
         public async Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) =>
             (await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20, commandType: type, cancellationToken: token))).AsList();
         public Task<IReadOnlyList<T>> WriteAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) => QueryAsync<T>(name, sql, parameters, token, type);
+        /// <summary>Runs original effectful calls inside this test's rollback isolation, never a production transaction strategy.</summary>
+        public Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) => QueryAsync<T>(name, sql, parameters, token, type);
+        /// <summary>Executes an unchanged original RPC in external test rollback isolation; never a production transaction strategy.</summary>
+        public async Task<DatabaseNonQueryResult> ExecuteProcedureAsync(string name, string procedure,
+            ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token)
+        {
+            await using var command = new SqlCommand(procedure, connection, transaction) { CommandType = CommandType.StoredProcedure, CommandTimeout = 20 };
+            foreach (var descriptor in parameters)
+            {
+                var parameter = new SqlParameter(descriptor.Name, descriptor.Type) { Direction = descriptor.Direction, Value = descriptor.Value };
+                if (descriptor.Size is { } size) parameter.Size = size;
+                if (descriptor.Precision is { } precision) parameter.Precision = precision;
+                if (descriptor.Scale is { } scale) parameter.Scale = scale;
+                command.Parameters.Add(parameter);
+            }
+            int affected = await command.ExecuteNonQueryAsync(token);
+            return new(Guid.NewGuid(), affected, command.Parameters.Cast<SqlParameter>().Where(value => value.Direction != ParameterDirection.Input)
+                .Select(value => new DatabaseParameterObservation(value.ParameterName, value.Value)).ToImmutableArray());
+        }
         public async ValueTask DisposeAsync()
         {
             try { if (transaction.Connection is not null) await transaction.RollbackAsync(); }

@@ -6,6 +6,13 @@ Simulator provenance is distinct from native archive authority. Its invariants
 contain no filesystem/DB/logging/UI dependency; Application owns phase orchestration.
 [B13 assignment/status](../../docs/features/document-save-progress.md).
 
+DocumentCreationRules reviews a new object without an invented property snapshot:
+it retains original input, returns a separate trimmed candidate and explicit
+missing/future-date, name/number/person/country decisions. Current facts and local
+business day are supplied by Application. Any visible selected person retains
+the original any-match meaning; no query, authority, template overwrite or server
+timestamp/normalization enters Domain. Full B13 test/visual acceptance is pending.
+
 B10 stand verified: DocumentContentKey/Variant/Snapshot preserve image versus electronic
 data identity, source ordering, paper-original/printed/main meaning and retained
 selection/fallback independently of DB/UI/files. Tests, supervised GUI and native

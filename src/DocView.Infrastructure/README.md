@@ -23,6 +23,12 @@ operations retain evidence; cleanup removes owned stage before private source.
 No SQL/server receipt, production save, source checkpoint or timer is introduced.
 Server simulator/desktop and runtime/crash/UNC acceptance remain pending.
 
+UnavailableNativeDocumentSaveBoundary explicitly rejects missing original
+master/native save capability before preparation/staging. It performs no SQL/IO,
+cannot return invented IDs or claim a physical probe/finalization receipt, and
+does not automatically select a simulator. A miswired direct dispatch returns
+proven no effects precisely because this adapter has no mutation implementation.
+
 Display/WindowsPhysicalDisplayReader binds a viewport to one current monitor,
 reads a bounded exact-instance EDID and requires consistent digital preferred/native
 geometry before returning manufacturer-reported density. Identifiable remote/mirrored

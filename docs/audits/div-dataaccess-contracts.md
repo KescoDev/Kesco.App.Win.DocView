@@ -1,5 +1,18 @@
 # Аудит DIV и контрактов DocView ↔ SQL Server
 
+**Актуализация после уточнений пользователя 05.10.2026:** **паттерны доступа к БД
+из DocView с точки зрения серверной СУБД не меняются**. Расхождения DIV допустимы
+в этих границах; отдельно назван запрет клиентской записи в поля таблиц, в которые
+legacy-клиент не писал. Это включает проверку назначения read/write operations
+и server side effects, не только column list. Текст ниже и `Status` исходного CSV
+фиксируют **первую, более широкую трактовку** правила. 17 `ConfirmedContractChange`
+подтверждают различия contracts, но **не являются 17 доказанными нарушениями
+нынешнего правила без сопоставления server-visible access patterns**.
+21 `NeedsContractEvidence` также не означает автоматическую необходимость
+восстановления любого старого .NET API/выборки. Последним поручением пользователь
+возобновил исправление явных нарушений и продолжение миграции. Проверка сравнивает фактические read/write operations,
+write targets и обязательные server effects; отсутствие DDL для этого недостаточно.
+
 05.10.2026. Проверка по прямому поручению пользователя после введения запрета
 изменять DataAccess-контракты решениями агента. Legacy baseline `cda8bc4`, modern
 HEAD начала проверки `51f52bb`, плюс незакоммиченная B13-логика.
@@ -44,7 +57,7 @@ legacy DALC/диалоги, современные DataAccess/provider-файл�
 production corpus здесь не проверены. Общая смена sync DALC на async ADO.NET/Dapper
 явно ранее заказана пользователем; она не разрешает менять исходный SQL-контракт.
 
-## Подтверждённые нарушения / несовместимые реализации
+## Историческая широкая классификация изменений контрактов
 
 | DIV | Установленное изменение | Код / исходный контракт | Исправление в рамках действующего запрета |
 | --- | --- | --- | --- |
@@ -71,11 +84,29 @@ production corpus здесь не проверены. Общая смена sync
 Замена stored procedure собственным похожим SELECT не считается сохранением
 контракта только потому, что процедура на сервере осталась неизменной.
 
-Эти реализации уже присутствуют в checkout. **В рамках этого аудита они не
-переписаны и не отключены.** Не следует выдавать отчёт за исправление кода.
+Первоначальный аудит эти реализации не переписывал и не отключал. Последующие
+исправления перечисляются ниже; историческую таблицу нельзя читать как текущий
+список17 доказанных нарушений уточнённого правила. Не выдавать отчёт за исправление кода.
 Автоматическое снятие транзакций без адаптации partial/unknown outcomes опасно;
 такой массовый rollback также не выполнялся. Исправления требуют отдельных
 source-based заданий и повторной проверки зависимых Application/UI сценариев.
+
+### Исправление явных нарушений после уточнения правила, 05.10.2026
+
+- DIV-034: возвращён initial sp_Настройки без новой transaction; procedure снова
+  владеет defaults/SID/fallback/activity. Subsequent reload read-only. Удалён
+  самостоятельный INSERT SID нового клиента. [Задание](../features/catalog-settings-pattern-restoration.md).
+  Focused SQL/property/architecture regression:49 PASS/0 SKIP; все SQL effects rollback.
+- DIV-033: own grant INSERT заменяется original sp_ПередатьАрхивнуюПапку,
+  exact VarChar/Int descriptors, no outer client transaction, actual RETURN count.
+  Preflight не обещает атомарности с RPC. [Задание](../features/catalog-share-pattern-restoration.md).
+  Original procedure stand regression с protected/idempotent/unchanged Work и
+  существующие catalog/architecture проверки:22 PASS/0 SKIP,20s. Все SQL effects rollback.
+- Проверка новых column writes должна читать активный call path: актуальный
+  Business/Documents/FolderRule.SaveRule действительно пишет все13 полей нового
+  save-rule mapping, включая MessageText/TypeExpansion/NotSigner/NotPerson/
+  UnrelatedDoc. Старый DALC.SaveRule с8 полями не является достаточным основанием
+  объявить остальные5 новыми запрещёнными writes. Это source evidence, не runtime parity.
 
 ## Ранее явные указания пользователя
 

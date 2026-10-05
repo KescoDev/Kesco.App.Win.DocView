@@ -23,15 +23,20 @@
   **до изменения поведения** записать источник, решение, последствия и проверку
   в единственный [legacy-divergences.md](docs/legacy-divergences.md). Не выдавать
   решение агента за отдельное подтверждение пользователя. Поведение без DIV сохранять.
-- **Решения агента по DIV-### ни в коем случае не должны влиять на контракты
-  DataAccess между DocView и SQL Server.** Делегирование DIV не разрешает менять
-  действующие сигнатуры, параметры/типы и их значения, наборы/структуру результатов,
-  mapping, правила ошибок, транзакционные границы или ожидаемые серверные side effects.
-  Схема и original procedures/triggers также сохраняются. Если рекомендуемый DIV
-  требует изменения такого контракта, не применять это изменение: записать зависимость
-  и ограничение в legacy-divergences и продолжать независимую работу. Изменение
-  DataAccess/SQL-контракта требует отдельного явного указания пользователя; новое
-  Application API или simulator не дают права подменить действующий SQL contract.
+- **Паттерны доступа к БД из DocView с точки зрения серверной СУБД не меняются**
+  (финальная формулировка пользователя 05.10.2026). DIV допускают расхождения
+  бизнес-логики и клиентской реализации в этих границах. В частности, новый клиент
+  не пишет в дополнительные поля таблиц, в которые legacy-клиент не писал.
+  Сопоставлять назначение и фактические read/write операции, write targets,
+  вызовы существующих процедур и серверные side effects, а не только отсутствие
+  DDL или одинаковые .NET DTO. Чтение поля не разрешает его запись; server-owned
+  audit/default/trigger fields не присваивать клиентом самостоятельно.
+  Асинхронные очереди, другой .NET API и оптимизация клиента сами по себе не
+  являются изменением серверного паттерна. Они не разрешают новый DB workflow,
+  подмену обязательных серверных эффектов, схему/процедуры/triggers или новые
+  column writes. Неясный server-visible pattern проверить по legacy до реализации;
+  отдельные явные указания пользователя сохраняют приоритет. Новый Application
+  API или simulator не являются доказательством совместимости реального SQL пути.
 - Последние явные решения пользователя и эти постоянные правила имеют приоритет
   над историческими формулировками справочников. Детали открывать по задаче;
   не загружать все справочные документы для каждого восстановления контекста.
@@ -114,7 +119,7 @@
 | Логирование, redaction, CLI, retention, production email | [Logging assignment](docs/features/logging-assignment.md), [конфигурация](docs/logging.md), [ADR redaction](docs/adr/0008-data-redaction.md), [подробные правила](docs/agent-reference/logging-and-gui.md) |
 | Imaging, cache, редактор/аннотации, save | [Контент](docs/features/document-content-assignment.md), [редактор](docs/features/document-editing-assignment.md), [аннотации](docs/features/document-annotations-assignment.md), [кэш](docs/features/document-page-cache.md), [save](docs/features/document-save-assignment.md), [Skia ADR](docs/adr/0009-annotation-rasterizer.md) |
 | Chromium/web-формы/выбор лица или сотрудника | [Протокол](docs/integrations/desktop-web-selection.md), [CefSharp ADR](docs/adr/0004-chromium-adapter.md) |
-| БД/DataAccess/DIV, тестовые данные и corpus | [Аудит всей истории DIV и SQL-контрактов](docs/audits/div-dataaccess-contracts.md), [ограничения стенда](docs/agent-reference/stand-data.md), [fixtures](docs/test-stand-data.md), [импорт](docs/database-import-result.md), [бухгалтерский симулятор](docs/accounting-simulator.md) |
+| БД/DataAccess/DIV, тестовые данные и corpus | [Аудит всей истории DIV и SQL-контрактов](docs/audits/div-dataaccess-contracts.md) (старую широкую классификацию читать с текущим правилом server-visible access patterns), [ограничения стенда](docs/agent-reference/stand-data.md), [fixtures](docs/test-stand-data.md), [импорт](docs/database-import-result.md), [бухгалтерский симулятор](docs/accounting-simulator.md) |
 | Legacy hangs/ThreadReanimator/исследование старого кода | [Правила исследования](docs/agent-reference/legacy-investigation.md) |
 | Git/baseline/старые команды/границы согласований | [Workflow/Git](docs/agent-reference/workflow-and-git.md), с приоритетом текущих запретов выше |
 | Тестовая публикация, single-file/private runtime и B20 packaging | [Поставочный стенд](docs/deployment-stand.md), [ADR общего runtime](docs/adr/0010-private-application-runtime.md) |

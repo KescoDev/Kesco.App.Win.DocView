@@ -18,19 +18,26 @@ Shared editing source подготавливается по [заданию queu
 Durable artifact/staging выполняются по [заданию private storage](document-save-artifact-storage.md);
 удержание temporary provider lease само по себе не является restart recovery.
 
-Уточнение пользователя 05.10.2026: **решения агента по DIV не меняют контракт
-DataAccess между DocView и SQL Server**, включая параметры/типы, результаты,
-mapping/errors, transaction boundaries и server side effects. Новые нейтральные
-порты ниже не разрешают изменять этот контракт. Finalization/atomic-replacement
-capability должна опираться на доказанный действующий контракт; если предлагаемая
-реализация требует его изменения, фиксировать ограничение и не выполнять её.
+Review нового объекта и явный native capability gate реализуются по
+[creation review assignment](document-creation-review-assignment.md), без вымышленного
+persisted DocumentId=0 и без использования изменённого DIV-074 Similar adapter.
+
+Финальное уточнение пользователя 05.10.2026: **паттерны доступа к БД из DocView
+с точки зрения серверной СУБД не меняются**. DIV допустимы в этих границах;
+клиент не пишет в дополнительные поля таблиц, в которые legacy-клиент не писал.
+Сравнивать назначение read/write, procedure targets и обязательные server effects,
+а не автоматически запрещать любой новый .NET API/DTO. Не присваивать самостоятельно
+server-owned audit/default/trigger fields. Схема и original procedures/triggers сохраняются.
+Atomic replacement capability по-прежнему требует достоверного server/native
+контракта: отсутствие новых column writes не создаёт такую capability.
 Симулятор также не подменяет original SQL/native operation.
 
-[Повторный аудит всех DIV](../audits/div-dataaccess-contracts.md) обнаружил
-изменённые B11 properties/link/signature boundaries. Не использовать эти
-transactional adapters как доказательство допустимости native B13 finalization:
-original persons/links/fax steps сохраняют свои исходные границы и реальные
-partial outcomes. Required-step receipt и повторное чтение не расширяют SQL contract.
+[Первый аудит всех DIV](../audits/div-dataaccess-contracts.md) обнаружил
+изменённые B11 properties/link/signature boundaries. Они не являются нарушением
+текущего правила сами по себе; требуется проверка server-visible patterns. Этот B13 срез
+сохраняет original persons/links/fax boundaries как выбранный source-based маршрут,
+пока их adapter и partial outcomes не реализованы. Required-step receipt и
+повторное чтение не разрешают запись новых полей или фиктивный native success.
 
 ## Проверенные источники и оставшееся чтение
 
