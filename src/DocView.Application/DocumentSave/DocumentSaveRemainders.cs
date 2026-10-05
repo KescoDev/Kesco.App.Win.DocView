@@ -21,7 +21,8 @@ public sealed record DocumentSaveRemainder(Guid FirstOperationId, EditingDocumen
 /// two-minute deadline. Calls capture no UI context; callers own the returned tasks. Unknown first outcomes
 /// retain their lease. A normal runtime must refuse provider shutdown until explicit discard/transfer.
 /// In-memory ownership is not restart recovery; concrete second-save/show-copy capabilities remain separate.</remarks>
-public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger<DocumentSaveRemainders> logger)
+public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger<DocumentSaveRemainders> logger,
+    IEditingArtifactOutputPreparer? copyPreparer = null, IEditingArtifactRenderer? copyRenderer = null) : IAsyncDisposable
 {
     private const int MaximumSlots = 16;
     private readonly IDocumentSaveJournal evidence = journal ?? throw new ArgumentNullException(nameof(journal));
@@ -29,6 +30,10 @@ public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger
     // Protects ownership admission and candidate publication; no dependency calls execute under this lock.
     private readonly object sync = new();
     private readonly Dictionary<Guid, Slot> slots = [];
+    private readonly Dictionary<Guid, DocumentDetachedCopy> openCopies = [];
+    private readonly HashSet<Task> observations = [];
+    private readonly CancellationTokenSource lifetime = new();
+    private Task? shutdown;
     // Serializes journal-backed user decisions and disposal; encoding registers under sync independently.
     private readonly SemaphoreSlim gate = new(1, 1);
     private int admitted;
@@ -39,10 +44,13 @@ public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger
         internal DocumentSaveArtifact? Selected { get; set; }
         internal DocumentSaveArtifact? Remainder { get; set; }
         internal bool PreparationEnded { get; set; }
+        internal List<IEditingArtifactLease> CopyCandidates { get; } = [];
     }
 
     /// <summary>Unresolved ownership count; runtime close must not dispose the artifact provider while nonzero.</summary>
-    public int PendingCount { get { lock (sync) return slots.Count; } }
+    public int PendingCount { get { lock (sync) return slots.Count + openCopies.Count; } }
+    /// <summary>Whether this composition can encode and lazily display an independently owned native copy.</summary>
+    public bool CanOpenCopy { get { lock (sync) return shutdown is null && copyPreparer is not null && copyRenderer is not null; } }
 
     /// <summary>Returns detached metadata only after the exact first-save completed journal receipt is confirmed.</summary>
     public Task<DocumentSaveRemainder> ReadConfirmedAsync(Guid operationId, CancellationToken token) => RunAsync(operationId,
@@ -70,13 +78,23 @@ public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger
             var slot = Find(operationId);
             var entry = await evidence.ReadAsync(operationId, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); CheckJournal(slot, entry, completed: false);
-            IEditingArtifactLease? lease;
+            IEditingArtifactLease? lease; IEditingArtifactLease[] copies;
             lock (sync)
             {
                 if (!slot.PreparationEnded) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
                 lease = slot.Lease;
+                copies = slot.CopyCandidates.AsEnumerable().Reverse().ToArray();
             }
-            if (lease is not null) await lease.DisposeAsync().ConfigureAwait(false);
+            foreach (var copy in copies)
+            {
+                await copy.DisposeAsync().ConfigureAwait(false);
+                lock (sync) slot.CopyCandidates.Remove(copy);
+            }
+            if (lease is not null)
+            {
+                await lease.DisposeAsync().ConfigureAwait(false);
+                lock (sync) slot.Lease = null;
+            }
             lock (sync) slots.Remove(operationId);
             return true;
         }, token).ConfigureAwait(false);
@@ -90,6 +108,7 @@ public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         lock (sync)
         {
+            if (shutdown is not null) throw new ObjectDisposedException(nameof(DocumentSaveRemainders));
             if (slots.TryGetValue(request.OperationId, out var existing))
             {
                 if (existing.Request != request) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
@@ -176,8 +195,15 @@ public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger
         if (operationId == Guid.Empty) throw new ArgumentException("Missing remainder operation identity.");
         if (Interlocked.Increment(ref admitted) > MaximumSlots + 1)
         { Interlocked.Decrement(ref admitted); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
+        TaskCompletionSource completion;
+        lock (sync)
+        {
+            if (shutdown is not null)
+            { Interlocked.Decrement(ref admitted); throw new ObjectDisposedException(nameof(DocumentSaveRemainders)); }
+            completion = new(TaskCreationOptions.RunContinuationsAsynchronously); observations.Add(completion.Task);
+        }
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token, lifetime.Token);
         bool acquired = false; var watch = Stopwatch.StartNew(); string outcome = "Failed";
         try
         {
@@ -192,6 +218,33 @@ public sealed class DocumentSaveRemainders(IDocumentSaveJournal journal, ILogger
         {
             if (acquired) gate.Release(); Interlocked.Decrement(ref admitted);
             try { diagnostics.LogInformation("{Operation} ended for {OperationId} with {Outcome} in {ElapsedMs} ms", action, operationId, outcome, watch.ElapsedMilliseconds); } catch { }
+            lock (sync) observations.Remove(completion.Task);
+            completion.TrySetResult();
         }
+    }
+
+    /// <summary>Refuses retained outputs/open copies; otherwise cancels and joins admitted observations before disposing coordination.</summary>
+    public ValueTask DisposeAsync()
+    {
+        TaskCompletionSource completion; Task[] pending;
+        lock (sync)
+        {
+            if (shutdown is not null) return new(shutdown);
+            if (slots.Count != 0 || openCopies.Count != 0) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            completion = new(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
+            pending = observations.ToArray();
+        }
+        _ = DrainObservedAsync(completion, pending); return new(completion.Task);
+    }
+    private async Task DrainObservedAsync(TaskCompletionSource completion, Task[] pending)
+    {
+        try
+        {
+            try { lifetime.Cancel(); }
+            catch (Exception error)
+            { try { diagnostics.LogWarning("Remainder cancellation callback failed with {ExceptionType}", error.GetType().Name); } catch { } }
+            await Task.WhenAll(pending).ConfigureAwait(false); gate.Dispose(); lifetime.Dispose(); completion.TrySetResult();
+        }
+        catch (Exception error) { completion.TrySetException(error); }
     }
 }

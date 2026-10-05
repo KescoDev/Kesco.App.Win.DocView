@@ -106,6 +106,11 @@ Native remainder capability remains unavailable; no persons/links/fax writes are
 added to that path. Current section fingerprints include128 entries; whole-stage
 functional/GUI acceptance remains pending.
 
+DIV-129 adds atomic validation of raw page-number/range input; valid duplicates
+remain a union. This is a portable pre-preparation choice, with no SQL effects.
+Current fingerprints include129 entries. Independently owned remainder copies
+and reentrant MVVM command drain add no native write route or source checkpoint.
+
 B13 source correction: SqlDocumentSaveFinalizationStore now confirms reduced
 DocImageFileUpdate replacement without SetDocPersons DML; full AddDBDoc insert
 omits that batch when personCount is zero, exactly as source. Unknown native

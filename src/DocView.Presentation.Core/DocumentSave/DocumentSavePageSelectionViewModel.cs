@@ -10,13 +10,15 @@ namespace DocView.Presentation.Core;
 /// are resolved immediately to stable IDs; a later graph must not reinterpret this choice. No page pixels,
 /// IO, tasks, editor mutation or resource ownership. The owning WPF/Avalonia dialog serializes edits.
 /// This dialog rejects all-page SavePart, matching the source chooser; whole-document Save is separate.</remarks>
-public sealed class DocumentSavePageSelectionViewModel : INotifyPropertyChanged
+public sealed partial class DocumentSavePageSelectionViewModel : INotifyPropertyChanged
 {
     private readonly ImmutableArray<Guid> included;
     private readonly HashSet<Guid> includedIds;
     private string from, to;
     private ImmutableArray<Guid> multiple;
     private bool multipleMode;
+    private string multipleText;
+    private bool multipleValid = true;
 
     /// <summary>Captures the included order and defaults to the current one-based page, without loading visuals.</summary>
     public DocumentSavePageSelectionViewModel(DocumentEditingSnapshot source, Guid currentPage,
@@ -33,6 +35,7 @@ public sealed class DocumentSavePageSelectionViewModel : INotifyPropertyChanged
         SourceRevision = source.Revision;
         from = to = (index + 1).ToString(CultureInfo.InvariantCulture);
         multiple = Order(initiallySelected); multipleMode = !multiple.IsEmpty;
+        multipleText = FormatMultiple();
         Refresh();
     }
 
@@ -48,6 +51,8 @@ public sealed class DocumentSavePageSelectionViewModel : INotifyPropertyChanged
     public string To => to;
     /// <summary>Chooses explicit multiple selection rather than a contiguous inclusive range.</summary>
     public bool MultipleMode => multipleMode;
+    /// <summary>Raw comma/range entry retained even when invalid; stable IDs publish only after complete validation.</summary>
+    public string MultipleText => multipleText;
     /// <summary>Current valid ordered IDs, or an empty array while the input cannot be accepted.</summary>
     public ImmutableArray<Guid> SelectedPages { get; private set; } = [];
     /// <summary>Allows only a nonempty proper subset, preserving the source SavePart chooser restriction.</summary>
@@ -65,7 +70,15 @@ public sealed class DocumentSavePageSelectionViewModel : INotifyPropertyChanged
     {
         if (ids.IsDefault || ids.Length > included.Length || ids.Any(id => !includedIds.Contains(id)) || ids.Distinct().Count() != ids.Length)
             throw new ArgumentException("Invalid captured multiple-page choice.");
-        multiple = Order(ids); Refresh();
+        multiple = Order(ids); multipleText = FormatMultiple(); multipleValid = true; Refresh();
+    }
+    /// <summary>Retains finite raw user input and resolves its union to the captured included-page IDs without clipping or guessing.</summary>
+    /// <exception cref="ArgumentException">Input exceeds the declared text limit; the previous draft remains unchanged.</exception>
+    public void SetMultipleText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Length > MaximumMultipleTextCharacters) throw new ArgumentException("Page-selection text capacity exceeded.");
+        multipleText = text; multipleValid = TryParseMultiple(text, out multiple); Refresh();
     }
     /// <summary>Returns an accepted detached output selection; revision/authority remain Application responsibilities.</summary>
     public DocumentSaveSelection Capture(EditingOutputFormat format, EditingOutputOptions? options = null)
@@ -79,7 +92,7 @@ public sealed class DocumentSavePageSelectionViewModel : INotifyPropertyChanged
     private void Refresh()
     {
         SelectedPages = multipleMode ? multiple : ParseRange();
-        Status = SelectedPages.IsEmpty ? "Выберите страницы." : SelectedPages.Length == PageCount ?
+        Status = multipleMode && !multipleValid ? "Исправьте список страниц." : SelectedPages.IsEmpty ? "Выберите страницы." : SelectedPages.Length == PageCount ?
             "Для сохранения части выберите не все страницы." : "";
         PropertyChanged?.Invoke(this, new(null));
     }

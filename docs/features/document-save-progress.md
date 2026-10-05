@@ -170,6 +170,22 @@ Validation of this slice: focused format/verify passed; final full Release build
 0SKIP/0FAIL2s. Migration plan consistency passed and128 section fingerprints
 matched. New remainder/deletion/save/SQL/UNC/GUI acceptance has not run.
 
+The continuation now has portable Save/Don't save/Open copy state with actual
+handoff acknowledgment; retry after a transferred copy only resolves remainder
+cleanup, never repeats first save or opens another copy. Save-to-original remains
+explicitly unavailable pending its original full protocol. An independently
+encoded copy owns its new lease and finite lazy preview lifetime; original
+remainder and copied windows separately block provider shutdown. Failed candidates
+are retained before validation, capacity is bounded, and service/view close joins
+owned tasks. Editable local-copy/desktop window composition remains pending.
+Free page text now keeps the raw draft, unions valid duplicates/overlaps in linear
+time, and rejects malformed/out-of-range terms without source clipping (DIV-129).
+
+Validation: focused format and verify passed; final full Release0warnings/errors
+6.63s. Existing architecture/MVVM regressions21PASS/0SKIP/0FAIL1s after the shared
+command close fix. Plan consistency and129 exact DIV fingerprints passed.
+These are existing checks; new B13 copy/cleanup/ownership/GUI tests remain pending.
+
 Image-deletion logic slice: standalone current metadata removal and immutable
 historical proof share one private whole-record CAS; canonical ownership/files
 and previous save proofs are retained. Exact-ID recovery is read-only, deleted

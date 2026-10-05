@@ -86,10 +86,33 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     {
         PropertyChanged?.Invoke(this, new(null)); NotifyCanExecuteChanged();
     }
-    /// <summary>Stops new input, cancels the owned operation and joins its observed completion.</summary>
-    public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
-    private async Task StopAsync()
+    /// <summary>Publishes one reentrant close observation, cancels input and joins the owned operation before releasing its token source.</summary>
+    /// <remarks>Cancellation and bound-view callbacks may reenter DisposeAsync; they must see the installed
+    /// task. Callback failure is observed without bypassing the command drain or masking its actual result.</remarks>
+    public ValueTask DisposeAsync()
     {
-        stopping = true; lifetime.Cancel(); NotifyCanExecuteChanged(); await active; await runner; lifetime.Dispose();
+        if (disposal is not null) return new(disposal);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        disposal = completion.Task; stopping = true;
+        _ = StopObservedAsync(completion); return new(completion.Task);
+    }
+    private async Task StopObservedAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            try { lifetime.Cancel(); }
+            catch (Exception error) { LogCloseCallbackFailure(error); }
+            try { NotifyCanExecuteChanged(); }
+            catch (Exception error) { LogCloseCallbackFailure(error); }
+            try { await active; await runner; }
+            finally { lifetime.Dispose(); }
+            completion.TrySetResult();
+        }
+        catch (Exception error) { completion.TrySetException(error); }
+    }
+    private void LogCloseCallbackFailure(Exception error)
+    {
+        try { logger.LogWarning("MVVM command close callback failed with {ExceptionType}", error.GetType().Name); }
+        catch { /* A sink failure cannot bypass cancellation/drain ownership. */ }
     }
 }

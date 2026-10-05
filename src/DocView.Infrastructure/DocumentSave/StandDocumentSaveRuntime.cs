@@ -68,6 +68,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         ProcessEditingArtifactProvider? provider = null; DocumentEditingOwnerRegistry? owners = null;
         DocumentSaveCoordinator? saves = null; StandDocumentPageRenderer? renderer = null;
+        DocumentSaveRemainders? remainders = null;
         var logger = logging.CreateLogger<StandDocumentSaveRuntime>(); var watch = Stopwatch.StartNew();
         try
         {
@@ -89,7 +90,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<StandDocumentSaveStaging>(), options.ArchiveId, options.StandRoot);
             var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable,
                 logging.CreateLogger<ProcessDocumentSaveJournal>(), options.JournalRoot);
-            var remainders = new DocumentSaveRemainders(journal, logging.CreateLogger<DocumentSaveRemainders>());
+            remainders = new DocumentSaveRemainders(journal, logging.CreateLogger<DocumentSaveRemainders>(), provider, provider);
             var preparation = new DocumentSavePreparation(provider, provider, logging.CreateLogger<DocumentSavePreparation>(), owners, remainders);
             saves = new(boundary, preparation, staging, journal, boundary, boundary, new StandFollowUps(context),
                 logging.CreateLogger<DocumentSaveCoordinator>());
@@ -102,6 +103,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         catch
         {
             if (saves is not null) await ObserveCleanupAsync(() => saves.DisposeAsync(), logger).ConfigureAwait(false);
+            if (remainders is not null) await ObserveCleanupAsync(() => remainders.DisposeAsync(), logger).ConfigureAwait(false);
             if (owners is not null) await ObserveCleanupAsync(() => owners.DisposeAsync(), logger).ConfigureAwait(false);
             if (renderer is not null) await ObserveCleanupAsync(() => renderer.DisposeAsync(), logger).ConfigureAwait(false);
             if (provider is not null) await ObserveCleanupAsync(() => provider.DisposeAsync(), logger).ConfigureAwait(false);
@@ -129,6 +131,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         try { await ImageDeletion.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         if (Remainders.PendingCount != 0) throw new DocumentContentException("Завершите обработку остатка страниц перед закрытием.");
+        try { await Remainders.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         lock (shutdownSync) dependenciesStopping = true;
         try { await renderer.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Artifacts.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }

@@ -45,6 +45,9 @@ cleanup, not permission to delete a user's original file.
 2. Source page-range/multiple-selection portable state captures stable included
    page IDs, never reinterprets later page numbers. Preserve one-based range,
    reject malformed/duplicate/out-of-range selection and all-page SavePart choice.
+   Raw comma/range text preserves legacy union of duplicate page numbers, but
+   DIV-129 rejects clipping/skipping invalid numbers and ambiguous multi-hyphen
+   ranges. Retain raw input and report correction; bounded linear-time union.
 3. Application preparation/ownership must retain a bounded independently owned
    remainder or source reservation through first-result reconciliation. Do not
    reconstruct a remainder from a later changed/closed editor. Avoid two full
@@ -81,3 +84,28 @@ Normal runtime shutdown refuses pending remainders before provider disposal.
 No automatic second save, restart replay, dirty checkpoint or source cleanup.
 Restart recovery of this private remainder and concrete save/show-copy adapters
 remain separate capability work; in-memory ownership is not durable recovery proof.
+
+## Independent copy and portable continuation
+
+The show-copy action prepares a new sealed native output from the retained
+remainder, without borrowing the closed original editor or copying all rendered
+pixels. The dedicated owner registers failed copy candidates before validation;
+four retained failed candidates and eight open copies bound ownership. A returned
+Application copy owns its new lease and lazily renders bounded pages through the
+existing isolated renderer, with one active/eight waiting jobs, a two-minute page
+deadline and joined cancellation on close. It is an independent preview source;
+editable local-copy composition is not inferred from native archive permissions.
+Copies must close before the shared provider. Failed/discarded copies never change
+the first save, original document, dirty checkpoint or SQL.
+
+Portable continuation preserves source default Save and explicit Don't save/Open
+copy choices. Current native/local source replacement remains unavailable until
+the full remainder authority/conditional file protocol is proven; no reduced
+replacement is substituted. The model shows unavailable Save instead of claiming
+that source overwrite succeeded. Concrete preview-window/local-editor handoff and
+remaining source-replacement capability are still required for full GUI parity.
+
+Close must publish command disposal ownership before cancellation or view events
+can reenter it. Cancellation/view callback failures are logged by type and cannot
+skip joining the running command or dispose its token source early. This is shared
+MVVM lifetime coordination, with no business-rule or DataAccess change.
