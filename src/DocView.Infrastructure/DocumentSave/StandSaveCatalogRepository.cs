@@ -76,7 +76,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             if (original is null)
             {
                 if (next.Revision != 1 || next.NextDocumentId != 1 || next.NextImageId != 1 || next.NextPersonRoleId != 1 || next.NextSignatureId != 1 ||
-                    !next.Documents.IsEmpty || !next.Images.IsEmpty || !next.Operations.IsEmpty || !next.Links.IsEmpty || !next.Faxes.IsEmpty || !next.DeletedImages.IsEmpty || !next.Remainders.IsEmpty)
+                    !next.Documents.IsEmpty || !next.Images.IsEmpty || !next.Operations.IsEmpty || !next.Links.IsEmpty || !next.Faxes.IsEmpty || !next.DeletedImages.IsEmpty || !next.Remainders.IsEmpty || !next.FaxAcquisitions.IsEmpty)
                     throw new InvalidDataException("Invalid first simulator namespace.");
             }
             else
@@ -90,6 +90,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
                 PreserveOperations(original.State, next);
                 PreserveDeletions(original.State, next);
                 PreserveRemainders(original.State, next);
+                PreserveFaxAcquisitions(original.State, next);
             }
             string record = JsonSerializer.Serialize(next, Json);
             if (Utf8.GetByteCount(record) > PrivateStandCatalogProtocol.MaximumPayloadBytes)
@@ -149,6 +150,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
         foreach (var operation in state.Operations) Operation(state, operation);
         ValidateDeletions(state);
         ValidateRemainders(state);
+        ValidateFaxAcquisitions(state);
         if (state.Links.Distinct().Count() != state.Links.Length || state.Links.Any(x => x.BasisId == x.ResultId ||
             !documents.ContainsKey(x.BasisId) || !documents.ContainsKey(x.ResultId) || x.FieldId is <= 0) ||
             state.Faxes.Distinct().Count() != state.Faxes.Length || state.Faxes.Any(x => x.FaxId <= 0 || !images.ContainsKey(x.ImageId)))

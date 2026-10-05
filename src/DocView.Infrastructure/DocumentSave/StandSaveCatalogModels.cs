@@ -14,6 +14,8 @@ internal sealed record StandSaveCatalog(Guid CatalogId, int ActorId, int Archive
     public ImmutableArray<StandDeletedImage> DeletedImages { get; init; } = [];
     /// <summary>Bounded immutable companion captures/dispositions; absent in older version1 records and never implicitly replayed.</summary>
     public ImmutableArray<StandSavedRemainder> Remainders { get; init; } = [];
+    /// <summary>Explicit immutable acquisition defaults; these records grant no selected-file or save authority.</summary>
+    public ImmutableArray<StandFaxAcquisition> FaxAcquisitions { get; init; } = [];
     public override string ToString() => nameof(StandSaveCatalog);
 }
 
@@ -93,6 +95,15 @@ internal sealed record StandCatalogLinkIntent(int TargetId, DocumentPropertySnap
 internal sealed record StandCatalogLink(int BasisId, int ResultId, int? FieldId);
 /// <summary>Exact simulated fax/image association; it does not invent a one-image-per-fax invariant.</summary>
 internal sealed record StandCatalogFax(int FaxId, bool Incoming, int ImageId);
+
+/// <summary>Private registered fax facts; enclosing catalog binds the actor/namespace without abstract-origin JSON.</summary>
+/// <remarks>Addresses/names are fixture display data, not diagnostics. Association is read independently
+/// from current Faxes; this record contains no source path, file token, save request or archived identity.</remarks>
+internal sealed record StandFaxAcquisition(int FaxId, bool Incoming, int FolderId, DateTime TransferEndedAt,
+    string SenderAddress, int SenderPersonId, string SenderName, int RecipientPersonId, string RecipientName)
+{
+    public override string ToString() => nameof(StandFaxAcquisition);
+}
 
 /// <summary>Actual durable required-group observations; completion flags cannot be inferred from unrelated current rows.</summary>
 internal sealed record StandCatalogCompletion(DocumentPropertySnapshot? Properties, ImmutableArray<StandCatalogLink> Links, StandCatalogFax? Fax)

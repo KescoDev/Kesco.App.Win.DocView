@@ -1,5 +1,13 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+Registered stand fax-facts slice05.10.2026: private optional version1 acquisition
+collection has immutable history/128-record budget, trusted namespace/actor/person
+registration and separate current association reads. Runtime capture is composed;
+no fax file permission, dispatch or association write is enabled. Focused format/
+verify passed; full Release0warnings/errors3.17s;35existing architecture/MVVM/editor
+state regressions PASS/0SKIP/0FAIL1s. This is not new fax/worker/crash/GUI acceptance;
+the source owner and common review integration remain outstanding.
+
 Fax read-only acquisition slice05.10.2026: detailed legacy source assignment,
 neutral timed/cancellable capture, separate native acquisition context and original
 SQL fax/contact/folder reader compile. Current association and absent transfer time

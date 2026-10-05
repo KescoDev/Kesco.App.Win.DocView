@@ -28,6 +28,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         Saves = saves; Remainders = remainders; this.renderer = renderer; logger = logging.CreateLogger<StandDocumentSaveRuntime>();
         CreationReview = new(boundary, logging.CreateLogger<DocumentCreationReviewService>());
         CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
+        FaxCapture = new(boundary, logging.CreateLogger<DocumentFaxSaveCaptureService>());
         Content = new(boundary, boundary, renderer, logging.CreateLogger<DocumentContentCatalog>());
         ImageDeletion = new(boundary, logging.CreateLogger<DocumentImageDeletionService>(), owners);
         RemainderReplacement = new(context, remainders, access, boundary, saves, owners);
@@ -55,6 +56,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     public DocumentCreationReviewService CreationReview { get; }
     /// <summary>Current explicit fixture type defaults, without native directories or electronic-form capability.</summary>
     public DocumentCreationTypeService CreationTypes { get; }
+    /// <summary>Read-only registered stand fax capture; it grants no source lease or saved-image authority.</summary>
+    public DocumentFaxSaveCaptureService FaxCapture { get; }
     /// <summary>Lazy metadata/visible-page use case over operation-named canonical content; no full-page cache.</summary>
     public DocumentContentCatalog Content { get; }
 

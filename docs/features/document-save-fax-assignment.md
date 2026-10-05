@@ -17,6 +17,7 @@ logic InProgress; do not add the new test corpus before all supported logic/visu
 | `SaveFaxIn/OutComponent.RetrieveScanDate`90–98 /94–102 | Re-read row and require actual DateTime; no fallback to current date. The in caption converts to local time; outgoing caption uses its existing formatter. Scan/transfer display time is distinct from editable document date and native scanDate omission. |
 | `SaveToArchiveComponent.Save`65–116 / `CallAbbDBDocDialog`34–63 | Require displayed image/control/server. Keep one dialog per source and activate an existing one. Unmodified source uses its current/temporary guarded file. The modified-fax branch77–81 creates a temporary name then returns without saving; do not copy that leak or claim edited acquisition already works. |
 | `AddDBDocDialog`94–110,122–223 | Capture fax/scan flags, actual source model and page count; add nonzero sender/recipient defaults to editable persons. Transfer time appears in scan label using local time. The full save still uses user document date/type/name/number/person choices, not just fax defaults. |
+| `PersonBlock.AddPerson`284–324 | Same person ID is reused rather than appended twice; source sender then recipient defaults therefore deduplicate against prior template persons. Date validity is a separate person-view decision, not permission granted by defaults. Direct AddPerson does not call the UsedPersons write path. |
 | `AddDBDocDialog`779–788 | Immediately before image save, call `FaxHasDocImage` again; an already-associated fax skips the file/image save branch. A fax identity alone never permits another new image. |
 | `FaxDALC.FaxHasDocImage`265–275 | Original TOP1 image-ID read with NOLOCK from association table, Int fax ID. This is not an atomic claim of an acquisition/file workflow. |
 | `SaveFaxComponent.OnDocumentSaved`22–28 / `FaxDALC.CheckFax`388–402 | After actual positive saved image/fax IDs, issue separate original INSERT with only `КодФакса,КодИзображенияДокумента`, both Int. No Direction/Status/Read/audit writes. Set event IsFax then call base continuation. Legacy ignores CheckFax's bool; DALC.Exec535–569 can return default false when command execution fails. Modern required-group outcome must use the established save protocol, without substituting new server operations. |
@@ -38,6 +39,13 @@ logic InProgress; do not add the new test corpus before all supported logic/visu
    preserve editable values when defaults are unknown. Display actual transfer
    time separately. Capture selected page/output plan before async work starts.
    No inferred original file deletion or source dirty checkpoint on simulator save.
+   A pure `DocumentFaxSaveDefaults.Apply` helper adds nonzero sender then recipient
+   IDs to the preloaded template/user draft, preserving first-occurrence order.
+   Validate bounded distinct existing IDs; do not replace the user's date, number,
+   name, type, description or protection. Unknown defaults add nothing. This
+   helper grants no rights or person-date validity and performs no UsedPersons DML.
+   Call it once during acquisition review initialization after template loading;
+   never reapply during later user edits or type/requisites refresh.
 4. Recheck actual fax/source association before dispatch and again before the
    required association step. Native SQL keeps its original separate INSERT,
    original two column writes and parameter types; never add claim/status/audit
@@ -91,8 +99,8 @@ an independently verified image page count.
 two-minute deadline, cancellation and safe timing/outcome logging. It rejects an
 associated fax and missing transfer time before any preparation; it grants no file
 lease or archive permission. `FaxAcquisitionContext` separates native acquisition
-identity from archived Work/catalog membership. Simulator facts still require an
-actual private catalog binding and a concrete registered-fixture reader.
+identity from archived Work/catalog membership. Simulator facts require an
+actual private catalog binding and explicit trusted fixture registration.
 
 `SqlDocumentFaxSaveFactsReader` retains the original view/association LEFT JOIN,
 conditional raw sender-address suffix query and separate folder/person default.
@@ -109,8 +117,17 @@ date. SaveToArchive141–224 removes the dialog registration on completion; posi
 doc/image IDs allow its continuation, the owned temporary window closes only on
 Yes/Retry/OK, and temporary LinkCnt is released for all dialog results. Modern
 ownership must retain unknown/partial save evidence rather than copy that global
-temporary mechanism. Source cleanup/one-dialog ownership and registered stand fax
-acquisition are still outstanding, not enabled by this reader.
+temporary mechanism. Source cleanup/one-dialog ownership and fax file authority
+are still outstanding, not enabled by this reader.
+
+The stand boundary now registers at most128 immutable fax-default records in its
+private version1 catalog, under actual catalog/actor/directory checks. Identical
+same-ID registration observes the existing row; conflicting values are refused.
+Repository CAS preserves all prior rows. Its facts reader observes direction and
+current association from one catalog revision; the runtime exposes the common
+capture service. Older version1 catalogs default the optional collection to empty.
+This is facts-only: fax admission/finalization still refuse save, and no source
+file, arbitrary selection token, current date or saved identity is fabricated.
 
 ## Remaining source/capability checks
 

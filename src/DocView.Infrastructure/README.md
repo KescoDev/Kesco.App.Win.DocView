@@ -1,5 +1,12 @@
 # DocView.Infrastructure
 
+StandDocumentSaveBoundary implements registered fax-default capture in a bounded
+immutable optional version1 catalog collection. Trusted stand composition must
+explicitly register actual namespace/actor/directory-bound synthetic facts; normal
+Presentation cannot register them. Reading observes current association separately.
+StandDocumentSaveRuntime exposes the neutral capture service. These records grant
+no file lease or save/finalization capability; SQL is never called by this path.
+
 StandDocumentSaveBoundary implements private page-remainder persistence through
 bounded optional version1 catalog records and ProcessDocumentSaveArtifactStore.
 Intent precedes the one copy; independent sealed verification precedes acknowledgment.

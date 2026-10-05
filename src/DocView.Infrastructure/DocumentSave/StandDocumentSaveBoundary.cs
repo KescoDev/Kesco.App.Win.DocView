@@ -13,7 +13,7 @@ namespace DocView.Infrastructure;
 /// Private requisites remain in the catalog, while common typed logging contains only closed outcomes/timing.</remarks>
 public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, IDocumentSaveServer,
     IDocumentSaveFinalization, IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentContentReader, IArchiveLocationProvider,
-    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary, IDocumentSaveRemainderPersistence
+    IEditingAnnotationAuthorReader, IDocumentImageDeletionBoundary, IDocumentSaveRemainderPersistence, IDocumentFaxSaveFactsReader
 {
     private readonly StandSaveCatalogRepository repository;
     private readonly StandDocumentSaveFiles files;
