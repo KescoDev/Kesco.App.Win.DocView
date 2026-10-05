@@ -14,10 +14,15 @@ Base DocView HEAD: `697eb9adb428ae5c7181f2f6bc8232f6cc042b7f`.
 
 Не начинай следующий prompt, пока exit criteria предыдущего не выполнены или явно не зафиксирован BLOCKED с condition-to-close.
 
-Параллельно работает Agent B. Запрещено менять:
+Параллельно работает Agent B, теперь по B14.03 с отдельным filesystem adapter
+и tests. Даже если новые roots отсутствуют в checkout А, запрещено менять:
 
 - `src/DocView.Domain/DocumentOutput/`
 - `src/DocView.Application/DocumentOutput/`
+- `src/DocView.Infrastructure/DocumentOutput/`
+- `tests/DocView.Tests/DocumentOutput/`
 - `docs/features/document-output-planning/`
+- `docs/features/document-output-disk/`
+- `docs/features/document-output-filesystem/`
 
 До начала каждого шага перечитывай актуальный `AGENTS.md` и проверяй `git status --short`.

@@ -18,11 +18,18 @@
 - Продолжать без остановок после промежуточных коммитов и завершённых этапов.
   Реализация, проверка на стенде и подтверждённая production parity — разные статусы.
   Обновлять реестр и документацию; сборка не доказывает функциональную полноту.
-- Для второго агента выделен [срез планирования вывода B14.01](docs/tasks/second-agent-b14-output-planning.md),
-  ветка `codex/b14-output-planning` и отдельный worktree. До review/merge основной
-  агент не меняет `src/DocView.Domain/DocumentOutput/`,
-  `src/DocView.Application/DocumentOutput/` и `docs/features/document-output-planning/`.
-  Общие файлы, B13 и интеграция остаются у основного агента; второй передаёт локальные коммиты.
+- Два независимых агента ведут собственные ветки по
+  актуальным заданиям и непересекающимся границам:
+  A — `audit/codex-agent-a-remediation` (B00–B13),
+  Б — `audit/codex-agent-b-b14-output` (B14).
+  Б продолжает [B14.03: local publisher, hardening и tests](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/audit/codex-agent-b-b14-output/docs/tasks/second-agent-b14-filesystem-hardening-8h.md)
+  в своей ветке; отсутствие файла в ветке А не разрешает А начинать B14.
+  А не меняет семь roots Б: `src/DocView.Domain/DocumentOutput/`,
+  `src/DocView.Application/DocumentOutput/`, `src/DocView.Infrastructure/DocumentOutput/`,
+  `tests/DocView.Tests/DocumentOutput/`, `docs/features/document-output-planning/`,
+  `docs/features/document-output-disk/`, `docs/features/document-output-filesystem/`.
+  Общие файлы, B13, UI/SQL/imaging и финальная интеграция остаются у А;
+  изолированный local filesystem adapter и его tests теперь принадлежат Б.
 - После B20 выполнить [обязательный план визуального аудита и аудита производительности](docs/audits/post-b20-ui-performance-plan.md).
 - Пользователь делегировал решения по **любому DIV**: выбрать рекомендуемый вариант,
   **до изменения поведения** записать источник, решение, последствия и проверку
@@ -89,6 +96,10 @@
 - Коммиты только локально. **Не push**, не переписывать историю, не делить репозитории
   и submodules, не применять stash отложенного разделения. Эти ограничения заменяют
   старые требования публикации baseline-тега. Разделение пользователь отложил.
+- Пользователь разрешил координатору ChatGPT самостоятельно создавать/обновлять
+  задания и связанные правила ownership в GitHub-ветках A/Б. Это разрешение
+  публикации инструкций координатором, **не разрешение push исполнителям**:
+  A/Б по-прежнему сохраняют код и handoff локальными commits.
 - **Не менять схему БД. Полная проверка схемы полностью отключена. Проверка колонок
   исключена из всех сборочных операций**, включая restore/rebuild/publish/hooks.
   Самостоятельно не включать её обратно и не переснимать исходный baseline.

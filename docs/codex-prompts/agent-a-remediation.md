@@ -18,14 +18,18 @@ call path и legacy source.
 
 ## Жёсткая граница с Agent B
 
-Agent B владеет только следующими каталогами:
+По обновлённому заданию B14.03 Agent B владеет следующими семью roots:
 
 - `src/DocView.Domain/DocumentOutput/`
 - `src/DocView.Application/DocumentOutput/`
+- `src/DocView.Infrastructure/DocumentOutput/`
+- `tests/DocView.Tests/DocumentOutput/`
 - `docs/features/document-output-planning/`
+- `docs/features/document-output-disk/`
+- `docs/features/document-output-filesystem/`
 
-**Никогда не создавай, не меняй, не форматируй и не удаляй файлы в этих трёх
-каталогах.** Не интегрируй их в B13, WPF, SQL или solution. Не cherry-pick/rebase
+**Никогда не создавай, не меняй, не форматируй и не удаляй файлы в этих семи
+каталогах, даже если они пока отсутствуют в checkout А.** Не интегрируй их в B13, WPF, SQL или solution. Не cherry-pick/rebase
 ветку Agent B. Если они появились после будущего merge — только читать, не менять.
 
 Все остальные существующие B00–B13 файлы разрешены при необходимости этого
@@ -55,7 +59,8 @@ Agent B владеет только следующими каталогами:
 6. Unknown/partial outcome не ретраить автоматически и не изображать rollback.
 7. Не выдумывать недоступные master/file/EWS/UDC/fax/scanner contracts.
 8. По текущим правилам Codex — локальные коммиты, без push/merge/rebase чужих
-   веток, пока пользователь отдельно не изменит это правило.
+   веток. Координатор ChatGPT самостоятельно публикует задания и ownership updates
+   в соответствующих ветках; это не разрешение исполнителям push.
 
 ---
 
@@ -67,7 +72,7 @@ Agent B владеет только следующими каталогами:
 - зафиксируй branch/head в handoff;
 - сравни `HEAD` с `697eb9adb428ae5c7181f2f6bc8232f6cc042b7f`;
 - не удаляй незнакомые изменения;
-- проверь, что три каталога Agent B не затрагиваются твоим diff.
+- проверь, что семь roots Agent B не затрагиваются твоим diff.
 
 Сначала выполни Release build и текущий быстрый набор существующих architecture/
 migration-plan tests. Это baseline, а не критерий parity.
@@ -273,7 +278,7 @@ native boundary отсутствует, строка progress должна че�
 - точные executed commands/results;
 - известные FAIL/BLOCKED и condition-to-close;
 - список изменённых файлов;
-- подтверждение: **0 изменений** в трёх каталогах Agent B;
+- подтверждение: **0 изменений** в семи roots Agent B;
 - следующий безопасный шаг для main integrator.
 
 ## Definition of Done Agent A
