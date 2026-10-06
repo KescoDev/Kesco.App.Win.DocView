@@ -1,0 +1,44 @@
+# B review images — integration exclusion handoff
+
+Coordinator instruction: `3d24fb9f1e56c2707dbb582a4b1ff80fd4068841`, implementing
+the user's 06.10.2026,20:49 MSK direction in
+[ownership](../tasks/development-ui-ownership.md).
+
+All73 review PNGs are preserved in `codex/agent-b-legacy-ui`, separately from
+product resources, under `docs/ui-parity/evidence/b-ui-01-corrections-20261006/`.
+Their immutable source commit is
+`9d00a6470a7f5e92ef61c0bdb134639611c61c76` (first publication at98afd3d).
+[Exact exclusions](integration-exclusions.csv) enumerate every repository path,
+Git blob, SHA256 and immutable review URL. Capture product/tool/dirty-tree
+attribution remains in the [visual manifest](evidence/b-ui-01-corrections-20261006/manifest.json);
+the evidence commit is not substituted for a screenshot's actual capture source.
+
+The text [review index](evidence/b-ui-01-corrections-20261006/README.md) now links
+each PNG to that immutable GitHub commit/path. These links survive exclusion of
+the images from an integration tree. Text reports, receipts, hashes and manifests
+may remain in that tree; they contain no embedded images. No ZIP/PDF/HTML/base64
+image container exists among B's tracked review artifacts.
+
+Coordinator owns integration. Before publishing an integration commit:
+
+1. Reconcile the CSV against the actual B diff and manifest, including any later
+   evidence additions; this list is a snapshot, not authorization to omit checks.
+2. Exclude all listed PNGs and any later screenshot/image containers from the
+   prepared final tree of `codex/docview-rewrite` and `main`. Verify the final
+   tree before publication, without first publishing pictures and cleaning later.
+3. Preserve real application icons/assets, product code and allowed text reports.
+   Keep this B branch/evidence commit available until review materials are safely
+   retained; do not delete the only copy before acceptance.
+
+B has not merged another branch, removed evidence or rewritten history. This
+instruction applies to final trees; it does not promise removal of historical
+Git objects. Current task remains B-UI-01 revision2/SHELL; no new UI batch or
+functional ownership transfer was issued. R01 is implemented at ecf8550 and
+tested at7b2ad12; coordinator acceptance and the previously reported gates remain
+open. This handoff only changes review metadata and links; no build or GUI suite
+was rerun for these documentation changes.
+
+Focused metadata verification passed:73 CSV/manifest rows match all tracked
+review PNGs and their immutable Git blobs/SHA256;99 image URLs are commit-pinned;
+five retained text links resolve. No image containers or embedded image payloads
+were found in B's tracked review documents. Product/test/tool changes:0.

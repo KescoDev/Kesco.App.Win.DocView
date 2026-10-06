@@ -1,6 +1,9 @@
 # B-UI-01 — correction response to coordinator8bd0c3c
 
 Status: **READY_FOR_REVIEW / SHELL_PARTIALLY_BLOCKED**, not full visual acceptance.
+Follow-up coordinator3d24fb9 changes evidence integration rules only; see the
+[exact exclusion handoff](integration-exclusions.md). Original PNGs remain at
+report snapshot9d00a6 and review links now use immutable commit/path URLs.
 Last published source477fc8b, reportd350f56 and merge5d633ad are preserved.
 Latest coordinator source8bd0c3c was incorporated by fast-forward. New work is
 first saved locally under the user AGENTS no-push rule. The subsequent explicit

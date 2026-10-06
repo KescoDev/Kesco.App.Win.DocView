@@ -1,4 +1,4 @@
-﻿{
+{
     "Task":  "B-UI-01 corrections",
     "Date":  "2026-10-06",
     "Branch":  "codex/agent-b-legacy-ui",
@@ -9,12 +9,20 @@
     "ReportSnapshotSha":  "9d00a6470a7f5e92ef61c0bdb134639611c61c76",
     "Publication":  "Initially local under AGENTS; subsequent explicit user instruction authorizes normal push only to codex/agent-b-legacy-ui",
     "ArtifactCount":  73,
+    "ImmutableEvidenceCommit":  "9d00a6470a7f5e92ef61c0bdb134639611c61c76",
+    "EvidenceRepositoryRoot":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/",
+    "IntegrationInstructionCommit":  "3d24fb9f1e56c2707dbb582a4b1ff80fd4068841",
+    "IntegrationDisposition":  "Review images only in B evidence branch; exclude from final codex/docview-rewrite and main trees before integration publication; retain text manifests and immutable review links",
+    "ExactIntegrationExclusions":  "docs/ui-parity/integration-exclusions.csv",
     "Limit":  "SOURCE_REFERENCE_ONLY; native 96 DPI; no admitted matching legacy GUI run, no independent coordinator acceptance",
     "LegacyReadOnlyInventory":  "receipts/legacy-runtime-inventory.json",
     "Privacy":  "Explicit candidate list only, individually viewed, original SHA verified, no text/EXIF chunks; never copied raw logs/TRX/profiles/whole TEMP",
     "Artifacts":  [
                       {
                           "Path":  "dialogs/before/Catalog/artifacts/source-grouping-dialog.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/Catalog/artifacts/source-grouping-dialog.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/Catalog/artifacts/source-grouping-dialog.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B47A0D868C10CC6F7387301F80E6DEF4AC2EAAE97394C3629FFA2EBD6932B842",
                           "PixelWidth":  250,
                           "PixelHeight":  214,
@@ -52,6 +60,9 @@
                       },
                       {
                           "Path":  "dialogs/final/Catalog/artifacts/source-grouping-dialog.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/Catalog/artifacts/source-grouping-dialog.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/Catalog/artifacts/source-grouping-dialog.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "176DBA928AD978FBBD366D192E652CF477CE09A4212E41A9258020FC32EE1608",
                           "PixelWidth":  250,
                           "PixelHeight":  214,
@@ -89,6 +100,9 @@
                       },
                       {
                           "Path":  "dialogs/before/Catalog/artifacts/source-organization-cancel.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/Catalog/artifacts/source-organization-cancel.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/Catalog/artifacts/source-organization-cancel.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "BE76121A7811C234162D585972C259AE61A1E3EF4F4561DBB4EDE2C68BCD54D0",
                           "PixelWidth":  194,
                           "PixelHeight":  111,
@@ -126,6 +140,9 @@
                       },
                       {
                           "Path":  "dialogs/final/Catalog/artifacts/source-organization-cancel.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/Catalog/artifacts/source-organization-cancel.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/Catalog/artifacts/source-organization-cancel.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "9CFBBB5AC48C3258935ECD3C0B2A159C34C1F0C83604B891F8A95F6D6F381036",
                           "PixelWidth":  194,
                           "PixelHeight":  111,
@@ -163,6 +180,9 @@
                       },
                       {
                           "Path":  "dialogs/before/SourceEditors/artifacts/10-printed-form-chooser.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/SourceEditors/artifacts/10-printed-form-chooser.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/SourceEditors/artifacts/10-printed-form-chooser.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "2C11E6726FC8CCE910EC1A67B67B3970A8AC853E47CD780C27A760F3D407A049",
                           "PixelWidth":  423,
                           "PixelHeight":  481,
@@ -200,6 +220,9 @@
                       },
                       {
                           "Path":  "dialogs/final/SourceEditors/artifacts/10-printed-form-chooser.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/SourceEditors/artifacts/10-printed-form-chooser.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/SourceEditors/artifacts/10-printed-form-chooser.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "CB8481E302E0A9A936E264F2A5760DB276DD081B6CC74E11B64FD083530C38BC",
                           "PixelWidth":  423,
                           "PixelHeight":  481,
@@ -237,6 +260,9 @@
                       },
                       {
                           "Path":  "dialogs/before/FolderCreate/artifacts/validation.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderCreate/artifacts/validation.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderCreate/artifacts/validation.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "C29C913F0BB16A6AA125F27B02A77379B28EC8400B95570B2D91971AD641694D",
                           "PixelWidth":  470,
                           "PixelHeight":  201,
@@ -274,6 +300,9 @@
                       },
                       {
                           "Path":  "dialogs/final/FolderCreate/artifacts/validation.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/FolderCreate/artifacts/validation.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/FolderCreate/artifacts/validation.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "C975B654C10C38020808F7E77042CED528AA35A90998E177CB642F0DD97CEF71",
                           "PixelWidth":  298,
                           "PixelHeight":  181,
@@ -311,6 +340,9 @@
                       },
                       {
                           "Path":  "dialogs/before/FolderDelete/artifacts/confirmation.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderDelete/artifacts/confirmation.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderDelete/artifacts/confirmation.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "32BCBD8504DF7EFEF57AC70BC97526E742E4EB217C8E86785D9E59D264184BD7",
                           "PixelWidth":  530,
                           "PixelHeight":  203,
@@ -348,6 +380,9 @@
                       },
                       {
                           "Path":  "dialogs/final/FolderDelete/artifacts/confirmation.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/FolderDelete/artifacts/confirmation.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/FolderDelete/artifacts/confirmation.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B51E82D2D508AF9DE05D5BCD8ABD7B663E52F74B7C375BDADE6488D8B9346230",
                           "PixelWidth":  530,
                           "PixelHeight":  181,
@@ -385,6 +420,9 @@
                       },
                       {
                           "Path":  "dialogs/before/FolderRules/artifacts/rule-list-after-apply.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderRules/artifacts/rule-list-after-apply.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderRules/artifacts/rule-list-after-apply.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "083FBD5C5F3CA94F6D2684B982735E1D406D1F0E432FBFC749F57DAA9659E243",
                           "PixelWidth":  700,
                           "PixelHeight":  440,
@@ -422,6 +460,9 @@
                       },
                       {
                           "Path":  "dialogs/corrective-serial/FolderRules/artifacts/rule-list-after-apply.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/corrective-serial/FolderRules/artifacts/rule-list-after-apply.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/corrective-serial/FolderRules/artifacts/rule-list-after-apply.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "9AE04958AC01F6F86302BC1C188C47632A6B64988106658C2A5CE5C8D9BF82E6",
                           "PixelWidth":  423,
                           "PixelHeight":  359,
@@ -459,6 +500,9 @@
                       },
                       {
                           "Path":  "dialogs/before/FolderRules/artifacts/rule-editor.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderRules/artifacts/rule-editor.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderRules/artifacts/rule-editor.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "8A90CE50D4694B8E335D03E00B15C5205FB5316D0C74509DD1135212A25C988A",
                           "PixelWidth":  740,
                           "PixelHeight":  560,
@@ -496,6 +540,9 @@
                       },
                       {
                           "Path":  "dialogs/focus-preserved/FolderRules/artifacts/rule-editor.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/focus-preserved/FolderRules/artifacts/rule-editor.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/focus-preserved/FolderRules/artifacts/rule-editor.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "0E222E5C5460F3BFD1A499F16A1D63F24C2851DE02D1E24F4B1F5644D41A54B1",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -533,6 +580,9 @@
                       },
                       {
                           "Path":  "dialogs/before/FolderRules/artifacts/rule-preview.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderRules/artifacts/rule-preview.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/FolderRules/artifacts/rule-preview.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "335F342BE260235124592059E61D1835D1126DEAF6A11F5FBA831F90815563E2",
                           "PixelWidth":  620,
                           "PixelHeight":  440,
@@ -570,6 +620,9 @@
                       },
                       {
                           "Path":  "dialogs/corrective-serial/FolderRules/artifacts/rule-preview.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/corrective-serial/FolderRules/artifacts/rule-preview.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/corrective-serial/FolderRules/artifacts/rule-preview.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "094497AA48C7A54B3EC996DB91EF7C413649D1C221B3FDDB42EC1A9CCECAB35B",
                           "PixelWidth":  380,
                           "PixelHeight":  479,
@@ -607,6 +660,9 @@
                       },
                       {
                           "Path":  "dialogs/after/SharedFolders/artifacts/owner-shared-access.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/after/SharedFolders/artifacts/owner-shared-access.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/after/SharedFolders/artifacts/owner-shared-access.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "9789A4C0B48B723BFBFD652EF5F1F956D1E897200E8851946169730EDB1AD104",
                           "PixelWidth":  570,
                           "PixelHeight":  420,
@@ -644,6 +700,9 @@
                       },
                       {
                           "Path":  "dialogs/corrective-serial/SharedFolders/artifacts/owner-shared-access.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/corrective-serial/SharedFolders/artifacts/owner-shared-access.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/corrective-serial/SharedFolders/artifacts/owner-shared-access.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B56AED30C3D08445E5B7F26A2C99DDBC397671E13D3A1883456FB5D5FD2F5F1A",
                           "PixelWidth":  330,
                           "PixelHeight":  470,
@@ -681,6 +740,9 @@
                       },
                       {
                           "Path":  "dialogs/before/SourceSearch/artifacts/01-source-search-composition.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/SourceSearch/artifacts/01-source-search-composition.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/before/SourceSearch/artifacts/01-source-search-composition.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "378CFFD937920E9B12773A96C5AA8FDEAA74BE7A01E6E8D9C58AA5666CEE9C57",
                           "PixelWidth":  576,
                           "PixelHeight":  485,
@@ -718,6 +780,9 @@
                       },
                       {
                           "Path":  "dialogs/final/SourceSearch/artifacts/01-source-search-composition.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/SourceSearch/artifacts/01-source-search-composition.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/dialogs/final/SourceSearch/artifacts/01-source-search-composition.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "A60515956768B27105854BEF83A5A21BF4758F717DBEF1749898D15F062AD4BC",
                           "PixelWidth":  576,
                           "PixelHeight":  485,
@@ -755,6 +820,9 @@
                       },
                       {
                           "Path":  "shell/before/WorkspaceDisplay/artifacts/messages-0.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/WorkspaceDisplay/artifacts/messages-0.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/WorkspaceDisplay/artifacts/messages-0.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "97D9AC02C1734CCC926ABAECE224B7369E3E07EE311E6DF90AA9D76C6E4C4363",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -795,6 +863,9 @@
                       },
                       {
                           "Path":  "shell/before/WorkspaceDisplay/artifacts/messages-1.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/WorkspaceDisplay/artifacts/messages-1.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/WorkspaceDisplay/artifacts/messages-1.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "2591513B405EC195589F55C9A5206BB203071144C0AECF894937294989E7483E",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -835,6 +906,9 @@
                       },
                       {
                           "Path":  "shell/before/WorkspaceDisplay/artifacts/messages-2.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/WorkspaceDisplay/artifacts/messages-2.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/WorkspaceDisplay/artifacts/messages-2.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "EEC2087906F5AF4210AA501A9DF6F28C6CD6B17FF8B574C9BF53AC2FC8555AD4",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -875,6 +949,9 @@
                       },
                       {
                           "Path":  "shell/after/WorkspaceDisplay/artifacts/messages-0.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/WorkspaceDisplay/artifacts/messages-0.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/WorkspaceDisplay/artifacts/messages-0.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "35F42BA618F394B12E5A062CC2CD13F2FB93744964D409EE53DB5BD236092C89",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -915,6 +992,9 @@
                       },
                       {
                           "Path":  "shell/after/WorkspaceDisplay/artifacts/messages-1.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/WorkspaceDisplay/artifacts/messages-1.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/WorkspaceDisplay/artifacts/messages-1.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "F21DE6F2D3F9FAB8B0BA8BCBA7E47A5216231F9081230314170DCDDE300B3A9E",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -955,6 +1035,9 @@
                       },
                       {
                           "Path":  "shell/after/WorkspaceDisplay/artifacts/messages-2.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/WorkspaceDisplay/artifacts/messages-2.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/WorkspaceDisplay/artifacts/messages-2.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "C94CED5F0C708BCAB9E120B26DCD1881B18BF879D997D807F24FC23722D137A8",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -995,6 +1078,9 @@
                       },
                       {
                           "Path":  "shell/before/Catalog/artifacts/catalog-person-type.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/Catalog/artifacts/catalog-person-type.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/before/Catalog/artifacts/catalog-person-type.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "727AB4482B9A076AF6EEBFEE954071DC14B6713717098E27F8195F74DA8CC18A",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1035,6 +1121,9 @@
                       },
                       {
                           "Path":  "shell/after/Catalog/artifacts/catalog-person-type.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/Catalog/artifacts/catalog-person-type.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/Catalog/artifacts/catalog-person-type.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "35A57F4EDEEA79B0BCF8E6B7E3AC56A961F135AE8F6D46D2D47A3D27B21E2D0B",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1075,6 +1164,9 @@
                       },
                       {
                           "Path":  "shell/after/SourceSearch/artifacts/03-saved-query-main-grid.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/SourceSearch/artifacts/03-saved-query-main-grid.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/after/SourceSearch/artifacts/03-saved-query-main-grid.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "AEF38FA0C26BDBC760C758F31A6F79396D7FBD539174DDE2C2F84632ABFE5C56",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1115,6 +1207,9 @@
                       },
                       {
                           "Path":  "shell/layouts-final/work-maximized-empty-selection.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/work-maximized-empty-selection.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/work-maximized-empty-selection.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "074000B439921118747CB611F7AD21FB14E16BDBCFE51B461395E1E9D4B9BA97",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1155,6 +1250,9 @@
                       },
                       {
                           "Path":  "shell/layouts-final/work-normal.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/work-normal.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/work-normal.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "94EB0604EF5C5E326F271FE9039A28E274F645585791960A72FDA76AF9B061B9",
                           "PixelWidth":  1032,
                           "PixelHeight":  530,
@@ -1195,6 +1293,9 @@
                       },
                       {
                           "Path":  "shell/layouts-final/work-minimum.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/work-minimum.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/work-minimum.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "908346B7F928F60919F103F2A4FADCCE79DB212AB4EC97F561E81E004EB2368F",
                           "PixelWidth":  720,
                           "PixelHeight":  430,
@@ -1235,6 +1336,9 @@
                       },
                       {
                           "Path":  "shell/layouts-final/document-menu.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/document-menu.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-final/document-menu.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "9671925513351E913E686F0FF6FF24AD561D6B9E01151C026D19573F575A7083",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1275,6 +1379,9 @@
                       },
                       {
                           "Path":  "shell/baseline-full-after-wait/work-normal.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/baseline-full-after-wait/work-normal.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/baseline-full-after-wait/work-normal.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "D02CEC3B57F5D3E24D8C89048F5D5EAFB86016918001B1D3A5EDD371CBF0162F",
                           "PixelWidth":  1032,
                           "PixelHeight":  530,
@@ -1315,6 +1422,9 @@
                       },
                       {
                           "Path":  "shell/baseline-full-after-wait/work-minimum.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/baseline-full-after-wait/work-minimum.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/baseline-full-after-wait/work-minimum.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "61B91D0D1168C0F5193BD17F6373FBC68E6BA9C8312E49C1B13F9888C45825F8",
                           "PixelWidth":  720,
                           "PixelHeight":  350,
@@ -1355,6 +1465,9 @@
                       },
                       {
                           "Path":  "shell/current-full-after-wait/work-normal.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/current-full-after-wait/work-normal.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/current-full-after-wait/work-normal.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "94EB0604EF5C5E326F271FE9039A28E274F645585791960A72FDA76AF9B061B9",
                           "PixelWidth":  1032,
                           "PixelHeight":  530,
@@ -1395,6 +1508,9 @@
                       },
                       {
                           "Path":  "shell/current-full-after-wait/work-minimum.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/current-full-after-wait/work-minimum.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/current-full-after-wait/work-minimum.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "908346B7F928F60919F103F2A4FADCCE79DB212AB4EC97F561E81E004EB2368F",
                           "PixelWidth":  720,
                           "PixelHeight":  430,
@@ -1435,6 +1551,9 @@
                       },
                       {
                           "Path":  "shell/current-full-after-wait/work-maximized-selected.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/current-full-after-wait/work-maximized-selected.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/current-full-after-wait/work-maximized-selected.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B8DEB8B2F337F0CB12143291FF5F487E7A5AFE07E58454CDD2500E35900CE4FD",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1475,6 +1594,9 @@
                       },
                       {
                           "Path":  "shell/native-splitter-baseline-after-wait/work-maximized-empty-selection.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-baseline-after-wait/work-maximized-empty-selection.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-baseline-after-wait/work-maximized-empty-selection.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B7246050C3E23A28694C29A1A3F6FF877645951A3FDA95204720E8EE95063EC3",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1515,6 +1637,9 @@
                       },
                       {
                           "Path":  "shell/native-splitter-current-after-wait/work-maximized-empty-selection.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-current-after-wait/work-maximized-empty-selection.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-current-after-wait/work-maximized-empty-selection.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "4744D12B1F4AF41439A5F33110389FBACE414EA854A3D6A2FCA05ED079350FFF",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1555,6 +1680,9 @@
                       },
                       {
                           "Path":  "shell/layouts-popup-current/document-menu-popup.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-popup-current/document-menu-popup.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-popup-current/document-menu-popup.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "83E47348347C44453C485B097F739A13C058450F03AC50476FABA4101E766C30",
                           "PixelWidth":  328,
                           "PixelHeight":  344,
@@ -1595,6 +1723,9 @@
                       },
                       {
                           "Path":  "shell/native-splitter-activated-baseline/manual-splitter.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-activated-baseline/manual-splitter.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-activated-baseline/manual-splitter.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "D83C196792EC6537B60CD8B429BFF04D77B58517641AC1F23E4078B34CA56348",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1635,6 +1766,9 @@
                       },
                       {
                           "Path":  "shell/native-splitter-activated-current/manual-splitter.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-activated-current/manual-splitter.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/native-splitter-activated-current/manual-splitter.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "074000B439921118747CB611F7AD21FB14E16BDBCFE51B461395E1E9D4B9BA97",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1675,6 +1809,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-current/messages-0.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-0.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-0.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "109B7892DF99FBEB1EFE89F30BC9388FC815873F531C0947FB5CB0566E078FA4",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1715,6 +1852,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-current/messages-1.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-1.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-1.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "9D9040314C735AC219ED96184D365F9D614AD0E5E184F42C3E5945C925114D27",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1755,6 +1895,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-current/messages-2.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-2.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-2.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "0A9A898A37CF3D30E9E3C51937D7959DC14D919FF6EE0FEA5CA24B14A3BF0339",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1795,6 +1938,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-current/messages-hidden.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-hidden.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/messages-hidden.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "A94E808B327FCF1FC8AB6193AC91492B36634A7BD3263E05B01D620355B42ED1",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1835,6 +1981,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-current/restored-profile.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/restored-profile.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/restored-profile.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "15C5D460DBE39ADC2060FE82A3C6236C385947A5D4D29ED0F868B74C5ECAAD1A",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1875,6 +2024,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-current/document-menu-popup.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/document-menu-popup.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-current/document-menu-popup.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "83E47348347C44453C485B097F739A13C058450F03AC50476FABA4101E766C30",
                           "PixelWidth":  328,
                           "PixelHeight":  344,
@@ -1915,6 +2067,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-baseline/messages-0.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-0.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-0.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B56CAD083D5778893BF312172BE80EDC2A758F52A5F42E5EB6B1D679C6507389",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1955,6 +2110,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-baseline/messages-1.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-1.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-1.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "2423E5D863CB5CB0C6869293370BE895E7A5E22CFD00EA4B800746DDC80D3A36",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -1995,6 +2153,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-baseline/messages-2.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-2.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-2.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "3377044B05F5FBA7B52B1634ED69ABCAE0F3FBC270DB2D366295F6A390454306",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -2035,6 +2196,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-baseline/messages-hidden.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-hidden.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/messages-hidden.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "539069A49693B4D8127C30780D5E9D8C864523908739AA1CFE421979D1DED8E3",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -2075,6 +2239,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-baseline/restored-profile.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/restored-profile.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/restored-profile.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "024E9B6AFE0F887E4C6FDBE3C702F98A5C7293BA0B319022DA0F5AA0FFAFC5CD",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -2115,6 +2282,9 @@
                       },
                       {
                           "Path":  "shell/messages-layout-baseline/document-menu-popup.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/document-menu-popup.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/messages-layout-baseline/document-menu-popup.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "83E47348347C44453C485B097F739A13C058450F03AC50476FABA4101E766C30",
                           "PixelWidth":  328,
                           "PixelHeight":  344,
@@ -2155,6 +2325,9 @@
                       },
                       {
                           "Path":  "shell/layouts-focused-current/work-maximized-empty-selection.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-focused-current/work-maximized-empty-selection.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-focused-current/work-maximized-empty-selection.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "43A7DB7C13D369863C88A1B38B69F84E84E626C2E72264DED87D7125AAF4A0ED",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -2195,6 +2368,9 @@
                       },
                       {
                           "Path":  "shell/layouts-focused-current/work-minimum.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-focused-current/work-minimum.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-focused-current/work-minimum.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "2361030A8A86A6F95711F5B0A9D16F7CA260F082B2B893DA09902DF0486362B9",
                           "PixelWidth":  720,
                           "PixelHeight":  430,
@@ -2235,6 +2411,9 @@
                       },
                       {
                           "Path":  "shell/layouts-focused-current/work-normal.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-focused-current/work-normal.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell/layouts-focused-current/work-normal.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "5EE684A45A75E1C27AD008B2A0DE8831C933B18E720439EFF8AD7E93CDFF451C",
                           "PixelWidth":  1032,
                           "PixelHeight":  530,
@@ -2275,6 +2454,9 @@
                       },
                       {
                           "Path":  "shell-found-baseline/before/SourceSearch/artifacts/03-saved-query-main-grid.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell-found-baseline/before/SourceSearch/artifacts/03-saved-query-main-grid.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/shell-found-baseline/before/SourceSearch/artifacts/03-saved-query-main-grid.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "A44B4891534B6E0CBD34935AE1F2A0F4E5579D0177D0F29B0CEFEB330BE05FBF",
                           "PixelWidth":  1936,
                           "PixelHeight":  1048,
@@ -2312,6 +2494,9 @@
                       },
                       {
                           "Path":  "rule-states/baseline-states-final/idle.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/idle.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/idle.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "A664A653BA2B1BD86AB6D8F54A60B5602230EE20CB9C35951F5D68C098C78A47",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2343,6 +2528,9 @@
                       },
                       {
                           "Path":  "rule-states/baseline-states-final/busy.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/busy.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/busy.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "648891AC7E35EA3DA212B24335D33B6A37FDA86D588A5F8810766940777A5C23",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2374,6 +2562,9 @@
                       },
                       {
                           "Path":  "rule-states/baseline-states-final/chooser.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/chooser.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/chooser.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "3DC5AF9024ED0486A2A671F436B4B1D59C3295A4310446CEC23FDA6BB3FB9F40",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2405,6 +2596,9 @@
                       },
                       {
                           "Path":  "rule-states/baseline-states-final/owned-lookup.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/owned-lookup.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/owned-lookup.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "0B4A1482A7F4CA10FDFF56A1509D5B0E7F4CC318CFD408A8ED9D78D36188C2E9",
                           "PixelWidth":  720,
                           "PixelHeight":  620,
@@ -2436,6 +2630,9 @@
                       },
                       {
                           "Path":  "rule-states/baseline-states-final/restored.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/restored.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/baseline-states-final/restored.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "E46D88F3B7027D59C4C13F25426DBDE8E3494408354175788F6256F43E315085",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2467,6 +2664,9 @@
                       },
                       {
                           "Path":  "rule-states/final-states/idle.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/idle.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/idle.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "A664A653BA2B1BD86AB6D8F54A60B5602230EE20CB9C35951F5D68C098C78A47",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2501,6 +2701,9 @@
                       },
                       {
                           "Path":  "rule-states/final-states/busy.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/busy.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/busy.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "648891AC7E35EA3DA212B24335D33B6A37FDA86D588A5F8810766940777A5C23",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2535,6 +2738,9 @@
                       },
                       {
                           "Path":  "rule-states/final-states/chooser.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/chooser.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/chooser.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "3DC5AF9024ED0486A2A671F436B4B1D59C3295A4310446CEC23FDA6BB3FB9F40",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2569,6 +2775,9 @@
                       },
                       {
                           "Path":  "rule-states/final-states/owned-lookup.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/owned-lookup.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/owned-lookup.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "0B4A1482A7F4CA10FDFF56A1509D5B0E7F4CC318CFD408A8ED9D78D36188C2E9",
                           "PixelWidth":  720,
                           "PixelHeight":  620,
@@ -2600,6 +2809,9 @@
                       },
                       {
                           "Path":  "rule-states/final-states/restored.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/restored.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/final-states/restored.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "E46D88F3B7027D59C4C13F25426DBDE8E3494408354175788F6256F43E315085",
                           "PixelWidth":  640,
                           "PixelHeight":  550,
@@ -2634,6 +2846,9 @@
                       },
                       {
                           "Path":  "rule-states/rule-editor-postcommit-warm/rule-editor-minimum-long-name.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-editor-minimum-long-name.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-editor-minimum-long-name.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "B4212A45D9EFAA7B77E6C9AA9EF2E3479B57A7F6E8A6353EA0B76BD73758046F",
                           "PixelWidth":  630,
                           "PixelHeight":  460,
@@ -2661,6 +2876,9 @@
                       },
                       {
                           "Path":  "rule-states/rule-editor-postcommit-warm/rule-list-empty.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-list-empty.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-list-empty.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "2B175F4A64533584AAE96A1348A07F62DFCAB024B6DA9180138A5736310B496C",
                           "PixelWidth":  423,
                           "PixelHeight":  359,
@@ -2688,6 +2906,9 @@
                       },
                       {
                           "Path":  "rule-states/rule-editor-postcommit-warm/rule-apply-minimum-disabled.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-apply-minimum-disabled.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-apply-minimum-disabled.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "5112CC7CFDAE6C12F4D5608FB82E4063E421AAAD72AD3F2C7F766E32C307E64B",
                           "PixelWidth":  320,
                           "PixelHeight":  390,
@@ -2715,6 +2936,9 @@
                       },
                       {
                           "Path":  "rule-states/rule-editor-postcommit-warm/rule-apply-minimum-preview.png",
+                          "RepositoryPath":  "docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-apply-minimum-preview.png",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/9d00a6470a7f5e92ef61c0bdb134639611c61c76/docs/ui-parity/evidence/b-ui-01-corrections-20261006/rule-states/rule-editor-postcommit-warm/rule-apply-minimum-preview.png",
+                          "IntegrationDisposition":  "EXCLUDE_REVIEW_IMAGE_FROM_FINAL_INTEGRATION_TREE",
                           "Sha256":  "545E2A31722158C864C3C3D27A000C921FC032F4F3C8FE433888E137B123EE5D",
                           "PixelWidth":  320,
                           "PixelHeight":  390,

@@ -1,5 +1,18 @@
 # B-UI-01 handoff — corrections ready for review; shell partially BLOCKED
 
+## Evidence integration instruction, coordinator3d24fb9
+
+The correction/report checkpoint was published only to `codex/agent-b-legacy-ui`
+at98afd3d. Coordinator3d24fb9 and its two preceding instruction commits were then
+received by fast-forward. No new batch or functional transfer was issued.
+The73 PNGs remain in B's branch for review; their immutable evidence commit is
+9d00a6470a7f5e92ef61c0bdb134639611c61c76. [Exact exclusions and integration handoff](integration-exclusions.md)
+provide full paths, hashes and commit-pinned review URLs. Coordinator must omit
+review images/containers from the final integration tree before publication.
+Text reports/manifests may remain, with working immutable image links. Product
+assets and the existing evidence copies are preserved. These metadata-only
+changes require no repeated build/GUI suite; all previously open gates remain.
+
 ## Current correction checkpoint, after coordinator 8bd0c3c
 
 **DIALOG_CORRECTIONS_READY_FOR_REVIEW / SHELL_PARTIALLY_BLOCKED.**
