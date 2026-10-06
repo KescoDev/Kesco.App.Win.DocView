@@ -7,7 +7,7 @@ Starting/assignment/final unchanged code SHA:
 `76cf762c98a21adbb3c72c14d745b0b35bd6c31d`.
 Final source-audit/DIV/validation evidence SHA:
 `6d68275af2215010d144e7774223de6cdb869079`.
-Completion commit is the commit first adding this handoff; obtain exact full SHA
+Completion commit is the latest commit updating this handoff; obtain exact full SHA
 without a self-referential hash using
 `git log -1 --format=%H -- docs/audits/agent-a-b14-release-gate-evidence-handoff.md`.
 Own remote HEAD is independently verified after ordinary publication. No source
@@ -25,7 +25,9 @@ Exactly four prescribed changed docs:
 Production code, SQL/provider implementation, native audit writes, interfaces,
 duplicate DTO/registry/store, scripts, tests, projects/packages/config/schema and
 startup/UI wiring **were not changed or activated**. No B import/fetch/merge or
-B handoff. Seven B roots and all coordinator-owned files unchanged.
+B handoff. Seven B roots unchanged; executor-authored coordinator edits=0.
+One coordinator-owned state update was inherited from own origin before publication,
+as described below; it is not counted as an executor whitelist edit.
 
 Accepted B13-FBR completion7b22e05 / source8b4589c is preserved. That handle/hold
 gate is resolved by its accepted review; B integration guide still describes the
@@ -90,8 +92,8 @@ hostile ancestor replacement and fresh-process crash recovery. Full named gate â
 owner â†’ acceptance evidence matrix is in assignment. No synthetic successful row
 or receipt is reported for any blocked gate.
 
-Docs checks: working/staged `git diff --check` exit0; exact four-file whitelist,
-zero protected-root/coordinator/code/test/tool/project/config/schema changes;
+Docs checks: working/staged `git diff --check` exit0; exact four-file executor whitelist,
+zero executor protected-root/coordinator/code/test/tool/project/config/schema changes;
 registry old297662-byte prefix SHA256 unchanged, only151 lines appended, no old DIV
 rewrite/renumber; three new-section checksums in validation. Local link/heading
 anchors pass across all four changed docs. Migration-plan validator exit0:
@@ -102,8 +104,15 @@ or run for unchanged code. Those omissions are not native release evidence.
 ## Coordinator metadata and continuation
 
 START-HERE/task/accepted B13-FBR review on76cf762 explicitly assign B14-IG1.
-Coordination-state still names B13-FBR and earlier B13-RD review; this mismatch was
-recorded in pre-edit assignment and coordinator-owned state was not changed.
+At task start coordination-state still named B13-FBR and earlier B13-RD review;
+this mismatch was recorded in pre-edit assignment. First push was rejected because
+own origin advanced to coordinator commit `53df580` (only coordination-state).
+Fetched own branch and merged normally at
+`e6af1620b2c853ecd51961fcfc5ea008f4634b97`, no conflict/force/rebase/B import.
+Incoming state now correctly names this task/assignment and accepted FBR review.
+Executor did not edit it. Final agent-only diff against incoming coordinator HEAD
+53df580 is exactly four prescribed docs; net starting76cf762 diff additionally
+contains that single inherited coordinator file. No new task/permission arose.
 
 Publish completed handoff normally **only** to
 `refs/heads/audit/codex-agent-a-remediation`, verify remote SHA/clean status,

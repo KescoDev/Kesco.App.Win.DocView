@@ -18,6 +18,10 @@ START-HERE и новый task на `76cf762` однозначно назнача
 review; файл принадлежит координатору и не исправляется исполнителем. Новый task
 и accepted B13-FBR review имеют текущую явную provenance; это metadata mismatch,
 не разрешение переисполнить уже принятый этап или менять coordinator state.
+Перед финальной публикацией own origin получил coordinator-only commit `53df580`,
+исправляющий этот state. Он получен и объединён normal merge `e6af162` без конфликтов;
+исполнитель state не редактировал. Source/task/assignment не изменились. Первичная
+таблица ниже сохраняет именно стартовые факты, а final provenance описан в handoff.
 
 Legacy read-only: main `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`, Data
 `e04c55a34e04b207020138eadbacd9336fee0159`, Document

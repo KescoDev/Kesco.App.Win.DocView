@@ -250,3 +250,22 @@ scenario counts means new native/runtime/GUI verification in this task.
 Final working/staged scope, shared-prefix/checksums, links, diff and plan checks
 are repeated after handoff creation, before own-branch publication. No code/tests
 changed, so dotnet format/build/full regression/GUI were intentionally not run.
+
+## Own-origin update during publication
+
+First completed-task push was rejected (fetch first), not forced. Coordinator
+published `53df580`, changing only coordination-state to the correct B14-IG1 task,
+same assignment76cf762 and accepted FBR review. Own-branch fetch and normal merge
+`e6af1620b2c853ecd51961fcfc5ea008f4634b97` succeeded without conflict; no B import.
+Task/START-HERE/source contract unchanged. Executor coordinator edits remain ZERO;
+net diff from starting76cf762 has one inherited state file in addition to four
+executor docs. Against incoming own-origin53df580 exact executor docs whitelist
+remains four; coordinator/source/tests/tools/B roots diff ZERO.
+
+Four-doc local-link and heading-anchor check after handoff creation: **15/15 PASS**.
+Plan validator repeated: same exit0/counts. Working/staged diff checks repeated,
+original297662-byte registry prefix and canonical UTF8/LF entry checksums unchanged.
+Handoff distinguishes starting assignment, final evidence6d68275 and incoming
+coordinator metadata provenance; latest handoff commit identifies final completion.
+Own-branch publication follows this correction, then remote HEAD/clean checkout
+verification and five-minute review polling. No next implementation task started.
