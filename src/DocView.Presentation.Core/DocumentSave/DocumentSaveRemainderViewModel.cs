@@ -30,6 +30,10 @@ public interface IDocumentSaveRemainderReplacementInteraction
 {
     /// <summary>Confirms this exact target/current-source capture; cancellation/close returns false after the actual prompt closes.</summary>
     Task<bool> ConfirmAsync(DocumentSaveRemainderReplacementReview review, CancellationToken token);
+    /// <summary>Whether this host can present the existing exact-result completion workflow with fresh explicit approval.</summary>
+    bool CanCompleteSecond => false;
+    /// <summary>Owns the pinned second recovery/approval windows through actual closure; never dispatches the image again.</summary>
+    Task CompleteSecondAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException("Second completion view is unavailable.");
 }
 
 /// <summary>Portable owned SavePart remainder decision after the exact first-save completion, without resubmitting that save.</summary>
@@ -54,6 +58,9 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     private bool closing;
 
     /// <summary>Captures one first-operation identity without IO, lease transfer or automatic default action.</summary>
+    /// <remarks>An optional exact Aborted observation exposes only private discard, revalidated against the
+    /// journal at execution. Completed first operations use the retained-owner proof instead. The platform
+    /// host supplies finite original confirmation and optional second completion views; neither grants cleanup.</remarks>
     public DocumentSaveRemainderViewModel(Guid firstOperationId, DocumentSaveRemainders remainders,
         ILogger<DocumentSaveRemainderViewModel> logger, IDocumentSaveRemainderCopyHost? host = null,
         DocumentSaveRemainderReplacement? replacement = null, IDocumentSaveRemainderReplacementInteraction? replacementInteraction = null,
@@ -71,7 +78,10 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         LoadCommand = new((_, ct) => LoadAsync(ct), logger, _ => !closing && !IsBusy && !Resolved);
         ApplyCommand = new((_, ct) => ApplyAsync(ct), logger, _ => CanApply);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger, _ => !closing && !Resolved && !IsBusy && SecondSubmitted && !SecondKnownNoEffects && SecondResult?.IsComplete != true);
+        CompleteSecondCommand = new((_, ct) => CompleteSecondAsync(ct), logger, _ => !closing && !Resolved && !IsBusy && SecondSubmitted &&
+            !SecondKnownNoEffects && SecondResult is { IsComplete: false } && replacementInteraction?.CanCompleteSecond == true);
         LoadCommand.PropertyChanged += CommandChanged; ApplyCommand.PropertyChanged += CommandChanged; RecoverCommand.PropertyChanged += CommandChanged;
+        CompleteSecondCommand.PropertyChanged += CommandChanged;
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -105,7 +115,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         (Choice == DocumentSaveRemainderChoice.Save ? CanSave && (!SecondSubmitted || SecondResult?.IsComplete == true) :
             (!SecondSubmitted || CanChoose) && (!OpenCopy || CanOpenCopy || CopyOpened));
     /// <summary>Whether either observed command currently owns the interaction.</summary>
-    public bool IsBusy => LoadCommand.IsRunning || ApplyCommand.IsRunning || RecoverCommand.IsRunning;
+    public bool IsBusy => LoadCommand.IsRunning || ApplyCommand.IsRunning || RecoverCommand.IsRunning || CompleteSecondCommand.IsRunning;
     /// <summary>Concise status; private source data and raw dependency errors are excluded.</summary>
     public string Status { get; private set; } = "Проверка сохранения выбранных страниц.";
     /// <summary>Reads exact durable first-save evidence without repeating any save or source mutation.</summary>
@@ -114,6 +124,8 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     public AsyncUiCommand ApplyCommand { get; }
     /// <summary>Reconciles only the exact second operation; never dispatches or reconstructs it.</summary>
     public AsyncUiCommand RecoverCommand { get; }
+    /// <summary>Explicit existing missing-group completion of the pinned second operation, followed by independent canonical recheck.</summary>
+    public AsyncUiCommand CompleteSecondCommand { get; }
 
     /// <summary>Chooses the source radio action; raw source replacement never runs through this setter.</summary>
     public void Choose(DocumentSaveRemainderChoice value)
@@ -203,6 +215,21 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         await remainders.DiscardAsync(FirstOperationId, token); Resolved = true;
         Status = "Остаток сохранён в исходном варианте. Выбранные страницы сохранены отдельно.";
     }
+    private async Task CompleteSecondAsync(CancellationToken token)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
+        try
+        {
+            await replacementInteraction!.CompleteSecondAsync(SecondResult!, request.Token);
+            // A view receipt alone is insufficient: only the original pinned Application capture can authorize cleanup.
+            SecondResult = await replacement!.RecoverAsync(FirstOperationId, request.Token);
+            await FinishSecondAsync(request.Token);
+        }
+        catch (OperationCanceledException) { Status = "Завершение второго сохранения отменено. Остаток удерживается."; }
+        catch (Exception error) { Failure(error, "Второе сохранение не завершено. Остаток удерживается."); }
+        finally { SyncSecondSubmitted(); active = null; Changed(); }
+    }
     private void SyncSecondSubmitted()
     {
         if (Resolved || replacement is null) return;
@@ -212,7 +239,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     private void Failure(Exception error, string status)
     { try { logger.LogWarning("Remainder decision {OperationId} failed with {ExceptionType}", FirstOperationId, error.GetType().Name); } catch { } Status = status; }
     private void Changed()
-    { LoadCommand.NotifyCanExecuteChanged(); ApplyCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
+    { LoadCommand.NotifyCanExecuteChanged(); ApplyCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); CompleteSecondCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
     /// <summary>Cancels and joins commands/window handoff, then closes only a copy still owned here; remainder evidence is retained.</summary>
@@ -226,9 +253,10 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     {
         try
         {
-            closing = true; CancelCurrent(); await Task.WhenAll(LoadCommand.DisposeAsync().AsTask(), ApplyCommand.DisposeAsync().AsTask(), RecoverCommand.DisposeAsync().AsTask());
+            closing = true; CancelCurrent(); await Task.WhenAll(LoadCommand.DisposeAsync().AsTask(), ApplyCommand.DisposeAsync().AsTask(), RecoverCommand.DisposeAsync().AsTask(), CompleteSecondCommand.DisposeAsync().AsTask());
             if (pendingCopy is not null) { await pendingCopy.DisposeAsync(); pendingCopy = null; }
             LoadCommand.PropertyChanged -= CommandChanged; ApplyCommand.PropertyChanged -= CommandChanged; RecoverCommand.PropertyChanged -= CommandChanged;
+            CompleteSecondCommand.PropertyChanged -= CommandChanged;
             Changed(); completion.TrySetResult();
         }
         catch (Exception error) { completion.TrySetException(error); }

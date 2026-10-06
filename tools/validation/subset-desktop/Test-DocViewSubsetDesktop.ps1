@@ -88,9 +88,14 @@ try{
     if($Case -in @('Save','Copy')){Act 'invoke' 'Editor.RotateRight';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'actual source transform recorded'}
     $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.SavePart'
     Wait {($script:handle=Window 'Save.Part.Window') -ne 0} 'source-layout page chooser opened'
+    Act 'select' 'Save.Part.Range'
     Text 'Save.Part.From' '';Wait {-not (Find 'Save.Part.Accept').Current.IsEnabled} 'empty range rejected'
     Text 'Save.Part.From' '1';Text 'Save.Part.To' '3';Wait {-not (Find 'Save.Part.Accept').Current.IsEnabled} 'all pages rejected'
     Text 'Save.Part.To' '99';Wait {-not (Find 'Save.Part.Accept').Current.IsEnabled} 'out-of-range input rejected'
+    Act 'select' 'Save.Part.Multiple';Text 'Save.Part.Pages' '1,0';Wait {-not (Find 'Save.Part.Accept').Current.IsEnabled} 'invalid multiple input rejected without clipping'
+    Text 'Save.Part.Pages' '1-3';Wait {-not (Find 'Save.Part.Accept').Current.IsEnabled} 'all-page union rejected'
+    Text 'Save.Part.Pages' '3,1,1';Wait {(Find 'Save.Part.Accept').Current.IsEnabled} 'proper unordered duplicate union resolves stable pages'
+    Act 'select' 'Save.Part.Range'
     Text 'Save.Part.To' '1';Wait {(Find 'Save.Part.Accept').Current.IsEnabled} 'proper one-page subset accepted';Snapshot '03-chooser'
     $checks.Add('empty/all/out-of-range rejected; proper subset enabled')
     if($Case -eq 'CloseChooser'){$script:handle=Window 'Save.Stand.Window';TrackDecoders;Act 'close' ''}
@@ -99,7 +104,11 @@ try{
         if($Case -eq 'CloseSave'){$script:handle=Window 'Save.Stand.Window';TrackDecoders;Act 'close' ''}
         else{
             SaveForm $false
-            if($Case -eq 'CloseSubmit'){$script:handle=Window 'Save.Stand.Window';TrackDecoders;Act 'close' ''}
+            if($Case -eq 'CloseSubmit'){
+                Wait {(Window 'Save.New.Window') -ne 0 -and -not (Find 'Save.New.Accept').Current.IsEnabled -and
+                    @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id) | Where-Object Name -eq 'DocView.Imaging.Worker.exe').Count -gt 0} 'actual owned save worker active before root close'
+                $script:handle=Window 'Save.Stand.Window';TrackDecoders;Act 'close' ''
+            }
             else{
                 if($Case -eq 'UnknownFirst'){
                     Wait {(Find 'Save.New.Status').Current.Name -match 'не подтвержден|не определ|неизвест'} 'first unknown observation displayed' 60
@@ -116,6 +125,12 @@ try{
                 $script:handle=Window 'Save.Stand.Window';Wait {(Find 'Save.Stand.Remainder').Current.IsEnabled} 'confirmed retained remainder enabled'
                 Act 'invoke' 'Save.Stand.Remainder';Wait {($script:handle=Window 'Save.Remainder.Window') -ne 0} 'source-layout remainder decisions opened'
                 Wait {(Find 'Save.Remainder.Discard').Current.IsEnabled} 'fresh first proof checked';Snapshot '06-remainder'
+                if($Case -eq 'Discard'){
+                    Act 'invoke' 'Save.Remainder.Cancel';Wait {(Window 'Save.Remainder.Window') -eq 0} 'cancelled remainder retains owner without effects'
+                    $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.Remainder';Wait {($script:handle=Window 'Save.Remainder.Window') -ne 0} 'same retained remainder reopened'
+                    Wait {(Find 'Save.Remainder.Discard').Current.IsEnabled} 'reopened first proof checked'
+                    $checks.Add('cancelled remainder reopened without first save replay')
+                }
                 if($Case -in @('Discard','Copy','UnknownFirst')){
                     Act 'select' 'Save.Remainder.Discard';if($Case -eq 'Copy'){Act 'toggle' 'Save.Remainder.Copy'}
                     Act 'invoke' 'Save.Remainder.Accept'
@@ -147,7 +162,20 @@ try{
                             $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.Reopen';Wait {(Find 'Save.Stand.Remainder').Current.IsEnabled} 'same-scope runtime reopens exact remainder' 50
                             Act 'invoke' 'Save.Stand.Remainder';Wait {($script:handle=Window 'Save.Remainder.Window') -ne 0} 'pinned second handle restored'
                             Wait {(Find 'Save.Remainder.Recover').Current.IsEnabled} 'only exact second readonly recovery available'
-                            Act 'invoke' 'Save.Remainder.Recover';Wait {(Find 'Save.Remainder.Cancel').Current.Name -eq 'Закрыть'} 'actual second recovered without resubmit' 60
+                            Act 'invoke' 'Save.Remainder.Recover';Wait {(Find 'Save.Remainder.Complete').Current.IsEnabled} 'readonly second check exposes actual missing groups' 60
+                            if((Find 'Save.Remainder.Accept').Current.IsEnabled){throw 'Partial second allows image replay'}
+                            Act 'invoke' 'Save.Remainder.Complete';Wait {($script:handle=Window 'Save.Recovery.Window') -ne 0} 'pinned second completion view opened'
+                            Act 'invoke' 'Save.Recovery.Refresh';Wait {(Find 'Save.Recovery.Continue').Current.IsEnabled} 'fresh missing second groups checked' 50
+                            $identities=(Find 'Save.Recovery.Identities').Current.Name
+                            Act 'invoke' 'Save.Recovery.Continue';Wait {($script:handle=Window 'Save.Completion.Window') -ne 0} 'fresh second completion approval opened'
+                            Snapshot '09-second-completion-approval';Act 'invoke' 'Save.Completion.Cancel';Wait {(Window 'Save.Completion.Window') -eq 0} 'cancelled second approval does not complete'
+                            $script:handle=Window 'Save.Recovery.Window';Wait {(Find 'Save.Recovery.Continue').Current.IsEnabled} 'partial second retained after approval cancellation'
+                            Act 'invoke' 'Save.Recovery.Continue';Wait {($script:handle=Window 'Save.Completion.Window') -ne 0} 'second fresh completion approval opened'
+                            Act 'invoke' 'Save.Completion.Accept';Wait {(Window 'Save.Completion.Window') -eq 0} 'approved second completion joins prompt'
+                            $script:handle=Window 'Save.Recovery.Window';Wait {(Find 'Save.Recovery.Status').Current.Name -match 'обязательные действия завершены'} 'second missing groups completed' 50
+                            if((Find 'Save.Recovery.Identities').Current.Name -ne $identities){throw 'Second completion changed canonical identities'}
+                            Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'second completion view drains'
+                            $script:handle=Window 'Save.Remainder.Window';Wait {(Find 'Save.Remainder.Cancel').Current.Name -eq 'Закрыть'} 'pinned canonical second completion checked before cleanup' 60
                             $checks.Add('unknown second preserves first; pinned readonly recovery survives runtime reopen; no replay')
                         }else{Wait {(Find 'Save.Remainder.Cancel').Current.Name -eq 'Закрыть'} 'actual original replacement completed' 60}
                         Snapshot '09-second-complete'
@@ -163,6 +191,17 @@ try{
     Step 'actual root and worker exit';if(-not $process.WaitForExit(30000) -or $process.ExitCode -ne 0){throw 'Root did not exit cleanly'}
     foreach($child in $children){if(-not $child.WaitForExit(5000)){throw 'Owned worker remained after root exit'}}
     if((Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash -ne $hash){throw 'Original source changed'}
+    $catalog=Get-Content (Join-Path $env:TEMP ('docview-save-simulator-'+$scope+'\catalog.bin')) -Raw -Encoding UTF8 | ConvertFrom-Json
+    $images=@($catalog.Images | ForEach-Object {$_.Metadata})
+    $expectedOperations=switch($Case){'Save'{3}'UnknownSecond'{3}'CloseChooser'{1}'CloseSave'{1}'CloseSubmit'{0}default{2}}
+    if($expectedOperations -gt 0 -and @($catalog.Operations).Count -ne $expectedOperations){throw 'Archive operation count indicates missing or repeated dispatch'}
+    if($Case -in @('Save','UnknownSecond')){
+        if(@($images | Where-Object Pages -eq 1).Count -ne 1 -or @($images | Where-Object Pages -eq 2).Count -ne 1){throw 'Actual selected/remainder page composition changed'}
+    }
+    if($Case -in @('Discard','Copy','UnknownFirst')){
+        if(@($images | Where-Object Pages -eq 1).Count -ne 1 -or @($images | Where-Object Pages -eq 3).Count -ne 1){throw 'Original was changed by private discard/copy'}
+    }
+    $checks.Add('actual private catalog counts and selected/original page metadata checked after process exit')
     $checks.Add('unchanged source; actual root exit zero; tracked workers exit without forced cleanup')
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$Case;Checks=$checks;Unc=[bool]$Unc;Scope=$scope;ProductionParity=$false;NativeExitCode=$process.ExitCode})
 }catch{

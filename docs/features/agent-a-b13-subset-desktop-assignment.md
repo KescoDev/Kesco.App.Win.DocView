@@ -91,6 +91,19 @@ exceptions. New UI files are outside B's reserved whitelist. No shared style cha
 
 ## Capability and fidelity boundaries
 
+Actual-worker fault validation found that second readonly recovery can retain a
+confirmed image with incomplete PropertiesAndPersons. Extend the new remainder
+view with a separate explicit completion action using the **existing**
+DocumentSaveCompletionViewModel/review/approval engine (DIV-132), never another
+second Submit. The platform presents exact pinned second recovery and a fresh
+approval; after it closes the remainder VM independently calls the existing
+replacement readonly recovery to verify canonical completion before cleanup.
+Cancellation/partial recovery keeps the same owner; first result remains unchanged.
+This is desktop wiring of the already implemented stand continuation, with no new
+native/server access pattern or automatic approval. Test the actual partial second,
+cancelled approval, runtime reopen and confirmed missing-group completion with
+publication count unchanged.
+
 This implements the **standalone simulator archive** local/marked UNC slice only.
 Native Save-to-original, arbitrary local file overwrite, native SQL remainder RPC,
 master merge/delete, production B14/browser/mail/print remain unavailable. Positive

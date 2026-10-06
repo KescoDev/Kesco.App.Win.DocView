@@ -51,6 +51,15 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
     public bool CanOpenRemainder => IsAvailable && (subsetResult?.IsComplete == true || subsetResult?.Phase == DocumentSavePhase.Aborted) && !remainderResolved;
     /// <inheritdoc />
     public DocumentSaveResult? SubsetResult => subsetResult;
+    /// <inheritdoc />
+    public bool CanCompleteSecond => IsAvailable;
+    /// <inheritdoc />
+    public async Task CompleteSecondAsync(DocumentSaveResult original, CancellationToken token)
+    {
+        if (remainderWindow is not { IsVisible: true } || original.OperationId == subsetResult?.OperationId)
+            throw new InvalidOperationException("Pinned second completion owner is unavailable.");
+        _ = await RecoverAsync(original, token);
+    }
 
     /// <inheritdoc />
     public async Task<bool> OpenSavedAsync(DocumentSaveResult original, CancellationToken token)

@@ -53,6 +53,7 @@ public sealed class DocumentDetachedCopyViewModel : INotifyPropertyChanged, IAsy
         if (!IsReady || ownsCopy || disposed) throw new InvalidOperationException("Copy transfer is not ready.");
         ownsCopy = true;
     }
+    /// <summary>Renders one bounded page while borrowing the sealed lease; command cancellation is observed before publishing pixels.</summary>
     private async Task RenderAsync(int page, CancellationToken token)
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token); active = request;
@@ -80,6 +81,7 @@ public sealed class DocumentDetachedCopyViewModel : INotifyPropertyChanged, IAsy
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         shutdown = completion.Task; _ = DrainAsync(completion); return new(shutdown);
     }
+    /// <summary>Publishes one retryable shutdown receipt after render consumers stop; failed native disposal keeps the accepted owner.</summary>
     private async Task DrainAsync(TaskCompletionSource completion)
     {
         try

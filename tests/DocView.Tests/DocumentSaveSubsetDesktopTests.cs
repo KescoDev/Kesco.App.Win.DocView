@@ -10,6 +10,53 @@ namespace DocView.Tests;
 /// <summary>Portable subset composition checks, with real Application graph/preparation/copy ownership and deterministic dependency faults.</summary>
 public sealed class DocumentSaveSubsetDesktopTests
 {
+    [Fact]
+    public async Task DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds()
+    {
+        var scheduler = new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 1);
+        try
+        {
+            await Task.Factory.StartNew(async () =>
+            {
+                var data = new EditingFixture();
+                await using var registry = new DocumentEditingOwnerRegistry(data.Factory, NullLogger<DocumentEditingOwnerRegistry>.Instance);
+                await using var host = new DocumentEditingHostService(registry, new DiscardDraft(), NullLogger<DocumentEditingHostService>.Instance);
+                var lease = await host.AcquireAsync(new(data.Origin, data.Image), default);
+                await using var editor = new DocumentEditorViewModel(lease, NullLogger<DocumentEditorViewModel>.Instance);
+                await WaitEditorAsync(editor, () => editor.CanEdit);
+                var access = new DocumentEditingAccessService(DocumentPropertyServiceTests.Service(data.Properties), data.Content,
+                    NullLogger<DocumentEditingAccessService>.Instance);
+                var baseline = (await access.ReadAsync(data.Origin, data.Image, default)).Access!;
+                var original = editor.State!.Graph; var first = original.Pages[0].Id;
+                var selection = new DocumentSaveSelection(original.Format, [first], []) { RetainPageRemainder = true };
+                var capture = editor.CaptureArchiveSubset(baseline, original.Revision, selection);
+                Assert.Equal(first, Assert.Single(capture.Selection.EditingPages)); Assert.Equal(original.Revision, capture.Source.GraphRevision);
+                Assert.Throws<ArgumentException>(() => editor.CaptureArchiveSubset(baseline, original.Revision,
+                    selection with { EditingPages = original.Pages.Select(page => page.Id).ToImmutableArray() }));
+                editor.SetSelection([first]); await editor.RotateClockwiseCommand.ExecuteAsync();
+                await WaitEditorAsync(editor, () => editor.CanEdit && editor.State!.Graph.Revision > original.Revision);
+                Assert.Throws<InvalidOperationException>(() => editor.CaptureArchiveSubset(baseline, original.Revision, selection));
+                var fresh = editor.CaptureArchiveSubset(baseline, editor.State!.Graph.Revision, selection);
+                Assert.Equal(first, Assert.Single(fresh.Selection.EditingPages)); Assert.Equal(1, editor.Pages[0].Transform.QuarterTurns);
+                Assert.Equal(0, data.RenderCalls); Assert.True((await host.PrepareShutdownAsync(default)).Allowed);
+            }, CancellationToken.None, TaskCreationOptions.None, scheduler.ExclusiveScheduler).Unwrap().WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        finally { scheduler.Complete(); await scheduler.Completion.WaitAsync(TimeSpan.FromSeconds(5)); }
+    }
+
+    private static async Task WaitEditorAsync(DocumentEditorViewModel editor, Func<bool> ready)
+    {
+        var changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Observe(object? sender, System.ComponentModel.PropertyChangedEventArgs args) { if (ready()) changed.TrySetResult(); }
+        editor.PropertyChanged += Observe;
+        try { if (!ready()) await changed.Task.WaitAsync(TimeSpan.FromSeconds(3)); }
+        finally { editor.PropertyChanged -= Observe; }
+    }
+    private sealed class DiscardDraft : IEditingDraftInteraction
+    {
+        public Task<EditingDraftChoice> ReviewAsync(EditingDraftReview review, CancellationToken token) => Task.FromResult(EditingDraftChoice.Discard);
+    }
+
     [Theory]
     [InlineData("", "")]
     [InlineData("0", "1")]
@@ -43,8 +90,12 @@ public sealed class DocumentSaveSubsetDesktopTests
     {
         var source = Snapshot(); var first = source.Pages[0]; var third = source.Pages[2];
         var excluded = source.Pages[3];
+        var note = new EditingAnnotation(Guid.NewGuid(), 0, EditingAnnotationKind.Note, new(20, 30, 100, 60),
+            Style: new(0xff000000, 0xffffff00, Font: new("Arial", 10)), Text: "Synthetic retained note", CanEdit: true);
+        var restNote = note with { Id = Guid.NewGuid(), Text = "Synthetic remainder note" };
         var marks = ImmutableDictionary<Guid, EditingPageAnnotations>.Empty
-            .Add(first.Id, new(first.Id, [], false)).Add(third.Id, new(third.Id, [], false));
+            .Add(first.Id, new(first.Id, [note], false)).Add(third.Id, new(third.Id, [], false))
+            .Add(source.Pages[1].Id, new(source.Pages[1].Id, [restNote], false));
         source = source with { Annotations = marks };
         var chooser = new DocumentSavePageSelectionViewModel(source, third.Id, [third.Id, first.Id]);
         chooser.SetMultipleText("3,1,1"); var selection = chooser.Capture(EditingOutputFormat.Tiff);
@@ -54,7 +105,8 @@ public sealed class DocumentSaveSubsetDesktopTests
         Assert.Equal(source.Pages[1].Id, Assert.Single(split.Remainder!.Pages).Id);
         Assert.DoesNotContain(excluded, split.Remainder.Pages); Assert.DoesNotContain(excluded, split.Selected.Pages);
         Assert.Equal(first.Transform, split.Selected.Pages[0].Transform); Assert.Equal(third.Crop, split.Selected.Pages[1].Crop);
-        Assert.Equal(2, split.Selected.Annotations!.Count); Assert.Empty(split.Remainder.Annotations!);
+        Assert.Equal(2, split.Selected.Annotations!.Count); Assert.Same(note, Assert.Single(split.Selected.Annotations[first.Id].Marks));
+        Assert.Same(restNote, Assert.Single(Assert.Single(split.Remainder.Annotations!).Value.Marks));
         Assert.Equal(EditingOutputFormat.Tiff, split.Selected.Format); Assert.Equal(source.Format, split.Remainder.Format);
         Assert.Equal(7, chooser.SourceRevision); Assert.Same(marks, source.Annotations);
     }

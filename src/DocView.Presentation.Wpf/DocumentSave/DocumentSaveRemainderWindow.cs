@@ -21,7 +21,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
     private readonly RadioButton save, discard;
     private readonly CheckBox copy;
     private readonly TextBlock status;
-    private readonly Button recover, cancel;
+    private readonly Button recover, completeSecond, cancel;
     private Task? shutdown;
     private bool closing, allowClose, changing;
     internal bool Resolved => model.Resolved;
@@ -43,6 +43,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); AutomationProperties.SetAutomationId(status, "Save.Remainder.Status"); root.Children.Add(status);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; root.Children.Add(actions);
         recover = Add("Проверить сохранение", "Recover", model.RecoverCommand);
+        completeSecond = Add("Завершить сохранение", "Complete", model.CompleteSecondCommand);
         Add("OK", "Accept", model.ApplyCommand).IsDefault = true;
         cancel = Add("Отмена", "Cancel", null); cancel.Click += (_, _) => Close();
         save.Checked += (_, _) => { if (!changing) model.Choose(DocumentSaveRemainderChoice.Save); };
@@ -68,6 +69,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
             copy.IsEnabled = model.CanChoose && model.Choice == DocumentSaveRemainderChoice.DontSave && model.CanOpenCopy;
             copy.IsChecked = model.OpenCopy;
             recover.Visibility = model.SecondSubmitted && !model.Resolved ? Visibility.Visible : Visibility.Collapsed;
+            completeSecond.Visibility = model.SecondSubmitted && !model.Resolved && model.SecondResult is { IsComplete: false } ? Visibility.Visible : Visibility.Collapsed;
             cancel.Content = model.Resolved ? "Закрыть" : "Отмена";
         }
         finally { changing = false; }
