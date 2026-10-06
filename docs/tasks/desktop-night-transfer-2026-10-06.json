@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "task": "A-DEV-05 / B-UI-04",
+  "source_branch": "codex/agent-b-legacy-ui",
+  "source_sha": "9df99206918bba8001c312b204d9ca4033688c06",
+  "target_branch": "codex/agent-a-development",
+  "target_base": "bcf7d3f677353db9b0d9ad78b37e0bcad202c476",
+  "scope": "exact completed B view source transfer for owner development, not product integration",
+  "files": [
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+      "before_a_blob": "a6d6a8d7b764233e5cd574d6a83a5a2c6ad09033",
+      "source_b_blob": "e7122f20a0292d95e9aa05cccb87934ae4252bfa",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+      "before_a_blob": "c44a9cbf8aba9051854d3ac78c22a66ad5f62783",
+      "source_b_blob": "040c085f28b82e70068735debd1a7db9855bd45b",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+      "before_a_blob": "29a08e9b91047ce8edaed8daf95b4b227be2b610",
+      "source_b_blob": "422da3ebb5c9a30f05749bd30c7d37c808ded426",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+      "before_a_blob": "9d57271428b5d3b68e8c7f78be164cee71aac84a",
+      "source_b_blob": "3a6223112455c6baaeb3992fdb8fe1dc60008e8f",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+      "before_a_blob": "f2ce14ec16dd27d039ac2b4227512fc3ff1ac3f7",
+      "source_b_blob": "9d0f796979716fd9829ffaa1f5fc05a7fb4f848a",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+      "before_a_blob": "f03e559b25e42494c740f7bc57d96588b1e7bad2",
+      "source_b_blob": "b6e45544479b869d8a86b04e0674e8dac2d0cb0e",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+      "before_a_blob": "9fec52e2fbe7fd1101290c27b3e996c1c564ed08",
+      "source_b_blob": "9fec52e2fbe7fd1101290c27b3e996c1c564ed08",
+      "action": "already_equal"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+      "before_a_blob": "c91ce0144ee199d5f6207fd50d7b8cd437f2e01a",
+      "source_b_blob": "c91ce0144ee199d5f6207fd50d7b8cd437f2e01a",
+      "action": "already_equal"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+      "before_a_blob": "9a1317bd7d00cac823eeb2659150dd966bd4b1cf",
+      "source_b_blob": "9a1317bd7d00cac823eeb2659150dd966bd4b1cf",
+      "action": "already_equal"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+      "before_a_blob": "2e847a27bf9e3afbbbc62619ebdb3605cbac0641",
+      "source_b_blob": "2e847a27bf9e3afbbbc62619ebdb3605cbac0641",
+      "action": "already_equal"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+      "before_a_blob": "051db26106d4ae0278246b4bbe57e143fcde573e",
+      "source_b_blob": "6981c619a3353761e8d179d271188d4268283d5c",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+      "before_a_blob": "9e306d4221bcbeff4f5ad8f12ac1f6fdfe4486f0",
+      "source_b_blob": "360b37e5880f301088da191768e6878b81b918fc",
+      "action": "copy_exact_blob"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+      "before_a_blob": "a811da8fea88ff767b8cad632b4f28bae063eedd",
+      "source_b_blob": "3ff0820eb4352876a275555853114c60041ea761",
+      "action": "copy_exact_blob"
+    }
+  ],
+  "review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
+  "prior_metadata_review": "docs/audits/agent-b-metadata-review-2026-10-06.md",
+  "screenshots_transferred": 0,
+  "history_rewrite": false
+}
