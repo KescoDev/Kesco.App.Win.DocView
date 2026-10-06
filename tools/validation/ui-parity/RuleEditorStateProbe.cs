@@ -22,6 +22,9 @@ internal static class RuleEditorStateProbe
 {
     [DllImport("user32.dll")] private static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr window);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr window, out Rect rectangle);
 
     [STAThread]
     private static int Main(string[] args)
@@ -87,12 +90,15 @@ internal static class RuleEditorStateProbe
         async Task Phase(string phase, Window view, Window? chooser = null)
         {
             var handle = new WindowInteropHelper(view).Handle;
+            Require(GetClientRect(handle, out var client), "Owned client rectangle measured");
             File.WriteAllText(Path.Combine(args[0], phase + ".ready.json"), JsonSerializer.Serialize(new
             {
                 Phase = phase,
                 WindowHandle = handle.ToInt64(),
                 ChooserHandle = chooser is null ? 0 : new WindowInteropHelper(chooser).Handle.ToInt64(),
                 NativeDpi = GetDpiForWindow(handle),
+                ClientWidth = client.Right - client.Left,
+                ClientHeight = client.Bottom - client.Top,
                 NameEnabled = Find<TextBox>(view, "FolderRule.Name").IsEnabled,
                 Busy = model.IsBusy,
                 Data = "synthetic injected dependencies; unchanged product view"

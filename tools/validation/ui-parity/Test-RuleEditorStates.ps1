@@ -73,7 +73,7 @@ try{
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{
   Success=$true;SourceSha=(& git -C $repository rev-parse HEAD);TrackedSourceClean=(-not (& git -C $repository status --porcelain --untracked-files=no));
   BinaryFingerprints=$fingerprints;ProbeSourceSha256=(Get-FileHash -LiteralPath $source).Hash;ScriptSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;
-  ProbeBinarySha256=(Get-FileHash -LiteralPath $exe).Hash;Owner=$identity;NativeExitCode=$process.ExitCode;NormalExit=$true;OwnedCleanup='chooser drained; controller disposed; host exited';
+  ProbeBinarySha256=(Get-FileHash -LiteralPath $exe).Hash;Owner=$identity;FinishedUtc=[DateTime]::UtcNow.ToString('o');NativeExitCode=$process.ExitCode;NormalExit=$true;OwnedCleanup='chooser drained; controller disposed; host exited';
   Phases=$phases;NativeTabOrder=@('FolderRule.Name','FolderRule.Mode.Received','FolderRule.Mode.Sent','FolderRule.Save','FolderRule.Cancel','FolderRule.Condition.SenderId');
   Fixture='synthetic injected read barrier and existing lookup; unchanged product view';MatchedLegacyRuntime=$false;VisualInspection='pending'
  })
