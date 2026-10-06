@@ -21,6 +21,7 @@ internal sealed class FolderDeleteWindow : Window
         this.controller = controller;
         Title = "Удалить папку"; Width = 530; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderDelete.Window");
         var layout = new StackPanel { Margin = new Thickness(16) };
         var message = new TextBlock
@@ -35,7 +36,7 @@ internal sealed class FolderDeleteWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         Button Button(string caption, string id)
         {
-            var button = new Button { Content = caption, Padding = new Thickness(14, 5, 14, 5), Margin = new Thickness(4, 0, 0, 0) };
+            var button = new Button { Content = caption, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) };
             AutomationProperties.SetAutomationId(button, id); buttons.Children.Add(button); return button;
         }
         confirm = Button("Да", "FolderDelete.Confirm");

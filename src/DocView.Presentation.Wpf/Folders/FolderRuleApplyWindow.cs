@@ -24,7 +24,8 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     internal FolderRuleApplyWindow(FolderRulesViewModel controller)
     {
         this.controller = controller; Title = $"Применение правила «{controller.Applying!.Definition.Name}»";
-        Width = 620; Height = 440; MinWidth = 480; MinHeight = 350; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Width = 380; Height = 479; MinWidth = 320; MinHeight = 390; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderRule.Apply.Window");
         var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;
         var caption = new TextBlock { Text = "Выберите исходную папку:", Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
@@ -50,7 +51,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4, 0, 0, 0) }; AutomationProperties.SetAutomationId(button, id);
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 3) }; AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !controller.IsBusy) { active = action(); await active; } }; return button;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Render();

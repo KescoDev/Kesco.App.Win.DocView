@@ -50,6 +50,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly; this.savedEdit = savedEdit;
         Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
+        LegacyDialogFrame.HideResizeButtons(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
         var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
@@ -77,6 +78,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         TypeSelectionWindow.Virtualize(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
         var checkbox = new FrameworkElementFactory(typeof(CheckBox));
         checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ConditionRow.Caption)));
+        checkbox.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
         checkbox.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(ConditionRow.Selected)) { Mode = BindingMode.OneWay });
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
         checkbox.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(ConditionRow.AutomationId)));
@@ -103,6 +105,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         TypeSelectionWindow.Virtualize(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
         var link = new FrameworkElementFactory(typeof(Button));
         link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));
+        link.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
         link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(SummaryRow.AutomationId)));
         link.SetBinding(IsEnabledProperty, new Binding(nameof(SummaryRow.Editable)));
         link.SetValue(Control.BorderThicknessProperty, new Thickness(0)); link.SetValue(Control.BackgroundProperty, Brushes.Transparent);

@@ -28,10 +28,13 @@ internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
         Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument)
     {
         this.controller = controller; this.lookup = lookup; this.chooseDocument = chooseDocument;
-        Title = $"Правила папки «{controller.Caption}»"; Width = 700; Height = 440; MinWidth = 560; MinHeight = 350;
+        Title = $"Правила папки «{controller.Caption}»"; Width = 423; Height = 359; MinWidth = 423; MinHeight = 300;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderRules.Window");
-        var body = new DockPanel { Margin = new Thickness(12) }; Content = body;
+        var body = new DockPanel { Margin = new Thickness(8) }; Content = body;
+        var heading = new TextBlock { Text = $"Правила размещения документов в папке «{controller.Caption}»", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        DockPanel.SetDock(heading, Dock.Top); body.Children.Add(heading);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); body.Children.Add(footer);
         var paging = new WrapPanel { Margin = new Thickness(0, 8, 0, 4) }; footer.Children.Add(paging);
         refresh = Button("Обновить", "FolderRules.Refresh", () => controller.LoadAsync(controller.Offset));
@@ -39,7 +42,7 @@ internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
         next = Button("Следующие", "FolderRules.Next", () => controller.LoadAsync(controller.Offset + 100));
         paging.Children.Add(refresh); paging.Children.Add(previous); paging.Children.Add(next);
         AutomationProperties.SetAutomationId(status, "FolderRules.Status"); footer.Children.Add(status);
-        var commands = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; footer.Children.Add(commands);
+        var commands = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) }; footer.Children.Add(commands);
         create = Button("Создать…", "FolderRules.Create", () => OpenEditorAsync(null));
         edit = Button("Изменить…", "FolderRules.Edit", () => OpenEditorAsync(rules.SelectedItem as FolderRuleSnapshot));
         delete = Button("Удалить", "FolderRules.Delete", DeleteAsync);
@@ -65,7 +68,7 @@ internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(9, 4, 9, 4), Margin = new Thickness(0, 0, 5, 0) };
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(0, 0, 3, 3) };
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && child is null) await TrackChildAsync(action); }; return button;
     }

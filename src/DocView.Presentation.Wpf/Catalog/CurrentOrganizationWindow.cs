@@ -23,9 +23,10 @@ internal sealed class CurrentOrganizationWindow : Window
     private bool changing, closing, allowClose;
     internal CurrentOrganizationWindow(LookupViewModel controller)
     {
-        this.controller = controller; Title = "Выбор архива"; Width = 194; Height = 111; ResizeMode = ResizeMode.NoResize;
+        this.controller = controller; Title = "Выбор архива"; SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; FontSize = 11;
-        AutomationProperties.SetAutomationId(this, "Catalog.Organization.Window"); var canvas = new Canvas(); Content = canvas;
+        LegacyParityVisuals.Dialog(this);
+        AutomationProperties.SetAutomationId(this, "Catalog.Organization.Window"); var canvas = new Canvas { Width = 178, Height = 72 }; Content = canvas;
         organizations = new ComboBox { Width = 160, Height = 21, DisplayMemberPath = nameof(Choice.Caption) };
         // UI Automation must announce the visible archive name, not the internal Choice record representation.
         var choiceStyle = new Style(typeof(ComboBoxItem));
