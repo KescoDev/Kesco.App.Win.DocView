@@ -9,3 +9,5 @@ Working/publication branch: `codex/agent-b-legacy-ui`.
 
 Новые функции/окна, ViewModels, handlers и bindings остаются у А. Остальные MainWindow files, editor/save/content, общие resources/CommandIcons — вне разрешения Б. DIV-052 и защитное поведение сохранять.
 Browser research/B14 не продолжать. Существующую локальную работу не стирать; получить обновления своей ветки обычным workflow, затем commit/push только в неё. После handoff координатор проверяет результат, назначает исправления либо следующий batch.
+
+Review первого checkpoint 06.10: **NOT_ACCEPTED**, [конкретные исправления/evidence](../../tasks/agent-b-ui-01-checkpoint-corrections.md), [review](../../audits/agent-b-ui-01-checkpoint-review-2026-10-06.md). Исправить binding ownership R01 либо запросить передачу; предоставить доступные synthetic изображения и clean-source provenance, обновить handoff. SHELL остаётся текущим приоритетом, следующий batch не выдан; dialog blocker не означает простой всего задания.
