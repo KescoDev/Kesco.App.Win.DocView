@@ -90,6 +90,12 @@ contact/profile capability; no new directory/server/browser probe.
 
 ## Gates
 
+Implementation/validation completed07.10.2026 for the available presentation
+scope; [exact handoff](../audits/agent-a-desktop-completion-handoff.md) separates
+product/test/tool/report snapshots, first failures and remaining limitations.
+No production/visual acceptance is implied. New portable tests and connected
+leased Demo/SQL/SQL-child scenarios follow the completed logic/UI, as planned.
+
 No main-window stand save/delete or native/master/merge/physical deletion,
 DataAccess/Persistence/schema/RPC, production composition, B14/browser/new URL,
 full-page-cache default, global helper/style/resource or B public-contract churn.

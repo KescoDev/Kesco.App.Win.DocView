@@ -3187,6 +3187,12 @@ dd.MM.yyyy HH:mm:ss существующим UTC-to-local правилом; sent
 [План](features/agent-a-workspace-composition-assignment.md); без изменений SQL,
 DataAccess contracts, browser или новой capability отправки/редактирования.
 
+Проверено A-DEV-05:7 audit instances (включая3 culture/timezone cases), captured
+Original/labels, отсутствие write/lookup, unavailable identity/host, cancellation
+с ожиданием actual closure; real SQL properties GUI — creator/editor, source
+seconds, повторное открытие и owner-close с карточкой, metadata unchanged,
+app/decoder exits0. [Handoff](audits/agent-a-desktop-completion-handoff.md).
+
 ## DIV-139 — Нейтральный цвет сообщений при отсутствии проверенных display facts
 
 Решение агента07.10.2026 до реализации A-DEV-05. Источник: InfoStyle.cs62–87,
@@ -3203,3 +3209,10 @@ MainFormDialog.cs7951/8060, DocControl.cs3054; legacy сравнивает вр�
 read/unread, отсутствующие facts и смена контекста; GUI с реальными доступными facts.
 [План](features/agent-a-workspace-composition-assignment.md). Backend read/write
 patterns остаются прежними; source parity остальных сообщений сохраняется.
+
+Проверено A-DEV-05:19 workspace instances, включая8 source-color cases и6
+missing/invalid-fact cases; stable row identity, context/document mismatch,
+clock-basis change, superseded completion, independent owners и no extra read.
+Real/main-child GUI и3 placements проверены, extreme SQL sender name не добавлен;
+electronic creation-time fact остаётся unavailable, без выдуманного цвета.
+[Handoff](audits/agent-a-desktop-completion-handoff.md).

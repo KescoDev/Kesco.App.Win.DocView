@@ -1,5 +1,21 @@
 # Agent A — candidate forms for a later visual batch
 
+## A-DEV-05 — completed workspace display composition
+
+Candidate `8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a`; exact11 View/support blobs,
+test/source distinction and private evidence in the
+[handoff](../audits/agent-a-desktop-completion-handoff.md). These remain A-owned
+candidates, not B whitelist or coordinator acceptance. Revision5 has31 B-reserved
+Views; they and both immutable helpers are unchanged. Earlier inventories below
+retain their historical source/ownership counts, not today's whitelist.
+
+| Surface | Finished states | Remaining limits |
+| --- | --- | --- |
+| MainWindow / DocumentWindow / ContentSurface and navigation support | Each host owns its upper band; editable lazy page combo/dropdown/Enter, First/Last/Previous/Next, invalid text, source Ctrl keys, independent pages/child close, variant restoration. Demo3 placements/minimum/normal/max/manual reopen/switch/refresh passed. | Native PageUp/PageDown not sent by current shared driver; edit/stamp/browser/write gates unchanged. |
+| Signatures/DocumentSignaturesPane | Upper section to the right of variants in main and real SQL child; collapsed lazy activation, read-only rows, minimum image budget, scroll-reachable Reload and actual close/decoder exit. | No signature writes or newly granted rights; matched runtime/higher DPI not accepted. |
+| Messages/MessagePane with portable display facts | Full readonly long body accessible and pixel-scrolled in3 placements; narrow sender/date/body stacking, stable selection rows, exact source color matrix with known facts and neutral missing facts. | No new SQL read/mark write; electronic creation time and extreme-name SQL corpus unavailable. |
+| DocumentPropertiesWindow / local DocumentPropertyAuditWindow and interaction adapter | Existing metadata layout retained; creator/editor links, format-only local UTC dates with seconds, explicit unavailable profile, captured readonly card, close/reopen/owner cancellation. | Full external employee profile/contacts remain deferred; no browser or new lookup. |
+
 ## A-DEV-04 — connected standalone image workflow
 
 Final implementation/test/tool candidate `785f8e8ead675c4ea405fda384270decb21c50a2`.
