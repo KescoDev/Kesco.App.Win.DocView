@@ -64,7 +64,14 @@ internal sealed partial class DocumentSaveStandDesktop
         var decision = await PrepareShutdownAsync(token);
         if (!decision.Allowed) return false;
         stopping = true; Changed?.Invoke(this, EventArgs.Empty);
-        await DrainRuntimeAsync();
+        try { await DrainRuntimeAsync(); }
+        catch
+        {
+            // An early proof/ownership refusal must preserve exact-result recovery, not strand the live coordinator behind a UI flag.
+            stopping = runtime?.IsOperational != true;
+            if (!stopping && host is null) host = CreateEditingHost(runtime!);
+            Changed?.Invoke(this, EventArgs.Empty); throw;
+        }
         stopping = false;
         await InitializeAsync(token);
         return true;

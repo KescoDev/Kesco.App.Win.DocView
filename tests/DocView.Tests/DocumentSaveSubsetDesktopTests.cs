@@ -10,6 +10,41 @@ namespace DocView.Tests;
 /// <summary>Portable subset composition checks, with real Application graph/preparation/copy ownership and deterministic dependency faults.</summary>
 public sealed class DocumentSaveSubsetDesktopTests
 {
+    [Theory]
+    [InlineData("Missing")]
+    [InlineData("Changed")]
+    [InlineData("Unsealed")]
+    public async Task ShutdownHandoffRequiresExactSealedStageAndRetainsOwnershipUntilVerified(string fault)
+    {
+        await using var fixture = await PreparedSubset.OpenAsync(stand: true, releasePreparation: false);
+        var actual = fixture.Journal.Entry! with { Phase = DocumentSavePhase.DispatchIntent, Identities = null, Completed = 0 };
+        fixture.Journal.Entry = fault == "Missing" ? null : fault == "Changed" ? actual with { ActorId = 2 } : actual;
+        var verifier = new StageVerifier { Fail = fault == "Unsealed" };
+        await Assert.ThrowsAnyAsync<Exception>(() => fixture.Preparation.TransferStandSubsetsForShutdownAsync(fixture.Journal, verifier, default));
+        Assert.All(fixture.Data.Leases, lease => Assert.False(lease.Disposed)); Assert.Equal(1, fixture.Remainders.PendingCount);
+        fixture.Journal.Entry = actual; verifier.Fail = false;
+        await fixture.Preparation.TransferStandSubsetsForShutdownAsync(fixture.Journal, verifier, default); fixture.PreparationReleased = true;
+        Assert.Equal(fault == "Unsealed" ? 2 : 1, verifier.Calls);
+        Assert.Equal(1, fixture.Data.Leases.Count(lease => lease.Disposed)); Assert.Equal(1, fixture.Remainders.PendingCount);
+        Assert.Same(actual, fixture.Journal.Entry); // No journal write, completion or dispatch occurred.
+        fixture.Journal.Entry = actual with { Phase = DocumentSavePhase.Completed, Identities = new(11, 12), Completed = actual.Required };
+    }
+
+    [Fact]
+    public async Task StandShutdownHandoffNeverAdoptsNativePreparation()
+    {
+        await using var fixture = await PreparedSubset.OpenAsync(releasePreparation: false);
+        var verifier = new StageVerifier { Fail = true };
+        await fixture.Preparation.TransferStandSubsetsForShutdownAsync(fixture.Journal, verifier, default);
+        Assert.Equal(0, verifier.Calls); Assert.All(fixture.Data.Leases, lease => Assert.False(lease.Disposed));
+    }
+
+    private sealed class StageVerifier : IDocumentSaveStageVerifier
+    {
+        internal int Calls; internal bool Fail;
+        public Task VerifyAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); Calls++; if (Fail) throw new IOException("Injected unsealed stage"); return Task.CompletedTask; }
+    }
     [Fact]
     public async Task DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds()
     {
@@ -266,35 +301,39 @@ public sealed class DocumentSaveSubsetDesktopTests
         internal readonly DocumentEditingOwnerRegistry Registry;
         internal readonly DocumentSaveRemainders Remainders;
         internal readonly DocumentSavePreparation Preparation;
-        internal Guid Operation; internal bool Released;
-        private PreparedSubset()
+        internal readonly DocumentReadContext Origin;
+        internal Guid Operation; internal bool Released, PreparationReleased;
+        private PreparedSubset(bool stand)
         {
+            Origin = stand ? new SimulatorDocumentContext(Guid.NewGuid(), 1) : Data.Origin;
             Registry = new(Data.Factory, NullLogger<DocumentEditingOwnerRegistry>.Instance);
             Remainders = new(Journal, NullLogger<DocumentSaveRemainders>.Instance, CopyPorts, CopyPorts);
             Preparation = new(Data, Data, NullLogger<DocumentSavePreparation>.Instance, Registry, Remainders);
         }
-        internal static async Task<PreparedSubset> OpenAsync()
+        internal static async Task<PreparedSubset> OpenAsync(bool stand = false, bool releasePreparation = true)
         {
-            var fixture = new PreparedSubset();
-            var opened = await fixture.Registry.GetOrOpenAsync(new(fixture.Data.Origin, fixture.Data.Image), default);
+            var fixture = new PreparedSubset(stand);
+            var opened = await fixture.Registry.GetOrOpenAsync(new(fixture.Origin, fixture.Data.Image), default);
             var owner = opened.Owner!; var graph = (await owner.ExecuteAsync(new ReadEditingState(), default)).State!.Graph;
             var access = new DocumentEditingAccessService(DocumentPropertyServiceTests.Service(fixture.Data.Properties), fixture.Data.Content,
                 NullLogger<DocumentEditingAccessService>.Instance);
-            var baseline = (await access.ReadAsync(fixture.Data.Origin, fixture.Data.Image, default)).Access!;
+            var baseline = (await access.ReadAsync(fixture.Origin, fixture.Data.Image, default)).Access!;
             fixture.Operation = Guid.NewGuid();
             var input = new DocumentPropertyDraft(new(10, "", "", null, false, ""), false, true, [1]);
-            var request = new DocumentSaveRequest(fixture.Operation, 1, null, null,
+            var request = new DocumentSaveRequest(fixture.Operation, 1, stand ? fixture.Origin : null, null,
                 new EditingDocumentSaveSource(owner.DraftId, graph.Revision, baseline),
                 new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null, input),
                 new(EditingOutputFormat.Pdf, [graph.Pages[0].Id], []) { RetainPageRemainder = true }, [], null, []);
             var artifact = await fixture.Preparation.PrepareAsync(request, default);
             fixture.Journal.Entry = new(fixture.Operation, 1, 1, DocumentSaveMode.NewDocument, 1, null, null,
                 DocumentSavePhase.Completed, artifact, Guid.NewGuid(), new(11, 12), request.Required, request.Required)
-            { Backend = DocumentSaveBackend.NativeArchive, ExpectedImage = new(null, 0, true) };
-            await fixture.Preparation.ReleaseAsync(fixture.Operation, default); return fixture;
+            { Backend = stand ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive, ExpectedImage = new(null, 0, true) };
+            if (releasePreparation) { await fixture.Preparation.ReleaseAsync(fixture.Operation, default); fixture.PreparationReleased = true; }
+            return fixture;
         }
         public async ValueTask DisposeAsync()
         {
+            if (!PreparationReleased) { await Preparation.ReleaseAsync(Operation, default); PreparationReleased = true; }
             if (!Released) { await Remainders.DiscardAsync(Operation, default); Released = true; }
             await Registry.DisposeAsync(); await Remainders.DisposeAsync();
         }

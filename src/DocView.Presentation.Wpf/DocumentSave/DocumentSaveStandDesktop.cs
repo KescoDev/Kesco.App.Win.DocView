@@ -23,7 +23,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
     private readonly List<DocumentEditorViewModel> pendingEditors = [];
     private bool stopping, disposed;
     /// <inheritdoc />
-    public bool IsAvailable => runtime is not null && host is not null && !stopping;
+    public bool IsAvailable => runtime is { IsOperational: true } && host is not null && !stopping;
     /// <inheritdoc />
     public bool CanSaveFax => IsAvailable && faxEditor is { ViewModel.CanEdit: true };
     /// <inheritdoc />
@@ -50,15 +50,19 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         var opened = await StandDocumentSaveRuntime.OpenAsync(capturedOptions, logging, token);
         try
         {
-            host = new(opened.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review =>
-                faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor :
-                savedEditor is { IsVisible: true } archived && review.Key == archived.ViewModel.ArchiveKey ? archived : owner),
-                logging.CreateLogger<DocumentEditingHostService>(), opened.AcquisitionEditingOwners);
+            host = CreateEditingHost(opened);
             runtime = opened;
         }
         catch { await opened.DisposeAsync(); throw; }
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Creates the presentation owner only while the runtime is operational, including recovery after an early shutdown refusal.</summary>
+    private DocumentEditingHostService CreateEditingHost(StandDocumentSaveRuntime current) =>
+        new(current.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review =>
+            faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor :
+            savedEditor is { IsVisible: true } archived && review.Key == archived.ViewModel.ArchiveKey ? archived : owner),
+            logging.CreateLogger<DocumentEditingHostService>(), current.AcquisitionEditingOwners);
 
     /// <summary>Owns common save review until actual HWND/command teardown; output/dispatch belongs to Application.</summary>
     private async Task<DocumentSaveResult?> ShowSaveAsync(AcquiredFaxDocumentSaveSource? acquisition, EditorAcquisitionSaveIntent? editing, CancellationToken token,

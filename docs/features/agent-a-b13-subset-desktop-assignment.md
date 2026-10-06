@@ -91,6 +91,20 @@ exceptions. New UI files are outside B's reserved whitelist. No shared style cha
 
 ## Capability and fidelity boundaries
 
+Unknown-first GUI exposed retained preparation blocking stand shutdown transfer:
+the selected working output stays owned until completion, even though stand
+staging already owns an independent durable copy. Add a **stand-only** shutdown
+handoff in the existing preparer/runtime: after encoding has actually completed,
+read/validate the exact existing journal and independently verify its sealed stage
+via the read-only IDocumentSaveStageVerifier port before releasing only temporary
+preparation leases.
+The separate durable remainder is then verified/transferred by the existing owner.
+Missing/mismatched/unsealed evidence, native context and active encoding refuse
+handoff; no dispatch, finalization, journal change or stage/canonical deletion.
+Failed handoff keeps recovery usable and supports explicit close retry. Add
+real-worker unknown-first restart and negative portable ownership tests. This
+changes only volatile stand ownership, not server access or business results.
+
 Actual-worker fault validation found that second readonly recovery can retain a
 confirmed image with incomplete PropertiesAndPersons. Extend the new remainder
 view with a separate explicit completion action using the **existing**

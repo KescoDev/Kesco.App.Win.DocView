@@ -119,7 +119,8 @@ try{
             }
             else{
                 if($Case -eq 'UnknownFirst'){
-                    Wait {(Find 'Save.New.Status').Current.Name -match 'не подтвержден|не определ|неизвест'} 'first unknown observation displayed' 60
+                    Wait {(Find 'Save.New.Status').Current.Name -eq 'Результат сохранения не подтверждён. Выполните проверку.' -and
+                        (Find 'Save.New.Recover').Current.IsEnabled -and -not (Find 'Save.New.Accept').Current.IsEnabled} 'first unknown observation displayed' 60
                     Snapshot '05-first-unknown';Act 'close' '';Wait {(Window 'Save.New.Window') -eq 0} 'uncertain first form closes without replay'
                     $script:handle=Window 'Save.Stand.Window';if((Find 'Save.Stand.Remainder').Current.IsEnabled){throw 'Unknown first admitted remainder'}
                     Act 'invoke' 'Save.Stand.Reopen';Wait {(Find 'Save.Stand.Recovery').Current.IsEnabled} 'same-scope runtime reopened readonly' 50
