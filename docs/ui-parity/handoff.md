@@ -1,14 +1,51 @@
-# B-UI-01 handoff — completed ready subset, awaiting review
+# B-UI-01 handoff — initial checkpoint; shell REVIEW / partially BLOCKED
+
+## Expanded shell scope, revision2
+
+Current implementation snapshot:
+**`9730f1e5150d80c703340c3a9cb81f14a426065d`**. The initial dialog checkpoint
+below was preserved and published as ordinary merge
+`5e0659429fadc45292d8128a9b2d7c3cf3956ae0` after the explicit push instruction.
+Current work remains local under the latest supplied no-push instructions.
+
+Assigned MainWindow.cs/Layout.cs/DocumentMenu.cs now use local source typography,
+compact wrapping toolbar groups and existing icons, a visual counterpart of the
+existing Properties menu command, and compact list pager buttons. Minimum height
+is430 so the document list remains visible; default proportions/maximized state
+and settings semantics remain DIV-052. Display.cs and all handlers, bindings,
+command registrations, capabilities, SQL and other partials remain unchanged.
+
+[Shell comparison](main-window/comparison.md), [validation](main-window/validation.md)
+and [20 inspected artifacts / sanitized receipts](main-window/evidence-manifest.json)
+record the source-only reference, actual before/after states and limits.
+Existing before GUI5/5 and after17/17 pass; focused63 regressions pass. Those
+63 overlap the initial214 and are not additional unique tests. Release build,
+focused format/verify and parser checks pass.
+
+**The shell task is unfinished.** Source/reference and current probes both fail
+the repeated-maximize rectangle assertion; native splitter input is rejected by
+unchanged ownership guards in both probes, so native drag/restore is not proven.
+Visible content/message subpanel differences, toolbar command/status gaps,
+popup capture, matched legacy runtime and higher native DPI remain open. Exact
+owner requests BUI-S01–S05 are in [the blocker list](functional-blockers-for-a.md).
+No blocker is claimed as acceptance, an approved new DIV or completed parity.
+Coordinator review/disposition is required before entering another batch.
+
+The updated inventory retains all initial126 rows and adds named shell states
+and subpanel gates. Initial dialog results below remain separate evidence.
+
+## Initial dialog checkpoint (preserved)
 
 Branch: `codex/agent-b-legacy-ui`. Exact baseline:
 `b2932ba0212052392787758ba763191a73214175`; accepted source checkpoint:
 `0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64`.
-Final source SHA: **`976f1dec2f5eace40e61d2755d120c4560778dd7`**,
+Initial dialog source SHA: **`976f1dec2f5eace40e61d2755d120c4560778dd7`**,
 including application implementation commit
 `95b0229df60b9c95bd485a2158e3b3f10759d63e`.
 The following commit containing this report is metadata only; these SHAs identify
 the exact reviewed implementation/tool snapshot, not a self-referential report tip.
-Commits remain local under the user's supplied no-push rule.
+These commits were initially local under the supplied no-push rule and later
+published at5e06594 following the explicit user push instruction.
 
 ## Delivered
 
@@ -75,9 +112,9 @@ regions, textual rights, bounded source-folder list and typed rule fields are
 documented differences, not asserted pixel parity.
 
 SharedFolders command readiness intermittently fails before the grant dialog;
-A should investigate BUI-F06. No MainWindow, Core, Domain, Application,
+A should investigate BUI-F06. In the initial dialog checkpoint, no MainWindow, Core, Domain, Application,
 Infrastructure, Persistence, editor/save/browser, shared tests/tools, project
 or common resource file is changed. No new dependency, SQL pattern or DIV.
 Preserved untracked legacy experiment build residue is excluded from commits.
-Next step is coordinator review and transfer of another finished form batch;
+At that initial checkpoint the next step was coordinator review and transfer of another finished form batch;
 B does not enter A's new UI or the preserved B14/browser experiment.

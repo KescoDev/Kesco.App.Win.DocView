@@ -12,7 +12,7 @@ DB access, DIV, external-selector policy or any completed command semantics.
 | BUI-F05 | FolderMoveWindow | Source is FolderTree drag/drop, not a standalone move window. The current accessible list/Into/Before replacement passes its existing GUI. No direct matching source dialog exists; coordinator must accept the replacement visual contract | BLOCKED_REFERENCE; no behavior change |
 | BUI-F06 | SharedFolders owner-grant route | Before and final full batches intermittently fail `Menu disabled Menu.SharedAccess` after seven successful membership checks, BEFORE constructing SharedFolderAccessWindow. The intervening after batch and later serial corrective run pass the identical script. B did not change menu predicates/handlers or assertions. A should investigate actual selection/command readiness and menu routing | Intermittent baseline failure preserved; successful current grant CRUD/refresh/revoke evidence also exists |
 
-No issue above is silently repaired in Domain, Core, MainWindow, shared driver or
+No issue above is silently repaired in Domain, Core, command predicates, shared driver or
 test assertions. Completed active forms continue to function in synthetic stand
 scope; production permission/SQL2008R2/selector gates remain separate.
 
@@ -26,3 +26,26 @@ variant status instead of claiming complete runtime parity.
 For all forms, matched legacy runtime and native125/150/200% DPI remain unavailable.
 The B batch supplies source-based comparison and real native96 rendering. No
 global DPI/session/policy/driver setting is changed to bypass those limits.
+
+## Main window expansion — revision2 open gates
+
+Only the four explicitly reserved MainWindow files permit visual expressions.
+The following requests do not authorize B to change handlers, command semantics,
+persist/restore contracts or unreserved embedded controls. Implementation source
+is9730f1e; [comparison](main-window/comparison.md) and
+[validation](main-window/validation.md) retain actual observations/failures.
+
+| ID | Exact area / owner files | Finding and required disposition | Status |
+| --- | --- | --- | --- |
+| BUI-S01 | `Content/DocumentContentSurface.cs`, `.Editing.cs`, `.Stamps.cs`, `Content/ThumbnailLane.cs`; signature/conversation composition and remaining MainWindow partials | Source DocControl variantList/signDocumentPanel/conversationTree and compact image toolbar differ from current tabs/textual page toolbar/thumbnail lane. Current synthetic image rendering remains functional. A/coordinator must provide a finished content/signature/electronic visual contract or explicitly transfer exact visual files; do not fake missing panels or remove working actions | BLOCKED_OWNER_SCOPE; substantial visual difference |
+| BUI-S02 | `Messages/MessagePane.cs`; existing message track values applied by `MainWindow.Layout.cs` and persisted by Display.cs | Paging row plus list/status exceeds source-like48px message track. Actual normal/minimum and Catalog captures clip sender/date/body. Changing message settings semantics or hiding paging is not authorized. A/coordinator must finish compact embedded composition and name any required settings contract | BLOCKED_OWNER_SCOPE; actual clipping |
+| BUI-S03 | `Controls/CommandIcons.cs`, `MainWindow.Documents.cs`, `.Properties.cs`, `.ElectronicForms.cs`, other owner command/status implementations | Source window/scan/save/print/export toolbar groups and status panel mappings have no complete transferred counterparts. NewWindow has an existing menu route but no mapped toolbar artwork. Supply finished commands/artwork/status contract or exact explicit disposition before visual transfer. B retains existing availability, cancellation/errors and menu routes; no fake enabled tools/timer | BLOCKED_CONTRACT; substantial incomplete composition |
+| BUI-S04 | Window lifecycle / resizing behavior outside visual-expression permission; investigate UIA/provider and MainWindow owners | Clean reference5e06594 and current9730f1e both fail repeated maximize after Transform.Resize to minimum: window rectangle does not regain maximized width within20s. This is confirmed baseline observation; application versus automation cause remains unknown. Investigate without weakening assertion or attributing it to B's font/size change without evidence | OPEN_INVESTIGATION; new visual scenario FAIL |
+| BUI-S05 | Existing `MainWindow.Layout.cs` AddSplitter behavior / `MainWindow.Display.cs` CaptureLayout; native desktop ownership | Both reference/current native probes rejected mouse input because another HWND owned the point, despite no other DocView at launch. Successful drag/restore is not proven. Source inspection suggests PreviousAndNext targets the hidden zero-width message column beside the document splitter; this is an inference, not runtime proof. Need exclusive native input setup and owner investigation before any handler/settings change | BLOCKED_NATIVE_EVIDENCE; no native PASS |
+
+Matched legacy runtime/client-area evidence, popup HWND visual capture and
+native125/150/200% DPI remain separate validation gates. Standard WPF button
+borders differ from NoBorderToolStripSystemRenderer and remain a review detail.
+These are unfinished work, not accepted exceptions or a reason to state that the
+whole main window is ready. The user-requested wait for foreign DocView was
+honored; cleanup never targeted those processes.
