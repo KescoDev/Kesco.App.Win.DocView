@@ -89,7 +89,7 @@ function Placement([int]$value){
 function Profile{Get-Content -LiteralPath $profile -Raw -Encoding UTF8|ConvertFrom-Json}
 function MessageExtentHeight{
  # DockPanel has no UIA peer. Measure the real list and pager union instead of inventing a peer or weakening geometry.
- $list=Bounds 'Messages.List';$pager=Find 'Messages.PageCounter'
+ $list=Bounds 'Messages.List';$pager=Find 'Messages.Previous'
  if($pager -and -not $pager.Current.IsOffscreen){return $list.Bottom-$pager.Current.BoundingRectangle.Top}
  return $list.Height
 }
