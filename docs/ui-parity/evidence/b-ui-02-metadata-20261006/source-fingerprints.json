@@ -1,0 +1,100 @@
+[
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "c5e580a3c4db2245d252f21128069c66e6dcc239",
+        "WorkingFileSha256":  "D722F2DB23F32EC62DEF10509CACDAC8DFFADB220958794B5485C6B67E7BA08A",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "3a6223112455c6baaeb3992fdb8fe1dc60008e8f",
+        "WorkingFileSha256":  "EF89D777E0C062E506003C53D74527BF80F65199B08B04332AFBD5EFD0965464",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "422da3ebb5c9a30f05749bd30c7d37c808ded426",
+        "WorkingFileSha256":  "2C9D24ED5BF2B2E102F6CFC030F4BE55B253D6B059163972B77B85CD645164A5",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "9d0f796979716fd9829ffaa1f5fc05a7fb4f848a",
+        "WorkingFileSha256":  "F704BD7AB56BCCD024AB02A20E6E3DD5323178147507C6E39B58570228C87503",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "e7122f20a0292d95e9aa05cccb87934ae4252bfa",
+        "WorkingFileSha256":  "7FD00C99C1BEC3D63C6406AFA8C947728D29E2C09CEAC289161818251821D744",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "040c085f28b82e70068735debd1a7db9855bd45b",
+        "WorkingFileSha256":  "D311E96021EB50FC54DEAC3E1310BCEACBA452F0D6FCEBC80CD2F6CB869A91D3",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "b6e45544479b869d8a86b04e0674e8dac2d0cb0e",
+        "WorkingFileSha256":  "6B304658E35A48BD4E23FB39DB195F7ACB0F013623BD46B3916C6E9867969500",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderRuleEditorWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "851e04be70e0c170c33bf98a47aa6e126f11e169",
+        "WorkingFileSha256":  "3554FDADA007B34F0FF36537EFF71079264268626DE875C73785B98110302B5A",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchDecisionWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "4c5ae79071eceaa9f5b7da05b9c116fe394054f0",
+        "WorkingFileSha256":  "692E603078DA9E74FEC2F318EDEA5321AB1629ADDE83ECFBE834FF61325AF612",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchEmployeesWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "7b53dbb54d24539b143952d9aebd8c3f1718f0c6",
+        "WorkingFileSha256":  "DCBD902C6E155CFE90CD0D7803A147432DD6892423A183A3621AA8383619C658",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "tools/validation/ui-parity/MetadataVisualProbe.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "2c041ff8da7750e89e6e641a47cafc02c5aa40f2",
+        "WorkingFileSha256":  "22DCE6C3A6B70E585161AB25032E991A018F90D367F467E3048346F311796085",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "tools/validation/ui-parity/Test-MetadataVisuals.ps1",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "d23480d8a644804b5ee08bce20c2716dd8fffae2",
+        "WorkingFileSha256":  "0072B9517134D44006AEE0FB5DA1748B95AB14901197981AD88505F931F4DA17",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "95c3b4d1592f062101c64aa6c119776855b835b7",
+        "WorkingFileSha256":  "3D9FBA5B6F67A0DE5BE1F0237EF04FC1EC638B44C91905A5A776F9AABDF647FC",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/DocumentTypePickerWindow.cs",
+        "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+        "GitBlob":  "1cf03a1df6553601cb4f3e33d9f1849be0c11eb2",
+        "WorkingFileSha256":  "C61A098FF7D97490D8ED3FAC11411EE0BBC0DBAA415EF878BE0B5AA3927F6FE5",
+        "Encoding":  "Working-file bytes may have CRLF; Git normalized blob is separate"
+    }
+]

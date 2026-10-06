@@ -1,0 +1,184 @@
+[
+    {
+        "Phase":  "properties-read",
+        "BeforeClient":  "604x431",
+        "AfterClient":  "604x431",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "properties-edit-minimum",
+        "BeforeClient":  "604x431",
+        "AfterClient":  "604x431",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "properties-validation",
+        "BeforeClient":  "604x431",
+        "AfterClient":  "604x431",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "properties-busy",
+        "BeforeClient":  "604x431",
+        "AfterClient":  "604x431",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "rights-minimum",
+        "BeforeClient":  "304x221",
+        "AfterClient":  "304x221",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "rights-next",
+        "BeforeClient":  "304x221",
+        "AfterClient":  "304x221",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "property-number-warning",
+        "BeforeClient":  "414x181",
+        "AfterClient":  "414x181",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "property-country-warning",
+        "BeforeClient":  "414x181",
+        "AfterClient":  "414x181",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "link-role-long",
+        "BeforeClient":  "484x441",
+        "AfterClient":  "484x441",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "links-long",
+        "BeforeClient":  "296x200",
+        "AfterClient":  "296x200",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "similar-minimum",
+        "BeforeClient":  "604x301",
+        "AfterClient":  "604x301",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "similar-selected",
+        "BeforeClient":  "604x301",
+        "AfterClient":  "604x301",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "rule-minimum",
+        "BeforeClient":  "614x421",
+        "AfterClient":  "614x421",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "types-empty",
+        "BeforeClient":  "538x471",
+        "AfterClient":  "538x471",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "types-no-search-flags",
+        "BeforeClient":  "538x471",
+        "AfterClient":  "538x471",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "employees-inline-hints",
+        "BeforeClient":  "482x184",
+        "AfterClient":  "482x184",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "date-equal",
+        "BeforeClient":  "330x256",
+        "AfterClient":  "330x256",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "date-range",
+        "BeforeClient":  "330x256",
+        "AfterClient":  "330x256",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "numeric-equal",
+        "BeforeClient":  "330x207",
+        "AfterClient":  "330x207",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "decision-delete-rule",
+        "BeforeClient":  "414x151",
+        "AfterClient":  "414x151",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "decision-remove-grant",
+        "BeforeClient":  "414x151",
+        "AfterClient":  "414x151",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "decision-remove-membership",
+        "BeforeClient":  "414x151",
+        "AfterClient":  "414x151",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "decision-zero-results",
+        "BeforeClient":  "414x151",
+        "AfterClient":  "414x151",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "decision-unsupported-query",
+        "BeforeClient":  "504x261",
+        "AfterClient":  "504x261",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "catalog-share-long",
+        "BeforeClient":  "414x181",
+        "AfterClient":  "414x181",
+        "NativeDpi":  96,
+        "Matched":  true
+    },
+    {
+        "Phase":  "source-search-find-id",
+        "BeforeClient":  "560x446",
+        "AfterClient":  "560x446",
+        "NativeDpi":  96,
+        "Matched":  true
+    }
+]

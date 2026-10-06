@@ -1,0 +1,47 @@
+[
+    {
+        "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-final-20261006-190145",
+        "Outcome":  "FAILED_FIXTURE_SETUP_OR_HANDSHAKE",
+        "ExceptionType":  null,
+        "Phase":  null,
+        "Invariant":  null,
+        "RawArtifacts":  "Retained privately; not copied to Git",
+        "NotProductFailure":  true
+    },
+    {
+        "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-first-20261006-185542",
+        "Outcome":  "FAILED_FIXTURE_SETUP_OR_HANDSHAKE",
+        "ExceptionType":  null,
+        "Phase":  null,
+        "Invariant":  null,
+        "RawArtifacts":  "Retained privately; not copied to Git",
+        "NotProductFailure":  true
+    },
+    {
+        "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-fourth-20261006-190018",
+        "Outcome":  "FAILED_FIXTURE_SETUP_OR_HANDSHAKE",
+        "ExceptionType":  "NullReferenceException",
+        "Phase":  "employees-inline-hints",
+        "Invariant":  "",
+        "RawArtifacts":  "Retained privately; not copied to Git",
+        "NotProductFailure":  true
+    },
+    {
+        "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-second-20261006-185630",
+        "Outcome":  "FAILED_FIXTURE_SETUP_OR_HANDSHAKE",
+        "ExceptionType":  "NullReferenceException",
+        "Phase":  "startup",
+        "Invariant":  "",
+        "RawArtifacts":  "Retained privately; not copied to Git",
+        "NotProductFailure":  true
+    },
+    {
+        "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-third-20261006-185920",
+        "Outcome":  "FAILED_FIXTURE_SETUP_OR_HANDSHAKE",
+        "ExceptionType":  "InvalidOperationException",
+        "Phase":  "property-country-warning",
+        "Invariant":  "Existing source date direction gate",
+        "RawArtifacts":  "Retained privately; not copied to Git",
+        "NotProductFailure":  true
+    }
+]

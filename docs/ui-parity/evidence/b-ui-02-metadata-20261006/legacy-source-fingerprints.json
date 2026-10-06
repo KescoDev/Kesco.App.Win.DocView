@@ -1,0 +1,338 @@
+[
+    {
+        "Path":  "Kesco.App.Win.DocView/Dialogs/MenuList.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "C1055847D621A81435B3EF2D99776477171ACD2DD5373C3A36BFB634CC227CAD",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Dialogs/MenuList.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "4426A1277D032009C239F570796E6091F7064A6767D477A3E541E530E2EEAF2F",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Dialogs/MenuList.ru.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "C7AFCBA74A78B917425B16588E5BA8423DBC9D4CBD5F72443C758243AE00D1AB",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Dialogs/SimilarDocsDialog.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "4F75D0D7458B99FF4883176A0D15020E951844E5FA0547444289D01E1957F362",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Dialogs/SimilarDocsDialog.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "4AD23D65D88A1F4C964C15F9976E8D15498928E4E103FE7D9AF8869A000E52C1",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Dialogs/SimilarDocsDialog.ru.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "227F7BE53887AD6884CBB76C01EFB3AD1C3613DE05CEDC72E32A5C8E20B19583",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/FolderTree/FolderNodes/PathNodes/CatalogNodes/CatalogNode.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "B146108225761F9C33031C02F043B74AC9972DCB9276043997EB4E19D681BC5F",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Forms/XmlSearchForm.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "57A386D0A649A584A674B5E9583A2DB90707F299BA26729E7422666338A5D358",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/Forms/XmlSearchForm.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "A7497D51F1A2F9BD61A639817D12079CD51D9E0B3ED570D48EA4BFA22C824749",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesDBDocDialog.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "5071FB4676B5373AF287CA5AB66CA33E71B5D004D68AA949121EEAF253A9F6C0",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesDBDocDialog.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "EBF253DB1A55B35C5843922D64D408601D67D244426F67BE4F8BC4AC8BFD4AB6",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesDBDocDialog.ru.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "CB1DACC153F0D4AAAC59FBE6DD4071F881CA96F5A89F5EDDDCF931CEAF17ABAD",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesFolderRuleSearchDialog.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "4641D4D37996F2EB104F2334D3674C5D47F1D79ABA61E95369AF6856C11EECC8",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesFolderRuleSearchDialog.Designer.cs",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "1083F928A595710C6578F24559B62F517963DC42A5D4AABA940DA6EF7F2B02C2",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesFolderRuleSearchDialog.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "2AE04D85DF875C26854ED8AB6BD80179C8A1F41EBD39A36936819A9A9E706ECD",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.App.Win.DocView/PropertiesDialogs/PropertiesFolderRuleSearchDialog.ru.resx",
+        "SourceSha":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "Sha256":  "8E8AEA091FA8C54DAF97B95AE46C5F737D6530D2ECE7D0A1509C0C84B1DD6005",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Blocks/EmployeeBlock.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "E6751F9A6C927CEB2D723C8EFA21625EB1732B6FAE4559F915EDF8D6D82E8FF6",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Blocks/EmployeeBlock.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "8A364D6EA0FD70FDF476F1C2714B0C29C4340F245CC0E12340AF67BD6F9327FD",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Blocks/EmployeeBlock.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "7C420D75D48E8290A7D6D2E1E0F113CD3E55D7FC73330B260355B469602291A7",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Controls/MenuList.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "EDB742F0A2FA37F43F3114D4D34A62B1E9D26B144C5B10A2D81E963901639B84",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Controls/MenuList.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "F0FC219A5ECAD1530818B4183CC15256D4037B9CA99E196B663FF2CFCE6F76EB",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Controls/MenuList.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "2A58ED68C679E0D916CE12C41895DFC34807ABC4BA993CDBFC2051E179E0B092",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Dialogs/DocUserListDialog.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "38EEAB8ECFA485350F49369239C59AE91D813FE46CFFBC65DEC0325C48A0868A",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Dialogs/DocUserListDialog.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "B670CD18B6881498D7F2ACA301214F2C7DEBCB3A6C6D11C4CC3A9679564105F4",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Dialogs/DocUserListDialog.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "50457300FE8DF75FD952A15036CA60136C851A98A94AC54C7A135DAA6457293A",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Dialogs/LinkTypeDialog.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "1C88A1962376D66A91FBC3B35211F1466B188A43D9C24D8EB5296BDA354E39B4",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Dialogs/LinkTypeDialog.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "FBC66A9D50179AD65CF13F2B968038444776C59891A3AAFA31A3AAE7EB1F5CE6",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Dialogs/LinkTypeDialog.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "594641CCC4D8D475B86082F9EF38839E192FA0D96EB1DC5163FB7045E35BB873",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/BaseSearchForm.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "380FA343CDDC804157572E0A30B94C95499773A604E85830412B175CCD241909",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/BaseSearchForm.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "DA38CC2017935A24783F5525D3B64381CFB8084BAE7DB3441861E49209598487",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/BaseSearchForm.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "2A0F7D68668C28B9ED11797E7EBF910A9AADB023C3FFDB5E2975DDBB2167BF28",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/DateIntervalSearchForm.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "D28613FDD651300F7E53D89947836B190CAB9819F15075EA5DA2842B17DBAA67",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/DateIntervalSearchForm.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "8B550184FFFFA5E274EDC0E2C8E8C2910769E6E16E3648BC0FA91F3F4D7BD828",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/DateIntervalSearchForm.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "114312B19FC60B3BD984C4C0BB7DE7CA8A77810CDBC540A735DFB593F64A75B2",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/EmployeeListSearchForm.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "F748308B136312292017B76A11212E1E79FD448867A788E9F653E633B7FB1746",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/EmployeeListSearchForm.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "4CD8F27B772DBA59AB7DD50E0B75BE19605B28E76E02F6502DC0352AC680A5EC",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/NumericIntervalSearchForm.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "5C25F446A39A45F7FB5AA90F0294E53BB57254F6EC8740EAD6EE084523F27FEB",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/NumericIntervalSearchForm.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "21BA93C513C3CC1D540038825DB1263C4C6F1BCA2A5CCBB2E442CF4CB8029C56",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/NumericIntervalSearchForm.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "D4A55E5C8CF0C40AB6A347AB14203279BABFBED4847D13481D4D3F6CDFDA4EAB",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/TemplateListSearchForm.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "A87064944FE013A066500586CBD342FAF8C81577C26079EFFF04BAE7A99EF083",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/TemplateListSearchForm.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "DD172FA497A8176C984892942DEE4D9472922B8CA7785BFBF5214C546243D058",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/TemplateListSearchForm.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "3DD2F70883F1BDB6238BE013191CE39CA1E7ABFCDA969F7B1ABC8CFD642EE7E6",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/TwoEmployeesListsSearchForm.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "D0FC67A2D88AF1D0005C37BEDE116FFEC9187C27F3A179172F2AE6D0C3D9B2C3",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/TwoEmployeesListsSearchForm.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "A76939CAB8DC087F82DA9EC22E86D09BF602084B2556639B0EFA3E05A12034EF",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/Dialogs/TwoEmployeesListsSearchForm.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "95CECD81627746BDF3D005D030EFBA7C670BAA09BF592407E7FC69AA8F6B32F6",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "79A09CE9BB2ED82678C0418F83367DC6B6FB96DFD7546F4C1168528928ED1C0B",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "6075971FFF76F53FF5A170C9D742CFBA7D34E4A2E019E31F66EFC1C0B279D94D",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "A797EFBCF94C91B6A66F5DD7932C9CD3FDAC9F88648ACE0E4CC71F436ED01CF7",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Select/SelectTypeDialog.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "C64479F4B80234FF54EBE7BD22EB5A5C0A863B37510ACECF67C51ADB75C86932",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Select/SelectTypeDialog.Designer.cs",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "F0583E5BAE6B46C808281A4F75A7B1C6E188FD5D9732CCAE55FC44AF3CD808BA",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Select/SelectTypeDialog.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "B3F52BF93488888C381209FB106254937E2E3926395BA83BD8C3BADC7DE99431",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Document/Select/SelectTypeDialog.ru.resx",
+        "SourceSha":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "Sha256":  "2338BB6111FA67B763F9C1085C3549978F233CEB2E3324D92605B031EEBD4588",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Win/FreeDialog.cs",
+        "SourceSha":  "c745f94502d1e9129b499b00e6842abab8ee1d1a",
+        "Sha256":  "86EBC73618F4875E74EB71CAFF34EEB2188BE712A94528F519389207BC3C6E94",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Win/FreeDialog.resx",
+        "SourceSha":  "c745f94502d1e9129b499b00e6842abab8ee1d1a",
+        "Sha256":  "031312DD30D0F17BD38DB27EB7353672D378567347C872461D281EF158C70B5A",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Win/MessageForm.cs",
+        "SourceSha":  "c745f94502d1e9129b499b00e6842abab8ee1d1a",
+        "Sha256":  "F7BAED056867077AA3DCF35FB0F47010CD502FBB2CF410C15B497473AD428340",
+        "Scope":  "Read-only source; not matched binary"
+    },
+    {
+        "Path":  "Kesco.Lib.Win.Win/MessageForm.resx",
+        "SourceSha":  "c745f94502d1e9129b499b00e6842abab8ee1d1a",
+        "Sha256":  "7B0C8C133E822230275865EC276ADE2BC31419CFEC382E09126437B114B1BBE9",
+        "Scope":  "Read-only source; not matched binary"
+    }
+]
