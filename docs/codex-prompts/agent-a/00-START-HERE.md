@@ -1,10 +1,11 @@
 # Agent A — START HERE
 
-Активное задание **A-DEV-05 — изображения и завершение рабочего окна, примерно8 часов**.
-Ветка `codex/agent-a-development`.
-[Полное задание](../../tasks/agent-a-desktop-completion-8h.md) · [координация](../../tasks/desktop-night-coordination-2026-10-06.md) · [transfer13 blobs](../../tasks/desktop-night-transfer-2026-10-06.json).
+Текущее задание остаётся **A-DEV-05 (включая A-DEV-04)**, ветка `codex/agent-a-development`.
+Пакет опубликован в `3f5109fb3c42ecb6d04c7a6fde50ecf653518859`; [review 07.10.2026](../../audits/agent-a-desktop-review-2026-10-07.md) выполнен по исходникам.
 
-Сначала сохранить локальную работу и закончить оставшийся A-DEV-04; если он уже готов, сохранить evidence и сразу продолжить workspace composition W01/W02/W03/W04/W05/M01. Не ждать review между этими частями нового пакета.04 не принят автоматически.
-Координатор переносит принятые13 B View blobs; их улучшения сохранить.31 готовый Catalog/Folders/Search View остаётся у Б по revision5 — не менять их и их public contracts. LegacyParityVisuals/CommandIcons frozen; прочие workspace support доступны А в рамках задания.
-Основное время — реализация логики/готового UI; focused tests по рискам и один обоснованный итоговый gate, без повторов ради docs-only. Стенд общий — exclusive lease; только свои процессы. Native/B14/browser/production DB gates не открывать.
-Итог: docs/audits/agent-a-desktop-completion-handoff.md + сохранить04 handoff, обычный push своей ветки, remote verification, затем review. Новые coordinator documents выше прежнего ожидания/резерва49; их самостоятельно не менять.
+**Выполнить [единый follow-up R1/E1](../../tasks/agent-a-desktop-review-followup.md):** исправить проверку занятости/выхода процессов в собственном validation wrapper и предоставить безопасные доступные материалы уже выполненных прогонов. Это продолжение текущего пакета, не новое функциональное задание. Полный suite2169 и прежние GUI matrices не повторять; focused guard regression и доставка evidence.
+
+[Исходное задание](../../tasks/agent-a-desktop-completion-8h.md) · [общий стенд](../../tasks/desktop-night-coordination-2026-10-06.md) · [ownership revision5](../../tasks/ui-parity-initial-whitelist.json).
+31 View Б и LegacyParityVisuals/CommandIcons неизменны. Новую функциональность/production/native/B14/browser activation не начинать. Product source review не означает runtime/visual acceptance.
+
+Сохранить handoff04, дополнить handoff05 ответом на R1/E1; ordinary push только своей ветки и remote verification. После этого ждать review всего пакета. Не менять coordinator documents.8 часов — ориентир, не повод растягивать проверки.
