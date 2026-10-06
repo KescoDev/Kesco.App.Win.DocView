@@ -13,9 +13,9 @@
     "A": {
       "task_id": "A-DEV-04",
       "task": "docs/tasks/agent-a-image-workflow-completion.md",
-      "status": "assigned_connected_stand_image_workflows",
+      "status": "assigned_ADEV04_no_new_remote_result_at_review",
       "expected_handoff": "docs/audits/agent-a-image-workflow-handoff.md",
-      "observed_head": "5e262653d370c693ed9058e07718f8f022eedff9",
+      "observed_head": "df4efbd1420488b203aa3d9a3f9b715dfb1550a3",
       "review": "docs/audits/agent-a-workspace-review-2026-10-06.md",
       "review_outcome": "accepted_development_checkpoint_source_review_executor_runtime",
       "accepted_task": "A-DEV-03",
@@ -46,22 +46,35 @@
           "id": "BUI-M01",
           "status": "open_owner_audit_card_date_contract_backlog"
         }
-      ]
+      ],
+      "publication_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
+      "queued_followup": {
+        "status": "queued_not_assigned_ownership_unchanged",
+        "scope": "workspace_composition_and_display_contract",
+        "findings": [
+          "BUI-W01",
+          "BUI-W02",
+          "BUI-W03",
+          "BUI-W05",
+          "BUI-M01"
+        ],
+        "prerequisite": "review_ADEV04_then_exact_B_blob_transfer_and_explicit_ownership_release"
+      }
     },
     "B": {
       "task_id": "B-UI-03",
       "task": "docs/tasks/agent-b-completed-workspace-legacy-ui.md",
-      "status": "assigned_completed_workspace_visual_batch",
+      "status": "scoped_improvements_accepted_full_workspace_parity_open_awaiting_owner_contract",
       "expected_handoff": "docs/ui-parity/workspace/handoff.md",
       "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
       "revision": 4,
       "priority_task": "docs/tasks/agent-b-completed-workspace-legacy-ui.md",
-      "observed_head": "770ff09a40017508b0f24b79f3bd9be09963dd1b",
-      "checkpoint_review": "docs/audits/agent-b-metadata-review-2026-10-06.md",
-      "checkpoint_source_sha": "8febb380e58c0ed2725709e42f3665252fac13e5",
-      "executor_tested_sha": "8febb380e58c0ed2725709e42f3665252fac13e5",
-      "evidence_sha": "2929e050546fb575aae986f5d06267ce78ced86b",
-      "visual_acceptance": "scoped_improvements_accepted_14_of57_images_viewed_source_only_not_full_parity",
+      "observed_head": "a0373987caa689c2b2055286e9316269e18a1b7b",
+      "checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
+      "checkpoint_source_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
+      "executor_tested_sha": "7291a63ee76e4674df08b627dc932c387838c126",
+      "evidence_sha": "f0c661bb099907029cb563f138022db7e5475716",
+      "visual_acceptance": "scoped_improvements_accepted_12_of42_images_viewed_full_workspace_parity_open",
       "resolved_findings": [
         "BUI-R01",
         "BUI-R03",
@@ -69,15 +82,22 @@
         "BUI-V04_inspected_96DPI_state_only"
       ],
       "open_findings": [
+        "BUI-W01",
+        "BUI-W02",
+        "BUI-W03",
+        "BUI-W04_residual_long_name_readability",
+        "BUI-W05",
+        "BUI-M01",
         "legacy_runtime_reference",
         "native_high_DPI",
         "unreviewed_visual_states",
-        "BUI-M01_owner_card_date_contract"
+        "SQL_signatures_guard_Allowed0"
       ],
-      "next_batch_assigned": true,
-      "returned_to_a": "none; 7 completed workspace visual files transferred to B",
+      "next_batch_assigned": false,
+      "returned_to_a": "composition_and_display_contract_backlog_only_no_current_ownership_transfer",
       "reserved_view_count": 49,
-      "runtime_verification": "executor_reported63_regressions_26_states_plus_popup_not_independently_rerun"
+      "runtime_verification": "executor_reported84_targeted_plus12_message_subset_rerun_GUI_not_independently_rerun",
+      "executor_final_message_tested_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -93,8 +113,8 @@
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
   "latest_user_direction": "Large connected A tasks, risk-based tests; B only completed visuals, screenshots excluded from integration tree. Current49-view reservation and exact support freeze apply.",
-  "last_checkpoint_review": "docs/audits/agent-a-workspace-review-2026-10-06.md",
-  "last_checkpoint_review_outcome": "ADEV03_development_accepted_BUI02_scoped_visual_accepted_ADEV04_BUI03_assigned",
+  "last_checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
+  "last_checkpoint_review_outcome": "BUI03_scoped_visual_accepted_full_parity_open_ADEV04_remote_result_absent",
   "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update.",
   "active_transfer": "docs/tasks/workspace-visual-transfer-2026-10-06.json",
   "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
