@@ -18,6 +18,7 @@ if(-not $ScenarioWorker){
     return
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type -AssemblyName PresentationCore,WindowsBase
 . "$tools\Write-DocViewUiScenarioState.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $script:version=0;$script:handle=0;$process=$null
@@ -82,7 +83,7 @@ function CloseEditor{
         if((Window 'Editor.Draft.Window') -ne 0){$script:handle=Window 'Editor.Draft.Window';Act 'invoke' 'Editor.Draft.Discard';Wait {(Window 'Save.Subset.Editor.Window') -eq 0} 'explicit original draft discard drains editor'}
     }
 }
-function Catalog{Get-Content (Join-Path $env:TEMP ('docview-save-simulator-'+$scope+'\catalog.bin')) -Raw -Encoding UTF8 | ConvertFrom-Json}
+function Catalog{$state=Get-Content (Join-Path $env:TEMP ('docview-save-simulator-'+$scope+'\catalog.bin')) -Raw -Encoding UTF8 | ConvertFrom-Json;if(-not $state.PSObject.Properties['DeletedImages']){throw 'Current catalog has no deletion history contract'};return $state}
 function PickRendition([string]$Command,[bool]$MakeMain,[string]$Checkpoint){
     $script:handle=Window 'Save.Stand.Window';Act 'invoke' ('Save.Stand.'+$Command)
     Wait {(Picker) -ne 0} 'rendition owned picker opened'
@@ -124,8 +125,32 @@ function ChooseTarget([int]$ImageRow=0){
 function OpenTarget{
     $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.OpenTarget'
     Wait {($script:handle=Window 'Save.Subset.Editor.Window') -ne 0} 'actual shared target editor opened' 50
-    Wait {(Find 'Editor.RotateRight').Current.IsEnabled} 'current source and first viewport decoded' 50
+    Wait {(Find 'Editor.RotateRight').Current.IsEnabled} 'current editor graph ready' 50
+    WaitRenderedFixture
     TrackDecoders
+}
+function WaitRenderedFixture{
+    Step 'actual synthetic page pixels visible, not only enabled editing commands'
+    $watch=[Diagnostics.Stopwatch]::StartNew();$attempt=0
+    do{
+        $attempt++;$file=Join-Path $ArtifactDirectory ('render-check-'+$script:version+'-'+$attempt+'.png')
+        $null=& "$tools\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $script:handle -OutputPath $file -TimeoutSeconds 8
+        $stream=[IO.File]::OpenRead($file)
+        try{$frame=[Windows.Media.Imaging.BitmapFrame]::Create($stream,[Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad)}finally{$stream.Dispose()}
+        $bitmap=[Windows.Media.Imaging.FormatConvertedBitmap]::new($frame,[Windows.Media.PixelFormats]::Bgra32,$null,0)
+        $stride=$bitmap.PixelWidth*4;$pixels=[byte[]]::new($stride*$bitmap.PixelHeight);$bitmap.CopyPixels($pixels,$stride,0);$blue=0;$green=0
+        # Fixture-specific ink inside the full-page body, excluding thumbnails/toolbars/window chrome.
+        for($y=120;$y -lt $bitmap.PixelHeight-60;$y+=4){for($x=200;$x -lt $bitmap.PixelWidth-50;$x+=4){
+            $position=$y*$stride+$x*4;$b=$pixels[$position];$g=$pixels[$position+1];$r=$pixels[$position+2]
+            if($b -gt 80 -and $b -lt 130 -and $g -gt 35 -and $g -lt 80 -and $r -lt 50){$blue++}
+            if($g -gt 120 -and $g -lt 180 -and $r -lt 65 -and $b -lt 80){$green++}
+        }}
+        # The green footer is below the visible area in default fit-width mode; only the visible header is required.
+        if($blue -gt 30){return}
+        if($process.HasExited){throw 'Application exited before rendered viewport'}
+        Start-Sleep -Milliseconds 150
+    }while($watch.Elapsed.TotalSeconds -lt 50)
+    throw 'Actual full-page synthetic pixels never appeared within the viewport deadline'
 }
 function DirtyCloseCancel{
     $script:handle=Window 'Save.Subset.Editor.Window';Act 'close' ''
@@ -228,7 +253,7 @@ try{
         Act 'invoke' 'Save.ImageDeletion.Delete';Wait {($script:handle=Window 'Save.Image.Confirmation.Window') -ne 0} 'delete confirmation does not discard editor'
         Act 'invoke' 'Save.Image.Confirmation.Accept';Wait {($script:handle=Window 'Editor.Draft.Window') -ne 0} 'affected draft requires its separate disposition'
         Act 'invoke' 'Editor.Draft.Cancel';Wait {(Window 'Editor.Draft.Window') -eq 0} 'dirty deletion cancellation actually closed prompt'
-        if(@((Catalog).ImageDeletions).Count -ne 0){throw 'Dirty Cancel dispatched deletion'}
+        if(@((Catalog).DeletedImages).Count -ne 0){throw 'Dirty Cancel dispatched deletion'}
         $script:handle=Window 'Save.Subset.Editor.Window';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'deletion Cancel retains original dirty/undo state';Snapshot 'delete-dirty-retained'
         $script:handle=Window 'Save.ImageDeletion.Window';Act 'close' '';Wait {(Window 'Save.ImageDeletion.Window') -eq 0} 'cancelled deletion view drained'
         CloseEditor;ChooseTarget 1
@@ -238,7 +263,7 @@ try{
     Act 'invoke' 'Save.ImageDeletion.Delete';Wait {($script:handle=Window 'Save.Image.Confirmation.Window') -ne 0} 'explicit metadata-only delete review'
     Snapshot 'delete-cancel';Act 'invoke' 'Save.Image.Confirmation.Cancel';$script:handle=Window 'Save.ImageDeletion.Window'
     Wait {(Find 'Save.ImageDeletion.Delete').Current.IsEnabled} 'Cancel leaves delete unsubmitted'
-    if(@((Catalog).ImageDeletions).Count -ne 0){throw 'Cancelled deletion wrote history'}
+    if(@((Catalog).DeletedImages).Count -ne 0){throw 'Cancelled deletion wrote history'}
     Act 'invoke' 'Save.ImageDeletion.Delete';Wait {($script:handle=Window 'Save.Image.Confirmation.Window') -ne 0} 'reconfirmed same current image'
     Act 'invoke' 'Save.Image.Confirmation.Accept';$script:handle=Window 'Save.ImageDeletion.Window'
     Wait {(Find 'Save.ImageDeletion.Status').Current.Name -match 'Изображение удалено|Удаление не подтверждено'} 'actual one-shot delete response' 60
@@ -252,7 +277,7 @@ try{
         Snapshot 'exact-delete-recovery';Act 'close' '';Wait {(Window 'Save.ImageDeletion.Window') -eq 0} 'readonly recovery actually closed'
     }
     $state=Catalog
-    if(@($state.ImageDeletions).Count -ne 1 -or @($state.Images|Where-Object {$_.Metadata.DocumentId -eq $seed.Identities.DocumentId}).Count -ne 1){throw 'Delete repeated effects or removed the wrong metadata'}
+    if(@($state.DeletedImages).Count -ne 1 -or @($state.Images|Where-Object {$_.Metadata.DocumentId -eq $seed.Identities.DocumentId}).Count -ne 1){throw 'Delete repeated effects or removed the wrong metadata'}
     $checks.Add('main guard; allowed non-main explicit cancel and one-shot removal; historical save files preserved; exact lost-response recovery where armed')
     $script:handle=Window 'Save.Stand.Window';Snapshot 'final-current-list';TrackDecoders;Act 'close' ''
     Step 'actual root and owned worker exits'
@@ -266,7 +291,7 @@ try{
 }catch{
     $failure=$_
     try{if($process -and -not $process.HasExited){$inspection=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $script:handle -TimeoutSeconds 5;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'failure-ui.json') $inspection}}catch{}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Case=$Case;Checks=$checks;Failure=[string]$failure});throw $failure
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Case=$Case;Unc=[bool]$Unc;Scope=$scope;Checks=$checks;Failure=[string]$failure});throw $failure
 }finally{
     if($process){if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
     foreach($child in $children){try{if(-not $child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)}}finally{$child.Dispose()}}
