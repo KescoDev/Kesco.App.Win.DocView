@@ -2,39 +2,35 @@
 
 Рабочая ветка: audit/codex-agent-a-remediation.
 
-## Текущее задание: B14-IG1 — release gate evidence
+## Текущее задание: B14-IG2 — release admission provider primitives
 
-Выполни [agent-a-b14-release-gate-evidence](../../tasks/agent-a-b14-release-gate-evidence.md).
-B13-FBR принят по
-[review](../../audits/agent-a-b13-finished-artifact-borrow-review-2026-10-06.md)
-на completion `7b22e056a2eac3ec099cf8b8b89b225f1ddd04d0`.
-Source/diff/ownership проверены координатором; Windows/native/full regression
-результаты остаются executor-reported и координатором не перезапускались.
+B14-IG1 evidence принят на completion
+`890fe34e2e4b423ef53bfb0cc3055a6d6c2a1db1` по
+[review](../../audits/agent-a-b14-release-gate-evidence-review-2026-10-06.md).
 
-Новый docs-only slice устанавливает exact current release-facts read pattern,
-archive LogDownload/audit/mark admission, shared DIV decisions и будущую
-composition ownership. Production code, SQL, wiring и Agent B activation запрещены.
+Выполни
+[agent-a-b14-release-admission-primitives](../../tasks/agent-a-b14-release-admission-primitives.md):
+реализуй только A-owned exact send-rights read, reason projection и пятиколоночный
+archive audit admission. Это B-independent provider slice без output wiring.
 
 Expected handoff:
-`docs/audits/agent-a-b14-release-gate-evidence-handoff.md`.
+`docs/audits/agent-a-b14-release-admission-primitives-handoff.md`.
 Assignment SHA/статус: [coordination-state](../../tasks/coordination-state.json).
 
-Перед работой прочитать AGENTS, [branch workflow](../../tasks/agent-branch-workflow.md),
-актуальный state, accepted review и все pinned sources текущего task. Обычный push
-только своей ветки; updates своей origin branch fast-forward/merge.
-Coordinator-owned START-HERE/tasks/state/reviews не менять. После handoff ждать review.
+Перед работой прочитать актуальные AGENTS, branch workflow, state, accepted review,
+B14-IG1 assignment/validation/handoff и DIV-134–136. Сначала pre-code contract.
+Coordinator-owned START-HERE/tasks/state/reviews read-only.
 
-## Границы Agent B
+## Запреты текущего slice
 
-Agent B B14.03-C1 принят, но остаётся на
-`docs/tasks/agent-b-b14-integration-gate.md` с пустым implementation whitelist.
-Его семь roots строго read-only: `src/DocView.Domain/DocumentOutput/`,
-`src/DocView.Application/DocumentOutput/`,
-`src/DocView.Infrastructure/DocumentOutput/`,
-`tests/DocView.Tests/DocumentOutput/`,
-`docs/features/document-output-planning/`,
-`docs/features/document-output-disk/`,
-`docs/features/document-output-filesystem/`.
+Не менять или копировать Agent B contracts/roots; не создавать B-shaped facts,
+artifact bridge, mark writer, source registry, destination publisher, workflow,
+startup/UI activation или local-source owner. Не менять schema/server pattern,
+DataAccess executors, existing DocumentRights/B13 owners, project/package/config,
+DIV/progress/plan. На SQL stand только guarded read-only rights/reason probes;
+`logSaveDisk` не писать и права не подготавливать.
 
-Не создавать B handoff и не считать evidence activation. Предложенные будущие
-tasks выполняются только после отдельного coordinator review/assignment.
+Agent B остаётся на `docs/tasks/agent-b-b14-integration-gate.md` с пустым whitelist.
+Обычный push только своей ветки, no force/main/tags/submodules/other-agent import.
+После completion handoff ждать повторного coordinator review и не начинать mark,
+bridge/activation или startup самостоятельно.
