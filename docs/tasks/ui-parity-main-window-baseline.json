@@ -1,0 +1,33 @@
+{
+  "task_id": "B-UI-01",
+  "revision": 2,
+  "scope": "SHELL",
+  "source_sha": "b2932ba0212052392787758ba763191a73214175",
+  "checked_agent_a_sha": "fada3bc423c7673719562be601de50976606171b",
+  "paths": [
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+      "blob_sha": "b39ee08d41e1e846cf05c3067acc4a787ad21141",
+      "owner": "B",
+      "permission": "visual expressions only; functional semantics unchanged"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+      "blob_sha": "9d87f6d85b57272a34a44622a2bffb1c53b9751e",
+      "owner": "B",
+      "permission": "visual expressions only; functional semantics unchanged"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+      "blob_sha": "bbd69841108d1dff2ab56c3c46bffa84e1c9ca87",
+      "owner": "B",
+      "permission": "visual expressions only; functional semantics unchanged"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+      "blob_sha": "d1285dea55e7c8da905b500cfd4e970fada1f988",
+      "owner": "B",
+      "permission": "visual expressions only; functional semantics unchanged"
+    }
+  ]
+}
