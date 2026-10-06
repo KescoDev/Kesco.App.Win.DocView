@@ -65,9 +65,9 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     /// <summary>Own non-root rename; active dialogs/history prevent racing mutations.</summary>
     public bool CanRenameFolder => FolderIdle && folders.CanRename;
     /// <summary>Captured own-folder delete capability; server still rechecks current rights.</summary>
-    public bool CanDeleteFolder => !view.Closing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanDelete;
+    public bool CanDeleteFolder => !view.Closing && !view.Initializing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanDelete;
     /// <summary>Captured own-folder move capability.</summary>
-    public bool CanMoveFolder => !view.Closing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanMove;
+    public bool CanMoveFolder => !view.Closing && !view.Initializing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanMove;
     /// <summary>Search is available only for an authenticated own operator and configured search adapter.</summary>
     public bool CanOpenSearch => WorkIdle && !view.CatalogDialogOpen && capabilities.Search && OwnEmployeeId.HasValue;
     /// <summary>Mailing-list manager needs its adapter but not a selected work row.</summary>
@@ -81,10 +81,10 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public bool CanOpenDocumentProperties => WorkIdle && !view.CatalogDialogOpen && !Workspace.IsBusy && capabilities.DocumentProperties &&
         Workspace.SelectedCount == 1 && Workspace.Details is not null && Workspace.ReadContext is not null;
     /// <summary>Read marking is unavailable after uncertain writes until authoritative reconciliation.</summary>
-    public bool CanMarkMessages => !view.Closing && !archive.IsBusy && archive.ReadMarks is { IsBusy: false, RequiresRefresh: false } &&
+    public bool CanMarkMessages => !view.Closing && !view.Initializing && !archive.IsBusy && archive.ReadMarks is { IsBusy: false, RequiresRefresh: false } &&
         !view.WorkDialogOpen && folders.ActiveEditor is null && history?.IsBusy != true && Workspace.CaptureWorkSelection().Length > 0;
     /// <summary>History serializes with work/read/folder operations independently of navigation context.</summary>
-    public bool CanUseHistory => !view.Closing && !archive.IsBusy && !view.WorkDialogOpen && history?.IsBusy != true &&
+    public bool CanUseHistory => !view.Closing && !view.Initializing && !archive.IsBusy && !view.WorkDialogOpen && history?.IsBusy != true &&
         archive.ReadMarks?.IsBusy != true && folders.ActiveEditor is null;
     /// <summary>Rules remain available for delegated work folders while folder creation stays owner-only.</summary>
     public bool CanOpenFolderRules => FolderIdle && folders.ActiveEditor is null && capabilities.FolderRules &&

@@ -27,7 +27,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
 {
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
-    private readonly ListBox variants = new() { Height = 28, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
+    // Keep one caption line plus WPF's horizontal scrollbar readable when the window is at its minimum width.
+    private readonly ListBox variants = new() { Height = 36, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
     private readonly Image page = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private readonly Grid pageVisual = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private StampPlacementVisual? pointer;
