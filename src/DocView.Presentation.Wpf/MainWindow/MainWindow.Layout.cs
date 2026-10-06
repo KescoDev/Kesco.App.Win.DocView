@@ -24,29 +24,46 @@ internal sealed partial class MainWindow
 
     /// <summary>Constructs the source-derived main frame: menu/toolbar, shared tree/messages/list, document, status bar.</summary>
     /// <remarks>DIV-052 replaces source 309/8/right with user-requested 25/75 proportional widths and a movable splitter.
-    /// Tree 183 and InfoGrid 48 remain source defaults; visual review follows the current approximate target.
-    /// Variant/signature/conversation subcontrols remain B10 work. There is no separate catalog workspace or invented tab pair.</remarks>
+    /// Tree and message dimensions retain the existing persisted layout contract. The source Flow toolbar wraps at narrow widths.
+    /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
     private FrameworkElement CreateLegacyLayout(TreeView tree, FrameworkElement list, FrameworkElement viewer)
     {
         var root = new DockPanel { Background = SystemColors.ControlBrush };
         var menu = CreateLegacyMenu(); DockPanel.SetDock(menu, Dock.Top); root.Children.Add(menu);
-        var tools = new ToolBar { Padding = new Thickness(0), Height = 30 };
+        var tools = new WrapPanel { Background = SystemColors.ControlBrush, Margin = new Thickness(0, 5, 0, 0) };
         void Add(Button button, string tip)
         {
             string id = AutomationProperties.GetAutomationId(button); button.Content = CommandIcons.Content(id, id == "Catalog.Goto" ? "Архив" : AutomationProperties.GetName(button), true);
-            button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; tools.Items.Add(button);
+            button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; button.MinHeight = 23; tools.Children.Add(button);
         }
-        Add(searchDocuments, "Найти документ в архиве (F3)"); tools.Items.Add(new Separator());
+        void Separate() => tools.Children.Add(new Border { Width = 7, Height = 22, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) });
+        Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
+        // This is a visual counterpart of the existing menu command, with no second registration or handler.
+        var properties = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
+            .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.Properties");
+        var propertiesButton = new Button
+        {
+            Command = properties.Command,
+            IsEnabled = properties.Command is not null,
+            Content = CommandIcons.Create("Menu.Properties"),
+            Padding = new Thickness(4, 1, 4, 1),
+            MinWidth = 25,
+            MinHeight = 23,
+            ToolTip = "Свойства документа"
+        };
+        AutomationProperties.SetAutomationId(propertiesButton, "Toolbar.Properties"); AutomationProperties.SetName(propertiesButton, "Свойства документа");
+        if (propertiesButton.Content is Image propertiesIcon) AutomationProperties.SetAutomationId(propertiesIcon, "Icon.Toolbar.Properties");
+        tools.Children.Add(propertiesButton); Separate();
         Add(refresh, "Обновить список документов (F5)");
         groupingButton = ActionButton("Группировка…", "Catalog.Grouping", OpenCatalogGroupingAsync);
         filterButton = ActionButton("Фильтр…", "Catalog.Filter", OpenCatalogFilterAsync);
-        Add(groupingButton, "Группировка документов (F4)"); Add(filterButton, "Фильтр (Ctrl+F)"); tools.Items.Add(new Separator());
+        Add(groupingButton, "Группировка документов (F4)"); Add(filterButton, "Фильтр (Ctrl+F)"); Separate();
         if (model.Messages is { } messages) Add(ActionButton("Сообщения", "Archive.ToggleMessages", () => messages.SetVisibleAsync(!messages.IsVisible)), "Отображать сообщения");
-        if (sendMessage is not null) Add(sendMessage, "Отправить сообщение (F7)"); tools.Items.Add(new Separator());
-        linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа"); tools.Items.Add(new Separator());
+        Separate(); if (sendMessage is not null) Add(sendMessage, "Отправить сообщение (F7)"); Separate();
+        linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
         Add(ActionButton("В архив документов", "Catalog.Goto", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId)), "Перейти в архив документов");
         Add(ActionButton("В рабочую папку", "Archive.GotoWork", () => (model.SelectedFolder ?? model.Folders.FirstOrDefault()) is { } folder ? workspace.SelectAsync(folder) : Task.CompletedTask), "Перейти к документам в работе");
-        tools.Items.Add(new Separator()); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
+        Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);

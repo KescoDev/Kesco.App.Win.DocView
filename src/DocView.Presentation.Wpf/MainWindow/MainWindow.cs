@@ -133,7 +133,8 @@ internal sealed partial class MainWindow : Window
             new(searchWorkflow is not null, documentWorkFactory is not null, workBatchFactory is not null,
                 mailingFactory is not null, sendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null, propertiesWindowFactory is not null), logger);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
-        Width = 1032; Height = 530; MinWidth = 720; MinHeight = 350;
+        Width = 1032; Height = 530; MinWidth = 720; MinHeight = 430;
+        LegacyParityVisuals.Dialog(this);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowState = WindowState.Maximized;
         DataContext = workspace;
@@ -272,6 +273,8 @@ internal sealed partial class MainWindow : Window
         var pager = new StackPanel { Orientation = Orientation.Horizontal };
         previous = ActionButton("◀", "Archive.PreviousPage", () => workspace.PageAsync(-1));
         next = ActionButton("▶", "Archive.NextPage", () => workspace.PageAsync(1));
+        foreach (var button in new[] { previous, next })
+        { button.Width = 27; button.Height = 23; button.Padding = new Thickness(3, 1, 3, 1); button.Margin = new Thickness(0, 0, 3, 0); }
         pager.Children.Add(previous); pager.Children.Add(next);
         DockPanel.SetDock(pager, Dock.Bottom); list.Children.Add(pager);
         documents = CreateDocumentGrid();

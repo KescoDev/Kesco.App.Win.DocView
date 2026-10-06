@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Local visual primitives for the completed Catalog/Folders/Search batch reserved to Agent B.</summary>
+/// <summary>Local visual primitives for the assigned Catalog/Folders/Search and main-shell visual batches.</summary>
 /// <remarks>Explicit calls affect only the supplied view/control. There are no implicit styles, resource changes,
 /// input handlers or controller side effects. The source 8.25-point dialog font is 11 WPF device-independent units;
 /// OS DPI scaling remains WPF-owned. These helpers never change commands, focus, binding or lifetime ownership.</remarks>
