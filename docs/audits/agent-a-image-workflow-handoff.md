@@ -11,6 +11,10 @@ Final implementation/test/tool candidate and connected GUI source:
 **`785f8e8ead675c4ea405fda384270decb21c50a2`**.
 Report/publication SHAs are recorded separately after ordinary commits; this
 document does not invent its own commit hash or coordinator acceptance.
+Completed report commit: **`18379a74f7ee8d99e77c770f8e6ea58f555da8c7`**.
+The following publication-metadata commit changes only this report SHA note;
+remote verification is retained in the private publication receipt. No runtime
+source changed after the full run at785f8e8.
 
 ## Implemented user cycle
 
