@@ -204,3 +204,20 @@ warnings/cancel/close/unknown recovery and edit/save. Measure compressed100MiB s
 and visible-page latency/memory. Existing regressions/builds/format are allowed
 during logic. Source resource analysis is not a runtime baseline screenshot or
 production parity; unresolved native contracts remain explicit in the ledger.
+
+## Concrete exact-result recovery route (B13-RD)
+
+The root retains the last actual result across cancelled windows and runtime
+reopening. “Проверить сохранение…” opens an owned modeless recovery view with
+actual IDs, confirmed content/groups and separate Check / Complete remaining
+actions. Completion obtains a new review and separate Cancel-default confirmation;
+opening/checking/reopening/closing never execute it. Dependencies close only after
+commands/prompts and actual child HWNDs drain. Native continuation stays disabled.
+See [detailed assignment](agent-a-b13-recovery-desktop-assignment.md) and
+[runtime/GUI validation](agent-a-b13-recovery-desktop-validation.md).
+
+For an injected lost response use `--demo-save-recovery`, optionally together with
+`--demo-save-unc`. The existing CatalogPublished fault runs once in an explicitly
+private demo scope. “Переоткрыть стенд” resolves drafts and reopens the same runtime
+options without resetting evidence or registering another source. It is runtime
+restart in the same process; a fresh process cannot guess the original operation.

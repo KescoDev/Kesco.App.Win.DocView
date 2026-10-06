@@ -1,5 +1,30 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+## B13-RD: exact-result recovery desktop, 06.10.2026
+
+[Concrete assignment](agent-a-b13-recovery-desktop-assignment.md) and
+[validation](agent-a-b13-recovery-desktop-validation.md) add actual modeless
+recovery and fresh explicit completion confirmation to the standalone root.
+The root retains an actual partial/Unknown result and opens checking for that
+operation; it never selects a replacement source or dispatches content again.
+Readonly checking, same-scope runtime reopen and explicit completion are separate
+commands. New confirmation uses current review/AttemptId; cancelled/closed prompts
+do not approve. The existing stand provider applies only missing groups.
+
+`--demo-save-recovery` installs the existing one-response-loss simulator seam in
+a captured private scope; `--demo-save-unc` additionally selects the marked UNC
+archive. Ordinary/native startup does not receive the fault. Reopening runtime in
+the same process retains the originating handle and catalog/journal/artifacts;
+no generic journal scan or second handle store is introduced. A fresh process
+without a trusted originating handle has no recovery entry.
+
+This slice composes reviewed completion under existing DIV-132. It does not
+complete all B13 desktop routes: existing/subset/remainder/copy/printed/deletion
+composition, native save/replacement/merge/contracts, optional native follow-ups,
+large-save profiling, SQL2008R2 runtime and production parity remain open.
+Both B13 registry rows remain InProgress. Historical evidence below remains
+dated; its former reviewed-completion composition gate is superseded here.
+
 ## Agent A: current supported-scope acceptance, 05.10.2026
 
 This audit branch stops after its handoff; it does not advance to B14. The older
@@ -30,8 +55,9 @@ responses, duplicate submit, pre-dispatch rejection and no replay after restart.
 join and refused/retryable close. Simulator receipts cannot checkpoint native edits.
 
 Desktop entry remains deliberately restricted to the composed new-document and
-acquired-fax routes. Existing-rendition/printed/SavePart/remainder/copy/deletion/
-reviewed-completion windows have portable/Application implementations but are not
+acquired-fax routes, plus exact-result recovery and reviewed completion added by
+B13-RD above. Existing-rendition/printed/SavePart/remainder/copy/deletion windows
+have portable/Application implementations but are not
 all composed into this root and have no current GUI acceptance. They must not be
 labelled StandVerified as complete end-to-end scenarios. Integrator must compose
 each assigned view/ownership route and run finite GUI before advancing those statuses.
