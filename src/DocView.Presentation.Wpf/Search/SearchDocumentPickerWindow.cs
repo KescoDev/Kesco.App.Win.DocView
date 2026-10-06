@@ -187,7 +187,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             if (links.SelectedItem is DocumentLinkPopupNode { Item.DocumentId: { } id } node) await surface.PreviewRelatedAsync(id, node.Direction);
             else await surface.RestorePreviewAsync();
         };
-        var menu = new ContextMenu(); links.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; links.ContextMenu = menu;
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear(); if (surface.Links is not { } current || links.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) return;
@@ -201,7 +201,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     }
     private static void AttachPaging(Control control, Func<int> offset, Func<bool> more, Func<int, Task> load)
     {
-        var menu = new ContextMenu(); control.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = control.FontFamily, FontSize = control.FontSize }; control.ContextMenu = menu;
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear(); Add("Обновить", true, offset()); Add("Предыдущие элементы", offset() > 0, Math.Max(0, offset() - 100)); Add("Следующие элементы", more(), offset() + 100);

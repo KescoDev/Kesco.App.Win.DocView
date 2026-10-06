@@ -19,7 +19,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
     private readonly StoragePickerViewModel controller;
     private readonly TreeView tree = new();
     private readonly Button ok = new() { Content = "OK", IsDefault = true };
-    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };
     private readonly TaskCompletionSource<StorageDirectoryEntry?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private StorageDirectoryEntry? result;
     private bool closing, allowClose;
@@ -33,8 +33,8 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
         var panel = new Canvas { Width = 292, Height = 273, Background = SystemColors.ControlBrush }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int w, int h, string id)
         { item.Width = w; item.Height = h; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
-        Put(tree, 0, 0, 292, 232, "Found.StoragePicker.Tree");
-        Put(status, 2, 232, 288, 11, "Found.StoragePicker.Status");
+        Put(tree, 0, 0, 292, 207, "Found.StoragePicker.Tree");
+        Put(status, 2, 209, 288, 28, "Found.StoragePicker.Status");
         Put(ok, 120, 243, 75, 23, "Found.StoragePicker.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 205, 243, 75, 23, "Found.StoragePicker.Cancel");
         var template = new HierarchicalDataTemplate(typeof(StoragePickerNode)) { ItemsSource = new Binding(nameof(StoragePickerNode.Children)) };
@@ -52,7 +52,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
         tree.SelectedItemChanged += (_, args) => { if (!closing) controller.Select(args.NewValue as StoragePickerNode); };
         tree.MouseDoubleClick += (_, args) =>
         { if (!closing && ok.IsEnabled && args.OriginalSource is DependencyObject target && FindItem(target) is { DataContext: StoragePickerNode node } && ReferenceEquals(node, controller.Selected)) { args.Handled = true; Accept(); } };
-        var menu = new ContextMenu(); tree.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; tree.ContextMenu = menu;
         PageAction("Предыдущая страница этого уровня", -1, false); PageAction("Следующая страница этого уровня", 1, false);
         menu.Items.Add(new Separator()); PageAction("Предыдущая страница корней", -1, true); PageAction("Следующая страница корней", 1, true);
         void PageAction(string text, int direction, bool roots)

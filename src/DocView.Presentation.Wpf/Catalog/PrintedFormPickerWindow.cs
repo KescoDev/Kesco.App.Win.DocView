@@ -22,7 +22,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
     private readonly CheckBox inTypes = new() { Content = "в типах документов", IsChecked = true };
     private readonly CheckBox inForms = new() { Content = "в печатных формах", IsChecked = true };
     private readonly Button ok = new() { Content = "OK", IsDefault = true, Width = 75, Height = 23 };
-    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 2, 8, 2) };
     private readonly TaskCompletionSource<IReadOnlyList<string>?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IReadOnlyList<string>? result;
     private IReadOnlyList<LookupEntry>? renderedTypes, renderedForms;
@@ -47,9 +47,10 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         inTypes.Margin = new Thickness(0, 0, 8, 2); inForms.Margin = new Thickness(0, 0, 0, 2);
         AutomationProperties.SetAutomationId(inTypes, "Found.PrintPicker.InTypes"); AutomationProperties.SetAutomationId(inForms, "Found.PrintPicker.InForms");
         scopes.Children.Add(inTypes); scopes.Children.Add(inForms);
-        var footer = new Grid { Height = 34 }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        var footer = new Grid { Height = 60 }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        footer.RowDefinitions.Add(new() { Height = new GridLength(28) }); footer.RowDefinitions.Add(new() { Height = new GridLength(32) });
         footer.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); footer.ColumnDefinitions.Add(new() { Width = new GridLength(164) });
-        footer.Children.Add(status); var actions = new Canvas(); Grid.SetColumn(actions, 1); footer.Children.Add(actions);
+        Grid.SetColumnSpan(status, 2); footer.Children.Add(status); var actions = new Canvas(); Grid.SetColumn(actions, 1); Grid.SetRow(actions, 1); footer.Children.Add(actions);
         Canvas.SetTop(ok, 6); actions.Children.Add(ok); AutomationProperties.SetAutomationId(ok, "Found.PrintPicker.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23 }; Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 6); actions.Children.Add(cancel);
         AutomationProperties.SetAutomationId(cancel, "Found.PrintPicker.Cancel");
@@ -84,7 +85,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         { StringFormat = isTypes ? "Found.PrintPicker.Type.{0}" : "Found.PrintPicker.Form.{0}" }));
         list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
-        var menu = new ContextMenu(); list.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; list.ContextMenu = menu;
         foreach (int direction in new[] { -1, 1 })
         { var item = new MenuItem { Header = direction < 0 ? "Предыдущая страница" : "Следующая страница" }; menu.Items.Add(item); item.Click += async (_, _) => { if (!closing) await controller.PageAsync(isTypes, direction); }; }
         list.PreviewKeyDown += async (_, args) =>

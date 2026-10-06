@@ -67,7 +67,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         hints.PreviewKeyDown += async (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; await ChooseHintAsync(); } };
         hints.MouseDoubleClick += async (_, _) => await ChooseHintAsync();
         list.SelectionChanged += (_, _) => Update(); delete.Click += (_, _) => controller.Remove(list.SelectedItems.Cast<SearchPersonDraftRow>());
-        var menu = new ContextMenu(); var copy = new MenuItem { Header = "Копировать имя" }; menu.Items.Add(copy); list.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; var copy = new MenuItem { Header = "Копировать имя" }; menu.Items.Add(copy); list.ContextMenu = menu;
         menu.Opened += (_, _) => copy.IsEnabled = list.SelectedItems.Count == 1; copy.Click += (_, _) => CopyName();
         list.PreviewKeyDown += (_, args) => { if (args.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) { args.Handled = true; CopyName(); } };
         list.MouseDoubleClick += (_, args) =>

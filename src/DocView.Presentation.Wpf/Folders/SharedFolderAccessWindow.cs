@@ -38,7 +38,13 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         add = Button("Добавить…", "SharedAccess.Add", AddAsync); remove = Button("Удалить доступ", "SharedAccess.Remove", RemoveAsync); refresh = Button("Обновить", "SharedAccess.Refresh", controller.LoadAsync);
         foreach (var button in new[] { add, remove, refresh }) commands.Children.Add(button); commands.Children.Add(Button("Закрыть", "SharedAccess.Close", () => { Close(); return Task.CompletedTask; }));
         list.CanUserSortColumns = false; VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(list, new VirtualizationCacheLength(0)); ScrollViewer.SetCanContentScroll(list, true);
-        AutomationProperties.SetAutomationId(list, "SharedAccess.List"); list.Columns.Add(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(SharedFolderGrant.RecipientName)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        var nameStyle = new Style(typeof(TextBlock));
+        nameStyle.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
+        nameStyle.Setters.Add(new Setter(TextBlock.MaxHeightProperty, 40d));
+        nameStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
+        // The existing confirmed name stays in its column; three compact lines keep
+        // long authorized captions readable without growing a row without a bound.
+        AutomationProperties.SetAutomationId(list, "SharedAccess.List"); list.Columns.Add(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(SharedFolderGrant.RecipientName)), ElementStyle = nameStyle, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         list.Columns.Add(new DataGridTextColumn { Header = "Доступ", Binding = new Binding(nameof(SharedFolderGrant.Access)) { Converter = new AccessCaption() }, Width = 104 });
         var style = new Style(typeof(DataGridRow)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(SharedFolderGrant.RecipientId)) { StringFormat = "SharedAccess.Recipient.{0}" })); style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(SharedFolderGrant.RecipientName)))); list.RowStyle = style;
         body.Children.Add(new GroupBox { Header = "Сотрудники", Content = list, Padding = new Thickness(0) }); list.SelectionChanged += (_, _) => Render(); controller.PropertyChanged += Changed; Loaded += async (_, _) => { active = RunAsync(controller.LoadAsync); await active; }; Closed += (_, _) => completion.TrySetResult(); Render();
