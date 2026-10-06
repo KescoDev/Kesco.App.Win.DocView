@@ -261,7 +261,7 @@ THEN 1 ELSE 0 END AS Allowed
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -ne 'Demo')})
 }catch{
     $failure=$_;$scenarioFailure=$failure
-    if($process -and -not $process.HasExited -and $handle){try{Capture 'first-failure';$null=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 3|ConvertTo-Json -Depth 8|Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'failure-tree.json')}catch{}}
+    try{if($process -and -not $process.HasExited -and $handle){Capture 'first-failure';$null=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 3|ConvertTo-Json -Depth 8|Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'failure-tree.json')}}catch{}
     try{Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Case=$case;Checks=$checks;Failure=[string]$failure})}catch{Write-Warning 'Failure receipt could not be written; original scenario failure retained.'};throw $failure
 }finally{
     $exitProven=$true
