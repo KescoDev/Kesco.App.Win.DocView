@@ -12,8 +12,8 @@
     "ProductionParity":  false,
     "TestsRepeatedAfterDocs":  false,
     "FinalDesktopReleasedUtc":  "2026-10-06T19:27:09.2741113Z",
-    "HandoffSha256":  "87AB970C0FCF377E5769CD1952DCC6B5F859ACE93D06C0C33B41A38E9B4DC331",
+    "HandoffSha256":  "260513E06488A8E793DD93DF27023F62EF6610FAD30E2D1EF7B860839B824BD7",
     "ComparisonSha256":  "89F40DC8C5784EF110244AE8288C913E516B2B5B142A524E26A9484D89BE61EC",
     "MetadataChecks":  "PASS:130 exclusion blobs/hashes/URLs;139 stable inventory ids;10 whitelist views;unchanged functional/shared roots;exact final/source/legacy receipts",
-    "CoordinatorDelivery":  "Local review handoff ready; coordinator thread unavailable on current app server; no push under current user rule"
+    "CoordinatorDelivery":  "Published to codex/agent-b-legacy-ui at 4dde030f6ecf94d740b65e410ecbfa6e381ba377; remote SHA verified 2026-10-06T19:45:24.0552710Z; coordinator thread unavailable on current app server"
 }

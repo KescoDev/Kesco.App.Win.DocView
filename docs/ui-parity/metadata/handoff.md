@@ -1,6 +1,6 @@
 # B-UI-02 — metadata and remaining ready dialogs
 
-Status: **READY_FOR_COORDINATOR_REVIEW, LOCAL_ONLY**. The authorized visual package
+Status: **READY_FOR_COORDINATOR_REVIEW, PUBLISHED_TO_B_BRANCH**. The authorized visual package
 is implemented and checked; this is not coordinator acceptance or production parity.
 Local implementation is
 `8febb380e58c0ed2725709e42f3665252fac13e5`; the original capture tool is
@@ -11,8 +11,8 @@ Local implementation is
 [review index](../evidence/b-ui-02-metadata-20261006/README.md),
 [capture manifest](../evidence/b-ui-02-metadata-20261006/manifest.json),
 [exact integration exclusions](../integration-exclusions.csv).
-Prepared new GitHub URLs are commit-pinned but not yet published; use the local
-review files until publication is authorized. Historical published links stay intact.
+New GitHub URLs are commit-pinned and published in codex/agent-b-legacy-ui; local
+review files remain available. Publication SHA: 4dde030f6ecf94d740b65e410ecbfa6e381ba377, verified 2026-10-06T19:45:24.0552710Z. Historical published links stay intact.
 
 Ten whitelist Views changed. No MainWindow/Content/Messages/DocumentEditor,
 shared helper/resources, controller, command/handler, model binding/availability,
@@ -99,6 +99,6 @@ replacement. Its disposition is outside this visual package.
 the four MainWindow files were returned to A by the current assignment.
 
 Review screenshots stay in B's evidence tree and must be excluded from final
-integration/main contents before publication; product assets stay. Local commits
-only under the current user instruction. No push, merge, history rewrite or new
+integration/main contents before publication; product assets stay. Initial local commits
+were published only to codex/agent-b-legacy-ui after the explicit user push request. No merge, history rewrite or new
 coordinator task was performed for this handoff.

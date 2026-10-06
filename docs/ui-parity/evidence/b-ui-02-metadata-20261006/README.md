@@ -1,6 +1,6 @@
 # B-UI-02 — inspected synthetic review images
 
-57 actual PNGs:27 before,27 final,3 rejected initial candidates. All inspected; no screenshot manipulation. Source-only legacy; HOST_SYNTHETIC actual views/public ports, native96. Final product/tool8febb38, baseline20d71a3. Local evidence commit2929e05 is not pushed; URLs below are prepared immutable publication links. Local copies exist in this B tree. All PNGs must be excluded from final integration/main contents before publication; do not delete the only copy before acceptance.
+57 actual PNGs:27 before,27 final,3 rejected initial candidates. All inspected; no screenshot manipulation. Source-only legacy; HOST_SYNTHETIC actual views/public ports, native96. Final product/tool8febb38, baseline20d71a3. Evidence commit2929e05 is published in codex/agent-b-legacy-ui; URLs below are immutable review links. Local copies exist in this B tree. All PNGs must be excluded from final integration/main contents before publication; do not delete the only copy before acceptance.
 
 | Image | Local review copy | Prepared immutable URL | SHA256 |
 | --- | --- | --- | --- |
