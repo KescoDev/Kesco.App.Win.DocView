@@ -44,6 +44,11 @@ function Picker{
     if(-not $item){$owned=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id));foreach($parent in $owned){$item=$parent.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition);if($item){break}}}
     if($item){return [long]$item.Current.NativeWindowHandle};return 0
 }
+function PickerControl([string]$Id){
+    $native=Picker;if(-not $native){return $null}
+    [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$native).FindFirst([Windows.Automation.TreeScope]::Descendants,
+        [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
+}
 function SaveForm([bool]$PickSource){
     Wait {($script:handle=Window 'Save.New.Window') -ne 0} 'save requisites opened'
     Act 'toggle' 'Save.New.NoNumber';Step 'select synthetic person'
@@ -53,8 +58,11 @@ function SaveForm([bool]$PickSource){
     Wait {-not (Find 'Save.New.Back').Current.IsOffscreen} 'archive options displayed'
     if($PickSource){
         Act 'invoke' 'Save.New.PickSource';Wait {(Picker) -ne 0} 'owned source picker opened'
+        Wait {$entry=PickerControl '1148';$entry -and $entry.Current.IsEnabled} 'native filename input ready'
         $picker=Picker;Step 'select marked synthetic PDF'
         $null=& "$tools\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $picker -AutomationId '1148' -ControlType Edit -Text $fixture -TimeoutSeconds 8
+        Wait {$open=PickerControl '1';$open -and $open.Current.IsEnabled} 'native open button ready after filename validation'
+        Step 'accept explicit synthetic source'
         $null=& "$tools\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $picker -AutomationId '1' -ControlType Button -TimeoutSeconds 8
         Wait {(Picker) -eq 0} 'picker actually closed'
     }elseif((Find 'Save.New.PickSource').Current.IsEnabled){throw 'Editing capture admitted unrelated source picker'}
