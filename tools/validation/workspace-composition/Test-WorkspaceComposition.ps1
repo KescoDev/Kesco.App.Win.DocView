@@ -6,7 +6,8 @@ Demo uses isolated in-memory state; SQL mode uses the unchanged existing synthet
 The parent owns the global lease throughout both independently supervised workers and actual process drainage.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,
+    [ValidateSet('Demo','Sql','SqlChild')][string[]]$Cases=@('Demo','Sql','SqlChild'))
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if(-not $ScenarioWorker){
@@ -20,9 +21,9 @@ if(-not $ScenarioWorker){
             if($survivors.Count){throw 'Abandoned stand lease has surviving application/test processes; no GUI was launched.'}
         }
         if(-not $held){throw 'Stand lease is busy; no GUI or SQL fixture was launched.'}
-        foreach($case in @('Demo','Sql')){
+        foreach($case in $Cases){
             $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
-            & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 45
+            & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
         }
     }finally{
         [Environment]::SetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE',$prior,'Process')
@@ -33,7 +34,7 @@ if(-not $ScenarioWorker){
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$tools\Write-DocViewUiScenarioState.ps1"
 $case=$env:DOCVIEW_WORKSPACE_COMPOSITION_CASE
-if($case -notin @('Demo','Sql')){throw 'Explicit supervised case is required.'}
+if($case -notin @('Demo','Sql','SqlChild')){throw 'Explicit supervised case is required.'}
 $script:process=$null;$script:handle=0;$script:root=$null;$script:version=0;$connection=$null
 $checks=[Collections.Generic.List[string]]::new();$geometry=[Collections.Generic.List[object]]::new();$children=[Collections.Generic.List[Diagnostics.Process]]::new()
 function Step([string]$name){$script:version++;Write-Host $name;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$version;LastAction=$name;ExpectedState=$name;WindowHandle=$handle})}
@@ -42,13 +43,13 @@ function Find([string]$id,$scope=$script:root){
     $items=$scope.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id))
     foreach($item in $items){
         $parent=$item
-        while($parent -and $parent.Current.ControlType -ne [Windows.Automation.ControlType]::Window){$parent=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($parent)}
-        # Owned windows are also UIA descendants of the main window; the nearest Window must match this host HWND.
+        while($parent -and ($parent.Current.ControlType -ne [Windows.Automation.ControlType]::Window -or [string]::IsNullOrEmpty($parent.Current.AutomationId))){$parent=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($parent)}
+        # Owned named windows are UIA descendants of the main window. Anonymous menu/combo popup HWNDs keep their named host boundary.
         if($parent -and [long]$parent.Current.NativeWindowHandle -eq $handle){return $item}
     }
     return $null
 }
-function Wait([scriptblock]$condition,[string]$expected){Step $expected;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $condition){return};if($process -and $process.HasExited){throw 'Owned application exited unexpectedly'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 25);throw $expected}
+function Wait([scriptblock]$condition,[string]$expected,[int]$DeadlineSeconds=25){Step $expected;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $condition){return};if($process -and $process.HasExited){throw 'Owned application exited unexpectedly'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt $DeadlineSeconds);throw $expected}
 function Act([string]$action,[string]$id,[string]$value=''){
     Step "$action $id";$parameters=@{Action=$action;ProcessId=$process.Id;WindowHandle=$handle;AutomationId=$id;TimeoutSeconds=8}
     if($action -eq 'set-text'){$parameters.Text=$value};if($action -eq 'key'){$parameters.Key=$value}
@@ -65,7 +66,10 @@ function Window([string]$id){
     return $null
 }
 function Host([long]$hwnd){$script:handle=$hwnd;$script:root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$hwnd)}
-function Page([int]$page){Wait {(Find 'Preview.Status').Current.Name -match ('^Страница '+$page+' из 3') -and (Find 'Preview.Go').Current.IsEnabled} "current page $page"}
+function Page([int]$page){
+    # Existing worker permits two finite 20-second read-only attempts including its CPU fallback; observe the whole contract.
+    Wait {(Find 'Preview.Status').Current.Name -match ('^Страница '+$page+' из 3') -and (Find 'Preview.Go').Current.IsEnabled} "current page $page" 50
+}
 function Menu([string]$group,[string]$id){
     Act 'focus' $group;(Find $group).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Wait {$item=Find $id;$item -and -not $item.Current.IsOffscreen} "visible menu $id"
@@ -129,6 +133,7 @@ THEN 1 ELSE 0 END AS Allowed
     Act 'select' $row;Page 1;TrackDecoders
     $variant=Bounds 'Preview.Variants';$first=Bounds 'Preview.First'
     if($first.Bottom -gt $variant.Top+1){throw 'Viewer command band is not in the global upper tools region'}
+    if($case -ne 'SqlChild'){
     Act 'invoke' 'Preview.Last';Page 3;Act 'invoke' 'Preview.First';Page 1
     Act 'set-text' 'Preview.PageNumber' '2';Act 'key' 'Preview.PageNumber' 'ENTER';Page 2
     Act 'set-text' 'Preview.PageNumber' 'abc';Act 'key' 'Preview.PageNumber' 'ENTER'
@@ -137,6 +142,7 @@ THEN 1 ELSE 0 END AS Allowed
     Act 'key' 'Preview.Next' 'CTRL+N';Page 3;Act 'key' 'Preview.Previous' 'CTRL+B';Page 2
     Act 'focus' 'Preview.PageNumber';Act 'key' 'Preview.PageNumber' 'ALT+DOWN';Act 'key' 'Preview.PageNumber' 'DOWN';Act 'key' 'Preview.PageNumber' 'ENTER';Page 3
     Capture 'host-tools-page-combo';$checks.Add('global-band-editable-page-combo-boundaries-invalid-text-enter-source-hotkeys')
+    }
     if($case -eq 'Demo'){
         Act 'select' 'Preview.Variant.Image.10011';Page 1;Act 'select' 'Preview.Variant.Image.10010';Page 3
         Act 'invoke' 'Toolbar.NewWindow';Wait {$null -ne (Window 'Document.Window')} 'independent document window'
@@ -150,14 +156,18 @@ THEN 1 ELSE 0 END AS Allowed
         $composer=[long](Window 'Send.Window').Current.NativeWindowHandle;Host $composer
         Wait {(Find 'Send.Send').Current.IsEnabled} 'composer ready';Act 'invoke' 'Send.Find'
         Wait {$null -ne (Find 'Send.Employee.2')} 'bounded synthetic recipient';Act 'select' 'Send.Employee.2';Act 'invoke' 'Send.AddEmployee'
-        $long='Синтетическое длинное сообщение: '+(('проверка читаемости текста и прокрутки ')*20)
+        $long=('Синтетическое длинное сообщение: '+(('проверка читаемости текста и прокрутки ')*20)).Trim()
         Act 'set-text' 'Send.Common' $long;Act 'invoke' 'Send.Send';Wait {(Find 'Send.Status').Current.Name -like 'Отправка подтверждена: 1*'} 'demo send confirmed once'
         Act 'invoke' 'Send.Close';Wait {$null -eq (Window 'Send.Window')} 'composer actually drained';Host $main;Ready
         Act 'select' $row;Page 2
         foreach($placement in @(0,1,2)){
             Placement $placement
+            $scroll=(Find 'Messages.List').GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+            if($scroll.Current.VerticallyScrollable){$scroll.SetScrollPercent(-1,0)}
             Wait {$edits=(Find 'Messages.List').FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Edit));@($edits|Where-Object {$_.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -eq $long}).Count -eq 1} 'entire long message body accessible'
             Capture ('long-message-placement-'+$placement)
+            if($scroll.Current.VerticallyScrollable){$beforePercent=$scroll.Current.VerticalScrollPercent;$scroll.Scroll([Windows.Automation.ScrollAmount]::NoAmount,[Windows.Automation.ScrollAmount]::LargeIncrement)
+                Wait {$scroll.Current.VerticalScrollPercent -gt $beforePercent} 'actual pixel scroll reaches remaining message text';Capture ('message-scrolled-'+$placement);$scroll.SetScrollPercent(-1,0)}
         }
         $checks.Add('full-long-body-selectable-in-three-message-placements')
         # Finite minimum/normal/max fitting and persisted manual splitter intent.
@@ -189,6 +199,28 @@ THEN 1 ELSE 0 END AS Allowed
         if($null -eq $savedProfile.Layout.PSObject.Properties['LeftFraction'] -or $null -eq $restored.Layout.PSObject.Properties['LeftFraction'] -or
             $savedProfile.Layout.LeftFraction -le .26 -or [math]::Abs($savedProfile.Layout.LeftFraction-$restored.Layout.LeftFraction) -gt .001){throw 'Manual navigation preference missing or changed on reopen'}
         Capture 'manual-profile-restored';CloseRoot;$checks.Add('manual-profile-reopen')
+    }elseif($case -eq 'SqlChild'){
+        Act 'invoke' 'Toolbar.NewWindow';Wait {$null -ne (Window 'Document.Window')} 'real SQL child viewer'
+        $child=[long](Window 'Document.Window').Current.NativeWindowHandle;Host $child;Page 1;TrackDecoders
+        $signature=Find 'Signatures.Panel';if(-not $signature){throw 'Child signature pane missing'}
+        $sign=Bounds 'Signatures.Panel';$variant=Bounds 'Preview.Variants'
+        if($sign.Left -lt $variant.Right-2 -or [math]::Abs($sign.Top-$variant.Top) -gt 8){throw 'Child signatures are not beside upper variants'}
+        $signature.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        Wait {$null -ne (Find 'Signatures.Rows') -and (Find 'Signatures.Reload').Current.IsEnabled} 'child lazy signatures ready';Capture 'child-upper-signatures'
+        $root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(600,400)
+        Wait {[math]::Abs($root.Current.BoundingRectangle.Width-600) -lt 3} 'child minimum size'
+        if((Bounds 'Preview.ImageViewport').Height -lt 80){throw 'Expanded child header consumed the minimum image viewport'}
+        Capture 'child-minimum-signatures'
+        $scrolls=$signature.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::IsScrollPatternAvailableProperty,$true))
+        foreach($candidate in $scrolls){$pattern=$candidate.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern);if($pattern.Current.VerticallyScrollable){$pattern.SetScrollPercent(-1,100);break}}
+        Wait {$reload=Find 'Signatures.Reload';$reload -and -not $reload.Current.IsOffscreen -and $reload.Current.IsEnabled} 'minimum signature actions reachable by bounded scroll'
+        Act 'invoke' 'Signatures.Reload';Wait {(Find 'Signatures.Reload').Current.IsEnabled} 'minimum explicit readonly signature reload complete';Capture 'child-minimum-signature-actions'
+        $signature.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+        Act 'invoke' 'Preview.Next';Page 2;Host $main;Page 1;Host $child;Act 'close' '';Wait {$null -eq (Window 'Document.Window')} 'SQL child actual closure'
+        Host $main;Page 1;Act 'invoke' 'Preview.Next';Page 2;TrackDecoders;CloseRoot
+        $after=Query 'SELECT * FROM dbo.Документы WHERE КодДокумента=125'
+        foreach($column in $before.Columns){if(-not [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals($before.Rows[0][$column.ColumnName],$after.Rows[0][$column.ColumnName])){throw 'Child signature display changed metadata'}}
+        $checks.Add('independent-SQL-child-upper-lazy-signatures-minimum-image-budget-and-normal-close-no-metadata-write')
     }else{
         $signature=Find 'Signatures.Panel';if(-not $signature){throw 'Existing signature pane unavailable'}
         $sign=Bounds 'Signatures.Panel';$variant=Bounds 'Preview.Variants'
@@ -215,7 +247,7 @@ THEN 1 ELSE 0 END AS Allowed
         $checks.Add('exact-existing-SQL-guard-lazy-upper-signatures-source-dates-local-cards-owner-close-no-metadata-write')
     }
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'geometry.json') $geometry
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -eq 'Sql')})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -ne 'Demo')})
 }catch{
     $failure=$_
     if($process -and -not $process.HasExited -and $handle){try{Capture 'first-failure';$null=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 3|ConvertTo-Json -Depth 8|Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'failure-tree.json')}catch{}}
