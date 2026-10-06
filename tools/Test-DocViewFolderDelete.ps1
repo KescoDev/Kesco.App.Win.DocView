@@ -8,6 +8,7 @@ No SQL writes or file deletion; artifacts stay outside Git.
 #>
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-delete-ui-'+[guid]::NewGuid().ToString('N'))))
+. "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
@@ -20,12 +21,16 @@ function Wait-For([scriptblock]$Condition,[string]$Failure){
     throw $Failure
 }
 function Find-Control($Root,[string]$Id){
+    $command=Get-DocViewScenarioCommand $Root $Id $process.Id;if($command){return $command}
+
     return $Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
 }
 function Find-Dialog([string]$Id='FolderDelete.Window'){
     return $root.FindFirst([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
 }
 function Act([string]$Action,[string]$Id,[long]$Handle=0){
+    if($Action -eq 'invoke' -and (Invoke-DocViewScenarioCommand $root $Id $process.Id)){return}
+
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Handle -AutomationId $Id
 }
 function Open-Delete{

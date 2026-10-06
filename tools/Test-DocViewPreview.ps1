@@ -57,7 +57,7 @@ try{
     Select-Document 'DV-TEST-120';Wait-Condition {(Status) -like '*повреждён*'} 'Damaged file did not show a readable error.'
     if((Get-Control 'Preview.Next').Current.IsEnabled){throw 'Failed preview retained page navigation.'}
     Capture 'damaged-file'
-    Select-Document 'DV-TEST-125';Wait-Condition {(Status) -like 'Страница 1 из 3*'} 'Preview did not recover after a damaged file.'
+    Select-Document 'DV-TEST-125';Wait-Condition {(Status) -like 'Страница 2 из 3*2000 × 1500'} 'Preview did not recover the independent PDF viewport after a damaged file.'
     Capture 'recovered-pdf'
     if($Stress){
         Select-Document 'DV-TEST-119';Wait-Condition {(Status) -like 'Страница 1 из 200*'} 'Compressed 100 MB TIFF did not open.'
@@ -71,7 +71,7 @@ try{
         Invoke-Action 'Preview.First';Wait-Condition {(Status) -like 'Страница 1 из 200*'} 'First-page navigation failed.'
         Invoke-Action 'Preview.Rotate';Wait-Condition {(Status) -like '*1600 × 1200'} 'Stress rotation failed.'
         Capture 'stress-rotated'
-        Select-Document 'DV-TEST-125';Wait-Condition {(Status) -like 'Страница 1 из 3*'} 'Switching back from the stress TIFF failed.'
+        Select-Document 'DV-TEST-125';Wait-Condition {(Status) -like 'Страница 2 из 3*2000 × 1500'} 'Switching back from the stress TIFF lost the independent PDF viewport.'
         $checks.Add('stress-switch-back')
     }
     $workers=@(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id) | Where-Object Name -eq 'DocView.Imaging.Worker.exe' | Select-Object -ExpandProperty ProcessId)

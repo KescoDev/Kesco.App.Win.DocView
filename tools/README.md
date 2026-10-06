@@ -325,3 +325,18 @@ multiple-selection range field/menu. Page entry is confirmed by Enter; the final
 200-page selection uses `1-200` without decoding all selected pages. Prepare is
 an explicit page-menu action, separate from archive Save. Layout assertions also
 reject extra Go/Apply buttons and format/colour/status instruction tooltips.
+
+Combined-branch validation is orchestrated by
+`validation/combined/Invoke-CombinedTests.ps1` (full unfiltered SQL/save opt-in run,
+finite parent, raw TRX outside Git) and `validation/combined/Invoke-CombinedGui.ps1`
+(serial existing scenarios, exact child exits, finite watchdogs). The shared
+scenario command resolver uses actual source-style menus in the owned PID; lazy
+message metadata is enumerated through ItemContainerPattern. See
+[combined findings](../docs/audits/combined-validation/findings.md).
+
+`validation/combined/Test-CombinedWebSelection.ps1` serves synthetic selection HTML
+from one owned loopback helper. A finite readiness handshake delays JavaScript's
+real HTTP/stdio callback until the rendered Chromium window is captured. Native
+HWND enumeration finds only the owned selector; its authoritative returned caption,
+actual selector closure, BrowserHost exit and normal owner exit are asserted.
+Neither transport uses a production page or persists its capability.

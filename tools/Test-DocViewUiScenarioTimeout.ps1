@@ -36,14 +36,12 @@ function Find($Root,[string]$Id){$Root.FindFirst([Windows.Automation.TreeScope]:
 function Wait-For([scriptblock]$Predicate){$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Predicate){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 30);throw 'Stuck-state fixture setup failed.'}
 Wait-For {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero}
 $root=[Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
-Wait-For {$script:search=Find $root 'Archive.SearchFound';$null -ne $search -and $search.Current.IsEnabled}
-$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle ([long]$process.MainWindowHandle) -AutomationId 'Archive.SearchFound'
-Wait-For {$script:dialog=Find $root 'Found.Window';$null -ne $dialog}
-$handle=[long]$dialog.Current.NativeWindowHandle
+Wait-For {$script:menu=Find $root 'Menu.Document';$null -ne $menu -and $menu.Current.IsEnabled}
 $mainHandle=[long]$process.MainWindowHandle
-$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -WindowHandle $handle -AutomationId 'Found.CriteriaTab'
-Wait-For {$script:combo=Find $dialog 'Found.CriterionType';$null -ne $combo -and $combo.Current.IsEnabled}
-$pattern=$combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern);$pattern.Expand()
+# The source-style search editor replaced the old criteria tab/combobox. Stall at
+# the current shell's real dropdown without invoking a command or global input.
+$pattern=$menu.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern);$pattern.Expand()
+Wait-For {$pattern.Current.ExpandCollapseState -eq [Windows.Automation.ExpandCollapseState]::Expanded}
 [pscustomobject]@{Version=1;LastAction='intentional-open-dropdown-stall';ExpectedState='The supervisor must time out this unfinished scenario and clean up its owned process tree.';WindowHandle=$mainHandle} | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'state.json')
 # Deliberate blocked-worker regression: no local wait deadline or recovery handler.
 while($true){Start-Sleep -Milliseconds 500}

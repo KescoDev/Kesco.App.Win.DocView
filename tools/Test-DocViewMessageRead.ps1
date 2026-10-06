@@ -7,6 +7,7 @@ Automatic mode uses the legacy five-second delay; unit tests cover timing with a
 #>
 [CmdletBinding()]
 param([switch]$Automatic,[switch]$NativeKeys,[string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-message-read-ui-'+[guid]::NewGuid().ToString('N'))))
+. "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
 $arguments=if($Automatic){'--demo-auto-read'}else{'--demo-substitution'}
@@ -17,31 +18,55 @@ function Wait-For([scriptblock]$Condition,[string]$Failure){
     do{if(& $Condition){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20)
     throw $Failure
 }
-function Find-Control([string]$Id){return $root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
-function Act([string]$Action,[string]$Id){$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $mainHandle -AutomationId $Id}
+function Find-Control([string]$Id){
+    $command=Get-DocViewScenarioCommand $root $Id $process.Id;if($command){return $command}
+return $root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
+function Act([string]$Action,[string]$Id){
+    if($Action -eq 'invoke' -and (Invoke-DocViewScenarioCommand $root $Id $process.Id)){return}
+$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $mainHandle -AutomationId $Id}
 function Screenshot([string]$Name){$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $mainHandle -OutputPath (Join-Path $ArtifactDirectory $Name)}
 function Count-Is([int]$Employee,[int]$Unread){return (Find-Control "Folder.$Employee.0").Current.Name -like "*($Unread/125)"}
 function Selected-Count {return ([Windows.Automation.SelectionPattern](Find-Control 'Archive.Documents').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern)).Current.GetSelection().Length}
+function Selected-ReadIs([bool]$Read){
+    $grid=Find-Control 'Archive.Documents'
+    $selected=$grid.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+    if($selected.Count -eq 0){return $false}
+    foreach($row in $selected){
+        # Read the current selected row's actual check box after reconciliation.
+        $checkbox=$row.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::CheckBox))
+        if(-not $checkbox){return $false}
+        $state=$checkbox.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
+        if(($state -eq [Windows.Automation.ToggleState]::On) -ne $Read){return $false}
+    }
+    return $true
+}
 function Mark([bool]$Read,[int]$Count){
     Wait-For {(Find-Control 'Archive.MarkRead').Current.IsEnabled} 'Mark unavailable'
     Act 'invoke' 'Archive.MarkRead'
     $expected=if($Read){"Прочитано. Обработано: $Count."}else{"Непрочитано. Обработано: $Count."}
-    Wait-For {(Find-Control 'Archive.ReadStatus').Current.Name -eq $expected -and (Find-Control 'Archive.MarkRead').Current.IsEnabled} 'Mark/reconciliation failed'
+    Wait-For {(Find-Control 'Archive.Refresh').Current.IsEnabled} 'Read reconciliation still busy'
+    # Keep an actual render checkpoint for every completed mark operation.
+    # The image is actual UI evidence; no model/service shortcut supplies the checked state.
+    $script:readCheckpointCounter++
+    Screenshot ('read-mark-'+$script:readCheckpointCounter+'.png')
+    # The source-style grid exposes read state in checkboxes; the old debug status text is no longer mounted.
+    Wait-For {(Selected-ReadIs $Read) -and (Find-Control 'Archive.Refresh').Current.IsEnabled} 'Visible read-state/reconciliation failed'
 }
 function Replay([bool]$Forward){
     $id=if($Forward){'Archive.RedoWork'}else{'Archive.UndoWork'}
     Wait-For {(Find-Control $id).Current.IsEnabled} 'History unavailable';Act 'invoke' $id
-    Wait-For {(Find-Control 'Archive.MarkRead').Current.IsEnabled} 'History lost selection or did not finish'
+    $opposite=if($Forward){'Archive.UndoWork'}else{'Archive.RedoWork'}
+    Wait-For {(Find-Control $opposite).Current.IsEnabled -and (Find-Control 'Archive.Refresh').Current.IsEnabled} 'History lost selection or did not finish'
 }
 try{
     Wait-For {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'Main missing'
     $mainHandle=[long]$process.MainWindowHandle;$root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$mainHandle)
     Wait-For {(Find-Control 'Archive.Status').Current.Name -eq 'Документы 1–100'} 'Archive missing'
     Act 'select' 'Document.1'
-    Wait-For {(Find-Control 'Messages.Status').Current.Name -eq 'Сообщения 1–100'} 'Messages missing'
+    Wait-For {(Test-DocViewMessagePage $root 'Сообщения 1–100')} 'Messages missing'
     if($Automatic){
         Act 'select' 'Document.4'
-        Wait-For {(Find-Control 'Archive.ReadStatus').Current.Name -eq 'Прочитано. Обработано: 1.' -and (Find-Control 'Archive.MarkRead').Current.IsEnabled} 'Automatic mark failed'
+        Wait-For {(Selected-ReadIs $true) -and (Find-Control 'Archive.Refresh').Current.IsEnabled} 'Automatic mark failed'
         if(-not (Count-Is 1 41)){throw 'Old automatic selection was also read'}
         if((Selected-Count) -ne 1){throw 'Automatic reconciliation lost selection'}
         Screenshot 'automatic-read.png';$checks.Add('latest-selection-only-after-five-second-deadline')
@@ -81,4 +106,19 @@ try{
     $checks.Add('normal-shutdown-with-owned-queues')
     $report=[pscustomobject]@{Scenario='Message read marks';Automatic=[bool]$Automatic;Success=$true;Checks=$checks.ToArray();UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
     $report | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $ArtifactDirectory 'scenario.json') -Encoding UTF8;$report
+}catch{
+    try{
+        Screenshot 'failure.png'
+        $grid=Find-Control 'Archive.Documents'
+        $selection=$grid.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+        $diagnostics=@(foreach($peer in $selection){
+            $children=@($peer.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition))
+            [pscustomobject]@{Id=$peer.Current.AutomationId;Children=@(foreach($child in $children){
+                $pattern=$null;$value=$null;if($child.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$pattern)){$value=$pattern.Current.Value}
+                [pscustomobject]@{Type=$child.Current.ControlType.ProgrammaticName;Id=$child.Current.AutomationId;Name=$child.Current.Name;Value=$value}
+            })}
+        })
+        $diagnostics|ConvertTo-Json -Depth 6|Set-Content (Join-Path $ArtifactDirectory 'read-ui-diagnostic.json') -Encoding UTF8
+    }catch{}
+    throw
 }finally{if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}

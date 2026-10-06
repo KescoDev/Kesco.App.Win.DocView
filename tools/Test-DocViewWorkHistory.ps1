@@ -3,10 +3,13 @@
 Replays approved whole-action work history in WPF using --demo and scoped UIA.
 .DESCRIPTION
 Checks whole-group undo, all-placement restoration after end-work,
-redo, menu/button availability and clearing. No SQL. Artifacts remain outside Git.
+redo and menu/button availability. The former development-only history-clear
+toolbar is absent from the source-style UI; Application tests cover clearing.
+No SQL. Artifacts remain outside Git.
 #>
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-history-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$NativeKeys)
+. "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
 $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$info.UseShellExecute=$false
@@ -16,8 +19,12 @@ function Wait-For([scriptblock]$Condition,[string]$Failure){
     do{if(& $Condition){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20)
     throw $Failure
 }
-function Find-Control($Root,[string]$Id){return $Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
-function Act([string]$Action,[string]$Id,[long]$Handle=$script:mainHandle){$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Handle -AutomationId $Id}
+function Find-Control($Root,[string]$Id){
+    $command=Get-DocViewScenarioCommand $Root $Id $process.Id;if($command){return $command}
+return $Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
+function Act([string]$Action,[string]$Id,[long]$Handle=$script:mainHandle){
+    if($Action -eq 'invoke' -and (Invoke-DocViewScenarioCommand $root $Id $process.Id)){return}
+$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Handle -AutomationId $Id}
 function Select-Rows([string[]]$Ids){
     Act 'select' $Ids[0]
     foreach($id in ($Ids | Select-Object -Skip 1)){([Windows.Automation.SelectionItemPattern](Find-Control $root $id).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern)).AddToSelection()}
@@ -43,7 +50,7 @@ function Replay([bool]$Forward){
         $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $mainHandle -AutomationId $id -Key $key
     }else{Act 'invoke' $id}
     $expected=if($Forward){'Повторено: 1.'}else{'Отменено: 1.'}
-    Wait-For {(Find-Control $root 'Archive.HistoryStatus').Current.Name -eq $expected -and (Find-Control $root 'Archive.Refresh').Current.IsEnabled} 'History outcome mismatch'
+    $opposite=if($Forward){'Archive.UndoWork'}else{'Archive.RedoWork'};Wait-For {(Find-Control $root $opposite).Current.IsEnabled -and (Find-Control $root 'Archive.Refresh').Current.IsEnabled} 'History completion/refresh unavailable'
 }
 function Screenshot([string]$Name){$null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $mainHandle -OutputPath (Join-Path $ArtifactDirectory $Name)}
 try{
@@ -78,10 +85,8 @@ try{
     Wait-For {$null -ne (Find-Control $root 'Document.3')} 'Root not loaded after redo'
     if($null -ne (Find-Control $root 'Document.255') -or $null -ne (Find-Control $root 'Document.258')){throw 'Redo left root membership'}
     $checks.Add('end-work-one-undo-restores-all-documents-and-placements-redo')
-    Act 'invoke' 'Archive.ClearHistory'
-    if((Find-Control $root 'Archive.UndoWork').Current.IsEnabled -or (Find-Control $root 'Archive.RedoWork').Current.IsEnabled){throw 'Clear left actionable history'}
-    Screenshot 'history-cleared.png';$checks.Add('explicit-clear-without-data-write')
+    Screenshot 'history-final.png'
     Act 'close' '';if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Queue shutdown failed'}
-    $report=[pscustomobject]@{Scenario='Whole-action work history';Success=$true;Checks=$checks.ToArray();NativeKeyboard=[bool]$NativeKeys;UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
+    $report=[pscustomobject]@{Scenario='Whole-action work history';Success=$true;Checks=$checks.ToArray();NativeKeyboard=[bool]$NativeKeys;NotApplicable=@('Removed development-only Archive.ClearHistory toolbar; clearing remains covered by Application tests');UnexpectedDialogs=@();Artifacts=$ArtifactDirectory}
     $report | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $ArtifactDirectory 'scenario.json') -Encoding UTF8;$report
 }finally{if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}

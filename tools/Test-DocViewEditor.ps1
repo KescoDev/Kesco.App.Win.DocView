@@ -23,6 +23,21 @@ using System.Runtime.InteropServices;
 public static class DocViewEditorPopupProbe {
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+    private delegate bool Callback(IntPtr window, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(Callback callback, IntPtr parameter);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int maximum);
+    public static long Picker(int owner) {
+        long found=0;bool ambiguous=false;
+        EnumWindows((window, parameter) => {
+            uint pid; GetWindowThreadProcessId(window, out pid);
+            if(pid!=(uint)owner || !IsWindowVisible(window)) return true;
+            var text=new System.Text.StringBuilder(256);GetWindowText(window,text,text.Capacity);
+            if(text.ToString()=="Добавить страницы из файла") { if(found!=0) ambiguous=true; else found=window.ToInt64(); }
+            return true;
+        },IntPtr.Zero);
+        if(ambiguous) throw new InvalidOperationException("Ambiguous owned picker");
+        return found;
+    }
     public static bool IsVisibleOwned(long window, int owner) {
         uint actual; GetWindowThreadProcessId(new IntPtr(window), out actual);
         return actual == (uint)owner && IsWindowVisible(new IntPtr(window));
@@ -312,30 +327,29 @@ try{
     $checks.Add('standalone-undo-and-clean-actual-close')
     Act 'focus' '' $documentHandle
     Wait {(InWindow $documentHandle 'Preview.Edit').Current.IsEnabled} 'independent preview ready after shared-owner teardown'
-    Act 'invoke' 'Preview.Edit' $documentHandle;Wait {$null -ne (Dialog 'Editor.Window')} 'standalone reopened after owned teardown'
+    Step 'invoke scoped independent editor entry after shared teardown'
+    (InWindow $documentHandle 'Preview.Edit').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait {$null -ne (Dialog 'Editor.Window')} 'standalone reopened after owned teardown'
     $editorHandle=[long](Dialog 'Editor.Window').Current.NativeWindowHandle
     EditorLayout $editorHandle 'standalone-editor-clean'
     Wait {(InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'standalone import ready'
     MenuAction 'Editor.Menu.Import' 'Thumbnail' $editorHandle
     function Picker{
-        $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Добавить страницы из файла'))
-        [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+        # Enumerate only live owned HWNDs; querying desktop descendants after native dismissal
+        # can wait on a stale common-dialog provider despite the picker being already gone.
+        $native=[DocViewEditorPopupProbe]::Picker($process.Id)
+        if($native){return [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$native)}
+        return $null
     }
     Wait {$null -ne (Picker)} 'owned native file picker opened'
     $pickerHandle=[long](Picker).Current.NativeWindowHandle;Step 'cancel native file picker with Escape'
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $pickerHandle -Key 'ESC' -TimeoutSeconds 8
-    Wait {$null -eq (Picker) -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'native picker actually closed and editor enabled'
+    Wait {-not [DocViewEditorPopupProbe]::IsVisibleOwned($pickerHandle,$process.Id) -and (InWindow $editorHandle 'Editor.RotateRight').Current.IsEnabled} 'native picker actually closed and editor enabled'
     if((InWindow $editorHandle 'Editor.Undo').Current.IsEnabled){throw 'Cancelled picker changed the draft'}
-    function EditorMenu{
-        $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'Editor.Menu.Delete'))
-        [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
-    }
-    Step 'open thumbnail context menu with keyboard'
-    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -AutomationId 'Editor.Thumbnails' -Key 'SHIFT+F10' -TimeoutSeconds 8
-    Wait {$null -ne (EditorMenu)} 'owned editor context menu opened'
-    Step 'dismiss owned editor context menu'
-    $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action key -ProcessId $process.Id -WindowHandle $editorHandle -Key 'ESC' -TimeoutSeconds 8
-    Wait {$null -eq (EditorMenu)} 'context menu actually closed'
+    # Reuse the scoped popup probe, including actual HWND closure. A desktop-wide
+    # descendant query can miss/delay an owned popup after the native file picker closes.
+    OpenEditorMenu 'Thumbnail' $editorHandle
+    DismissEditorMenu $editorHandle
     $checks.Add('native-picker-and-context-menu-cancel-complete')
     MenuAction 'Editor.Menu.Import' 'Thumbnail' $editorHandle;Wait {$null -ne (Picker)} 'native picker reopened for actual TIFF import'
     $pickerHandle=[long](Picker).Current.NativeWindowHandle
@@ -415,9 +429,9 @@ try{
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'editor-exited-worker-peaks.json') ([pscustomobject]@{Records=@($workerPeaks|ForEach-Object{[pscustomobject]@{Mode=$_.Properties.Mode;Available=$_.Properties.MetricsAvailable;PeakWorkingSetBytes=$_.Properties.PeakWorkingSetBytes;PeakCommittedBytes=$_.Properties.PeakCommittedBytes;CpuMs=$_.Properties.CpuMs}});WholeApplicationPeakMeasured=$false;ManagedOnlyAllocationMeasured=$false})
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;ViewsOnly=[bool]$ViewsOnly;ProductionParity=$false;HardwareGpuVerified=$false;ArchiveSaveTested=$false})
 }catch{
-    $failure=$_;if($handle -and $process -and -not $process.HasExited){try{Snapshot 'failure'}catch{}}
+    $failure=$_;$failedState=Get-Content (Join-Path $ArtifactDirectory 'state.json') -Raw|ConvertFrom-Json;if($handle -and $process -and -not $process.HasExited){try{Snapshot 'failure'}catch{}}
     if($handle -and $process -and -not $process.HasExited){try{$inspection=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 5;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'failure-ui.json') $inspection}catch{}}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Checks=$checks;Failure=[string]$failure});throw $failure
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Checks=$checks;Failure=[string]$failure;FailedState=$failedState;Location=[string]$failure.ScriptStackTrace});throw $failure
 }finally{
     if($process){if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
     foreach($child in $children){try{if(-not $child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)}}finally{$child.Dispose()}}

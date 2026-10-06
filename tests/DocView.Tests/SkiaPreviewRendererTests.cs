@@ -66,7 +66,7 @@ public sealed class SkiaPreviewRendererTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void RasterFallbackPreservesCpuPixelsAndSourceForEveryUserRotation()
+    public async Task RasterFallbackPreservesCpuPixelsAndSourceForEveryUserRotation()
     {
         string path = Path.Combine(Path.GetTempPath(), "docview-gpu-" + Guid.NewGuid().ToString("N") + ".png");
         try
@@ -88,7 +88,27 @@ public sealed class SkiaPreviewRendererTests(ITestOutputHelper output)
             }
             Assert.Equal(1, probes); Assert.Equal(hash, SHA256.HashData(File.ReadAllBytes(path)));
         }
-        finally { File.Delete(path); }
+        finally { await DeleteOwnedFixtureAsync(path); }
+    }
+
+    /// <summary>Bounds cleanup of a unique test image when Windows temporarily refuses deletion with sharing violation.</summary>
+    /// <remarks>All codec/renderer scopes finish before cleanup. Only HRESULT 0x80070020 is retried;
+    /// permission errors and persistent locks still fail the test. Attempts are reported, never silently ignored.</remarks>
+    private async Task DeleteOwnedFixtureAsync(string path)
+    {
+        var deadline = Stopwatch.StartNew();
+        int retries = 0;
+        while (true)
+        {
+            try { File.Delete(path); break; }
+            catch (IOException error) when (error.HResult == unchecked((int)0x80070020) && deadline.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                retries++;
+                await Task.Delay(100);
+            }
+        }
+        if (retries > 0) output.WriteLine("Owned PNG cleanup sharing-violation retries: {0}; elapsed milliseconds: {1}", retries, deadline.ElapsedMilliseconds);
+        Assert.False(File.Exists(path));
     }
 
     [Fact]

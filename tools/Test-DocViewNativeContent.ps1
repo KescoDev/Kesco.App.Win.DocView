@@ -74,6 +74,8 @@ try{
     if($realized.Count -eq 0 -or $realized.Count -gt 32){throw ('Unbounded or absent realized thumbnail containers: '+$realized.Count)}
     $checks.Add('two-hundred-pages-have-bounded-realized-visuals')
     Text '200';Wait {(Find 'Preview.Status').Current.Name -match '^Страница 200 из 200'} 'direct last-page native rendition'
+    Wait {$current=(Find 'Preview.Thumbnails').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection();$current.Count -eq 1 -and $current[0].Current.AutomationId -eq 'Preview.Thumbnail.200' -and -not $current[0].Current.IsOffscreen} 'committed last page has the matching visible selected thumbnail'
+    $checks.Add('page-number-navigation-synchronizes-lazy-thumbnail-selection')
     if((Find 'Preview.Next').Current.IsEnabled){throw 'Next enabled after last native page'};Snapshot 'native-tiff-page-200';$checks.Add('native-tiff-last-page-and-navigation-bounds')
     Act 'invoke' 'Preview.Rotate';Wait {(Find 'Preview.Status').Current.Name -match '1600 × 1200'} 'native TIFF rotation';Text '1';Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 200'} 'return to first native page'
     Act 'select' $colorId;Wait {(Find 'Preview.Status').Current.Name -match '^Страница 1 из 3.*1200 × 1600'} 'color TIFF has independent orientation';Snapshot 'native-color-tiff';CaptureWorkers

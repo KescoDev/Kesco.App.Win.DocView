@@ -40,6 +40,8 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private int count;
     private long generation;
     private bool closed;
+    // Programmatic selection follows the committed frame without issuing another page-load command.
+    private bool synchronizingSelection;
     private Task? disposal;
 
     internal ThumbnailLane(PreviewViewModel preview, ILogger logger)
@@ -54,7 +56,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         Children.Add(pages); SetRow(status, 1); Children.Add(status); AutomationProperties.SetAutomationId(status, "Preview.ThumbnailStatus");
         pages.SelectionChanged += async (_, _) =>
         {
-            if (closed || pages.SelectedItem is not int page) return;
+            if (closed || synchronizingSelection || pages.SelectedItem is not int page) return;
             try { await preview.GoToPageAsync((page + 1).ToString(CultureInfo.InvariantCulture)); }
             catch (Exception error) { logger.LogWarning("Thumbnail page action failed: {ExceptionType}", error.GetType().Name); }
         };
@@ -75,7 +77,25 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         int next = preview.IsContentBusy ? 0 : preview.SelectedImage?.Pages ?? 0;
         if (next == 0 && preview.SelectedImage is not null) next = preview.Frame?.PageCount ?? 0;
         if (next != count) { count = next; pages.ItemsSource = new PageIndices(count); wanted = null; }
+        SynchronizeCurrentPage();
         status.Text = controller?.Error ?? ""; QueueViewport();
+    }
+
+    /// <summary>Follows successful toolbar/page-number navigation and document replacement in the lazy thumbnail lane.</summary>
+    /// <remarks>Only a committed frame changes selection. The indexed item source and virtualized ScrollIntoView
+    /// realize the target viewport, not all intervening pages. Ordinary thumbnail scrolling remains independent
+    /// while the selected page is unchanged; the guarded event cannot feed back into a second preview request.</remarks>
+    private void SynchronizeCurrentPage()
+    {
+        if (preview.Frame is null || preview.PageIndex < 0 || preview.PageIndex >= count ||
+            pages.SelectedItem is int selected && selected == preview.PageIndex) return;
+        synchronizingSelection = true;
+        try
+        {
+            pages.SelectedItem = preview.PageIndex;
+            pages.ScrollIntoView(preview.PageIndex);
+        }
+        finally { synchronizingSelection = false; }
     }
     private void Scrolled(object sender, ScrollChangedEventArgs args)
     { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0) QueueViewport(); }

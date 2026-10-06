@@ -12,6 +12,11 @@ namespace DocView.Presentation.Core;
 public sealed record ArchiveDocumentRow(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate,
     string Description, bool IsRead, string AccountingMarks, DateTime? MessageAt, string AutomationId, WorkDocument? Work)
 {
+    // Separate refresh snapshots must not compare equal: WPF caches item peers by equality,
+    // but their item references are weak. Reusing a peer for a retired equal snapshot can
+    // detach its cells from the live row. Business/selection identity remains AutomationId.
+    private readonly object snapshotIdentity = new();
+
     /// <summary>Projects an authorized work row, preserving the historical automation selector.</summary>
     public static ArchiveDocumentRow From(WorkDocument row) => new(row.DocumentId, row.Title, row.TypeName, row.Number, row.DocumentDate,
         row.Description, row.IsRead, row.AccountingMarks, row.MessageAt, $"Document.{row.WorkItemId}", row);

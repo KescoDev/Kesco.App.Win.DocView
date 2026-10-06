@@ -121,6 +121,7 @@ internal static class WindowDriver
         }
         // Semantic UIA patterns address an element of the verified HWND directly; they do not
         // inject global input and do not require Windows foreground-stealing permission.
+        if (request.Action == "key" && (request.AutomationId is not null || request.Name is not null)) Find(root, request).SetFocus();
         if (request.Action is not ("invoke" or "toggle" or "select" or "close" or "set-text")) Focus(handle, request.ProcessId);
         switch (request.Action)
         {
@@ -256,9 +257,19 @@ internal static class WindowDriver
         return false;
     }
 
+    /// <summary>Requests activation of the exact owned HWND, preserving its visual state and refusing foreign foreground input.</summary>
+    /// <remarks>The disposable launcher owns the provider deadline. Only an enabled non-modal target may use
+    /// minimize/restore after an activation refusal; no foreground-lock settings or other input queues change.</remarks>
     internal static void Focus(IntPtr window, int processId)
     {
+        NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint foregroundOwner);
+        if (foregroundOwner == processId && NativeMethods.GetForegroundWindow() == window) return;
         if (NativeMethods.IsIconic(window)) NativeMethods.ShowWindow(window, 9);
+        // UIA asks the verified owned window to activate through its provider. A native
+        // SetForegroundWindow request alone is often denied after a common-dialog transition.
+        // This remains bounded by the launcher; native input still requires the exact PID below.
+        try { AutomationElement.FromHandle(window).SetFocus(); }
+        catch (Exception error) when (error is ElementNotAvailableException or ElementNotEnabledException or InvalidOperationException) { }
         NativeMethods.SetForegroundWindow(window);
         // Activation crosses process input queues; a successful request is not necessarily visible immediately.
         var deadline = Stopwatch.StartNew();
@@ -268,13 +279,35 @@ internal static class WindowDriver
             if (owner == processId) return;
             Thread.Sleep(20); // Dedicated automation process, not the application's Dispatcher.
         }
+        // Windows may deny a background helper's activation after an owned menu transition.
+        // Ask only the verified, enabled target provider to restore its own visual state.
+        // This neither changes foreground-lock settings nor attaches unrelated input queues.
+        var target = AutomationElement.FromHandle(window);
+        if (target.Current.IsEnabled && target.TryGetCurrentPattern(WindowPattern.Pattern, out object pattern))
+        {
+            var ownedWindow = (WindowPattern)pattern;
+            var prior = ownedWindow.Current.WindowVisualState;
+            if (!ownedWindow.Current.IsModal)
+            {
+                ownedWindow.SetWindowVisualState(WindowVisualState.Minimized);
+                ownedWindow.SetWindowVisualState(prior == WindowVisualState.Minimized ? WindowVisualState.Normal : prior);
+                NativeMethods.SetForegroundWindow(window);
+                deadline.Restart();
+                while (deadline.ElapsedMilliseconds < 1000)
+                {
+                    NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint owner);
+                    if (owner == processId) return;
+                    Thread.Sleep(20);
+                }
+            }
+        }
         RequireForeground(processId);
     }
 
     private static void RequireForeground(int processId)
     {
         NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint owner);
-        if (owner != processId) throw new InvalidOperationException("Target did not acquire the foreground; no input sent.");
+        if (owner != processId) throw new InvalidOperationException($"Target PID {processId} did not acquire foreground PID {owner}; no input sent.");
     }
 
     private static void Move(IntPtr window, int processId, int x, int y)

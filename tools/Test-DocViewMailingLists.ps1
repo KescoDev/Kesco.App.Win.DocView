@@ -7,6 +7,7 @@ Artifacts remain outside Git. Semantic actions target only the owned DocView pro
 #>
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-mailing-ui-'+[guid]::NewGuid().ToString('N'))))
+. "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
 $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$info.UseShellExecute=$false
@@ -16,8 +17,12 @@ function Wait-For([scriptblock]$Condition,[string]$Failure){
     do{if(& $Condition){return};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20)
     throw $Failure
 }
-function Find-Control($Root,[string]$Id){return $Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
+function Find-Control($Root,[string]$Id){
+    $command=Get-DocViewScenarioCommand $Root $Id $process.Id;if($command){return $command}
+return $Root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
 function Act([string]$Action,[string]$Id,[long]$Handle=$script:managerHandle,[string]$Text=''){
+    if($Action -eq 'invoke' -and (Invoke-DocViewScenarioCommand $root $Id $process.Id)){return}
+
     $script:lastAction="$Action $Id"
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Handle -AutomationId $Id -Text $Text
 }

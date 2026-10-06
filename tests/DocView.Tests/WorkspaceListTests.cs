@@ -79,6 +79,21 @@ public sealed class WorkspaceListTests
     }
 
     [Fact]
+    public void EqualMetadataRefreshHasNewPresentationIdentityAndRetainsSelectionBySourceId()
+    {
+        var selection = new WorkspaceSelection();
+        selection.SetContext(new WorkDocumentContext(new(1)), DocumentSort.Default);
+        var original = new ArchiveDocumentRow(1, "", "", "", null, "", true, "", null, "Document.1", null);
+        var refreshed = new ArchiveDocumentRow(1, "", "", "", null, "", true, "", null, "Document.1", null);
+        Assert.NotEqual(original, refreshed);
+        selection.ReplaceVisible([original], [original]);
+        selection.Reconcile([refreshed]);
+        Assert.Same(refreshed, Assert.Single(selection.Rows));
+        Assert.Same(refreshed, Assert.Single(selection.Visible([refreshed])));
+        Assert.Throws<ArgumentException>(() => selection.ReplaceVisible([refreshed], [original]));
+    }
+
+    [Fact]
     public void SelectionBoundIsAtomicAndContextChangesReleaseAllSnapshots()
     {
         var selection = new WorkspaceSelection(); var context = new WorkDocumentContext(new(1)); selection.SetContext(context, DocumentSort.Default);

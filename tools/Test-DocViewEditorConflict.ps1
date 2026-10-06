@@ -121,8 +121,10 @@ IF NOT EXISTS(SELECT 1 FROM dbo.Документы WITH(UPDLOCK,HOLDLOCK) WHERE 
 UPDATE dbo.Документы SET Описание=@Changed WHERE КодДокумента=125;
 COMMIT;SELECT 1 AS Updated;
 '@ @{Image=[int]$baseline.ImageId;Original=[string]$baseline.Original;Changed=[string]$baseline.Changed}
-    Act 'invoke' 'Editor.FlipHorizontal'
-    Wait {(Find 'Editor.Status').Current.Name -match 'конфликт' -and -not (Find 'Editor.RotateRight').Current.IsEnabled -and -not (Find 'Editor.Undo').Current.IsEnabled} 'current SQL revision conflict freezes mutations and retains dirty draft'
+    # Event reconciliation may already freeze the editor before this command is reached.
+    # If still admitted, the command's fresh check must discover the same revision conflict.
+    if((Find 'Editor.FlipHorizontal').Current.IsEnabled){Act 'invoke' 'Editor.FlipHorizontal'}
+    Wait {(Find 'Editor.Status').Current.Name -eq 'Исходное изображение изменилось или стало недоступно. Черновик сохранён.' -and -not (Find 'Editor.RotateRight').Current.IsEnabled -and -not (Find 'Editor.Undo').Current.IsEnabled} 'current SQL revision conflict freezes mutations and retains dirty draft'
     Snapshot 'conflict-dirty-retained';$checks.Add('real-sql-revision-conflict-freezes-dirty-draft')
     Act 'invoke' 'Editor.ReturnToPreview';Resolve 'Editor.Draft.Cancel'
     Wait {$null -ne (Find 'Editor.ReturnToPreview') -and -not (Find 'Editor.RotateRight').Current.IsEnabled} 'Cancel keeps the same frozen editor rather than discarding or unfreezing it'

@@ -113,3 +113,13 @@ does not need. Page → CefSharp JS bridge and host → DocView stdio are separa
 steps. External pages always use the HTTP contract. Neither transport bypasses
 the common captured Application session/ID validation. Private envelopes reject
 duplicate members at every level in addition to unknown members, size/depth bounds.
+
+### Combined-branch selector registration regression
+
+DesktopWebSelectionRuntime.Register accepts the configured full selector page.
+It first checks HTTP(S), absence of embedded credentials, and the exact allowed
+scheme/host/port; only then it derives the authority for the strict listener.
+Paths and query strings remain in browser navigation but never in Origin/CORS.
+DesktopWebSelectionTests covers this boundary. Combined GUI validation uses an
+owned synthetic page and actual CefSharp JavaScript for both return transports;
+production HTML adoption remains a separate deferred gate.

@@ -68,20 +68,20 @@ try {
     & {
         Wait-Condition { (Read-Label 'Archive.Status') -eq 'Документы 1–100' } 'First page did not load.'
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Document.$workItemId"
-        $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId 'Archive.MetadataTab'
-        Wait-Condition { (Read-Label 'Archive.DocumentCard') -like "*Код документа: $documentId*" } 'Selected document metadata did not load.'
+        # Source-style layout displays the document card inline; the former metadata tab no longer exists.
+        Wait-Condition { (Read-Label 'Archive.DocumentCard') -like "*#$documentId*" } 'Selected document metadata did not load.'
         $checks.Add('first-page-and-document-card')
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -OutputPath (Join-Path $ArtifactDirectory 'document-card.png')
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -AutomationId 'Archive.NextPage'
-        Wait-Condition { (Read-Label 'Archive.Status') -eq 'Документы 101–125' } 'Next page did not load.'
+        Wait-Condition { (Read-Label 'Archive.Status') -like 'Документы 101–125*' } 'Next page did not load.'
         if ((Get-Control 'Archive.NextPage').Current.IsEnabled) { throw 'Next page remained enabled past the last row.' }
         $checks.Add('last-page-boundary')
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Folder.$employeeId.$emptyFolderId"
         Wait-Condition { (Read-Label 'Archive.Status') -eq 'В папке нет документов.' } 'Empty folder did not clear the work list.'
-        if ((Read-Label 'Archive.DocumentCard') -like "*Код документа: $documentId*") { throw 'Previous metadata leaked into the empty folder.' }
+        if ((Read-Label 'Archive.DocumentCard') -like "*#$documentId*") { throw 'Previous metadata leaked into the empty folder.' }
         $checks.Add('folder-switch-clears-card')
         $null = & "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -AutomationId "Folder.$employeeId.$contractsFolderId"
-        Wait-Condition { (Read-Label 'Archive.Status') -eq $contractsStatus } 'Selecting another folder did not reset paging.'
+        Wait-Condition { (Read-Label 'Archive.Status') -like ($contractsStatus+'*') } 'Selecting another folder did not reset paging.'
         $checks.Add('folder-navigation-resets-page')
         if (Read-Label 'Archive.Error') { throw 'Archive displayed an unexpected error.' }
     }
@@ -97,8 +97,11 @@ try {
             if([int]$command.ExecuteScalar() -ne 0){throw 'Unavailable sender produced registration rows.'}
         }finally{$connection.Dispose()}
         $newLogs=@(Get-ChildItem -LiteralPath $logDirectory -Filter '*.jsonl' -Recurse)
-        $logText=($newLogs | ForEach-Object {[IO.File]::ReadAllText($_.FullName)}) -join "`n"
-        if($newLogs.Count -eq 0 -or $logText -notlike '*Server notification sender unavailable*'){throw 'Owned session did not report sender unavailability.'}
+        # Status is deliberately redacted. With the guarded absent sender, verify the
+        # owned degraded-subscription warning and zero registrations without demanding raw text.
+        $records=@($newLogs|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
+        $warnings=@($records|Where-Object{$_.Level -eq 'Warning' -and $_.Properties.SourceContext -eq 'DocView.Application.NotificationSubscriptionSession' -and $_.MessageTemplate -eq 'Notification session: {Status}'})
+        if($warnings.Count -eq 0 -or @($warnings|Where-Object{$_.Properties.Status -ne '[REDACTED]'}).Count){throw 'Owned degraded subscription warning missing or unredacted.'}
         $checks.Add('native-sender-unavailable-no-registration-and-observed-session')
     }
     [pscustomobject]@{ Scenario = if($SqlStand){'SQL stand archive'}else{'Synthetic archive workflow'}; Success=$true; Checks=$checks.ToArray(); Artifacts=$ArtifactDirectory; UnexpectedDialogs=@() }

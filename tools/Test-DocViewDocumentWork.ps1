@@ -8,6 +8,7 @@ owner refresh and close with an open child. Requires an interactive Windows sess
 #>
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-work-ui-'+[guid]::NewGuid().ToString('N'))))
+. "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
@@ -20,13 +21,17 @@ function Wait-For([scriptblock]$Condition,[string]$Failure){
     throw $Failure
 }
 function Find-Control($Root,[string]$Id){
+    $command=Get-DocViewScenarioCommand $Root $Id $process.Id;if($command){return $command}
+
     return $Root.FindFirst([Windows.Automation.TreeScope]::Descendants,
         [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
 }
 function Act([string]$Action,[string]$Id,[long]$Handle=$script:mainHandle,[string]$Text=''){
+    if($Action -eq 'invoke' -and (Invoke-DocViewScenarioCommand $root $Id $process.Id)){return}
+
     $null=& "$PSScriptRoot\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $Handle -AutomationId $Id -Text $Text
 }
-function Open-Work([string]$Command='Archive.FindDocument'){
+function Open-Work([string]$Command='Archive.WorkPlaces'){
     Wait-For {(Find-Control $root $Command).Current.IsEnabled} 'Work command unavailable'
     Act 'invoke' $Command
     Wait-For {$null -ne (Find-Control $root 'DocumentWork.Window')} 'Work window missing'
@@ -51,6 +56,7 @@ try{
     $root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$mainHandle)
     Wait-For {(Find-Control $root 'Archive.Status').Current.Name -eq 'Документы 1–100'} 'Archive missing'
     if((Find-Control $root 'Archive.WorkPlaces').Current.IsEnabled){throw 'Unselected document actionable'}
+    Act 'select' 'Document.1'
     Open-Work
     Lookup '0' 'Введите положительный код документа.'
     Lookup '9999' 'Документ не найден или недоступен.'
