@@ -14,6 +14,21 @@ progress/inventory/README and rendition tool README. This subsequent record
 also changes only documentation; tested runtime/test/tool source is unchanged.
 Neither commit imports B work or expands its whitelist.
 
+During publication, ordinary push was twice rejected because coordinator
+documentation arrived concurrently: `00c7873f7d29a7822c5a551111cfc3568bc96ebd`,
+`8872ef428f523749c4e3037a14fd1c73f49c4ad4`,
+`e7efeb90d182f371d031eeb9effe0c5b68634ae2`. These changes were read and preserved
+by ordinary merges; no force/history rewrite. They clarify larger development
+stages and risk-based validation, not a new functional assignment. Already
+successful runs are retained with original tested SHA; no runtime run is repeated
+for these docs-only updates. The report's original 14-case matrix had already
+completed before the clarification was received.
+
+Known validation durations: full suite 776.16 s, discovery 3.51 s, preliminary
+focused runs 22.41/228.49/27.87 s. The excluded stale-binary run took 20.51 s.
+These are recorded process times, not estimates of total development/GUI time;
+no reliable aggregate coding-time measurement is available.
+
 Full SQL/save opt-in: 2135/2135, no failures/skips, normal native exit 0.
 Discovery: 2109 definitions/distinct TRX IDs + 26 deferred cases = 2135.
 One complete local/UNC GUI matrix: 14/14, actual root/worker exits.
