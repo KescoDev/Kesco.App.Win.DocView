@@ -13,16 +13,27 @@
     "A": {
       "task_id": "A-DEV-05",
       "task": "docs/tasks/agent-a-desktop-completion-8h.md",
-      "status": "assigned_8h_image_workflow_completion_then_workspace_composition",
+      "status": "current_package_review_followup_validation_guard_and_evidence",
       "expected_handoff": "docs/audits/agent-a-desktop-completion-handoff.md",
-      "observed_head": "bcf7d3f677353db9b0d9ad78b37e0bcad202c476",
+      "observed_head": "3f5109fb3c42ecb6d04c7a6fde50ecf653518859",
       "review": "docs/audits/agent-a-workspace-review-2026-10-06.md",
       "review_outcome": "accepted_development_checkpoint_source_review_executor_runtime",
       "accepted_task": "A-DEV-03",
       "accepted_task_source_sha": "6dd77499e052091cad5fe252cca82b6c6b43beef",
       "executor_tested_sha": "71803e4ee650ec502c5cfc528a355b6eef673b91",
       "runtime_verification": "executor_reported_full2141_targeted50_connected_SQL_GUI_on71803e4_bounds_GUI_on6dd7749_not_independently_rerun",
-      "blocking_findings": [],
+      "blocking_findings": [
+        {
+          "id": "A05-R1",
+          "status": "open_validation_wrapper_survivor_check_on_every_acquire_and_actual_cleanup",
+          "severity": "P2"
+        },
+        {
+          "id": "A05-E1",
+          "status": "open_accessible_sanitized_visual_and_runtime_evidence",
+          "kind": "evidence_gap"
+        }
+      ],
       "resolved_findings": [
         {
           "id": "ADEV-R1",
@@ -62,10 +73,19 @@
       },
       "included_prior_task": {
         "task_id": "A-DEV-04",
-        "status": "unfinished_or_unpublished_at_assignment_verify_local_then_complete",
-        "handoff": "docs/audits/agent-a-image-workflow-handoff.md"
+        "status": "published_source_reviewed_standalone_only_evidence_followup_not_automatically_accepted",
+        "handoff": "docs/audits/agent-a-image-workflow-handoff.md",
+        "tested_sha": "785f8e8ead675c4ea405fda384270decb21c50a2",
+        "reported_runtime": "2169_instances_2143_definitions_four_connected_GUI_not_independently_run"
       },
-      "returned_view_count": 18
+      "returned_view_count": 18,
+      "current_package_review": "docs/audits/agent-a-desktop-review-2026-10-07.md",
+      "current_package_review_outcome": "source_review_completed_no_product_blocker_found_not_full_accepted",
+      "review_followup": "docs/tasks/agent-a-desktop-review-followup.md",
+      "current_package_source_sha": "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+      "current_package_tested_sha": "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
+      "current_package_report_sha": "3f5109fb3c42ecb6d04c7a6fde50ecf653518859",
+      "current_package_runtime_verification": "executor_reported_75_and28_targeted_new26_rerun_GUI_Demo_SQL_SQLChild_not_independently_run_primary_evidence_private"
     },
     "B": {
       "task_id": "B-UI-04",
@@ -75,7 +95,7 @@
       "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
       "revision": 5,
       "priority_task": "docs/tasks/agent-b-completed-dialogs-8h.md",
-      "observed_head": "9df99206918bba8001c312b204d9ca4033688c06",
+      "observed_head": "4ad341e5e4eb07ecdfc803c47059d31c038ba671",
       "checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
       "checkpoint_source_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
       "executor_tested_sha": "7291a63ee76e4674df08b627dc932c387838c126",
@@ -104,7 +124,8 @@
       "reserved_view_count": 31,
       "runtime_verification": "executor_reported84_targeted_plus12_message_subset_rerun_GUI_not_independently_rerun",
       "executor_final_message_tested_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
-      "previous_task_reviewed": "B-UI-03"
+      "previous_task_reviewed": "B-UI-03",
+      "publication_status": "no_new_remote_result_at_2026_10_07_review_local_progress_unknown"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -116,17 +137,18 @@
   ],
   "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
   "branch_rotation_status": "new_branches_from_common_coordination_commit_old_refs_retained_for_preservation",
-  "updated_at": "2026-10-06",
+  "updated_at": "2026-10-07",
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
   "latest_user_direction": "2026-10-06 23:55 Europe/Moscow: assign approximately8 hours of independent work to both agents. A finishes04 and continues05 composition without intermediate pause; B completes31 ready dialog Views. No padding duration with repeated tests.",
-  "last_checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
-  "last_checkpoint_review_outcome": "BUI03_scoped_visual_accepted_full_parity_open_ADEV04_remote_result_absent",
+  "last_checkpoint_review": "docs/audits/agent-a-desktop-review-2026-10-07.md",
+  "last_checkpoint_review_outcome": "ADEV05_including04_source_reviewed_validation_guard_correction_and_accessible_evidence_required",
   "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update.",
   "active_transfer": "docs/tasks/desktop-night-transfer-2026-10-06.json",
   "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
   "integration_evidence_policy": "exclude_B_screenshots_and_embedded_image_bundles_from_final_tree_preserve_pinned_review_links",
   "current_batch_coordination": "docs/tasks/desktop-night-coordination-2026-10-06.md",
-  "active_assignment_outcome": "ADEV05_BUI04_assigned_user8h_revision5_no_product_integration",
-  "estimated_hours_per_agent": 8
+  "active_assignment_outcome": "ADEV05_review_followup_same_package_BUI04_continues_revision5_no_product_integration",
+  "estimated_hours_per_agent": 8,
+  "shared_stand_review_rule": "preflight_after_every_mutex_acquire_not_only_abandoned_actual_own_exit_before_release_success_no_foreign_process_control"
 }
