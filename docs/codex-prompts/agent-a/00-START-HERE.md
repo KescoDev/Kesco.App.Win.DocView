@@ -30,7 +30,11 @@ DataAccess executors, existing DocumentRights/B13 owners, project/package/config
 DIV/progress/plan. На SQL stand только guarded read-only rights/reason probes;
 `logSaveDisk` не писать и права не подготавливать.
 
-Agent B остаётся на `docs/tasks/agent-b-b14-integration-gate.md` с пустым whitelist.
+Agent B остаётся на B14 integration hold. Отдельно активирован WEB-EVAL-01:
+исследование browser footprint/privacy и изолированный prototype. За B закреплены
+`docs/features/browser-engine-evaluation/` и `experiments/browser-engine-evaluation/`;
+Agent A их не меняет. Production browser/общие project files не переданы B.
+Это не активация B14 и не смена текущего задания A.
 Обычный push только своей ветки, no force/main/tags/submodules/other-agent import.
 После completion handoff ждать повторного coordinator review и не начинать mark,
 bridge/activation или startup самостоятельно.

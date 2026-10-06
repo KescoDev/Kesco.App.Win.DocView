@@ -12,7 +12,7 @@
   "last_review": "docs/audits/agent-a-b14-release-gate-evidence-review-2026-10-06.md",
   "updated_at": "2026-10-06",
   "owner": "ChatGPT coordinator",
-  "note": "B14-IG1 docs-only evidence accepted at 890fe34e. GitHub source/diff/DIV/ownership were independently reviewed; the executor-reported guarded SQL2022 read-only probe was not rerun by coordinator. Next task implements only A-owned B-independent rights/reason/audit provider primitives without output wiring, native mark, source registry or B activation. Agent B remains on its integration hold.",
+  "note": "B14-IG1 docs-only evidence accepted at 890fe34e. GitHub source/diff/DIV/ownership were independently reviewed; the executor-reported guarded SQL2022 read-only probe was not rerun by coordinator. Next task implements only A-owned B-independent rights/reason/audit provider primitives without output wiring, native mark, source registry or B activation. Agent B remains on its B14 integration hold; independent WEB-EVAL-01 browser footprint/privacy evaluation is active in docs/features/browser-engine-evaluation/ and experiments/browser-engine-evaluation/, reserved for B. Production browser switch and B14 activation are not authorized by that evaluation.",
   "last_reviewed_task": "docs/tasks/agent-a-b14-release-gate-evidence.md",
   "last_review_outcome": "accepted_evidence_slice",
   "open_review_items": [],
@@ -24,5 +24,15 @@
     "No production source/tests/tools/projects/config/schema or seven Agent B roots changed"
   ],
   "last_review_runtime_provenance": "executor_reported_guarded_sql2022_read_only_probe_not_independently_rerun",
-  "previous_task_assignment_sha": "76cf762c98a21adbb3c72c14d745b0b35bd6c31d"
+  "previous_task_assignment_sha": "76cf762c98a21adbb3c72c14d745b0b35bd6c31d",
+  "parallel_agent_task": {
+    "agent": "B",
+    "task": "docs/tasks/agent-b-browser-engine-evaluation.md",
+    "branch": "audit/codex-agent-b-b14-output",
+    "exclusive_roots": [
+      "docs/features/browser-engine-evaluation/",
+      "experiments/browser-engine-evaluation/"
+    ],
+    "b14_integration_status": "held"
+  }
 }
