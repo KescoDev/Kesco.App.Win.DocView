@@ -40,8 +40,10 @@ Cancel до submit, double-click, потеря ответа после publicati
 Все [40 файлов Б](ui-parity-initial-whitelist.json) заморожены, включая четыре MainWindow; общие styles/CommandIcons не менять ради этой задачи. Не импортировать код Б. BUI-S01–S05 остаются отдельной очередью owner work, не разрешением расширить этот этап. Нужен чужой путь — exact path/контракт/request координатору, продолжать независимую разрешённую часть.
 
 ## 5. Проверки после логики и UI
-Focused format/verify, Release build. Meaningful regressions на captured target, unknown/recovery retention и owner lifecycle.
-Supervised GUI local и существующий marked UNC:
+Применяется [уточнение пользователя о крупных этапах и соразмерных проверках](development-ui-ownership.md#уточнение-пользователя-06102026-2047-мск--крупные-этапы-и-соразмерные-проверки). Пункты 1–4 — один этап реализации, без отдельной полной приёмки каждого подпункта.
+
+Focused format/verify, Release build. Meaningful regressions на captured target, unknown/recovery retention и owner lifecycle. Следующий список — покрытие рисков всего этапа, а не требование повторять каждый случай во всех GUI/backend-комбинациях:
+
 - add rendition / first printed insert / repeated replacement;
 - sole/main/secondary/multiple matching images и обе MakeMain ветви (часть комбинаций допустима в actual-worker contract tests с явной связью с GUI);
 - signed/rights/type/history rejection, busy/dirty affected editors и Cancel;
@@ -50,7 +52,9 @@ Supervised GUI local и существующий marked UNC:
 - failed cleanup и root close во время owned работы; исходные hashes, canonical history и реальные process/worker exits;
 - C1 interleaving: unresolved subset или обычный save блокирует новые rendition writes; unresolved rendition блокирует остальные writes; после разрешения запись снова доступна.
 
-Не ослаблять bounds/assertions или выбрасывать первые failures. Один полный unfiltered SQL/save opt-in suite после конечного кода; discovery/TRX сверка, zero unexplained skips/failures. 2108 — исходная база, не навязанный итог.
+GUI local и существующего marked UNC должен показать связную цепочку добавления rendition, первого добавления и повторной замены печатной формы, отмену и доступность восстановления после неизвестного результата. Проверки прав/подписей/history/MakeMain/multiple matching/stale и fault-комбинаций преимущественно выполнять в focused unit/actual-worker contract/integration tests. Выбрать GUI-переходы, которые действительно проверяют UI/wiring/ownership; связать остальные риски с конкретными тестами, без дублирования всей матрицы. Уже выполненные подходящие проверки засчитываются с их исходным SHA.
+
+Не ослаблять bounds/assertions или выбрасывать первые failures. Один полный unfiltered SQL/save opt-in suite после завершения всего этапа; discovery/TRX сверка, zero unexplained skips/failures. 2108 — исходная база, не навязанный итог. После локального исправления — regression и связанные проверки; полный повтор только с конкретным обоснованием широкого влияния или обязательного gate. Docs-only изменения не требуют runtime-повтора.
 Общий desktop/SQL fixture только последовательно с Б; свежая проверка занятости, scoped cleanup и явное освобождение в отчёте. Если занят, продолжать код/source review, не чужие процессы.
 
 ## 6. Публикация
