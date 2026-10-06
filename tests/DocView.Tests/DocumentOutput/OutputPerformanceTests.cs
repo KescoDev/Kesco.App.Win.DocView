@@ -8,6 +8,7 @@ using Xunit.Abstractions;
 namespace DocView.Tests.DocumentOutput;
 
 /// <summary>Reproducible private synthetic streaming measurements; not codec/SQL/UNC or production UI parity.</summary>
+[Collection("Performance measurements")]
 public sealed class OutputPerformanceTests(ITestOutputHelper output)
 {
     [Fact]

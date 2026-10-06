@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Opt-in actual-worker tests of the marked private save stand; no SQL or native master calls.</summary>
+[Collection("Decoder processes")]
 public sealed class DocumentSaveStandRuntimeTests
 {
     [SaveStandFact]
