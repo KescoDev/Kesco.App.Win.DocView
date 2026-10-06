@@ -1,10 +1,10 @@
-﻿{
+{
     "SchemaVersion":  1,
     "Authorization":  "A05-E1 coordinator review 07.10.2026, own branch only",
     "ReviewOnly":  true,
     "ExcludeFromIntegrationMain":  true,
     "NeverMergeEvidenceDirectoryIntoIntegration":  true,
-    "CreatedUtc":  "2026-10-06T23:45:15.9850692Z",
+    "CreatedUtc":  "2026-10-06T23:47:30.4480554Z",
     "Images":  [
                    {
                        "File":  "a05-main-band.png",
@@ -300,25 +300,25 @@
                         "File":  "guard-regression.json",
                         "ReviewOnly":  true,
                         "ExcludeFromIntegrationMain":  true,
-                        "Sha256":  "26a1688fb62ff59114ae9cdca293f7ebdbc3fa0e5ac0c68f898c4e459903a9ac"
+                        "Sha256":  "210f0d8494767e042cd847db10c51179c5e373de89c12297dd70fca968da7384"
                     },
                     {
                         "File":  "receipts.json",
                         "ReviewOnly":  true,
                         "ExcludeFromIntegrationMain":  true,
-                        "Sha256":  "de2243dee9b0810b9b7eb75c190b6ea30d178403eb6cd8ed3eb0d6da6b9e44d4"
+                        "Sha256":  "d2d66392756c758b7e2dccdfc9620d89a7151c99a6182557e7249712eb5f79d3"
                     },
                     {
                         "File":  "first-failures.json",
                         "ReviewOnly":  true,
                         "ExcludeFromIntegrationMain":  true,
-                        "Sha256":  "c518cbff153ee8d3b91e07d069cab0d166c7c1405f13c893c9533a7e782bbc14"
+                        "Sha256":  "b982960cebb04f2b9ff57e5e2bf6f2e8f7761dbdef0b93c1264fbdcf3bec782f"
                     },
                     {
                         "File":  "provenance.json",
                         "ReviewOnly":  true,
                         "ExcludeFromIntegrationMain":  true,
-                        "Sha256":  "caf5bad255f802c771517064e68b57f0cb82849b95879831f4c53e9b9c611d76"
+                        "Sha256":  "1e6e221115d5a995ec269faf0c8d38083e61f37be0dc2af65a530168519fd46e"
                     }
                 ],
     "Gaps":  [

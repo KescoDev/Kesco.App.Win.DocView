@@ -1,4 +1,4 @@
-﻿{
+{
     "ReviewOnly":  true,
     "ExcludeFromIntegrationMain":  true,
     "Basis":  "Sanitized categories from retained first receipts and published handoffs; original logs remain private",

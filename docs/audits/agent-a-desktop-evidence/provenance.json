@@ -1,4 +1,4 @@
-﻿{
+{
     "ReviewOnly":  true,
     "ExcludeFromIntegrationMain":  true,
     "SourceToolTestReportBlobs":  [
@@ -31,6 +31,13 @@
                                           "Purpose":  "R1 focused harness"
                                       },
                                       {
+                                          "Commit":  "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
+                                          "Path":  "tools/validation/workspace-composition/Test-WorkspaceComposition.ps1",
+                                          "GitBlobSha1":  "f4b187c1cf6f1501b3ae7783c2980a52e64f2766",
+                                          "GitBlobBytesSha256":  "8d6730872898203a1893013149ff1f9bd5cf88b02b54e0097e750476c28b60ee",
+                                          "Purpose":  "R1 final real wrapper"
+                                      },
+                                      {
                                           "Commit":  "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
                                           "Path":  "tests/DocView.Tests/WorkspaceCompositionTests.cs",
                                           "GitBlobSha1":  "2f6a23c3691ed68e2d0b697b13cfefe837b9955f",
@@ -57,6 +64,13 @@
                                           "GitBlobSha1":  "44570d1a68cec628a1faf4e1a3d8375890649ddd",
                                           "GitBlobBytesSha256":  "0beba5396ad10dc53f898675454c4b3e6bd79e09d80dec705cd037311cb873c4",
                                           "Purpose":  "A04 completed report"
+                                      },
+                                      {
+                                          "Commit":  "4561fa2",
+                                          "Path":  "docs/audits/agent-a-desktop-completion-handoff.md",
+                                          "GitBlobSha1":  "ef86fdc07e62d827132b03ad6f938817e2c88ffe",
+                                          "GitBlobBytesSha256":  "13853e95e8434b16ac47abbfa2ef31a4d3cc4faab4da1a28d4cc5b5751163fb3",
+                                          "Purpose":  "R1/E1 completed report before evidence hash metadata update"
                                       }
                                   ],
     "A03BeforeBuild":  {
