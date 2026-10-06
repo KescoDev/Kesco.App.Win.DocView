@@ -1,5 +1,7 @@
 # B-UI-01 — визуал готовых форм и окон по legacy
 
+> Уточнение 06.10.2026: [B-UI-01-SHELL](agent-b-main-window-legacy-ui.md) расширяет текущее задание и задаёт приоритет главного окна. Сохранить текущий результат по диалогам, затем выполнить shell. Это не приёмка первого результата.
+
 Ветка `codex/agent-b-legacy-ui`; исходный checkpoint `0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64`.
 Цель роли Б: последовательно привести **все завершённые формы и окна** к соответствующему макету legacy. Работа — в реальном C# WPF приложении, не отдельный HTML/рисунок. Новый функционал, недостающие окна, bindings/команды/модели и исправления поведения выполняет А.
 
@@ -9,8 +11,8 @@
 Включить MainWindow/document surface, поиск/каталог/папки, work/messages, свойства/права/связи, editor/annotations/stamps, save/recovery, browser host/window и все найденные окна; не ограничиваться верхнеуровневыми Window-классами. Системные file dialogs пометить OS-owned, не подменять.
 Статусы: READY_FOR_VISUAL / IN_VISUAL / REVIEW / ACCEPTED / WAITING_COMPLETION / A_OWNED / BLOCKED_REFERENCE. Inventory не даёт права менять невыделенные файлы.
 
-## 2. Активный batch — законченные каталог, папки и поиск
-Точный список 36 view files находится в JSON whitelist, frozen за Б. Начни с Catalog preferences/current organization/type lookup/storage/printed form, затем Folders, затем законченные Search editors и Search host.
+## 2. Исходный batch — законченные каталог, папки и поиск
+Исходные 36 view files перечислены в JSON whitelist; теперь он также содержит четыре MainWindow files из SHELL-уточнения. Все 40 зарезервированы за Б. Исходный порядок диалогов: Catalog preferences/current organization/type lookup/storage/printed form, затем Folders, затем законченные Search editors и Search host.
 Для КАЖДОЙ формы сначала подтвердить, что соответствующий текущий сценарий уже функционален по коду и имеющейся GUI evidence. Форма может быть готова в поддерживаемом stand scope при открытом production gate. Если нужного поведения/окна нет — WAITING_COMPLETION и задача А; не дорисовывать fake/inert элементы.
 Изучить весь legacy inheritance/runtime layout, не только Designer. Фиксировать windows client area, DPI/font scaling, язык, data state, пользовательские splitter preferences. Legacy pin из существующих docs `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`; записать фактические submodule SHAs, legacy checkout не менять.
 
@@ -38,4 +40,4 @@ Raw screenshots/TRX/логи в private evidence; в Git — sanitized manifest 
 - `docs/ui-parity/handoff.md`: task B-UI-01, exact baseline/final SHA, завершённые формы/variants, changed files, before/after evidence, tests, известные отличия и что осталось.
 - Проверить diff по точному whitelist и по смыслу: нет functional edits даже внутри разрешённого view file.
 Довести активный готовый batch до проверенного результата, не останавливаться на инвентаризации. Если часть заблокирована — выполнить остальные готовые формы, описать конкретный остаток, не выдавать всё за принятое.
-Обычный commit/push только в свою новую ветку. После handoff — review; далее координатор передаст следующий набор завершённых окон. Самостоятельно заходить в MainWindow/editor/save/new UI А запрещено.
+Обычный commit/push только в свою новую ветку. После handoff — review; далее координатор передаст следующий набор завершённых окон. Главное окно разрешено только в четырёх переданных файлах и визуальном scope SHELL-уточнения. Остальные MainWindow/editor/save/new UI А запрещены.
