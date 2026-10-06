@@ -13,8 +13,9 @@ Report/publication SHAs are recorded separately after ordinary commits; this
 document does not invent its own commit hash or coordinator acceptance.
 Completed report commit: **`18379a74f7ee8d99e77c770f8e6ea58f555da8c7`**.
 The following publication-metadata commit changes only this report SHA note;
-remote verification is retained in the private publication receipt. No runtime
-source changed after the full run at785f8e8.
+remote verification is retained in the private publication receipt. No A-DEV-04
+runtime source changed after the full run at785f8e8. Later coordinator View
+transfer has a separate merge/build record below.
 
 ## Implemented user cycle
 
@@ -179,3 +180,17 @@ Unrelated preexisting untracked root DocumentEditingHostService.cs is untouched
 and excluded. Ordinary publication only to own branch after final checks/report;
 verify remote HEAD. Latest user instruction: poll that branch every **15 minutes**
 only after publishing the completed report, never during active assignment work.
+
+Publication encountered an advanced coordinator branch, so ordinary merge
+**`790ca27d4ba12f299a3966773d6339506160c556`** incorporates coordinator
+`7457bf3` and its A-DEV-05 assignment. The13 reviewed View blobs from the exact
+night transfer manifest match; nine differed from the earlier A baseline.
+Merged WPF build passed with0warnings/errors in25.20s. This later source is not
+misrepresented as the full-tested785f8e8: A-DEV-04 code/stand tests are unchanged,
+and future workspace-composition changes receive their own focused validation.
+New task ownership revision5 supersedes the earlier49-view reserve after this
+handoff candidate. The old frozen check above describes785f8e8 before coordinator
+transfer; coordinator-provided changes are not agent edits to that old reserve.
+A-DEV-05 is already assigned, so work continues immediately after publication,
+with no idle polling during active work. The15min interval applies once the
+completed assigned package is published and waiting for another assignment.
