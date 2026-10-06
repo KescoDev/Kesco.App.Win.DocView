@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "repository": "KescoDev/Kesco.App.Win.DocView",
+  "agent": "B",
+  "branch": "audit/codex-agent-b-b14-output",
+  "current_task": "docs/tasks/agent-b-browser-engine-evaluation.md",
+  "current_task_assignment_sha": "6151b50d305dda97fa9d57c314c2fe2943da3183",
+  "current_task_status": "awaiting_completion_handoff",
+  "expected_handoff": "docs/features/browser-engine-evaluation/handoff.md",
+  "last_reviewed_completion_sha": "25dc81831cf1a670d4563da38574d349ee3b102a",
+  "last_reviewed_handoff": "docs/features/document-output-filesystem/correction-handoff.md",
+  "last_review": "docs/audits/agent-b-b14-03-correction-review-2026-10-06.md",
+  "updated_at": "2026-10-06",
+  "owner": "ChatGPT coordinator",
+  "note": "Independent browser footprint/privacy evaluation and isolated prototype activated in two new roots. B14 integration remains held; accepted B14 code unchanged. WebView2 is not approved for production or as zero-telemetry. Review WEB-EVAL-01 handoff before subsequent assignment; do not reactivate B14 automatically.",
+  "last_reviewed_task": "docs/tasks/agent-b-b14-03-lifetime-timeout-corrections.md",
+  "last_review_outcome": "accepted",
+  "open_review_items": [],
+  "last_review_independent_checks": [
+    "GitHub full changed-source and ownership review for 8df57bb...25dc818",
+    "All 9 changed files inside correction whitelist",
+    "Constructor validation-before-worker and owned drain control-flow tracing",
+    "Outer/job token provenance and workflow stop-policy tracing",
+    "New regression assertions and finite supervisor inspection"
+  ],
+  "last_review_runtime_provenance": "executor_reported_windows_ntfs_results_not_independently_rerun",
+  "previous_task_assignment_sha": "fc3e1483a1bdbbc17f3c9d8fad3aec674e66de0d",
+  "integration_gate_requirements": [
+    "A-owned immutable finished-byte read handle or equivalent owner hold with exact transfer/release contract",
+    "A-owned fresh release-facts source using existing server-visible read pattern",
+    "Legacy LogDownload-before-mark/output and exact five client write targets preserved",
+    "Required observable safety changes recorded in the single shared DIV registry",
+    "Exact cross-agent composition ownership and whitelist published by coordinator"
+  ],
+  "suspended_task": {
+    "path": "docs/tasks/agent-b-b14-integration-gate.md",
+    "assignment_sha": "fc3e1483a1bdbbc17f3c9d8fad3aec674e66de0d",
+    "status": "blocked_on_cross_agent_integration_gate",
+    "expected_handoff": "docs/features/document-output-filesystem/integration-gate-handoff.md"
+  },
+  "current_task_id": "WEB-EVAL-01",
+  "exclusive_task_roots": [
+    "docs/features/browser-engine-evaluation/",
+    "experiments/browser-engine-evaluation/"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "repository": "KescoDev/Kesco.App.Win.DocView",
+  "agent": "A",
+  "branch": "audit/codex-agent-a-remediation",
+  "current_task": "docs/tasks/agent-a-b14-release-admission-primitives.md",
+  "current_task_assignment_sha": "6a10c6e4f1283c7f882807fcdab7996b52cfbf5d",
+  "current_task_status": "accepted_awaiting_integration_assignment",
+  "expected_handoff": "docs/audits/agent-a-b14-release-admission-primitives-handoff.md",
+  "last_reviewed_completion_sha": "77aef1919729b1d1360a78aafe06a348e1f19150",
+  "last_reviewed_handoff": "docs/audits/agent-a-b14-release-admission-primitives-handoff.md",
+  "last_review": "docs/audits/agent-a-b14-release-admission-primitives-review-2026-10-06.md",
+  "updated_at": "2026-10-06",
+  "owner": "ChatGPT coordinator",
+  "note": "B14-IG2 accepted by source review with executor-reported Windows/SQL validation. Consolidating accepted A work into codex/docview-rewrite after user's merge request. This does not activate B14, import B or authorize production output. Await a separate combined-integration assignment; B continues WEB-EVAL-01.",
+  "last_reviewed_task": "docs/tasks/agent-a-b14-release-admission-primitives.md",
+  "last_review_outcome": "accepted_scoped_primitives",
+  "open_review_items": [],
+  "last_review_independent_checks": [
+    "Exact 12-file executor whitelist against c1e4cb9",
+    "Six production files and three test files reviewed",
+    "Existing DataAccess dispatch/uncertainty contract reviewed",
+    "No B/shared production/SQL schema/project edits",
+    "Rewrite ancestry and A/B changed-path intersection checked"
+  ],
+  "last_review_runtime_provenance": "executor_reported_1917_pass_full_unfiltered_windows_sql_not_independently_rerun",
+  "previous_task_assignment_sha": "76cf762c98a21adbb3c72c14d745b0b35bd6c31d",
+  "parallel_agent_task": {
+    "agent": "B",
+    "task": "docs/tasks/agent-b-browser-engine-evaluation.md",
+    "branch": "audit/codex-agent-b-b14-output",
+    "exclusive_roots": [
+      "docs/features/browser-engine-evaluation/",
+      "experiments/browser-engine-evaluation/"
+    ],
+    "b14_integration_status": "held"
+  }
+}
