@@ -59,6 +59,13 @@ try{
     Act 'invoke' 'Archive.SearchFound';Dialog 'Found.Window';Wait {(Find $dialog 'Found.Search').Current.IsEnabled} 'source search ready'
     Resize 528 456;VisibleInside @('Found.Options','Found.Summary','Found.Search','Found.Close','Found.SaveAs');Snapshot 'source-search-minimum'
     $checks.Add('source-search-minimum-panels-footer')
+    Act 'invoke' 'Found.SaveAs';Dialog 'Found.SaveAs.Window'
+    Wait {(Find $dialog 'Found.SaveAs.Name').Current.IsEnabled} 'saved-query names loaded'
+    VisibleInside @('Found.SaveAs.Names','Found.SaveAs.Name','Found.SaveAs.Save','Found.SaveAs.Cancel');Snapshot 'save-as-default-disabled'
+    Act 'set-text' 'Found.SaveAs.Name' 'Длинное русское название сохраняемого запроса для проверки поля'
+    Wait {(Find $dialog 'Found.SaveAs.Save').Current.IsEnabled} 'detached saved-query name enables save'
+    Snapshot 'save-as-long-name';Key 'ESC';Dialog 'Found.Window'
+    $checks.Add('save-as-real-list-disabled-long-name-cancel-no-write')
     Act 'select' 'Found.Category.2';Wait {$null -ne (Find $dialog 'Found.Option.ПечатнаяФорма')} 'printed criterion available'
     (Find $dialog 'Found.Option.ПечатнаяФорма').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
     Dialog 'Found.PrintPicker.Window';Wait {$null -ne (Find $dialog 'Found.PrintPicker.Form.1')} 'real print list loaded'
