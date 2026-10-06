@@ -190,6 +190,28 @@ public sealed class DocumentSaveSubsetDesktopTests
         Assert.True(await root.PrepareCloseAsync()); Assert.Equal(1, ports.Submits); Assert.Equal(2, ports.Disposals);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task UnresolvedSubsetCannotBeDisplacedByDistinctLocalOrFaxSave(bool partial, bool fax)
+    {
+        var ports = new Desktop { Unknown = !partial };
+        if (partial) ports.Observation = ports.Observation with { Phase = DocumentSavePhase.ContentConfirmed, Completed = 0 };
+        await using var root = Root(ports);
+        await root.InitializeCommand.ExecuteAsync(); await root.SavePartCommand.ExecuteAsync();
+        var first = root.LastSaveResult!;
+        Assert.NotEqual(first.OperationId, ports.NextSave.OperationId);
+        var next = fax ? root.SaveFaxCommand : root.SaveLocalCommand;
+        await next.ExecuteAsync(); await next.ExecuteAsync();
+        await root.ReopenCommand.ExecuteAsync(); await root.RecoverCommand.ExecuteAsync();
+        Assert.Equal(first.OperationId, ports.RecoveredOperation);
+        Assert.Same(first, root.LastSaveResult);
+        Assert.Equal(0, ports.LocalSaves + ports.FaxSaves);
+        Assert.Equal(1, ports.Submits);
+    }
+
     [Fact]
     public async Task CopyRendersOnlyRequestedPagesAndSurvivesOriginalAndRemainderDisposal()
     {
@@ -259,19 +281,23 @@ public sealed class DocumentSaveSubsetDesktopTests
     private sealed class Desktop : IDocumentSaveStandInteraction
     {
         public bool HoldSubset, PublishOnCancel, FailAfterObservation, Unknown, HoldRemainder, FailDisposeOnce, Drained;
-        public int Submits, Disposals, Reopens, Recoveries;
+        public int Submits, Disposals, Reopens, Recoveries, LocalSaves, FaxSaves;
+        public Guid RecoveredOperation;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously), Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public DocumentSaveResult Observation = new(Guid.NewGuid(), DocumentSaveOutcome.Committed, DocumentSavePhase.Completed,
             new(11, 12), DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveIssue.None, [])
         { Backend = DocumentSaveBackend.SimulatorArchive };
-        public bool CanSaveFax => false; public bool IsAvailable => true; public bool CanSavePart => true;
+        public DocumentSaveResult NextSave = new(Guid.NewGuid(), DocumentSaveOutcome.Committed, DocumentSavePhase.Completed,
+            new(21, 22), DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveIssue.None, [])
+        { Backend = DocumentSaveBackend.SimulatorArchive };
+        public bool CanSaveFax => true; public bool IsAvailable => true; public bool CanSavePart => true;
         public bool CanOpenRemainder => SubsetResult?.IsComplete == true;
         public DocumentSaveResult? SubsetResult { get; private set; }
         public event EventHandler? Changed { add { } remove { } }
         public Task InitializeAsync(CancellationToken token) => Task.CompletedTask;
-        public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) => throw new NotSupportedException();
+        public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) { LocalSaves++; return Task.FromResult<DocumentSaveResult?>(NextSave); }
         public Task<bool> OpenFaxAsync(CancellationToken token) => throw new NotSupportedException();
-        public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token) => throw new NotSupportedException();
+        public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token) { FaxSaves++; return Task.FromResult<DocumentSaveResult?>(NextSave); }
         public async Task<DocumentSaveResult?> SavePartAsync(CancellationToken token)
         {
             Submits++;
@@ -287,7 +313,7 @@ public sealed class DocumentSaveSubsetDesktopTests
             try { if (HoldRemainder) await Release.Task.WaitAsync(token); }
             finally { Drained = true; }
         }
-        public Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) { Recoveries++; return Task.FromResult<DocumentSaveResult?>(original); }
+        public Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) { Recoveries++; RecoveredOperation = original.OperationId; return Task.FromResult<DocumentSaveResult?>(original); }
         public Task<bool> ReopenAsync(CancellationToken token) { Reopens++; return Task.FromResult(true); }
         public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token) => Task.FromResult(new EditingHostDecision(true));
         public ValueTask DisposeAsync() { Disposals++; if (FailDisposeOnce) { FailDisposeOnce = false; throw new IOException(); } return ValueTask.CompletedTask; }
