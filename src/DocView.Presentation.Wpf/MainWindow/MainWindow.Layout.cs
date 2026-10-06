@@ -97,7 +97,8 @@ internal sealed partial class MainWindow
         AddSplitter(legacyBody, true, 1, "Layout.DocumentSplitter"); AddSplitter(legacyBody, true, 3, "Layout.MessageSideSplitter");
         AddSplitter(legacyLeft, false, 3, "Layout.MessageListSplitter");
         legacyRight = new Grid(); AutomationProperties.SetAutomationId(legacyRight, "Layout.Document");
-        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
+        // The same minimum reserved by viewport fitting also bounds live pointer/keyboard resizing.
+        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 160 });
         legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 });
         var document = new DockPanel(); card.FontSize = 11; card.LineHeight = double.NaN; card.Margin = new Thickness(2); card.MaxHeight = 36;
         DockPanel.SetDock(card, Dock.Top); document.Children.Add(card); document.Children.Add(viewer); legacyRight.Children.Add(document);

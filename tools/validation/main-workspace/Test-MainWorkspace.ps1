@@ -6,10 +6,15 @@ No SQL writes, browser activation, cache activation or native save. Private TEMP
 Every wait is finite; the independent unchanged supervisor captures stalled state and owns process-tree cleanup.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,[switch]$BoundsOnly)
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-if(-not $ScenarioWorker){& "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 360 -StepTimeoutSeconds 35;return}
+if(-not $ScenarioWorker){
+ $previous=[Environment]::GetEnvironmentVariable('DOCVIEW_TEST_WORKSPACE_BOUNDS_ONLY','Process')
+ try{$env:DOCVIEW_TEST_WORKSPACE_BOUNDS_ONLY=if($BoundsOnly){'1'}else{'0'};& "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 360 -StepTimeoutSeconds 35}
+ finally{[Environment]::SetEnvironmentVariable('DOCVIEW_TEST_WORKSPACE_BOUNDS_ONLY',$previous,'Process')}
+ return
+}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$tools\Write-DocViewUiScenarioState.ps1"
 Add-Type @'
@@ -94,7 +99,27 @@ function MessageExtentHeight{
  return $list.Height
 }
 try{
- Launch;Record 'default-maximized'
+ Launch
+ if($env:DOCVIEW_TEST_WORKSPACE_BOUNDS_ONLY -eq '1'){
+  Act 'select' 'Document.1';Wait {(Find 'Preview.Next').Current.IsEnabled} 'bounds probe current image ready'
+  Placement 2;$splitter=Bounds 'Layout.MessageBottomSplitter';$delta=[int](140-$splitter.Top-$splitter.Height/2)
+  Drag 'Layout.MessageBottomSplitter' 0 $delta 'Messages.List' 'Height'
+  Wait {(Bounds 'Preview.ImageViewport').Height -gt 0} 'extreme bottom drag retains image surface'
+  Capture 'bounded-extreme-bottom-drag'
+  $root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal)
+  Wait {-not (Native).Zoomed} 'bounds probe native restored state';$root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(720,430)
+  Wait {[math]::Abs((Native).Width-720) -lt 3 -and (Bounds 'Preview.ImageViewport').Height -gt 0} 'extreme manual preference fits minimum'
+  Record 'extreme-manual-minimum';Capture 'bounded-minimum-after-extreme-drag'
+  $manual=(Profile).Layout.BottomMessageHeight
+  if($manual -lt 500){throw 'Expected a genuinely large manual bottom extent'}
+  CloseOwned
+  if([math]::Abs((Profile).Layout.BottomMessageHeight-$manual) -gt 2){throw 'Minimum close overwrote large manual preference'}
+  $checks.Add('extreme-drag-bounds-and-minimum-close-preserve-manual-intent')
+  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'geometry.json') $geometry
+  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;BoundsOnly=$true;Checks=$checks;NativeExitCodes=$exits;NativeInputVerified=$true})
+  return
+ }
+ Record 'default-maximized'
  if(-not (Native).Zoomed){throw 'Default window is not natively maximized'}
  $fraction=(Bounds 'Archive.Folders').Width/((Bounds 'Archive.Menu').Width-8)
  if([math]::Abs($fraction-.25) -gt .01){throw 'Default navigation fraction changed'}
