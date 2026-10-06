@@ -29,7 +29,10 @@ internal sealed partial class DocumentSaveStandDesktop
     {
         if (!actual.IsComplete || actual.Backend != DocumentSaveBackend.SimulatorArchive || actual.Identities is null)
             throw new InvalidOperationException("A complete standalone receipt is required.");
-        committedContent = await ((IDocumentContentReader)runtime!.Boundary).ReadAsync(runtime.Context, actual.Identities.DocumentId, token);
+        // An already completed publication remains observable even if the dialog's close cancelled its input.
+        // This separately bounded readonly request is still awaited by the root before dependency teardown.
+        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        committedContent = await ((IDocumentContentReader)runtime!.Boundary).ReadAsync(runtime.Context, actual.Identities.DocumentId, observation.Token);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -47,7 +50,7 @@ internal sealed partial class DocumentSaveStandDesktop
         var target = await current.ImageDeletion.ReadAsync(current.Context, original.Identities.DocumentId, token) ??
             throw new DocumentContentException("Выбранный документ недоступен.");
         if (printedForm && target.Properties.Values.TypeId != 1)
-            throw new DocumentContentException("Для этого типа документа печатная форма недоступна.");
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, current.Artifacts.RegisterImport);
         var picked = await picker.PickSourceAsync(token);
         if (picked is null) return null;

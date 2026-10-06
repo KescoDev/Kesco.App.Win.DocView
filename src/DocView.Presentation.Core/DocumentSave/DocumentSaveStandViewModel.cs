@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using DocView.Application;
 using DocView.Domain;
 using Microsoft.Extensions.Logging;
 
@@ -182,6 +183,8 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request; Notify();
         try { await action(request.Token); }
+        catch (DocumentSaveOperationException failure) when (failure.Issue == DocumentSaveIssue.CapabilityUnavailable)
+        { Status = "Выбранное действие недоступно на этом стенде."; }
         catch (OperationCanceledException) { Status = "Действие отменено. Состояние сохранения не сброшено."; }
         catch (Exception failure) { Failure(failure); Status = "Действие не завершено. Проверьте состояние и повторите действие."; }
         finally { active = null; Notify(); }

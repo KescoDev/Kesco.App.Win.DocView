@@ -180,7 +180,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
 
     private void Unknown()
     {
-        Result = new(Captured.OperationId, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
+        Result ??= new(Captured.OperationId, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
             Captured.Required, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
         { Backend = backend };
         Set(DocumentSaveDialogState.ReconciliationRequired, "Результат не подтверждён. Выполните проверку сохранения.");

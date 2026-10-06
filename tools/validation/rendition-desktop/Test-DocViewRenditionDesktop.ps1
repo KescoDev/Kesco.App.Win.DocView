@@ -113,7 +113,8 @@ function CloseRendition{
 }
 function PreserveCanonical{
     foreach($operation in @((Catalog).Operations)){
-        $name=([guid]$operation.OperationId).ToString('N')+'.'+$operation.Stage.Artifact.Format
+        $format=switch($operation.Stage.Artifact.Format){'Pdf'{'PDF'}'Tiff'{'TIF'}default{throw 'Unknown canonical format'}}
+        $name=([guid]$operation.OperationId).ToString('N')+'.'+$format
         $path=Join-Path (Join-Path $archiveRoot 'Saved') $name
         if(-not (Test-Path -LiteralPath $path -PathType Leaf)){throw 'Canonical publication missing'}
         if(-not $canonical.ContainsKey($path)){$canonical[$path]=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}

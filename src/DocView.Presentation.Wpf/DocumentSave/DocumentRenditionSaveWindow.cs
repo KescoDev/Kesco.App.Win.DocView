@@ -18,6 +18,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
 {
     private readonly DocumentRenditionSaveViewModel model;
     private readonly ILogger logger;
+    private readonly bool hasMain;
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Button accept = new() { Content = "OK", MinWidth = 87 };
     private readonly Button recovery = new() { Content = "Проверить…", MinWidth = 87 };
@@ -29,7 +30,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
         ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons)
     {
-        target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>();
+        target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>(); hasMain = target.MainImageId is not null;
         if (!model.IsSimulator || model.Captured.DestinationOrigin != target.Origin ||
             model.Captured.DestinationBaseline is not { } baseline || !baseline.HasSameRevision(target.Properties))
             throw new ArgumentException("Rendition view requires its exact captured stand target.");
@@ -79,7 +80,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         };
         right.Children.Add(new GroupBox { Header = "Описание", Content = description });
         var image = new StackPanel { Margin = new Thickness(6) };
-        image.Children.Add(new TextBlock { Text = $"Формат: {model.Captured.Selection.Format.ToString().ToUpperInvariant()}" });
+        image.Children.Add(new TextBlock { Text = $"Формат: {(model.Captured.Selection.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF")}" });
         var form = model.Captured.Intent.PrintedFormId;
         var matching = form is null ? 0 : target.Images.Count(value => value.PrintedFormId == form);
         image.Children.Add(new TextBlock
@@ -111,7 +112,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         rendering = true;
         try
         {
-            status.Text = model.Status; main.IsChecked = model.MakeMain; main.IsEnabled = model.CanSubmit;
+            status.Text = model.Status; main.IsChecked = model.MakeMain; main.IsEnabled = model.CanSubmit && hasMain;
             accept.Content = model.State == DocumentSaveDialogState.Completed ? "Закрыть" : "OK";
             accept.IsEnabled = model.CanSubmit || model.State == DocumentSaveDialogState.Completed;
             recovery.Visibility = model.State == DocumentSaveDialogState.ReconciliationRequired ? Visibility.Visible : Visibility.Collapsed;
