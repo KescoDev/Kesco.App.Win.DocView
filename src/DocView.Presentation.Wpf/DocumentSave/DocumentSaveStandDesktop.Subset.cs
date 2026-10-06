@@ -81,9 +81,20 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
         var content = await ((IDocumentContentReader)current.Boundary).ReadAsync(current.Context, original.Identities.DocumentId, token);
         var image = content?.Images.SingleOrDefault(value => value.ImageId == original.Identities.ImageId) ??
             throw new DocumentContentException("Сохранённое изображение недоступно.");
+        return await OpenArchivedEditorAsync(image, token);
+    }
+
+    /// <summary>Shares the exact current editor/window owner between receipt opening and fresh catalog selection.</summary>
+    private async Task<bool> OpenArchivedEditorAsync(DocumentImageMetadata image, CancellationToken token)
+    {
+        var current = runtime ?? throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
         if (savedEditor is { IsVisible: true } existing && existing.ViewModel.ArchiveKey == new DocumentEditingOwnerKey(current.Context, image))
         { existing.Activate(); return true; }
-        if (savedEditor is not null) { await savedEditor.CloseOwnedAsync(); savedEditor = null; }
+        if (savedEditor is { } previous)
+        {
+            if (!await previous.ViewModel.PrepareLeaveAsync(EditingLeaveReason.Navigation, token)) return false;
+            await previous.CloseOwnedAsync(); if (ReferenceEquals(savedEditor, previous)) savedEditor = null;
+        }
         if (pendingEditors.Count >= 8) throw new DocumentContentException("Завершите закрытие ранее открытых редакторов.");
         var lease = await host!.AcquireAsync(new(current.Context, image), token);
         var model = new DocumentEditorViewModel(lease, logging.CreateLogger<DocumentEditorViewModel>());

@@ -32,8 +32,7 @@ internal sealed partial class DocumentSaveStandDesktop
         // An already completed publication remains observable even if the dialog's close cancelled its input.
         // This separately bounded readonly request is still awaited by the root before dependency teardown.
         using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        committedContent = await ((IDocumentContentReader)runtime!.Boundary).ReadAsync(runtime.Context, actual.Identities.DocumentId, observation.Token);
-        Changed?.Invoke(this, EventArgs.Empty);
+        await RefreshChosenContentAsync(actual.Identities.DocumentId, observation.Token);
     }
 
     /// <inheritdoc />
@@ -49,6 +48,22 @@ internal sealed partial class DocumentSaveStandDesktop
             throw new DocumentContentException("Сохранение выбранного документа больше не подтверждено.");
         var target = await current.ImageDeletion.ReadAsync(current.Context, original.Identities.DocumentId, token) ??
             throw new DocumentContentException("Выбранный документ недоступен.");
+        return await ShowRenditionAsync(target, printedForm, token);
+    }
+
+    /// <inheritdoc />
+    public async Task<DocumentSaveResult?> SaveSelectedRenditionAsync(bool printedForm, CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested(); RequireWriteAdmission();
+        var target = await CurrentTargetAsync(token);
+        return await ShowRenditionAsync(target.Facts, printedForm, token);
+    }
+
+    /// <summary>Shares existing local-import review between verified receipt destinations and fresh catalog destinations.</summary>
+    private async Task<DocumentSaveResult?> ShowRenditionAsync(DocumentMergeFacts target, bool printedForm, CancellationToken token)
+    {
+        if (!IsAvailable || renditionWindow is not null) throw new InvalidOperationException("Rendition review unavailable.");
+        var current = runtime!;
         if (printedForm && target.Properties.Values.TypeId != 1)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, current.Artifacts.RegisterImport);

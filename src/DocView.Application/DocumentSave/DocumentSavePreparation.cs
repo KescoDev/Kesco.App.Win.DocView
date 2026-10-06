@@ -94,10 +94,11 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         return cleanup.WaitAsync(token);
     }
 
-    /// <summary>Transfers quiescent stand subset preparations to their independently verified durable stage before runtime shutdown.</summary>
+    /// <summary>Transfers quiescent stand shared-editing preparations to their independently verified durable stage before runtime shutdown.</summary>
     /// <remarks>Only StandDocumentSaveRuntime calls this after desktop commands and views drain. The first
     /// result remains unknown/partial: no journal, dispatch, finalization or stage cleanup is performed.
-    /// Native and other preparations are untouched. Exact journal/artifact/target/backend agreement and
+    /// Native and other preparations are untouched. The historical method name also covers full-page captures.
+    /// Exact journal/artifact/target/backend agreement and
     /// physical stage verification are required before temporary output leases can be released. The separate
     /// remainder owner still verifies/transfers its own durable companion. Active encoding, missing evidence
     /// and failed disposal retain ownership for explicit retry. Caller owns the task; no UI context is required.</remarks>
@@ -108,7 +109,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         using var requestScope = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var transferToken = requestScope.Token;
         Entry[] retained;
-        lock (sync) retained = entries.Values.Where(entry => entry.Request.Selection.RetainPageRemainder &&
+        lock (sync) retained = entries.Values.Where(entry =>
             entry.Request.Source is EditingDocumentSaveSource { Baseline.Origin: SimulatorDocumentContext }).ToArray();
         foreach (var entry in retained)
         {
@@ -120,12 +121,15 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             var observed = await journal.ReadAsync(request.OperationId, transferToken).ConfigureAwait(false) ??
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
             DocumentSaveJournalRules.Validate(observed);
+            var expected = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } baseline
+                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false)
+                : new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+                    request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
             if (observed.OperationId != request.OperationId || observed.ActorId != request.ActorId ||
                 observed.ArchiveId != request.Intent.ArchiveId || observed.Mode != request.Intent.Mode ||
                 observed.TargetDocumentId != request.Intent.DocumentId || observed.TargetImageId != request.Intent.ImageId ||
                 observed.Required != request.Required || observed.Artifact != artifact || observed.Backend != DocumentSaveBackend.SimulatorArchive ||
-                observed.ExpectedImage != new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
-                    request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument))
+                observed.ExpectedImage != expected)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
             if (observed.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted))
             {

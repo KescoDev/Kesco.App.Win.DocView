@@ -21,7 +21,10 @@ internal sealed partial class DocumentSaveStandDesktop
         token.ThrowIfCancellationRequested();
         bool selected = recoveryDemo || subsetResponseLoss == SubsetResponseLoss.First && subsetFirstActive ||
             subsetResponseLoss == SubsetResponseLoss.Second && subsetSecondActive ||
-            renditionResponseLoss && renditionOperation == operationId;
+            renditionResponseLoss && renditionOperation == operationId || workflowResponseLoss == WorkflowResponseLoss.Save && workflowSaving;
+        if (point == StandSaveFaultPoint.ImageDeleteAfterPublish && workflowResponseLoss == WorkflowResponseLoss.Delete &&
+            workflowDeletingOperation == operationId && Interlocked.Exchange(ref responseLost, 1) == 0)
+            throw new IOException("Injected standalone lost deletion response.");
         if (point == StandSaveFaultPoint.CatalogPublished && selected && Interlocked.Exchange(ref responseLost, 1) == 0)
             throw new IOException("Injected standalone lost response.");
         return Task.CompletedTask;
@@ -94,6 +97,7 @@ internal sealed partial class DocumentSaveStandDesktop
     /// <summary>Closes actual views and drains borrowed service users before their owners; failed disposal remains explicitly retryable.</summary>
     private async Task DrainRuntimeAsync()
     {
+        await DrainImageWorkflowViewsAsync();
         if (renditionWindow is not null) { await renditionWindow.CloseOwnedAsync(); renditionWindow = null; }
         await DrainSubsetViewsAsync();
         if (recoveryWindow is not null) { await recoveryWindow.CloseOwnedAsync(); recoveryWindow = null; }

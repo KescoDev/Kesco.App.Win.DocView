@@ -39,6 +39,8 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
     /// <summary>Owns an existing-target rendition review authorized by the exact completed stand receipt.</summary>
     Task<DocumentSaveResult?> SaveRenditionAsync(DocumentSaveResult original, bool printedForm, CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Owns rendition/printed review for a freshly chosen catalog target, without inventing an originating save receipt.</summary>
+    Task<DocumentSaveResult?> SaveSelectedRenditionAsync(bool printedForm, CancellationToken token) => throw new NotSupportedException();
     /// <summary>Opens only the exact image supplied by a complete originating standalone receipt.</summary>
     Task<bool> OpenSavedAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException();
     /// <summary>Owns stable-page selection and the existing save review, retaining the actual first result.</summary>
@@ -51,13 +53,31 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<bool> ReopenAsync(CancellationToken token) => throw new NotSupportedException("Runtime reopen is unavailable.");
     /// <summary>Resolves shared drafts before teardown; refusal preserves their owners/windows.</summary>
     Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token);
+    /// <summary>Exact current target chosen through the bounded stand browser, separate from operation recovery.</summary>
+    DocumentSaveTargetSelection? SelectedTarget => null;
+    /// <summary>Live archived shared editor has a capture-capable current graph.</summary>
+    bool CanSaveAll => false;
+    /// <summary>Chosen current image is the exact live editor source for supported standalone replacement.</summary>
+    bool CanReplaceImage => false;
+    /// <summary>Last deletion observation retained before failed window cleanup.</summary>
+    DocumentImageDeletionResult? DeletionObservation => null;
+    /// <summary>Owns lazy target selection; Cancel leaves previous selection unchanged.</summary>
+    Task<bool> ChooseTargetAsync(CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Opens the selected exact current image through the shared editing host.</summary>
+    Task<bool> OpenTargetAsync(CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Captures all included pages once for new-document save or supported same-image stand replacement.</summary>
+    Task<DocumentSaveResult?> SaveAllAsync(bool replace, CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Owns the exact selected deletion view, confirmation, reservation and actual response.</summary>
+    Task<DocumentImageDeletionResult?> DeleteTargetAsync(CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Reopens the original deletion request and observes only exact historical proof, never another mutation.</summary>
+    Task<DocumentImageDeletionResult?> RecoverDeletionAsync(DocumentImageDeletionResult original, CancellationToken token) => throw new NotSupportedException();
 }
 
 /// <summary>Portable development desktop commands/status and retryable close, independent of WPF and runtime implementations.</summary>
 /// <remarks>One active command owns a fifteen-minute interaction scope. Close cancels/joins commands before
 /// finite draft review and disposes composition only after approval. Refusal restores admission. Caller
 /// owns tasks and closes the actual view only after success; no automatic source discard/checkpoint.</remarks>
-public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly IDocumentSaveStandInteraction interaction;
     private readonly ILogger logger;
@@ -73,10 +93,12 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         SaveLocalCommand = Command(ct => WriteAsync(interaction.SaveLocalAsync, ct), () => initialized && interaction.IsAvailable);
         OpenFaxCommand = Command(async ct => { if (await interaction.OpenFaxAsync(ct)) Status = "Тестовый факс открыт."; }, () => initialized && interaction.IsAvailable);
         SaveFaxCommand = Command(ct => WriteAsync(interaction.SaveFaxAsync, ct), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
-        SaveRenditionCommand = Command(ct => WriteAsync(t => interaction.SaveRenditionAsync(ExistingTargetResult!, false, t), ct),
-            () => initialized && interaction.IsAvailable && ExistingTargetResult is not null);
-        SavePrintedFormCommand = Command(ct => WriteAsync(t => interaction.SaveRenditionAsync(ExistingTargetResult!, true, t), ct),
-            () => initialized && interaction.IsAvailable && ExistingTargetResult is not null);
+        SaveRenditionCommand = Command(ct => WriteAsync(t => interaction.SelectedTarget is null
+            ? interaction.SaveRenditionAsync(ExistingTargetResult!, false, t) : interaction.SaveSelectedRenditionAsync(false, t), ct),
+            () => initialized && interaction.IsAvailable && (ExistingTargetResult is not null || interaction.SelectedTarget is not null));
+        SavePrintedFormCommand = Command(ct => WriteAsync(t => interaction.SelectedTarget is null
+            ? interaction.SaveRenditionAsync(ExistingTargetResult!, true, t) : interaction.SaveSelectedRenditionAsync(true, t), ct),
+            () => initialized && interaction.IsAvailable && (ExistingTargetResult is not null || interaction.SelectedTarget is not null));
         OpenSavedCommand = Command(async ct =>
         {
             if (await interaction.OpenSavedAsync(LastSaveResult!, ct)) Status = "Сохранённое изображение открыто в редакторе.";
@@ -100,7 +122,8 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         {
             if (await interaction.ReopenAsync(ct)) Status = "Стенд переоткрыт. Проверьте прежнее сохранение.";
             else Status = "Переоткрытие отменено. Черновики сохранены.";
-        }, () => initialized && LastSaveResult is not null);
+        }, () => initialized && (LastSaveResult is not null || LastDeletionResult is not null));
+        InitializeImageWorkflowCommands();
         interaction.Changed += InteractionChanged;
     }
 
@@ -166,9 +189,9 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     /// no new owner, publication or retry is created while an originating result/companion needs resolution.</remarks>
     private async Task WriteAsync(Func<CancellationToken, Task<DocumentSaveResult?>> write, CancellationToken token, bool subset = false)
     {
-        if (!IsResolvedObservation(LastSaveResult) || interaction.HasPendingRemainder)
+        if (!IsResolvedObservation(LastSaveResult) || interaction.HasPendingRemainder || HasUnresolvedDeletion)
         {
-            Status = "Новое сохранение недоступно. Проверьте предыдущее сохранение и завершите работу с остатком, если он есть.";
+            Status = "Новое сохранение недоступно. Проверьте предыдущее сохранение или удаление и завершите работу с остатком, если он есть.";
             return;
         }
         try { Saved(await write(token)); }
@@ -207,6 +230,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     private void Notify()
     {
         ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
+        NotifyImageWorkflowCommands();
         foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, SaveRenditionCommand, SavePrintedFormCommand, OpenSavedCommand, SavePartCommand, RemainderCommand, RecoverCommand, ReopenCommand })
             if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged);
     }
@@ -233,6 +257,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         {
             await Task.WhenAll(InitializeCommand.ExecutionTask, SaveLocalCommand.ExecutionTask, OpenFaxCommand.ExecutionTask, SaveFaxCommand.ExecutionTask,
                 SaveRenditionCommand.ExecutionTask, SavePrintedFormCommand.ExecutionTask, OpenSavedCommand.ExecutionTask, SavePartCommand.ExecutionTask, RemainderCommand.ExecutionTask, RecoverCommand.ExecutionTask, ReopenCommand.ExecutionTask);
+            await JoinImageWorkflowCommandsAsync();
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             var decision = await interaction.PrepareShutdownAsync(deadline.Token);
             if (!decision.Allowed) { Status = decision.Error.Length == 0 ? "Закрытие отменено. Черновик сохранён." : decision.Error; return; }
@@ -241,6 +266,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
             await RecoverCommand.DisposeAsync(); await ReopenCommand.DisposeAsync();
             await SaveRenditionCommand.DisposeAsync(); await SavePrintedFormCommand.DisposeAsync();
             await OpenSavedCommand.DisposeAsync(); await SavePartCommand.DisposeAsync(); await RemainderCommand.DisposeAsync();
+            await DisposeImageWorkflowCommandsAsync();
             closed = true; allowed = true;
         }
         catch (Exception failure) { Failure(failure); Status = "Стенд не закрыт. Разрешите незавершённые действия и повторите закрытие."; }

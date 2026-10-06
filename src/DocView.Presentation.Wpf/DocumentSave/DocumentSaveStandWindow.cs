@@ -41,6 +41,16 @@ internal sealed class DocumentSaveStandWindow : Window
         Add("Остаток…", "Remainder", model.RemainderCommand);
         Add("Добавить изображение…", "Rendition", model.SaveRenditionCommand);
         Add("Печатная форма…", "PrintedForm", model.SavePrintedFormCommand);
+        Add("Выбрать изображение…", "ChooseTarget", model.ChooseTargetCommand);
+        Add("Открыть выбранное…", "OpenTarget", model.OpenTargetCommand);
+        Add("Сохранить всё как документ…", "SaveAll", model.SaveAllCommand);
+        Add("Сохранить изменения…", "ReplaceImage", model.ReplaceImageCommand);
+        Add("Удалить изображение…", "DeleteImage", model.DeleteImageCommand);
+        Add("Проверить удаление…", "DeletionRecovery", model.RecoverDeletionCommand);
+        var selected = new TextBlock { Margin = new Thickness(16, 0, 16, 6) };
+        selected.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.SelectedTargetCaption)));
+        AutomationProperties.SetAutomationId(selected, "Save.Stand.SelectedTarget");
+        DockPanel.SetDock(selected, Dock.Top); root.Children.Add(selected);
         var content = new ListBox { Margin = new Thickness(16) };
         VirtualizingPanel.SetIsVirtualizing(content, true); VirtualizingPanel.SetVirtualizationMode(content, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(content, true);

@@ -20,6 +20,11 @@ public sealed partial class StandDocumentSaveBoundary
                 var decision = Review(current.State, request, existingOperation: false).Check(request);
                 if (decision != DocumentSaveIssue.None) throw new DocumentSaveOperationException(decision);
                 if (stage.Artifact.Format != request.Selection.Format) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+                if (request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source is EditingDocumentSaveSource editing)
+                {
+                    var registry = Volatile.Read(ref editingRegistry) ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+                    replacementReservation = await registry.ReserveEditingReplacementAsync(editing, ct).ConfigureAwait(false);
+                }
                 if (request.Intent.PrintedFormId is { } form && request.Intent.DocumentId is { } target &&
                     current.State.Images.Any(value => value.Metadata.DocumentId == target && value.Metadata.PrintedFormId == form))
                 {

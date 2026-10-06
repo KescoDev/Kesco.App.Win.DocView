@@ -49,7 +49,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
             1, 1, new(true, [new(1, true, false, [7]), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
             Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
             Path.Combine(temporary, "docview-save-artifacts-" + scope))
-        { Fault = recoveryDemo || subsetResponseLoss != SubsetResponseLoss.None || renditionResponseLoss ? LoseOneResponseAsync : null };
+        { Fault = recoveryDemo || subsetResponseLoss != SubsetResponseLoss.None || renditionResponseLoss || workflowResponseLoss != WorkflowResponseLoss.None ? LoseOneResponseAsync : null };
         var opened = await StandDocumentSaveRuntime.OpenAsync(capturedOptions, logging, token);
         try
         {
@@ -169,7 +169,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
     /// <summary>Defends direct platform entry points as well as portable commands; retained evidence is never replaced to bypass recovery.</summary>
     private void RequireWriteAdmission()
     {
-        if (!DocumentSaveStandViewModel.IsResolvedObservation(saveObservation) || HasPendingRemainder)
+        if (!DocumentSaveStandViewModel.IsResolvedObservation(saveObservation) || HasPendingRemainder || deletionObservation is { IsComplete: false })
             throw new InvalidOperationException("Resolve the originating save and retained remainder before another write.");
     }
     private void FaxChanged(object? sender, PropertyChangedEventArgs args) => Changed?.Invoke(this, EventArgs.Empty);

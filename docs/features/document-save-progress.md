@@ -1,5 +1,19 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+## A-DEV-04: connected target/edit/save/delete — implementation in progress
+
+[Assignment](agent-a-image-workflow-assignment.md) recorded before implementation,
+coordinator base0cab81e. Bounded metadata target browser, shared live SaveAll,
+supported stand same-image replacement, exact image-deletion/recovery desktop and
+cross-operation C1 admission are composed in the standalone root. Preparation
+shutdown handoff now also verifies full stand editing captures before releasing
+temporary output to the existing durable stage; source dirty state is not reset.
+Release build passes,0warnings/errors. New meaningful tests and connected local/UNC
+GUI follow the whole logic/UI implementation; no runtime completion is claimed yet.
+All49 B-reserved views/frozen support and native/browser/B14/DataAccess gates remain
+unchanged. B13.01/B13.02 stay InProgress; later handoff will name actual checked
+source/results and exact remaining production capabilities.
+
 ## A-DEV-02: existing rendition / printed replacement desktop, 06.10.2026
 
 Reviewed C1 correction was accepted by the coordinator in

@@ -3152,3 +3152,13 @@ read/write patterns, поля, процедуры, транзакции и produ
 Проверка: pre-fix 4/4 failures `165d80b`, portable interleaved local/fax и
 late-result/cleanup/cancel/reopen, real-worker local/marked UNC P→Q вместе с полной
 14-case матрицей; точные результаты — в correction handoff после прогона.
+
+A-DEV-04,06.10.2026: то же правило применяется между сохранением и удалением
+изображений в standalone root. Результат удаления имеет собственный тип и точный
+captured request; unconfirmed submitted deletion не заменяется новым save/delete,
+а unresolved save/remainder не вытесняется удалением. Recovery читает только
+историческое доказательство, без replay/физической очистки. Rejected deletion
+сам по себе не доказывает отсутствие прежних эффектов и hold не снимает.
+План до реализации: [connected image workflow](features/agent-a-image-workflow-assignment.md).
+Это расширение клиентского admission того же DIV, без изменения SQL/server-visible
+patterns. Сборка подтверждена; runtime/GUI этого среза пока не заявлены проверенными.

@@ -30,11 +30,14 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
         ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons)
     {
-        target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>(); hasMain = target.MainImageId is not null;
+        target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>();
+        bool replacement = model.Captured.Intent.Mode == DocumentSaveMode.ReplaceImage;
+        hasMain = !replacement && target.MainImageId is not null;
+        if (replacement) main.Visibility = Visibility.Collapsed;
         if (!model.IsSimulator || model.Captured.DestinationOrigin != target.Origin ||
             model.Captured.DestinationBaseline is not { } baseline || !baseline.HasSameRevision(target.Properties))
             throw new ArgumentException("Rendition view requires its exact captured stand target.");
-        Title = "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
+        Title = replacement ? "Сохранение изменений изображения" : "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false; Background = SystemColors.ControlBrush; FontSize = 12;
         Id(this, "Window");
@@ -85,7 +88,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         var matching = form is null ? 0 : target.Images.Count(value => value.PrintedFormId == form);
         image.Children.Add(new TextBlock
         {
-            Text = form is null ? "Добавление нового изображения" : matching == 0
+            Text = replacement ? $"Замена изображения {model.Captured.Intent.ImageId}. Черновик сохраняется отдельно." : form is null ? "Добавление нового изображения" : matching == 0
             ? $"Первое изображение печатной формы {form}" : $"Печатная форма {form}: замена всех изображений ({matching})",
             TextWrapping = TextWrapping.Wrap
         });
