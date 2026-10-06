@@ -74,6 +74,8 @@ internal sealed partial class MainWindow
         Add(ActionButton("В архив документов", "Catalog.Goto", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId)), "Перейти в архив документов");
         Add(ActionButton("В рабочую папку", "Archive.GotoWork", () => (model.SelectedFolder ?? model.Folders.FirstOrDefault()) is { } folder ? workspace.SelectAsync(folder) : Task.CompletedTask), "Перейти к документам в работе");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
+        // This preview creates its own fresh band; command state remains owned by the surface, not the shell.
+        if (contentSurface?.HostCommandBand is { } viewerCommands) { Separate(); tools.Children.Add(viewerCommands); }
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);

@@ -311,6 +311,8 @@ internal sealed partial class MainWindow : Window
         StateChanged += (_, _) => { if (archiveLoaded) UpdateState(); };
         PreviewKeyDown += async (_, e) =>
         {
+            if (closing) return;
+            if (contentSurface is { } surface && await surface.TryHandlePageNavigationAsync(e)) return;
             if (e.Key == Key.F5) { e.Handled = true; await ((AsyncUiCommand)refresh.Command).ExecuteAsync(); }
             if (e.Key == Key.F3) { e.Handled = true; await ((AsyncUiCommand)searchDocuments.Command).ExecuteAsync(); }
             if (e.Key == Key.F4) { e.Handled = true; if (groupingButton?.Command is AsyncUiCommand grouping) await grouping.ExecuteAsync(); }
@@ -478,7 +480,7 @@ internal sealed partial class MainWindow : Window
         contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
             stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null,
-            embeddedRuntime: editingResources as DocumentEditingRuntime);
+            embeddedRuntime: editingResources as DocumentEditingRuntime, hostCommands: true);
         if (contentSurface.InlineEditor is { } pane) workspace.ConfigureNavigationGuard(pane.PrepareNavigationAsync, logger);
         return contentSurface;
     }

@@ -14,7 +14,7 @@ internal sealed partial class DocumentWindow
     private Window? activeAction;
     private Task actionTask = Task.CompletedTask;
     private bool actionHeld;
-    private void ConfigureActions(StackPanel toolbar,
+    private void ConfigureActions(Panel toolbar,
         Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? properties,
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? forms, Action<int>? publish)
     {
