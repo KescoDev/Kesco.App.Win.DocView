@@ -14,6 +14,8 @@ internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
     internal SearchDecisionWindow(string prompt, string details = "")
     {
         Title = "Поиск документа"; Width = details.Length == 0 ? 430 : 520; Height = details.Length == 0 ? 165 : 300;
+        LegacyParityVisuals.Dialog(this);
+        if (details.Length == 0) { SizeToContent = SizeToContent.Height; MinHeight = 140; MaxHeight = 420; }
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize;
         AutomationProperties.SetAutomationId(this, "Found.Decision.Window");
         var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;

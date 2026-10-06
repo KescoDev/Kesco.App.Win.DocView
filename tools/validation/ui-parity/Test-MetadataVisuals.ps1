@@ -9,20 +9,22 @@ Waits for a foreign DocView/GUI driver before starting and checks driver occupan
 Builds a private host under ignored checkout bin; artifacts must use a fresh TEMP directory.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[string]$SourceRepository,[switch]$ScenarioWorker)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[string]$SourceRepository,[ValidateSet('all','corrections','links','types','employees')][string]$Only='all',[switch]$ScenarioWorker)
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $repository=[IO.Path]::GetFullPath((Join-Path $tools '..'))
 if(-not $ScenarioWorker){
  $previous=$env:DOCVIEW_B_UI02_SOURCE_REPOSITORY
+ $previousOnly=$env:DOCVIEW_B_UI02_ONLY
  try{
   if(-not $SourceRepository){$SourceRepository=$repository}
   $env:DOCVIEW_B_UI02_SOURCE_REPOSITORY=[IO.Path]::GetFullPath($SourceRepository)
-  while(@(Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.ProcessName -like 'DocView*' -or $_.ProcessName -like '*WindowDriver*'}).Count -gt 0){
+  $env:DOCVIEW_B_UI02_ONLY=$Only
+  while(@(Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.ProcessName -in @('DocView','DocView.Presentation.Wpf','DocView.UiAutomation','DocView.RuleVisualProbe','DocView.MetadataVisualProbe') -or $_.ProcessName -like '*WindowDriver*'}).Count -gt 0){
    Write-Host 'Waiting for the other DocView/GUI driver owner to release the stand.'; Start-Sleep -Seconds 10
   }
   & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 480 -StepTimeoutSeconds 90
- }finally{$env:DOCVIEW_B_UI02_SOURCE_REPOSITORY=$previous}
+ }finally{$env:DOCVIEW_B_UI02_SOURCE_REPOSITORY=$previous;$env:DOCVIEW_B_UI02_ONLY=$previousOnly}
  return
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -92,7 +94,7 @@ try{
   Success=$true;SourceSha=(& git -C $sourceRepository rev-parse HEAD);TrackedSourceClean=(-not (& git -C $sourceRepository status --porcelain --untracked-files=no));
   BinaryFingerprints=$fingerprints;ProbeSourceSha256=(Get-FileHash -LiteralPath $source).Hash;ScriptSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;
   ProbeBinarySha256=(Get-FileHash -LiteralPath $exe).Hash;Owner=$identity;FinishedUtc=[DateTime]::UtcNow.ToString('o');NativeExitCode=$process.ExitCode;NormalExit=$true;OwnedCleanup='views closed; models disposed; host exited';
-  Phases=$phases;NativeTabOrder=@('FolderRule.Name','FolderRule.Mode.Received','FolderRule.Mode.Sent','FolderRule.Save','FolderRule.Cancel','FolderRule.Condition.SenderId');
+  Phases=$phases;NativeTabOrder=if($plan -contains 'rule-minimum'){@('FolderRule.Name','FolderRule.Mode.Received','FolderRule.Mode.Sent','FolderRule.Save','FolderRule.Cancel','FolderRule.Condition.SenderId')}else{@()};
   Fixture='HOST_SYNTHETIC real views/public ports; no SQL';MatchedLegacyRuntime=$false;VisualInspection='pending';PropertyWrites=$result.PropertyWrites
  })
 }finally{

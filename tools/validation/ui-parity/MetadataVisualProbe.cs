@@ -34,6 +34,7 @@ internal static class MetadataVisualProbe
     private static Button anchor = null!;
     private static readonly List<object> measured = [];
     private static string currentPhase = "startup", failedInvariant = "";
+    private static string only = "all";
     private static int propertyWrites;
     private static readonly DocumentReadContext Scope = new DocumentNodeContext(1);
     private static readonly DateTime Audit = new(2026, 10, 3, 12, 0, 0, DateTimeKind.Utc);
@@ -43,8 +44,10 @@ internal static class MetadataVisualProbe
     [STAThread]
     private static int Main(string[] args)
     {
-        directory = args[0]; SetProcessDpiAwarenessContext(new IntPtr(-4));
-        Json("phase-plan.json", Phases);
+        directory = args[0]; only = Environment.GetEnvironmentVariable("DOCVIEW_B_UI02_ONLY") ?? "all";
+        SetProcessDpiAwarenessContext(new IntPtr(-4));
+        string[] plan = only switch { "corrections" => ["links-long", "types-empty", "types-no-search-flags", "employees-inline-hints"], "links" => ["links-long"], "types" => ["types-empty", "types-no-search-flags"], "employees" => ["employees-inline-hints"], _ => Phases };
+        Json("phase-plan.json", plan);
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         anchor = new Button { Content = "HOST_SYNTHETIC", Width = 160, Height = 24 };
         owner = new Window { Title = "B metadata synthetic fixture", Content = anchor, Width = 500, Height = 100, Left = 100, Top = 100 };
@@ -52,10 +55,17 @@ internal static class MetadataVisualProbe
         {
             try
             {
+                if (only == "corrections") { await Links(); await Types(); await Employees(); }
+                else if (only == "links") await Links();
+                else if (only == "types") await Types();
+                else if (only == "employees") await Employees();
+                else
+                {
                 await Properties(); await Rights();
                 await Prompt("property-number-warning", "DocumentPropertyDecisionWindow", "AskAsync", "Properties.Confirm.NoNumber", DocumentPropertyIssue.MissingNumber);
                 await Prompt("property-country-warning", "DocumentPropertyDecisionWindow", "AskAsync", "Properties.Confirm.Cancel", DocumentPropertyIssue.CountryMismatch);
                 await Role(); await Links(); await Similar(); await Rule(); await Types(); await Employees(); await Intervals(); await Decisions(); await Share(); await SourceSearch();
+                }
                 Json("probe-result.json", new { Success = true, Kind = "HOST_SYNTHETIC", Phases = measured, PropertyWrites = propertyWrites, SqlUsed = false });
                 owner.Close(); application.Shutdown(0);
             }
@@ -168,7 +178,7 @@ internal static class MetadataVisualProbe
     {
         using var catalog = Catalog(); Func<Window, SearchEmployeeChooserRequest, CancellationToken, Task<IReadOnlyList<LookupEntry>?>> chooser = (_, _, _) => Task.FromResult<IReadOnlyList<LookupEntry>?>(null);
         var window = Create("SearchEmployeesWindow", Option("Document.ChangedBy"), Browser(catalog), chooser); window.Show();
-        await Task.Yield(); var input = Find<TextBox>(window, "Found.Employees.TextFirst"); input.Focus(); input.Text = "Тест";
+        await Task.Yield(); window.Activate(); var input = Find<TextBox>(window, "Found.Employees.TextFirst"); input.Focus(); input.Text = "Тест";
         await Until(() => PopupSources().Any());
         await Phase("employees-inline-hints", window, "Found.Employees.Cancel"); await Until(() => !window.IsVisible);
     }
@@ -236,6 +246,7 @@ internal static class MetadataVisualProbe
             return new { Id = AutomationProperties.GetAutomationId(x), Right = bounds.Right, ViewportWidth = presenter.ActualWidth, ScrollbarGap = scrollbarLeft - buttonRight, FullyVisibleHorizontally = bounds.Left >= 0 && bounds.Right <= presenter.ActualWidth + 0.5 };
         }).ToArray();
         var popupHandles = id == "employees-inline-hints" ? PopupSources().Select(x => x.Handle.ToInt64()).ToArray() : [];
+        Require(id != "employees-inline-hints" || popupHandles.Length == 1, "Real employee hint popup remains visible at capture");
         var state = new { Phase = id, Kind = "HOST_SYNTHETIC", WindowHandle = handle.ToInt64(), PopupHandles = popupHandles, CloseId = closeId, Dpi = GetDpiForWindow(handle), ClientWidth = client.Right - client.Left, ClientHeight = client.Bottom - client.Top, CurrentCulture = System.Globalization.CultureInfo.CurrentCulture.Name, Geometry = "Public host geometry preset for paired rendering; not normal application defaults", ChooserEdges = chooserEdges, Controls = controls };
         measured.Add(state); Json(id + ".json", state); File.WriteAllText(Path.Combine(directory, id + ".ready"), "ready");
         await Until(() => File.Exists(Path.Combine(directory, id + ".release")), 60);
@@ -247,7 +258,7 @@ internal static class MetadataVisualProbe
     { var watch = Stopwatch.StartNew(); while (!condition()) { if (watch.Elapsed.TotalSeconds >= seconds) throw new TimeoutException("Synthetic phase deadline"); await Task.Delay(25); } }
     private static IEnumerable<DependencyObject> Ancestors(DependencyObject child)
     { for (var parent = VisualTreeHelper.GetParent(child); parent is not null; parent = VisualTreeHelper.GetParent(parent)) yield return parent; }
-    private static IEnumerable<HwndSource> PopupSources() => PresentationSource.CurrentSources.OfType<HwndSource>().Where(x => x.RootVisual is not Window && x.RootVisual is UIElement { IsVisible: true });
+    private static IEnumerable<HwndSource> PopupSources() => PresentationSource.CurrentSources.OfType<HwndSource>().Where(x => !x.IsDisposed && x.RootVisual is UIElement { IsVisible: true } root && All<ListBox>(root).Any(list => AutomationProperties.GetAutomationId(list).StartsWith("Found.Employees.Hints", StringComparison.Ordinal) && list.IsVisible && list.Items.Count > 0));
     private static void Require(bool condition, string invariant) { if (!condition) { failedInvariant = invariant; throw new InvalidOperationException(invariant); } }
     private static void Json(string file, object value) => File.WriteAllText(Path.Combine(directory, file), JsonSerializer.Serialize(value));
     private static SearchEditorOption Option(string name, IReadOnlyDictionary<string, string>? attributes = null) => new(0, name, attributes ?? new Dictionary<string, string>(), false);

@@ -69,7 +69,8 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         save = Button("Сохранить", "FolderRule.Save", async () =>
         { long version = controller.SavedVersion; await controller.SaveAsync(draft); if (!closing && controller.SavedVersion > version) Close(); });
         buttons.Children.Add(save); buttons.Children.Add(Button("Отмена", "FolderRule.Cancel", () => { Close(); return Task.CompletedTask; }));
-        var conditionScroll = new ScrollViewer { Content = conditions, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        // Reserve space inside the scrollbar edge so Auto-width choosers remain fully visible at minimum width.
+        var conditionScroll = new ScrollViewer { Content = conditions, Padding = new Thickness(0, 0, 8, 0), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(conditionScroll, 1); panel.Children.Add(conditionScroll);
         BuildConditions(); controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(); Render();
     }

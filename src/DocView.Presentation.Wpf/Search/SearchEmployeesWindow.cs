@@ -62,7 +62,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
             var browse = new Button { Content = draft.TwoLists ? second ? "Сотрудник…" : "От…" : "Поиск…", Width = 72, Height = 23, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top }; block.Children.Add(browse);
             var text = new TextBox { Height = 20, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0), MaxLength = 4000 }; Grid.SetColumn(text, 1); block.Children.Add(text);
             AutomationProperties.SetAutomationId(text, "Found.Employees.Text" + suffix); AutomationProperties.SetAutomationId(browse, "Found.Employees.Browse" + suffix);
-            var hints = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), MaxHeight = 160, MinWidth = 220 }; TypeSelectionWindow.Virtualize(hints);
+            var hints = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), Width = inputWidth - 80, MaxHeight = 160, MinWidth = 220 }; TypeSelectionWindow.Virtualize(hints);
             var popup = new Popup { PlacementTarget = text, Placement = PlacementMode.Bottom, StaysOpen = false, Child = new Border { Background = SystemColors.WindowBrush, BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1), Child = hints } }; popups.Add(popup);
             AutomationProperties.SetAutomationId(hints, "Found.Employees.Hints" + suffix);
             input.PropertyChanged += (_, _) =>

@@ -35,6 +35,7 @@ internal sealed class DocumentLinksWindow : Window
         Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false)
     {
         this.controller = controller; this.openDocument = openDocument; Title = "Связи документа"; Width = 296; Height = 200; FontSize = 11;
+        LegacyParityVisuals.Dialog(this);
         this.publish = publish; editor = editorFactory?.Invoke(this);
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.Manual;
         AutomationProperties.SetAutomationId(this, "Links.Window");
@@ -59,6 +60,12 @@ internal sealed class DocumentLinksWindow : Window
         AutomationProperties.SetAutomationId(tree, "Links.Tree"); panel.Children.Add(tree);
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
+        // The standard TreeViewItem measures its header Auto column with infinite width.
+        // Bound the existing wrapped caption inside this fixed-width popup; keep scrolling for deeper levels.
+        var caption = LegacyParityVisuals.WrappedCaption();
+        caption.VisualTree.SetValue(TextBlock.MaxWidthProperty, 230d);
+        style.Setters.Add(new Setter(HeaderedItemsControl.HeaderTemplateProperty, caption));
+        style.Setters.Add(new Setter(HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         style.Setters.Add(new Setter(ItemsControl.ItemsSourceProperty, new Binding(nameof(DocumentLinkPopupNode.Children))));
         style.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(DocumentLinkPopupNode.IsExpanded)) { Mode = BindingMode.TwoWay }));
         style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentLinkPopupNode.AutomationId))));
@@ -67,6 +74,7 @@ internal sealed class DocumentLinksWindow : Window
         results.Setters.Add(new Setter(ForegroundProperty, Brushes.RoyalBlue)); style.Triggers.Add(results); tree.Resources[typeof(TreeViewItem)] = style;
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(tree, new VirtualizationCacheLength(0)); ScrollViewer.SetCanContentScroll(tree, true);
+        ScrollViewer.SetHorizontalScrollBarVisibility(tree, ScrollBarVisibility.Auto);
         tree.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(async (_, args) =>
         { if (!closing && args.OriginalSource is TreeViewItem { DataContext: DocumentLinkPopupNode node } && !node.IsPlaceholder) await controller.ExpandAsync(node); }));
         tree.MouseDoubleClick += async (_, _) => await OpenSelectedAsync();

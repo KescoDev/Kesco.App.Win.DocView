@@ -12,12 +12,15 @@ internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
     private CatalogLinkDirection? selected;
     internal DocumentLinkRoleWindow(DocumentPropertySnapshot root, DocumentPropertySnapshot target)
     {
-        Title = "Роли документов в связи"; Width = 570; SizeToContent = SizeToContent.Height; MinHeight = 220; MaxHeight = 550;
+        Title = "Роли документов в связи"; Width = 500; MinWidth = 480; SizeToContent = SizeToContent.Height; MinHeight = 220; MaxHeight = 550;
+        LegacyParityVisuals.Dialog(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Links.Role.Window");
         var panel = new StackPanel { Margin = new Thickness(12) }; Content = panel;
         panel.Children.Add(new TextBlock { Text = "Выберите правильный вариант:", Margin = new Thickness(0, 0, 0, 8) });
         panel.Children.Add(Card(root));
-        var roles = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 12) }; panel.Children.Add(roles);
+        var roles = new Grid { Margin = new Thickness(0, 8, 0, 8) }; panel.Children.Add(roles);
+        roles.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        roles.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         void Role(string caption, string id, CatalogLinkDirection direction)
         {
             var button = new Button
@@ -29,10 +32,12 @@ internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
                 IsEnabled = root.DocumentId != target.DocumentId && DocumentLinkRules.CanChooseDirection(root, target, direction),
                 ToolTip = "Основание не может быть датировано позже вытекающего документа."
             };
+            // Source places "вытекает из" left and "основание для" right; child/Tab order stays intact.
+            Grid.SetColumn(button, direction == CatalogLinkDirection.Bases ? 0 : 1);
             AutomationProperties.SetAutomationId(button, id); button.Click += (_, _) => { selected = direction; Close(); }; roles.Children.Add(button);
         }
         Role("является основанием для", "Links.Role.Results", CatalogLinkDirection.Results); Role("вытекает из", "Links.Role.Bases", CatalogLinkDirection.Bases);
-        panel.Children.Add(Card(target)); var cancel = new Button { Content = "Отмена", Width = 90, Height = 26, IsCancel = true, IsDefault = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        panel.Children.Add(Card(target)); var cancel = new Button { Content = "Отмена", Width = 90, Height = 26, IsCancel = true, IsDefault = true, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
         AutomationProperties.SetAutomationId(cancel, "Links.Role.Cancel"); cancel.Click += (_, _) => Close(); panel.Children.Add(cancel);
         Closed += (_, _) => completion.TrySetResult(selected);
     }
