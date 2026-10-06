@@ -1,0 +1,22 @@
+# Пакет на самостоятельную работу — 06.10.2026 23:55 МСК
+
+Прямое поручение пользователя: дать обоим агентам работу примерно на8 часов. Длительность ориентировочная; не добирать её тестами или искусственными изменениями. Текущее назначение имеет приоритет над ожиданием после review и revision4.
+
+- А: [A-DEV-05](agent-a-desktop-completion-8h.md). Завершить остаток04, затем без отдельной паузы выполнить workspace composition/display contracts. Это расширение разрешённого рабочего объёма, не автоматическая приёмка04.
+- Б: [B-UI-04](agent-b-completed-dialogs-8h.md).31 готовый View плюс ограниченный локальный helper; оставшиеся menus/popups/catalog/search/folder visuals.
+- [Revision5 whitelist](ui-parity-initial-whitelist.json) — единственный exact список резерва Б;13 принятых View blobs переданы А по [manifest](desktop-night-transfer-2026-10-06.json).5 неподтверждённых forms выведены из B editable scope. Pending/blocked forms нельзя объявлять готовыми по одному наличию пути.
+- А не меняет31 View или публичные модели/поведение, от которых зависит visual batch Б. Б не меняет shell/content/messages/signatures/metadata/save/editor/FoundSearch/Lookup/QueryReview/SharedMembership.
+- LegacyParityVisuals и CommandIcons immutable обоим. Прежняя полная freeze остальных workspace support снята только для А в A-DEV-05.
+- Текущий product integration не выполняется; меняются coordination docs, в A узко переносится принятая source-основа Б. Screenshot evidence не переносится.
+
+## Один интерактивный стенд
+
+Не управлять одновременно общим desktop и не запускать конкурирующие mutation fixtures. Сначала использовать существующий согласованный exclusive lease стенда, если он есть. Если общего механизма нет, оба агента используют один Windows named mutex `Global\DocView.AgentAB.StandLease` в своём wrapper: атомарный захват и удержание всего GUI/SQL-fixture интервала, release в finally только после actual exit своих процессов. Имя общее для Windows sessions на этом стенде. Если права не позволяют открыть тот же mutex или legacy runner не участвует в lease — GUI/fixture не запускать параллельно, продолжать код и зафиксировать blocker; не ослаблять ACL. Разные машины с общей SQL fixture также требуют существующего общего lease/последовательного запуска.
+Не менять общий supervisor; private wrappers в своих tools scopes. Не ждать lease с занятым UI, не получать его через kill чужого процесса, не снимать чужой lock по одному timeout. При занятости продолжать независимую разработку; по освобождении выполнить короткий подготовленный набор. Упавший владелец/abandoned mutex сначала требует проверки отсутствия оставшихся его процессов/fixture операции. Cleanup только собственных запусков. Никаких глобальных OS/driver/DPI настроек.
+В handoff: actual exits, возврат lease, remaining own processes, без секретов и raw logs.
+
+## Проверки и отчётность
+
+Внутри пакета не ждать координатора после каждого подпункта. Логика/визуал прежде полного финального gate; focused tests по реальным рискам в процессе. Один обоснованный полный gate у А, у Б scoped validation. Ранее успешные receipts сохраняются с tested SHA, docs-only не требуют нового runtime.
+Реальная длительность зависит от локальной готовности/блокировок. Если объём больше ориентира — опубликовать сохранённый checkpoint, законченные сценарии и конкретный остаток; не заявлять completion. Если доступный объём закончился раньше — не создавать искусственную работу.
+Обычный push своей ветки и remote verification. Итоговые handoff: A docs/audits/agent-a-desktop-completion-handoff.md; B docs/ui-parity/dialogs-final/handoff.md. Далее review координатора.
