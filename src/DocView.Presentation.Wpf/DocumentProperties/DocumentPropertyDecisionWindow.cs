@@ -15,12 +15,13 @@ internal sealed class DocumentPropertyDecisionWindow : Window, IOwnedLookupWindo
     private DocumentPropertyChoice choice = DocumentPropertyChoice.Cancel;
     internal DocumentPropertyDecisionWindow(DocumentPropertyIssue issue)
     {
-        Title = "Реквизиты документа"; Width = 470; SizeToContent = SizeToContent.Height;
+        Title = "Реквизиты документа"; Width = 430; SizeToContent = SizeToContent.Height;
+        LegacyParityVisuals.Dialog(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "Properties.Confirm.Window");
         var panel = new StackPanel { Margin = new Thickness(14) }; Content = panel;
         panel.Children.Add(new TextBlock { Text = Prompt(issue), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; panel.Children.Add(buttons);
+        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right }; panel.Children.Add(buttons);
         void Action(string caption, string id, DocumentPropertyChoice result, bool cancel = false)
         {
             var button = new Button { Content = caption, MinWidth = 85, Height = 27, Margin = new Thickness(4, 0, 0, 0), IsCancel = cancel, IsDefault = cancel };

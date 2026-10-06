@@ -20,17 +20,21 @@ internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
     internal DocumentRightsWindow(DocumentRightsViewModel viewModel)
     {
         this.viewModel = viewModel; DataContext = viewModel; Title = $"Права на документ ({viewModel.DocumentId})";
-        Width = 410; Height = 410; MinWidth = 320; MinHeight = 220; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        Width = 340; Height = 330; MinWidth = 320; MinHeight = 260; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "Properties.Rights.Window");
         var panel = new DockPanel { Margin = new Thickness(10) }; Content = panel;
-        var caption = new TextBlock { Text = "Сотрудники, имеющие права на этот документ", Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+        var caption = new TextBlock { Text = "Сотрудники, имеющие права на этот документ", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
+        var actions = new Grid { Margin = new Thickness(0, 8, 0, 0) };
+        actions.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        actions.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        actions.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
-        var previous = new Button { Content = "←", Width = 36, Height = 26 }; previous.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
+        var previous = new Button { Content = "←", Width = 28, Height = 26, HorizontalAlignment = HorizontalAlignment.Left }; previous.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
         previous.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(-100) }); AutomationProperties.SetAutomationId(previous, "Properties.Rights.Previous"); actions.Children.Add(previous);
-        var next = new Button { Content = "→", Width = 36, Height = 26, Margin = new Thickness(4, 0, 12, 0) }; next.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
+        var next = new Button { Content = "→", Width = 28, Height = 26, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(32, 0, 0, 0) }; next.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
         next.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(100) }); next.SetBinding(IsEnabledProperty, new Binding("Page.HasMore")); AutomationProperties.SetAutomationId(next, "Properties.Rights.Next"); actions.Children.Add(next);
-        var close = new Button { Content = "OK", Width = 85, Height = 26, IsDefault = true, IsCancel = true }; AutomationProperties.SetAutomationId(close, "Properties.Rights.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
+        var close = new Button { Content = "OK", Width = 85, Height = 26, IsDefault = true, IsCancel = true }; Grid.SetColumn(close, 1); AutomationProperties.SetAutomationId(close, "Properties.Rights.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, HeadersVisibility = DataGridHeadersVisibility.Column };
         AutomationProperties.SetAutomationId(grid, "Properties.Rights.Employees"); TypeSelectionWindow.Virtualize(grid);

@@ -1,0 +1,41 @@
+# A-DEV-05 — изображения и завершение рабочего окна (пакет примерно на 8 часов)
+
+Назначение пользователя 06.10.2026 23:55 МСК: дать обоим агентам самостоятельную работу примерно на8 часов. Ветка `codex/agent-a-development`. Это активное поручение, а не queued backlog.
+Цель — законченные пользовательские сценарии и реальная реализация.8 часов — ориентир объёма, не обещание длительности и не повод добирать время тестами. Продолжать между подэтапами без ожидания координатора; опубликовать единый итоговый handoff. Если весь объём объективно больше — сохранить законченные части и точно назвать остаток.
+
+## Начало и приоритет
+
+1. Сохранить local/untracked work, прочитать свежий START/ownership/whitelist revision5 и [transfer manifest](desktop-night-transfer-2026-10-06.json). Не reset/clean/rebase/force. Координатор перенёс13 exact B View blobs;9 отличались от прежней A-базы,4 уже совпадали. Сохранить их визуальные улучшения. Проверить локальное пересечение до обычного fast-forward/merge обновлений своей ветки.
+2. **Сначала закончить незавершённый A-DEV-04** по [полному заданию](agent-a-image-workflow-completion.md): trusted selection → живой edit capture/SaveAll → supported committed save/refresh → разрешённое image deletion → exact recovery/close. На последнем remote результата не было; локальная готовность неизвестна. Если уже сделано локально, сохранить commits/evidence и перейти дальше; повторять готовую реализацию и тесты не нужно.
+3. Старый запрет04 на49 Views заменён текущей revision5. Stand save/delete пока не подключать к production/main window; текущий пакет не активирует native/master/B14. После04 **без остановки** выполнить следующий блок по готовому workspace.04 не объявляется принятым автоматически: его результат войдёт в общий review.
+
+## Основной блок — композиция рабочего окна и display contracts
+
+Весь блок реализовать как один связный этап: исходный макет legacy → владельцы/команды → законченный UI в главном и отдельном просмотрщике → состояния загрузки/смены документа/закрытия.
+
+- **W01/W02: общая панель команд и навигация.** По MainFormDialog/DocControl/DocumentImageEditorControl определить исходное расположение viewer-команд в общей верхней toolbar. Встроенный viewer предоставляет текущему host готовые команды/состояние; отдельный viewer получает тот же поддержанный набор. Не переносить один WPF control между окнами; сохранить однозначный owner, подписки, актуальный документ/страницу и завершение async. Сделать рабочую source-shaped навигацию страниц с использованием существующего preview contract; сохранить доступные First/Last/Go/Previous/Next и клавиатурные действия, даже если часть действий аккуратно сгруппирована. Не удалять операции ради картинки и не подменять интерактивный control readonly макетом.
+- **W03: варианты и подписи.** Закончить верхнюю композицию variants/signatures, соответствующую DocControl: взаимное положение, ограниченные размеры и прокрутка, читаемые строки, доступные действия; основная область изображения остаётся полезной при минимальном окне. Сохранить lazy signatures activation, capability/rights predicates, текущий variant/page, отмену при смене документа и корректное закрытие дочернего окна. Принятые B размеры/рамки/шрифты сохранить, адаптируя к новой композиции. Не объявлять нижний expander полным соответствием.
+- **W04/W05: сообщения.** Устранить потерю читаемости длинного отправителя/времени/тела в доступных размещениях; не скрывать сообщение и не убирать safety minima. Source цвет зависит от ImageTime/current employee/read context: определить переносимый display contract в Core/Application из УЖЕ доступных законных данных. UI только отображает facts, не вычисляет бизнес-права. Если нужных данных/совместимого существующего пути действительно нет — точный blocker; не добавлять новый server-visible read/write pattern или фиктивный цвет. Сохранить paging, recycling, выбор и отображение непрочитанного.
+- **M01: свойства/аудит.** Закончить source формат дат dd.MM.yyyy HH:mm:ss с согласованной культурой и часовым смыслом; обработать отсутствующее/ограниченное значение без выдуманных данных. Карточка автора/редактора — только через существующий разрешённый локальный контракт/данные с явным unavailable при отсутствии. Новые productive UserDialog/PersonDialog URL, browser и сетевые probes не разрешены. Не смешивать format-only дату с изменением сохранённого значения. Сохранить улучшения всех переданных metadata Views и DIV ограниченного раскрытия.
+- **Стабильность общего цикла.** Смена/скрытие документа, два viewer hosts, повторный refresh, busy/cancel, owner-close не оставляют устаревшие команды/подписки/фоновые задачи. Default maximized25/75, manual profile, fitting и safety160/80/64 сохраняются. Исторические S04/F06/cold-read исследовать только при воспроизведении/прямой связи с изменённым кодом; не заниматься бесконечными reruns и не закрывать их случайным PASS.
+
+До изменения поведения дополнить единственный docs/legacy-divergences.md точным источником/решением/последствиями/проверкой, если требуется DIV. Это делегированное техническое решение, не новое подтверждение пользователя.
+
+## Владение и непересечение
+
+А возвращены13 Views из manifest: MainWindow4, ContentSurface, MessagePane, SignaturesPane, metadata6. Их поддерживающие Core/host/startup/splitter части снова у А в пределах задания. Возвращены также5 прежних whitelist paths, не имевших подтверждённой visual readiness (FoundSearch2, Lookup, QueryReview, SharedMembership); они не являются обязательной переделкой этого этапа.
+Б закреплены **31 точный View** revision5: Catalog/Folders/SourceSearch и готовые search editors. А их не меняет, не меняет их общие public contracts и поведение. Не переименовывать и не удалять формы Б; пересечения оформлять blocker и продолжать независимую часть.
+Controls/LegacyParityVisuals.cs и Controls/CommandIcons.cs остаются immutable для обоих: их используют формы Б. Новый отдельный host helper возможен только для A-owned surfaces, без global implicit styles. No shared tool/project/resource churn ради этого пакета.
+А tools/validation/image-workflow/** и tools/validation/workspace-composition/**; Б tools/validation/ui-parity/**. Не изменять инструменты Б или общий supervisor ради своего PASS.
+
+## Проверки без раздувания времени
+
+Ориентир:0.5ч состояние/контракты,5–6ч реализация доступных сценариев,1–1.5ч целевая итоговая проверка и handoff. Это планирование, не норматив и не выдуманный timesheet.
+Сначала логика и UI; сборка/существующие focused tests по рискам в процессе. Один итоговый обоснованный full unfiltered SQL/save opt-in suite на весь выполненный пакет, если04 ещё требует этого gate. Если04 уже подтверждён и дальнейший diff только presentation, сохранить его receipt и ограничить повтор затронутыми регрессиями. Не делать отдельный полный прогон на каждый подпункт.
+GUI — один связный набор нового поведения: stand image cycle04; embedded/child toolbar/navigation; variants/signatures;3 message placements; properties dates; minimum/normal/maximized, manual profile restore, switch/cancel/close. Права и ошибки преимущественно portable/contract tests, не декартово произведение GUI. Последняя узкая правка требует только затронутой проверки. Source/testing/report SHA различать. Записывать первый failure и причину исправления, не маскировать его retry.
+Общий desktop/SQL fixture использовать только с exclusive lease по [правилам пакета](desktop-night-coordination-2026-10-06.md); при занятости продолжать код, не управлять чужим вводом/процессами.
+
+## Границы и сдача
+
+.NET10/C#/WPF без XAML, MVVM/ports, async cancellation, lazy bounded loading сохраняются. SQL2008R2/server-visible patterns и existing effects не менять; schema/column checks выключены; physical archive deletion, новый engine/journal, native/B14/browser activation, full-page cache default запрещены.
+Сохранить04 handoff и опубликовать **docs/audits/agent-a-desktop-completion-handoff.md**: exact commits, сценарии, что готово/недоступно, source vs stand/native limitations, meaningful tests, GUI exit/lease release, ready Views с точными blobs и оставшиеся gaps. Без новых массивных отчётов на каждый шаг. После обычного push в свою ветку проверить remote HEAD и ждать review всего пакета; по промежуточным commits не останавливаться.

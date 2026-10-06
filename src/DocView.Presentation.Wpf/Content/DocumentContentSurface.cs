@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -59,6 +60,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         Func<DocumentContentSurface, DocumentStampEntryViewModel>? stampEntryFactory = null, DocumentEditingRuntime? embeddedRuntime = null)
     {
         this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
+        // Explicit source typography also applies in the independent viewer, whose owner uses a different window font.
+        TextElement.SetFontFamily(this, new FontFamily("Microsoft Sans Serif")); TextElement.SetFontSize(this, 11);
         this.embeddedRuntime = embeddedRuntime;
         if (embeddedRuntime is not null)
         {
@@ -92,7 +95,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 MinWidth = 25,
                 Height = 23,
                 Padding = new Thickness(3, 1, 3, 1),
-                Margin = new Thickness(0, 0, 2, 0),
+                // Group spacing changes only measurement; child order, focus and command ownership stay intact.
+                Margin = new Thickness(id is "Preview.First" or "Preview.Rotate" or "Preview.Edit" or "Preview.Stamp" ? 6 : 0, 0, 2, 0),
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent
             };
@@ -120,7 +124,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         }
         if (preview.CanRequestCopy)
         {
-            requestCopy = new() { Content = "Копия", Height = 23, Padding = new Thickness(4, 1, 4, 1), Margin = new Thickness(2, 0, 0, 0), ToolTip = "Запросить копию" };
+            requestCopy = new() { Content = "Копия", Height = 23, Padding = new Thickness(4, 1, 4, 1), Margin = new Thickness(6, 0, 0, 0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, ToolTip = "Запросить копию" };
             AutomationProperties.SetAutomationId(requestCopy, "Preview.RequestCopy"); toolbar.Children.Add(requestCopy);
             AutomationProperties.SetName(requestCopy, "Запросить копию");
             requestCopy.Command = preview.RequestCopyCommand;
