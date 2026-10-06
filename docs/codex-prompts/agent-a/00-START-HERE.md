@@ -1,10 +1,10 @@
-# Agent A — START HERE
+# Agent A — новое назначение 06.10.2026
 
-Current task: **MERGE-VAL-01** — [combined tests and GUI](../../tasks/agent-a-combined-validation.md).
-Working/publication branch remains `audit/codex-agent-a-remediation`.
-The coordinator fast-forwards your remote branch to the combined assignment. Fetch and fast-forward YOUR branch; preserve local changes/divergence, never reset/clean/stash them.
-Combined source: `2a4796342fcc26ad53d46a5ccd6809bc3ff0f320`. Record actual tested HEAD.
-Read [combined plan](../../tasks/combined-validation-plan.md) and [state](../../tasks/coordination-state.json).
-Full unfiltered Windows/SQL/native tests plus actual supervised GUI scenarios are required before branch rotation. Historical per-agent PASS counts do not establish combined success.
-No new feature implementation; failures/blockers get correction tasks after review. No B14 production wiring or browser replacement.
-Publish the final evidence/handoff to your own A branch; do not delete branches or push rewrite/main. B is on hold while preserving local unpublished work.
+Эта ветка временно сохраняет историю. Новая рабочая/publication ветка: `codex/agent-a-development`.
+[Текущее задание](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/codex/agent-a-development/docs/tasks/agent-a-main-development.md).
+[START-HERE новой ветки](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/codex/agent-a-development/docs/codex-prompts/agent-a/00-START-HERE.md).
+Общая новая база assignment: `b2932ba0212052392787758ba763191a73214175`, поверх проверенного combined source `0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64`.
+
+Проверить status/local commits. Создать чистый отдельный worktree от новой origin branch; незакоммиченную/неотправленную работу и этот checkout сохранить. Ничего не reset/clean/stash/delete. Не переносить browser experiment в новую production-базу. Дальнейший обычный push только в назначенную новую ветку. Старые task/state/AGENTS данной ветки исторические; новые роли и точные границы находятся в новом START-HERE/AGENTS.
+
+А ведёт основную разработку и весь новый UI; Б меняет только визуал законченных переданных форм. Старый global combined-validation hold заменён конкретными A-DEV-01/B-UI-01. Не продолжать старое задание.
