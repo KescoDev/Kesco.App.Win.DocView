@@ -14,10 +14,12 @@ progress/inventory/README and rendition tool README. This subsequent record
 also changes only documentation; tested runtime/test/tool source is unchanged.
 Neither commit imports B work or expands its whitelist.
 
-During publication, ordinary push was twice rejected because coordinator
+During publication, ordinary push was rejected because coordinator
 documentation arrived concurrently: `00c7873f7d29a7822c5a551111cfc3568bc96ebd`,
 `8872ef428f523749c4e3037a14fd1c73f49c4ad4`,
-`e7efeb90d182f371d031eeb9effe0c5b68634ae2`. These changes were read and preserved
+`e7efeb90d182f371d031eeb9effe0c5b68634ae2`, then
+`da4d89897624817b8536126da093d0841fd1c273` (B screenshot evidence disposition).
+These changes were read and preserved
 by ordinary merges; no force/history rewrite. They clarify larger development
 stages and risk-based validation, not a new functional assignment. Already
 successful runs are retained with original tested SHA; no runtime run is repeated
