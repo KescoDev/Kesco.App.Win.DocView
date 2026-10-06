@@ -2,33 +2,33 @@
 
 Рабочая ветка: audit/codex-agent-a-remediation.
 
-## Текущее задание: B13-FBR — finished artifact borrow seam
+## Текущее задание: B14-IG1 — release gate evidence
 
-Выполни [agent-a-b13-finished-artifact-borrow](../../tasks/agent-a-b13-finished-artifact-borrow.md).
-B13-RD принят по [review](../../audits/agent-a-b13-recovery-desktop-review-2026-10-06.md)
-на completion `f68a1e9186335a20929c787ff2264a4f0f7d1d53`. Source/diff/ownership checks
-выполнены координатором; Windows/SQL/GUI runtime результаты остаются явно
-executor-reported, не независимо перезапущенными координатором.
+Выполни [agent-a-b14-release-gate-evidence](../../tasks/agent-a-b14-release-gate-evidence.md).
+B13-FBR принят по
+[review](../../audits/agent-a-b13-finished-artifact-borrow-review-2026-10-06.md)
+на completion `7b22e056a2eac3ec099cf8b8b89b225f1ddd04d0`.
+Source/diff/ownership проверены координатором; Windows/native/full regression
+результаты остаются executor-reported и координатором не перезапускались.
 
-Новый узкий A-owned slice создаёт internal one-shot borrow уже готового sealed
-B13 artifact: opened async read-only handle, exact length и owner hold/release.
-Никаких B14 wiring, filesystem publisher, UI/startup, release facts, SQL/audit,
-нового store или server-visible access pattern. Ориентир 6–8 часов.
+Новый docs-only slice устанавливает exact current release-facts read pattern,
+archive LogDownload/audit/mark admission, shared DIV decisions и будущую
+composition ownership. Production code, SQL, wiring и Agent B activation запрещены.
 
 Expected handoff:
-`docs/audits/agent-a-b13-finished-artifact-borrow-handoff.md`.
+`docs/audits/agent-a-b14-release-gate-evidence-handoff.md`.
 Assignment SHA/статус: [coordination-state](../../tasks/coordination-state.json).
 
 Перед работой прочитать AGENTS, [branch workflow](../../tasks/agent-branch-workflow.md),
-актуальный state, accepted review и exact source dependencies задания. Обычный
-push только своей ветки; updates своей origin branch fast-forward/merge.
-Coordinator-owned START-HERE/tasks/state не менять. После handoff ждать review.
+актуальный state, accepted review и все pinned sources текущего task. Обычный push
+только своей ветки; updates своей origin branch fast-forward/merge.
+Coordinator-owned START-HERE/tasks/state/reviews не менять. После handoff ждать review.
 
 ## Границы Agent B
 
 Agent B B14.03-C1 принят, но остаётся на
-`docs/tasks/agent-b-b14-integration-gate.md` без implementation whitelist.
-Семь roots B строго read-only: `src/DocView.Domain/DocumentOutput/`,
+`docs/tasks/agent-b-b14-integration-gate.md` с пустым implementation whitelist.
+Его семь roots строго read-only: `src/DocView.Domain/DocumentOutput/`,
 `src/DocView.Application/DocumentOutput/`,
 `src/DocView.Infrastructure/DocumentOutput/`,
 `tests/DocView.Tests/DocumentOutput/`,
@@ -36,7 +36,5 @@ Agent B B14.03-C1 принят, но остаётся на
 `docs/features/document-output-disk/`,
 `docs/features/document-output-filesystem/`.
 
-Текущий slice закрывает только первый technical prerequisite. Fresh release facts,
-archive admission/audit, shared DIV и production composition остаются named gates.
-Не импортировать ветку B, не активировать её и не начинать следующий этап после
-собственного handoff.
+Не создавать B handoff и не считать evidence activation. Предложенные будущие
+tasks выполняются только после отдельного coordinator review/assignment.
