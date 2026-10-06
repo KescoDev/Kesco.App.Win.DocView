@@ -208,6 +208,22 @@ public sealed class DocumentSaveArtifactBorrowTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task StreamCloseAndHoldReleaseAreIndependentAndBlockNewBorrowUntilBothAreReleased(bool closeStreamFirst)
+    {
+        await using var scope = await PrepareAsync();
+        await using var borrow = await scope.Provider.BorrowFinishedSaveArtifactAsync(scope.Descriptor, TestToken);
+        await using var consumer = borrow.Transfer((file, length, release) => new Consumer(file, length, release));
+        if (closeStreamFirst) await consumer.Stream.DisposeAsync(); else await consumer.ReleaseHold(TestToken);
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await scope.Provider.BorrowFinishedSaveArtifactAsync(scope.Descriptor, TestToken));
+        if (closeStreamFirst) await consumer.ReleaseHold(TestToken); else await consumer.Stream.DisposeAsync();
+        await using var next = await scope.Provider.BorrowFinishedSaveArtifactAsync(scope.Descriptor, TestToken);
+        await consumer.DisposeAsync(); await consumer.ReleaseHold(TestToken); // Repeated old close/hold must not retire the new reservation.
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await scope.Provider.BorrowFinishedSaveArtifactAsync(scope.Descriptor, TestToken));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task LeaseOrProviderCloseAfterTransferWaitsForHoldAndPreservesBytes(bool closeProvider)
@@ -314,6 +330,32 @@ public sealed class DocumentSaveArtifactBorrowTests : IDisposable
         Assert.DoesNotContain("private-hold-canary", error.ToString()); Assert.True(handle.CanRead); Assert.Equal(1, calls);
         await Task.WhenAll(Enumerable.Range(0, 8).Select(async _ => await consumer.ReleaseHold(TestToken)));
         Assert.Equal(2, calls); Assert.True(handle.CanRead); await borrow.DisposeAsync(); Assert.True(handle.CanRead);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AutomaticCancellationCleanupFailureIsObservedBeforeExplicitRetry(bool failStream)
+    {
+        string file = Path.Combine(directory, "automatic.bin"); await File.WriteAllTextAsync(file, "synthetic bytes");
+        var handle = new FailOnceFileStream(file, failStream); var nativeHandle = handle.SafeFileHandle; int holds = 0;
+        using var cancellation = new CancellationTokenSource();
+        var borrow = new FinishedDocumentSaveArtifactBorrow(handle, handle.Length, _ =>
+        {
+            if (++holds == 1 && !failStream) throw new IOException("private-automatic-canary");
+            return ValueTask.CompletedTask;
+        }, [cancellation.Token]);
+        cancellation.Cancel();
+        // White-box observation makes the already-faulted cancellation task deterministic without a new production status API.
+        var automatic = (Task)typeof(FinishedDocumentSaveArtifactBorrow).GetField("cleanup", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(borrow)!;
+        await Assert.ThrowsAsync<IOException>(() => automatic.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Equal(1, handle.CloseCalls); Assert.Equal(1, holds);
+        var error = await Assert.ThrowsAsync<IOException>(async () => await borrow.DisposeAsync());
+        Assert.DoesNotContain("private-automatic-canary", error.ToString());
+        Assert.Equal(1, handle.CloseCalls); Assert.Equal(1, holds); // Observation must not silently retry the prior failure.
+        await borrow.DisposeAsync(); await borrow.DisposeAsync();
+        Assert.True(nativeHandle.IsClosed); Assert.True(File.Exists(file));
+        Assert.Equal(failStream ? 2 : 1, handle.CloseCalls); Assert.Equal(failStream ? 1 : 2, holds);
     }
 
     [Fact]

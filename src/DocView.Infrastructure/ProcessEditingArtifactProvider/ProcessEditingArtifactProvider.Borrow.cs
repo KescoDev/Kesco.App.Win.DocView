@@ -50,7 +50,8 @@ public sealed partial class ProcessEditingArtifactProvider
 
         async Task<FinishedDocumentSaveArtifactBorrow> AcquireAsync()
         {
-            bool reading = false, returned = false; FileStream? stream = null; FinishedDocumentSaveArtifactBorrow? borrow = null;
+            bool reading = false, returned = false, holdReleased = false, reservationReleased = false;
+            SafeFileHandle? readHandle = null; FileStream? stream = null; FinishedDocumentSaveArtifactBorrow? borrow = null;
             var elapsed = Stopwatch.StartNew(); string outcome = "Failed";
             using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, lease.ReaderLifetime, limit.Token);
@@ -63,7 +64,8 @@ public sealed partial class ProcessEditingArtifactProvider
                 linked.Token.ThrowIfCancellationRequested();
                 var handle = File.OpenHandle(PrivateArtifactCleanupProtocol.Resolve(source), FileMode.Open, FileAccess.Read,
                     FileShare.Read, FileOptions.Asynchronous | FileOptions.SequentialScan);
-                try { stream = new FinishedReadFileStream(handle); }
+                lock (resourcesSync) readHandle = handle;
+                try { stream = new FinishedReadFileStream(handle, HandleClosed); }
                 catch { handle.Dispose(); throw; }
                 observer?.Invoke(FinishedArtifactBorrowStage.HandleOpened); linked.Token.ThrowIfCancellationRequested();
                 if (stream.Length != artifact.Bytes || stream.Position != 0)
@@ -102,13 +104,24 @@ public sealed partial class ProcessEditingArtifactProvider
                 releaseToken.ThrowIfCancellationRequested();
                 lock (resourcesSync)
                 {
-                    if (finishedBorrows.Contains(artifact.Token))
+                    if (!holdReleased)
                     {
                         if (reading) { lease.ExitReader(); reading = false; }
-                        finishedBorrows.Remove(artifact.Token);
+                        holdReleased = true;
                     }
+                    ReleaseReservationUnderLock();
                 }
                 return ValueTask.CompletedTask;
+            }
+
+            // A failed/delayed stream close must not allow a second finished borrow merely because its hold released.
+            void HandleClosed() { lock (resourcesSync) ReleaseReservationUnderLock(); }
+            void ReleaseReservationUnderLock()
+            {
+                if (!reservationReleased && holdReleased && (readHandle is null || readHandle.IsClosed))
+                {
+                    finishedBorrows.Remove(artifact.Token); reservationReleased = true;
+                }
             }
         }
     }
@@ -116,9 +129,31 @@ public sealed partial class ProcessEditingArtifactProvider
     /// <summary>Keeps FileStream.Name scalar/private even on runtimes that retain an OpenHandle path internally.</summary>
     /// <remarks>The transferred stream owns the supplied safe handle. Normal read/seek/async and file sharing remain
     /// FileStream behavior; only the incidental diagnostic name is hidden, not an authorization/security sandbox.</remarks>
-    private sealed class FinishedReadFileStream(SafeFileHandle handle) : FileStream(handle, FileAccess.Read, 64 * 1024, isAsync: true)
+    private sealed class FinishedReadFileStream : FileStream
     {
+        // Borrowed alias used only to observe closure; FileStream alone owns/disposes this safe handle.
+        private readonly SafeFileHandle observedHandle;
+        private readonly Action closed;
+
+        /// <summary>Accepts the opened handle for FileStream ownership and a metadata-only reservation completion callback.</summary>
+        internal FinishedReadFileStream(SafeFileHandle handle, Action closed) : base(handle, FileAccess.Read, 64 * 1024, isAsync: true)
+        { observedHandle = handle; this.closed = closed; }
+
         /// <summary>Fixed non-sensitive diagnostic label; performs no filesystem I/O and carries no source token/path.</summary>
         public override string Name => "[private finished artifact]";
+
+        /// <summary>Reports actual safe-handle closure, including ordinary synchronous consumer disposal, without releasing its separate reader hold.</summary>
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (observedHandle.IsClosed) closed();
+        }
+
+        /// <summary>Observes native close before allowing the provider to retire the per-token active-borrow reservation.</summary>
+        public override async ValueTask DisposeAsync()
+        {
+            await base.DisposeAsync().ConfigureAwait(false);
+            if (observedHandle.IsClosed) closed();
+        }
     }
 }

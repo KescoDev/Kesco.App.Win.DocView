@@ -17,7 +17,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
     private readonly SemaphoreSlim holdGate = new(1, 1);
     private readonly List<CancellationTokenRegistration> registrations = [];
     private Task? cleanup;
-    private bool transferred, constructing, streamReleased, holdReleased;
+    private bool transferred, constructing, streamReleased, holdReleased, cleanupFailureObserved;
 
     /// <summary>Completed exact byte length captured by the provider under its seal; reading it performs no I/O.</summary>
     internal long Length { get; }
@@ -74,15 +74,29 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         lock (stateSync)
         {
             if (constructing) throw new InvalidOperationException("Cannot close during the transfer constructor.");
-            return transferred ? ValueTask.CompletedTask : new(BeginCleanupUnderLock());
+            return transferred ? ValueTask.CompletedTask : ObserveCleanupAsync(BeginCleanupUnderLock(allowRetry: true));
         }
     }
 
     /// <summary>Starts at most one observed close attempt; a failed attempt remains retryable on this same owner.</summary>
-    private Task BeginCleanupUnderLock()
+    private Task BeginCleanupUnderLock(bool allowRetry = false)
     {
-        if (cleanup is null || cleanup.IsFaulted) cleanup = Task.Run(CleanupBeforeTransferAsync);
+        if (cleanup is null || allowRetry && cleanup.IsFaulted && cleanupFailureObserved)
+        {
+            cleanupFailureObserved = false; cleanup = Task.Run(CleanupBeforeTransferAsync);
+        }
         return cleanup;
+    }
+
+    /// <summary>Surfaces a failed automatic close before allowing a subsequent explicit retry; cancellation callbacks never hide it by retrying.</summary>
+    private async ValueTask ObserveCleanupAsync(Task attempt)
+    {
+        try { await attempt.ConfigureAwait(false); }
+        catch
+        {
+            lock (stateSync) { if (ReferenceEquals(cleanup, attempt)) cleanupFailureObserved = true; }
+            throw;
+        }
     }
 
     /// <summary>Drains registration ownership and attempts stream/hold release independently, preserving failures for explicit retry.</summary>

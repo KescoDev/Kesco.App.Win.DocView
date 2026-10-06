@@ -39,6 +39,10 @@ per-token reservation (не второй artifact store). Concurrent/second acqu
 отказывается сразу, а не создаёт дополнительную очередь. Existing lease gate
 получается до open. Reservation имеет lifetime только текущего acquire/hold.
 Gate ожидание связано с caller, provider, lease и acquisition limit2min.
+Reservation остаётся до ОБОИХ фактов: actual stream safe-handle close и reader
+hold release. Их порядок независим; прежние duplicate callbacks не снимают
+reservation следующего borrow того же token. FileStream close callback содержит
+только наблюдение закрытого дескриптора и bookkeeping, не delete/IO/new store.
 
 Open/Length/Position выполняются на полностью наблюдаемом pool task, без IO/await
 под resourcesSync. Target вычисляет existing private protocol. FileStream:
@@ -70,7 +74,8 @@ trusted synchronous constructor; этот callback не выполняет IO/aw
 | Ready | borrow object | borrow object | caller/provider/lease cancellation запускает owned pre-transfer cleanup; Dispose наблюдает его |
 | Transferred | trusted consumer | callback supplied to consumer | borrow Dispose/cancel не закрывает consumer handle; provider waits hold |
 | Releasing before transfer | borrow cleanup task | borrow cleanup task | stream close и hold release пробуются независимо; shared task |
-| Cleanup failed | retained failed step | retained failed step | explicit Dispose retry только незавершённых steps |
+| Cleanup failed, not observed | retained failed step | retained failed step | первый Dispose сообщает failure уже завершённой automatic cleanup; не скрывает её retry |
+| Cleanup failed, observed | retained failed step | retained failed step | следующий explicit Dispose retry только незавершённых steps |
 | Released | nobody | nobody | idempotent, no duplicate ExitReader |
 
 Pre-transfer cancellation registration хранится у borrow; cleanup task также
