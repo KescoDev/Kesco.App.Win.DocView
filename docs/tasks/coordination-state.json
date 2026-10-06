@@ -19,9 +19,12 @@
     "B": {
       "task_id": "B-UI-01",
       "task": "docs/tasks/agent-b-legacy-ui-parity.md",
-      "status": "assigned",
+      "status": "assigned_expanded_shell_priority_pending_review",
       "expected_handoff": "docs/ui-parity/handoff.md",
-      "whitelist": "docs/tasks/ui-parity-initial-whitelist.json"
+      "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
+      "revision": 2,
+      "priority_task": "docs/tasks/agent-b-main-window-legacy-ui.md",
+      "scope_note": "Preserve existing dialog checkpoint; current task now prioritizes four completed MainWindow visual files. No acceptance implied."
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -34,5 +37,7 @@
   "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
   "branch_rotation_status": "new_branches_from_common_coordination_commit_old_refs_retained_for_preservation",
   "updated_at": "2026-10-06",
-  "owner": "ChatGPT coordinator"
+  "owner": "ChatGPT coordinator",
+  "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
+  "latest_user_direction": "Prioritize B MainWindow legacy visual composition; reserve exact files from A; preserve earlier work."
 }

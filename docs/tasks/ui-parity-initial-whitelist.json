@@ -3,7 +3,7 @@
   "task_id": "B-UI-01",
   "source_sha": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64",
   "owner": "B",
-  "status": "reserved_visual_only_preflight_required",
+  "status": "reserved_visual_only_preflight_required_shell_priority",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -40,7 +40,11 @@
     "src/DocView.Presentation.Wpf/Search/SearchSingleCatalogWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchStorageWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchTextWindow.cs",
-    "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs"
+    "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs"
   ],
   "additional_paths": [
     "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
@@ -53,7 +57,7 @@
     "Application",
     "Infrastructure",
     "Persistence",
-    "MainWindow",
+    "MainWindow files other than the four explicitly listed paths",
     "DocumentSave",
     "DocumentEditor",
     "Content",
@@ -63,5 +67,7 @@
     "project files",
     "existing shared test tools"
   ],
-  "rule": "Only completed existing scenarios; if source/GUI evidence is absent or function must change, record BLOCKED_FUNCTION and skip implementation for that form."
+  "rule": "Only completed existing scenarios; if source/GUI evidence is absent or function must change, record BLOCKED_FUNCTION and skip implementation for that form. Current task expanded by user on 2026-10-06: preserve existing dialog work, then prioritize assigned MainWindow visuals; no functional edits, no implied acceptance.",
+  "revision": 2,
+  "priority_task": "docs/tasks/agent-b-main-window-legacy-ui.md"
 }
