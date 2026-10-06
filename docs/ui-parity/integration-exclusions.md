@@ -1,3 +1,5 @@
+B-UI-04 update2026-10-07: 236 exact PNG exclusions = historical172 unchanged +64 new review PNGs at local immutable evidence2192fce73b03a1d5ab7afdb2814574dcc4be38af. See [completed-dialogs handoff](dialogs-final/handoff.md) and [review links](dialogs-final/review-links.csv). New pinned GitHub URLs are unpublished under the latest user AGENTS no-push rule. Preserve B evidence until acceptance; omit every review PNG from final integration/main, retain product assets. Current whitelist revision5 assigns31 completed Views/local menu visuals to B and returns18 paths to A. Historical publication/scope statements below keep their original time.
+
 Publication receipt: package `5d3c17a97655e7a3c87b43e5f093107330d2308f` pushed and verified only in
 `codex/agent-b-legacy-ui`. [Receipt](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/5d3c17a97655e7a3c87b43e5f093107330d2308f/docs/ui-parity/workspace/handoff.md) links the published handoff;
 actual command/remote verification is recorded in `docs/ui-parity/workspace/publication.json`.

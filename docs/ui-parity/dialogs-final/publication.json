@@ -1,0 +1,11 @@
+{
+    "Task":  "B-UI-04",
+    "Status":  "LOCAL_ONLY_NOT_PUSHED",
+    "Reason":  "Latest user-supplied AGENTS.md commits only locally; no push",
+    "OwnBranch":  "codex/agent-b-legacy-ui",
+    "RemoteObserved":  "4ad341e5e4eb07ecdfc803c47059d31c038ba671",
+    "CheckedUtc":  "2026-10-06T22:00:16.7697020Z",
+    "Product":  "651c11c597447a40b71d83008df420515fe89bf0",
+    "Evidence":  "2192fce73b03a1d5ab7afdb2814574dcc4be38af",
+    "PollingIntervalMinutes":  15
+}

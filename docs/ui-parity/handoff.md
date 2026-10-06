@@ -1,3 +1,5 @@
+Latest2026-10-07: [B-UI-04 completed-dialogs local handoff](dialogs-final/handoff.md). Nine of31 assigned Views corrected;68 portable regressions and21 focused native GUI states pass. Real document-picker closure remains OPEN for A. Product651c11c/evidence2192fce,64 inspected PNGs/236 exact exclusions,139 stable inventory IDs. Source-only/runtime/DPI/SQL gates remain explicit. Local only under latest AGENTS no-push; polling interval15 minutes. Historical B-UI-01/02/03 reports below remain unchanged.
+
 Latest2026-10-06: [B-UI-03 workspace handoff](workspace/handoff.md).
 The transferred3fc7077 tree now has compact viewer groups, bounded narrow
 messages and compact signatures actions. Product/tested sources62d0aed/7291a63,
