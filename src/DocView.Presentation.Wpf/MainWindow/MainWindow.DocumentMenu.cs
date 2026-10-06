@@ -77,7 +77,7 @@ internal sealed partial class MainWindow
                     await people.ReadAsync();
                 });
             }
-            var refreshItem = new MenuItem { Header = "Обновить" }; refreshItem.Click += async (_, _) => await RunAsync(workspace.RefreshAsync); menu.Items.Add(refreshItem);
+            var refreshItem = new MenuItem { Header = "Обновить", Icon = CommandIcons.Create("Menu.Refresh") }; refreshItem.Click += async (_, _) => await RunAsync(workspace.RefreshAsync); menu.Items.Add(refreshItem);
         };
     }
 }

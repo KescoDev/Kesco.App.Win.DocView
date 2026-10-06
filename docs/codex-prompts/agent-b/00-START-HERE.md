@@ -1,12 +1,12 @@
 # Agent B — START HERE
 
-Current task: **B-UI-01 revision 2 / SHELL — corrections required**.
+Current task: **B-UI-02 — свойства/права/связи и завершение диалогов**.
 Working/publication branch: `codex/agent-b-legacy-ui`.
-Последний [shell review](../../audits/agent-b-shell-checkpoint-review-2026-10-06.md): checkpoint `5d633ad579fece53e6e413256bb3849db3444e5d` **NOT_ACCEPTED**.
-Выполнять [конкретные исправления/evidence](../../tasks/agent-b-shell-checkpoint-corrections.md), затем оставшуюся разрешённую работу текущего [SHELL](../../tasks/agent-b-main-window-legacy-ui.md). Прежние [dialog corrections](../../tasks/agent-b-ui-01-checkpoint-corrections.md) сохраняются.
+[Полное задание](../../tasks/agent-b-metadata-legacy-ui.md).
+[Review исправлений](../../audits/agent-b-ui-corrections-review-2026-10-06.md): BUI-R01/R03 и доставка evidence закрыты; весь shell/visual parity не принят. Координатор просмотрел 16 из 73 PNG; legacy SOURCE_REFERENCE_ONLY.
 
-BUI-R01 новая IsEnabled binding ещё не устранена; нужны доступные реальные synthetic картинки и focused clean-commit provenance. Результаты 17/17 и 6/6 GUI не закрывают visual parity или failing resize/splitter scenarios. Legacy SOURCE_REFERENCE_ONLY остаётся ограничением.
-
-[Whitelist 40 файлов](../../tasks/ui-parity-initial-whitelist.json) и [ownership](../../tasks/development-ui-ownership.md) неизменны. S01–S05 записаны как открытые owner requests; это не разрешение функциональных правок Б или одновременного редактирования А. Сохранить dialog и shell commits, уточнить текущие publication SHA в handoff. Следующий batch не выдан, новые формы А не переданы.
-
-А выполняет A-DEV-02 в DocumentSave; весь новый функционал/UI остаётся у него. Б не возвращается к browser/B14 и не меняет Content/MessagePane/общие resources/commands/bindings. GUI одного стенда выполнять последовательно. Получить обновления своей ветки с сохранением локальной работы, обычная публикация только в свою ветку; затем review.
+Четыре MainWindow files возвращены А для A-DEV-03: **больше не редактировать shell**. У тебя 42 views: 36 прежних + шесть готовых metadata форм по revision3 [whitelist](../../tasks/ui-parity-initial-whitelist.json). [Передача](../../tasks/shell-metadata-transfer-2026-10-06.json), [ownership](../../tasks/development-ui-ownership.md).
+Только визуал готовых состояний; commands/handlers/bindings/enabled/lifecycle/VM/SQL не менять. LegacyParityVisuals helper заморожен для обоих; использовать без правки.
+Довести свойства/подтверждения/права, связи/роль/похожие документы, оставшиеся варианты диалогов; проверить minimum clipping BUI-V04. Properties guard не обходить; допустим labelled synthetic host настоящих views через existing public ports.
+Один компактный focused visual/GUI проход после изменений; не full suite ради visual-only. Материалы evidence держать в B, не в будущем integration/main tree.
+Получить обновления своей ветки, выполнить пакет, опубликовать `docs/ui-parity/metadata/handoff.md`, сверить обычный push. Стенд последовательно с А; затем review. Coordinator state/whitelist самостоятельно не менять.

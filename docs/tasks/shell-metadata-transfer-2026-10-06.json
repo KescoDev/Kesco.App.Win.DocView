@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-06",
+  "purpose": "Exact working baseline transfer B to A for A-DEV-03; no integration merge or visual acceptance",
+  "source_branch": "codex/agent-b-legacy-ui",
+  "source_commit": "3d24fb9f1e56c2707dbb582a4b1ff80fd4068841",
+  "destination_branch": "codex/agent-a-development",
+  "shell_files": [
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+      "blob_sha": "4b97533a4a66e540460f9003d0bb8b76fcb98710",
+      "owner": "A"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+      "blob_sha": "cef44399a0b2cbbd60a81ab6e835cd6a6cb7a0c0",
+      "owner": "A"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+      "blob_sha": "bbd69841108d1dff2ab56c3c46bffa84e1c9ca87",
+      "owner": "A"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+      "blob_sha": "2e847a27bf9e3afbbbc62619ebdb3605cbac0641",
+      "owner": "A"
+    }
+  ],
+  "immutable_dependency": {
+    "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
+    "blob_sha": "95c3b4d1592f062101c64aa6c119776855b835b7",
+    "owner": "frozen_both_agents"
+  },
+  "metadata_visual_transfer_to_b": [
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+      "blob_sha": "a6d6a8d7b764233e5cd574d6a83a5a2c6ad09033",
+      "base_commit": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+      "blob_sha": "c44a9cbf8aba9051854d3ac78c22a66ad5f62783",
+      "base_commit": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+      "blob_sha": "29a08e9b91047ce8edaed8daf95b4b227be2b610",
+      "base_commit": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+      "blob_sha": "9d57271428b5d3b68e8c7f78be164cee71aac84a",
+      "base_commit": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+      "blob_sha": "f2ce14ec16dd27d039ac2b4227512fc3ff1ac3f7",
+      "base_commit": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+      "blob_sha": "f03e559b25e42494c740f7bc57d96588b1e7bad2",
+      "base_commit": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64"
+    }
+  ],
+  "screenshots_transferred": false
+}

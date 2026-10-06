@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "task_id": "B-UI-01",
+  "task_id": "B-UI-02",
   "source_sha": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64",
   "owner": "B",
-  "status": "reserved_visual_only_preflight_required_shell_priority",
+  "status": "reserved_visual_only_metadata_and_dialog_completion",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -41,13 +41,14 @@
     "src/DocView.Presentation.Wpf/Search/SearchStorageWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchTextWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs"
+    "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+    "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+    "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+    "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+    "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+    "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs"
   ],
   "additional_paths": [
-    "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
     "docs/ui-parity/**",
     "tools/validation/ui-parity/**"
   ],
@@ -57,7 +58,7 @@
     "Application",
     "Infrastructure",
     "Persistence",
-    "MainWindow files other than the four explicitly listed paths",
+    "All MainWindow files",
     "DocumentSave",
     "DocumentEditor",
     "Content",
@@ -67,7 +68,45 @@
     "project files",
     "existing shared test tools"
   ],
-  "rule": "Only completed existing scenarios; if source/GUI evidence is absent or function must change, record BLOCKED_FUNCTION and skip implementation for that form. Current task expanded by user on 2026-10-06: preserve existing dialog work, then prioritize assigned MainWindow visuals; no functional edits, no implied acceptance.",
-  "revision": 2,
-  "priority_task": "docs/tasks/agent-b-main-window-legacy-ui.md"
+  "rule": "B changes only visual expressions in completed existing states; no handlers, commands, bindings, enabled/visibility semantics, SQL or lifecycle edits. All MainWindow files now A-owned for A-DEV-03. LegacyParityVisuals helper frozen for both. Existing blocked forms remain blocked; no new functionality.",
+  "revision": 3,
+  "priority_task": "docs/tasks/agent-b-metadata-legacy-ui.md",
+  "immutable_shared_paths": [
+    {
+      "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
+      "sha": "95c3b4d1592f062101c64aa6c119776855b835b7"
+    }
+  ],
+  "returned_to_a": [
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs"
+  ],
+  "metadata_baselines": [
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+      "sha": "a6d6a8d7b764233e5cd574d6a83a5a2c6ad09033"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+      "sha": "c44a9cbf8aba9051854d3ac78c22a66ad5f62783"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+      "sha": "29a08e9b91047ce8edaed8daf95b4b227be2b610"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+      "sha": "9d57271428b5d3b68e8c7f78be164cee71aac84a"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+      "sha": "f2ce14ec16dd27d039ac2b4227512fc3ff1ac3f7"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+      "sha": "f03e559b25e42494c740f7bc57d96588b1e7bad2"
+    }
+  ]
 }
