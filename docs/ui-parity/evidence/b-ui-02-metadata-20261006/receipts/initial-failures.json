@@ -6,7 +6,8 @@
         "Phase":  null,
         "Invariant":  null,
         "RawArtifacts":  "Retained privately; not copied to Git",
-        "NotProductFailure":  true
+        "NotProductFailure":  true,
+        "Meaning":  "Fixture phase plan/dispatch order disagreed after moving actual unsupported review; bounded handshake failure"
     },
     {
         "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-first-20261006-185542",
@@ -15,7 +16,8 @@
         "Phase":  null,
         "Invariant":  null,
         "RawArtifacts":  "Retained privately; not copied to Git",
-        "NotProductFailure":  true
+        "NotProductFailure":  true,
+        "Meaning":  "Windows MAX_PATH apphost build; no UI launched"
     },
     {
         "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-fourth-20261006-190018",
@@ -24,7 +26,8 @@
         "Phase":  "employees-inline-hints",
         "Invariant":  "",
         "RawArtifacts":  "Retained privately; not copied to Git",
-        "NotProductFailure":  true
+        "NotProductFailure":  true,
+        "Meaning":  "Fixture reflected PickAsync instead of existing EditAsync for interval view"
     },
     {
         "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-second-20261006-185630",
@@ -33,7 +36,8 @@
         "Phase":  "startup",
         "Invariant":  "",
         "RawArtifacts":  "Retained privately; not copied to Git",
-        "NotProductFailure":  true
+        "NotProductFailure":  true,
+        "Meaning":  "Test reflection expected property instead of NullLogger field; no property phase captured"
     },
     {
         "ArtifactDirectoryLeaf":  "docview-b-ui-02-before-third-20261006-185920",
@@ -42,6 +46,7 @@
         "Phase":  "property-country-warning",
         "Invariant":  "Existing source date direction gate",
         "RawArtifacts":  "Retained privately; not copied to Git",
-        "NotProductFailure":  true
+        "NotProductFailure":  true,
+        "Meaning":  "Fixture changed display Date but not PersistedDate; incorrect test chronology expectation"
     }
 ]

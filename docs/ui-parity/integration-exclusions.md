@@ -1,5 +1,13 @@
 # B review images — integration exclusion handoff
 
+Update2026-10-06, B-UI-02: the CSV now covers **130 PNGs**: the historical73 below
+plus57 metadata images pinned to local evidence commit2929e05. New review index:
+[metadata evidence](evidence/b-ui-02-metadata-20261006/README.md). New images/URLs
+are prepared locally and not published under the current user no-push rule.
+The exclusion/retention rules apply equally to them. Current B ownership is the
+42-view metadata/dialog whitelist; MainWindow was returned to A at20d71a3.
+The paragraphs below preserve the earlier snapshot/history, not current ownership.
+
 Coordinator instruction: `3d24fb9f1e56c2707dbb582a4b1ff80fd4068841`, implementing
 the user's 06.10.2026,20:49 MSK direction in
 [ownership](../tasks/development-ui-ownership.md).

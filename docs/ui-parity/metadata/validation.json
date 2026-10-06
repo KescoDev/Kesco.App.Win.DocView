@@ -1,0 +1,19 @@
+{
+    "FinalProductSourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+    "FormatVerify":  "PASS focused WPF/probe",
+    "ReleaseBuild":  "PASS 0 warnings 0 errors",
+    "Regressions":  63,
+    "FinalGuiStates":  26,
+    "PairedClientAndNativeDpi":  "PASS 26/26 native96",
+    "CuratedImages":  57,
+    "PropertiesSqlRoute":  "BLOCKED_STAND_GUARD Allowed0 unchanged",
+    "SchemaOrColumnCheckRun":  false,
+    "MatchedLegacyRuntime":  false,
+    "ProductionParity":  false,
+    "TestsRepeatedAfterDocs":  false,
+    "FinalDesktopReleasedUtc":  "2026-10-06T19:27:09.2741113Z",
+    "HandoffSha256":  "87AB970C0FCF377E5769CD1952DCC6B5F859ACE93D06C0C33B41A38E9B4DC331",
+    "ComparisonSha256":  "89F40DC8C5784EF110244AE8288C913E516B2B5B142A524E26A9484D89BE61EC",
+    "MetadataChecks":  "PASS:130 exclusion blobs/hashes/URLs;139 stable inventory ids;10 whitelist views;unchanged functional/shared roots;exact final/source/legacy receipts",
+    "CoordinatorDelivery":  "Local review handoff ready; coordinator thread unavailable on current app server; no push under current user rule"
+}

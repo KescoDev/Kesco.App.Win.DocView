@@ -1,5 +1,13 @@
 # B-UI-01: remaining ownership and behavior findings
 
+Current update2026-10-06: MainWindow was returned to A at20d71a3; the earlier
+transfer-request wording below is historical. [B-UI-02](metadata/handoff.md) now
+contains the twelve secondary synthetic visual variants, including the actual
+employee popup and literal interval states. That supersedes their earlier
+unrendered status here without opening F01–F06, SQL guard or production routes.
+New BUI-M01 names the source audit user-card/default-date difference for the owner;
+B does not add handlers/bindings or activate deferred URLs.
+
 Latest review response: [corrections.md](corrections.md), productecf8550/test7b2ad12.
 The IsEnabled boundary correction is implemented and verified separately from
 the open owner findings below. Curated real synthetic images and retained FAIL

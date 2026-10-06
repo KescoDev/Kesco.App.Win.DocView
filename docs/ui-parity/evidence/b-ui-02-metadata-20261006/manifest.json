@@ -35,7 +35,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/catalog-share-long.png"
                       },
                       {
                           "Path":  "before/date-equal.png",
@@ -63,7 +65,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/date-equal.png"
                       },
                       {
                           "Path":  "before/date-range.png",
@@ -91,7 +95,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/date-range.png"
                       },
                       {
                           "Path":  "before/decision-delete-rule.png",
@@ -119,7 +125,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/decision-delete-rule.png"
                       },
                       {
                           "Path":  "before/decision-remove-grant.png",
@@ -147,7 +155,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/decision-remove-grant.png"
                       },
                       {
                           "Path":  "before/decision-remove-membership.png",
@@ -175,7 +185,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/decision-remove-membership.png"
                       },
                       {
                           "Path":  "before/decision-unsupported-query.png",
@@ -203,7 +215,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/decision-unsupported-query.png"
                       },
                       {
                           "Path":  "before/decision-zero-results.png",
@@ -231,7 +245,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/decision-zero-results.png"
                       },
                       {
                           "Path":  "before/employees-inline-hints-popup.png",
@@ -259,7 +275,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/employees-inline-hints-popup.png"
                       },
                       {
                           "Path":  "before/employees-inline-hints.png",
@@ -287,7 +305,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/employees-inline-hints.png"
                       },
                       {
                           "Path":  "before/link-role-long.png",
@@ -315,7 +335,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/link-role-long.png"
                       },
                       {
                           "Path":  "before/links-long.png",
@@ -343,7 +365,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/links-long.png"
                       },
                       {
                           "Path":  "before/numeric-equal.png",
@@ -371,7 +395,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/numeric-equal.png"
                       },
                       {
                           "Path":  "before/properties-busy.png",
@@ -399,7 +425,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/properties-busy.png"
                       },
                       {
                           "Path":  "before/properties-edit-minimum.png",
@@ -427,7 +455,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/properties-edit-minimum.png"
                       },
                       {
                           "Path":  "before/properties-read.png",
@@ -455,7 +485,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/properties-read.png"
                       },
                       {
                           "Path":  "before/properties-validation.png",
@@ -483,7 +515,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/properties-validation.png"
                       },
                       {
                           "Path":  "before/property-country-warning.png",
@@ -511,7 +545,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/property-country-warning.png"
                       },
                       {
                           "Path":  "before/property-number-warning.png",
@@ -539,7 +575,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/property-number-warning.png"
                       },
                       {
                           "Path":  "before/rights-minimum.png",
@@ -567,7 +605,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/rights-minimum.png"
                       },
                       {
                           "Path":  "before/rights-next.png",
@@ -595,7 +635,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/rights-next.png"
                       },
                       {
                           "Path":  "before/rule-minimum.png",
@@ -623,7 +665,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/rule-minimum.png"
                       },
                       {
                           "Path":  "before/similar-minimum.png",
@@ -651,7 +695,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/similar-minimum.png"
                       },
                       {
                           "Path":  "before/similar-selected.png",
@@ -679,7 +725,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/similar-selected.png"
                       },
                       {
                           "Path":  "before/source-search-find-id.png",
@@ -707,7 +755,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/source-search-find-id.png"
                       },
                       {
                           "Path":  "before/types-empty.png",
@@ -735,7 +785,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/types-empty.png"
                       },
                       {
                           "Path":  "before/types-no-search-flags.png",
@@ -763,7 +815,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/before/types-no-search-flags.png"
                       },
                       {
                           "Path":  "after/catalog-share-long.png",
@@ -791,7 +845,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/catalog-share-long.png"
                       },
                       {
                           "Path":  "after/date-equal.png",
@@ -819,7 +875,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/date-equal.png"
                       },
                       {
                           "Path":  "after/date-range.png",
@@ -847,7 +905,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/date-range.png"
                       },
                       {
                           "Path":  "after/decision-delete-rule.png",
@@ -875,7 +935,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/decision-delete-rule.png"
                       },
                       {
                           "Path":  "after/decision-remove-grant.png",
@@ -903,7 +965,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/decision-remove-grant.png"
                       },
                       {
                           "Path":  "after/decision-remove-membership.png",
@@ -931,7 +995,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/decision-remove-membership.png"
                       },
                       {
                           "Path":  "after/decision-unsupported-query.png",
@@ -959,7 +1025,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/decision-unsupported-query.png"
                       },
                       {
                           "Path":  "after/decision-zero-results.png",
@@ -987,7 +1055,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/decision-zero-results.png"
                       },
                       {
                           "Path":  "after/employees-inline-hints-popup.png",
@@ -1015,7 +1085,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/employees-inline-hints-popup.png"
                       },
                       {
                           "Path":  "after/employees-inline-hints.png",
@@ -1043,7 +1115,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/employees-inline-hints.png"
                       },
                       {
                           "Path":  "after/link-role-long.png",
@@ -1071,7 +1145,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/link-role-long.png"
                       },
                       {
                           "Path":  "after/links-long.png",
@@ -1099,7 +1175,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/links-long.png"
                       },
                       {
                           "Path":  "after/numeric-equal.png",
@@ -1127,7 +1205,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/numeric-equal.png"
                       },
                       {
                           "Path":  "after/properties-busy.png",
@@ -1155,7 +1235,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/properties-busy.png"
                       },
                       {
                           "Path":  "after/properties-edit-minimum.png",
@@ -1183,7 +1265,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/properties-edit-minimum.png"
                       },
                       {
                           "Path":  "after/properties-read.png",
@@ -1211,7 +1295,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/properties-read.png"
                       },
                       {
                           "Path":  "after/properties-validation.png",
@@ -1239,7 +1325,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/properties-validation.png"
                       },
                       {
                           "Path":  "after/property-country-warning.png",
@@ -1267,7 +1355,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/property-country-warning.png"
                       },
                       {
                           "Path":  "after/property-number-warning.png",
@@ -1295,7 +1385,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/property-number-warning.png"
                       },
                       {
                           "Path":  "after/rights-minimum.png",
@@ -1323,7 +1415,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/rights-minimum.png"
                       },
                       {
                           "Path":  "after/rights-next.png",
@@ -1351,7 +1445,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/rights-next.png"
                       },
                       {
                           "Path":  "after/rule-minimum.png",
@@ -1379,7 +1475,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/rule-minimum.png"
                       },
                       {
                           "Path":  "after/similar-minimum.png",
@@ -1407,7 +1505,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/similar-minimum.png"
                       },
                       {
                           "Path":  "after/similar-selected.png",
@@ -1435,7 +1535,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/similar-selected.png"
                       },
                       {
                           "Path":  "after/source-search-find-id.png",
@@ -1463,7 +1565,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/source-search-find-id.png"
                       },
                       {
                           "Path":  "after/types-empty.png",
@@ -1491,7 +1595,9 @@
                           "VisualInspection":  "Actual pixels inspected in initial after image; exact PNG SHA256 equality verified",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/types-empty.png"
                       },
                       {
                           "Path":  "after/types-no-search-flags.png",
@@ -1519,7 +1625,9 @@
                           "VisualInspection":  "Actual image inspected individually",
                           "PrivacyReview":  "Owned synthetic UI only; no desktop/document/private data",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/after/types-no-search-flags.png"
                       },
                       {
                           "Path":  "rejected/links-long.png",
@@ -1546,7 +1654,9 @@
                           "PrivacyReview":  "Owned synthetic UI only",
                           "Limitation":  "Working product tree at capture; exact DLL fingerprints are in rejected-initial-result.json; not attributed to final source",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/rejected/links-long.png"
                       },
                       {
                           "Path":  "rejected/types-no-search-flags.png",
@@ -1573,7 +1683,9 @@
                           "PrivacyReview":  "Owned synthetic UI only",
                           "Limitation":  "Working product tree at capture; exact DLL fingerprints are in rejected-initial-result.json; not attributed to final source",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/rejected/types-no-search-flags.png"
                       },
                       {
                           "Path":  "rejected/properties-read.png",
@@ -1600,7 +1712,11 @@
                           "PrivacyReview":  "Owned synthetic UI only",
                           "Limitation":  "Working product tree at capture; exact DLL fingerprints are in rejected-initial-result.json; not attributed to final source",
                           "ExcludeFromFinalIntegrationTree":  true,
-                          "RetainUntilAcceptance":  true
+                          "RetainUntilAcceptance":  true,
+                          "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+                          "ReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/2929e050546fb575aae986f5d06267ce78ced86b/docs/ui-parity/evidence/b-ui-02-metadata-20261006/rejected/properties-read.png"
                       }
-                  ]
+                  ],
+    "ImmutableEvidenceCommit":  "2929e050546fb575aae986f5d06267ce78ced86b",
+    "PublicationState":  "LOCAL_ONLY; prepared URLs are unavailable until authorized publication"
 }

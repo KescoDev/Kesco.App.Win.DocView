@@ -1,0 +1,12 @@
+{
+    "SourceSha":  "633954dbdf0b110759067efac24c6927d9922868",
+    "TrackedSourceClean":  false,
+    "Fixture":  "HOST_SYNTHETIC",
+    "ReportedSuccess":  true,
+    "ActuallyClosed":  true,
+    "NativeExitCode":  0,
+    "PopupCount":  1,
+    "Disposition":  "Employee popup evidence rejected despite original worker PASS; strict presence assertion and owned view activation added; final committed capture contains one popup",
+    "RawArtifacts":  "Retained privately",
+    "FinishedUtc":  "2026-10-06T19:19:58.0964250Z"
+}

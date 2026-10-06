@@ -1,5 +1,11 @@
 # B-UI-01 handoff — corrections ready for review; shell partially BLOCKED
 
+Latest package2026-10-06: [B-UI-02 metadata/dialog handoff](metadata/handoff.md).
+Coordinator20d71a3 accepted R01/R03 and evidence delivery, with full visual work
+still partial, and returned MainWindow to A. Six metadata forms plus the12 pending
+ready variants now have synthetic visual evidence; normal SQL/legacy/runtime gates
+and historical failures below are preserved. This report remains the B-UI-01 record.
+
 ## Evidence integration instruction, coordinator3d24fb9
 
 The correction/report checkpoint was published only to `codex/agent-b-legacy-ui`
