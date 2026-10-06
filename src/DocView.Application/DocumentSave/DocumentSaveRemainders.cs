@@ -227,9 +227,10 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
 
     /// <summary>Owns admission/deadline/serialized dependency work; logs only operation IDs, timing and error types.</summary>
     private async Task<T> RunAsync<T>(Guid operationId, string action, Func<CancellationToken, Task<T>> run, CancellationToken token,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null, bool namespaceObservation = false)
     {
-        if (operationId == Guid.Empty) throw new ArgumentException("Missing remainder operation identity.");
+        // Startup restoration observes the whole namespace; every per-save action still requires its exact ID.
+        if (operationId == Guid.Empty && !namespaceObservation) throw new ArgumentException("Missing remainder operation identity.");
         if (Interlocked.Increment(ref admitted) > MaximumSlots + 1)
         { Interlocked.Decrement(ref admitted); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
         TaskCompletionSource completion;

@@ -37,12 +37,14 @@ effective access, без списка всех получателей. Срок�
 
 ## Запись и история
 
-Один набор grant edits выполняется одной DataAccess транзакцией с captured
-identity/access/audit CAS, предварительными проверками и post-trigger receipt.
-Конфликт любой строки не записывает остальные. No-op сохраняет audit. Membership
-batch одной папки также атомарен; provider блокирует hierarchy/grants, проверяет
-FullAccess и document rights, затем возвращает фактические изменения после
-исходных work triggers. Удаляются только расположения; архив и файлы сохраняются.
+Grant edits используют исходные отдельные autocommit-команды с предварительным
+чтением и независимыми receipts; уже подтверждённый prefix не откатывается
+при поздней ошибке. Same-value rights UPDATE сохраняет original audit effect.
+Membership использует исходный vwДокументыВРаботе и независимые команды в порядке
+ввода, без base-table bypass/outer transaction. FullAccess не разрешает обойти
+исходный view: если owner membership не виден ему для DELETE, операция запрещена
+до отправки; такой shared removal capability сейчас недоступен. Native view
+refusal/unknown response не превращается в успешный receipt. Архив и файлы сохраняются.
 DDL, views, процедуры и triggers импортированных БД не менялись.
 
 WorkHistory хранит SharedFolderKey и целое фактическое действие. Undo/redo заново
@@ -70,7 +72,7 @@ Navigation читается лениво при открытии shared root, м
 документы — страницами 100 (порт максимум 200), карточка только выбранного
 документа. Write ограничен 100 документами или 100 grant edits. Новых таймеров
 нет; refresh/reconciliation использует существующие событийные входы B07.
-Controllers не зависят от WPF и могут обслуживать другой UI framework.
+Переносимые ViewModels не зависят от WPF и могут обслуживать другой UI framework.
 
 ## Визуал и проверка
 

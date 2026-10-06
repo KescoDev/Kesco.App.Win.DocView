@@ -1,5 +1,11 @@
 # Аудит DIV и контрактов DocView ↔ SQL Server
 
+Актуальная независимая disposition Agent A (branch audit/codex-agent-a-remediation):
+[source audit и результаты исправлений](dataaccess-current-disposition.md).
+Новые CSV-поля CurrentDisposition/CurrentEvidence/CurrentLimitations показывают
+текущее состояние отдельно от historical Status/Finding. Preserved означает
+статический/current focused contract review, не production или SQL2008R2 parity.
+
 **Актуализация после уточнений пользователя 05.10.2026:** **паттерны доступа к БД
 из DocView с точки зрения серверной СУБД не меняются**. Расхождения DIV допустимы
 в этих границах; отдельно назван запрет клиентской записи в поля таблиц, в которые

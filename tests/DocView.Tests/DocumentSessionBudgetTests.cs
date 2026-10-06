@@ -72,10 +72,11 @@ public sealed class DocumentSessionBudgetTests
     {
         var fixture = new Fixture();
         var budget = new DecodeProbe();
-        var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
+        await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
             () => new ProbeRenderer(budget), NullLogger<DocumentContentCatalog>.Instance, maximumActiveDecoders: 1);
         await using var lease = await registry.AcquireAsync(new(Scope, 1), default);
         var active = lease.Content.RenderAsync(Scope, Image(), 0, 100, 100, 0, lease.Lifetime);
+        await budget.FirstEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
         var queued = lease.Content.RenderAsync(Scope, Image(), 1, 100, 100, 0, lease.Lifetime);
         await registry.DisposeAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => active);
@@ -91,6 +92,7 @@ public sealed class DocumentSessionBudgetTests
 
     private sealed class DecodeProbe
     {
+        internal readonly TaskCompletionSource FirstEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource BothEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Calls, Active, MaximumActive, Disposals;
@@ -106,9 +108,11 @@ public sealed class DocumentSessionBudgetTests
         }
         private async Task<PageFrame> DecodeAsync(DocumentImage image, CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
             Interlocked.Increment(ref probe.Calls);
             int active = Interlocked.Increment(ref probe.Active);
             probe.MaximumActive = Math.Max(probe.MaximumActive, active);
+            probe.FirstEntered.TrySetResult();
             if (active == 2) probe.BothEntered.TrySetResult();
             try { await probe.Release.Task.WaitAsync(token); return new(image.DeclaredPages, 1, 1, [0, 0, 0, 255], 0); }
             finally { Interlocked.Decrement(ref probe.Active); }

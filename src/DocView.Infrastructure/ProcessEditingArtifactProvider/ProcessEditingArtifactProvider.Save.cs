@@ -25,14 +25,10 @@ public sealed partial class ProcessEditingArtifactProvider
     {
         artifact.Validate(); _ = PrivateSaveArtifactProtocol.ValidateRoot(durableRoot);
         ArtifactLease lease; PrivateArtifactCleanupRequest source;
-        string format = artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";
+        string format;
         lock (resourcesSync)
         {
-            ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
-            if (!leases.TryGetValue(artifact.Token, out lease!) || !targets.TryGetValue(artifact.Token, out source!) ||
-                lease.SourceFormat != format || lease.PreferredOutput != artifact.Format || lease.NativePages.Length != artifact.Pages ||
-                lease.Bytes != artifact.Bytes || !string.Equals(lease.Sha256, artifact.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Save artifact is not this provider's sealed output.");
+            (lease, source, format) = ValidateSaveArtifactUnderLock(artifact);
         }
         bool reading = false;
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));

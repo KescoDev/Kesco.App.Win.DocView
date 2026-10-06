@@ -1,4 +1,5 @@
 using System.Data;
+using DocView.Application;
 using DocView.DataAccess;
 using DocView.Domain;
 
@@ -7,11 +8,11 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>Catalog mutations retain original server ownership; preferences use guarded updates, share uses its original RPC.</summary>
 public sealed partial class SqlCatalogStore
 {
-    /// <summary>Locks the principal and settings row for guarded preference/pin updates, never the original share RPC.</summary>
+    /// <summary>Observes the principal/settings before original autocommit view updates; this is not a write lease.</summary>
     private const string WritePrelude = """
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID())<>1
+        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1
           BEGIN SELECT 2 AS Outcome,0 AS ChangedCount; RETURN; END;
-        DECLARE @SettingsCount int=(SELECT COUNT(*) FROM dbo.Настройки WITH(UPDLOCK,HOLDLOCK) WHERE SID=SUSER_SID());
+        DECLARE @SettingsCount int=(SELECT COUNT(*) FROM dbo.vwНастройки);
         """;
     /// <inheritdoc />
     public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token) => Translate(async () =>
@@ -24,18 +25,38 @@ public sealed partial class SqlCatalogStore
         var parameters = CatalogSql.Parameters(CatalogPath.Root, value); parameters["Expected"] = expected is not null;
         parameters["ExpectedOrganization"] = expected?.CurrentOrganizationId; parameters["ExpectedGrouping"] = expected?.Order;
         parameters["ExpectedSublevels"] = expected?.IncludeSublevels; parameters["ExpectedDocumentFilter"] = expected?.DocumentDateFilter; parameters["ExpectedArchiveFilter"] = expected?.ArchiveDateFilter;
-        var rows = await database.WriteAsync<CatalogWriteReceipt>("Catalog.Preferences", WritePrelude + """
+        return await ExecuteSettingsWriteAsync("Catalog.Preferences", WritePrelude + """
             IF (@Expected=0 AND @SettingsCount<>0) OR (@Expected=1 AND NOT EXISTS(SELECT 1 FROM dbo.Настройки WHERE SID=SUSER_SID()
               AND ISNULL(КодЛица,0)=ISNULL(@ExpectedOrganization,0) AND ПорядокГруппировки=@ExpectedGrouping
               AND ДокументыПодуровней=@ExpectedSublevels AND ФильтрДатыДокумента=@ExpectedDocumentFilter AND ФильтрДатыАрхивирования=@ExpectedArchiveFilter))
               BEGIN SELECT 1 AS Outcome,0 AS ChangedCount; RETURN; END;
             IF NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛицаХолдингаСотрудника WHERE ISNULL(КодЛица,0)=ISNULL(@Organization,0))
               BEGIN SELECT 3 AS Outcome,0 AS ChangedCount; RETURN; END;
-            UPDATE dbo.Настройки SET КодЛица=@Organization,ПорядокГруппировки=@Grouping,ДокументыПодуровней=@Sublevels,
-              ФильтрДатыДокумента=@DocumentFilter,ФильтрДатыАрхивирования=@ArchiveFilter WHERE SID=SUSER_SID();
-            SELECT 0 AS Outcome,1 AS ChangedCount;
-            """, parameters, token).ConfigureAwait(false); return rows.Single();
+            UPDATE dbo.vwНастройки SET КодЛица=@Organization,ПорядокГруппировки=@Grouping,ДокументыПодуровней=@Sublevels,
+              ФильтрДатыДокумента=@DocumentFilter,ФильтрДатыАрхивирования=@ArchiveFilter
+              WHERE ISNULL(КодЛица,0)=ISNULL(@ExpectedOrganization,0) AND ПорядокГруппировки=@ExpectedGrouping
+                AND ДокументыПодуровней=@ExpectedSublevels AND ФильтрДатыДокумента=@ExpectedDocumentFilter AND ФильтрДатыАрхивирования=@ExpectedArchiveFilter;
+            SELECT CASE WHEN @@ROWCOUNT=1 THEN 0 ELSE 1 END AS Outcome,@@ROWCOUNT AS ChangedCount;
+            """, parameters, token).ConfigureAwait(false);
     });
+
+    /// <summary>Owns one original settings command; an uncertain response requires explicit reconciliation, never retry.</summary>
+    /// <remarks>Used by preferences and pins after advisory read checks. No client/ambient transaction is created.
+    /// Cancellation before admission has no effect; cancellation or malformed response after admission cannot prove rollback.</remarks>
+    private async Task<CatalogWriteReceipt> ExecuteSettingsWriteAsync(string operation, string sql, object values, CancellationToken token)
+    {
+        var commands = database as INonTransactionalDatabaseExecutor
+            ?? throw new NotSupportedException("Original settings autocommit capability unavailable.");
+        token.ThrowIfCancellationRequested();
+        try
+        {
+            var rows = await commands.ExecuteNonAtomicAsync<CatalogWriteReceipt>(operation, sql, values, token).ConfigureAwait(false);
+            return rows.Count == 1 ? rows[0] : throw new CatalogAccessException(Guid.NewGuid(), true);
+        }
+        catch (CatalogAccessException) { throw; }
+        catch (DatabaseFailureException error) { throw new CatalogAccessException(error.OperationId, true); }
+        catch (Exception) { throw new CatalogAccessException(Guid.NewGuid(), true); }
+    }
     /// <inheritdoc />
     public Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request, CancellationToken token) => Translate(async () =>
     {

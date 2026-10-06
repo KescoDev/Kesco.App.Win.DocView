@@ -109,9 +109,10 @@ SQL source: экспорт `DbSchemas/01-Документы.schema.sql`; runtime
    2070/2343 требуют цифру, passport 2167 — цифру и дату не позже SavedAt minus
    two days. Для 2144 также duplicate number. Dates зависят от stock/services
    relations; bank-client matching может очищаться при смене type/number/date.
-   Country check реализуется детерминированным EXISTS по всем доступным выбранным
-   лицам с известной non-Russian territory, вместо TOP 1 без ORDER BY; DIV-071.
-   Неизвестная территория не доказывает резидентность.
+   Native country check сохраняет original TOP1 scalar/checkin relation после
+   Agent A remediation. Прежний агентский EXISTS из DIV-071 исторический;
+   native query нельзя расширять ради детерминированности. Нулевой результат
+   трактуется исходным client warning rule, без новой серверной записи.
    Нормализация/derived RusLat/number-int и audit/rights/UDP остаются в исходном
    trigger. Не воспроизводить эти side effects вторым client pipeline.
 
@@ -205,8 +206,10 @@ B10 viewer не имеет persistent image edits: его guarded readonly prepa
   выбор нового типа с НаличиеФормы>0/currentperson/docDir, и child-form handoff
   через URLs.КодURL=14. GetSlaveType возвращает contract document ID: сохраняется
   join связей/договора обслуживания/типа основания автооплаты. DIV-079 требует
-  явный выбор при нескольких доступных договорах, корректные query parameters
-  и новый read перед launch. Отсутствующие/небезопасные URL — capability limitation.
+  исторически задавал явный выбор при нескольких доступных договорах. После
+  Agent A contract audit native GetSlaveType возвращает original TOP1 scalar,
+  без all-candidates query; корректные query parameters
+  и новый original scalar read перед launch сохраняются. Отсутствующие/небезопасные URL — capability limitation.
 - Application/SQL возвращают bounded страницы типов/договоров и trusted metadata;
   URI adapter находится в Infrastructure. Core владеет выбором/командами/отменой,
   View — браузером. Page load не является persisted-save receipt. Наблюдение

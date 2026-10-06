@@ -22,10 +22,10 @@ internal sealed class DocumentSaveStandWindow : Window
     private bool closing, allowClose;
     private Task? shutdown;
 
-    internal DocumentSaveStandWindow(bool unc, JsonFileLoggerProvider logs, ILoggerFactory logging)
+    internal DocumentSaveStandWindow(bool unc, JsonFileLoggerProvider logs, ILoggerFactory logging, bool recoveryDemo = false)
     {
         this.logs = logs; logger = logging.CreateLogger<DocumentSaveStandWindow>();
-        model = new(new DocumentSaveStandDesktop(this, unc, logging), logging.CreateLogger<DocumentSaveStandViewModel>());
+        model = new(new DocumentSaveStandDesktop(this, unc, logging, recoveryDemo), logging.CreateLogger<DocumentSaveStandViewModel>());
         DataContext = model;
         Title = "DocView — тестовый стенд сохранения"; WindowState = WindowState.Maximized;
         MinWidth = 750; MinHeight = 450; Background = SystemColors.ControlBrush;
@@ -33,9 +33,10 @@ internal sealed class DocumentSaveStandWindow : Window
         var root = new DockPanel(); Content = root; DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSaveStandViewModel.Status)));
         AutomationProperties.SetAutomationId(status, "Save.Stand.Status");
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12) }; DockPanel.SetDock(actions, Dock.Top); root.Children.Add(actions);
+        var actions = new WrapPanel { Margin = new Thickness(12) }; DockPanel.SetDock(actions, Dock.Top); root.Children.Add(actions);
         Add("Сохранить документ…", "New", model.SaveLocalCommand); Add("Открыть тестовый факс…", "OpenFax", model.OpenFaxCommand);
         Add("Сохранить факс…", "SaveFax", model.SaveFaxCommand); Add("Подключить стенд", "Initialize", model.InitializeCommand);
+        Add("Проверить сохранение…", "Recovery", model.RecoverCommand); Add("Переоткрыть стенд", "Reopen", model.ReopenCommand);
         root.Children.Add(new TextBlock { Text = "Сохранение документов и работа с тестовым факсом", Margin = new Thickness(16), FontSize = 18 });
         Loaded += async (_, _) => await model.InitializeCommand.ExecuteAsync();
         void Add(string caption, string id, AsyncUiCommand command)

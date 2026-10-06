@@ -865,6 +865,11 @@ default/fallback/activity effects. Рекомендация агента «чт�
 
 ## DIV-035 — защита списка закреплённых DocumentNode от потери чужих изменений (B09.01)
 
+Agent A remediation 05.10.2026: прежняя client transaction не разрешена текущим
+требованием сохранить server pattern. Запись возвращается в vwНастройки через
+original autocommit; captured checks — advisory, не lease/atomic preflight.
+Unknown response блокирует повтор. Задание: features/agent-a-contract-restoration.md.
+
 Источники: `FolderTree.AddDocumentNode`, `DocumentNode.delItem_Click`,
 `UserSettings.LinkDocIDs/Save`: изменение локальной коллекции и сохранение настроек
 не защищает список от одновременного редактирования другим окном. Выбор Codex
@@ -1320,6 +1325,11 @@ defaults восстанавливаются; simulator exact employee-only recei
 
 ## DIV-060 — Восстановление общих папок с отдельной областью полномочий
 
+Agent A remediation 05.10.2026: native membership writes должны использовать
+original vwДокументыВРаботе, без base-table bypass и outer transaction.
+Shared grant сам по себе не разрешает обойти refusal исходного view. Отдельные
+эффекты могут сохраниться; partial/unknown требует reconciliation, без retry.
+
 Решение Codex по делегированию до реализации B05.04, 02.10.2026. Legacy отключил
 shared loaders, а SharedFolderDALC/WorkNode путают current recipient и actual owner.
 Восстанавливаем отдельный shared root и typed context; объединяем наследуемые
@@ -1528,6 +1538,11 @@ Schema/procedures неизменны. Статус: source/решение; provi
 
 ## DIV-071 — Проверка страны учитывает все выбранные лица
 
+Agent A remediation 05.10.2026: позднее прямое требование пользователя сохранить
+server pattern заменяет агентский выбор EXISTS ниже. Native provider возвращает
+original TOP1 scalar/checkin relation; zero/no-row mapping и отсутствие ORDER BY
+сохраняются. Улучшенный simulator predicate не выдаётся за native contract.
+
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
 PersonDALC.CheckPersonsCountry использует TOP 1 без ORDER BY среди территорий,
 отличных от России. При наличии неизвестной территории 0 вместе с известной
@@ -1728,6 +1743,11 @@ server rights/autodate/audit не компенсируются клиентом.
 [Source assignment](features/document-link-pattern-restoration.md).
 
 ## DIV-079 — Дочерняя веб-форма получает явный договор и корректные параметры
+
+Agent A remediation 05.10.2026: native provider возвращает original GetSlaveType
+TOP1 scalar без расширения до полного server candidate set. Native UI получает
+максимум один actual contract; URI docid/contractid separation сохраняется.
+Старое all-candidates решение ниже историческое; текущий SQL contract имеет приоритет.
 
 Решение Codex по общему делегированию до реализации B11, 03.10.2026.
 DocTypeDALC.GetSlaveType фактически возвращает ID договора, а не типа: TOP 1 без
@@ -2943,3 +2963,154 @@ Standalone acquisition authority не разрешает native чтение/з�
 После всей logic/visual проверить исходный и изменённый факс, граф/notes/output,
 общие владельцы, отмену/partial/recovery, отсутствие фиктивных архивных IDs и SQL
 изменений. Сейчас это планируемая capability, не подтверждённое сохранение/GUI/parity.
+
+## DIV-134 — B14: свежие права Download и архивный audit перед marked output
+
+Решение агента 06.10.2026 по делегированию любого DIV; оформлено до production
+wiring, не означает его выполнения. Source audit:
+[assignment](features/agent-a-b14-release-gate-evidence-assignment.md),
+[validation](features/agent-a-b14-release-gate-evidence-validation.md).
+
+Legacy main `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`, Data gitlink
+`e04c55a34e04b207020138eadbacd9336fee0159`, Document gitlink
+`cde65781b44a50b6abeef150baec2e23688e6cbd`:
+SendRightsHolder7–15/82–88/130–169/177–249; DocumentDALC134/1487–1526;
+LogDownloadDALC50–79; CreateDownloadControl364–390/446–450/471–476/488–523;
+ImageToSendLogParameters70–89. CP1251 у DocumentDALC/SearchOptionsHandler746–774,
+остальные перечисленные holder/log/control/mark — UTF8. Права cached; Download=2,
+Email=1, Print=4 независимы. Audit single archive item происходит до BuildMark
+и SaveFile. Local branch без audit/mark; отрицательный LogId блокирует output,
+нулевой пропускается до BuildMark, который требует положительный.
+
+Решение: before release повторно наблюдать exact source origin/image/full metadata,
+реальный seal, client ContentVersion, graph revision/exact options и текущий бит
+Download. Ровно одна fresh row для exact item либо typed refusal/time-out; captured
+rights/Min/Max/cache и successful empty set не fallback. Повторить guard после
+последнего candidate I/O и collision race. Это observation, не permission token,
+DB lock/rowversion/CAS. ContentVersion принадлежит существующему client owner,
+не конструируется из SavedAt/ModifiedAt или нового GUID при каждом read.
+
+Сохранить actual archive audit-before-mark/output и пять исходных client targets;
+admission требует **положительного** фактического identity и точных marked bytes.
+Audit success + file failure/cancel/revoke оставляет audit row. Ни compensation
+delete, ни automatic audit/publish replay после Unknown. Local выдаётся без
+synthetic archive IDs/admission/mark; разные free-file entry routes не унифицируются
+в разрешающий All. Raw reason хранится отдельно от исходной SQL projection; overflow
+не молча обрезается, выдаётся refusal. Путь audit — исходная destination directory,
+не logical basename. Mark employee не превращается в новый DB write target.
+
+Наблюдаемое отличие: поздний отзыв/изменение или неподтверждённый source блокирует
+выдачу; zero identity и неизвестные факты больше не false admission. Нужен review
+источника/ввода, опубликованные файлы при этом не удаляются. Позднейшее изменение
+после guard не исключено: атомарного SQL+filesystem разрешения нет.
+
+DataAccess boundary: existing full `DocumentReadSql.For`/`SqlDocumentContentReader`
+read, существующий parameterized scalar для ID/null, существующие reason SQL
+functions и single autocommit `logSaveDisk` INSERT. Только КодДокумента,
+КодИзображенияДокумента, СетевоеИмяКомпьютера, Путь, ПричинаСохранения.
+КодСотрудника/ВремяСохранения — server-owned; новых SELECT/views/functions,
+column writes/DDL/settings persistence/CAS/outer transaction не разрешено.
+Повторное наблюдение по этим существующим patterns — отдельное implementation task,
+не внесённый этим DIV native SQL workflow.
+
+Named evidence @B accepted `25dc81831cf1a670d4563da38574d349ee3b102a`:
+DiskOutputWorkflowTests.LastGuardUsesExactCurrentSourceAndRightsAndPreservesRefusal,
+ArchiveAdmissionCannotBeInventedOrBorrowedByLocalOutput;
+OutputPlanTests.FreshFactsCannotRetargetAnImmutableCapture,
+MissingExtraAndMismatchedFactsNeverAuthorizeOutput. Здесь тесты прочитаны, не
+перезапускались. Реальный read-only guarded stand: exact function exists, mask4
+для nullable unsaved и одного synthetic archive item → Download denied.
+G-RIGHTS/G-CONTENT-VERSION/G-AUDIT/G-REASON/G-MARK-FIDELITY и индивидуальные local
+owners остаются BLOCKED. Ни positive audit write/mark runtime, ни production/SQL2008R2
+этим свидетельством не подтверждены.
+
+## DIV-135 — B14: подтверждённая staged выдача, partial batch и отмена
+
+Решение агента 06.10.2026 по делегированию любого DIV, до production wiring.
+Legacy main/Data/Document pins как в DIV-134; дополнительный ImageEditor gitlink
+`8e6c4548e66ddbacf6d53a8b7fdf020c3d6f46a2`, подтверждён main tree.
+CreateDownloadControl392–444/476–523 (UTF8): default CopyName `_copy_N`, ignored
+SaveFile/CopyFile bool, success через Exists, known failures не откатывают ранее
+выданные файлы. AttachmentsCollectionControl171–179 сохраняет фактический UI order.
+ImageModel.SaveFile836–857 и ReadWriteDrawExtensions1252–1270 (UTF8):
+FileMode.Create прямо в target с ShareReadWrite; исключение writer преобразуется
+в false, который вызывающая сторона может игнорировать. Cooperative cancellation/
+подтверждённого publication receipt у этой Download-цепочки нет. Это не отдельный
+editor YesNo-overwrite workflow.
+
+Решение: сохранить Download CopyName для одного/нескольких attachments и их order,
+но писать готовый файл через owned staging и подтверждённый no-overwrite commit.
+Exists не подтверждает эффект. Collision race повторяет candidate/guard, не
+truncates чужой файл. Отсутствие подтверждения после возможного commit — Unknown,
+без automatic replay/delete target. Known failure с подтверждённым cleanup может
+продолжить later items; Unknown, protocol violation или uncertain/failed/timed-out
+cleanup останавливают later items как NotAttempted. Все confirmed Published
+сохраняются; batch rollback нет.
+
+Cooperative cancellation допускается до commit. После confirmed commit оставить
+Published, даже при поздней отмене/cleanup failure; отдельно сообщить cleanup issue.
+Leases остаются у того же workflow/publisher до explicit reconcile/recovery/drain,
+новый owner не используется для обхода quarantine. Deadline не обещает насильственную
+остановку native kernel call или безопасное забывание running task.
+
+Наблюдаемое отличие: вместо false success/direct partial target — per-item receipt/
+refusal/Unknown. Потенциально опасный batch останавливается раньше legacy; известная
+неудача сама по себе остальные элементы не отменяет. Подтверждённые targets не
+уничтожаются из-за отмены/ошибки следующего item.
+
+DataAccess boundary: только клиентский transport/lifetime/result. Нет новых SQL/
+column writes/server rollback/retry/CAS/transaction; архивный audit порядок DIV-134
+сохраняется. Receipt не является server audit receipt или новой колонкой журнала.
+
+Named source evidence @B `25dc81831cf1a670d4563da38574d349ee3b102a`:
+DiskOutputWorkflowTests.KnownPartialFailurePreservesOrderAndConfirmedReceipts,
+UnknownAndAllReceiptViolationsStopWithoutLosingConfirmedFiles,
+CancellationRespectsTransfersAndConfirmedPublication,
+R1BothFailedReleasesAreRetainedAndIndependentlyRetried,
+FailedDisposeKeepsClosedQuarantineRecoverableWithoutReplayingPublish;
+LocalDiskOutputTests.ExistingNamesAreOccupiedAndNeverOverwritten,
+CollisionBetweenGuardAndCommitRetriesWithANewGuardOrHonoursRevocation,
+CopyAndCommitCancellationHaveKnownEffectsAndIndependentCleanup.
+Это ссылки на прочитанные actual tests, не новый test run.
+Native source/audit/mark/startup/GUI остаются gates в
+[assignment](features/agent-a-b14-release-gate-evidence-assignment.md).
+Local fixed unsynced NTFS transport evidence B не расширяется на UNC/cloud/removable,
+long paths/hostile ancestors, crash durability или production parity.
+
+## DIV-136 — B14: Windows name projection без тихого изменения custom input
+
+Решение агента 06.10.2026 по делегированию любого DIV, до production wiring.
+Document gitlink `cde65781b44a50b6abeef150baec2e23688e6cbd`:
+DocumentModelItemToSend194–204 (UTF8) использует automatic repair при auto либо
+empty custom; иначе custom verbatim. DocumentEnvironment2199–2214 (CP1251) заменяет
+OS invalid chars на `_`, empty display → «Неизвестный документ», caller добавляет
+nonmain index; существующее расширение basename не удаляется.
+CreateDownloadControl392–411 (UTF8) добавляет chosen extension и `_copy_N`;
+Path.Combine/custom input не доказывают Windows-safe component.
+
+Решение: automatic platform projection выполнить **до** plan и сохранить исходные
+display/custom strings отдельно; nonmain index и extension semantics сохранить.
+Custom не молча repair/trim/truncate/strip extension; unsafe input требует исправления
+пользователем. Domain guards logical component, Windows destination adapter —
+reserved/control/invalid names, trailing dots/spaces, case/collision и path budgets.
+Консервативный limit — explicit unsupported/refusal, не новый business MAX_PATH rule
+и не обещание long-path поддержки. CopyName применяется только по DIV-135.
+
+Наблюдаемое отличие: unsafe custom/reserved/trailing/path input отвергается явно
+до публикации вместо поздней ошибки/непредвиденного target. Допустимые Unicode/
+пробелы/уже имеющееся extension не переписываются для удобства.
+
+DataAccess boundary: filename/path validation не меняет SQL reads/write targets,
+audit directory/reason projection, server storage path или document metadata.
+Нет новых client field writes, DDL/settings/normalization SQL. Нельзя логировать
+raw names/paths/reason/content/hash.
+
+Named source evidence @B `25dc81831cf1a670d4563da38574d349ee3b102a`:
+OutputPlanTests.NamesReasonsOrderAndMetadataBoundsArePreservedWithoutFilesystemPolicy;
+LocalDiskOutputTests.InvalidWindowsNamesAreExplicitRefusalsWithoutSilentRepair,
+LongCustomNameIsGatedAndAutomaticAndCustomNamesStayDistinct,
+FullTargetPathLimitIsAnExplicitGateEvenWhenTheComponentFitsWindows.
+Здесь actual sources прочитаны, native tests/GUI не запускались.
+G-OPTIONS/G-DESTINATION/G-GUI остаются в
+[assignment](features/agent-a-b14-release-gate-evidence-assignment.md);
+UNC/cloud/removable/long-path/hostile ancestor/crash/production parity не заявляются.

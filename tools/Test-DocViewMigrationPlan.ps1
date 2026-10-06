@@ -40,7 +40,8 @@ $byId=@{}
 foreach($entry in $progress){
  if($entry.Id -notmatch '^B\d{2}\.\d{2}$' -or $byId.ContainsKey($entry.Id)){throw "Invalid/duplicate scenario ID: $($entry.Id)"}
  if($entry.Area -notin $areas -or -not $entry.Id.StartsWith($entry.Area+'.')){throw "Unknown area: $($entry.Id)"}
- if($entry.Status -notin @('Planned','Analysis','InProgress','StandVerified','ParityVerified','Blocked')){throw "Unknown status: $($entry.Id)"}
+ if($entry.Status -notin @('Planned','Analysis','InProgress','Implemented','StandVerified','ParityVerified','Blocked')){throw "Unknown status: $($entry.Id)"}
+ if($entry.Status -eq 'Implemented' -and -not $entry.Implementation){throw "Implemented scenario lacks implementation: $($entry.Id)"}
  foreach($column in @('Implementation','Tests','Evidence','ParityEvidence')){
   foreach($path in @($entry.$column -split ';' | Where-Object {$_})){
    $full=[IO.Path]::GetFullPath((Join-Path $repo $path))

@@ -1,4 +1,5 @@
 using DocView.Domain;
+using DocView.Application;
 using DocView.DataAccess;
 using System.Data;
 using DocView.Persistence.SqlServer;
@@ -57,14 +58,16 @@ public sealed class SharedFolderSqlStandTests
     }
 
     [SqlStandFact]
-    public async Task EffectiveFullAccessRechecksRevocationAndChangesOnlySharedMemberships()
+    public async Task FullAccessCannotBypassOriginalRemovalViewAndRevocationDeniesFurtherWrites()
     {
         await using var db = await Fixture.CreateAsync(); var keys = await Incoming(db, SharedFolderAccess.FullAccess); var store = new SqlSharedFolderStore(db, db);
-        var result = await store.ChangeMembershipsAsync(keys.Child, [new(124, keys.Child.Membership, false), new(125, keys.Child.Membership, true)], default);
-        Assert.Equal(1, result!.Added); Assert.Equal(1, result.Removed); Assert.All(result.Changes, x => Assert.Equal(keys.Child.Membership, x.Folder));
+        Assert.Null(await store.ChangeMembershipsAsync(keys.Child, [new(124, keys.Child.Membership, false), new(125, keys.Child.Membership, true)], default));
+        Assert.Equal(new[] { 124 }, (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items.Select(x => x.DocumentId));
+        var result = await store.ChangeMembershipsAsync(keys.Child, [new(125, keys.Child.Membership, true)], default);
+        Assert.Equal(1, result!.Added); Assert.Equal(0, result.Removed); Assert.All(result.Changes, x => Assert.Equal(keys.Child.Membership, x.Folder));
         Assert.Empty((await store.ChangeMembershipsAsync(keys.Child, [new(125, keys.Child.Membership, true)], default))!.Changes);
         Assert.Contains((await new SqlArchiveReader(db).GetDocumentsAsync(new(1), new(0, 200), default)).Items, x => x.DocumentId == 125);
-        Assert.Equal(new[] { 125 }, (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items.Select(x => x.DocumentId));
+        Assert.Equal(new[] { 124, 125 }, (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items.Select(x => x.DocumentId).Order());
         Assert.Null(await store.ChangeMembershipsAsync(keys.Child, [new(123, keys.Child.Membership, true), new(140, keys.Child.Membership, true)], default));
         Assert.Null(await store.ReadGrantsAsync(keys.Child.Membership, default)); Assert.Equal(SharedGrantOutcome.Unavailable, (await store.EditGrantsAsync(keys.Child.Membership, [new(3, SharedFolderAccess.FullAccess, null)], default)).Outcome);
         await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;", new { Id = keys.Root.FolderId });
@@ -96,13 +99,14 @@ public sealed class SharedFolderSqlStandTests
     }
 
     [SqlStandFact]
-    public async Task FailureBetweenSharedAdditionAndRemovalLeavesEveryMembershipUnchanged()
+    public async Task FailureBetweenOriginalSharedCommandsPreservesFirstEffectWithoutRetry()
     {
         await using var db = await Fixture.CreateAsync(); var keys = await Incoming(db, SharedFolderAccess.FullAccess); var store = new SqlSharedFolderStore(db, db);
-        var original = (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items;
-        var fault = new SqlSharedFolderStore(new FaultExecutor(db, "DELETE w FROM dbo.ДокументыВРаботе w INNER JOIN @Changes"), db);
-        await Assert.ThrowsAnyAsync<Exception>(() => fault.ChangeMembershipsAsync(keys.Child, [new(123, keys.Child.Membership, true), new(124, keys.Child.Membership, false)], default));
-        Assert.Equal(original, (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items);
+        var fault = new SqlSharedFolderStore(db, new FaultExecutor(db));
+        var error = await Assert.ThrowsAsync<SharedFolderException>(() => fault.ChangeMembershipsAsync(keys.Child, [new(123, keys.Child.Membership, true), new(125, keys.Child.Membership, true)], default));
+        Assert.True(error.MayHaveCommitted); Assert.Equal(1, error.ConfirmedCount);
+        var after = (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items;
+        Assert.Contains(after, x => x.DocumentId == 123); Assert.Contains(after, x => x.DocumentId == 124);
     }
 
     [SqlStandFact]
@@ -128,15 +132,14 @@ public sealed class SharedFolderSqlStandTests
         public Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string name, string sql, object? values, CancellationToken token, CommandType type = CommandType.Text) =>
             name == "Shared.GrantRights" ? throw new DatabaseFailureException(DatabaseFailureKind.Unavailable, Guid.NewGuid(), false) : fixture.ExecuteNonAtomicAsync<T>(name, sql, values, token, type);
     }
-    /// <summary>Injects a deterministic second-statement failure under a rollback-only savepoint, without altering triggers.</summary>
-    private sealed class FaultExecutor(Fixture fixture, string checkpoint) : ITransactionalDatabaseExecutor
+    /// <summary>Fails original deletion after an independently confirmed insertion; only the outer stand fixture rolls back.</summary>
+    private sealed class FaultExecutor(Fixture fixture) : INonTransactionalDatabaseExecutor
     {
+        private int dispatches;
         public Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? values, CancellationToken token, CommandType type = CommandType.Text) => fixture.QueryAsync<T>(name, sql, values, token, type);
-        public async Task<IReadOnlyList<T>> WriteAsync<T>(string name, string sql, object? values, CancellationToken token, CommandType type = CommandType.Text)
-        {
-            await fixture.ExecuteAsync("SAVE TRANSACTION SharedWrite;");
-            try { return await fixture.QueryAsync<T>(name, sql.Replace(checkpoint, "RAISERROR('Injected shared write failure',16,1);RETURN; " + checkpoint, StringComparison.Ordinal), values, token, type); }
-            catch { await fixture.ExecuteAsync("ROLLBACK TRANSACTION SharedWrite;"); throw; }
-        }
+        public Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string name, string sql, object? values, CancellationToken token, CommandType type = CommandType.Text) =>
+            ++dispatches == 2
+                ? throw new DatabaseFailureException(DatabaseFailureKind.Unavailable, Guid.NewGuid(), true)
+                : fixture.ExecuteNonAtomicAsync<T>(name, sql, values, token, type);
     }
 }

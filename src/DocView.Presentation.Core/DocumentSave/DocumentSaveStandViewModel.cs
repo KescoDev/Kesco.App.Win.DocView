@@ -24,6 +24,10 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<bool> OpenFaxAsync(CancellationToken token);
     /// <summary>Captures displayed acquisition and observes save review until actual close.</summary>
     Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
+    /// <summary>Observes exact-result recovery; null means no new coordinator observation, preserving the root's historical handle.</summary>
+    Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException("Recovery view is unavailable.");
+    /// <summary>Reopens the same captured runtime scope after draft review; never submits content or discovers operations.</summary>
+    Task<bool> ReopenAsync(CancellationToken token) => throw new NotSupportedException("Runtime reopen is unavailable.");
     /// <summary>Resolves shared drafts before teardown; refusal preserves their owners/windows.</summary>
     Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token);
 }
@@ -48,6 +52,21 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         SaveLocalCommand = Command(async ct => Saved(await interaction.SaveLocalAsync(ct)), () => initialized && interaction.IsAvailable);
         OpenFaxCommand = Command(async ct => { if (await interaction.OpenFaxAsync(ct)) Status = "Тестовый факс открыт."; }, () => initialized && interaction.IsAvailable);
         SaveFaxCommand = Command(async ct => Saved(await interaction.SaveFaxAsync(ct)), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
+        RecoverCommand = Command(async ct =>
+        {
+            var captured = LastSaveResult ?? throw new InvalidOperationException("No actual save observation exists.");
+            var observed = await interaction.RecoverAsync(captured, ct);
+            if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend ||
+                observed.Required != captured.Required || captured.Identities is not null && observed.Identities != captured.Identities ||
+                (observed.Completed & captured.Completed) != captured.Completed))
+                throw new InvalidDataException("Recovery escaped original result.");
+            Saved(observed);
+        }, () => initialized && interaction.IsAvailable && LastSaveResult is not null);
+        ReopenCommand = Command(async ct =>
+        {
+            if (await interaction.ReopenAsync(ct)) Status = "Стенд переоткрыт. Проверьте прежнее сохранение.";
+            else Status = "Переоткрытие отменено. Черновики сохранены.";
+        }, () => initialized && LastSaveResult is not null);
         interaction.Changed += InteractionChanged;
     }
     /// <inheritdoc />
@@ -62,6 +81,12 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     public AsyncUiCommand OpenFaxCommand { get; }
     /// <summary>Owns current shared acquisition capture and save review.</summary>
     public AsyncUiCommand SaveFaxCommand { get; }
+    /// <summary>One captured actual observation, retained across cancelled windows and runtime reopening.</summary>
+    public DocumentSaveResult? LastSaveResult { get; private set; }
+    /// <summary>Opens checking for the original result, without a new source/save request.</summary>
+    public AsyncUiCommand RecoverCommand { get; }
+    /// <summary>Owned runtime restart retains the original handle and private evidence.</summary>
+    public AsyncUiCommand ReopenCommand { get; }
 
     private AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> available) => new(async (_, token) =>
     {
@@ -73,14 +98,25 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         finally { active = null; Notify(); }
     }, logger, _ => !closing && !closed && active is null && available());
 
-    private void Saved(DocumentSaveResult? result) => Status = result is { IsComplete: true, Backend: DocumentSaveBackend.SimulatorArchive }
-        ? "Документ сохранён на стенде." : "Окно сохранения закрыто.";
+    private void Saved(DocumentSaveResult? result)
+    {
+        if (result is null) { Status = LastSaveResult is null ? "Окно сохранения закрыто." : "Окно закрыто. Предыдущая попытка доступна для проверки."; return; }
+        if (result.OperationId == Guid.Empty) throw new InvalidDataException("Actual operation identity is absent.");
+        LastSaveResult = result;
+        Status = result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
+            result.Outcome == DocumentSaveOutcome.OutcomeUnknown ? "Результат сохранения не подтверждён. Проверьте сохранение…" :
+            result.Outcome == DocumentSaveOutcome.Committed ? "Сохранение завершено частично. Проверьте оставшиеся действия…" :
+            "Сохранение не выполнено. Можно проверить состояние попытки.";
+    }
     private void InteractionChanged(object? sender, EventArgs args) => Notify();
     private void Notify()
     {
-        PropertyChanged?.Invoke(this, new(null)); InitializeCommand?.NotifyCanExecuteChanged(); SaveLocalCommand?.NotifyCanExecuteChanged();
-        OpenFaxCommand?.NotifyCanExecuteChanged(); SaveFaxCommand?.NotifyCanExecuteChanged();
+        ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
+        foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, RecoverCommand, ReopenCommand })
+            if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged);
     }
+    /// <summary>View callback failures cannot leave admission busy forever or bypass the root's owned close observation.</summary>
+    private void ObserveNotification(Action notify) { try { notify(); } catch (Exception error) { Failure(error); } }
     private void Failure(Exception error) { try { logger.LogWarning("Standalone desktop action failed with {ExceptionType}", error.GetType().Name); } catch { } }
 
     /// <summary>Shares one close observation; rejection/error permits a subsequent explicit attempt.</summary>
@@ -90,7 +126,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         if (shutdown is { IsCompleted: true }) shutdown = null;
         if (shutdown is not null) return shutdown;
         var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
-        try { closing = true; active?.Cancel(); Notify(); _ = CloseCoreAsync(completion); }
+        try { closing = true; ObserveNotification(() => active?.Cancel()); Notify(); _ = CloseCoreAsync(completion); }
         catch (Exception failure) { closing = false; Failure(failure); completion.TrySetException(failure); }
         return shutdown;
     }
@@ -100,12 +136,14 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         bool allowed = false;
         try
         {
-            await Task.WhenAll(InitializeCommand.ExecutionTask, SaveLocalCommand.ExecutionTask, OpenFaxCommand.ExecutionTask, SaveFaxCommand.ExecutionTask);
+            await Task.WhenAll(InitializeCommand.ExecutionTask, SaveLocalCommand.ExecutionTask, OpenFaxCommand.ExecutionTask, SaveFaxCommand.ExecutionTask,
+                RecoverCommand.ExecutionTask, ReopenCommand.ExecutionTask);
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             var decision = await interaction.PrepareShutdownAsync(deadline.Token);
             if (!decision.Allowed) { Status = decision.Error.Length == 0 ? "Закрытие отменено. Черновик сохранён." : decision.Error; return; }
             await interaction.DisposeAsync(); interaction.Changed -= InteractionChanged;
             await InitializeCommand.DisposeAsync(); await SaveLocalCommand.DisposeAsync(); await OpenFaxCommand.DisposeAsync(); await SaveFaxCommand.DisposeAsync();
+            await RecoverCommand.DisposeAsync(); await ReopenCommand.DisposeAsync();
             closed = true; allowed = true;
         }
         catch (Exception failure) { Failure(failure); Status = "Стенд не закрыт. Разрешите незавершённые действия и повторите закрытие."; }

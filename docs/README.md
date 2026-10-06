@@ -1,5 +1,9 @@
 # Документация миграции DocView
 
+Текущее задание: [Agent A START HERE](codex-prompts/agent-a/00-START-HERE.md).
+[Независимый текущий DataAccess audit](audits/dataaccess-current-disposition.md)
+отделяет historical findings, исправления и недоступные native capabilities.
+
 Основной порядок реализации, зависимости и статусы всей известной бизнес-логики:
 [сквозной план миграции](migration-plan.md). Перед новым этапом сверять и обновлять
 его; [parity-plan.md](parity-plan.md) описывает способы сравнения с legacy.
@@ -29,6 +33,9 @@ apphosts и общий private .NET runtime; это ранняя упаковк�
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
 source-based задачи восстановления. Предыдущий `StandVerified` не доказывает
 соответствие новому ограничению неизменности контрактов DocView ↔ SQL Server.
+Текущая передача Agent A: [handoff](audits/agent-a-remediation-handoff.md),
+[индивидуальные current verdict](audits/dataaccess-current-disposition.md) и
+[B13 acceptance](features/agent-a-b13-validation.md).
 
 Новый DocView разрабатывается с нуля на C# / .NET 10 / WPF без XAML.
 Правила поведения устанавливает legacy, архитектурные ограничения —
@@ -38,8 +45,9 @@ source-based задачи восстановления. Предыдущий `St
 
 Сквозная архитектура UI — MVVM с переносимыми командами/состоянием;
 [промежуточный аудит](audits/mvvm-intermediate.md) содержит изменения и проверку.
-Повторный просмотр страниц использует [внутренний ограниченный кэш](features/document-page-cache.md),
-с отключением только через конфиг приложения, без переключателя в интерфейсе.
+Поддерживается [внутренний ограниченный кэш](features/document-page-cache.md);
+полноразмерный кэш сейчас выключен по умолчанию. Управление — конфиг/CLI,
+без переключателя в интерфейсе; миниатюры и текущий displayed frame независимы.
 Добавлены [создание своих рабочих папок](features/folder-create.md),
 [переименование](features/folder-rename.md),
 [удаление поддерева с сохранностью архива](features/folder-delete.md) и

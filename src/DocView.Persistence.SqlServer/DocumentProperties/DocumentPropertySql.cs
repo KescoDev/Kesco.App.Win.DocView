@@ -51,9 +51,15 @@ internal static class DocumentPropertySql
         INSERT @Selected SELECT DISTINCT p.КодЛица FROM dbo.ЛицаДокументов p WHERE p.КодДокумента=@DocumentId
           AND (p.Положение<>0 OR EXISTS(SELECT 1 FROM dbo.ПодписиДокументов s WHERE s.КодДокумента=p.КодДокумента AND s.Дата=p.Изменено))
           AND NOT EXISTS(SELECT 1 FROM @Selected x WHERE x.PersonId=p.КодЛица);
-        DECLARE @Foreign bit=CASE WHEN EXISTS(SELECT 1 FROM @Selected s JOIN Справочники.dbo.vwЛица p ON p.КодЛица=s.PersonId
-          WHERE p.КодТерритории>0 AND p.КодТерритории<>188) THEN 1 ELSE 0 END;
-        DECLARE @Country bit=CASE WHEN (@NewType IN(2283,2070) AND @Foreign=1) OR (@NewType IN(2071,2284) AND @Foreign=0) THEN 1 ELSE 0 END;
+        DECLARE @Territory int=0;
+        IF @NewType IN(2283,2070)
+          SELECT TOP(1) @Territory=p.КодТерритории FROM Справочники.dbo.vwЛица p(NOLOCK)
+            WHERE p.КодЛица IN(SELECT PersonId FROM @Selected) AND p.КодТерритории<>188;
+        ELSE IF @NewType IN(2071,2284)
+          SELECT TOP(1) @Territory=p.КодТерритории FROM Справочники.dbo.vwЛица p(NOLOCK)
+            WHERE p.КодЛица IN(SELECT PersonId FROM @Selected) AND p.КодТерритории=188;
+        DECLARE @Country bit=CASE WHEN (@NewType IN(2283,2070) AND ISNULL(@Territory,0) NOT IN(0,188))
+          OR (@NewType IN(2071,2284) AND ISNULL(@Territory,0)=0) THEN 1 ELSE 0 END;
         DECLARE @PersonsAuthorized bit=CASE WHEN EXISTS(SELECT 1 FROM @Input.nodes('/Persons/P') n(p)
           WHERE NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица person WHERE person.КодЛица=p.value('@Id','int'))) THEN 0 ELSE 1 END;
         """;

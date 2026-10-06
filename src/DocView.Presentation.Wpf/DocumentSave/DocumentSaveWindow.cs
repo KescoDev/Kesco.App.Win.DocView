@@ -64,6 +64,9 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         var left = new StackPanel(); body.Children.Add(left);
         type = Choices(types); people = new ListBox { ItemsSource = persons, DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Multiple, MinHeight = 105, MaxHeight = 105 };
         Virtualize(people); Id(people, "Persons");
+        var personStyle = new Style(typeof(ListBoxItem));
+        personStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new System.Windows.Data.Binding(nameof(LookupEntry.Caption))));
+        people.ItemContainerStyle = personStyle;
         BuildRequisites(left); BuildArchiveOptions(left, right, storages);
         Grid.SetColumn(right, 1); right.Margin = new Thickness(6, 0, 0, 0); body.Children.Add(right);
         WireInput(); model.PropertyChanged += ModelChanged;

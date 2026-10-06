@@ -150,3 +150,28 @@ Fixture отказывается работать при заполненных 
 активного замещения применяется откат, а не удаление назначений после commit.
 GUI использует отдельный --demo-substitution; незакоммиченные права не открываются
 в другом клиенте. Граница окончания назначения и production parity не проверены.
+
+## Populated activity/settings fixture contract (A-R01)
+
+WorkBatch/WorkHistory и substitution/message fixtures допускают уже существующие
+синтетические activity/settings строки. Глобальная пустота не является условием
+стенда. Исходные настройки (25 полей с SID), активность (employee/datetime),
+сообщения, получатели, очередь и рабочие записи сравниваются по ограниченным
+снимкам всех значимых полей; payload остаётся в памяти, в отчёт попадает результат
+сравнения. Это не экспорт/восстановление таблиц и не проверка схемы.
+
+Work/History используют настоящий SqlDatabaseExecutor, отдельные connections и
+коммиты. Только read-enabled команды получают test-only сохранение текущей
+activity строки внутри той же транзакции executor; её row/range lock защищает
+исходное время до восстановления перед commit. При ошибке/отмене/timeout всё это
+откатывает исходная транзакция. Concurrent copy/move без message read не получает
+добавленный activity lock. Прочие изменения Work/messages реально коммитятся и
+проверяются независимыми чтениями; внешняя rollback transaction их не подменяет.
+
+Substitution/messages используют один rollback-owned scope: временное отсутствие
+current-SID preferences и explicit values видны только этой connection, исходная
+строка полностью возвращается при disposal. После rollback сравнивается исходный
+снимок. Потеря ownership/изменение unrelated baseline — ошибка, не blind overwrite.
+Localhost Developer/operator SID/login/seed markers, отсутствие registration и
+исходные 140 документов по-прежнему обязательны. Подробное решение и текущие
+результаты: [fixture validation](features/agent-a-regression-fixture-validation.md).

@@ -5,8 +5,9 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Application;
 
 /// <summary>Provider contract for the shared subtree, independent document rights and scoped membership writes.</summary>
-/// <remarks>Every method rechecks the actual principal. Writes are atomic, preserve archive data and return actual
-/// post-trigger changes. Caller owns Task; implementations honor cancellation and never retry an unknown commit.</remarks>
+/// <remarks>Every method rechecks the actual principal. Original writes can retain a partial prefix; they preserve
+/// archive data and return observed post-trigger changes only on complete success. Caller owns Task;
+/// implementations honor cancellation and never retry an unknown commit or bypass a writable view.</remarks>
 public interface ISharedFolderStore
 {
     /// <summary>Returns at most 10000 deduplicated folders with effective inherited access; no owner roots.</summary>
@@ -84,7 +85,7 @@ public sealed class SharedFolderService(ISharedFolderStore folders, ISharedGrant
         return RunAsync("Card", async ct => { var row = await folders.ReadDocumentAsync(folder, documentId, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested(); if (row is not null && row.DocumentId != documentId) throw new InvalidDataException("Wrong shared card."); return row; }, token);
     }
 
-    /// <summary>Atomically changes at most 100 document memberships in one non-root shared folder.</summary>
+    /// <summary>Changes at most 100 memberships through original independent commands; uncertain effects require reconciliation.</summary>
     public Task<WorkBatchReceipt?> ChangeAsync(SharedFolderKey folder, IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
     {
         var captured = changes.ToArray();

@@ -33,17 +33,10 @@ public sealed partial class SqlSharedFolderStore(ITransactionalDatabaseExecutor 
             new { SharedOwner = folder.OwnerId, SharedFolder = folder.FolderId, DocumentId = documentId }, token).ConfigureAwait(false); return rows.SingleOrDefault();
     });
     /// <inheritdoc />
-    public Task<WorkBatchReceipt?> ChangeMembershipsAsync(SharedFolderKey folder, IReadOnlyList<WorkMembershipChange> changes, CancellationToken token) => TranslateAsync(async () =>
-    {
-        var xml = new XElement("Changes", changes.Select(x => new XElement("C", new XAttribute("DocumentId", x.DocumentId), new XAttribute("Present", x.Present ? 1 : 0)))).ToString(SaveOptions.DisableFormatting);
-        var rows = await database.WriteAsync<ChangeRow>("Shared.Membership", SharedFolderSql.MembershipWrite,
-            new { SharedOwner = folder.OwnerId, SharedFolder = folder.FolderId, ChangesXml = xml }, token).ConfigureAwait(false);
-        if (rows.Count == 0) return null; var actual = rows.Where(x => x.DocumentId > 0).Select(x => new WorkMembershipChange(x.DocumentId, folder.Membership, x.Present)).ToArray();
-        return new WorkBatchReceipt(actual.Count(x => x.Present), actual.Count(x => !x.Present), 0) { Changes = actual };
-    });
+    public Task<WorkBatchReceipt?> ChangeMembershipsAsync(SharedFolderKey folder, IReadOnlyList<WorkMembershipChange> changes, CancellationToken token) =>
+        ChangeOriginalMembershipsAsync(folder, changes.ToArray(), token);
     /// <summary>Sanitizes centralized dependency failures; other contract defects remain visible to application diagnostics by type only.</summary>
     private static async Task<T> TranslateAsync<T>(Func<Task<T>> operation)
     { try { return await operation().ConfigureAwait(false); } catch (DatabaseFailureException error) { throw new SharedFolderException(error.OperationId.ToString()); } }
     private sealed record FolderRow(int Id, int OwnerId, int? ParentId, string Name, string OwnerName, int SortOrder, byte Access);
-    private sealed record ChangeRow(int DocumentId, bool Present);
 }

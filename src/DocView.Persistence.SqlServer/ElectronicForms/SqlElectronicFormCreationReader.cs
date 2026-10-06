@@ -24,16 +24,13 @@ public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) 
         FROM dbo.ТипыДокументов type WHERE type.НаличиеФормы>0
           AND COALESCE(CASE WHEN @FormLanguage='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'')<>N''
         """;
-    private const string ContractRows = """
-        SELECT DISTINCT contract.КодДокумента AS DocumentId,
-          COALESCE(NULLIF(contract.НазваниеДокумента,N''),CASE WHEN @FormLanguage='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'') AS Caption
-        FROM dbo.vwСвязиДокументов link
-          INNER JOIN dbo.vwДокументыДоговораОказанияУслуг service ON service.КодДокументаДоговораОказанияУслуг=link.КодДокументаОснования
-          INNER JOIN dbo.vwДокументы source ON source.КодДокумента=link.КодДокументаВытекающего
-            AND source.КодТипаДокумента=service.КодТипаДокументаОснованияАвтооплаты
-          INNER JOIN dbo.vwДокументы contract ON contract.КодДокумента=service.КодДокументаДоговораОказанияУслуг
-          LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=contract.КодТипаДокумента
-        WHERE source.КодДокумента=@DocumentId
+    private const string OriginalContractId = """
+        SELECT TOP 1 АС.КодДокументаДоговораОказанияУслуг
+        FROM dbo.vwСвязиДокументов INNER JOIN vwДокументыДоговораОказанияУслуг АС
+          ON dbo.vwСвязиДокументов.КодДокументаОснования=АС.КодДокументаДоговораОказанияУслуг
+          INNER JOIN dbo.vwДокументы ON АС.КодТипаДокументаОснованияАвтооплаты=dbo.vwДокументы.КодТипаДокумента
+            AND dbo.vwСвязиДокументов.КодДокументаВытекающего=dbo.vwДокументы.КодДокумента
+        WHERE vwДокументы.КодДокумента=@DocID;
         """;
 
     /// <inheritdoc />
@@ -71,31 +68,31 @@ public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) 
     /// <inheritdoc />
     public async Task<ElectronicFormContractPage?> ReadContractsAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken token)
     {
-        Page(page); var values = Scope(context, documentId, out var guard);
-        values["Offset"] = page.Offset; values["EndRow"] = checked(page.Offset + page.Size + 1);
-        var rows = await database.QueryAsync<ContractRow>("EForm.Contracts", guard + """
-            DECLARE @ChildUrl nvarchar(2048)=COALESCE((SELECT CONVERT(nvarchar(2048),URL) FROM dbo.URLs WHERE КодURL=14),N'');
-            ;WITH Contracts AS (
-            """ + ContractRows + """
-            ),Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY Caption,DocumentId) AS RowNumber FROM Contracts)
-            SELECT p.DocumentId,p.Caption,@ChildUrl AS UrlTemplate FROM(SELECT 1 AS Anchor) a LEFT JOIN Ordered p
-              ON p.RowNumber>@Offset AND p.RowNumber<=@EndRow ORDER BY p.RowNumber;
-            """, values, token).ConfigureAwait(false);
-        if (rows.Count == 0) return null;
-        var items = rows.Where(x => x.DocumentId is not null).ToArray();
-        return new(items.Take(page.Size).Select(x => new ElectronicFormContract(x.DocumentId!.Value, x.Caption!)).ToArray(),
-            items.Length > page.Size, rows[0].UrlTemplate ?? "");
+        Page(page);
+        int id = await ReadOriginalContractIdAsync(context, documentId, token).ConfigureAwait(false);
+        var urls = await database.QueryAsync<string>("EForm.ChildUrl", "SELECT URL FROM dbo.URLs WHERE КодURL=14;", null, token).ConfigureAwait(false);
+        return new(id > 0 && page.Offset == 0 ? [Contract(id)] : [], false, urls.SingleOrDefault() ?? "");
     }
 
     /// <inheritdoc />
     public async Task<ElectronicFormContract?> ReadContractAsync(DocumentReadContext context, int documentId, int contractId, CancellationToken token)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(contractId); var values = Scope(context, documentId, out var guard);
-        values["ContractId"] = contractId;
-        var rows = await database.QueryAsync<ElectronicFormContract>("EForm.Contract", guard + ContractRows +
-            " AND contract.КодДокумента=@ContractId;", values, token).ConfigureAwait(false);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(contractId);
+        int id = await ReadOriginalContractIdAsync(context, documentId, token).ConfigureAwait(false);
+        return id == contractId ? Contract(id) : null;
+    }
+
+    /// <summary>Calls the original GetSlaveType scalar query; an unordered first result is not expanded into candidate browsing.</summary>
+    /// <remarks>Called for initial child-form handoff and explicit recheck. Scope guards are read-only;
+    /// no metadata join, new ordering, transaction or write is introduced. Caller owns cancellation/task.</remarks>
+    private async Task<int> ReadOriginalContractIdAsync(DocumentReadContext context, int documentId, CancellationToken token)
+    {
+        var values = Scope(context, documentId, out var guard); values["DocID"] = documentId;
+        var rows = await database.QueryAsync<int>("EForm.Contract", guard + OriginalContractId, values, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     }
+
+    private static ElectronicFormContract Contract(int id) => new(id, "Договор №" + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     private static Dictionary<string, object?> Scope(DocumentReadContext context, int documentId, out string guard)
     {
@@ -111,5 +108,4 @@ public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) 
     {
         public ElectronicFormType Value() => new(TypeId!.Value, Caption!, UrlTemplate!, RequiresDirection, ActorId);
     }
-    private sealed record ContractRow(int? DocumentId, string? Caption, string? UrlTemplate);
 }

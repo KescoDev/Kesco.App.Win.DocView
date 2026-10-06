@@ -59,7 +59,7 @@ public sealed partial class DocumentSaveRemainders
             }
         }
         return true;
-    }, token);
+    }, token, namespaceObservation: true);
 
     /// <summary>Persists the independently owned sealed remainder before preparation can acknowledge selected output to the first coordinator.</summary>
     /// <remarks>Called from DocumentSavePreparation after source reauthorization. Capture precedes the adapter call
@@ -112,7 +112,7 @@ public sealed partial class DocumentSaveRemainders
             lock (sync) { slot.Lease = null; slot.WorkingVerified = false; slot.DurableState = observed.State; }
         }
         return true;
-    }, token);
+    }, token, namespaceObservation: true);
 
     /// <summary>Lazily opens a renewed working token under the already-held decision gate and retains it before validation/cancellation.</summary>
     private async Task EnsureWorkingRemainderAsync(Slot slot, CancellationToken token)
