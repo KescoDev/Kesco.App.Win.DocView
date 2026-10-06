@@ -1,0 +1,7 @@
+{
+    "Success":  true,
+    "SignatureReads":  1,
+    "SignatureWrites":  0,
+    "Disposal":  "surface/panel disposed; renderer/preview/history scoped and drained before process exit",
+    "LegacyRuntimeMatched":  false
+}
