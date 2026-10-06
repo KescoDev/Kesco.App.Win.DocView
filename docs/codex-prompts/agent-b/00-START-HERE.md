@@ -1,7 +1,10 @@
-# Agent B — START HERE
+# Agent B — новое назначение 06.10.2026
 
-Current task: [combined-validation hold and preservation](../../tasks/agent-b-combined-validation-hold.md).
-Working/publication branch remains `audit/codex-agent-b-b14-output`.
-A validates the combined source `2a4796342fcc26ad53d46a5ccd6809bc3ff0f320`. Pause WEB-EVAL-01 and B14 integration; preserve/report any local unpublished browser work according to the task.
-Publish retirement readiness to your own branch, then wait. No deletion/reset/force or new functional work.
-[Combined plan](../../tasks/combined-validation-plan.md).
+Эта ветка временно сохраняет историю. Новая рабочая/publication ветка: `codex/agent-b-legacy-ui`.
+[Текущее задание](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/codex/agent-b-legacy-ui/docs/tasks/agent-b-legacy-ui-parity.md).
+[START-HERE новой ветки](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/codex/agent-b-legacy-ui/docs/codex-prompts/agent-b/00-START-HERE.md).
+Общая новая база assignment: `b2932ba0212052392787758ba763191a73214175`, поверх проверенного combined source `0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64`.
+
+Проверить status/local commits. Создать чистый отдельный worktree от новой origin branch; незакоммиченную/неотправленную работу и этот checkout сохранить. Ничего не reset/clean/stash/delete. Не переносить browser experiment в новую production-базу. Дальнейший обычный push только в назначенную новую ветку. Старые task/state/AGENTS данной ветки исторические; новые роли и точные границы находятся в новом START-HERE/AGENTS.
+
+А ведёт основную разработку и весь новый UI; Б меняет только визуал законченных переданных форм. Старый global combined-validation hold заменён конкретными A-DEV-01/B-UI-01. Не продолжать старое задание.
