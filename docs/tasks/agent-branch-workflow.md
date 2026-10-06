@@ -1,6 +1,6 @@
 # Публикация работы Agent A и Agent B
 
-Обновлено 05.10.2026 по прямому решению пользователя:
+Ветки обновлены 06.10.2026; разрешение обычного push от 05.10.2026 по прямому решению пользователя:
 «Разреши исполнителям самостоятельно пушить все-таки, иначе как ты будешь проверять».
 
 Агенты самостоятельно делают локальные commits и обычный push собственных
@@ -10,8 +10,8 @@ checkpoint и финального handoff в назначенную ветку.
 
 | Агент | Единственная разрешённая remote branch |
 | --- | --- |
-| A | `audit/codex-agent-a-remediation` |
-| B | `audit/codex-agent-b-b14-output` |
+| A | `codex/agent-a-development` |
+| B | `codex/agent-b-legacy-ui` |
 
 ## Получение новых заданий и публикация
 
@@ -28,10 +28,10 @@ checkpoint и финального handoff в назначенную ветку.
 
 ```powershell
 # Только Agent A:
-git push origin HEAD:refs/heads/audit/codex-agent-a-remediation
+git push origin HEAD:refs/heads/codex/agent-a-development
 
 # Только Agent B:
-git push origin HEAD:refs/heads/audit/codex-agent-b-b14-output
+git push origin HEAD:refs/heads/codex/agent-b-legacy-ui
 ```
 
 5. Проверить успешную публикацию и SHA remote HEAD. Продолжать задание после

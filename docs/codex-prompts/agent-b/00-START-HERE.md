@@ -1,7 +1,7 @@
 # Agent B — START HERE
 
-Current task: [combined-validation hold and preservation](../../tasks/agent-b-combined-validation-hold.md).
-Working/publication branch remains `audit/codex-agent-b-b14-output`.
-A validates the combined source `2a4796342fcc26ad53d46a5ccd6809bc3ff0f320`. Pause WEB-EVAL-01 and B14 integration; preserve/report any local unpublished browser work according to the task.
-Publish retirement readiness to your own branch, then wait. No deletion/reset/force or new functional work.
-[Combined plan](../../tasks/combined-validation-plan.md).
+Current task: **B-UI-01**, [визуал завершённых форм по legacy](../../tasks/agent-b-legacy-ui-parity.md).
+Working/publication branch: `codex/agent-b-legacy-ui`.
+[Ownership](../../tasks/development-ui-ownership.md), [точный whitelist](../../tasks/ui-parity-initial-whitelist.json).
+Начать с полного inventory, затем реально исправить визуал готовых Catalog/Folders/Search views. Новые функции/UI создаёт А. Функциональные blockers передавать в handoff, не исправлять самостоятельно.
+Browser research/B14 не продолжать; они сохранены в старой ветке. Переходить через чистый worktree; ничего не удалять/reset. Обычный push только в новую свою ветку.

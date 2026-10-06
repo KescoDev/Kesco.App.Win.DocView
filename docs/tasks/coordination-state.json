@@ -1,26 +1,38 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "phase": "combined_validation",
+  "phase": "main_development_and_completed_ui_parity",
   "integration_branch": "codex/docview-rewrite",
-  "source_merge_sha": "2a4796342fcc26ad53d46a5ccd6809bc3ff0f320",
-  "current_task": "docs/tasks/agent-a-combined-validation.md",
-  "current_task_id": "MERGE-VAL-01",
-  "current_task_status": "awaiting_completion_handoff",
-  "expected_handoff": "docs/audits/combined-validation/handoff.md",
-  "executor": "A",
-  "agent_a_branch": "audit/codex-agent-a-remediation",
-  "agent_b_branch": "audit/codex-agent-b-b14-output",
-  "agent_b_status": "hold_and_preserve_local_work",
-  "agent_b_readiness": "docs/audits/combined-validation/agent-b-retirement-readiness.md",
-  "last_review": "docs/audits/combined-merge-review-2026-10-06.md",
-  "last_review_outcome": "source_consolidated_runtime_gui_pending",
-  "input_rewrite_sha": "0e1ab2c451bb8f5d52337e15f0f8c1f1e378ad58",
-  "input_a_sha": "2d1df26636a7ebcf31fc975616333bc9a8530120",
-  "input_b_sha": "416a31360218c9f3bbd8035f140e0b6a2e8d913a",
+  "accepted_source_sha": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64",
+  "compiled_tested_sha": "cc34d2d06d0cb3d44d2f4a8a698b60baafcb0d61",
+  "last_review": "docs/audits/combined-validation/coordinator-review-2026-10-06.md",
+  "last_review_outcome": "accepted_development_checkpoint_source_review_runtime_executor_reported",
+  "agent_a_branch": "codex/agent-a-development",
+  "agent_b_branch": "codex/agent-b-legacy-ui",
+  "agents": {
+    "A": {
+      "task_id": "A-DEV-01",
+      "task": "docs/tasks/agent-a-main-development.md",
+      "status": "assigned",
+      "expected_handoff": "docs/audits/agent-a-main-development-handoff.md"
+    },
+    "B": {
+      "task_id": "B-UI-01",
+      "task": "docs/tasks/agent-b-legacy-ui-parity.md",
+      "status": "assigned",
+      "expected_handoff": "docs/ui-parity/handoff.md",
+      "whitelist": "docs/tasks/ui-parity-initial-whitelist.json"
+    }
+  },
+  "ownership": "docs/tasks/development-ui-ownership.md",
   "production_b14_activation": false,
   "browser_change_approved": false,
-  "branch_rotation_status": "blocked_until_combined_runtime_gui_review_and_local_work_preservation",
+  "old_branches_retained": [
+    "audit/codex-agent-a-remediation",
+    "audit/codex-agent-b-b14-output"
+  ],
+  "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
+  "branch_rotation_status": "new_branches_from_common_coordination_commit_old_refs_retained_for_preservation",
   "updated_at": "2026-10-06",
   "owner": "ChatGPT coordinator"
 }

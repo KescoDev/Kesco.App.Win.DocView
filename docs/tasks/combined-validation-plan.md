@@ -1,6 +1,10 @@
 # Combined validation and branch rotation — 2026-10-06
 
-Current phase: **A+B merged; combined validation pending**.
+Current phase: **combined development checkpoint reviewed; new role split active**.
+
+The operational plan below is historical. Current assignments/branches/ownership are in [development-ui-ownership.md](development-ui-ownership.md) and coordination-state.json. MERGE-VAL-01 was reviewed at 0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64; see [review](../audits/combined-validation/coordinator-review-2026-10-06.md). New branches are codex/agent-a-development and codex/agent-b-legacy-ui from one common coordinator commit. Old branches remain temporarily for preservation; no automatic retirement until remaining work is archived/reachable. The old global functional-work hold is lifted ONLY for A-DEV-01 and B-UI-01.
+
+## Historical merge/validation plan (not the current task)
 
 - Source merge: `2a4796342fcc26ad53d46a5ccd6809bc3ff0f320` in `codex/docview-rewrite`.
 - Validation executor: **Agent A**, existing branch `audit/codex-agent-a-remediation`.
