@@ -47,11 +47,17 @@ internal sealed class DocumentImageDeletionWindow : Window, IOwnedLookupWindow
     {
         if (shutdown is not null) return shutdown;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
-        _ = DrainAsync(completion); return shutdown;
+        _ = DrainAsync(completion); return completion.Task;
     }
+    /// <summary>Drains owned commands, then posts HWND closure after the original WPF Closing event has unwound.</summary>
     private async Task DrainAsync(TaskCompletionSource completion)
     {
-        try { await model.DisposeAsync(); allowClose = true; Close(); await closed.Task; completion.TrySetResult(); }
+        try
+        {
+            await model.DisposeAsync();
+            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+            await closed.Task; completion.TrySetResult();
+        }
         catch (Exception error) { shutdown = null; completion.TrySetException(error); }
     }
     protected override async void OnClosing(CancelEventArgs args)

@@ -33,8 +33,18 @@ function Window([string]$Id){
 function Find([string]$Id){[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$script:handle).FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))}
 function Act([string]$Action,[string]$Id){Step "$Action $Id";$null=& "$tools\Invoke-DocViewUi.ps1" -Action $Action -ProcessId $process.Id -WindowHandle $script:handle -AutomationId $Id -TimeoutSeconds 8}
 function Text([string]$Id,[string]$Value){Step "set $Id";$null=& "$tools\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $script:handle -AutomationId $Id -Text $Value -TimeoutSeconds 8}
-function Snapshot([string]$Name){Step "checkpoint $Name";$null=& "$tools\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $script:handle -OutputPath (Join-Path $ArtifactDirectory ($Name+'.png')) -TimeoutSeconds 8}
-function TrackDecoders{foreach($row in @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id))){if($row.Name -eq 'DocView.Imaging.Worker.exe' -and -not ($children.Id -contains [int]$row.ProcessId)){$child=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId);$null=$child.Handle;$children.Add($child)}}}
+function Snapshot([string]$Name){Step "checkpoint $Name";$null=& "$tools\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $script:handle -OutputPath (Join-Path $ArtifactDirectory ($Name+'-'+$script:version+'.png')) -TimeoutSeconds 8}
+function TrackDecoders{
+    foreach($row in @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id))){
+        if($row.Name -ne 'DocView.Imaging.Worker.exe' -or ($children.Id -contains [int]$row.ProcessId)){continue}
+        try{$child=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId);$null=$child.Handle;$children.Add($child)}
+        catch{
+            # A completed one-shot file job may exit between CIM enumeration and native handle acquisition.
+            # It is not claimed as an observed decoder exit; persistent observed children remain mandatory.
+            if(Get-Process -Id ([int]$row.ProcessId) -ErrorAction SilentlyContinue){throw}
+        }
+    }
+}
 function Picker{
     $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))
     $item=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children,$condition)
@@ -115,6 +125,7 @@ function OpenTarget{
     $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.OpenTarget'
     Wait {($script:handle=Window 'Save.Subset.Editor.Window') -ne 0} 'actual shared target editor opened' 50
     Wait {(Find 'Editor.RotateRight').Current.IsEnabled} 'current source and first viewport decoded' 50
+    TrackDecoders
 }
 function DirtyCloseCancel{
     $script:handle=Window 'Save.Subset.Editor.Window';Act 'close' ''
@@ -165,6 +176,11 @@ try{
     Wait {(Find 'Save.Stand.New').Current.IsEnabled} 'stand initialized' 50
     Act 'invoke' 'Save.Stand.New';SaveForm $true;Wait {(Window 'Save.New.Window') -eq 0} 'actual seed save complete' 60
     PreserveCanonical;$seed=@((Catalog).Operations)[0]
+    $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.ChooseTarget'
+    Wait {($script:handle=Window 'Save.Target.Window') -ne 0} 'idle selector opened before explicit cancellation'
+    Wait {(Find 'Save.Target.Documents').Current.IsEnabled} 'idle selector read drained'
+    Snapshot 'idle-selector-cancel';Act 'invoke' 'Save.Target.Cancel';Wait {(Window 'Save.Target.Window') -eq 0} 'idle selector HWND actually closes without WPF reentrant Close'
+    if(@((Catalog).Operations).Count -ne 1){throw 'Cancelled selector mutated catalog'}
     ChooseTarget;OpenTarget;Act 'invoke' 'Editor.RotateRight';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'captured graph became dirty'
     if($Case -eq 'Full'){
         $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.ReplaceImage'
