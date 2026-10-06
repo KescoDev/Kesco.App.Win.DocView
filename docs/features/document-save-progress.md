@@ -2,6 +2,18 @@
 
 ## A-DEV-01: subset/remainder/copy desktop, 06.10.2026
 
+ADEV-R1 correction/review takes priority over further stages. The previous 14-case
+GUI and full test results below did not cover P→Q displacement; coordinator review
+returned CHANGES_REQUESTED. Current source and interleaved evidence are in the
+[retention correction handoff](../audits/agent-a-subset-recovery-retention-handoff.md).
+B13 remains InProgress and new forms remain A-owned pending coordinator review.
+
+C1 executor verification at `fc220bd`: 67/67 targeted, complete 16/16 local/UNC
+matrix and 2108/2108 full SQL/save tests; no failures/skips, normal exits and
+released stand. New writes cannot displace an unresolved ordinary/fax/subset
+result; exact completion plus explicit remainder disposition restores admission.
+This is submitted correction evidence, not coordinator acceptance.
+
 [Assignment](agent-a-b13-subset-desktop-assignment.md),
 [validation](agent-a-b13-subset-desktop-validation.md) and
 [handoff](../audits/agent-a-main-development-handoff.md) supersede the historical

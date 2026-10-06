@@ -1,5 +1,12 @@
 # A-DEV-01 — completed supported slice, awaiting coordinator review
 
+Correction status: coordinator [review](agent-a-main-development-review-2026-10-06.md)
+returned CHANGES_REQUESTED for ADEV-R1, interleaved P/Q recovery reachability.
+The original results below are historical executor evidence, not acceptance.
+Current correction is tracked in the separate
+[A-DEV-01-C1 handoff](agent-a-subset-recovery-retention-handoff.md); no next stage
+or visual batch is granted by this report.
+
 Branch: `codex/agent-a-development`. Coordination baseline:
 `b2932ba0212052392787758ba763191a73214175`; accepted checkpoint:
 `0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64`.

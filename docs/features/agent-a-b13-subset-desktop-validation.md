@@ -1,5 +1,19 @@
 # A-DEV-01 — subset desktop validation
 
+The original run below remains historical evidence. Coordinator review found
+ADEV-R1 and requested correction, not acceptance. See the
+[A-DEV-01-C1 retention handoff](../audits/agent-a-subset-recovery-retention-handoff.md)
+for interleaved P/Q, ordinary/fax lifecycle, expanded GUI matrix and exact final
+source/counts. Successful earlier 14-case runs did not exercise the defective path.
+
+Correction executor evidence at `fc220bdbdcbfc083301ad6953dd1cabcd94959cc`:
+Release zero warnings/errors; targeted **67/67**; complete serial local/UNC GUI
+**16/16** (previous 14 plus interleaved P→Q on both stands); full unfiltered
+SQL/save suite **2108/2108**, no failures/skips, normal exit0. Discovery reconciles
+2082 definitions + 26 unchanged deferred cases. All GUI owners/worker exits and
+source preservation checked; desktop/fixture released. See correction handoff
+for first failures, exact implementation/report identity, commands and open gates.
+
 Scope: supported standalone simulator archive, existing local/marked UNC stand,
 actual isolated image worker. This is not whole B13, native SQL or production
 acceptance. Assignment: [subset desktop](agent-a-b13-subset-desktop-assignment.md).
