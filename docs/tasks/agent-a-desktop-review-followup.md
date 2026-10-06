@@ -1,0 +1,10 @@
+# A-DEV-05 — единый follow-up review, 07.10.2026
+
+Это доработка текущего A-DEV-05 вместе с evidence A-DEV-04, не новый атомарный функциональный этап. [Review](../audits/agent-a-desktop-review-2026-10-07.md). Сначала сохранить локальную работу и получить ordinary updates своей ветки.
+
+1. Исправить A05-R1 в tools/validation/workspace-composition/**: после любого mutex acquire проверять отсутствие конфликтующих/оставшихся процессов до GUI/SQL; failure/timeout cleanup подтверждать фактическими исходами своих процессов. Не считать normal acquire или возврат supervisor достаточным доказательством. Не запускать следующий case и не сообщать release-success при недоказанном выходе. Чужие процессы не трогать. Общий supervisor/ACL и B tools не менять.
+2. Сделать только focused regression guard: busy lease; acquired normal lease + survivor; abandoned + survivor; повторный обычный acquire после первого отказа; failure cleanup с невыходящим своим child; чистый успешный release. Предпочесть безопасные изолированные harness/stubs, без чужого desktop/SQL, убийства или подвешивания реального приложения. Проверять свой changed wrapper, не повторять 2169 или старые GUI matrices.
+3. Доставить A05-E1 из сохранённых прогонов: компактный sanitized manifest/receipt extracts + небольшая выборка synthetic PNG и доступные before/reference. Не копировать screenshot evidence Б. Разрешение и запреты в review. Отдельный source/test/report SHA, размеры/DPI/host-state, file hashes, actual exits и first failures. Если narrow rerun действительно нужен из-за отсутствующего evidence — назвать конкретный gap и ограничить им.
+4. Обновить существующий handoff05 одним разделом ответа R1/E1; сохранить handoff04/первичные failures. Ordinary push только codex/agent-a-development, remote verification; затем review всего пакета. Координационные файлы самому не менять.
+
+Product scope/ownership revision5 неизменны. Новую функциональность, production merge, full-suite repeats и искусственное заполнение8 часов не делать. Runtime/visual/prod acceptance до review не объявлять. Б продолжает B-UI-04.
