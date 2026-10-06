@@ -54,6 +54,9 @@ native save/deletion or transfer new forms to B; the current49-view reserve appl
 [A-DEV-04 executor handoff](audits/agent-a-image-workflow-handoff.md) records the
 connected local/UNC SaveAll/replacement/deletion and exact lost-response recovery,
 test receipts, retained source/history, known cold-start limitation and native gates.
+[A-DEV-05 composition analysis and implementation order](features/agent-a-workspace-composition-assignment.md)
+records the next active main/child toolbar, upper variants/signatures, message
+display facts and bounded local audit-card work; revision5 ownership applies.
 
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и

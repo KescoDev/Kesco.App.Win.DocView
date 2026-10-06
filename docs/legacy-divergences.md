@@ -3167,3 +3167,39 @@ local/UNC/lost-save/lost-delete GUI-сценария прошли с native exit
 исходника/canonical history и без replay. Итоговый full SQL/save результат и точные
 SHAs: [A-DEV-04 handoff](audits/agent-a-image-workflow-handoff.md).
 Это executor evidence, не production/coordinator acceptance; B13 остаётся InProgress.
+
+## DIV-138 — Локальная карточка автора/редактора при недоступном профиле
+
+Решение агента07.10.2026 до реализации A-DEV-05, по делегированию любого DIV.
+Legacy cda8bc4, PropertiesDialogs/PropertiesDBDocDialog.cs541–552/580–581:
+имя автора/редактора ведёт к UsersURL, даты отображаются локально с секундами.
+Production UserDialog URL отложен пользователем; новая логика не вправе
+добавлять сетевой probe или выдумывать контактные данные.
+
+Рекомендуемое решение: по нажатию показывать readonly локальную audit-карточку
+только из уже загруженных Original и bounded labels: код/имя/роль/дата этого
+документа. Полный профиль/контакты явно недоступны. При отсутствии подтверждённых
+фактов — unavailable, без подстановок и новых запросов. Даты приводятся к
+dd.MM.yyyy HH:mm:ss существующим UTC-to-local правилом; sentinel не печатается.
+Хранимые значения и concurrency snapshots не изменяются. Это не воспроизведение
+продуктовой внешней карточки. Проверка: captured факты/Cancel/close, формат и
+отсутствующие значения в portable tests, один owned GUI-карточка/выход.
+[План](features/agent-a-workspace-composition-assignment.md); без изменений SQL,
+DataAccess contracts, browser или новой capability отправки/редактирования.
+
+## DIV-139 — Нейтральный цвет сообщений при отсутствии проверенных display facts
+
+Решение агента07.10.2026 до реализации A-DEV-05. Источник: InfoStyle.cs62–87,
+MainFormDialog.cs7951/8060, DocControl.cs3054; legacy сравнивает время сообщения
+с фактическим ImageDate, текущего сотрудника и признак прочтения. В старом grid
+есть MinValue default, но он не доказывает известное время выбранного изображения.
+
+С известными actor/image-time facts сохраняется исходное правило цвета; View
+только отображает переносимое состояние. Когда эти facts отсутствуют или время
+не сопоставимо — нейтральный системный цвет и сохранение unread emphasis, без
+догадок об actor/дате, правок прочтения или дополнительных SQL-запросов. Это
+явное ограничение для отсутствующего image/electronic display контракта, а не
+синтетическая дата. Проверка: равные/старые/новые времена, свой/чужой отправитель,
+read/unread, отсутствующие facts и смена контекста; GUI с реальными доступными facts.
+[План](features/agent-a-workspace-composition-assignment.md). Backend read/write
+patterns остаются прежними; source parity остальных сообщений сохраняется.
