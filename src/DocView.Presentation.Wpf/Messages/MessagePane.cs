@@ -103,14 +103,14 @@ internal sealed class MessagePane : DockPanel, IDisposable
     public void Dispose() => controller.PropertyChanged -= Changed;
 
     /// <summary>Preserves the source 80-DIP employee column while reserving a readable body in a narrow message placement.</summary>
-    /// <remarks>Only WPF column measurement is adapted: the left column is capped at80 and otherwise uses40% of
+    /// <remarks>Only WPF column measurement is adapted: the left column is capped at80 and otherwise uses50% of
     /// the available row. Text, readonly controls, bindings, virtualization, selection and message ownership are unchanged.</remarks>
     private sealed class MessageColumns : Grid
     {
         public MessageColumns()
         {
-            ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star), MaxWidth = 80 });
-            ColumnDefinitions.Add(new() { Width = new GridLength(3, GridUnitType.Star) });
+            ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MaxWidth = 80 });
+            ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         }
     }
 }

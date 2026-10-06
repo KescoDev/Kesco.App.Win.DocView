@@ -7,7 +7,7 @@ launch and each driver operation. Native gestures, public UI commands and persis
 workspace contract; no SQL, private model state, browser or document writes occur. PNGs require actual inspection.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,[switch]$BusyOnly,[switch]$ReadOnlySignatures)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,[switch]$BusyOnly,[switch]$ReadOnlySignatures,[switch]$MessagesOnly)
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 function ForeignDesktopUsers {
@@ -19,12 +19,14 @@ function ForeignDesktopUsers {
 if(-not $ScenarioWorker){
  $previous=[Environment]::GetEnvironmentVariable('DOCVIEW_B_WORKSPACE_BUSY_ONLY','Process')
  $previousSql=[Environment]::GetEnvironmentVariable('DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY','Process')
+ $previousMessages=[Environment]::GetEnvironmentVariable('DOCVIEW_B_WORKSPACE_MESSAGES_ONLY','Process')
  try {
   while(@(ForeignDesktopUsers).Count -gt 0){Write-Host 'Desktop is occupied; awaiting foreign DocView/driver without cleanup';Start-Sleep -Seconds 30}
   $env:DOCVIEW_B_WORKSPACE_BUSY_ONLY=if($BusyOnly){'1'}else{'0'}
   $env:DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY=if($ReadOnlySignatures){'1'}else{'0'}
+  $env:DOCVIEW_B_WORKSPACE_MESSAGES_ONLY=if($MessagesOnly){'1'}else{'0'}
   & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 420 -StepTimeoutSeconds 35
- }finally{[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_BUSY_ONLY',$previous,'Process');[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY',$previousSql,'Process')}
+ }finally{[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_BUSY_ONLY',$previous,'Process');[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY',$previousSql,'Process');[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_MESSAGES_ONLY',$previousMessages,'Process')}
  return
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -148,6 +150,16 @@ THEN 1 ELSE 0 END
  }elseif($env:DOCVIEW_B_WORKSPACE_BUSY_ONLY -eq '1'){
   Wait {(Find 'Preview.Status').Current.Name -match 'Загрузка|Подготовка|Ожидание'} 'held real render visible'
   Capture 'maximized-busy';if((Find 'Preview.Next').Current.IsEnabled){throw 'Busy next enabled'};$checks.Add('held-render-original-predicates-and-cancel-on-close')
+ }elseif($env:DOCVIEW_B_WORKSPACE_MESSAGES_ONLY -eq '1'){
+  Wait {(Find 'Preview.Next').Current.IsEnabled} 'real simulator image ready'
+  Act 'invoke' 'Preview.Next';Wait {(Find 'Preview.Status').Current.Name -match 'Страница 2 из 3'} 'actual page two'
+  foreach($placement in @(0,1,2)){Placement $placement;AssertViewer;Capture ('maximized-messages-'+$placement)}
+  $root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal)
+  Wait {-not (Native).Zoomed} 'native normal state'
+  $root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(720,430)
+  Wait {[math]::Abs((Native).Width-720) -lt 3} 'native minimum dimensions'
+  foreach($placement in @(0,1,2)){Placement $placement;AssertViewer;Capture ('minimum-messages-'+$placement)}
+  $checks.Add('focused-six-message-placements-after-visual-only-column-correction')
  }else{
   Wait {(Find 'Preview.Next').Current.IsEnabled} 'real simulator image ready';Capture 'maximized-selected'
   Act 'invoke' 'Preview.Next';Wait {(Find 'Preview.Status').Current.Name -match 'Страница 2 из 3'} 'actual current page two'
