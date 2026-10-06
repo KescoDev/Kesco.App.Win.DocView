@@ -1,0 +1,227 @@
+﻿<#
+.SYNOPSIS
+Finite connected A-DEV-05 workspace/navigation/messages/local-audit scenario under the shared stand lease.
+.DESCRIPTION
+Demo uses isolated in-memory state; SQL mode uses the unchanged existing synthetic guard and SELECT only.
+The parent owns the global lease throughout both independently supervised workers and actual process drainage.
+#>
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker)
+$ErrorActionPreference='Stop'
+$tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+if(-not $ScenarioWorker){
+    $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease');$held=$false
+    $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
+    try{
+        try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{
+            $held=$true
+            # An abandoned owner is not permission to touch its surviving GUI/SQL fixture.
+            $survivors=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -in @('DocView.Presentation.Wpf.exe','DocView.Imaging.Worker.exe','testhost.exe')})
+            if($survivors.Count){throw 'Abandoned stand lease has surviving application/test processes; no GUI was launched.'}
+        }
+        if(-not $held){throw 'Stand lease is busy; no GUI or SQL fixture was launched.'}
+        foreach($case in @('Demo','Sql')){
+            $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
+            & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 45
+        }
+    }finally{
+        [Environment]::SetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE',$prior,'Process')
+        if($held){$mutex.ReleaseMutex()};$mutex.Dispose()
+    }
+    return
+}
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+. "$tools\Write-DocViewUiScenarioState.ps1"
+$case=$env:DOCVIEW_WORKSPACE_COMPOSITION_CASE
+if($case -notin @('Demo','Sql')){throw 'Explicit supervised case is required.'}
+$script:process=$null;$script:handle=0;$script:root=$null;$script:version=0;$connection=$null
+$checks=[Collections.Generic.List[string]]::new();$geometry=[Collections.Generic.List[object]]::new();$children=[Collections.Generic.List[Diagnostics.Process]]::new()
+function Step([string]$name){$script:version++;Write-Host $name;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$version;LastAction=$name;ExpectedState=$name;WindowHandle=$handle})}
+function Find([string]$id,$scope=$script:root){
+    if($null -eq $scope){return $null}
+    $items=$scope.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id))
+    foreach($item in $items){
+        $parent=$item
+        while($parent -and $parent.Current.ControlType -ne [Windows.Automation.ControlType]::Window){$parent=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($parent)}
+        # Owned windows are also UIA descendants of the main window; the nearest Window must match this host HWND.
+        if($parent -and [long]$parent.Current.NativeWindowHandle -eq $handle){return $item}
+    }
+    return $null
+}
+function Wait([scriptblock]$condition,[string]$expected){Step $expected;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $condition){return};if($process -and $process.HasExited){throw 'Owned application exited unexpectedly'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 25);throw $expected}
+function Act([string]$action,[string]$id,[string]$value=''){
+    Step "$action $id";$parameters=@{Action=$action;ProcessId=$process.Id;WindowHandle=$handle;AutomationId=$id;TimeoutSeconds=8}
+    if($action -eq 'set-text'){$parameters.Text=$value};if($action -eq 'key'){$parameters.Key=$value}
+    $null=& "$tools\Invoke-DocViewUi.ps1" @parameters
+}
+function Capture([string]$name){Step "checkpoint $name";$null=& "$tools\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $handle -OutputPath (Join-Path $ArtifactDirectory ($name+'-'+$version+'.png')) -TimeoutSeconds 8}
+function Bounds([string]$id){$item=Find $id;if(-not $item){throw "Missing $id"};$item.Current.BoundingRectangle}
+function Window([string]$id){
+    $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id))
+    $desktop=[Windows.Automation.AutomationElement]::RootElement
+    $item=$desktop.FindFirst([Windows.Automation.TreeScope]::Children,$condition);if($item){return $item}
+    $parents=$desktop.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id))
+    foreach($parent in $parents){$item=$parent.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition);if($item){return $item}}
+    return $null
+}
+function Host([long]$hwnd){$script:handle=$hwnd;$script:root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$hwnd)}
+function Page([int]$page){Wait {(Find 'Preview.Status').Current.Name -match ('^Страница '+$page+' из 3') -and (Find 'Preview.Go').Current.IsEnabled} "current page $page"}
+function Menu([string]$group,[string]$id){
+    Act 'focus' $group;(Find $group).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Wait {$item=Find $id;$item -and -not $item.Current.IsOffscreen} "visible menu $id"
+    if(-not (Find $id).Current.IsEnabled){throw "Disabled $id"};(Find $id).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function Placement([int]$value){
+    Act 'focus' 'Menu.Settings';(Find 'Menu.Settings').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    (Find 'Messages.Placement').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Wait {$item=Find ('Messages.Placement.'+$value);$item -and -not $item.Current.IsOffscreen} 'placement menu ready'
+    (Find ('Messages.Placement.'+$value)).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait {(Bounds 'Messages.List').Height -ge 40} 'visible bounded message viewport'
+}
+function Ready{Wait {$item=Find 'Archive.Refresh';$item -and $item.Current.IsEnabled} 'workspace idle'}
+function Query([string]$sql,$parameters=@{}){
+    $command=$connection.CreateCommand();$command.CommandTimeout=10;$command.CommandText=$sql
+    try{foreach($key in $parameters.Keys){$null=$command.Parameters.AddWithValue($key,$parameters[$key])};$table=[Data.DataTable]::new();$reader=$command.ExecuteReader();try{$table.Load($reader)}finally{$reader.Dispose()};return ,$table}finally{$command.Dispose()}
+}
+function TrackDecoders{
+    foreach($entry in @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id))){
+        if($entry.Name -ne 'DocView.Imaging.Worker.exe' -or $children.Id -contains [int]$entry.ProcessId){continue}
+        try{$child=[Diagnostics.Process]::GetProcessById([int]$entry.ProcessId);$null=$child.Handle;$children.Add($child)}catch{if(Get-Process -Id ([int]$entry.ProcessId) -ErrorAction SilentlyContinue){throw}}
+    }
+}
+function CloseRoot{
+    Act 'close' '';Step 'actual normal application and decoder exits'
+    if(-not $process.WaitForExit(15000) -or $process.ExitCode -ne 0){throw 'Root did not exit normally'}
+    foreach($child in $children){if(-not $child.WaitForExit(5000) -or $child.ExitCode -ne 0){throw 'Owned decoder did not exit normally'}}
+}
+try{
+    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $profile=Join-Path $ArtifactDirectory 'display-profile.json'
+    $start=[Diagnostics.ProcessStartInfo]::new($exe);$start.UseShellExecute=$false
+    $start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$start.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
+    $start.EnvironmentVariables.Remove('DOCVIEW_WEB_FORM_FALLBACK');$start.EnvironmentVariables.Remove('DOCVIEW_WEB_ALLOWED_ORIGINS')
+    if($case -eq 'Demo'){$start.Arguments='--demo --demo-substitution --demo-display-profile "'+$profile+'"';$row='Document.1'}
+    else{
+        Step 'unchanged existing synthetic SQL guard; SELECT only'
+        $connection=[Data.SqlClient.SqlConnection]::new('Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.WorkspaceCompositionReadOnlyGui');$connection.Open()
+        $guard=Query @'
+SELECT CASE WHEN CONVERT(nvarchar(128),SERVERPROPERTY('MachineName'))=@Machine
+AND CONVERT(nvarchar(128),SERVERPROPERTY('Edition')) LIKE '%Developer%'
+AND (SELECT COUNT(*) FROM dbo.Документы)=140
+AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
+AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1 AND SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания='DOCVIEW-TEST-v1')
+THEN 1 ELSE 0 END AS Allowed
+'@ @{Machine=$env:COMPUTERNAME}
+        if([int]$guard.Rows[0].Allowed -ne 1){throw 'Existing SQL guard refused; no reseeding/rights override.'}
+        $fixture=Query "SELECT w.КодДокументаВРаботе AS WorkId FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=1 AND w.КодПапкиДокументов IS NULL WHERE d.КодДокумента=125 AND d.НомерДокумента='DV-TEST-125'"
+        if($fixture.Rows.Count -ne 1){throw 'Exact existing fixture missing'};$row='Document.'+[int]$fixture.Rows[0].WorkId
+        $before=Query 'SELECT * FROM dbo.Документы WHERE КодДокумента=125'
+        $start.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$start.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost'
+    }
+    Step 'launch owned workspace';$script:process=[Diagnostics.Process]::Start($start);$null=$process.Handle
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
+    Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned main HWND';$main=[long]$process.MainWindowHandle;Host $main
+    Ready;Wait {$null -ne (Find $row)} 'bounded initial document page'
+    $visual=$root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern)
+    if($visual.Current.WindowVisualState -ne [Windows.Automation.WindowVisualState]::Maximized){throw 'Default main not maximized'}
+    $tree=Bounds 'Archive.Folders';$viewport=Bounds 'Preview.ImageViewport';$fraction=$tree.Width/($tree.Width+$viewport.Width)
+    if($fraction -lt .18 -or $fraction -gt .32){throw 'Default navigation width not approximately one quarter'}
+    Act 'select' $row;Page 1;TrackDecoders
+    $variant=Bounds 'Preview.Variants';$first=Bounds 'Preview.First'
+    if($first.Bottom -gt $variant.Top+1){throw 'Viewer command band is not in the global upper tools region'}
+    Act 'invoke' 'Preview.Last';Page 3;Act 'invoke' 'Preview.First';Page 1
+    Act 'set-text' 'Preview.PageNumber' '2';Act 'key' 'Preview.PageNumber' 'ENTER';Page 2
+    Act 'set-text' 'Preview.PageNumber' 'abc';Act 'key' 'Preview.PageNumber' 'ENTER'
+    Wait {(Find 'Preview.Status').Current.Name -match 'номер страницы'} 'invalid page remains explicit without navigation'
+    Act 'set-text' 'Preview.PageNumber' '2';Act 'key' 'Preview.PageNumber' 'ENTER';Page 2
+    Act 'key' 'Preview.Next' 'CTRL+N';Page 3;Act 'key' 'Preview.Previous' 'CTRL+B';Page 2
+    Act 'focus' 'Preview.PageNumber';Act 'key' 'Preview.PageNumber' 'ALT+DOWN';Act 'key' 'Preview.PageNumber' 'DOWN';Act 'key' 'Preview.PageNumber' 'ENTER';Page 3
+    Capture 'host-tools-page-combo';$checks.Add('global-band-editable-page-combo-boundaries-invalid-text-enter-source-hotkeys')
+    if($case -eq 'Demo'){
+        Act 'select' 'Preview.Variant.Image.10011';Page 1;Act 'select' 'Preview.Variant.Image.10010';Page 3
+        Act 'invoke' 'Toolbar.NewWindow';Wait {$null -ne (Window 'Document.Window')} 'independent document window'
+        $child=[long](Window 'Document.Window').Current.NativeWindowHandle;Host $child;Page 1
+        if((Bounds 'Preview.First').Bottom -gt (Bounds 'Preview.Variants').Top+1){throw 'Child commands are not in its own upper toolbar'}
+        Act 'invoke' 'Preview.Next';Page 2;Capture 'independent-child-page'
+        Host $main;Page 3;Host $child;Act 'close' '';Wait {$null -eq (Window 'Document.Window')} 'actual child closure'
+        Host $main;Page 3;Act 'invoke' 'Preview.Previous';Page 2;$checks.Add('main-child-independent-command-bands-pages-and-child-close')
+        # Create long synthetic message through the existing UI; no simulator back door or shared SQL mutation.
+        Act 'invoke' 'Archive.SendMessage';Wait {$null -ne (Window 'Send.Window')} 'owned demo composer'
+        $composer=[long](Window 'Send.Window').Current.NativeWindowHandle;Host $composer
+        Wait {(Find 'Send.Send').Current.IsEnabled} 'composer ready';Act 'invoke' 'Send.Find'
+        Wait {$null -ne (Find 'Send.Employee.2')} 'bounded synthetic recipient';Act 'select' 'Send.Employee.2';Act 'invoke' 'Send.AddEmployee'
+        $long='Синтетическое длинное сообщение: '+(('проверка читаемости текста и прокрутки ')*20)
+        Act 'set-text' 'Send.Common' $long;Act 'invoke' 'Send.Send';Wait {(Find 'Send.Status').Current.Name -like 'Отправка подтверждена: 1*'} 'demo send confirmed once'
+        Act 'invoke' 'Send.Close';Wait {$null -eq (Window 'Send.Window')} 'composer actually drained';Host $main;Ready
+        Act 'select' $row;Page 2
+        foreach($placement in @(0,1,2)){
+            Placement $placement
+            Wait {$edits=(Find 'Messages.List').FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Edit));@($edits|Where-Object {$_.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -eq $long}).Count -eq 1} 'entire long message body accessible'
+            Capture ('long-message-placement-'+$placement)
+        }
+        $checks.Add('full-long-body-selectable-in-three-message-placements')
+        # Finite minimum/normal/max fitting and persisted manual splitter intent.
+        Placement 2;$split=Bounds 'Layout.DocumentSplitter';$windowBounds=$root.Current.BoundingRectangle
+        Step 'native owned navigation splitter drag';$x=[int]($split.Left+$split.Width/2-$windowBounds.Left);$y=[int]($split.Top+$split.Height/2-$windowBounds.Top)
+        $priorWidth=(Bounds 'Archive.Folders').Width
+        $null=& "$tools\Invoke-DocViewUi.ps1" -Action drag -ProcessId $process.Id -WindowHandle $handle -X $x -Y $y -EndX ($x+100) -EndY $y -TimeoutSeconds 8
+        Wait {[math]::Abs((Bounds 'Archive.Folders').Width-$priorWidth) -gt 20} 'actual splitter changed';Capture 'manual-navigation-width'
+        $visual.SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal)
+        Wait {$visual.Current.WindowVisualState -eq [Windows.Automation.WindowVisualState]::Normal} 'normal main state'
+        $root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(1032,530);Wait {[math]::Abs($root.Current.BoundingRectangle.Width-1032) -lt 3} 'normal geometry';Capture 'normal'
+        $root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(720,430);Wait {[math]::Abs($root.Current.BoundingRectangle.Width-720) -lt 3} 'minimum geometry'
+        foreach($placement in @(0,1,2)){
+            Placement $placement;$image=Bounds 'Preview.ImageViewport';$grid=Bounds 'Archive.Documents';$messages=Bounds 'Messages.List'
+            if($image.Height -lt 80 -or $image.Width -le 0 -or $grid.Height -lt 45 -or $messages.Height -lt 40){throw 'Minimum clipped an essential surface'}
+            $geometry.Add([pscustomobject]@{Placement=$placement;Image=$image;Grid=$grid;Messages=$messages});Capture ('minimum-'+$placement)
+        }
+        $visual.SetWindowVisualState([Windows.Automation.WindowVisualState]::Maximized);Wait {$visual.Current.WindowVisualState -eq [Windows.Automation.WindowVisualState]::Maximized} 'maximized again';Page 2
+        Act 'select' 'Document.2';Page 1;Act 'select' $row;Page 2
+        Act 'invoke' 'Archive.Refresh';Ready;Page 2
+        CloseRoot
+        $savedProfile=Get-Content -Encoding UTF8 -Raw $profile|ConvertFrom-Json
+        $checks.Add('minimum-normal-maximized-switch-refresh-and-finite-close')
+        # One reopen checks the same manual profile, not another legacy matrix.
+        $process.Dispose();$script:process=[Diagnostics.Process]::Start($start);$null=$process.Handle
+        Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
+        Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'profile reopen HWND';Host ([long]$process.MainWindowHandle);Ready
+        $restored=Get-Content -Encoding UTF8 -Raw $profile|ConvertFrom-Json
+        if($null -eq $savedProfile.Layout.PSObject.Properties['LeftFraction'] -or $null -eq $restored.Layout.PSObject.Properties['LeftFraction'] -or
+            $savedProfile.Layout.LeftFraction -le .26 -or [math]::Abs($savedProfile.Layout.LeftFraction-$restored.Layout.LeftFraction) -gt .001){throw 'Manual navigation preference missing or changed on reopen'}
+        Capture 'manual-profile-restored';CloseRoot;$checks.Add('manual-profile-reopen')
+    }else{
+        $signature=Find 'Signatures.Panel';if(-not $signature){throw 'Existing signature pane unavailable'}
+        $sign=Bounds 'Signatures.Panel';$variant=Bounds 'Preview.Variants'
+        if($sign.Left -lt $variant.Right-2 -or [math]::Abs($sign.Top-$variant.Top) -gt 8){throw 'Signatures are not in the upper section right of variants'}
+        $signature.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        Wait {$null -ne (Find 'Signatures.Rows') -and (Find 'Signatures.Reload').Current.IsEnabled} 'existing lazy signatures ready'
+        Capture 'upper-variants-signatures';$signature.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+        Act 'invoke' 'Toolbar.Properties';Wait {$null -ne (Window 'Properties.Window')} 'owned properties'
+        $properties=[long](Window 'Properties.Window').Current.NativeWindowHandle;Host $properties
+        Wait {(Find 'Properties.Creator.View').Current.IsEnabled -and (Find 'Properties.Editor.View').Current.IsEnabled} 'loaded bounded audit labels'
+        foreach($role in @('Creator','Editor')){
+            $stamp=(Find ('Properties.'+$role+'.Timestamp')).Current.Name
+            if($stamp -notmatch '\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$'){throw 'Audit seconds/source date format missing'}
+            Act 'invoke' ('Properties.'+$role+'.View');Wait {$null -ne (Window 'Properties.Audit.Window')} 'owned local audit card';Host ([long](Window 'Properties.Audit.Window').Current.NativeWindowHandle)
+            if((Find 'Properties.Audit.Unavailable').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -notlike 'Профиль и контакты недоступны*'){throw 'Card invented an external profile'}
+            Capture ('local-'+$role);Act 'invoke' 'Properties.Audit.Close';Wait {$null -eq (Window 'Properties.Audit.Window')} 'actual audit card closure';Host $properties
+        }
+        Capture 'properties-source-dates';Act 'invoke' 'Properties.Close';Wait {$null -eq (Window 'Properties.Window')} 'actual properties closure';Host $main;Ready
+        Act 'invoke' 'Toolbar.Properties';Wait {$null -ne (Window 'Properties.Window')} 'properties reopened';Host ([long](Window 'Properties.Window').Current.NativeWindowHandle)
+        Wait {(Find 'Properties.Creator.View').Current.IsEnabled} 'reopened audit ready';Act 'invoke' 'Properties.Creator.View';Wait {$null -ne (Window 'Properties.Audit.Window')} 'audit reopened before owner close'
+        Host $main;CloseRoot
+        $after=Query 'SELECT * FROM dbo.Документы WHERE КодДокумента=125'
+        foreach($column in $before.Columns){if(-not [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals($before.Rows[0][$column.ColumnName],$after.Rows[0][$column.ColumnName])){throw 'Read-only audit changed metadata'}}
+        $checks.Add('exact-existing-SQL-guard-lazy-upper-signatures-source-dates-local-cards-owner-close-no-metadata-write')
+    }
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'geometry.json') $geometry
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -eq 'Sql')})
+}catch{
+    $failure=$_
+    if($process -and -not $process.HasExited -and $handle){try{Capture 'first-failure';$null=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 3|ConvertTo-Json -Depth 8|Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'failure-tree.json')}catch{}}
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Case=$case;Checks=$checks;Failure=[string]$failure});throw $failure
+}finally{
+    if($process -and -not $process.HasExited){& taskkill.exe /PID $process.Id /T /F|Out-Null;$null=$process.WaitForExit(5000)}
+    foreach($child in $children){if(-not $child.HasExited){$null=$child.WaitForExit(5000)};$child.Dispose()}
+    if($process){$process.Dispose()};if($connection){$connection.Dispose()}
+}
