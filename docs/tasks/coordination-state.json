@@ -11,16 +11,28 @@
   "agent_b_branch": "codex/agent-b-legacy-ui",
   "agents": {
     "A": {
-      "task_id": "A-DEV-01",
-      "task": "docs/tasks/agent-a-main-development.md",
-      "status": "in_progress_interim_handoff_final_validation_pending",
-      "expected_handoff": "docs/audits/agent-a-main-development-handoff.md",
-      "observed_head": "2f7009a44fca110b9c815aba461107400caf6744",
+      "task_id": "A-DEV-01-C1",
+      "task": "docs/tasks/agent-a-subset-recovery-retention-corrections.md",
+      "status": "corrections_required",
+      "expected_handoff": "docs/audits/agent-a-subset-recovery-retention-handoff.md",
+      "observed_head": "a1a5f0043b03c7a8836e9694fd032cbd9f1af435",
       "pending_functional_findings": [
         {
           "id": "BUI-F06",
-          "status": "reported_intermittent_requires_diagnosis_no_reserved_file_edits",
+          "status": "open_not_reproduced_two_executor_runs_no_fix_claim",
           "review": "docs/audits/agent-b-ui-01-checkpoint-review-2026-10-06.md"
+        }
+      ],
+      "review": "docs/audits/agent-a-main-development-review-2026-10-06.md",
+      "review_outcome": "changes_requested_ADEV-R1",
+      "executor_tested_sha": "f8024d7c4d2103b0f27f919dfbc5ec46816a23dd",
+      "runtime_verification": "executor_reported_not_independently_rerun",
+      "blocking_findings": [
+        {
+          "id": "ADEV-R1",
+          "severity": "P1",
+          "status": "open",
+          "summary": "Later SaveLocal/SaveFax overwrites LastSaveResult and strands unresolved subset recovery in UI"
         }
       ]
     },
@@ -51,7 +63,7 @@
   "updated_at": "2026-10-06",
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
-  "latest_user_direction": "Prioritize B MainWindow legacy visual composition; reserve exact files from A; preserve earlier work.",
-  "last_checkpoint_review": "docs/audits/agent-b-ui-01-checkpoint-review-2026-10-06.md",
-  "last_checkpoint_review_outcome": "dialog_checkpoint_not_accepted_corrections_and_evidence_required"
+  "latest_user_direction": "Review completed A work and issue next assignment; source audit requires A-DEV-01-C1 corrections before next stage. B ownership unchanged.",
+  "last_checkpoint_review": "docs/audits/agent-a-main-development-review-2026-10-06.md",
+  "last_checkpoint_review_outcome": "changes_requested_ADEV-R1"
 }

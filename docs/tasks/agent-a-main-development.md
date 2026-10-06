@@ -50,3 +50,7 @@ Commit и обычный push в `codex/agent-a-development`, проверить
 ## Уточнение координатора 06.10.2026: резерв главного окна
 
 Текущая функциональная задача A-DEV-01 сохраняется. По поручению пользователя Б приоритетно приводит готовую компоновку главного окна к legacy: [SHELL-задание](agent-b-main-window-legacy-ui.md). Не менять четыре MainWindow-файла из обновлённого [whitelist Б](ui-parity-initial-whitelist.json), даже для функционального wiring, до явной передачи координатором. Новые функции/UI продолжаются в твоём разрешённом scope. Если необходима точка входа в reserved file — описать exact path, необходимую правку/контракт и blocker; остальную работу продолжить. Это изменение границ, не приёмка твоего нового handoff и не разрешение нового этапа.
+
+## Review координатора 06.10.2026 — CHANGES_REQUESTED
+
+Handoff `a1a5f004` проверен; A-DEV-01 пока не принят. Текущая очередь: [A-DEV-01-C1 — удержание recovery handle](agent-a-subset-recovery-retention-corrections.md), finding ADEV-R1 в [review](../audits/agent-a-main-development-review-2026-10-06.md). Сначала исправления и регрессия, затем новый handoff/review. Следующий функциональный этап и передача новых форм Б не разрешены.
