@@ -69,9 +69,10 @@ internal sealed class MessagePane : DockPanel, IDisposable
         var card = new FrameworkElementFactory(typeof(StackPanel));
         void Pair(string leftProperty, string rightProperty, bool header)
         {
-            var row = new FrameworkElementFactory(typeof(DockPanel));
-            var left = new FrameworkElementFactory(typeof(TextBox)); left.SetValue(WidthProperty, 80d); left.SetValue(DockPanel.DockProperty, Dock.Left);
+            var row = new FrameworkElementFactory(typeof(MessageColumns));
+            var left = new FrameworkElementFactory(typeof(TextBox));
             var right = new FrameworkElementFactory(typeof(TextBox));
+            right.SetValue(Grid.ColumnProperty, 1);
             foreach (var cell in new[] { left, right })
             {
                 cell.SetValue(TextBox.IsReadOnlyProperty, true); cell.SetValue(TextBox.TextWrappingProperty, TextWrapping.Wrap);
@@ -100,4 +101,16 @@ internal sealed class MessagePane : DockPanel, IDisposable
     }
     /// <summary>Detaches view subscription after the owner has drained the controller.</summary>
     public void Dispose() => controller.PropertyChanged -= Changed;
+
+    /// <summary>Preserves the source 80-DIP employee column while reserving a readable body in a narrow message placement.</summary>
+    /// <remarks>Only WPF column measurement is adapted: the left column is capped at80 and otherwise uses40% of
+    /// the available row. Text, readonly controls, bindings, virtualization, selection and message ownership are unchanged.</remarks>
+    private sealed class MessageColumns : Grid
+    {
+        public MessageColumns()
+        {
+            ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star), MaxWidth = 80 });
+            ColumnDefinitions.Add(new() { Width = new GridLength(3, GridUnitType.Star) });
+        }
+    }
 }

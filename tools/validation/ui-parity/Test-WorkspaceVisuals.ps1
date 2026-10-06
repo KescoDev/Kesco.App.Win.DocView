@@ -7,7 +7,7 @@ launch and each driver operation. Native gestures, public UI commands and persis
 workspace contract; no SQL, private model state, browser or document writes occur. PNGs require actual inspection.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,[switch]$BusyOnly)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,[switch]$BusyOnly,[switch]$ReadOnlySignatures)
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 function ForeignDesktopUsers {
@@ -18,11 +18,13 @@ function ForeignDesktopUsers {
 }
 if(-not $ScenarioWorker){
  $previous=[Environment]::GetEnvironmentVariable('DOCVIEW_B_WORKSPACE_BUSY_ONLY','Process')
+ $previousSql=[Environment]::GetEnvironmentVariable('DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY','Process')
  try {
   while(@(ForeignDesktopUsers).Count -gt 0){Write-Host 'Desktop is occupied; awaiting foreign DocView/driver without cleanup';Start-Sleep -Seconds 30}
   $env:DOCVIEW_B_WORKSPACE_BUSY_ONLY=if($BusyOnly){'1'}else{'0'}
+  $env:DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY=if($ReadOnlySignatures){'1'}else{'0'}
   & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 420 -StepTimeoutSeconds 35
- }finally{[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_BUSY_ONLY',$previous,'Process')}
+ }finally{[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_BUSY_ONLY',$previous,'Process');[Environment]::SetEnvironmentVariable('DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY',$previousSql,'Process')}
  return
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -78,13 +80,17 @@ function Launch {
  DesktopReady;Step 'launch own simulator profile'
  $start=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath($exe));$start.UseShellExecute=$false
  $start.Arguments='--demo --demo-substitution --demo-notifications --demo-display-profile "'+$profile+'" --log-directory "'+(Join-Path $ArtifactDirectory 'logs')+'"'
+ if($env:DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY -eq '1'){
+  $start.Arguments='--log-directory "'+(Join-Path $ArtifactDirectory 'logs')+'"'
+  $start.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$start.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development'
+ }
  if($env:DOCVIEW_B_WORKSPACE_BUSY_ONLY -eq '1'){$start.Arguments+=' --demo-pending-render'}
  $start.EnvironmentVariables.Remove('DOCVIEW_WEB_FORM_FALLBACK');$start.EnvironmentVariables.Remove('DOCVIEW_WEB_ALLOWED_ORIGINS')
  $script:process=[Diagnostics.Process]::Start($start);$null=$process.Handle
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
  Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned simulator main HWND'
  $script:handle=[long]$process.MainWindowHandle;$script:root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
- Ready;Wait {$null -ne (Find 'Document.1')} 'synthetic work row ready'
+ Ready;Wait {$null -ne (Find $script:row)} 'synthetic work row ready'
 }
 function CloseOwned {
  Act 'close' '';Step 'actual normal owned root exit'
@@ -99,12 +105,47 @@ function AssertViewer {
  }
  if((Bounds 'Preview.ImageViewport').Height -le 0 -or (Bounds 'Archive.Documents').Height -lt 45){throw 'Required image/list viewport clipped'}
 }
+$script:row='Document.1'
 try {
+ if($env:DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY -eq '1'){
+  Step 'unchanged existing synthetic stand admission; SELECT only'
+  $connection=[Data.SqlClient.SqlConnection]::new('Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.BWorkspaceVisualReadOnly')
+  try{
+   $connection.Open();$command=$connection.CreateCommand();$command.CommandTimeout=10
+   $command.CommandText=@'
+SELECT CASE WHEN CONVERT(nvarchar(128),SERVERPROPERTY('MachineName'))=@Machine
+AND CONVERT(nvarchar(128),SERVERPROPERTY('Edition')) LIKE '%Developer%'
+AND (SELECT COUNT(*) FROM dbo.Документы)=140
+AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
+AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1 AND SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания='DOCVIEW-TEST-v1')
+THEN 1 ELSE 0 END
+'@
+   $null=$command.Parameters.AddWithValue('Machine',$env:COMPUTERNAME);$allowed=[int]$command.ExecuteScalar();$command.Dispose()
+   Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'guard.json') ([pscustomobject]@{Allowed=$allowed;ReadOnly=$true;GuardModified=$false})
+   if($allowed -ne 1){throw 'Existing synthetic stand guard refused; no application launched'}
+   $command=$connection.CreateCommand();$command.CommandTimeout=10
+   $command.CommandText="SELECT w.КодДокументаВРаботе FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=1 AND w.КодПапкиДокументов IS NULL WHERE d.КодДокумента=125 AND d.НомерДокумента='DV-TEST-125'"
+   $workId=$command.ExecuteScalar();$command.Dispose();if($null -eq $workId -or $workId -is [DBNull]){throw 'Existing fixture unavailable'};$script:row='Document.'+[int]$workId
+  }finally{$connection.Dispose()}
+ }
  Launch
  if(-not (Native).Zoomed){throw 'Default maximized lost'}
  Capture 'maximized-empty'
- Act 'select' 'Document.1'
- if($env:DOCVIEW_B_WORKSPACE_BUSY_ONLY -eq '1'){
+ Act 'select' $script:row
+ if($env:DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY -eq '1'){
+  Wait {(Find 'Preview.Next').Current.IsEnabled -and $null -ne (Find 'Signatures.Panel')} 'existing SQL image and signatures admitted'
+  Capture 'signatures-collapsed'
+  (Find 'Signatures.Panel').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+  Wait {$null -ne (Find 'Signatures.Rows') -and (Find 'Signatures.Reload').Current.IsEnabled} 'existing signature reads finished'
+  Capture 'signatures-expanded'
+  $root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal)
+  Wait {-not (Native).Zoomed} 'normal signature window'
+  $root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(1032,530)
+  Wait {[math]::Abs((Native).Width-1032) -lt 3} 'matched normal signature geometry'
+  Capture 'signatures-normal-expanded'
+  (Find 'Signatures.Panel').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+  $checks.Add('existing-signatures-collapsed-expanded-read-only-no-signature-command-invoked')
+ }elseif($env:DOCVIEW_B_WORKSPACE_BUSY_ONLY -eq '1'){
   Wait {(Find 'Preview.Status').Current.Name -match 'Загрузка|Подготовка|Ожидание'} 'held real render visible'
   Capture 'maximized-busy';if((Find 'Preview.Next').Current.IsEnabled){throw 'Busy next enabled'};$checks.Add('held-render-original-predicates-and-cancel-on-close')
  }else{
@@ -148,7 +189,7 @@ try {
   $checks.Add('page-two-retained-through-normal-minimum-maximize-three-message-positions-child-and-thumbnails')
  }
  CloseOwned
- Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;SourceSha=$source;TrackedCleanAtStart=$trackedClean;Checks=$checks;NativeExitCodes=$exits;FinishedUtc=[DateTime]::UtcNow.ToString('o');LegacyRuntimeMatched=$false;Scope='normal application synthetic demo; no SQL or document writes';ImagesRequireInspection=$true;ExecutableSha256=(Get-FileHash $exe -Algorithm SHA256).Hash;WpfDllSha256=(Get-FileHash (Join-Path (Split-Path $exe) 'DocView.Presentation.Wpf.dll') -Algorithm SHA256).Hash})
+ Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;SourceSha=$source;TrackedCleanAtStart=$trackedClean;Checks=$checks;NativeExitCodes=$exits;FinishedUtc=[DateTime]::UtcNow.ToString('o');LegacyRuntimeMatched=$false;Scope=if($env:DOCVIEW_B_WORKSPACE_SIGNATURES_ONLY -eq '1'){'existing admitted synthetic SQL stand; signature expand/collapse only'}else{'normal application synthetic demo; no SQL or document writes'};ImagesRequireInspection=$true;ExecutableSha256=(Get-FileHash $exe -Algorithm SHA256).Hash;WpfDllSha256=(Get-FileHash (Join-Path (Split-Path $exe) 'DocView.Presentation.Wpf.dll') -Algorithm SHA256).Hash})
 }catch{
  $failure=$_;if($process -and -not $process.HasExited -and $handle){try{Capture 'failure'}catch{}}
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;SourceSha=$source;FailureType=$failure.Exception.GetType().Name;Phase=$version;Checks=$checks;NativeExitCodes=$exits;LegacyRuntimeMatched=$false})
