@@ -1,15 +1,14 @@
 {
   "schema_version": 1,
-  "task_id": "B-UI-03",
-  "source_sha": "5e262653d370c693ed9058e07718f8f022eedff9",
+  "task_id": "B-UI-04",
+  "source_sha": "9df99206918bba8001c312b204d9ca4033688c06",
   "owner": "B",
-  "status": "reserved_completed_workspace_and_dialog_visuals",
+  "status": "reserved_completed_catalog_search_folder_visuals",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CurrentOrganizationWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/DocumentTypePickerWindow.cs",
-    "src/DocView.Presentation.Wpf/Catalog/LookupWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/PrintedFormPickerWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/StoragePickerWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/TypeSelectionWindow.cs",
@@ -20,9 +19,6 @@
     "src/DocView.Presentation.Wpf/Folders/FolderRuleEditorWindow.cs",
     "src/DocView.Presentation.Wpf/Folders/FolderRulesWindow.cs",
     "src/DocView.Presentation.Wpf/Folders/SharedFolderAccessWindow.cs",
-    "src/DocView.Presentation.Wpf/Folders/SharedFolderMembershipWindow.cs",
-    "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.CriteriaEditor.cs",
-    "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchChoiceWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchDecisionWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchDescriptionWindow.cs",
@@ -35,12 +31,57 @@
     "src/DocView.Presentation.Wpf/Search/SearchPersonsWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchPrintedFormsWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchQueryNameWindow.cs",
-    "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchSaveAsWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchSingleCatalogWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchStorageWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchTextWindow.cs",
-    "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+    "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs"
+  ],
+  "additional_paths": [
+    "docs/ui-parity/**",
+    "tools/validation/ui-parity/**",
+    "src/DocView.Presentation.Wpf/Controls/CompletedDialogVisuals.cs"
+  ],
+  "excluded": [
+    "all src except exact31 paths and optional B-only helper",
+    "MainWindow",
+    "Content",
+    "Messages",
+    "Signatures",
+    "DocumentProperties",
+    "DocumentLinks",
+    "DocumentRights",
+    "DocumentSave",
+    "DocumentEditor",
+    "Presentation.Core",
+    "Domain",
+    "Application",
+    "Infrastructure",
+    "Persistence",
+    "DataAccess",
+    "FoundSearchWindow",
+    "Catalog/LookupWindow.cs",
+    "Search/SearchQueryReviewWindow.cs",
+    "Folders/SharedFolderMembershipWindow.cs",
+    "shared existing Controls/resources",
+    "project files",
+    "existing shared test tools",
+    "B14/browser/native production roots"
+  ],
+  "rule": "B visual expressions only in31 completed exact Views and their existing embedded menu/popup controls; no behavior/model/binding/availability/lifecycle/SQL changes. A owns returned18 paths and supporting workspace contracts; A must preserve all public behavior/contracts used by B31. LegacyParityVisuals and CommandIcons immutable to both. New optional CompletedDialogVisuals helper B-only for these31 Views; source reference is not runtime parity.",
+  "revision": 5,
+  "priority_task": "docs/tasks/agent-b-completed-dialogs-8h.md",
+  "immutable_shared_paths": [
+    {
+      "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
+      "sha": "95c3b4d1592f062101c64aa6c119776855b835b7"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+      "sha": "cea88ebe8dc7bedcb808474260f256d6a90537b8"
+    }
+  ],
+  "returned_to_a": [
     "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
     "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
     "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
@@ -53,64 +94,13 @@
     "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
     "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
     "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
-    "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs"
+    "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+    "src/DocView.Presentation.Wpf/Catalog/LookupWindow.cs",
+    "src/DocView.Presentation.Wpf/Folders/SharedFolderMembershipWindow.cs",
+    "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.CriteriaEditor.cs",
+    "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.cs",
+    "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs"
   ],
-  "additional_paths": [
-    "docs/ui-parity/**",
-    "tools/validation/ui-parity/**"
-  ],
-  "excluded": [
-    "Presentation.Core",
-    "Domain",
-    "Application",
-    "Infrastructure",
-    "Persistence",
-    "DocumentSave",
-    "DocumentEditor",
-    "WebSelection",
-    "ElectronicForms",
-    "shared existing Controls/resources",
-    "project files",
-    "existing shared test tools",
-    "MainWindow/Content except exact visual-expression paths above",
-    "Messages/Signatures except exact visual-expression paths above",
-    "MainWindow.Startup.cs",
-    "WorkspacePanelSplitter.cs"
-  ],
-  "rule": "B may change only visual expressions in the 49 exact paths for completed states. No new/changed handlers, commands, model bindings, availability/visibility semantics, ownership, startup, persistence, cancellation, splitter algorithm or SQL. A owns all new behavior; these view paths and support contract are frozen for A during this batch. Source-only is not runtime parity.",
-  "revision": 4,
-  "priority_task": "docs/tasks/agent-b-completed-workspace-legacy-ui.md",
-  "immutable_shared_paths": [
-    {
-      "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
-      "sha": "95c3b4d1592f062101c64aa6c119776855b835b7"
-    },
-    {
-      "path": "src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs",
-      "sha": "cbc1cd3f3aa08eb54ac40891579bfcb72a8b0816"
-    },
-    {
-      "path": "src/DocView.Presentation.Core/Archive/WorkspaceViewportLayout.cs",
-      "sha": "bcdf3caf0680b2753572bdb23b7895effbc4ba7e"
-    },
-    {
-      "path": "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs",
-      "sha": "5deab07ba5f5a7af94780140bcb7934c01ea3307"
-    },
-    {
-      "path": "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
-      "sha": "cea88ebe8dc7bedcb808474260f256d6a90537b8"
-    },
-    {
-      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
-      "sha": "b196f52621c3af0c0e8213eb63e14bfe64def82c"
-    },
-    {
-      "path": "src/DocView.Presentation.Wpf/MainWindow/WorkspacePanelSplitter.cs",
-      "sha": "2410f52af7ad3d286a08398377d1dc06a7034a74"
-    }
-  ],
-  "returned_to_a": [],
   "metadata_baselines": [
     {
       "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
@@ -135,6 +125,29 @@
     {
       "path": "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
       "sha": "f03e559b25e42494c740f7bc57d96588b1e7bad2"
+    }
+  ],
+  "metadata_baselines_note": "Historical baseline values below retained for provenance; metadata Views now A-owned with exact current B blobs in desktop-night-transfer manifest.",
+  "pending_returned_to_a": [
+    {
+      "path": "src/DocView.Presentation.Wpf/Catalog/LookupWindow.cs",
+      "status": "readiness_not_established_not_B_editable"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Folders/SharedFolderMembershipWindow.cs",
+      "status": "readiness_not_established_not_B_editable"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.CriteriaEditor.cs",
+      "status": "readiness_not_established_not_B_editable"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.cs",
+      "status": "readiness_not_established_not_B_editable"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs",
+      "status": "readiness_not_established_not_B_editable"
     }
   ]
 }
