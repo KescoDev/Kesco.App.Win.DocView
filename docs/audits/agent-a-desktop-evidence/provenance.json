@@ -1,0 +1,103 @@
+﻿{
+    "ReviewOnly":  true,
+    "ExcludeFromIntegrationMain":  true,
+    "SourceToolTestReportBlobs":  [
+                                      {
+                                          "Commit":  "785f8e8ead675c4ea405fda384270decb21c50a2",
+                                          "Path":  "tools/validation/image-workflow/Test-DocViewImageWorkflow.ps1",
+                                          "GitBlobSha1":  "79e4d48958b97ed0622bd278eb3b2b50decf24a0",
+                                          "GitBlobBytesSha256":  "b2fedc52bcc33ab0c6b41dd6cd53082ccb90b4f2cf355465784a92b5153af678",
+                                          "Purpose":  "A04 final tool"
+                                      },
+                                      {
+                                          "Commit":  "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
+                                          "Path":  "tools/validation/workspace-composition/Test-WorkspaceComposition.ps1",
+                                          "GitBlobSha1":  "f941312b589a28269f4090e9b79ffbd7b134d436",
+                                          "GitBlobBytesSha256":  "02045cf6c72485b24f0c1710316b7c3802e3d50785ea873300e1a82ede5e2730",
+                                          "Purpose":  "A05 published final tool; not exact per-run timestamp hash"
+                                      },
+                                      {
+                                          "Commit":  "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
+                                          "Path":  "tools/validation/workspace-composition/StandLeaseGuard.ps1",
+                                          "GitBlobSha1":  "a2bc158b65a011667b8e9d7d496c1c1a5de4fd4c",
+                                          "GitBlobBytesSha256":  "86d2b23cc91209a1dd6d92bfc6dc753c1dc21b14c451306d9fe02389a333dc9f",
+                                          "Purpose":  "R1 tested actual guard"
+                                      },
+                                      {
+                                          "Commit":  "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
+                                          "Path":  "tools/validation/workspace-composition/Test-StandLeaseGuard.ps1",
+                                          "GitBlobSha1":  "27f19a8e9ba6343b1a462cdc48a13bdac9e0a39e",
+                                          "GitBlobBytesSha256":  "4bdc6311b1561cda59c0d7143d79d078f317a8f6b90f4bab97ae7f029b3aef66",
+                                          "Purpose":  "R1 focused harness"
+                                      },
+                                      {
+                                          "Commit":  "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
+                                          "Path":  "tests/DocView.Tests/WorkspaceCompositionTests.cs",
+                                          "GitBlobSha1":  "2f6a23c3691ed68e2d0b697b13cfefe837b9955f",
+                                          "GitBlobBytesSha256":  "acdecf82630d7c1cda266116342ffe95c66d201b2988adb7dd4afd9046c57621",
+                                          "Purpose":  "A05 new tests final candidate"
+                                      },
+                                      {
+                                          "Commit":  "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
+                                          "Path":  "tests/DocView.Tests/DocumentPropertyAuditDisplayTests.cs",
+                                          "GitBlobSha1":  "5e80e956d4f6b4515adb10a57972b165de28be90",
+                                          "GitBlobBytesSha256":  "1a22449ffd8640b8a0e61011b0648ecde95cc7d9b156034af48bf12540a8f9ba",
+                                          "Purpose":  "A05 new tests final candidate"
+                                      },
+                                      {
+                                          "Commit":  "3f5109fb3c42ecb6d04c7a6fde50ecf653518859",
+                                          "Path":  "docs/audits/agent-a-desktop-completion-handoff.md",
+                                          "GitBlobSha1":  "ec319cafcf193fd82d3d54d50efcc9c83e7ed00f",
+                                          "GitBlobBytesSha256":  "4fdf5594fdba314256237343667f49bf92310b877572e968da630844b7d4195d",
+                                          "Purpose":  "A05 original report"
+                                      },
+                                      {
+                                          "Commit":  "18379a74f7ee8d99e77c770f8e6ea58f555da8c7",
+                                          "Path":  "docs/audits/agent-a-image-workflow-handoff.md",
+                                          "GitBlobSha1":  "44570d1a68cec628a1faf4e1a3d8375890649ddd",
+                                          "GitBlobBytesSha256":  "0beba5396ad10dc53f898675454c4b3e6bd79e09d80dec705cd037311cb873c4",
+                                          "Purpose":  "A04 completed report"
+                                      }
+                                  ],
+    "A03BeforeBuild":  {
+                           "SourceSha":  "71803e4ee650ec502c5cfc528a355b6eef673b91",
+                           "CapturedUtc":  "2026-10-06T19:08:14.8674572Z",
+                           "Hashes":  [
+                                          {
+                                              "RepoRelativePath":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.exe",
+                                              "Sha256":  "52b8afcd01c0fc23f52d73d7baa1687dfb2961cb57577bb4b831647c3ebb6aa1"
+                                          },
+                                          {
+                                              "RepoRelativePath":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                              "Sha256":  "70ed111587a6606db51863ac013d7ed854979c8553117159fcf76ed680fd2b65"
+                                          },
+                                          {
+                                              "RepoRelativePath":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/win-x64/DocView.Presentation.Wpf.exe",
+                                              "Sha256":  "d07518609f422ebb4bdd76660ace6599ed413d76e371c5f62629016a5f767b35"
+                                          },
+                                          {
+                                              "RepoRelativePath":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/win-x64/DocView.Presentation.Wpf.dll",
+                                              "Sha256":  "55bbc28661abd463a10a4e0d858533eeb35501d7a7d6deb70e21b18fb7c012b6"
+                                          },
+                                          {
+                                              "RepoRelativePath":  "tools/validation/main-workspace/Test-MainWorkspace.ps1",
+                                              "Sha256":  "d2458cfe5c5933d26bfa6aeb5a958d5541835d1d205490516f927f5f6f71f2a7"
+                                          }
+                                      ],
+                           "PrivateOriginalManifestSha256":  "d727fb1bcd3fa7bd55dcafd832a8ed55e0350ffd53a26fe6918ffe6df450f15e"
+                       },
+    "A04A05BuildBinaryHashes":  "NOT_CAPTURED_AT_ORIGINAL_RUN: current rebuilt files would not prove historical identity; no invented hash or new rebuild",
+    "A05BuildSources":  [
+                            "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                            "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a"
+                        ],
+    "SourceChangesAfterA05ProductBuild":  [
+
+                                          ],
+    "R1ChangesSinceCoordinator":  [
+                                      "tools/validation/workspace-composition/README.md",
+                                      "tools/validation/workspace-composition/StandLeaseGuard.ps1",
+                                      "tools/validation/workspace-composition/Test-StandLeaseGuard.ps1",
+                                      "tools/validation/workspace-composition/Test-WorkspaceComposition.ps1"
+                                  ]
+}

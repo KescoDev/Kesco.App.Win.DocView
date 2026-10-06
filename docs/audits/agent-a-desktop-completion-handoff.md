@@ -143,3 +143,56 @@ Prefix paths: `src/DocView.Presentation.Wpf/`.
 Публикация — обычный push только своей ветки с проверкой remote HEAD. По последней
 команде пользователя после публикации отчёта опрашивать свою ветку **раз в15 минут
 только в ожидании**, не во время исполнения. Новое задание/review — решение координатора.
+
+## Ответ на A05-R1 / A05-E1 — 07.10.2026
+
+По [follow-up](../tasks/agent-a-desktop-review-followup.md) исправлен только
+собственный validation scope `tools/validation/workspace-composition/`.
+Исходники продукта, проекты, DB, frozen Views/Б, shared supervisor, ACL и
+координационные документы не менялись. Guard/tool/test source:
+**`b4769f14a40fee947a9c0012ac9d2c22a9398feb`**; отчёт/evidence публикуются отдельным
+commit, без вымышленного собственного SHA в тексте.
+
+После каждого normal/new/abandoned acquire проверяется свежий inventory до
+GUI/SQL. Survivors, неидентифицируемый relevant runner или недоступный inventory
+дают отказ. После каждого case: положительные конечные worker exit observations,
+отсутствие точных owned PID/start-time/executable instances и новый пустой stand
+inventory до следующего case и release-success. Декодеры регистрируются также
+в ходе ожиданий; Demo reopen сохраняет identities/exit observations обоих roots.
+False `WaitForExit(5000)`, неизвестный identity или отсутствующий receipt не
+считаются успехом. Первый сценарный failure не заменяется cleanup/receipt failure.
+Возврат kernel mutex в finally отдельный от `StandReleaseSuccess`: новый запуск
+обязательно повторяет preflight, поэтому отказ не стирает surviving blocker.
+Чужие процессы guard не завершает.
+
+Проверены parser/UTF8-BOM трёх PS scripts и `git diff --check`.
+**17/17 focused regression PASS, actual PowerShell exit0, 0.3594439s** на указанном
+SHA: busy, обычный/abandoned survivor, обычный retry после отказа, failure cleanup
+с невыходящим собственным child, false конечный wait, неизвестный identity,
+postflight survivor, недоступный inventory, release/receipt failure, чистое
+успешное освобождение. Это actual changed guard functions с isolated ports и
+process doubles, без общего mutex, GUI, SQL, настоящего зависания/kill.
+Новый runtime GUI/full suite/build продукта не запускался по границам задания.
+
+Прежнее утверждение о finally release/independent acquire в разделе выше —
+историческое наблюдение. Оно **не доказывает** безопасное освобождение старым
+wrapper после всех cases; R1 не переаттестует исторические GUI-прогоны. Реальные
+наблюдённые normal root/decoder exit0 сохраняются отдельным фактом.
+
+По явному разрешению E1 доступны [материалы review](agent-a-desktop-evidence/README.md):
+12 вручную просмотренных неизменённых synthetic PNG А, [manifest](agent-a-desktop-evidence/manifest.json),
+санитизированные результаты full2169/focused75/owners28/repeated26 и семи GUI,
+SHA/hashes, наблюдённые exits, первая ошибка/оговорки и два собственных A03 before.
+Всё в evidence directory **REVIEW-ONLY, EXCLUDE FROM FUTURE INTEGRATION/MAIN**;
+сырые каталоги/SQL/credentials/логи и PNG Б не публикуются. Handoff04 и первичные
+TEMP failures сохранены без изменений. Повторные 26 не считаются ещё26 уникальными.
+
+При доставке обнаружена несогласованность в прежнем Demo child PNG: combo2,
+видимый footer3 после успешной UIA Page2 assertion. **OPEN_CAPTURE_INCONSISTENCY**:
+причина не установлена, картинка используется только как composition evidence,
+не подтверждение painted page-content parity; product fix не объявляется.
+У SQL minimum child page1/изображение/footer согласованы. Для новых окон before
+нет; legacy **SOURCE_REFERENCE_ONLY**; actual window/monitor DPI не записан.
+Отдельные original-run binary/per-run tool fingerprints A04/A05 не захвачены:
+это явный gap, текущие файлы не выданы за прежний build receipt.
+Cold/transport, S04/F06, B13/native/browser/production gates остаются открытыми.

@@ -1,0 +1,81 @@
+﻿{
+    "Success":  true,
+    "Tests":  17,
+    "Passed":  17,
+    "NativeExitCode":  0,
+    "ElapsedSeconds":  0.3594439,
+    "SourceSha":  "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
+    "Mode":  "IsolatedPortsNoStandAccess",
+    "Cases":  [
+                  {
+                      "Name":  "busy lease prevents inventory/input and never returns an unowned mutex",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "ordinary acquire with survivor refuses work",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "abandoned acquire with survivor refuses work",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "ordinary retry after abandoned refusal still refuses surviving process",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "failed scenario with nonexiting own child preserves first failure and blocks next case",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "unproven exit alone blocks next case and release-success",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "postflight survivor blocks next case",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "unavailable inventory refuses before scenario",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "clean batch proves each exit before successful return",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "release failure cannot claim reusable stand",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "receipt failure retains original scenario failure",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "actual worker wait adapter treats false finite wait as nonexit",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "missing worker exit observations cannot prove success",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "false worker wait remains unproven even when later inventory is empty",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "unknown owned process identity cannot prove success",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "live actual owned instance cannot prove success",
+                      "Passed":  true
+                  },
+                  {
+                      "Name":  "actual absence plus successful worker observations proves owned exit",
+                      "Passed":  true
+                  }
+              ],
+    "ReviewOnly":  true,
+    "ExcludeFromIntegrationMain":  true
+}

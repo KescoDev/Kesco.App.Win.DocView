@@ -1,0 +1,77 @@
+﻿{
+    "ReviewOnly":  true,
+    "ExcludeFromIntegrationMain":  true,
+    "Basis":  "Sanitized categories from retained first receipts and published handoffs; original logs remain private",
+    "Failures":  [
+                     {
+                         "Outcome":  "Runner corrected; original preserved",
+                         "Category":  "Duplicate screenshot path",
+                         "Id":  "A04-GUI-initial"
+                     },
+                     {
+                         "Outcome":  "Held owned instances; original preserved",
+                         "Category":  "Enumeration/exit race",
+                         "Id":  "A04-GUI-child-exit"
+                     },
+                     {
+                         "Outcome":  "Product correction 022c89d2fa509f8c9d484b9d8ccd06ebf92aa3e3",
+                         "Category":  "Actual WPF close reentrancy",
+                         "Id":  "A04-idle-close"
+                     },
+                     {
+                         "Outcome":  "OPEN; later PASS is not cause/fix",
+                         "Category":  "Stand catalog worker startup timeout 10024ms",
+                         "Id":  "A04-cold-start"
+                     },
+                     {
+                         "Outcome":  "Assertion corrected; original preserved",
+                         "Category":  "Runner required offscreen green footer",
+                         "Id":  "A04-offscreen"
+                     },
+                     {
+                         "Outcome":  "Runner asserts actual DeletedImages; earlier failed case not published as PASS",
+                         "Category":  "Nonexistent ImageDeletions contract",
+                         "Id":  "A04-gui-local-final"
+                     },
+                     {
+                         "Outcome":  "Sequence equality corrected; original failed receipt preserved",
+                         "Category":  "ImmutableArray container equality",
+                         "Id":  "A04-test-array"
+                     },
+                     {
+                         "Outcome":  "Explicit WPF alias",
+                         "Category":  "CS0104 WPF/UIA Condition ambiguity",
+                         "Id":  "A05-build"
+                     },
+                     {
+                         "Outcome":  "Nearest named host HWND filter; original preserved",
+                         "Category":  "Runner FindFirst included owned child status",
+                         "Id":  "A05-gui1"
+                     },
+                     {
+                         "Outcome":  "Anonymous popup retains named host boundary",
+                         "Category":  "Runner excluded anonymous popup",
+                         "Id":  "A05-gui2"
+                     },
+                     {
+                         "Outcome":  "Fixture trimmed; product normalization unchanged",
+                         "Category":  "Synthetic fixture trailing whitespace vs existing Trim",
+                         "Id":  "A05-gui3"
+                     },
+                     {
+                         "Outcome":  "Observe existing deadline contract; cold transport cause OPEN",
+                         "Category":  "25s assertion during existing transport retry/CPU fallback",
+                         "Id":  "A05-gui4-SQL"
+                     },
+                     {
+                         "Outcome":  "OPEN_CAPTURE_INCONSISTENCY; composition evidence only; no proven cause/fix or new run",
+                         "Category":  "Existing Demo PNG combo2 but painted footer3 after Page2 assertion",
+                         "Id":  "A05-E1-child-PNG"
+                     },
+                     {
+                         "Outcome":  "Guard corrected and17 focused stub tests passed; not a new GUI runtime qualification",
+                         "Category":  "Normal mutex acquire bypassed survivor check; ignored finite exit wait",
+                         "Id":  "A05-R1"
+                     }
+                 ]
+}

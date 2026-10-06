@@ -1,0 +1,333 @@
+﻿{
+    "SchemaVersion":  1,
+    "Authorization":  "A05-E1 coordinator review 07.10.2026, own branch only",
+    "ReviewOnly":  true,
+    "ExcludeFromIntegrationMain":  true,
+    "NeverMergeEvidenceDirectoryIntoIntegration":  true,
+    "CreatedUtc":  "2026-10-06T23:45:15.9850692Z",
+    "Images":  [
+                   {
+                       "File":  "a05-main-band.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "f2921fe97dcde84cba4cf4e83e57b202372709047e20a010f2d51aee5d184ef6",
+                       "Bytes":  277156,
+                       "SourceArtifact":  "gui-4/Demo/host-tools-page-combo-29.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "Demo/main/maximized/page3",
+                       "Role":  "AFTER",
+                       "Scope":  "Global upper navigation, current combo and source keyboard workflow",
+                       "ImageFacts":  {
+                                          "PixelWidth":  2576,
+                                          "PixelHeight":  1408,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a05-child-band.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603",
+                       "Bytes":  31450,
+                       "SourceArtifact":  "gui-4/Demo/independent-child-page-39.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "Demo/owned-child/normal/after Page2 assertion",
+                       "Role":  "AFTER",
+                       "Scope":  "Composition only: visible combo2/status3 inconsistency; stable painted page is NOT established by this PNG; cause OPEN",
+                       "ImageFacts":  {
+                                          "PixelWidth":  1000,
+                                          "PixelHeight":  700,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a05-narrow-messages.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "2a087262264c2bb12c0f8cb18ce869bd85b9e4f5dd760695353ff925343e1d1d",
+                       "Bytes":  388621,
+                       "SourceArtifact":  "gui-4/Demo/long-message-placement-1-72.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "Demo/main/maximized/side-message/long synthetic body",
+                       "Role":  "AFTER",
+                       "Scope":  "Narrow stacked selectable message facts and complete synthetic text",
+                       "ImageFacts":  {
+                                          "PixelWidth":  2576,
+                                          "PixelHeight":  1408,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a05-upper-signatures.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "011ddf4edb9cb40d18a5f6682d7c364f01ce43bb3f14db0252d1c20318bc696c",
+                       "Bytes":  451655,
+                       "SourceArtifact":  "gui-5/Sql/upper-variants-signatures-32.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "SQL/main/maximized/doc125/page3/signatures expanded",
+                       "Role":  "AFTER",
+                       "Scope":  "Upper variants left, real lazy signature right; synthetic archive only",
+                       "ImageFacts":  {
+                                          "PixelWidth":  2576,
+                                          "PixelHeight":  1408,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a05-child-minimum-actions.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "0e2f29199c15cb50dac3999f39d76ffefb73e696d67e4549f99be3f9cda9804c",
+                       "Bytes":  40692,
+                       "SourceArtifact":  "gui-7/SqlChild/child-minimum-signature-actions-18.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "SQL/owned-child/minimum600x400/doc125/signatures scrolled",
+                       "Role":  "AFTER",
+                       "Scope":  "Useful image and reachable readonly Reload at child minimum",
+                       "ImageFacts":  {
+                                          "PixelWidth":  600,
+                                          "PixelHeight":  400,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a05-properties-dates.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "caf8cfb56a1861e51cc9e4868dd4e32a6b90a6a6d3124f9739f61b0cd9b86d78",
+                       "Bytes":  48917,
+                       "SourceArtifact":  "gui-5/Sql/properties-source-dates-46.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "SQL/owned-properties/doc125/audit loaded",
+                       "Role":  "AFTER",
+                       "Scope":  "Existing stored dates formatted locally; synthetic persons only",
+                       "ImageFacts":  {
+                                          "PixelWidth":  650,
+                                          "PixelHeight":  490,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a05-creator-card.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "25a4e845a88f7b8e6d99505cd44b921d067866bdca2e6c224f8e24d0b09e97fb",
+                       "Bytes":  9817,
+                       "SourceArtifact":  "gui-5/Sql/local-Creator-38.png",
+                       "SourceSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+                       "HostState":  "SQL/owned-local-creator-card/doc125",
+                       "Role":  "AFTER",
+                       "Scope":  "Readonly captured creator/time; explicit profile unavailable",
+                       "ImageFacts":  {
+                                          "PixelWidth":  420,
+                                          "PixelHeight":  240,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a04-trusted-target.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "5f416d79c00f6685f9d5406be9b12b4e231eef7ab498be1b5834f0c7cbdeedfa",
+                       "Bytes":  20170,
+                       "SourceArtifact":  "gui-local-history-corrected/target-79-80.png",
+                       "SourceSha":  "785f8e8ead675c4ea405fda384270decb21c50a2",
+                       "HostState":  "stand-local/target-selector/document1/image1",
+                       "Role":  "AFTER",
+                       "Scope":  "Actual bounded selector from successful Full case",
+                       "ImageFacts":  {
+                                          "PixelWidth":  760,
+                                          "PixelHeight":  570,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a04-save-current-reopen.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "c3b76e5239c5764e552fcba474e840562f78718e14a280c7f9eb59894215d419",
+                       "Bytes":  183485,
+                       "SourceArtifact":  "gui-local-history-corrected/reopened-current-content-125.png",
+                       "SourceSha":  "785f8e8ead675c4ea405fda384270decb21c50a2",
+                       "HostState":  "stand-local/reopened-editor/current replacement/rotated page1",
+                       "Role":  "AFTER",
+                       "Scope":  "Actual published replacement reopened from current catalog; synthetic PDF",
+                       "ImageFacts":  {
+                                          "PixelWidth":  1200,
+                                          "PixelHeight":  800,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a04-delete-recovery.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "7f8d60df624c3cec8ade5ac05b7eb2913fa9b6cde5fd5520127490c2edcc36bd",
+                       "Bytes":  8185,
+                       "SourceArtifact":  "gui-local-lost-delete/exact-delete-recovery-109.png",
+                       "SourceSha":  "785f8e8ead675c4ea405fda384270decb21c50a2",
+                       "HostState":  "stand-local/exact originating deletion recovery/completed",
+                       "Role":  "AFTER",
+                       "Scope":  "Readonly recovery following simulated lost deletion response",
+                       "ImageFacts":  {
+                                          "PixelWidth":  490,
+                                          "PixelHeight":  168,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a03-before-main.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "6e659d723179794ee82a0cbcad5949ebc6d3383181737a8118234f53dd6cdc90",
+                       "Bytes":  275983,
+                       "SourceArtifact":  "workspace-connected-final-2/01-work-before.png",
+                       "SourceSha":  "71803e4ee650ec502c5cfc528a355b6eef673b91",
+                       "HostState":  "earlier-own-A03/Demo/main/maximized/page1",
+                       "Role":  "OWN_EARLIER_REFERENCE",
+                       "Scope":  "Own earlier layout; matches shell/data family, different page; NOT runtime legacy or matched navigation assertion",
+                       "ImageFacts":  {
+                                          "PixelWidth":  2576,
+                                          "PixelHeight":  1408,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   },
+                   {
+                       "File":  "a03-before-properties.png",
+                       "ReviewOnly":  true,
+                       "ExcludeFromIntegrationMain":  true,
+                       "UnmodifiedCopy":  true,
+                       "SyntheticContentManuallyReviewed":  true,
+                       "Sha256":  "0b53b982249f4703ea5f41065e4659da47e28af4f27cfb329cbb901fdf90fae1",
+                       "Bytes":  43244,
+                       "SourceArtifact":  "workspace-properties-final-2/01-properties-menu.png",
+                       "SourceSha":  "71803e4ee650ec502c5cfc528a355b6eef673b91",
+                       "HostState":  "earlier-own-A03/SQL/owned-properties/doc125/persons loading",
+                       "Role":  "OWN_EARLIER_REFERENCE",
+                       "Scope":  "Own earlier date formatting; only audit region comparable, persons loading; NOT runtime legacy",
+                       "ImageFacts":  {
+                                          "PixelWidth":  650,
+                                          "PixelHeight":  470,
+                                          "PngPhysicalResolutionPresent":  true,
+                                          "PngMetadataDpiX":  95.9866,
+                                          "PngMetadataDpiY":  95.9866,
+                                          "ActualWindowDpi":  null,
+                                          "MonitorDpi":  null,
+                                          "DpiAcceptance":  "NOT_MEASURED"
+                                      }
+                   }
+               ],
+    "Bundles":  [
+                    {
+                        "File":  "guard-regression.json",
+                        "ReviewOnly":  true,
+                        "ExcludeFromIntegrationMain":  true,
+                        "Sha256":  "26a1688fb62ff59114ae9cdca293f7ebdbc3fa0e5ac0c68f898c4e459903a9ac"
+                    },
+                    {
+                        "File":  "receipts.json",
+                        "ReviewOnly":  true,
+                        "ExcludeFromIntegrationMain":  true,
+                        "Sha256":  "de2243dee9b0810b9b7eb75c190b6ea30d178403eb6cd8ed3eb0d6da6b9e44d4"
+                    },
+                    {
+                        "File":  "first-failures.json",
+                        "ReviewOnly":  true,
+                        "ExcludeFromIntegrationMain":  true,
+                        "Sha256":  "c518cbff153ee8d3b91e07d069cab0d166c7c1405f13c893c9533a7e782bbc14"
+                    },
+                    {
+                        "File":  "provenance.json",
+                        "ReviewOnly":  true,
+                        "ExcludeFromIntegrationMain":  true,
+                        "Sha256":  "caf5bad255f802c771517064e68b57f0cb82849b95879831f4c53e9b9c611d76"
+                    }
+                ],
+    "Gaps":  [
+                 "Legacy runtime: SOURCE_REFERENCE_ONLY; no copied B screenshots",
+                 "No matched before for new standalone selector/recovery/local card",
+                 "Actual monitor/window DPI not captured; PNG metadata is not monitor DPI",
+                 "A04/A05 binary and exact per-run uncommitted tool fingerprints not captured historically",
+                 "Demo child PNG footer/combo consistency unproven; no screenshot-based page-content acceptance",
+                 "R1 guard correction not replayed with real GUI by design; only isolated focused regression"
+             ],
+    "RawSensitiveMaterialPublished":  false
+}
