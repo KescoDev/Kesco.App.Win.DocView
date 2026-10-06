@@ -1,6 +1,8 @@
 # B-UI-01-SHELL validation — 2026-10-06
 
-Exact source snapshot: `9730f1e5150d80c703340c3a9cb81f14a426065d`.
+Current exact source snapshot: `477fc8bf52c619718d22b29fe870a3f1e7c7014b`.
+The initial evidence below belongs to
+`9730f1e5150d80c703340c3a9cb81f14a426065d`; follow-up evidence is separated below.
 Detached before reference: `5e0659429fadc45292d8128a9b2d7c3cf3956ae0`;
 its assigned MainWindow blobs equal task baseline
 `b2932ba0212052392787758ba763191a73214175`.
@@ -97,3 +99,63 @@ are in the comparison/manifest; uninspected images are not labelled visual PASS.
 Native drag/restore, repeated-maximize, nested content/message differences and
 command/status mapping remain BUI-S01–S05. Final status REVIEW / partially BLOCKED.
 The task remains unfinished until these gates are resolved and reviewed.
+
+## Follow-up — remaining local work, no push / no new assignment
+
+The user explicitly asked to finish this coordinator task locally, defer push,
+and leave the image viewing panel with A. No remote fetch/new task inspection,
+push, embedded Content edit or owner behavior change was performed.
+
+Current source477fc8b removes permanent toolbar borders using the same local
+transparent/button treatment already used in the source-shaped WPF editor.
+Commands, accessibility names, original artwork and existing capability rules
+remain intact. Focused format/verify, parser and Release build pass with zero
+warnings/errors. The previous63 portable regressions cover the unchanged
+functional snapshot9730f1e; they were not relabelled as a new unit run at477fc8b.
+
+```powershell
+& tools/validation/combined/Invoke-CombinedGui.ps1 -ArtifactDirectory "$evidence\final-focused" -Only shell,archive-demo,Catalog,Messages,WorkspaceDisplay,UiIcons
+& tools/validation/ui-parity/Test-ShellLayouts.ps1 -ArtifactDirectory "$evidence\messages-layout-current"
+& src/DocView.Presentation.Wpf/bin/ShellReferenceSource/tools/validation/ui-parity/Test-ShellLayouts.ps1 -ArtifactDirectory "$evidence\messages-layout-baseline"
+```
+
+Final focused existing GUI **6/6 PASS**, all normal native exit0: Shell3.38s,
+Archive9.02s, Catalog43.82s, Messages23.76s, UiIcons6.06s,
+WorkspaceDisplay30.91s. These repeat part of the17 earlier scenarios; do not
+add them as23 unique scenarios. Receipts identify pre-commit HEADef8b9af plus the
+visual changes subsequently committed in477fc8b. The final application was built
+at that pre-commit HEAD; no application source changed between build and commit.
+Later report edits are metadata. Current binary/hash observations and final
+source fingerprints are recorded separately from the initial manifest entries.
+
+The new tool activates only the owned shell through the unchanged driver before
+measuring/injecting splitter input. Original foreground/point guards remain.
+Read-only GetWindowRect/GetClientRect/IsZoomed diagnostics distinguish actual
+native state from UIA. Popup capture resolves a **separate owned HWND**, checks
+its PID, then uses the existing scoped screenshot driver. No desktop-wide capture
+or image fabrication is used.
+
+| Follow-up run | Actual outcome and source |
+| --- | --- |
+| native-splitter-diagnostic-current | Initial9730f1e application; valid8×940 splitter rectangle, but target point unowned before activation; same guard failure preserved |
+| native-splitter-activated-current | Initial9730f1e application; owned native80px drag actually executes; normal exit0; persisted fraction remains0.25, so original drag assertion FAIL |
+| native-splitter-activated-baseline | Reference5e06594; identical executed drag/normal close and persisted fraction0.25; baseline behavior failure reproduced |
+| layouts-native-diagnostics | Initial9730f1e; native failure state Normal720×430 confirms the rectangle assertion is not merely stale screenshot metadata |
+| layouts-popup-current | Initial9730f1e; separate Document popup captured/inspected; re-fetching WindowPattern does not fix repeated-maximize failure |
+| layouts-focused-current | Final477fc8b application snapshot; borderless toolbar normal/minimum inspected; owned focus does not fix repeated-maximize failure; original scenario remains FAIL |
+| caption-maximize-current | Final477fc8b application snapshot; independent invocation of the owned caption Maximize button after UIA resize still fails original state/rectangle assertion; cause remains open |
+| messages-layout-current | Final477fc8b; four check groups PASS; populated placements0/1/2, hidden and private profile reopen captured/inspected; native drag explicitly separate |
+| messages-layout-baseline | Reference5e06594; same independent four groups PASS; matched fresh synthetic/profile states inspected, including separate Document popup |
+
+Historical failed receipts and original assertions are retained. The two message
+scenarios are independent successful checks, not a renamed successful version of
+the failed unified resize/drag scenario. After actual activation, the native
+splitter failure is now **OPEN_BASELINE_BEHAVIOR**, not just missing native input
+evidence. Repairing resize/drag behavior remains outside B's visual-expression
+permission. A-owned Content/MessagePane and command/status contracts remain open.
+
+Actual inspected images total38, including the initial20. The new normal native
+client is1016×491 within outer1032×530; maximized client1920×1009 within
+outer1936×1048; minimum client704×391 within outer720×430. Higher native DPI and
+matched legacy runtime remain unavailable. All owned test applications exited or
+were cleaned by their finite supervisor; foreign processes were not affected.

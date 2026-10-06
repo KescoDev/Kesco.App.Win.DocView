@@ -3,30 +3,37 @@
 ## Expanded shell scope, revision2
 
 Current implementation snapshot:
-**`9730f1e5150d80c703340c3a9cb81f14a426065d`**. The initial dialog checkpoint
+**`477fc8bf52c619718d22b29fe870a3f1e7c7014b`** (initial shell9730f1e). The initial dialog checkpoint
 below was preserved and published as ordinary merge
 `5e0659429fadc45292d8128a9b2d7c3cf3956ae0` after the explicit push instruction.
 Current work remains local under the latest supplied no-push instructions.
 
 Assigned MainWindow.cs/Layout.cs/DocumentMenu.cs now use local source typography,
-compact wrapping toolbar groups and existing icons, a visual counterpart of the
+compact wrapping borderless toolbar groups and existing icons, a visual counterpart of the
 existing Properties menu command, and compact list pager buttons. Minimum height
 is430 so the document list remains visible; default proportions/maximized state
 and settings semantics remain DIV-052. Display.cs and all handlers, bindings,
 command registrations, capabilities, SQL and other partials remain unchanged.
 
 [Shell comparison](main-window/comparison.md), [validation](main-window/validation.md)
-and [20 inspected artifacts / sanitized receipts](main-window/evidence-manifest.json)
+and [38 inspected artifacts / sanitized receipts](main-window/evidence-manifest.json)
 record the source-only reference, actual before/after states and limits.
 Existing before GUI5/5 and after17/17 pass; focused63 regressions pass. Those
-63 overlap the initial214 and are not additional unique tests. Release build,
+63 overlap the initial214 and are not additional unique tests. Final existing
+focused GUI6/6 pass; independent before/current message placement/hide/profile
+restore scenarios both pass. Actual Document popup captures are now inspected.
+These repeated tests are not added as new unique scenarios. Release build,
 focused format/verify and parser checks pass.
 
 **The shell task is unfinished.** Source/reference and current probes both fail
-the repeated-maximize rectangle assertion; native splitter input is rejected by
-unchanged ownership guards in both probes, so native drag/restore is not proven.
+the repeated-maximize rectangle assertion, including the current caption-button
+diagnostic. Explicit owned activation resolves the earlier native input
+rejections; actual splitter drags complete in reference/current, but persisted
+fraction remains0.25. This is a confirmed baseline behavior issue requiring A.
 Visible content/message subpanel differences, toolbar command/status gaps,
-popup capture, matched legacy runtime and higher native DPI remain open. Exact
+matched legacy runtime and higher native DPI remain open. The user explicitly
+keeps the image viewing toolbar with A; its long captions remain BUI-S01 and were
+not edited. Exact
 owner requests BUI-S01–S05 are in [the blocker list](functional-blockers-for-a.md).
 No blocker is claimed as acceptance, an approved new DIV or completed parity.
 Coordinator review/disposition is required before entering another batch.
