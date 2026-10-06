@@ -1,5 +1,27 @@
 # Agent A — candidate forms for a later visual batch
 
+## A-DEV-04 — connected standalone image workflow
+
+Final implementation/test/tool candidate `785f8e8ead675c4ea405fda384270decb21c50a2`.
+[Assignment](../features/agent-a-image-workflow-assignment.md),
+[handoff](../audits/agent-a-image-workflow-handoff.md). Four connected local/UNC/
+lost-response GUI cases passed with actual normal exits. These remain **A-owned
+candidates**; revision4 **49 B-reserved views** and frozen shared support are
+unchanged. This inventory is not coordinator visual or production acceptance.
+
+| Exact source / form | Finished states and validation | Source composition / limits |
+| --- | --- | --- |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveTargetWindow.cs` | `Save.Target.Window`: bounded document metadata above lazy selected images, page/refresh, current revision acceptance, stale rejection, Cancel/X/owned shutdown. Idle Cancel HWND drainage checked in every connected case. | Legacy document/image target purpose; programmatic WPF recycling grids, existing system brushes, bottom OK/Cancel. No decoder/image pixels in selector, arbitrary-ID authority or shared helper/asset changes. |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentImageDeletionWindow.cs` | `Save.ImageDeletion.Window`: current main refusal, ordinary allowed image, explicit Cancel/dirty-owner Cancel, completed/Unknown, exact readonly recovery and idle X. | Short source-shaped operation/status/action view. Recovery hides Delete and probes only the original captured operation. Modern explicit recovery has no claimed legacy visual twin. |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentImageWorkflowConfirmationWindow.cs` | `Save.Image.Confirmation.Window`: full stand replacement / metadata deletion review, explicit Yes, default No, X/Escape/cancellation drain; separate draft disposition. | Short target-specific text and Yes/No grouping; no long tooltip. Does not authorize implicit discard or native writes. |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs` | Existing `Save.Rendition.Window`, now same-image replacement with captured shared output and fresh exact destination; complete/Unknown and Cancel. | Retains existing requisites layout, hides MakeMain/printed/storage choices in reduced ReplaceImage mode. Existing rendition/printed controls and contracts remain. |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandWindow.cs` | Trusted Choose/Open, SaveAll, Replace, Delete and exact deletion recovery; cross-operation admission, current committed list and runtime reopen. | Existing standalone test root only. MainWindow/Content and public transferred commands unchanged; new commands are not connected to B-owned shell. |
+
+Executor inspected actual selected-target, short confirmation, rotated current
+reopen, dirty retention and exact save/deletion recovery PNGs. Evidence is private
+TEMP; no matched legacy/higher-DPI/full UI acceptance is claimed. Cold-start
+timeout observed once remains unexplained despite later successful starts.
+
 ## A-DEV-03 — main workspace completion
 
 Final candidate `6dd77499e052091cad5fe252cca82b6c6b43beef`;

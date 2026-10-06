@@ -3161,4 +3161,9 @@ captured request; unconfirmed submitted deletion не заменяется но�
 сам по себе не доказывает отсутствие прежних эффектов и hold не снимает.
 План до реализации: [connected image workflow](features/agent-a-image-workflow-assignment.md).
 Это расширение клиентского admission того же DIV, без изменения SQL/server-visible
-patterns. Сборка подтверждена; runtime/GUI этого среза пока не заявлены проверенными.
+patterns. Проверки этого расширения: 28 новых regression instances, в том числе
+actual-worker capture/replacement/deletion и exact reopen; четыре связанных
+local/UNC/lost-save/lost-delete GUI-сценария прошли с native exit0, сохранностью
+исходника/canonical history и без replay. Итоговый full SQL/save результат и точные
+SHAs: [A-DEV-04 handoff](audits/agent-a-image-workflow-handoff.md).
+Это executor evidence, не production/coordinator acceptance; B13 остаётся InProgress.

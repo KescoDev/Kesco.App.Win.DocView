@@ -1,6 +1,6 @@
 # B13 — текущая реализация и оставшиеся задачи
 
-## A-DEV-04: connected target/edit/save/delete — implementation in progress
+## A-DEV-04: connected target/edit/save/delete — executor candidate
 
 [Assignment](agent-a-image-workflow-assignment.md) recorded before implementation,
 coordinator base0cab81e. Bounded metadata target browser, shared live SaveAll,
@@ -8,11 +8,19 @@ supported stand same-image replacement, exact image-deletion/recovery desktop an
 cross-operation C1 admission are composed in the standalone root. Preparation
 shutdown handoff now also verifies full stand editing captures before releasing
 temporary output to the existing durable stage; source dirty state is not reset.
-Release build passes,0warnings/errors. New meaningful tests and connected local/UNC
-GUI follow the whole logic/UI implementation; no runtime completion is claimed yet.
+Candidate `785f8e8ead675c4ea405fda384270decb21c50a2`; Release build passes,
+0warnings/errors. 28 new regression instances include actual-worker save/recovery
+and metadata deletion. Four connected local/UNC/lost-save/lost-delete GUI cases
+passed with actual normal root/observed decoder exits and retained source/canonical
+hashes. The final full unfiltered SQL/save result is 2169/2169 PASS, native exit0, zero failures/skips, 748.9s.
+An actual new-window idle-close reentrancy bug was fixed; one cold worker startup
+timeout remains unexplained, not claimed resolved by later successful starts.
 All49 B-reserved views/frozen support and native/browser/B14/DataAccess gates remain
-unchanged. B13.01/B13.02 stay InProgress; later handoff will name actual checked
-source/results and exact remaining production capabilities.
+unchanged. [Handoff](../audits/agent-a-image-workflow-handoff.md) names checked
+source/results and remaining capabilities. B13.01/B13.02 stay InProgress;
+native master/full-original/file CAS, native merge/document/form deletion,
+production follow-ups, fresh-process recovery without originating trusted handle,
+SQL2008R2 runtime, large-save profiling and production parity remain open.
 
 ## A-DEV-02: existing rendition / printed replacement desktop, 06.10.2026
 
@@ -35,9 +43,10 @@ exit 0, zero failures/skips; discovery/TRX reconciled 2109+26=2135. Shared stand
 released at 2026-10-06 17:48:11 UTC. This is executor evidence for coordinator review,
 not whole B13 or production acceptance. Forms remain A-owned candidates.
 
-Remaining B13 gates: ordinary full-image replacement/editing capture desktop,
-general target browser, native full-original/master RPC, merge/delete desktop,
-native follow-ups, large-save profiling, SQL2008R2 runtime and production parity.
+Historical A-DEV-02 remaining list is superseded by A-DEV-04 only for the supported
+stand target browser, full editing capture/replacement and image metadata deletion.
+Native full-original/master RPC, native merge/document/form deletion/follow-ups,
+large-save profiling, SQL2008R2 runtime and production parity remain open.
 Multiple old matching printed images are covered by pure group/proof guards,
 not a manufactured actual-worker legacy duplicate fixture. B13.01/B13.02 stay
 InProgress; no B14/browser or B whitelist expansion. Historical composition gaps
@@ -144,7 +153,11 @@ Work/message/navigation/forms remain unavailable in simulator composition rather
 than sending private stand IDs to native B04/B06/B11 ports. Production URL/hardware,
 SQL2008R2 runtime comparison and whole-stage production parity remain outstanding.
 
-## Актуальный остаток B13 (05.10.2026)
+## Исторический остаток B13 (05.10.2026)
+
+Этот список сохранён как история прежнего среза. Актуальные поддерживаемые
+stand-маршруты и оставшиеся gates перечислены в A-DEV-04 выше; прежние pending
+и переход к B14 ниже не являются текущим заданием или разрешением координатора.
 
 Этап всё ещё InProgress, фаза логики. Исторические срезы ниже не заменяют этот
 список и не означают functional/production parity.

@@ -5,7 +5,8 @@ Recorded before implementation,06.10.2026. Coordinator base
 [Coordinator task](../tasks/agent-a-image-workflow-completion.md),
 [ownership](../tasks/development-ui-ownership.md), revision4 whitelist:49views
 plus frozen shared support. Work/publication only codex/agent-a-development;
-poll suspended during work, ordinary push after completed report, then5min polls.
+poll suspended during work, ordinary push after completed report, then15min polls
+per the latest user instruction.
 
 ## Verified references and existing capabilities
 

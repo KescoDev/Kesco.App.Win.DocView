@@ -51,6 +51,9 @@ affected draft review и exact recovery. B13 остаётся InProgress; native
 [A-DEV-04 connected image workflow assignment](features/agent-a-image-workflow-assignment.md)
 defines the current standalone target/edit/save/delete scope. It does not activate
 native save/deletion or transfer new forms to B; the current49-view reserve applies.
+[A-DEV-04 executor handoff](audits/agent-a-image-workflow-handoff.md) records the
+connected local/UNC SaveAll/replacement/deletion and exact lost-response recovery,
+test receipts, retained source/history, known cold-start limitation and native gates.
 
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
