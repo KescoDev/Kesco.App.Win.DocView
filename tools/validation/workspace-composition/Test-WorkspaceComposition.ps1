@@ -3,31 +3,34 @@
 Finite connected A-DEV-05 workspace/navigation/messages/local-audit scenario under the shared stand lease.
 .DESCRIPTION
 Demo uses isolated in-memory state; SQL mode uses the unchanged existing synthetic guard and SELECT only.
-The parent owns the global lease throughout both independently supervised workers and actual process drainage.
+The parent owns the global lease throughout supervised workers and confirms process absence after every case.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,
     [ValidateSet('Demo','Sql','SqlChild')][string[]]$Cases=@('Demo','Sql','SqlChild'))
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+. "$tools\Write-DocViewUiScenarioState.ps1"
+. "$PSScriptRoot\StandLeaseGuard.ps1"
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease');$held=$false
+    $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
     $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
+    $workerScriptPath=$PSCommandPath
+    $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
     try{
-        try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{
-            $held=$true
-            # An abandoned owner is not permission to touch its surviving GUI/SQL fixture.
-            $survivors=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -in @('DocView.Presentation.Wpf.exe','DocView.Imaging.Worker.exe','testhost.exe')})
-            if($survivors.Count){throw 'Abandoned stand lease has surviving application/test processes; no GUI was launched.'}
-        }
-        if(-not $held){throw 'Stand lease is busy; no GUI or SQL fixture was launched.'}
-        foreach($case in $Cases){
+        $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0);Abandoned=$false}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true;Abandoned=$true}}}
+        $release={$mutex.ReleaseMutex()}
+        $live={Get-DocViewStandProcessFacts}
+        $run={param($case)
             $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
-            & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
+            & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $workerScriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
         }
+        $prove={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory $case)}
+        $record={param($receipt) Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'lease-batch-receipt.json') $receipt}
+        $null=Invoke-DocViewStandLeaseBatch -Cases $Cases -Acquire $acquire -Release $release -GetLiveProcesses $live -RunCase $run -ProveOwnExit $prove -WriteReceipt $record
     }finally{
         [Environment]::SetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE',$prior,'Process')
-        if($held){$mutex.ReleaseMutex()};$mutex.Dispose()
+        $mutex.Dispose()
     }
     return
 }
@@ -37,6 +40,11 @@ $case=$env:DOCVIEW_WORKSPACE_COMPOSITION_CASE
 if($case -notin @('Demo','Sql','SqlChild')){throw 'Explicit supervised case is required.'}
 $script:process=$null;$script:handle=0;$script:root=$null;$script:version=0;$connection=$null
 $checks=[Collections.Generic.List[string]]::new();$geometry=[Collections.Generic.List[object]]::new();$children=[Collections.Generic.List[Diagnostics.Process]]::new()
+$identities=[Collections.Generic.List[object]]::new();$exitObservations=[Collections.Generic.List[object]]::new();$lastChildScan=[Diagnostics.Stopwatch]::StartNew();$scenarioFailure=$null
+function RegisterOwned([Diagnostics.Process]$owned,[string]$kind){
+    $identities.Add([pscustomobject]@{Id=$owned.Id;StartTimeUtcTicks=$owned.StartTime.ToUniversalTime().Ticks;Executable=$owned.Path;Kind=$kind})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-runtime-identities.json') @($identities.ToArray())
+}
 function Step([string]$name){$script:version++;Write-Host $name;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$version;LastAction=$name;ExpectedState=$name;WindowHandle=$handle})}
 function Find([string]$id,$scope=$script:root){
     if($null -eq $scope){return $null}
@@ -49,7 +57,7 @@ function Find([string]$id,$scope=$script:root){
     }
     return $null
 }
-function Wait([scriptblock]$condition,[string]$expected,[int]$DeadlineSeconds=25){Step $expected;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $condition){return};if($process -and $process.HasExited){throw 'Owned application exited unexpectedly'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt $DeadlineSeconds);throw $expected}
+function Wait([scriptblock]$condition,[string]$expected,[int]$DeadlineSeconds=25){Step $expected;$watch=[Diagnostics.Stopwatch]::StartNew();do{if($process -and -not $process.HasExited -and $lastChildScan.ElapsedMilliseconds -ge 1000){TrackDecoders;$lastChildScan.Restart()};if(& $condition){return};if($process -and $process.HasExited){throw 'Owned application exited unexpectedly'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt $DeadlineSeconds);throw $expected}
 function Act([string]$action,[string]$id,[string]$value=''){
     Step "$action $id";$parameters=@{Action=$action;ProcessId=$process.Id;WindowHandle=$handle;AutomationId=$id;TimeoutSeconds=8}
     if($action -eq 'set-text'){$parameters.Text=$value};if($action -eq 'key'){$parameters.Key=$value}
@@ -90,12 +98,13 @@ function Query([string]$sql,$parameters=@{}){
 function TrackDecoders{
     foreach($entry in @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id))){
         if($entry.Name -ne 'DocView.Imaging.Worker.exe' -or $children.Id -contains [int]$entry.ProcessId){continue}
-        try{$child=[Diagnostics.Process]::GetProcessById([int]$entry.ProcessId);$null=$child.Handle;$children.Add($child)}catch{if(Get-Process -Id ([int]$entry.ProcessId) -ErrorAction SilentlyContinue){throw}}
+        try{$child=[Diagnostics.Process]::GetProcessById([int]$entry.ProcessId);$null=$child.Handle;$children.Add($child);RegisterOwned $child 'Decoder'}catch{if(Get-Process -Id ([int]$entry.ProcessId) -ErrorAction SilentlyContinue){throw}}
     }
 }
 function CloseRoot{
     Act 'close' '';Step 'actual normal application and decoder exits'
     if(-not $process.WaitForExit(15000) -or $process.ExitCode -ne 0){throw 'Root did not exit normally'}
+    $exitObservations.Add([pscustomobject]@{Kind='Application';Id=$process.Id;Exited=$true;ExitCode=$process.ExitCode})
     foreach($child in $children){if(-not $child.WaitForExit(5000) -or $child.ExitCode -ne 0){throw 'Owned decoder did not exit normally'}}
 }
 try{
@@ -123,6 +132,7 @@ THEN 1 ELSE 0 END AS Allowed
         $start.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$start.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost'
     }
     Step 'launch owned workspace';$script:process=[Diagnostics.Process]::Start($start);$null=$process.Handle
+    RegisterOwned $process 'Application'
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned main HWND';$main=[long]$process.MainWindowHandle;Host $main
     Ready;Wait {$null -ne (Find $row)} 'bounded initial document page'
@@ -193,6 +203,7 @@ THEN 1 ELSE 0 END AS Allowed
         $checks.Add('minimum-normal-maximized-switch-refresh-and-finite-close')
         # One reopen checks the same manual profile, not another legacy matrix.
         $process.Dispose();$script:process=[Diagnostics.Process]::Start($start);$null=$process.Handle
+        RegisterOwned $process 'Application'
         Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
         Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'profile reopen HWND';Host ([long]$process.MainWindowHandle);Ready
         $restored=Get-Content -Encoding UTF8 -Raw $profile|ConvertFrom-Json
@@ -249,11 +260,22 @@ THEN 1 ELSE 0 END AS Allowed
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'geometry.json') $geometry
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -ne 'Demo')})
 }catch{
-    $failure=$_
+    $failure=$_;$scenarioFailure=$failure
     if($process -and -not $process.HasExited -and $handle){try{Capture 'first-failure';$null=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 3|ConvertTo-Json -Depth 8|Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'failure-tree.json')}catch{}}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Case=$case;Checks=$checks;Failure=[string]$failure});throw $failure
+    try{Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Case=$case;Checks=$checks;Failure=[string]$failure})}catch{Write-Warning 'Failure receipt could not be written; original scenario failure retained.'};throw $failure
 }finally{
-    if($process -and -not $process.HasExited){& taskkill.exe /PID $process.Id /T /F|Out-Null;$null=$process.WaitForExit(5000)}
-    foreach($child in $children){if(-not $child.HasExited){$null=$child.WaitForExit(5000)};$child.Dispose()}
-    if($process){$process.Dispose()};if($connection){$connection.Dispose()}
+    $exitProven=$true
+    if($process){
+        try{if(-not $process.HasExited){& taskkill.exe /PID $process.Id /T /F|Out-Null}}catch{$exitProven=$false}
+        $observation=Get-DocViewOwnedExitObservation $process 'Application'
+        if(-not $observation.Exited){$exitProven=$false};$exitObservations.Add($observation)
+    }
+    foreach($child in $children){
+        $observation=Get-DocViewOwnedExitObservation $child 'Decoder'
+        if(-not $observation.Exited){$exitProven=$false};$exitObservations.Add($observation)
+        try{$child.Dispose()}catch{$exitProven=$false}
+    }
+    try{Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-exit-observations.json') ([pscustomobject]@{OwnExitProven=$exitProven;Processes=@($exitObservations.ToArray())})}catch{$exitProven=$false}
+    try{if($process){$process.Dispose()};if($connection){$connection.Dispose()}}catch{$exitProven=$false}
+    if(-not $exitProven -and -not $scenarioFailure){throw 'OwnedExitUnproven: cleanup did not observe actual exit; next case must not run.'}
 }
