@@ -1,3 +1,7 @@
+Publication receipt: package `5d3c17a97655e7a3c87b43e5f093107330d2308f` pushed and verified only in
+`codex/agent-b-legacy-ui`. [Receipt](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/5d3c17a97655e7a3c87b43e5f093107330d2308f/docs/ui-parity/workspace/handoff.md) links the published handoff;
+actual command/remote verification is recorded in `docs/ui-parity/workspace/publication.json`.
+
 # B-UI-03 — главное окно, просмотр и сообщения
 
 Визуальные правки и ограниченные проверки завершены; пакет готов к review
@@ -11,7 +15,7 @@
 Финальный product/tool checkpoint — `62d0aedbedfde84e22dd644d295c617f6f82c392`.
 Точные fingerprints содержатся в [source-fingerprints](../evidence/b-ui-03-workspace-20261006/source-fingerprints.json).
 Immutable evidence commit — `f0c661bb099907029cb563f138022db7e5475716`; [commit-pinned review URLs](review-links.csv).
-Remote publication подтверждается отдельным receipt после успешного push.
+Remote publication verified:5d3c17a; см. publication.json.
 
 Изменены только три разрешённых View. DocumentContentSurface получил источник
 шрифта Microsoft Sans Serif 11, компактные промежутки между группами viewer

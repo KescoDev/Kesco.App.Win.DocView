@@ -1,9 +1,12 @@
+Publication receipt: package `5d3c17a97655e7a3c87b43e5f093107330d2308f` pushed and verified only in
+`codex/agent-b-legacy-ui`. [Receipt](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/5d3c17a97655e7a3c87b43e5f093107330d2308f/docs/ui-parity/workspace/handoff.md) links the published handoff;
+actual command/remote verification is recorded in `docs/ui-parity/workspace/publication.json`.
+
 B-UI-03 update2026-10-06: **172 exact PNG exclusions**, historical130 unchanged
 plus42 new workspace pictures at immutable evidence commit
 `f0c661bb099907029cb563f138022db7e5475716`. [Workspace review](workspace/handoff.md)
 and [pinned links](workspace/review-links.csv) retain actual inspection, source/binary
-attribution and failures. This evidence snapshot is locally committed; remote
-publication is recorded separately after the ordinary own-branch push succeeds.
+attribution and failures. This immutable evidence snapshot is published in the verified5d3c17a package.
 Exclude these paths from final integration/main before publication and retain
 the B evidence copy until acceptance. No screenshot container was created;
 product icons/assets remain. Current revision4 reserves49 visual View paths
