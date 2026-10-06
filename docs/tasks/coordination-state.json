@@ -11,7 +11,7 @@
   "executor": "A",
   "agent_a_branch": "audit/codex-agent-a-remediation",
   "agent_b_branch": "audit/codex-agent-b-b14-output",
-  "agent_b_status": "hold_and_preserve_local_work",
+  "agent_b_status": "hold_checkpoint_published_unreviewed",
   "agent_b_readiness": "docs/audits/combined-validation/agent-b-retirement-readiness.md",
   "last_review": "docs/audits/combined-merge-review-2026-10-06.md",
   "last_review_outcome": "source_consolidated_runtime_gui_pending",
@@ -22,5 +22,13 @@
   "browser_change_approved": false,
   "branch_rotation_status": "blocked_until_combined_runtime_gui_review_and_local_work_preservation",
   "updated_at": "2026-10-06",
-  "owner": "ChatGPT coordinator"
+  "owner": "ChatGPT coordinator",
+  "agent_b_preservation": {
+    "reviewed_publication_sha": "9ba286d33bc3fa9ed5f1fc9615c1e8841329c82c",
+    "checkpoint_sha": "0d9bd4b259e97d63157d6a9cf993dbd5c0b3847d",
+    "review": "docs/audits/combined-validation/agent-b-preservation-review-2026-10-06.md",
+    "outcome": "remote_preservation_and_scope_verified_functional_acceptance_pending",
+    "disposition": "retain_on_existing_b_branch_do_not_change_current_validation_snapshot",
+    "final_local_work_reconfirmation_required": true
+  }
 }
