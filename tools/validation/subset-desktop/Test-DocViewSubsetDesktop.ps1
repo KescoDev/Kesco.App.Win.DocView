@@ -49,7 +49,7 @@ function PickerControl([string]$Id){
     [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$native).FindFirst([Windows.Automation.TreeScope]::Descendants,
         [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
 }
-function SaveForm([bool]$PickSource){
+function SaveForm([bool]$PickSource,[string]$SourceCheckpoint='01-seed-options'){
     Wait {($script:handle=Window 'Save.New.Window') -ne 0} 'save requisites opened'
     Act 'toggle' 'Save.New.NoNumber';Step 'select synthetic person'
     $null=& "$tools\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -WindowHandle $script:handle -Name 'Тестовый отправитель' -ControlType ListItem -TimeoutSeconds 8
@@ -66,7 +66,7 @@ function SaveForm([bool]$PickSource){
         $null=& "$tools\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $picker -AutomationId '1' -ControlType Button -TimeoutSeconds 8
         Wait {(Picker) -eq 0} 'picker actually closed'
     }elseif((Find 'Save.New.PickSource').Current.IsEnabled){throw 'Editing capture admitted unrelated source picker'}
-    Snapshot $(if($PickSource){'01-seed-options'}else{'04-selected-options'})
+    Snapshot $(if($PickSource){$SourceCheckpoint}else{'04-selected-options'})
     Act 'invoke' 'Save.New.Accept'
 }
 function CloseEditor{
@@ -228,7 +228,7 @@ try{
                 if($Case -ne 'CloseConfirm'){
                     Act 'invoke' 'Save.Remainder.Cancel';Wait {(Window 'Save.Remainder.Window') -eq 0} 'resolved remainder window actually closes'
                     if($Case -eq 'InterleavedFirst'){
-                        $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.New';SaveForm $true
+                        $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.New';SaveForm $true '09-q-options'
                         Wait {(Window 'Save.New.Window') -eq 0} 'actual Q is admitted only after P and remainder resolve' 60
                         $operations=@((Catalog).Operations)
                         $second=@($operations | Where-Object {$_.OperationId -ne $seedOperation -and $_.OperationId -ne $firstOperation.OperationId})
