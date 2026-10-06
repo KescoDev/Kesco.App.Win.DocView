@@ -4,6 +4,13 @@
 Review: `docs/audits/agent-b-b14-03-correction-review-2026-10-06.md`.
 Checked completion: `25dc81831cf1a670d4563da38574d349ee3b102a`.
 
+## Уточнение координатора 06.10.2026 — отдельное назначение WEB-EVAL-01
+
+Этот hold продолжает запрещать B14 integration. Независимое исследование и
+prototype разрешены новым [WEB-EVAL-01](agent-b-browser-engine-evaluation.md)
+только в его двух roots. Указания ниже о полном простое/пустом whitelist
+не распространяются на этот новый task. Production B14 не активирован.
+
 ## Статус и цель
 
 B14.03-C1 принят; B-R1/B-R2 закрыты. **Новый implementation slice сейчас не
