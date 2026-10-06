@@ -1,5 +1,27 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+## A-DEV-01: subset/remainder/copy desktop, 06.10.2026
+
+[Assignment](agent-a-b13-subset-desktop-assignment.md),
+[validation](agent-a-b13-subset-desktop-validation.md) and
+[handoff](../audits/agent-a-main-development-handoff.md) supersede the historical
+subset/remainder/copy composition gap below. A complete actual stand receipt opens
+its shared multi-page editor; a proper captured subset uses the existing save
+engine and independently owned remainder. Fresh original replacement review,
+explicit discard and separately leased lazy readonly copy are wired to actual
+windows. First/second unknown retain exact originating IDs, readonly reopen and
+existing explicit missing-group completion; image content is never resubmitted.
+Stand shutdown verifies a durable independent stage before volatile preparation
+handoff, with negative ownership and real-worker recovery regressions.
+
+Twenty-seven focused tests pass; final supervised local/UNC matrix passes 14/14
+with actual worker/source/exit checks. Full unfiltered evidence is recorded in
+the linked validation after execution. New forms are candidates for coordinator
+review, not added to B's whitelist. B13.01 and B13.02 remain **InProgress**:
+existing rendition/printed/deletion desktop completion, native full-original RPC,
+master merge/delete, native follow-ups, large-save performance, SQL2008R2 runtime
+and production parity are still open. No B14 or browser activation.
+
 ## B13-RD: exact-result recovery desktop, 06.10.2026
 
 [Concrete assignment](agent-a-b13-recovery-desktop-assignment.md) and
@@ -19,7 +41,7 @@ no generic journal scan or second handle store is introduced. A fresh process
 without a trusted originating handle has no recovery entry.
 
 This slice composes reviewed completion under existing DIV-132. It does not
-complete all B13 desktop routes: existing/subset/remainder/copy/printed/deletion
+complete all B13 desktop routes: existing/printed/deletion
 composition, native save/replacement/merge/contracts, optional native follow-ups,
 large-save profiling, SQL2008R2 runtime and production parity remain open.
 Both B13 registry rows remain InProgress. Historical evidence below remains

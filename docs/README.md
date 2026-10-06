@@ -29,6 +29,12 @@ apphosts и общий private .NET runtime; это ранняя упаковк�
 описывает единый снимок, отдельное владение файлами и исходный full RPC;
 подготовка остатка не означает право на автоматическую замену источника.
 
+[A-DEV-01 desktop assignment](features/agent-a-b13-subset-desktop-assignment.md),
+[проверки](features/agent-a-b13-subset-desktop-validation.md) и
+[текущий handoff](audits/agent-a-main-development-handoff.md) описывают новый
+standalone UI выбора страниц, остатка, независимой копии и точного восстановления.
+[Кандидаты новых форм](ui-handoff/agent-a-ready-forms.md) не расширяют резерв Б.
+
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
 source-based задачи восстановления. Предыдущий `StandVerified` не доказывает
