@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Data;
 using DocView.Domain;
 using DocView.Presentation.Core;
 
@@ -18,7 +17,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     private readonly Func<LookupKind, string, LookupViewModel> lookup;
     private readonly Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument;
     private readonly StackPanel conditions = new();
-    private readonly StackPanel heading = new();
+    private readonly Grid heading = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button save;
     private readonly CancellationTokenSource lifetime = new();
@@ -37,13 +36,21 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         var panel = new Grid { Margin = new Thickness(12) }; Content = panel;
         foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto })
             panel.RowDefinitions.Add(new() { Height = height });
-        var top = heading; panel.Children.Add(top);
+        // The original heading still owns both name and direction, so Render's disabled state is inherited.
+        // Shared rows align this spanning visual container with the sibling conditions and explanation.
+        Grid.SetIsSharedSizeScope(panel, true);
+        for (int row = 0; row < 4; row++)
+        {
+            var definition = new RowDefinition { Height = panel.RowDefinitions[row].Height };
+            if (row != 1) definition.SharedSizeGroup = panel.RowDefinitions[row].SharedSizeGroup = "RuleRow" + row;
+            heading.RowDefinitions.Add(definition);
+        }
+        Grid.SetRowSpan(heading, 4); panel.Children.Add(heading);
+        var top = new StackPanel(); heading.Children.Add(top);
         top.Children.Add(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) });
         var nameSection = new StackPanel();
         // Keep the original logical keyboard traversal (name, direction, actions, conditions), independently of visual rows.
-        Grid.SetRow(nameSection, 3); panel.Children.Insert(0, nameSection);
-        // The name moves visually below the explanation, but retains the heading's original busy/chooser disabling.
-        nameSection.SetBinding(IsEnabledProperty, new Binding(nameof(IsEnabled)) { Source = heading });
+        Grid.SetRow(nameSection, 3); heading.Children.Insert(0, nameSection);
         nameSection.Children.Add(new TextBlock { Text = "Название правила:" });
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
         AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; nameSection.Children.Add(name);

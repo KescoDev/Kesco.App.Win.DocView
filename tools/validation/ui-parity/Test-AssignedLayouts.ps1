@@ -5,11 +5,13 @@ Checks minimum-size rendering, real native Tab/Enter/Escape and owned closure in
 Uses only its owned demo application and the existing independent finite scenario supervisor/driver.
 Does not change desktop DPI, production settings or shared SQL fixtures. Screenshots require human visual inspection;
 rectangle assertions and PNG existence alone never establish visual parity. Unsupported monitor DPI is reported blocked.
+Artifact names beginning rule-editor- select only the rule editor/list/application group for focused correction checks.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker)
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$RuleOnly=(Split-Path -Leaf $ArtifactDirectory).StartsWith('rule-editor-', [StringComparison]::Ordinal)
 if(-not $ScenarioWorker){& "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 300 -StepTimeoutSeconds 35;return}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 Add-Type -TypeDefinition @'
@@ -46,6 +48,7 @@ function VisibleInside([string[]]$Ids){$box=$dialog.Current.BoundingRectangle;fo
 try{
     Wait {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero} 'owned main exists'
     $script:mainHandle=[long]$process.MainWindowHandle;$script:root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$mainHandle);MainReady
+    if(-not $RuleOnly){
     Act 'invoke' 'Archive.CreateFolder';Dialog 'FolderCreate.Window'
     Key 'TAB' 'FolderCreate.Name';Wait {[Windows.Automation.AutomationElement]::FocusedElement.Current.AutomationId -eq 'FolderCreate.Save'} 'native Tab reaches create'
     Act 'set-text' 'FolderCreate.Name' ' ';Key 'ENTER' 'FolderCreate.Name'
@@ -82,6 +85,7 @@ try{
     Key 'ESC';Dialog 'Found.Linked.Window';Wait {(Find $dialog 'Found.Linked.Choose').Current.IsEnabled} 'nested owned chooser drained'
     Act 'invoke' 'Found.Linked.Cancel';Dialog 'Found.Window';Key 'ESC';MainReady
     $checks.Add('printed-picker-minimum-wrap-both-scopes-cancel')
+    }
     Act 'select' 'Folder.1.11';MainReady
     Step 'open settings rules';(Find $root 'Menu.Settings').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Wait {$null -ne (Find $root 'Menu.FolderRules')} 'rules menu item present'
@@ -106,12 +110,14 @@ try{
     VisibleInside @('FolderRule.Apply.Status','FolderRule.Apply.Preview','FolderRule.Apply.Confirm','FolderRule.Apply.Cancel');Snapshot 'rule-apply-minimum-preview'
     Act 'close' '';Dialog 'FolderRules.Window';Act 'invoke' 'FolderRules.Close';MainReady
     $checks.Add('rule-list-empty-name-below-conditions-minimum-preview-buttons')
+    if(-not $RuleOnly){
     Step 'open owned grant menu';(Find $root 'Menu.Settings').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Wait {$null -ne (Find $root 'Menu.SharedAccess') -and (Find $root 'Menu.SharedAccess').Current.IsEnabled} 'owner-grant command ready'
     (Find $root 'Menu.SharedAccess').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();Dialog 'SharedAccess.Window'
     Wait {(Find $dialog 'SharedAccess.Refresh').Current.IsEnabled} 'owner-grant page loaded'
     Resize 330 330;VisibleInside @('SharedAccess.List','SharedAccess.FullAccess','SharedAccess.Add','SharedAccess.Remove','SharedAccess.Refresh','SharedAccess.Close');Snapshot 'shared-access-minimum-empty'
     Act 'invoke' 'SharedAccess.Close';MainReady;$checks.Add('shared-access-minimum-list-checkbox-all-commands')
+    }
     Act 'close' '';Step 'actual owned exit';if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'owned application failed to exit'}
     $observed=@($dpi|Select-Object -ExpandProperty Dpi -Unique)
     $dpiMatrix=foreach($requested in @(96,120,144,192)){[pscustomobject]@{Dpi=$requested;Percent=[int]($requested/96*100);Status=if($requested -in $observed){'OBSERVED_NATIVE'}else{'BLOCKED_NO_MATCHING_MONITOR_OR_AUTHORIZED_PER_WINDOW_DPI_SETUP'}}}
