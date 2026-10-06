@@ -124,7 +124,12 @@ COMMIT;SELECT 1 AS Updated;
     # Event reconciliation may already freeze the editor before this command is reached.
     # If still admitted, the command's fresh check must discover the same revision conflict.
     if((Find 'Editor.FlipHorizontal').Current.IsEnabled){Act 'invoke' 'Editor.FlipHorizontal'}
-    Wait {(Find 'Editor.Status').Current.Name -eq 'Исходное изображение изменилось или стало недоступно. Черновик сохранён.' -and -not (Find 'Editor.RotateRight').Current.IsEnabled -and -not (Find 'Editor.Undo').Current.IsEnabled} 'current SQL revision conflict freezes mutations and retains dirty draft'
+    # The queued state projection and the command completion both report the same
+    # frozen baseline. Either may publish last; accept only their exact safe messages.
+    $conflictMessages=@('Исходное изображение изменилось или стало недоступно. Черновик сохранён.',
+        'Исходный документ или изображение изменились. Черновик сохранён; требуется разрешить конфликт.')
+    Wait {(Find 'Editor.Status').Current.Name -in $conflictMessages -and -not (Find 'Editor.RotateRight').Current.IsEnabled -and -not (Find 'Editor.Undo').Current.IsEnabled} 'current SQL revision conflict freezes mutations and retains dirty draft'
+    $conflictStatus=(Find 'Editor.Status').Current.Name
     Snapshot 'conflict-dirty-retained';$checks.Add('real-sql-revision-conflict-freezes-dirty-draft')
     Act 'invoke' 'Editor.ReturnToPreview';Resolve 'Editor.Draft.Cancel'
     Wait {$null -ne (Find 'Editor.ReturnToPreview') -and -not (Find 'Editor.RotateRight').Current.IsEnabled} 'Cancel keeps the same frozen editor rather than discarding or unfreezing it'
@@ -141,7 +146,7 @@ COMMIT;SELECT 1 AS Updated;
     foreach($child in $children){if(-not $child.WaitForExit(5000)){throw 'Conflict decoder survived shutdown'}};$checks.Add('actual-process-and-worker-shutdown')
     $records=@(Get-ChildItem -LiteralPath (Join-Path $ArtifactDirectory 'logs') -Filter '*.jsonl' -Recurse|ForEach-Object{Get-Content $_.FullName -Encoding UTF8|ForEach-Object{$_|ConvertFrom-Json}})
     if($records|Where-Object{$_.Level -in @('Error','Critical','Fatal')}){throw 'Unexpected conflict application error log'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;ActualSqlConflict=$true;ProductionParity=$false})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;ConflictStatus=$conflictStatus;ActualSqlConflict=$true;ProductionParity=$false})
 } catch {
     $failure=$_;if($handle -and $process -and -not $process.HasExited){try{Snapshot 'failure'}catch{}}
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;Checks=$checks;Failure=[string]$failure});throw $failure
