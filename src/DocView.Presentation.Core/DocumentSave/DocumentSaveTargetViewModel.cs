@@ -118,6 +118,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
         { Status = "Выбранное изображение изменилось. Обновите список."; return; }
         current.Validate(); Accepted = new(current, captured.ImageId); Accepted.Validate(); Status = "Изображение выбрано.";
     }
+    /// <summary>Serializes reads with an owned deadline and safe timing logs; errors never grant selection or write authority.</summary>
     private AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> allowed) => new(async (_, token) =>
     {
         var operation = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Completed";
@@ -140,18 +141,31 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
     }, logger, _ => !closing && !IsBusy && allowed());
     private void Notify()
     {
-        PropertyChanged?.Invoke(this, new(null));
+        if (PropertyChanged is { } changed)
+            foreach (PropertyChangedEventHandler subscriber in changed.GetInvocationList())
+                try { subscriber(this, new(null)); } catch { /* A view failure cannot orphan the read or erase acceptance. */ }
         foreach (var command in new[] { LoadCommand, NextCommand, PreviousCommand, ReadDocumentCommand, AcceptCommand })
-            command?.NotifyCanExecuteChanged();
+            try { command?.NotifyCanExecuteChanged(); } catch { /* Admission remains model-owned. */ }
     }
     /// <summary>Cancels and joins finite read/accept tasks; borrowed runtime and prior root selection remain untouched.</summary>
-    public ValueTask DisposeAsync() => new(shutdown ??= DrainAsync());
-    private async Task DrainAsync()
+    public ValueTask DisposeAsync()
     {
-        closing = true; active?.Cancel();
-        await Task.WhenAll(LoadCommand.ExecutionTask, NextCommand.ExecutionTask, PreviousCommand.ExecutionTask,
-            ReadDocumentCommand.ExecutionTask, AcceptCommand.ExecutionTask);
-        foreach (var command in new[] { LoadCommand, NextCommand, PreviousCommand, ReadDocumentCommand, AcceptCommand })
-            await command.DisposeAsync();
+        if (shutdown is not null) return new(shutdown);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
+        _ = DrainObservedAsync(completion); return new(shutdown);
+    }
+    /// <summary>Installs one close observation before cancellation can reenter; observes all read and command completion.</summary>
+    private async Task DrainObservedAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            closing = true; active?.Cancel();
+            await Task.WhenAll(LoadCommand.ExecutionTask, NextCommand.ExecutionTask, PreviousCommand.ExecutionTask,
+                ReadDocumentCommand.ExecutionTask, AcceptCommand.ExecutionTask);
+            foreach (var command in new[] { LoadCommand, NextCommand, PreviousCommand, ReadDocumentCommand, AcceptCommand })
+                await command.DisposeAsync();
+            completion.TrySetResult();
+        }
+        catch (Exception error) { completion.TrySetException(error); }
     }
 }

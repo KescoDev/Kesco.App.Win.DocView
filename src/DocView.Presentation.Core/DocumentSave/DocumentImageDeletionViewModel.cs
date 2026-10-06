@@ -114,9 +114,21 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
     /// <summary>Publishes only a matching complete historical proof; all other submitted outcomes keep recovery-only state.</summary>
     private void Apply(DocumentImageDeletionResult result)
     {
-        if (result.OperationId != Request.OperationId || result.Backend != service.Backend ||
+        bool invalidProof = false;
+        try { result.Receipt?.Validate(); }
+        catch (ArgumentException) { invalidProof = true; }
+        if (invalidProof || !Enum.IsDefined(result.Outcome) || !Enum.IsDefined(result.Issue) ||
+            result.Outcome == DocumentImageDeletionOutcome.Completed && !result.IsComplete ||
+            result.Outcome != DocumentImageDeletionOutcome.Completed && result.Receipt is not null ||
+            result.OperationId != Request.OperationId || result.Backend != service.Backend ||
             result.Receipt is { } proof && (proof.ImageId != Request.ImageId || !proof.Before.HasSameRevision(Request.Original)))
             result = new(Request.OperationId, service.Backend, DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.InvalidReceipt);
+        // A later failed/cancelled historical observation cannot revoke the exact proof already retained.
+        if (Result is { IsComplete: true } previous)
+        {
+            if (!result.IsComplete || previous.Receipt!.DeletedAt != result.Receipt!.DeletedAt ||
+                !previous.Receipt.After.HasSameRevision(result.Receipt.After)) result = previous;
+        }
         Result = result;
         Set(result.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
             result.IsComplete ? "Изображение удалено из документа." : result.Issue == DocumentSaveIssue.Busy ?

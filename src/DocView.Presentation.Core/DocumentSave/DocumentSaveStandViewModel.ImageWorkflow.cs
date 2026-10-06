@@ -49,9 +49,16 @@ public sealed partial class DocumentSaveStandViewModel
         RecoverDeletionCommand = Command(async ct =>
         {
             var captured = LastDeletionResult!;
-            try { ObserveDeletion(await interaction.RecoverDeletionAsync(captured, ct)); }
-            finally { ObserveDeletion(interaction.DeletionObservation); }
+            try { ObserveDeletionRecovery(captured, await interaction.RecoverDeletionAsync(captured, ct)); }
+            finally { ObserveDeletionRecovery(captured, interaction.DeletionObservation); }
         }, () => initialized && interaction.IsAvailable && LastDeletionResult is not null);
+    }
+    /// <summary>Recovery can observe only its originating deletion; even a previously complete proof cannot authorize retargeting.</summary>
+    private void ObserveDeletionRecovery(DocumentImageDeletionResult captured, DocumentImageDeletionResult? observed)
+    {
+        if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend))
+            throw new InvalidDataException("Recovery escaped original deletion.");
+        ObserveDeletion(observed);
     }
     private void ObserveDeletion(DocumentImageDeletionResult? result)
     {

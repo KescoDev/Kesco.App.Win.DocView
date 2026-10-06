@@ -45,6 +45,29 @@ public sealed class DocumentSaveSubsetDesktopTests
         public Task VerifyAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token)
         { token.ThrowIfCancellationRequested(); Calls++; if (Fail) throw new IOException("Injected unsealed stage"); return Task.CompletedTask; }
     }
+    [Theory]
+    [InlineData("Missing")]
+    [InlineData("Changed")]
+    [InlineData("Unsealed")]
+    [InlineData("ExpectedImage")]
+    public async Task FullCaptureShutdownNeedsExactIndependentlySealedStageBeforeReleasingItsOnlyOutput(string fault)
+    {
+        await using var fixture = await PreparedSubset.OpenAsync(stand: true, releasePreparation: false, retainRemainder: false);
+        var actual = fixture.Journal.Entry! with { Phase = DocumentSavePhase.DispatchIntent, Identities = null, Completed = 0 };
+        fixture.Journal.Entry = fault switch
+        {
+            "Missing" => null,
+            "Changed" => actual with { Artifact = actual.Artifact! with { Bytes = actual.Artifact!.Bytes + 1 } },
+            "ExpectedImage" => actual with { ExpectedImage = new(null, 0, false) },
+            _ => actual
+        };
+        var verifier = new StageVerifier { Fail = fault == "Unsealed" };
+        await Assert.ThrowsAnyAsync<Exception>(() => fixture.Preparation.TransferStandSubsetsForShutdownAsync(fixture.Journal, verifier, default));
+        Assert.Equal(0, fixture.Remainders.PendingCount); Assert.All(fixture.Data.Leases, lease => Assert.False(lease.Disposed));
+        fixture.Journal.Entry = actual; verifier.Fail = false;
+        await fixture.Preparation.TransferStandSubsetsForShutdownAsync(fixture.Journal, verifier, default); fixture.PreparationReleased = true;
+        Assert.Single(fixture.Data.Leases, lease => lease.Disposed); Assert.Same(actual, fixture.Journal.Entry);
+    }
     [Fact]
     public async Task DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds()
     {
@@ -453,7 +476,7 @@ public sealed class DocumentSaveSubsetDesktopTests
             Remainders = new(Journal, NullLogger<DocumentSaveRemainders>.Instance, CopyPorts, CopyPorts);
             Preparation = new(Data, Data, NullLogger<DocumentSavePreparation>.Instance, Registry, Remainders);
         }
-        internal static async Task<PreparedSubset> OpenAsync(bool stand = false, bool releasePreparation = true)
+        internal static async Task<PreparedSubset> OpenAsync(bool stand = false, bool releasePreparation = true, bool retainRemainder = true)
         {
             var fixture = new PreparedSubset(stand);
             var opened = await fixture.Registry.GetOrOpenAsync(new(fixture.Origin, fixture.Data.Image), default);
@@ -466,7 +489,7 @@ public sealed class DocumentSaveSubsetDesktopTests
             var request = new DocumentSaveRequest(fixture.Operation, 1, stand ? fixture.Origin : null, null,
                 new EditingDocumentSaveSource(owner.DraftId, graph.Revision, baseline),
                 new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null, input),
-                new(EditingOutputFormat.Pdf, [graph.Pages[0].Id], []) { RetainPageRemainder = true }, [], null, []);
+                new(EditingOutputFormat.Pdf, retainRemainder ? [graph.Pages[0].Id] : [], []) { RetainPageRemainder = retainRemainder }, [], null, []);
             var artifact = await fixture.Preparation.PrepareAsync(request, default);
             fixture.Journal.Entry = new(fixture.Operation, 1, 1, DocumentSaveMode.NewDocument, 1, null, null,
                 DocumentSavePhase.Completed, artifact, Guid.NewGuid(), new(11, 12), request.Required, request.Required)
@@ -477,7 +500,7 @@ public sealed class DocumentSaveSubsetDesktopTests
         public async ValueTask DisposeAsync()
         {
             if (!PreparationReleased) { await Preparation.ReleaseAsync(Operation, default); PreparationReleased = true; }
-            if (!Released) { await Remainders.DiscardAsync(Operation, default); Released = true; }
+            if (!Released) { if (Remainders.PendingCount != 0) await Remainders.DiscardAsync(Operation, default); Released = true; }
             await Registry.DisposeAsync(); await Remainders.DisposeAsync();
         }
     }
