@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -60,7 +61,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     {
         this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
         // Explicit source typography also applies in the independent viewer, whose owner uses a different window font.
-        FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
+        TextElement.SetFontFamily(this, new FontFamily("Microsoft Sans Serif")); TextElement.SetFontSize(this, 11);
         this.embeddedRuntime = embeddedRuntime;
         if (embeddedRuntime is not null)
         {
