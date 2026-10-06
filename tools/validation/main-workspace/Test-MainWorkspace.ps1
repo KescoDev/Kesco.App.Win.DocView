@@ -43,7 +43,7 @@ function Menu([string]$group,[string]$id){
 function Ready{Wait {$button=Find 'Archive.Refresh';$button -and $button.Current.IsEnabled} 'workspace initialization and operation complete'}
 function Launch{
  Step 'launch own isolated simulator workspace';$start=[Diagnostics.ProcessStartInfo]::new($exe);$start.UseShellExecute=$false
- $start.Arguments='--demo --demo-substitution --demo-display-profile "'+$profile+'" --log-directory "'+(Join-Path $ArtifactDirectory 'logs')+'"'
+ $start.Arguments='--demo --demo-substitution --demo-notifications --demo-display-profile "'+$profile+'" --log-directory "'+(Join-Path $ArtifactDirectory 'logs')+'"'
  $start.EnvironmentVariables.Remove('DOCVIEW_WEB_FORM_FALLBACK');$start.EnvironmentVariables.Remove('DOCVIEW_WEB_ALLOWED_ORIGINS')
  $script:process=[Diagnostics.Process]::Start($start);$null=$process.Handle
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
@@ -108,6 +108,10 @@ try{
  Act 'invoke' 'Preview.ShowThumbnails';Wait {$null -ne (Find 'Preview.Thumbnail.1')} 'lazy thumbnails restored'
  Act 'select' 'Preview.Variant.Image.10011';Wait {(Find 'Preview.Status').Current.Name -match 'Страница 1 из 3'} 'non-main independent page'
  Act 'select' 'Preview.Variant.Image.10010';Wait {(Find 'Preview.Status').Current.Name -match 'Страница 2 из 3'} 'main page restored'
+ Act 'invoke' 'Preview.RequestCopy';Wait {(Find 'Preview.Status').Current.Name -match 'Ожидание архивной копии'} 'explicit copy queued'
+ Menu 'Menu.Help' 'Notifications.Simulate';Wait {(Find 'Preview.Status').Current.Name -match 'Копия зарегистрирована'} 'copy completes through explicit simulator event'
+ Act 'invoke' 'Messages.Next';Wait {(Find 'Messages.PageCounter').Current.Name -match '101.*125'} 'bounded second message page'
+ Act 'invoke' 'Messages.Previous';Wait {$null -ne (Find 'Message.999')} 'first message page restored'
  $checks.Add('compact-page-rotation-zoom-variant-thumbnail-commands')
  Drag 'Layout.DocumentSplitter' 120 0 'Archive.Folders' 'Width'
  Drag 'Layout.TreeSplitter' 0 45 'Archive.Folders' 'Height'

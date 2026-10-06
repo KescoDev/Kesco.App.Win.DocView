@@ -65,11 +65,12 @@ THEN 1 ELSE 0 END AS Allowed
  if($children.Count -ne 1){throw 'Expected one actual owned decoder'}
  $signature=Find 'Signatures.Panel';if($null -eq $signature){throw 'Existing SQL signature surface missing'}
  $signature.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
- Wait {$null -ne (Find 'Signatures.Rows')} 'existing signature list composed';Capture '00-signatures-readonly'
+ Wait {$null -ne (Find 'Signatures.Rows') -and (Find 'Signatures.Reload').Current.IsEnabled} 'existing signature list composed';Capture '00-signatures-readonly'
  $signature.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
  Wait {(Find 'Preview.Edit').Current.IsEnabled} 'existing image edit admission'
  Act 'invoke' 'Preview.Edit';Wait {$null -ne (Find 'Editor.ReturnToPreview') -and (Find 'Editor.RotateRight').Current.IsEnabled} 'actual inline editor ready'
  Capture '00-inline-editor-clean';Act 'invoke' 'Editor.ReturnToPreview';Wait {$null -eq (Find 'Editor.ReturnToPreview') -and (Find 'Preview.Edit').Current.IsEnabled} 'clean editor returns without draft loss or prompt'
+ foreach($entry in @(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$process.Id))){if($entry.Name -eq 'DocView.Imaging.Worker.exe' -and -not @($children|Where-Object {$_.Id -eq [int]$entry.ProcessId}).Count){$child=[Diagnostics.Process]::GetProcessById([int]$entry.ProcessId);$null=$child.Handle;$children.Add($child)}}
  $checks.Add('existing-signature-surface-and-clean-inline-editor-command-readonly')
  Menu 'Menu.Properties';Wait {$null -ne (Find 'Properties.Window')} 'menu opens existing properties'
  $dialog=Find 'Properties.Window';Wait {(Find 'Properties.Edit' $dialog).Current.IsEnabled} 'existing provider permits card actions'
@@ -87,7 +88,7 @@ THEN 1 ELSE 0 END AS Allowed
  if(-not $process.WaitForExit(15000) -or $process.ExitCode -ne 0){throw 'Read-only SQL workspace failed normal exit'}
  foreach($child in $children){if(-not $child.WaitForExit(5000) -or $child.ExitCode -ne 0){throw 'Owned native decoder did not exit normally'}}
  $after=Query $snapshotSql
- foreach($column in $before.Columns){if(-not [object]::Equals($before.Rows[0][$column.ColumnName],$after.Rows[0][$column.ColumnName])){throw 'Read-only properties changed document row'}}
+ foreach($column in $before.Columns){if(-not [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals($before.Rows[0][$column.ColumnName],$after.Rows[0][$column.ColumnName])){throw 'Read-only properties changed document row'}}
  $checks.Add('exact-existing-guard-admitted-no-reseed-no-metadata-change-native-zero-exit')
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});Guard='ADMITTED';ReadOnly=$true})
 }catch{
