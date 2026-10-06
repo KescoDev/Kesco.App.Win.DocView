@@ -1,0 +1,2 @@
+# Preserve exact upstream notice bytes, including intentional vendor whitespace.
+notices/*.txt -text -whitespace
