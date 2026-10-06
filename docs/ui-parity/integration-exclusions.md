@@ -1,3 +1,16 @@
+B-UI-03 update2026-10-06: **172 exact PNG exclusions**, historical130 unchanged
+plus42 new workspace pictures at immutable evidence commit
+`f0c661bb099907029cb563f138022db7e5475716`. [Workspace review](workspace/handoff.md)
+and [pinned links](workspace/review-links.csv) retain actual inspection, source/binary
+attribution and failures. This evidence snapshot is locally committed; remote
+publication is recorded separately after the ordinary own-branch push succeeds.
+Exclude these paths from final integration/main before publication and retain
+the B evidence copy until acceptance. No screenshot container was created;
+product icons/assets remain. Current revision4 reserves49 visual View paths
+for B, including the four MainWindow Views and three transferred surfaces;
+functional ownership remains with A. Historical scope statements below retain
+their original time and do not override the current task.
+
 # B review images — integration exclusion handoff
 
 Update2026-10-06, B-UI-02: the CSV now covers **130 PNGs**: the historical73 below

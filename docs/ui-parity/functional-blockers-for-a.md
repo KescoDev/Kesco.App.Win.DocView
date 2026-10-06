@@ -1,3 +1,18 @@
+LatestB-UI-03,2026-10-06: [workspace comparison](workspace/comparison.md) records
+five named remaining owner requests (BUI-W01–W05), separate from the preserved
+F01–F06 history below. W01: source shared top viewer toolbar needs an approved
+placement/ownership/input contract. W02: review existing page navigation controls
+versus source combobox. W03: source upper variants/signatures composition needs
+ready visual/host contract without changing lazy ownership. W04: review bounded
+80-DIP/half-width sender adaptation at minimum side placement. W05: source message
+colors need ready ImageTime/current-employee/read display facts, not UI business
+logic. BUI-M01 audit cards/default dates stays with A. No behavioral repairs by B.
+MainWindow four Views and ContentSurface/MessagePane/SignaturesPane are now B49
+visual-only scope again; Core/Startup/splitters/icons/behavior stay frozen/A.
+Current native drag/persist/reopen and serial GUI PASS do not explain historical
+S04/F06/cold reads. SQL signatures guard again returned0; synthetic host is
+independent and does not close original admission/production routes.
+
 # B-UI-01: remaining ownership and behavior findings
 
 Current update2026-10-06: MainWindow was returned to A at20d71a3; the earlier

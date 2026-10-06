@@ -1,3 +1,12 @@
+Latest2026-10-06: [B-UI-03 workspace handoff](workspace/handoff.md).
+The transferred3fc7077 tree now has compact viewer groups, bounded narrow
+messages and compact signatures actions. Product/tested sources62d0aed/7291a63,
+42 actually inspected native review images and exact exclusions are recorded.
+Package is ready for review, with named source-only/SQL/DPI/composition limits;
+it does not close legacy parity or historical S04/F06/cold-read root causes.
+Current B ownership is revision4/49 visual View paths, A owns behavior and frozen
+support. The B-UI-01/B-UI-02 records below are preserved as history.
+
 # B-UI-01 handoff — corrections ready for review; shell partially BLOCKED
 
 Latest package2026-10-06: [B-UI-02 metadata/dialog handoff](metadata/handoff.md).
