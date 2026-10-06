@@ -329,5 +329,6 @@
                  "Demo child PNG footer/combo consistency unproven; no screenshot-based page-content acceptance",
                  "R1 guard correction not replayed with real GUI by design; only isolated focused regression"
              ],
-    "RawSensitiveMaterialPublished":  false
+    "RawSensitiveMaterialPublished":  false,
+    "BundleHashBytes":  "Git blob: UTF8 without BOM, LF. Normalize checkout text line endings before verification. PNG hashes are exact unmodified file bytes."
 }
