@@ -212,6 +212,100 @@ public sealed class DocumentSaveSubsetDesktopTests
         Assert.Equal(1, ports.Submits);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OrdinaryUnknownLocalOrFaxSaveKeepsItsRecoveryUntilExactCompletion(bool fax)
+    {
+        var ports = new Desktop(); ports.NextSave = ports.NextSave with { Outcome = DocumentSaveOutcome.OutcomeUnknown, Phase = DocumentSavePhase.DispatchIntent, Identities = null, Completed = 0 };
+        await using var root = Root(ports); await root.InitializeCommand.ExecuteAsync();
+        var command = fax ? root.SaveFaxCommand : root.SaveLocalCommand;
+        await command.ExecuteAsync(); var first = root.LastSaveResult!;
+        ports.NextSave = ports.Observation;
+        await root.SaveLocalCommand.ExecuteAsync(); await root.SaveFaxCommand.ExecuteAsync(); await root.SavePartCommand.ExecuteAsync();
+        Assert.Contains("Новое сохранение недоступно", root.Status);
+        Assert.Equal(1, ports.LocalSaves + ports.FaxSaves); Assert.Equal(0, ports.Submits);
+        ports.CancelRecovery = true; await root.RecoverCommand.ExecuteAsync();
+        await root.ReopenCommand.ExecuteAsync(); await command.ExecuteAsync(); Assert.Same(first, root.LastSaveResult);
+        ports.CancelRecovery = false;
+        ports.RecoveryResult = first with
+        {
+            Outcome = DocumentSaveOutcome.Committed,
+            Phase = DocumentSavePhase.Completed,
+            Identities = new(31, 32),
+            Completed = first.Required
+        };
+        await root.RecoverCommand.ExecuteAsync(); Assert.True(root.LastSaveResult!.IsComplete);
+        ports.CancelWrite = true; await command.ExecuteAsync(); Assert.Equal(first.OperationId, root.LastSaveResult.OperationId);
+        Assert.Contains("Предыдущая попытка", root.Status);
+        ports.CancelWrite = false; await command.ExecuteAsync(); Assert.Same(ports.NextSave, root.LastSaveResult);
+        Assert.Equal(3, ports.LocalSaves + ports.FaxSaves); Assert.Equal(first.OperationId, ports.RecoveredOperation);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FirstCompletionAndCancelledOrFailedRemainderDoNotReleaseHoldUntilExplicitDisposition(bool fax)
+    {
+        var ports = new Desktop { Unknown = true }; await using var root = Root(ports);
+        await root.InitializeCommand.ExecuteAsync(); await root.SavePartCommand.ExecuteAsync(); var first = root.LastSaveResult!;
+        ports.RecoveryResult = first with { Outcome = DocumentSaveOutcome.Committed, Phase = DocumentSavePhase.Completed, Completed = first.Required };
+        await root.RecoverCommand.ExecuteAsync(); Assert.True(root.RemainderCommand.CanExecute(null));
+        var next = fax ? root.SaveFaxCommand : root.SaveLocalCommand;
+        await root.RemainderCommand.ExecuteAsync(); await next.ExecuteAsync(); Assert.Same(ports.RecoveryResult, root.LastSaveResult);
+        ports.FailRemainderOnce = true; await root.RemainderCommand.ExecuteAsync();
+        await root.ReopenCommand.ExecuteAsync(); await next.ExecuteAsync(); Assert.Equal(0, ports.LocalSaves + ports.FaxSaves);
+        ports.ResolveRemainder = true; await root.RemainderCommand.ExecuteAsync();
+        await next.ExecuteAsync(); Assert.Same(ports.NextSave, root.LastSaveResult); Assert.Equal(1, ports.LocalSaves + ports.FaxSaves);
+        Assert.Equal(1, ports.Submits); Assert.Equal(first.OperationId, ports.RecoveredOperation);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LateOrdinaryReceiptAndFailedCloseRetainExactHandleAfterCancelledWrite(bool fax)
+    {
+        var ports = new Desktop { HoldWrite = true, PublishOnCancel = true, FailAfterObservation = true, FailDisposeOnce = true };
+        ports.NextSave = ports.NextSave with { Outcome = DocumentSaveOutcome.OutcomeUnknown, Phase = DocumentSavePhase.ServerReturned, Completed = 0 };
+        var root = Root(ports); await root.InitializeCommand.ExecuteAsync();
+        var command = fax ? root.SaveFaxCommand : root.SaveLocalCommand; var write = command.ExecuteAsync();
+        await ports.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.False(await root.PrepareCloseAsync().WaitAsync(TimeSpan.FromSeconds(3))); await write;
+        Assert.Same(ports.NextSave, root.LastSaveResult);
+        await root.SaveLocalCommand.ExecuteAsync(); await root.SaveFaxCommand.ExecuteAsync();
+        Assert.Equal(1, ports.LocalSaves + ports.FaxSaves);
+        await root.RecoverCommand.ExecuteAsync(); Assert.Equal(ports.NextSave.OperationId, ports.RecoveredOperation);
+        Assert.True(await root.PrepareCloseAsync()); await root.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task RecoveryReceiptSurvivesFailedWindowCleanupAndKeepsSameSubsetUntilDisposition()
+    {
+        var ports = new Desktop { Unknown = true }; await using var root = Root(ports);
+        await root.InitializeCommand.ExecuteAsync(); await root.SavePartCommand.ExecuteAsync();
+        var first = root.LastSaveResult!;
+        ports.RecoveryResult = first with { Outcome = DocumentSaveOutcome.Committed, Phase = DocumentSavePhase.Completed, Completed = first.Required };
+        ports.FailRecoveryCleanup = true; await root.RecoverCommand.ExecuteAsync();
+        Assert.Same(ports.RecoveryResult, root.LastSaveResult); Assert.True(root.RemainderCommand.CanExecute(null));
+        await root.SaveLocalCommand.ExecuteAsync(); Assert.Equal(0, ports.LocalSaves);
+        ports.ResolveRemainder = true; await root.RemainderCommand.ExecuteAsync(); await root.SaveLocalCommand.ExecuteAsync();
+        Assert.Same(ports.NextSave, root.LastSaveResult); Assert.Equal(1, ports.Submits);
+    }
+
+    [Theory]
+    [InlineData(DocumentSavePhase.Accepted)]
+    [InlineData(DocumentSavePhase.Aborted)]
+    public async Task ProvenNoEffectOrdinaryReceiptPermitsFreshWriteButAbortedSubsetRequiresDisposition(DocumentSavePhase phase)
+    {
+        var ports = new Desktop(); ports.NextSave = ports.NextSave with { Outcome = DocumentSaveOutcome.NotStarted, Phase = phase, Identities = null, Completed = 0 };
+        await using var root = Root(ports); await root.InitializeCommand.ExecuteAsync(); await root.SaveLocalCommand.ExecuteAsync();
+        ports.NextSave = ports.Observation; await root.SaveLocalCommand.ExecuteAsync(); Assert.Equal(2, ports.LocalSaves);
+        ports.Observation = ports.Observation with { OperationId = Guid.NewGuid(), Outcome = DocumentSaveOutcome.NotStarted, Phase = DocumentSavePhase.Aborted, Identities = null, Completed = 0 };
+        await root.SavePartCommand.ExecuteAsync(); await root.SaveLocalCommand.ExecuteAsync(); Assert.Equal(2, ports.LocalSaves);
+        ports.ResolveRemainder = true; await root.RemainderCommand.ExecuteAsync(); await root.SaveLocalCommand.ExecuteAsync();
+        Assert.Equal(3, ports.LocalSaves);
+    }
+
     [Fact]
     public async Task CopyRendersOnlyRequestedPagesAndSurvivesOriginalAndRemainderDisposal()
     {
@@ -281,6 +375,8 @@ public sealed class DocumentSaveSubsetDesktopTests
     private sealed class Desktop : IDocumentSaveStandInteraction
     {
         public bool HoldSubset, PublishOnCancel, FailAfterObservation, Unknown, HoldRemainder, FailDisposeOnce, Drained;
+        public bool HoldWrite, CancelWrite, CancelRecovery, ResolveRemainder, RemainderResolved, FailRemainderOnce, FailRecoveryCleanup;
+        public DocumentSaveResult? RecoveryResult;
         public int Submits, Disposals, Reopens, Recoveries, LocalSaves, FaxSaves;
         public Guid RecoveredOperation;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously), Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -291,13 +387,22 @@ public sealed class DocumentSaveSubsetDesktopTests
             new(21, 22), DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveIssue.None, [])
         { Backend = DocumentSaveBackend.SimulatorArchive };
         public bool CanSaveFax => true; public bool IsAvailable => true; public bool CanSavePart => true;
-        public bool CanOpenRemainder => SubsetResult?.IsComplete == true;
+        public bool CanOpenRemainder => (SubsetResult?.IsComplete == true || SubsetResult?.Phase == DocumentSavePhase.Aborted) && !RemainderResolved;
+        public bool HasPendingRemainder => SubsetResult is not null && !RemainderResolved;
         public DocumentSaveResult? SubsetResult { get; private set; }
+        public DocumentSaveResult? SaveObservation { get; private set; }
         public event EventHandler? Changed { add { } remove { } }
         public Task InitializeAsync(CancellationToken token) => Task.CompletedTask;
-        public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) { LocalSaves++; return Task.FromResult<DocumentSaveResult?>(NextSave); }
+        public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) { LocalSaves++; return WriteAsync(token); }
         public Task<bool> OpenFaxAsync(CancellationToken token) => throw new NotSupportedException();
-        public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token) { FaxSaves++; return Task.FromResult<DocumentSaveResult?>(NextSave); }
+        public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token) { FaxSaves++; return WriteAsync(token); }
+        private async Task<DocumentSaveResult?> WriteAsync(CancellationToken token)
+        {
+            if (CancelWrite) return null;
+            try { if (HoldWrite) { Entered.TrySetResult(); await Release.Task.WaitAsync(token); } }
+            catch (OperationCanceledException) when (PublishOnCancel) { }
+            SaveObservation = NextSave; if (FailAfterObservation) throw new IOException(); return NextSave;
+        }
         public async Task<DocumentSaveResult?> SavePartAsync(CancellationToken token)
         {
             Submits++;
@@ -305,15 +410,27 @@ public sealed class DocumentSaveSubsetDesktopTests
             catch (OperationCanceledException) when (PublishOnCancel) { }
             finally { Drained = true; }
             if (Unknown) Observation = Observation with { Outcome = DocumentSaveOutcome.OutcomeUnknown, Phase = DocumentSavePhase.ServerReturned, Completed = 0 };
-            SubsetResult = Observation; if (FailAfterObservation) throw new IOException(); return Observation;
+            SaveObservation = SubsetResult = Observation; if (FailAfterObservation) throw new IOException(); return Observation;
         }
         public async Task OpenRemainderAsync(CancellationToken token)
         {
             Entered.TrySetResult();
-            try { if (HoldRemainder) await Release.Task.WaitAsync(token); }
+            try
+            {
+                if (HoldRemainder) await Release.Task.WaitAsync(token);
+                if (FailRemainderOnce) { FailRemainderOnce = false; throw new IOException(); }
+                if (ResolveRemainder) RemainderResolved = true;
+            }
             finally { Drained = true; }
         }
-        public Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) { Recoveries++; RecoveredOperation = original.OperationId; return Task.FromResult<DocumentSaveResult?>(original); }
+        public Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token)
+        {
+            Recoveries++; RecoveredOperation = original.OperationId;
+            if (CancelRecovery) return Task.FromResult<DocumentSaveResult?>(null);
+            var observed = RecoveryResult ?? original; SaveObservation = observed;
+            if (SubsetResult?.OperationId == original.OperationId) SubsetResult = observed;
+            if (FailRecoveryCleanup) throw new IOException(); return Task.FromResult<DocumentSaveResult?>(observed);
+        }
         public Task<bool> ReopenAsync(CancellationToken token) { Reopens++; return Task.FromResult(true); }
         public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token) => Task.FromResult(new EditingHostDecision(true));
         public ValueTask DisposeAsync() { Disposals++; if (FailDisposeOnce) { FailDisposeOnce = false; throw new IOException(); } return ValueTask.CompletedTask; }

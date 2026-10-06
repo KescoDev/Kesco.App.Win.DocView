@@ -22,6 +22,9 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
     private readonly List<DocumentSaveWindow> saveWindows = [];
     private readonly List<DocumentEditorViewModel> pendingEditors = [];
     private bool stopping, disposed;
+    private DocumentSaveResult? saveObservation;
+    /// <inheritdoc />
+    public DocumentSaveResult? SaveObservation => saveObservation;
     /// <inheritdoc />
     public bool IsAvailable => runtime is { IsOperational: true } && host is not null && !stopping;
     /// <inheritdoc />
@@ -89,7 +92,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         finally
         {
             // Capture the actual observation before a failed HWND/VM drain can prevent the caller's return.
-            try { observeResult?.Invoke(model.Result); }
+            try { if (model.Result is { } actual) saveObservation = actual; observeResult?.Invoke(model.Result); }
             catch (Exception error) { try { logging.CreateLogger<DocumentSaveStandDesktop>().LogWarning("Save result notification failed with {ExceptionType}", error.GetType().Name); } catch { } }
             if (window is not null)
             {
@@ -150,13 +153,24 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
     public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        RequireWriteAdmission();
         if (!CanSaveFax) throw new DocumentContentException("Входной черновик недоступен для сохранения.");
         var capture = faxEditor!.ViewModel.CaptureAcquisitionSave();
         return ShowSaveAsync(capture.Source.Acquisition, capture, token);
     }
 
     /// <inheritdoc />
-    public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) => ShowSaveAsync(null, null, token);
+    public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested(); RequireWriteAdmission();
+        return ShowSaveAsync(null, null, token);
+    }
+    /// <summary>Defends direct platform entry points as well as portable commands; retained evidence is never replaced to bypass recovery.</summary>
+    private void RequireWriteAdmission()
+    {
+        if (!DocumentSaveStandViewModel.IsResolvedObservation(saveObservation) || HasPendingRemainder)
+            throw new InvalidOperationException("Resolve the originating save and retained remainder before another write.");
+    }
     private void FaxChanged(object? sender, PropertyChangedEventArgs args) => Changed?.Invoke(this, EventArgs.Empty);
     /// <inheritdoc />
     public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token)

@@ -51,8 +51,19 @@ internal sealed partial class DocumentSaveStandDesktop
         }
         finally
         {
-            if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
-            recoveryWindow = null;
+            // Capture actual first/local/fax recovery before failed close can prevent its return.
+            // A pinned second belongs to the remainder owner and must never replace the root's first handle.
+            try
+            {
+                var observed = model.HasCurrentResult ? model.Result : null;
+                ObserveSubsetRecovery(original, observed);
+                if (saveObservation?.OperationId == original.OperationId && observed is not null) saveObservation = observed;
+            }
+            finally
+            {
+                if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
+                recoveryWindow = null;
+            }
         }
     }
 

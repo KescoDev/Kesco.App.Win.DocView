@@ -91,6 +91,45 @@ exceptions. New UI files are outside B's reserved whitelist. No shared style cha
 
 ## Capability and fidelity boundaries
 
+### A-DEV-01-C1 retention/admission contract (before correction)
+
+Review ADEV-R1 found that a later local/fax save could displace the sole root
+recovery handle. The pre-fix regression at `165d80b` uses real distinct P/Q fake
+results and reproduces all four Unknown/partial × local/fax paths (4 failures).
+Correction [task](../tasks/agent-a-subset-recovery-retention-corrections.md) has
+priority over the next migration stage. Apply [DIV-137](../legacy-divergences.md#div-137--последовательное-сохранение-с-доступным-восстановлением).
+
+The standalone root admits one originating save at a time. New local, fax and
+subset writes are refused **inside portable execution**, with a concise status,
+while its actual result is Unknown/partial/nonterminal or the subset companion
+has not been explicitly resolved. Buttons may remain invocable to explain the
+refusal; disabling a WPF button alone is not enforcement. Platform interactions
+also check the same hold before creating a new save window. Recovery, reopen,
+draft review and close remain available through their existing owners.
+
+The hold releases on an exact complete or Aborted result (or actual no-effect
+pre-admission NotStarted/Rejected receipt with Accepted phase, no identities or
+completed steps), **and**, for a subset, only after its explicit remainder
+disposition has resolved. A completed first receipt alone does not release the
+companion hold. Closing/cancelling a window, null recovery, missing proof, cleanup
+failure and runtime reopen do not resolve it. An unknown second stays pinned in
+the independently accessible remainder continuation until verified completion.
+No generic recovery store, guessed identity, content replay or server change.
+
+Every save/recovery observation is captured before HWND/model cleanup, including
+ordinary/fax late results. Failed cleanup cannot strand the handle. Cancellation
+without a new result retains the last observation; recovery must match its exact
+operation/backend/requirements/identities and monotonic completed steps. A new
+Q can start only after P and its companion are resolved; actual Cancel/null Q
+then leaves the previous completed observation accessible.
+
+Add P→Q regression local/UNC with First response-loss, refused Q before and after
+reopen/partial recovery and first completion, cancelled remainder, exact explicit
+completion/disposition, then actual successful Q and cancelled next review. Check
+canonical identities and publication count (seed + P + Q = 3), source hash and
+actual root/worker exit. Repeat the unchanged 14 cases alongside the new cases;
+one full unfiltered opt-in suite and discovery reconciliation follow.
+
 Unknown-first GUI exposed retained preparation blocking stand shutdown transfer:
 the selected working output stays owned until completion, even though stand
 staging already owns an independent durable copy. Add a **stand-only** shutdown

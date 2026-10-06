@@ -8,7 +8,7 @@ this launch. Native source/SQL protocols remain disabled; no schema/import/fixtu
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-subset-ui-'+[guid]::NewGuid().ToString('N'))),
     [switch]$ScenarioWorker,[switch]$Unc=($env:DOCVIEW_SUBSET_UI_UNC -eq '1'),
-    [ValidateSet('Save','Discard','Copy','UnknownFirst','UnknownSecond','CloseChooser','CloseSave','CloseConfirm','CloseSubmit')]
+    [ValidateSet('Save','Discard','Copy','UnknownFirst','UnknownSecond','InterleavedFirst','CloseChooser','CloseSave','CloseConfirm','CloseSubmit')]
     [string]$Case=$(if($env:DOCVIEW_SUBSET_UI_CASE){$env:DOCVIEW_SUBSET_UI_CASE}else{'Save'}))
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -75,6 +75,13 @@ function CloseEditor{
         if((Window 'Editor.Draft.Window') -ne 0){$script:handle=Window 'Editor.Draft.Window';Act 'invoke' 'Editor.Draft.Discard';Wait {(Window 'Save.Subset.Editor.Window') -eq 0} 'explicit original draft discard drains editor'}
     }
 }
+function Catalog{Get-Content (Join-Path $env:TEMP ('docview-save-simulator-'+$scope+'\catalog.bin')) -Raw -Encoding UTF8 | ConvertFrom-Json}
+function RefuseNew([string]$Checkpoint){
+    $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.New'
+    Wait {(Find 'Save.Stand.Status').Current.Name -match 'Новое сохранение недоступно'} 'portable admission explains refusal'
+    if((Window 'Save.New.Window') -ne 0 -or @( (Catalog).Operations).Count -ne 2){throw 'New save displaced unresolved P or published Q'}
+    Snapshot $Checkpoint
+}
 try{
     $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf';$hash=(Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash
     $scope=[guid]::NewGuid().ToString('N')
@@ -82,13 +89,14 @@ try{
     $info.Arguments=if($Unc){'--demo-save-unc'}else{'--demo-save'};$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
     $info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false';$info.EnvironmentVariables['DOCVIEW_SAVE_SUBSET_SCOPE']=$scope
-    $info.EnvironmentVariables['DOCVIEW_SAVE_SUBSET_RESPONSE_LOSS']=switch($Case){'UnknownFirst'{'First'}'UnknownSecond'{'Second'}default{'None'}}
+    $info.EnvironmentVariables['DOCVIEW_SAVE_SUBSET_RESPONSE_LOSS']=switch($Case){'UnknownFirst'{'First'}'InterleavedFirst'{'First'}'UnknownSecond'{'Second'}default{'None'}}
     $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {($script:handle=Window 'Save.Stand.Window') -ne 0} 'stand root created' 60
     Wait {(Find 'Save.Stand.New').Current.IsEnabled} 'stand initialized' 50
     Act 'invoke' 'Save.Stand.New';SaveForm $true
     Wait {(Window 'Save.New.Window') -eq 0} 'seed complete save closes actual form' 60
+    if($Case -eq 'InterleavedFirst'){$seedOperation=@((Catalog).Operations)[0].OperationId}
     $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.OpenSaved'
     Wait {(Window 'Save.Subset.Editor.Window') -ne 0} 'saved image opened in shared editor' 50
     Wait {(Find 'Save.Stand.SavePart').Current.IsEnabled} 'real multi-page graph is ready' 50
@@ -118,29 +126,56 @@ try{
                 $script:handle=Window 'Save.Stand.Window';TrackDecoders;Act 'close' ''
             }
             else{
-                if($Case -eq 'UnknownFirst'){
+                if($Case -in @('UnknownFirst','InterleavedFirst')){
                     Wait {(Find 'Save.New.Status').Current.Name -eq 'Результат сохранения не подтверждён. Выполните проверку.' -and
                         (Find 'Save.New.Recover').Current.IsEnabled -and -not (Find 'Save.New.Accept').Current.IsEnabled} 'first unknown observation displayed' 60
                     Snapshot '05-first-unknown';Act 'close' '';Wait {(Window 'Save.New.Window') -eq 0} 'uncertain first form closes without replay'
                     $script:handle=Window 'Save.Stand.Window';if((Find 'Save.Stand.Remainder').Current.IsEnabled){throw 'Unknown first admitted remainder'}
+                    if($Case -eq 'InterleavedFirst'){
+                        $firstOperation=@((Catalog).Operations | Where-Object OperationId -ne $seedOperation)
+                        if($firstOperation.Count -ne 1){throw 'First exact publication is absent'}
+                        $firstOperation=$firstOperation[0]
+                        RefuseNew '05a-new-save-refused-before-reopen'
+                    }
                     Act 'invoke' 'Save.Stand.Reopen';Wait {(Find 'Save.Stand.Recovery').Current.IsEnabled} 'same-scope runtime reopened readonly' 50
+                    if($Case -eq 'InterleavedFirst'){RefuseNew '05b-new-save-refused-after-reopen'}
                     Act 'invoke' 'Save.Stand.Recovery';Wait {($script:handle=Window 'Save.Recovery.Window') -ne 0} 'exact first recovery opened'
                     Act 'invoke' 'Save.Recovery.Refresh';Wait {(Find 'Save.Recovery.Continue').Current.IsEnabled} 'actual missing first groups recovered' 50
+                    if($Case -eq 'InterleavedFirst'){
+                        $firstIdentities='Документ: '+$firstOperation.Identities.DocumentId+'; изображение: '+$firstOperation.Identities.ImageId
+                        if((Find 'Save.Recovery.Identities').Current.Name -ne $firstIdentities){throw 'Recovery selected a different publication'}
+                        Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'partial readonly P closes without losing handle'
+                        RefuseNew '05c-new-save-refused-after-partial-recovery'
+                        Act 'invoke' 'Save.Stand.Recovery';Wait {($script:handle=Window 'Save.Recovery.Window') -ne 0} 'same partial P recovery reopened'
+                        Act 'invoke' 'Save.Recovery.Refresh';Wait {(Find 'Save.Recovery.Continue').Current.IsEnabled} 'same P missing groups checked again' 50
+                        if((Find 'Save.Recovery.Identities').Current.Name -ne $firstIdentities){throw 'Partial reopen changed exact identities'}
+                    }
                     Act 'invoke' 'Save.Recovery.Continue';Wait {($script:handle=Window 'Save.Completion.Window') -ne 0} 'fresh completion approval opened'
+                    if($Case -eq 'InterleavedFirst'){
+                        Act 'invoke' 'Save.Completion.Cancel';Wait {(Window 'Save.Completion.Window') -eq 0} 'cancelled P approval retains uncertainty'
+                        $script:handle=Window 'Save.Recovery.Window';Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'cancelled completion view closes'
+                        RefuseNew '05d-new-save-refused-after-cancelled-completion'
+                        Act 'invoke' 'Save.Stand.Recovery';Wait {($script:handle=Window 'Save.Recovery.Window') -ne 0} 'exact P recovery after cancelled approval'
+                        Act 'invoke' 'Save.Recovery.Refresh';Wait {(Find 'Save.Recovery.Continue').Current.IsEnabled} 'same P completion remains available' 50
+                        Act 'invoke' 'Save.Recovery.Continue';Wait {($script:handle=Window 'Save.Completion.Window') -ne 0} 'fresh explicit P approval repeated'
+                    }
                     Act 'invoke' 'Save.Completion.Accept';Wait {(Window 'Save.Completion.Window') -eq 0} 'approved completion closes'
                     $script:handle=Window 'Save.Recovery.Window';Wait {(Find 'Save.Recovery.Status').Current.Name -match 'обязательные действия завершены'} 'original first result completed' 50
+                    if($Case -eq 'InterleavedFirst' -and (Find 'Save.Recovery.Identities').Current.Name -ne $firstIdentities){throw 'Completion changed P identities'}
                     Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'recovery drains';$checks.Add('first unknown retained; runtime reopen readonly; original completion without first resubmit')
+                    if($Case -eq 'InterleavedFirst'){RefuseNew '05e-new-save-refused-until-remainder-disposition'}
                 }else{Wait {(Window 'Save.New.Window') -eq 0} 'first selected save actually completes' 60}
                 $script:handle=Window 'Save.Stand.Window';Wait {(Find 'Save.Stand.Remainder').Current.IsEnabled} 'confirmed retained remainder enabled'
                 Act 'invoke' 'Save.Stand.Remainder';Wait {($script:handle=Window 'Save.Remainder.Window') -ne 0} 'source-layout remainder decisions opened'
                 Wait {(Find 'Save.Remainder.Discard').Current.IsEnabled} 'fresh first proof checked';Snapshot '06-remainder'
-                if($Case -eq 'Discard'){
+                if($Case -in @('Discard','InterleavedFirst')){
                     Act 'invoke' 'Save.Remainder.Cancel';Wait {(Window 'Save.Remainder.Window') -eq 0} 'cancelled remainder retains owner without effects'
+                    if($Case -eq 'InterleavedFirst'){RefuseNew '06a-new-save-refused-after-cancelled-remainder'}
                     $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.Remainder';Wait {($script:handle=Window 'Save.Remainder.Window') -ne 0} 'same retained remainder reopened'
                     Wait {(Find 'Save.Remainder.Discard').Current.IsEnabled} 'reopened first proof checked'
                     $checks.Add('cancelled remainder reopened without first save replay')
                 }
-                if($Case -in @('Discard','Copy','UnknownFirst')){
+                if($Case -in @('Discard','Copy','UnknownFirst','InterleavedFirst')){
                     Act 'select' 'Save.Remainder.Discard';if($Case -eq 'Copy'){Act 'toggle' 'Save.Remainder.Copy'}
                     Act 'invoke' 'Save.Remainder.Accept'
                     Wait {(Find 'Save.Remainder.Cancel').Current.Name -eq 'Закрыть'} 'explicit discard/copy acknowledgment and cleanup completed' 60
@@ -192,6 +227,21 @@ try{
                 }
                 if($Case -ne 'CloseConfirm'){
                     Act 'invoke' 'Save.Remainder.Cancel';Wait {(Window 'Save.Remainder.Window') -eq 0} 'resolved remainder window actually closes'
+                    if($Case -eq 'InterleavedFirst'){
+                        $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.New';SaveForm $true
+                        Wait {(Window 'Save.New.Window') -eq 0} 'actual Q is admitted only after P and remainder resolve' 60
+                        $operations=@((Catalog).Operations)
+                        $second=@($operations | Where-Object {$_.OperationId -ne $seedOperation -and $_.OperationId -ne $firstOperation.OperationId})
+                        if($operations.Count -ne 3 -or $second.Count -ne 1){throw 'Expected exactly one new Q without replay of P'}
+                        $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.New';Wait {($script:handle=Window 'Save.New.Window') -ne 0} 'next permitted review can be cancelled'
+                        Act 'close' '';Wait {(Window 'Save.New.Window') -eq 0} 'cancelled next save creates no new operation'
+                        $script:handle=Window 'Save.Stand.Window';Act 'invoke' 'Save.Stand.Recovery';Wait {($script:handle=Window 'Save.Recovery.Window') -ne 0} 'cancelled later review preserves Q recovery'
+                        Act 'invoke' 'Save.Recovery.Refresh';Wait {(Find 'Save.Recovery.Status').Current.Name -match 'обязательные действия завершены'} 'exact completed Q recovered readonly' 50
+                        $secondIdentities='Документ: '+$second[0].Identities.DocumentId+'; изображение: '+$second[0].Identities.ImageId
+                        if((Find 'Save.Recovery.Identities').Current.Name -ne $secondIdentities){throw 'Recovery after cancelled next review did not retain Q'}
+                        Snapshot '10-distinct-q-after-resolution';Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'Q recovery actually closes'
+                        $checks.Add('P survives refused interleaved Q, partial/cancel/reopen; explicit P and remainder resolution admits distinct Q exactly once')
+                    }
                     CloseEditor;$script:handle=Window 'Save.Stand.Window';TrackDecoders;Act 'close' ''
                 }
             }
@@ -202,13 +252,17 @@ try{
     if((Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash -ne $hash){throw 'Original source changed'}
     $catalog=Get-Content (Join-Path $env:TEMP ('docview-save-simulator-'+$scope+'\catalog.bin')) -Raw -Encoding UTF8 | ConvertFrom-Json
     $images=@($catalog.Images | ForEach-Object {$_.Metadata})
-    $expectedOperations=switch($Case){'Save'{3}'UnknownSecond'{3}'CloseChooser'{1}'CloseSave'{1}'CloseSubmit'{0}default{2}}
+    $expectedOperations=switch($Case){'Save'{3}'UnknownSecond'{3}'InterleavedFirst'{3}'CloseChooser'{1}'CloseSave'{1}'CloseSubmit'{0}default{2}}
     if($expectedOperations -gt 0 -and @($catalog.Operations).Count -ne $expectedOperations){throw 'Archive operation count indicates missing or repeated dispatch'}
     if($Case -in @('Save','UnknownSecond')){
         if(@($images | Where-Object Pages -eq 1).Count -ne 1 -or @($images | Where-Object Pages -eq 2).Count -ne 1){throw 'Actual selected/remainder page composition changed'}
     }
     if($Case -in @('Discard','Copy','UnknownFirst')){
         if(@($images | Where-Object Pages -eq 1).Count -ne 1 -or @($images | Where-Object Pages -eq 3).Count -ne 1){throw 'Original was changed by private discard/copy'}
+    }
+    if($Case -eq 'InterleavedFirst'){
+        if(@($images | Where-Object Pages -eq 1).Count -ne 1 -or @($images | Where-Object Pages -eq 3).Count -ne 2){throw 'Interleaved P/Q changed original or replayed subset'}
+        Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'interleaved-identities.json') ([pscustomobject]@{First=$firstOperation;Next=$second[0];Operations=$catalog.Operations;SourceUnchanged=$true})
     }
     $checks.Add('actual private catalog counts and selected/original page metadata checked after process exit')
     $checks.Add('unchanged source; actual root exit zero; tracked workers exit without forced cleanup')

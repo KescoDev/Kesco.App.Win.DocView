@@ -7,8 +7,8 @@ param([Parameter(Mandatory)][string]$ArtifactDirectory)
 $ErrorActionPreference='Stop'
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $rows=[Collections.Generic.List[object]]::new()
-$cases=@('Save','Discard','Copy','UnknownFirst','UnknownSecond','CloseChooser','CloseSave','CloseConfirm','CloseSubmit')
-$uncCases=@('Save','Discard','Copy','UnknownFirst','UnknownSecond')
+$cases=@('Save','Discard','Copy','UnknownFirst','UnknownSecond','CloseChooser','CloseSave','CloseConfirm','CloseSubmit','InterleavedFirst')
+$uncCases=@('Save','Discard','Copy','UnknownFirst','UnknownSecond','InterleavedFirst')
 try{
     foreach($stand in @('local','unc')){
         foreach($case in $(if($stand -eq 'local'){$cases}else{$uncCases})){
@@ -19,10 +19,10 @@ try{
             $rows.Add([pscustomobject]@{Stand=$stand;Case=$case;Success=$true;NativeExitCode=$receipt.NativeExitCode})
         }
     }
-    [pscustomobject]@{Success=$true;Expected=14;Completed=$rows.Count;Scenarios=$rows;ProductionParity=$false} |
+    [pscustomobject]@{Success=$true;Expected=16;Completed=$rows.Count;Scenarios=$rows;ProductionParity=$false} |
         ConvertTo-Json -Depth 6 | Set-Content (Join-Path $ArtifactDirectory 'matrix.json') -Encoding UTF8
 }catch{
-    [pscustomobject]@{Success=$false;Expected=14;Completed=$rows.Count;Scenarios=$rows;Failure=[string]$_} |
+    [pscustomobject]@{Success=$false;Expected=16;Completed=$rows.Count;Scenarios=$rows;Failure=[string]$_} |
         ConvertTo-Json -Depth 6 | Set-Content (Join-Path $ArtifactDirectory 'matrix.json') -Encoding UTF8
     throw
 }

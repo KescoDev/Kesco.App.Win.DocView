@@ -18,6 +18,10 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     bool CanOpenRemainder => false;
     /// <summary>Actual subset observation retained even when window cleanup fails after submission.</summary>
     DocumentSaveResult? SubsetResult => null;
+    /// <summary>Last actual originating local/fax/subset observation, captured before child cleanup; recovery preserves its exact identity.</summary>
+    DocumentSaveResult? SaveObservation => null;
+    /// <summary>A subset companion still needs explicit disposition, including unknown first/second results and failed cleanup.</summary>
+    bool HasPendingRemainder => false;
     /// <summary>Initialized composition remains available for new actions.</summary>
     bool IsAvailable { get; }
     /// <summary>Current availability changed on the owning presentation context.</summary>
@@ -61,30 +65,27 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     {
         this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction)); this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         InitializeCommand = Command(async ct => { await interaction.InitializeAsync(ct); initialized = true; Status = "Стенд подключён. Выберите действие."; }, () => !initialized);
-        SaveLocalCommand = Command(async ct => Saved(await interaction.SaveLocalAsync(ct)), () => initialized && interaction.IsAvailable);
+        SaveLocalCommand = Command(ct => WriteAsync(interaction.SaveLocalAsync, ct), () => initialized && interaction.IsAvailable);
         OpenFaxCommand = Command(async ct => { if (await interaction.OpenFaxAsync(ct)) Status = "Тестовый факс открыт."; }, () => initialized && interaction.IsAvailable);
-        SaveFaxCommand = Command(async ct => Saved(await interaction.SaveFaxAsync(ct)), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
+        SaveFaxCommand = Command(ct => WriteAsync(interaction.SaveFaxAsync, ct), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
         OpenSavedCommand = Command(async ct =>
         {
             if (await interaction.OpenSavedAsync(LastSaveResult!, ct)) Status = "Сохранённое изображение открыто в редакторе.";
         }, () => initialized && interaction.IsAvailable && LastSaveResult?.IsComplete == true);
-        SavePartCommand = Command(async ct =>
-        {
-            try { Saved(await interaction.SavePartAsync(ct)); }
-            finally { if (interaction.SubsetResult is { } result) Saved(result); }
-        },
+        SavePartCommand = Command(ct => WriteAsync(interaction.SavePartAsync, ct, subset: true),
             () => initialized && interaction.IsAvailable && interaction.CanSavePart);
         RemainderCommand = Command(ct => interaction.OpenRemainderAsync(ct),
             () => initialized && interaction.IsAvailable && interaction.CanOpenRemainder);
         RecoverCommand = Command(async ct =>
         {
             var captured = LastSaveResult ?? throw new InvalidOperationException("No actual save observation exists.");
-            var observed = await interaction.RecoverAsync(captured, ct);
-            if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend ||
-                observed.Required != captured.Required || captured.Identities is not null && observed.Identities != captured.Identities ||
-                (observed.Completed & captured.Completed) != captured.Completed))
-                throw new InvalidDataException("Recovery escaped original result.");
-            Saved(observed);
+            DocumentSaveResult? observed;
+            try { observed = await interaction.RecoverAsync(captured, ct); }
+            finally
+            {
+                if (interaction.SaveObservation is { } retained) ObserveRecovery(captured, retained);
+            }
+            ObserveRecovery(captured, observed);
         }, () => initialized && interaction.IsAvailable && LastSaveResult is not null);
         ReopenCommand = Command(async ct =>
         {
@@ -92,6 +93,16 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
             else Status = "Переоткрытие отменено. Черновики сохранены.";
         }, () => initialized && LastSaveResult is not null);
         interaction.Changed += InteractionChanged;
+    }
+
+    /// <summary>Validates exact monotonic recovery, including an observation returned only through failed platform cleanup.</summary>
+    private void ObserveRecovery(DocumentSaveResult captured, DocumentSaveResult? observed)
+    {
+        if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend ||
+            observed.Required != captured.Required || captured.Identities is not null && observed.Identities != captured.Identities ||
+            (observed.Completed & captured.Completed) != captured.Completed))
+            throw new InvalidDataException("Recovery escaped original result.");
+        Saved(observed);
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -118,6 +129,33 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     /// <summary>Owned runtime restart retains the original handle and private evidence.</summary>
     public AsyncUiCommand ReopenCommand { get; }
 
+    /// <summary>True only for a confirmed complete or proven no-effect observation; positive identities/Cancel alone never release recovery.</summary>
+    /// <remarks>Shared by the portable root and stand adapter's direct-call admission. Does not probe or mutate a journal.
+    /// A subset companion has its own explicit resolution requirement in addition to this originating result.</remarks>
+    public static bool IsResolvedObservation(DocumentSaveResult? result) => result is null || result.IsComplete ||
+        result is
+        {
+            Outcome: DocumentSaveOutcome.NotStarted or DocumentSaveOutcome.Rejected,
+            Phase: DocumentSavePhase.Accepted or DocumentSavePhase.Aborted, Identities: null, Completed: DocumentSaveRequiredSteps.None
+        };
+
+    /// <summary>Refuses displacement before invoking any platform write; every returned/late observation is retained before cleanup errors propagate.</summary>
+    /// <remarks>Runs on the serialized presentation context. Recovery/reopen/close bypass this admission gate;
+    /// no new owner, publication or retry is created while an originating result/companion needs resolution.</remarks>
+    private async Task WriteAsync(Func<CancellationToken, Task<DocumentSaveResult?>> write, CancellationToken token, bool subset = false)
+    {
+        if (!IsResolvedObservation(LastSaveResult) || interaction.HasPendingRemainder)
+        {
+            Status = "Новое сохранение недоступно. Проверьте предыдущее сохранение и завершите работу с остатком, если он есть.";
+            return;
+        }
+        try { Saved(await write(token)); }
+        finally
+        {
+            if ((interaction.SaveObservation ?? (subset ? interaction.SubsetResult : null)) is { } retained && !ReferenceEquals(retained, LastSaveResult)) Saved(retained);
+        }
+    }
+
     private AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> available) => new(async (_, token) =>
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
@@ -132,6 +170,8 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     {
         if (result is null) { Status = LastSaveResult is null ? "Окно сохранения закрыто." : "Окно закрыто. Предыдущая попытка доступна для проверки."; return; }
         if (result.OperationId == Guid.Empty) throw new InvalidDataException("Actual operation identity is absent.");
+        if (LastSaveResult is { } previous && previous.OperationId != result.OperationId && !IsResolvedObservation(previous))
+            throw new InvalidDataException("An unresolved recovery handle cannot be displaced.");
         LastSaveResult = result;
         Status = result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
             result.Outcome == DocumentSaveOutcome.OutcomeUnknown ? "Результат сохранения не подтверждён. Проверьте сохранение…" :

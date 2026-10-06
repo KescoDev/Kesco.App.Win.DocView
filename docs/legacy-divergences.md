@@ -3114,3 +3114,32 @@ FullTargetPathLimitIsAnExplicitGateEvenWhenTheComponentFitsWindows.
 G-OPTIONS/G-DESTINATION/G-GUI остаются в
 [assignment](features/agent-a-b14-release-gate-evidence-assignment.md);
 UNC/cloud/removable/long-path/hostile ancestor/crash/production parity не заявляются.
+
+## DIV-137 — Последовательное сохранение с доступным восстановлением
+
+Решение агента 06.10.2026 по делегированию любого DIV, до исправления ADEV-R1.
+Legacy Document gitlink `cde65781b44a50b6abeef150baec2e23688e6cbd`,
+`Controls/DocControl.cs:2019–2237` SaveNew/SavePart: продолжение остатка следует
+за успешным сохранением; legacy не имеет современного точного Unknown recovery.
+Новый standalone root держал P в subsetResult, но новое обычное/fax сохранение Q
+заменяло LastSaveResult, единственный доступный root recovery handle.
+
+Решение: в standalone root отказать новой local/fax/subset записи, пока прежнее
+сохранение не получило подтверждённое полное/Aborted состояние либо безопасный
+pre-admission отказ, и пока его остаток не разрешён явно. Отказ объяснять в status
+и проверять при исполнении portable команды и платформенного взаимодействия.
+Recovery/reopen/закрытие/существующее explicit completion доступны; Cancel/null,
+ошибка cleanup и отсутствие proof hold не снимают. Положительные ID не являются
+разрешением; точное восстановление не повторяет Submit. Наблюдения ordinary/fax,
+как subset, удерживаются до cleanup. После разрешения новая запись вновь доступна.
+
+Наблюдаемое отличие: временное ограничение нового сохранения в тестовом root вместо
+потери доступного recovery пути. Нет нового общего журнала/UI браузера, save engine
+или автоматического выбора/завершения. Второй результат и независимая копия остаются
+у существующих владельцев. Это решение агента, не отдельное одобрение пользователя.
+
+DataAccess: исключительно клиентские admission/владение/status; SQL, server-visible
+read/write patterns, поля, процедуры, транзакции и production gates не меняются.
+Проверка: pre-fix 4/4 failures `165d80b`, portable interleaved local/fax и
+late-result/cleanup/cancel/reopen, real-worker local/marked UNC P→Q вместе с полной
+14-case матрицей; точные результаты — в correction handoff после прогона.

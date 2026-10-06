@@ -52,6 +52,13 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
     /// <inheritdoc />
     public DocumentSaveResult? SubsetResult => subsetResult;
     /// <inheritdoc />
+    public bool HasPendingRemainder => subsetResult is not null && !remainderResolved &&
+        !(subsetResult is
+        {
+            Outcome: DocumentSaveOutcome.NotStarted or DocumentSaveOutcome.Rejected,
+            Phase: DocumentSavePhase.Accepted, Identities: null, Completed: DocumentSaveRequiredSteps.None
+        });
+    /// <inheritdoc />
     public bool CanCompleteSecond => IsAvailable;
     /// <inheritdoc />
     public async Task CompleteSecondAsync(DocumentSaveResult original, CancellationToken token)
@@ -111,6 +118,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
     public async Task<DocumentSaveResult?> SavePartAsync(CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        RequireWriteAdmission();
         if (!CanSavePart) throw new InvalidOperationException("A current multi-page editor with no pending remainder is required.");
         subsetResult = null; remainderResolved = false;
         var editor = savedEditor!.ViewModel;

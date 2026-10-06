@@ -14,7 +14,13 @@ tools/validation/subset-desktop/Invoke-SubsetDesktopMatrix.ps1 -ArtifactDirector
 ```
 
 Cases: Save, Discard, Copy, UnknownFirst, UnknownSecond, CloseChooser, CloseSave,
-CloseConfirm, CloseSubmit. Unknown cases inject only response loss via the existing
+CloseConfirm, CloseSubmit, InterleavedFirst. The complete matrix retains all prior
+14 cases and adds InterleavedFirst local/UNC (16 total). The new regression tries
+Q while P is unknown, after reopen, partial recovery, cancelled completion and
+completed P with retained remainder; no Q window/publication is admitted. After
+explicit disposition, actual Q succeeds once; a cancelled subsequent review
+retains Q recovery. Exact canonical identities/counts remain private evidence.
+Unknown cases inject only response loss via the existing
 stand callback; actual encoding, publication, journal, recovery and ownership stay
 real. UnknownSecond includes cancelled/fresh explicit completion approval after
 readonly same-scope reopen. CloseSubmit requires an actually active owned worker.
