@@ -37,6 +37,8 @@ internal sealed class DocumentSaveStandWindow : Window
         Add("Сохранить документ…", "New", model.SaveLocalCommand); Add("Открыть тестовый факс…", "OpenFax", model.OpenFaxCommand);
         Add("Сохранить факс…", "SaveFax", model.SaveFaxCommand); Add("Подключить стенд", "Initialize", model.InitializeCommand);
         Add("Проверить сохранение…", "Recovery", model.RecoverCommand); Add("Переоткрыть стенд", "Reopen", model.ReopenCommand);
+        Add("Открыть сохранённое…", "OpenSaved", model.OpenSavedCommand); Add("Сохранить часть…", "SavePart", model.SavePartCommand);
+        Add("Остаток…", "Remainder", model.RemainderCommand);
         root.Children.Add(new TextBlock { Text = "Сохранение документов и работа с тестовым факсом", Margin = new Thickness(16), FontSize = 18 });
         Loaded += async (_, _) => await model.InitializeCommand.ExecuteAsync();
         void Add(string caption, string id, AsyncUiCommand command)

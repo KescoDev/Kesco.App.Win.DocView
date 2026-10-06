@@ -12,6 +12,12 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
 {
     /// <summary>Displayed acquisition can currently capture SaveAll.</summary>
     bool CanSaveFax { get; }
+    /// <summary>Current archived editor can capture a proper subset and no prior remainder awaits disposition.</summary>
+    bool CanSavePart => false;
+    /// <summary>An exact completed subset receipt has an unresolved retained remainder.</summary>
+    bool CanOpenRemainder => false;
+    /// <summary>Actual subset observation retained even when window cleanup fails after submission.</summary>
+    DocumentSaveResult? SubsetResult => null;
     /// <summary>Initialized composition remains available for new actions.</summary>
     bool IsAvailable { get; }
     /// <summary>Current availability changed on the owning presentation context.</summary>
@@ -24,6 +30,12 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<bool> OpenFaxAsync(CancellationToken token);
     /// <summary>Captures displayed acquisition and observes save review until actual close.</summary>
     Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
+    /// <summary>Opens only the exact image supplied by a complete originating standalone receipt.</summary>
+    Task<bool> OpenSavedAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Owns stable-page selection and the existing save review, retaining the actual first result.</summary>
+    Task<DocumentSaveResult?> SavePartAsync(CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Owns the exact first-operation remainder decision; closure alone does not discard it.</summary>
+    Task OpenRemainderAsync(CancellationToken token) => throw new NotSupportedException();
     /// <summary>Observes exact-result recovery; null means no new coordinator observation, preserving the root's historical handle.</summary>
     Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException("Recovery view is unavailable.");
     /// <summary>Reopens the same captured runtime scope after draft review; never submits content or discovers operations.</summary>
@@ -52,6 +64,18 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         SaveLocalCommand = Command(async ct => Saved(await interaction.SaveLocalAsync(ct)), () => initialized && interaction.IsAvailable);
         OpenFaxCommand = Command(async ct => { if (await interaction.OpenFaxAsync(ct)) Status = "Тестовый факс открыт."; }, () => initialized && interaction.IsAvailable);
         SaveFaxCommand = Command(async ct => Saved(await interaction.SaveFaxAsync(ct)), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
+        OpenSavedCommand = Command(async ct =>
+        {
+            if (await interaction.OpenSavedAsync(LastSaveResult!, ct)) Status = "Сохранённое изображение открыто в редакторе.";
+        }, () => initialized && interaction.IsAvailable && LastSaveResult?.IsComplete == true);
+        SavePartCommand = Command(async ct =>
+        {
+            try { Saved(await interaction.SavePartAsync(ct)); }
+            finally { if (interaction.SubsetResult is { } result) Saved(result); }
+        },
+            () => initialized && interaction.IsAvailable && interaction.CanSavePart);
+        RemainderCommand = Command(ct => interaction.OpenRemainderAsync(ct),
+            () => initialized && interaction.IsAvailable && interaction.CanOpenRemainder);
         RecoverCommand = Command(async ct =>
         {
             var captured = LastSaveResult ?? throw new InvalidOperationException("No actual save observation exists.");
@@ -81,6 +105,12 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     public AsyncUiCommand OpenFaxCommand { get; }
     /// <summary>Owns current shared acquisition capture and save review.</summary>
     public AsyncUiCommand SaveFaxCommand { get; }
+    /// <summary>Opens the exact complete result in the shared stand editor, never an assumed positive ID.</summary>
+    public AsyncUiCommand OpenSavedCommand { get; }
+    /// <summary>Owns the source page chooser and first subset save through actual window closure.</summary>
+    public AsyncUiCommand SavePartCommand { get; }
+    /// <summary>Opens or reopens the retained remainder without repeating the first save.</summary>
+    public AsyncUiCommand RemainderCommand { get; }
     /// <summary>One captured actual observation, retained across cancelled windows and runtime reopening.</summary>
     public DocumentSaveResult? LastSaveResult { get; private set; }
     /// <summary>Opens checking for the original result, without a new source/save request.</summary>
@@ -112,7 +142,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     private void Notify()
     {
         ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
-        foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, RecoverCommand, ReopenCommand })
+        foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, OpenSavedCommand, SavePartCommand, RemainderCommand, RecoverCommand, ReopenCommand })
             if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged);
     }
     /// <summary>View callback failures cannot leave admission busy forever or bypass the root's owned close observation.</summary>
@@ -137,13 +167,14 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         try
         {
             await Task.WhenAll(InitializeCommand.ExecutionTask, SaveLocalCommand.ExecutionTask, OpenFaxCommand.ExecutionTask, SaveFaxCommand.ExecutionTask,
-                RecoverCommand.ExecutionTask, ReopenCommand.ExecutionTask);
+                OpenSavedCommand.ExecutionTask, SavePartCommand.ExecutionTask, RemainderCommand.ExecutionTask, RecoverCommand.ExecutionTask, ReopenCommand.ExecutionTask);
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             var decision = await interaction.PrepareShutdownAsync(deadline.Token);
             if (!decision.Allowed) { Status = decision.Error.Length == 0 ? "Закрытие отменено. Черновик сохранён." : decision.Error; return; }
             await interaction.DisposeAsync(); interaction.Changed -= InteractionChanged;
             await InitializeCommand.DisposeAsync(); await SaveLocalCommand.DisposeAsync(); await OpenFaxCommand.DisposeAsync(); await SaveFaxCommand.DisposeAsync();
             await RecoverCommand.DisposeAsync(); await ReopenCommand.DisposeAsync();
+            await OpenSavedCommand.DisposeAsync(); await SavePartCommand.DisposeAsync(); await RemainderCommand.DisposeAsync();
             closed = true; allowed = true;
         }
         catch (Exception failure) { Failure(failure); Status = "Стенд не закрыт. Разрешите незавершённые действия и повторите закрытие."; }

@@ -47,6 +47,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     private readonly ILogger logger;
     private readonly DocumentSaveRemainderReplacement? replacement;
     private readonly IDocumentSaveRemainderReplacementInteraction? replacementInteraction;
+    private readonly bool firstAborted;
     private CancellationTokenSource? active;
     private DocumentDetachedCopy? pendingCopy;
     private Task? shutdown;
@@ -55,13 +56,18 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     /// <summary>Captures one first-operation identity without IO, lease transfer or automatic default action.</summary>
     public DocumentSaveRemainderViewModel(Guid firstOperationId, DocumentSaveRemainders remainders,
         ILogger<DocumentSaveRemainderViewModel> logger, IDocumentSaveRemainderCopyHost? host = null,
-        DocumentSaveRemainderReplacement? replacement = null, IDocumentSaveRemainderReplacementInteraction? replacementInteraction = null)
+        DocumentSaveRemainderReplacement? replacement = null, IDocumentSaveRemainderReplacementInteraction? replacementInteraction = null,
+        DocumentSaveResult? firstObservation = null)
     {
         if (firstOperationId == Guid.Empty) throw new ArgumentException("Missing first-save identity.");
         FirstOperationId = firstOperationId; this.remainders = remainders ?? throw new ArgumentNullException(nameof(remainders));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger)); this.host = host;
         if ((replacement is null) != (replacementInteraction is null)) throw new ArgumentException("Incomplete second-save interaction composition.");
         this.replacement = replacement; this.replacementInteraction = replacementInteraction;
+        if (firstObservation is not null && (firstObservation.OperationId != firstOperationId ||
+            firstObservation.Phase != DocumentSavePhase.Aborted)) throw new ArgumentException("Only the exact aborted first observation is supported here.");
+        firstAborted = firstObservation is not null;
+        if (firstAborted) Choice = DocumentSaveRemainderChoice.DontSave;
         LoadCommand = new((_, ct) => LoadAsync(ct), logger, _ => !closing && !IsBusy && !Resolved);
         ApplyCommand = new((_, ct) => ApplyAsync(ct), logger, _ => CanApply);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger, _ => !closing && !Resolved && !IsBusy && SecondSubmitted && !SecondKnownNoEffects && SecondResult?.IsComplete != true);
@@ -82,20 +88,20 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     /// <summary>True only after private remainder cleanup completes, without altering the first saved document.</summary>
     public bool Resolved { get; private set; }
     /// <summary>Stand second-save capability only; unproven native/local replacement never becomes available through this flag.</summary>
-    public bool CanSave => replacement is not null;
+    public bool CanSave => !firstAborted && replacement is not null;
     /// <summary>Actual second-submit barrier; it pins readonly recovery rather than another source overwrite.</summary>
     public bool SecondSubmitted { get; private set; }
     /// <summary>Observed distinct second result; its failure never rewrites the successful first result.</summary>
     public DocumentSaveResult? SecondResult { get; private set; }
     /// <summary>Explicit independent copy requires the native preparer/renderer and a concrete owned window host.</summary>
-    public bool CanOpenCopy => remainders.CanOpenCopy && host is not null;
+    public bool CanOpenCopy => !firstAborted && remainders.CanOpenCopy && host is not null;
     /// <summary>Input may change only before actual copy handoff and while the owned action is idle.</summary>
     public bool CanChoose => !closing && !Resolved && !IsBusy && !CopyOpened &&
         (!SecondSubmitted || SecondKnownNoEffects);
     private bool SecondKnownNoEffects => SecondResult?.Phase == DocumentSavePhase.Aborted ||
         replacement?.HasConfirmedNoEffects(FirstOperationId) == true;
     /// <summary>Only available, confirmed decisions are executable; recovery cleanup never repeats a copied-window handoff.</summary>
-    public bool CanApply => !closing && !Resolved && !IsBusy && Remainder is not null &&
+    public bool CanApply => !closing && !Resolved && !IsBusy && (Remainder is not null || firstAborted) &&
         (Choice == DocumentSaveRemainderChoice.Save ? CanSave && (!SecondSubmitted || SecondResult?.IsComplete == true) :
             (!SecondSubmitted || CanChoose) && (!OpenCopy || CanOpenCopy || CopyOpened));
     /// <summary>Whether either observed command currently owns the interaction.</summary>
@@ -124,6 +130,11 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token); active = request;
         try
         {
+            if (firstAborted)
+            {
+                Status = "Первое сохранение отменено до отправки. Можно удалить только временный остаток.";
+                return;
+            }
             Remainder = await remainders.ReadConfirmedAsync(FirstOperationId, request.Token);
             if (replacement is not null)
             { SecondSubmitted = replacement.HasSubmitted(FirstOperationId); SecondResult = replacement.LastObserved(FirstOperationId); }
@@ -164,7 +175,8 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
                 pendingCopy = null; CopyOpened = true;
             }
             await remainders.DiscardAsync(FirstOperationId, request.Token);
-            Resolved = true; Status = CopyOpened ? "Копия открыта. Исходный файл не заменён." : "Исходный файл не заменён.";
+            Resolved = true; Status = firstAborted ? "Временный остаток удалён. Исходный файл не изменён." :
+                CopyOpened ? "Копия открыта. Исходный файл не заменён." : "Исходный файл не заменён.";
         }
         catch (OperationCanceledException)
         { Status = CopyOpened ? "Копия открыта. Обработку остатка нужно завершить." : "Действие отменено. Остаток удерживается."; }

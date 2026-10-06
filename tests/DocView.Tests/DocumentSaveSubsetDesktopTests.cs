@@ -1,0 +1,281 @@
+using System.Collections.Immutable;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace DocView.Tests;
+
+/// <summary>Portable subset composition checks, with real Application graph/preparation/copy ownership and deterministic dependency faults.</summary>
+public sealed class DocumentSaveSubsetDesktopTests
+{
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("0", "1")]
+    [InlineData("2", "1")]
+    [InlineData("1", "99")]
+    [InlineData("1", "3")]
+    public void InvalidOrWholeRangeCannotAcceptAndRawTextRemains(string from, string to)
+    {
+        var source = Snapshot(); var chooser = new DocumentSavePageSelectionViewModel(source, source.Pages[0].Id, []);
+        chooser.SetRange(from, to);
+        Assert.False(chooser.CanAccept); Assert.Equal(from, chooser.From); Assert.Equal(to, chooser.To);
+        Assert.Throws<InvalidOperationException>(() => chooser.Capture(EditingOutputFormat.Pdf));
+        Assert.Equal(7, source.Revision); Assert.True(source.IsDirty);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("1,0")]
+    [InlineData("1,4")]
+    [InlineData("1-2-3")]
+    [InlineData("1-3")]
+    public void InvalidOrAllMultipleDoesNotClipOrSave(string value)
+    {
+        var source = Snapshot(); var chooser = new DocumentSavePageSelectionViewModel(source, source.Pages[0].Id, []);
+        chooser.ChooseMultipleMode(true); chooser.SetMultipleText(value);
+        Assert.Equal(value, chooser.MultipleText); Assert.False(chooser.CanAccept);
+    }
+
+    [Fact]
+    public void ChosenNumbersResolveOnceInIncludedOrderAndPreserveSplitAnnotationsTransformsAndExclusion()
+    {
+        var source = Snapshot(); var first = source.Pages[0]; var third = source.Pages[2];
+        var excluded = source.Pages[3];
+        var marks = ImmutableDictionary<Guid, EditingPageAnnotations>.Empty
+            .Add(first.Id, new(first.Id, [], false)).Add(third.Id, new(third.Id, [], false));
+        source = source with { Annotations = marks };
+        var chooser = new DocumentSavePageSelectionViewModel(source, third.Id, [third.Id, first.Id]);
+        chooser.SetMultipleText("3,1,1"); var selection = chooser.Capture(EditingOutputFormat.Tiff);
+        Assert.Equal(new[] { first.Id, third.Id }, selection.EditingPages);
+        var split = DocumentSaveGraphPolicy.CaptureSplit(source, selection);
+        Assert.Equal(new[] { first.Id, third.Id }, split.Selected.Pages.Select(page => page.Id));
+        Assert.Equal(source.Pages[1].Id, Assert.Single(split.Remainder!.Pages).Id);
+        Assert.DoesNotContain(excluded, split.Remainder.Pages); Assert.DoesNotContain(excluded, split.Selected.Pages);
+        Assert.Equal(first.Transform, split.Selected.Pages[0].Transform); Assert.Equal(third.Crop, split.Selected.Pages[1].Crop);
+        Assert.Equal(2, split.Selected.Annotations!.Count); Assert.Empty(split.Remainder.Annotations!);
+        Assert.Equal(EditingOutputFormat.Tiff, split.Selected.Format); Assert.Equal(source.Format, split.Remainder.Format);
+        Assert.Equal(7, chooser.SourceRevision); Assert.Same(marks, source.Annotations);
+    }
+
+    [Fact]
+    public async Task DuplicateSubsetSubmitJoinsOneRequestAndDoesNotOverlapReopenOrRemainder()
+    {
+        var ports = new Desktop { HoldSubset = true }; await using var root = Root(ports);
+        await root.InitializeCommand.ExecuteAsync(); var first = root.SavePartCommand.ExecuteAsync();
+        await ports.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); var duplicate = root.SavePartCommand.ExecuteAsync();
+        Assert.False(root.SaveLocalCommand.CanExecute(null)); Assert.False(root.ReopenCommand.CanExecute(null));
+        Assert.False(root.RemainderCommand.CanExecute(null)); ports.Release.TrySetResult(); await Task.WhenAll(first, duplicate);
+        Assert.Equal(1, ports.Submits); Assert.Same(ports.Observation, root.LastSaveResult);
+        Assert.True(root.RemainderCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task LateConfirmedFirstReceiptSurvivesCancellationAndCleanupFailureWithoutReplay()
+    {
+        var ports = new Desktop { HoldSubset = true, PublishOnCancel = true, FailAfterObservation = true };
+        var root = Root(ports); await root.InitializeCommand.ExecuteAsync(); var save = root.SavePartCommand.ExecuteAsync();
+        await ports.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); Assert.True(await root.PrepareCloseAsync().WaitAsync(TimeSpan.FromSeconds(3)));
+        await save; Assert.Same(ports.Observation, root.LastSaveResult); Assert.True(root.LastSaveResult!.IsComplete);
+        Assert.True(ports.Drained); Assert.Equal(1, ports.Submits); Assert.Equal(1, ports.Disposals);
+    }
+
+    [Fact]
+    public async Task UnknownFirstObservationCannotOpenAssumedSavedSourceOrRemainderAndReopenNeverResubmits()
+    {
+        var ports = new Desktop { Unknown = true }; await using var root = Root(ports);
+        await root.InitializeCommand.ExecuteAsync(); await root.SavePartCommand.ExecuteAsync();
+        Assert.False(root.OpenSavedCommand.CanExecute(null)); Assert.False(root.RemainderCommand.CanExecute(null));
+        var original = root.LastSaveResult; await root.ReopenCommand.ExecuteAsync(); await root.RecoverCommand.ExecuteAsync();
+        Assert.Same(original, root.LastSaveResult); Assert.Equal(1, ports.Submits); Assert.Equal(1, ports.Reopens);
+        Assert.Equal(1, ports.Recoveries); Assert.False(root.RemainderCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task RootCloseJoinsActiveRemainderAndRefusedCleanupCanBeRetried()
+    {
+        var ports = new Desktop { HoldRemainder = true, FailDisposeOnce = true }; var root = Root(ports);
+        await root.InitializeCommand.ExecuteAsync(); await root.SavePartCommand.ExecuteAsync();
+        var handle = root.LastSaveResult; var remainder = root.RemainderCommand.ExecuteAsync();
+        await ports.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); Assert.False(await root.PrepareCloseAsync()); await remainder;
+        Assert.True(ports.Drained); Assert.Same(handle, root.LastSaveResult); Assert.True(root.RemainderCommand.CanExecute(null));
+        Assert.True(await root.PrepareCloseAsync()); Assert.Equal(1, ports.Submits); Assert.Equal(2, ports.Disposals);
+    }
+
+    [Fact]
+    public async Task CopyRendersOnlyRequestedPagesAndSurvivesOriginalAndRemainderDisposal()
+    {
+        await using var fixture = await PreparedSubset.OpenAsync();
+        var copy = await fixture.Remainders.OpenIndependentCopyAsync(fixture.Operation, default);
+        await using var view = new DocumentDetachedCopyViewModel(copy, NullLogger<DocumentDetachedCopyViewModel>.Instance);
+        Assert.Equal(0, fixture.CopyPorts.Renders); Assert.False(view.IsReady);
+        Assert.Throws<InvalidOperationException>(view.AcceptOwnership);
+        await view.LoadCommand.ExecuteAsync(); Assert.True(view.IsReady); view.AcceptOwnership();
+        Assert.Equal(1, fixture.CopyPorts.Renders);
+        await fixture.Registry.DisposeAsync(); await fixture.Remainders.DiscardAsync(fixture.Operation, default); fixture.Released = true;
+        Assert.Equal(1, fixture.Remainders.PendingCount); Assert.NotNull(view.Frame);
+        await view.SelectCommand.ExecuteAsync(1); Assert.Equal(2, fixture.CopyPorts.Renders); Assert.Equal(1, view.PageNumber);
+        await view.DisposeAsync(); Assert.Equal(0, fixture.Remainders.PendingCount); Assert.Equal(1, fixture.CopyPorts.Lease!.Disposals);
+    }
+
+    [Fact]
+    public async Task FailedCopyHandoffDrainsRendererButCallerStillOwnsLease()
+    {
+        await using var fixture = await PreparedSubset.OpenAsync();
+        var copy = await fixture.Remainders.OpenIndependentCopyAsync(fixture.Operation, default);
+        fixture.CopyPorts.HoldRender = true;
+        var view = new DocumentDetachedCopyViewModel(copy, NullLogger<DocumentDetachedCopyViewModel>.Instance);
+        var loading = view.LoadCommand.ExecuteAsync(); await fixture.CopyPorts.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        await view.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3)); await loading;
+        Assert.True(fixture.CopyPorts.Drained); Assert.Equal(0, fixture.CopyPorts.Lease!.Disposals); Assert.Null(view.Frame);
+        await copy.DisposeAsync(); Assert.Equal(1, fixture.CopyPorts.Lease.Disposals);
+    }
+
+    [Fact]
+    public async Task FailedTransferredCopyLeaseDisposalRetainsOwnerUntilExplicitRetry()
+    {
+        await using var fixture = await PreparedSubset.OpenAsync();
+        var copy = await fixture.Remainders.OpenIndependentCopyAsync(fixture.Operation, default);
+        var view = new DocumentDetachedCopyViewModel(copy, NullLogger<DocumentDetachedCopyViewModel>.Instance);
+        await view.LoadCommand.ExecuteAsync(); view.AcceptOwnership(); fixture.CopyPorts.Lease!.FailOnce = true;
+        await Assert.ThrowsAsync<IOException>(() => view.DisposeAsync().AsTask());
+        Assert.Equal(2, fixture.Remainders.PendingCount); Assert.Equal(1, fixture.CopyPorts.Lease.Disposals);
+        await view.DisposeAsync(); Assert.Equal(1, fixture.Remainders.PendingCount); Assert.Equal(2, fixture.CopyPorts.Lease.Disposals);
+    }
+
+    [Fact]
+    public async Task ProvenAbortedFirstOffersOnlyExplicitPrivateDiscardAndChecksJournalAtExecution()
+    {
+        await using var fixture = await PreparedSubset.OpenAsync();
+        fixture.Journal.Entry = fixture.Journal.Entry! with { Phase = DocumentSavePhase.Aborted, Identities = null, Completed = 0 };
+        var aborted = new DocumentSaveResult(fixture.Operation, DocumentSaveOutcome.NotStarted, DocumentSavePhase.Aborted,
+            null, DocumentSaveRequiredSteps.PropertiesAndPersons, 0, DocumentSaveIssue.Cancelled, []);
+        await using var decision = new DocumentSaveRemainderViewModel(fixture.Operation, fixture.Remainders,
+            NullLogger<DocumentSaveRemainderViewModel>.Instance, firstObservation: aborted);
+        await decision.LoadCommand.ExecuteAsync(); Assert.False(decision.CanSave); Assert.False(decision.CanOpenCopy);
+        Assert.Null(decision.Remainder); Assert.Equal(DocumentSaveRemainderChoice.DontSave, decision.Choice);
+        fixture.Journal.Entry = fixture.Journal.Entry with { Phase = DocumentSavePhase.DispatchIntent };
+        await decision.ApplyCommand.ExecuteAsync(); Assert.False(decision.Resolved); Assert.Equal(1, fixture.Remainders.PendingCount);
+        fixture.Journal.Entry = fixture.Journal.Entry with { Phase = DocumentSavePhase.Aborted };
+        await decision.ApplyCommand.ExecuteAsync(); Assert.True(decision.Resolved); Assert.Equal(0, fixture.Remainders.PendingCount); fixture.Released = true;
+    }
+
+    private static DocumentEditingSnapshot Snapshot()
+    {
+        var artifact = Guid.NewGuid(); var geometry = new EditingPageGeometry(600, 800, 72, 72, EditingCoordinateSpace.PdfPoints);
+        var pages = Enumerable.Range(0, 4).Select(index => new EditingPage(Guid.NewGuid(), artifact, index, geometry,
+            new(index % 4), geometry.Bounds, index != 3)).ToImmutableArray();
+        return new(7, pages, EditingOutputFormat.Pdf, true, true, false, false);
+    }
+    private static DocumentSaveStandViewModel Root(Desktop ports) => new(ports, NullLogger<DocumentSaveStandViewModel>.Instance);
+    private sealed class Desktop : IDocumentSaveStandInteraction
+    {
+        public bool HoldSubset, PublishOnCancel, FailAfterObservation, Unknown, HoldRemainder, FailDisposeOnce, Drained;
+        public int Submits, Disposals, Reopens, Recoveries;
+        public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously), Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public DocumentSaveResult Observation = new(Guid.NewGuid(), DocumentSaveOutcome.Committed, DocumentSavePhase.Completed,
+            new(11, 12), DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveIssue.None, [])
+        { Backend = DocumentSaveBackend.SimulatorArchive };
+        public bool CanSaveFax => false; public bool IsAvailable => true; public bool CanSavePart => true;
+        public bool CanOpenRemainder => SubsetResult?.IsComplete == true;
+        public DocumentSaveResult? SubsetResult { get; private set; }
+        public event EventHandler? Changed { add { } remove { } }
+        public Task InitializeAsync(CancellationToken token) => Task.CompletedTask;
+        public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) => throw new NotSupportedException();
+        public Task<bool> OpenFaxAsync(CancellationToken token) => throw new NotSupportedException();
+        public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token) => throw new NotSupportedException();
+        public async Task<DocumentSaveResult?> SavePartAsync(CancellationToken token)
+        {
+            Submits++;
+            try { if (HoldSubset) { Entered.TrySetResult(); await Release.Task.WaitAsync(token); } }
+            catch (OperationCanceledException) when (PublishOnCancel) { }
+            finally { Drained = true; }
+            if (Unknown) Observation = Observation with { Outcome = DocumentSaveOutcome.OutcomeUnknown, Phase = DocumentSavePhase.ServerReturned, Completed = 0 };
+            SubsetResult = Observation; if (FailAfterObservation) throw new IOException(); return Observation;
+        }
+        public async Task OpenRemainderAsync(CancellationToken token)
+        {
+            Entered.TrySetResult();
+            try { if (HoldRemainder) await Release.Task.WaitAsync(token); }
+            finally { Drained = true; }
+        }
+        public Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) { Recoveries++; return Task.FromResult<DocumentSaveResult?>(original); }
+        public Task<bool> ReopenAsync(CancellationToken token) { Reopens++; return Task.FromResult(true); }
+        public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token) => Task.FromResult(new EditingHostDecision(true));
+        public ValueTask DisposeAsync() { Disposals++; if (FailDisposeOnce) { FailDisposeOnce = false; throw new IOException(); } return ValueTask.CompletedTask; }
+    }
+
+    /// <summary>Uses public preparation/registry APIs to create a real independent Application owner without reflection or fake ownership tokens.</summary>
+    private sealed class PreparedSubset : IAsyncDisposable
+    {
+        internal readonly EditingFixture Data = new();
+        internal readonly Journal Journal = new(); internal readonly CopyPorts CopyPorts = new();
+        internal readonly DocumentEditingOwnerRegistry Registry;
+        internal readonly DocumentSaveRemainders Remainders;
+        internal readonly DocumentSavePreparation Preparation;
+        internal Guid Operation; internal bool Released;
+        private PreparedSubset()
+        {
+            Registry = new(Data.Factory, NullLogger<DocumentEditingOwnerRegistry>.Instance);
+            Remainders = new(Journal, NullLogger<DocumentSaveRemainders>.Instance, CopyPorts, CopyPorts);
+            Preparation = new(Data, Data, NullLogger<DocumentSavePreparation>.Instance, Registry, Remainders);
+        }
+        internal static async Task<PreparedSubset> OpenAsync()
+        {
+            var fixture = new PreparedSubset();
+            var opened = await fixture.Registry.GetOrOpenAsync(new(fixture.Data.Origin, fixture.Data.Image), default);
+            var owner = opened.Owner!; var graph = (await owner.ExecuteAsync(new ReadEditingState(), default)).State!.Graph;
+            var access = new DocumentEditingAccessService(DocumentPropertyServiceTests.Service(fixture.Data.Properties), fixture.Data.Content,
+                NullLogger<DocumentEditingAccessService>.Instance);
+            var baseline = (await access.ReadAsync(fixture.Data.Origin, fixture.Data.Image, default)).Access!;
+            fixture.Operation = Guid.NewGuid();
+            var input = new DocumentPropertyDraft(new(10, "", "", null, false, ""), false, true, [1]);
+            var request = new DocumentSaveRequest(fixture.Operation, 1, null, null,
+                new EditingDocumentSaveSource(owner.DraftId, graph.Revision, baseline),
+                new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null, input),
+                new(EditingOutputFormat.Pdf, [graph.Pages[0].Id], []) { RetainPageRemainder = true }, [], null, []);
+            var artifact = await fixture.Preparation.PrepareAsync(request, default);
+            fixture.Journal.Entry = new(fixture.Operation, 1, 1, DocumentSaveMode.NewDocument, 1, null, null,
+                DocumentSavePhase.Completed, artifact, Guid.NewGuid(), new(11, 12), request.Required, request.Required)
+            { Backend = DocumentSaveBackend.NativeArchive, ExpectedImage = new(null, 0, true) };
+            await fixture.Preparation.ReleaseAsync(fixture.Operation, default); return fixture;
+        }
+        public async ValueTask DisposeAsync()
+        {
+            if (!Released) { await Remainders.DiscardAsync(Operation, default); Released = true; }
+            await Registry.DisposeAsync(); await Remainders.DisposeAsync();
+        }
+    }
+    private sealed class Journal : IDocumentSaveJournal
+    {
+        internal DocumentSaveJournalEntry? Entry;
+        public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => Task.FromResult(Entry);
+        public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int limit, CancellationToken token) => throw new NotSupportedException();
+        public Task WriteAsync(DocumentSaveJournalEntry entry, long? expectedRevision, CancellationToken token) => throw new NotSupportedException();
+    }
+    private sealed class CopyPorts : IEditingArtifactOutputPreparer, IEditingArtifactRenderer
+    {
+        internal int Renders; internal bool HoldRender, Drained; internal CopyLease? Lease;
+        internal TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<IEditingArtifactLease> PrepareNativeOutputAsync(DocumentEditingSnapshot graph, ImmutableArray<IEditingArtifactLease> sources, CancellationToken token)
+        {
+            Lease = new() { NativePages = graph.Pages.Select(page => EditingOutputGeometryPolicy.For(page, graph.Format)).ToImmutableArray() };
+            return Task.FromResult<IEditingArtifactLease>(Lease);
+        }
+        public async Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView view,
+            int maxWidth, int maxHeight, CancellationToken token)
+        {
+            Renders++; Entered.TrySetResult();
+            try { if (HoldRender) await Task.Delay(Timeout.InfiniteTimeSpan, token); token.ThrowIfCancellationRequested(); return new(source.NativePages.Length, 1, 1, [1, 2, 3, 255], 0); }
+            finally { Drained = true; }
+        }
+    }
+    private sealed class CopyLease : IEditingArtifactLease
+    {
+        public Guid Id { get; } = Guid.NewGuid(); public ImmutableArray<EditingPageGeometry> NativePages { get; init; }
+        public EditingOutputFormat PreferredOutput => EditingOutputFormat.Pdf; public long Bytes => 1000; public string Sha256 => new('A', 64);
+        internal int Disposals; internal bool FailOnce;
+        public ValueTask DisposeAsync() { Disposals++; if (FailOnce) { FailOnce = false; throw new IOException(); } return ValueTask.CompletedTask; }
+    }
+}

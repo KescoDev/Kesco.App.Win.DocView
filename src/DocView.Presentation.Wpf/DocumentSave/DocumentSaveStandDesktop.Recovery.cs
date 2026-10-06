@@ -15,11 +15,13 @@ internal sealed partial class DocumentSaveStandDesktop
     private DocumentSaveRecoveryWindow? recoveryWindow;
     private int responseLost;
 
-    /// <summary>Existing simulator seam loses one response after canonical publication; normal/native startup never installs it.</summary>
+    /// <summary>Existing simulator seam loses one explicitly selected response after canonical publication; native startup never installs it.</summary>
     private Task LoseOneResponseAsync(StandSaveFaultPoint point, Guid operationId, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (point == StandSaveFaultPoint.CatalogPublished && Interlocked.Exchange(ref responseLost, 1) == 0)
+        bool selected = recoveryDemo || subsetResponseLoss == SubsetResponseLoss.First && subsetFirstActive ||
+            subsetResponseLoss == SubsetResponseLoss.Second && subsetSecondActive;
+        if (point == StandSaveFaultPoint.CatalogPublished && selected && Interlocked.Exchange(ref responseLost, 1) == 0)
             throw new IOException("Injected standalone lost response.");
         return Task.CompletedTask;
     }
@@ -39,10 +41,14 @@ internal sealed partial class DocumentSaveStandDesktop
         {
             window = new(model, logging) { Owner = owner }; recoveryWindow = window;
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
-            return model.HasCurrentResult ? model.Result : null;
+            var observed = model.HasCurrentResult ? model.Result : null;
+            ObserveSubsetRecovery(original, observed); return observed;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
-        { return model.HasCurrentResult ? model.Result : null; }
+        {
+            var observed = model.HasCurrentResult ? model.Result : null;
+            ObserveSubsetRecovery(original, observed); return observed;
+        }
         finally
         {
             if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
@@ -67,6 +73,7 @@ internal sealed partial class DocumentSaveStandDesktop
     /// <summary>Closes actual views and drains borrowed service users before their owners; failed disposal remains explicitly retryable.</summary>
     private async Task DrainRuntimeAsync()
     {
+        await DrainSubsetViewsAsync();
         if (recoveryWindow is not null) { await recoveryWindow.CloseOwnedAsync(); recoveryWindow = null; }
         foreach (var window in saveWindows.ToArray()) { await window.CloseOwnedAsync(); saveWindows.Remove(window); }
         if (faxEditor is not null) { await faxEditor.CloseOwnedAsync(); faxEditor = null; }
