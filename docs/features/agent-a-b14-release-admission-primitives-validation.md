@@ -11,6 +11,18 @@ Implementation/tests SHA `392d95e60847456836c2cd42aeeb7c938b46b87c`.
 Accepted source evidence: [B14-IG1](agent-a-b14-release-gate-evidence-validation.md)
 at completion `890fe34e2e4b423ef53bfb0cc3055a6d6c2a1db1`.
 
+Completion evidence commit before coordinator merge:
+`6b3df15e4d54396626bbd56b508c540420f67060`.
+Before publication, own origin had received coordinator-only
+`c1e4cb93954f9aa0bdfd2128ecf65e416e85eec2`; it reserves the independent browser
+evaluation roots for B, explicitly without changing A's task. Its START-HERE/state
+updates were read and obtained via ordinary own-origin merge
+`a3c59fa0e9a499d97244fca1f6f5c274999838a8`. No B work was imported. No source,
+tests, dependencies or stand behavior changed, so the completed build/full
+regression still applies. Relative to this coordinator origin commit, executor
+changes remain exactly the12-file whitelist; the broader starting-SHA range also
+contains those two **inherited coordinator metadata files**, not executor edits.
+
 ## Implemented boundary
 
 Six new production files and three new test files, in existing projects. No UI,
@@ -19,6 +31,7 @@ item registry, retry or compensation. Application types do not depend on concret
 database/platform/output/imaging types; providers use existing DataAccess executors.
 The existing Application → Imaging.Contracts reference is unchanged and is not
 used by this subsystem. No package/project/config/executor/B11/B13 change.
+The additional B browser evaluation roots also remain untouched.
 
 Rights are an uncached independent mask, not a capability or substitute for later
 server authorization. Reason factories establish shape, not unforgeable proof of

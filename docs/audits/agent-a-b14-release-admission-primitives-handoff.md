@@ -5,6 +5,8 @@ Assignment: [B14-IG2](../tasks/agent-a-b14-release-admission-primitives.md).
 Assignment SHA: `6a10c6e4f1283c7f882807fcdab7996b52cfbf5d`.
 Starting SHA: `39a7770b43dedf6590a831acd3b094f4eaa0b55b`.
 Code/tests/pre-code contract SHA: `392d95e60847456836c2cd42aeeb7c938b46b87c`.
+Completed validation/handoff evidence SHA before metadata merge:
+`6b3df15e4d54396626bbd56b508c540420f67060`.
 Accepted predecessor: `890fe34e2e4b423ef53bfb0cc3055a6d6c2a1db1`.
 Final publication SHA: the commit containing the finalized validation/handoff;
 resolve with `git log -1 --format=%H -- docs/audits/agent-a-b14-release-admission-primitives-handoff.md`.
@@ -24,7 +26,7 @@ observes reads and reason-before-audit tasks, propagates cancellation and never
 abandons dependency cleanup, retries or synthesizes an audit identity. No startup
 registration or output/mark activation.
 
-Exact12-file whitelist (all new; no other changes):
+Exact12-file executor whitelist (all new; no other executor changes):
 
 1. `src/DocView.Application/DocumentRelease/DocumentReleaseContracts.cs`
 2. `src/DocView.Application/DocumentRelease/DocumentReleasePorts.cs`
@@ -41,9 +43,21 @@ Exact12-file whitelist (all new; no other changes):
 
 All existing source/tests/tools, packages/projects/config/schema, DataAccess
 executors, B11 employee rights, B13 owners, UI/startup/imaging, DIV/progress/plan,
-coordinator-owned files and seven B roots unchanged. No additional dependency.
+coordinator-owned files and seven B roots have no executor-authored edits. No additional dependency.
 The assignment contract was written before all six production files; the new
 tests were written after implementing all logic. Visual/GUI N/A for this slice.
+
+Coordinator-only `c1e4cb93954f9aa0bdfd2128ecf65e416e85eec2` arrived in own origin
+before publication. It changes only START-HERE/state, reserving
+`docs/features/browser-engine-evaluation/` and `experiments/browser-engine-evaluation/`
+for B, explicitly without changing A's task. Both metadata updates were read and
+obtained by ordinary permitted own-origin merge
+`a3c59fa0e9a499d97244fca1f6f5c274999838a8`; no Agent B work imported and those
+roots untouched. Executor diff against that coordinator origin is exactly12
+allowed files. Starting-SHA range includes the two coordinator-authored metadata
+files separately. Tested source/binaries are unchanged by this merge; no build/
+regression repeat is required for metadata only. Final commit adds provenance
+to these same two own documents only.
 
 ## Contracts, exact server access and effect certainty
 
