@@ -4,7 +4,7 @@
   "from_branch": "codex/agent-a-development",
   "source_sha": "5e262653d370c693ed9058e07718f8f022eedff9",
   "to_branch": "codex/agent-b-legacy-ui",
-  "target_before_sha": "4dde030f6ecf94d740b65e410ecbfa6e381ba377",
+  "target_before_sha": "770ff09a40017508b0f24b79f3bd9be09963dd1b",
   "task_id": "B-UI-03",
   "description": "12 exact existing source blobs, no screenshot evidence or production integration. All 9 previously existing target files match the A-DEV-03 baseline; 3 new paths were absent. Runtime validation of composed B tree belongs to executor.",
   "files": [
@@ -84,5 +84,6 @@
   "unchanged_visual_path": {
     "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
     "sha": "2e847a27bf9e3afbbbc62619ebdb3605cbac0641"
-  }
+  },
+  "late_docs_only_commit_preserved": "770ff09a40017508b0f24b79f3bd9be09963dd1b"
 }

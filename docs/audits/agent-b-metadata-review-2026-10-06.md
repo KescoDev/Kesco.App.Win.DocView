@@ -15,3 +15,7 @@ Limits: 43 images not independently inspected. The displayed default US-style da
 Reported focused build/format and **63 regressions**, **26 GUI states** plus actual employee popup are executor evidence; coordinator did not rerun Windows/SQL/GUI. Published source/evidence are now available despite stale LOCAL_ONLY/unpublished wording in the handoff; correct that text in the next documentation update without repeating runtime tests.
 
 Next: B-UI-03, completed main workspace and viewer/messages visual finishing, preserving metadata/dialog improvements. Use exact transferred A sources; no functional repair by B. Existing F01–F06 and BUI-M01 remain owner/reference issues, not tasks to invent workflows. Screenshot evidence remains in B and is excluded from the final integration/main tree, including embedded image bundles; preserve immutable links.
+
+## Publication addendum
+
+Concurrent docs-only commit `770ff09a40017508b0f24b79f3bd9be09963dd1b` was inspected before assigning B-UI-03. Its five documentation changes already correct the LOCAL_ONLY/unpublished wording and receipt hash; product/evidence pixels unchanged. That documentation follow-up is CLOSED. New task is published on top of this commit, preserving it.
