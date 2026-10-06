@@ -11,32 +11,85 @@
   "agent_b_branch": "codex/agent-b-legacy-ui",
   "agents": {
     "A": {
-      "task_id": "A-DEV-01",
-      "task": "docs/tasks/agent-a-main-development.md",
-      "status": "in_progress_interim_handoff_final_validation_pending",
-      "expected_handoff": "docs/audits/agent-a-main-development-handoff.md",
-      "observed_head": "2f7009a44fca110b9c815aba461107400caf6744",
+      "task_id": "A-DEV-02",
+      "task": "docs/tasks/agent-a-existing-rendition-desktop.md",
+      "status": "assigned_after_ADEV_R1_acceptance",
+      "expected_handoff": "docs/audits/agent-a-existing-rendition-desktop-handoff.md",
+      "observed_head": "53ef80a1cb0c5c41227b03dce91d128136d7e2c7",
+      "review": "docs/audits/agent-a-recovery-retention-review-2026-10-06.md",
+      "review_outcome": "accepted_development_slice_source_review_runtime_executor_reported",
+      "accepted_task": "A-DEV-01-C1",
+      "accepted_task_source_sha": "fc220bdbdcbfc083301ad6953dd1cabcd94959cc",
+      "executor_tested_sha": "fc220bdbdcbfc083301ad6953dd1cabcd94959cc",
+      "runtime_verification": "executor_reported_2108_tests_16_GUI_not_independently_rerun",
+      "blocking_findings": [],
+      "resolved_findings": [
+        {
+          "id": "ADEV-R1",
+          "status": "closed_in_reviewed_standalone_scope"
+        }
+      ],
       "pending_functional_findings": [
         {
           "id": "BUI-F06",
-          "status": "reported_intermittent_requires_diagnosis_no_reserved_file_edits",
-          "review": "docs/audits/agent-b-ui-01-checkpoint-review-2026-10-06.md"
+          "status": "open_not_reproduced_no_fix_claim"
+        },
+        {
+          "id": "catalog-worker-startup-read-flakiness",
+          "status": "open_unexplained"
+        },
+        {
+          "id": "BUI-S01",
+          "status": "open_owner_request_not_in_ADEV02_scope",
+          "review": "docs/audits/agent-b-shell-checkpoint-review-2026-10-06.md"
+        },
+        {
+          "id": "BUI-S02",
+          "status": "open_owner_request_not_in_ADEV02_scope",
+          "review": "docs/audits/agent-b-shell-checkpoint-review-2026-10-06.md"
+        },
+        {
+          "id": "BUI-S03",
+          "status": "open_owner_request_not_in_ADEV02_scope",
+          "review": "docs/audits/agent-b-shell-checkpoint-review-2026-10-06.md"
+        },
+        {
+          "id": "BUI-S04",
+          "status": "open_requires_exact_frozen_file_transfer_before_functional_edits",
+          "review": "docs/audits/agent-b-shell-checkpoint-review-2026-10-06.md"
+        },
+        {
+          "id": "BUI-S05",
+          "status": "open_requires_exact_frozen_file_transfer_before_functional_edits",
+          "review": "docs/audits/agent-b-shell-checkpoint-review-2026-10-06.md"
         }
       ]
     },
     "B": {
       "task_id": "B-UI-01",
       "task": "docs/tasks/agent-b-legacy-ui-parity.md",
-      "status": "dialog_corrections_required_shell_priority_in_progress",
+      "status": "shell_checkpoint_not_accepted_corrections_and_accessible_evidence_required",
       "expected_handoff": "docs/ui-parity/handoff.md",
       "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
       "revision": 2,
       "priority_task": "docs/tasks/agent-b-main-window-legacy-ui.md",
       "scope_note": "Preserve existing dialog checkpoint; current task now prioritizes four completed MainWindow visual files. No acceptance implied.",
-      "observed_head": "5e0659429fadc45292d8128a9b2d7c3cf3956ae0",
-      "checkpoint_review": "docs/audits/agent-b-ui-01-checkpoint-review-2026-10-06.md",
-      "corrections_task": "docs/tasks/agent-b-ui-01-checkpoint-corrections.md",
-      "visual_acceptance": "not_accepted_source_reference_only_images_not_independently_viewed"
+      "observed_head": "5d633ad579fece53e6e413256bb3849db3444e5d",
+      "checkpoint_review": "docs/audits/agent-b-shell-checkpoint-review-2026-10-06.md",
+      "corrections_task": "docs/tasks/agent-b-shell-checkpoint-corrections.md",
+      "visual_acceptance": "not_accepted_source_reference_only_images_not_independently_viewed",
+      "checkpoint_source_sha": "477fc8bf52c619718d22b29fe870a3f1e7c7014b",
+      "open_findings": [
+        "BUI-R01",
+        "BUI-R02",
+        "BUI-R03",
+        "BUI-S01",
+        "BUI-S02",
+        "BUI-S03",
+        "BUI-S04",
+        "BUI-S05"
+      ],
+      "next_batch_assigned": false
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -51,7 +104,8 @@
   "updated_at": "2026-10-06",
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
-  "latest_user_direction": "Prioritize B MainWindow legacy visual composition; reserve exact files from A; preserve earlier work.",
-  "last_checkpoint_review": "docs/audits/agent-b-ui-01-checkpoint-review-2026-10-06.md",
-  "last_checkpoint_review_outcome": "dialog_checkpoint_not_accepted_corrections_and_evidence_required"
+  "latest_user_direction": "A main development/new UI; B completed legacy visuals with shell priority. Correction reviewed before A next stage. All 40 B reservations unchanged; no new visual transfer.",
+  "last_checkpoint_review": "docs/audits/agent-a-recovery-retention-review-2026-10-06.md",
+  "last_checkpoint_review_outcome": "ADEV_R1_closed_ADEV02_assigned_B_shell_not_accepted",
+  "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update."
 }
