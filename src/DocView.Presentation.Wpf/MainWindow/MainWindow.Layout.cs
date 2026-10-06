@@ -34,7 +34,8 @@ internal sealed partial class MainWindow
         void Add(Button button, string tip)
         {
             string id = AutomationProperties.GetAutomationId(button); button.Content = CommandIcons.Content(id, id == "Catalog.Goto" ? "Архив" : AutomationProperties.GetName(button), true);
-            button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; button.MinHeight = 23; tools.Children.Add(button);
+            button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; button.MinHeight = 23;
+            button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent; tools.Children.Add(button);
         }
         void Separate() => tools.Children.Add(new Border { Width = 7, Height = 22, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) });
         Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
@@ -49,6 +50,8 @@ internal sealed partial class MainWindow
             Padding = new Thickness(4, 1, 4, 1),
             MinWidth = 25,
             MinHeight = 23,
+            BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent,
             ToolTip = "Свойства документа"
         };
         AutomationProperties.SetAutomationId(propertiesButton, "Toolbar.Properties"); AutomationProperties.SetName(propertiesButton, "Свойства документа");
