@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "task_id": "B-UI-02",
-  "source_sha": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64",
+  "task_id": "B-UI-03",
+  "source_sha": "5e262653d370c693ed9058e07718f8f022eedff9",
   "owner": "B",
-  "status": "reserved_visual_only_metadata_and_dialog_completion",
+  "status": "reserved_completed_workspace_and_dialog_visuals",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -46,7 +46,14 @@
     "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
     "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
     "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
-    "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs"
+    "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+    "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+    "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+    "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs"
   ],
   "additional_paths": [
     "docs/ui-parity/**",
@@ -58,31 +65,52 @@
     "Application",
     "Infrastructure",
     "Persistence",
-    "All MainWindow files",
     "DocumentSave",
     "DocumentEditor",
-    "Content",
     "WebSelection",
     "ElectronicForms",
     "shared existing Controls/resources",
     "project files",
-    "existing shared test tools"
+    "existing shared test tools",
+    "MainWindow/Content except exact visual-expression paths above",
+    "Messages/Signatures except exact visual-expression paths above",
+    "MainWindow.Startup.cs",
+    "WorkspacePanelSplitter.cs"
   ],
-  "rule": "B changes only visual expressions in completed existing states; no handlers, commands, bindings, enabled/visibility semantics, SQL or lifecycle edits. All MainWindow files now A-owned for A-DEV-03. LegacyParityVisuals helper frozen for both. Existing blocked forms remain blocked; no new functionality.",
-  "revision": 3,
-  "priority_task": "docs/tasks/agent-b-metadata-legacy-ui.md",
+  "rule": "B may change only visual expressions in the 49 exact paths for completed states. No new/changed handlers, commands, model bindings, availability/visibility semantics, ownership, startup, persistence, cancellation, splitter algorithm or SQL. A owns all new behavior; these view paths and support contract are frozen for A during this batch. Source-only is not runtime parity.",
+  "revision": 4,
+  "priority_task": "docs/tasks/agent-b-completed-workspace-legacy-ui.md",
   "immutable_shared_paths": [
     {
       "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
       "sha": "95c3b4d1592f062101c64aa6c119776855b835b7"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs",
+      "sha": "cbc1cd3f3aa08eb54ac40891579bfcb72a8b0816"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/Archive/WorkspaceViewportLayout.cs",
+      "sha": "bcdf3caf0680b2753572bdb23b7895effbc4ba7e"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs",
+      "sha": "5deab07ba5f5a7af94780140bcb7934c01ea3307"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+      "sha": "cea88ebe8dc7bedcb808474260f256d6a90537b8"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+      "sha": "b196f52621c3af0c0e8213eb63e14bfe64def82c"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/WorkspacePanelSplitter.cs",
+      "sha": "2410f52af7ad3d286a08398377d1dc06a7034a74"
     }
   ],
-  "returned_to_a": [
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
-    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs"
-  ],
+  "returned_to_a": [],
   "metadata_baselines": [
     {
       "path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",

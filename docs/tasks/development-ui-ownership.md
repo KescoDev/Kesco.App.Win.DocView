@@ -86,3 +86,13 @@
 
 A-DEV-02 принят как standalone development slice по source review и reported runtime; BUI-R01/R03 и доставка evidence закрыты, но весь B-UI-01/shell и runtime legacy parity не приняты. Просмотрена выборка 16 PNG; это не проверка всех 73. Остаточные замечания и ограничения см. новые review.
 Укрупнение этапов и экономный режим проверки 20:47, исключение скриншотов из интеграции 20:49 обязательны. Старые задания/START не отменяют эту запись. Полноценный merge A/B в integration сейчас не выполняется.
+
+## Текущая передача A-DEV-04 / B-UI-03, 06.10.2026
+
+Эта запись и revision4 whitelist заменяют предыдущий активный резерв42/возврат shell А.
+A-DEV-03 принят как development checkpoint по исходникам, Windows/SQL/GUI — отчёт исполнителя. B-UI-02 принят только в проверенном визуальном объёме:14/57 PNG просмотрены, full legacy parity остаётся открытой.
+А получает один связный этап supported stand edit/save/delete: `agent-a-image-workflow-completion.md`. Б получает завершённый workspace visual: `agent-b-completed-workspace-legacy-ui.md`.
+12 exact A product blobs передаются в B по `workspace-visual-transfer-2026-10-06.json`; 9 старых B blobs совпали с базой A-DEV-03, 3 пути отсутствовали. Это не product merge в integration; screenshot evidence не переносится.
+Б резервирует49 Views: прежние42 + `src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs`, `src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs`, `src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs`, `src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs`, `src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs`, `src/DocView.Presentation.Wpf/Messages/MessagePane.cs`, `src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs`.
+В этих mixed Views Б меняет только визуальные выражения завершённых состояний, не handlers/model bindings/availability/visibility semantics/async/lifecycle/startup/splitter/capture/persist. Шесть support paths manifest плюс LegacyParityVisuals immutable для обоих. А не меняет49 Views и переданные публичные contracts в своём stand-этапе. Новый функционал всегда у А; exact shared change требует отдельной передачи.
+S04/F06/cold-read и BUI-M01 остаются owner backlog; legacy runtime/high-DPI gates открыты. Сохранять default maximized25/75/manual intent и safety minima. Соразмерные проверки и исключение скриншотов из integration/main обязательны. До следующего review не расширять ownership самостоятельно.
