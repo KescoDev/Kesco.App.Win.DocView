@@ -1,4 +1,52 @@
-# B-UI-01 handoff — initial checkpoint; shell REVIEW / partially BLOCKED
+# B-UI-01 handoff — corrections ready for review; shell partially BLOCKED
+
+## Current correction checkpoint, after coordinator 8bd0c3c
+
+**DIALOG_CORRECTIONS_READY_FOR_REVIEW / SHELL_PARTIALLY_BLOCKED.**
+Coordinator's NOT_ACCEPTED decision remains in force; this handoff requests review,
+not acceptance or a new batch. Product correction is
+`ecf855038a8e9feff814cbf0a724a796c9a9fb83`; final tool/test snapshot is
+`7b2ad12ea6b607ad89b6a51b4a496a4df3a66183`.
+
+The previously published shell source is477fc8b, report d350f56, ordinary merge
+and user-authorized published HEAD5d633ad. Coordinator8bd0c3c was then fetched
+and fast-forwarded without losing that history. **The new correction commits and
+this evidence/report stay local under the latest user-supplied AGENTS no-push
+rule.** Earlier local-only phases below are historical, not a claim that the
+shell was never published.
+
+BUI-R01: the name section is again a descendant of the original `heading`;
+local Grid rows preserve its lower visual position and original enabled inheritance.
+The added IsEnabled binding is removed. Render/handlers/commands/ViewModels are
+unchanged. Actual controller busy, real owned lookup, idle/restore and complete
+native Tab order pass on both the pre-correction5e06594 reference and corrected
+view. Normal demo minimum/save/application and existing FolderRules also pass.
+
+BUI-R02: [73 explicitly reviewed synthetic PNGs and their index](evidence/b-ui-01-corrections-20261006/README.md)
+are prepared in the repository, with original hashes, source attribution,
+safe receipts and [committed source fingerprints](evidence/b-ui-01-corrections-20261006/source-fingerprints.json).
+They include all38 shell artifacts, ten dialog before/after pairs, real rule
+busy/chooser states and minimum geometry. No raw logs/TRX/profiles or production
+screenshots are copied. They are available in this local checkout; remote access
+awaits a later authorized publication. Independent coordinator visual review is
+pending. Legacy remains SOURCE_REFERENCE_ONLY; native125/150/200% remains BLOCKED.
+Follow-up read-only inventory found a legacy EXE and direct managed dependencies;
+.NET Framework is installed. Its binary/source match is unverified and the four
+legacy startup DB options are absent for this user. No legacy GUI run was admitted;
+see [details](corrections.md#remaining-evidence-gates).
+
+Clean committed Release build and focused state checks pass at7b2ad12;24 existing
+rule regressions pass (overlap the earlier214). First failures remain recorded,
+including one normal demo startup deadline; later normal success does not explain
+that initial failure. Toolbar.Properties with an available SQL factory is
+BLOCKED: the existing read-only synthetic stand admission guard returned0.
+No factory/guard/fixture/SQL schema or behavior was changed to force admission.
+
+[Correction details and exact transfer requests](corrections.md) retain BUI-F06
+and S01–S05 as OPEN. B is ready to freeze the named MainWindow files for a
+coordinator-authorized behavioral transfer; reservations have not been released.
+Content/MessagePane remain with A, including the user-held image toolbar. All own
+GUI hosts exited or were cleaned up; the desktop is released. No next batch began.
 
 ## Expanded shell scope, revision2
 
@@ -6,7 +54,8 @@ Current implementation snapshot:
 **`477fc8bf52c619718d22b29fe870a3f1e7c7014b`** (initial shell9730f1e). The initial dialog checkpoint
 below was preserved and published as ordinary merge
 `5e0659429fadc45292d8128a9b2d7c3cf3956ae0` after the explicit push instruction.
-Current work remains local under the latest supplied no-push instructions.
+This section describes the earlier local shell checkpoint; its later publication
+and current correction state are recorded above.
 
 Assigned MainWindow.cs/Layout.cs/DocumentMenu.cs now use local source typography,
 compact wrapping borderless toolbar groups and existing icons, a visual counterpart of the
@@ -94,9 +143,9 @@ and [remaining ownership](functional-blockers-for-a.md) are the review package.
 Sanitized [GUI receipts](run-manifest.csv), [layout runs](layout-run-manifest.csv)
 and [regression receipts](regression-manifest.csv) retain success, failure and
 excluded-run identities without copying raw logs.
-Raw evidence remains private under the temp directory `docview-b-ui-01-20261006`.
-SHA256 plus relative paths make artifacts locatable without committing private
-rendered content. Before SharedAccess is specifically the intermediate run in
+Original raw evidence remains private under the temp directory `docview-b-ui-01-20261006`.
+The reviewed curated subset is now in the linked repository bundle; all other raw
+artifacts remain private. Before SharedAccess is specifically the intermediate run in
 which that view was still baseline; it is not a whole-application baseline claim.
 
 Focused format/verify and final Release build pass; **214 existing regressions

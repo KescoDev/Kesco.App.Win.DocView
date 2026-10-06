@@ -1,5 +1,16 @@
 # B-UI-01-SHELL validation — 2026-10-06
 
+Latest correction checkpoint: productecf8550 / final tested source7b2ad12.
+Assigned MainWindow product content still matches477fc8b. See [correction results](../corrections.md)
+and [73 curated actual PNGs/receipts](../evidence/b-ui-01-corrections-20261006/README.md).
+Clean committed Release/state checks and24 rule regressions pass; normal demo
+minimum and existing shell/FolderRules pass at cleanecf8550. Original resize/splitter
+FAIL remain OPEN and were not rerun. Toolbar.Properties available-factory evidence
+is BLOCKED by the unchanged synthetic stand admission guard returning0.
+The prior local-only phase below later ended with published5d633ad; new corrections
+remain local under the latest user no-push rule. Independent visual acceptance,
+matched legacy runtime and higher native DPI remain blocked/pending.
+
 Current exact source snapshot: `477fc8bf52c619718d22b29fe870a3f1e7c7014b`.
 The initial evidence below belongs to
 `9730f1e5150d80c703340c3a9cb81f14a426065d`; follow-up evidence is separated below.
@@ -100,7 +111,7 @@ Native drag/restore, repeated-maximize, nested content/message differences and
 command/status mapping remain BUI-S01–S05. Final status REVIEW / partially BLOCKED.
 The task remains unfinished until these gates are resolved and reviewed.
 
-## Follow-up — remaining local work, no push / no new assignment
+## Historical follow-up — local phase before publication5d633ad
 
 The user explicitly asked to finish this coordinator task locally, defer push,
 and leave the image viewing panel with A. No remote fetch/new task inspection,

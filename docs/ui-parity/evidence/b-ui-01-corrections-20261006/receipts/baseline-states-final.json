@@ -1,0 +1,88 @@
+﻿{
+    "Success":  true,
+    "SourceSha":  "5e0659429fadc45292d8128a9b2d7c3cf3956ae0",
+    "TrackedSourceClean":  true,
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "DocView.Presentation.Wpf.exe",
+                                   "Sha256":  "CCEA6CE0FD2167085665D53AE08E92B6A03B3B083E24E722263BC02C982C593C"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "32515C27670285243554C77DADB3EE8269A9810B63503CA175A471E9125D6CB3"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Core.dll",
+                                   "Sha256":  "DE8418DBAE926A019D60EAF354DD67AD58EE89A1D8DED7B9665C73207FB1C6B9"
+                               },
+                               {
+                                   "File":  "DocView.Application.dll",
+                                   "Sha256":  "4F6E386B539911587869476DE807E272EFA5AD4454F023E5776919E1EE6ECC1F"
+                               },
+                               {
+                                   "File":  "DocView.Simulation.dll",
+                                   "Sha256":  "A7C2FFBD8EF93F30870DCA5AD7FC8EC2EBC45CB9DB49E4582AAD55CD1737A3CB"
+                               }
+                           ],
+    "ProbeSourceSha256":  "A2A0DEE60472270E3FC89B8649B70D60E6A8CDA635679B526C32C4CA0FA752C8",
+    "ScriptSha256":  "7F49AF3F8D8AFB912B6A191257A7211D4FFAFFE4F7EBD3C08388693AEF903E17",
+    "ProbeBinarySha256":  "58F828F0A3D2E6D6F5170BE478F9A3BF46EFBEC83B1A32DBD36B1D7A663E28B6",
+    "Owner":  {
+                  "Id":  12372,
+                  "SessionId":  11,
+                  "StartTimeUtcTicks":  639269025570072611,
+                  "Host":  "synthetic view fixture; not normal application"
+              },
+    "NativeExitCode":  0,
+    "NormalExit":  true,
+    "OwnedCleanup":  "chooser drained; controller disposed; host exited",
+    "Phases":  [
+                   {
+                       "Phase":  "idle",
+                       "WindowHandle":  32637236,
+                       "ChooserHandle":  0,
+                       "NativeDpi":  96,
+                       "NameEnabled":  true,
+                       "Busy":  false,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   },
+                   {
+                       "Phase":  "busy",
+                       "WindowHandle":  32637236,
+                       "ChooserHandle":  0,
+                       "NativeDpi":  96,
+                       "NameEnabled":  false,
+                       "Busy":  true,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   },
+                   {
+                       "Phase":  "chooser",
+                       "WindowHandle":  32637236,
+                       "ChooserHandle":  47514356,
+                       "NativeDpi":  96,
+                       "NameEnabled":  false,
+                       "Busy":  false,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   },
+                   {
+                       "Phase":  "restored",
+                       "WindowHandle":  32637236,
+                       "ChooserHandle":  0,
+                       "NativeDpi":  96,
+                       "NameEnabled":  true,
+                       "Busy":  false,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   }
+               ],
+    "NativeTabOrder":  [
+                           "FolderRule.Name",
+                           "FolderRule.Mode.Received",
+                           "FolderRule.Mode.Sent",
+                           "FolderRule.Save",
+                           "FolderRule.Cancel",
+                           "FolderRule.Condition.SenderId"
+                       ],
+    "Fixture":  "synthetic injected read barrier and existing lookup; unchanged product view",
+    "MatchedLegacyRuntime":  false,
+    "VisualInspection":  "pending"
+}

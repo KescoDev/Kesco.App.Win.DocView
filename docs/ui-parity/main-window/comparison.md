@@ -1,5 +1,12 @@
 # B-UI-01-SHELL comparison — REVIEW / partially BLOCKED
 
+The previously private38 actual shell PNGs are now explicitly curated in
+[the repository bundle](../evidence/b-ui-01-corrections-20261006/README.md), together
+with dialog pairs, a real before Found capture and corrected rule busy/chooser
+evidence. Original attribution/limits remain. Product shell content is unchanged
+from477fc8b; new sourceecf8550 only fixes rule enabled inheritance. The bundle is
+local pending permitted publication and coordinator review. See [correction response](../corrections.md).
+
 Current implementation snapshot: `477fc8bf52c619718d22b29fe870a3f1e7c7014b`;
 initial shell snapshot: `9730f1e5150d80c703340c3a9cb81f14a426065d`.
 The initial dialog checkpoint is preserved separately in [handoff](../handoff.md).

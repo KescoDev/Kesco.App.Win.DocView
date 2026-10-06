@@ -1,5 +1,11 @@
 # B-UI-01 validation, 2026-10-06
 
+Current correction/testing is described in [corrections](corrections.md): productecf8550,
+final clean tested source7b2ad12, actual busy/chooser/native Tab and24 rule regressions.
+The original results below are historical and remain unchanged. Curated images
+and safe current receipts are in [the repository bundle](evidence/b-ui-01-corrections-20261006/README.md),
+prepared locally under the latest user no-push instruction; coordinator review is pending.
+
 Final application source: `95b0229df60b9c95bd485a2158e3b3f10759d63e`.
 Final validation/inventory tooling: `976f1dec2f5eace40e61d2755d120c4560778dd7`.
 Baseline: `b2932ba0212052392787758ba763191a73214175`.

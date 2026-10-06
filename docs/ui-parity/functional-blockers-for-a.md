@@ -1,5 +1,17 @@
 # B-UI-01: remaining ownership and behavior findings
 
+Latest review response: [corrections.md](corrections.md), productecf8550/test7b2ad12.
+The IsEnabled boundary correction is implemented and verified separately from
+the open owner findings below. Curated real synthetic images and retained FAIL
+receipts are available locally under `evidence/b-ui-01-corrections-20261006/`.
+Toolbar.Properties available-factory checks are BLOCKED_STAND_GUARD (read-only
+original fixture admission returned0); no factory/fixture/command repair by B.
+For S04/S05 the linked response specifies exact constructor/state/lifecycle,
+splitter/track and capture/restore blocks. **B is ready to freeze MainWindow.cs,
+MainWindow.Layout.cs and MainWindow.Display.cs at their recorded committed blobs
+for coordinator-authorized owner repair. This is a transfer request, not release
+of the existing reservations.** The user-held image panel remains with A.
+
 B changes only presentation layout. These findings are not authorization to alter
 DB access, DIV, external-selector policy or any completed command semantics.
 

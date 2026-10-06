@@ -8720,5 +8720,17 @@
                                   "HarnessSourceSha":  "477fc8bf52c619718d22b29fe870a3f1e7c7014b",
                                   "Sha256":  "9C7C555E62DFC7DCBD78462A468249354197EDD0F875CD82047F9F173F9616D7",
                                   "OnlyAdjustment":  "BaselineShell default true; untracked harness; application files unchanged"
-                              }
+                              },
+    "CorrectionCheckpoint":  {
+                                 "ProductSha":  "ecf855038a8e9feff814cbf0a724a796c9a9fb83",
+                                 "FinalTestedSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+                                 "ShellProductUnchanged":  true,
+                                 "CuratedBundle":  "../evidence/b-ui-01-corrections-20261006/README.md",
+                                 "CuratedManifest":  "../evidence/b-ui-01-corrections-20261006/manifest.json",
+                                 "OriginalShellImagesCopied":  38,
+                                 "CoordinatorAcceptance":  "pending",
+                                 "Publication":  "new corrections local/no-push; historical shell was published at5d633ad",
+                                 "PropertiesFactoryEvidence":  "BLOCKED_STAND_GUARD",
+                                 "S04S05":  "preserved FAIL; exact owner transfer requested; not rerun"
+                             }
 }

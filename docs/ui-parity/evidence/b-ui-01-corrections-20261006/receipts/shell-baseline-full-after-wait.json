@@ -1,0 +1,14 @@
+﻿{
+    "Status":  "PRESERVED_FAIL",
+    "PrivateRun":  "baseline-full-after-wait",
+    "OriginalResultSha256":  "D31609BDBCA74589FEBEFF760C7B27D2E055E667E506581A30312AA8A8178E22",
+    "Checks":  [
+                   "maximized-toolbar-order-and-visibility",
+                   "property-menu-toolbar-both-disabled-without-demo-factory",
+                   "normal-minimum-toolbar-no-overlap"
+               ],
+    "Failure":  "maximized rectangle applied",
+    "OriginalSanitizedProvenance":  "docs/ui-parity/main-window/evidence-manifest.json",
+    "RepairOwner":  "A after exact coordinator transfer",
+    "RerunPerformed":  false
+}

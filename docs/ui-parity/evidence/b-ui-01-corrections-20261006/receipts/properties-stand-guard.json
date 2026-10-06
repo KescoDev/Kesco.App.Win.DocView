@@ -1,0 +1,12 @@
+﻿{
+    "Status":  "BLOCKED_STAND_GUARD",
+    "Allowed":  0,
+    "Utc":  "2026-10-06T17:04:38.6325569Z",
+    "ReadOnly":  true,
+    "DataOrSchemaWrites":  false,
+    "SchemaOrColumnInspection":  false,
+    "SourceGuard":  "tools/Test-DocViewProperties.ps1:25-34",
+    "GuardScriptSha256":  "22853060A3BD6435CA2989DCB84C8C96B4F899792D13C7F84FE55462BBCC7D7B",
+    "Scope":  "existing local synthetic Developer Edition fixture admission",
+    "PropertiesApplicationLaunched":  false
+}
