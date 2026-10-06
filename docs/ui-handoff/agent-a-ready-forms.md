@@ -1,5 +1,37 @@
 # Agent A — candidate forms for a later visual batch
 
+## A-DEV-03 — main workspace completion
+
+Final candidate `6dd77499e052091cad5fe252cca82b6c6b43beef`;
+full-suite / connected-GUI tested source `71803e4ee650ec502c5cfc528a355b6eef673b91`.
+The candidate's narrow document-row minimum change was checked by BoundsOnly GUI;
+the full2141-case suite was not rerun on that later SHA.
+[Assignment](../features/agent-a-main-workspace-assignment.md),
+[validation](../features/agent-a-main-workspace-validation.md),
+[handoff](../audits/agent-a-main-workspace-handoff.md).
+These paths/states are **A-owned candidates**, not an extension of B's 42-view
+whitelist or acceptance of all visual/production parity. The immutable
+`Controls/LegacyParityVisuals.cs` and all reserved metadata/dialog views remain unchanged.
+
+| Exact source paths / surface | Finished states and validation | Visual reference / explicit limits |
+| --- | --- | --- |
+| `src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs`, `MainWindow.Layout.cs`, `MainWindow.Display.cs`, `MainWindow.Startup.cs`, `WorkspacePanelSplitter.cs`; transferred unchanged `MainWindow.DocumentMenu.cs` | Initializing admission/recovery, Work/Catalog/Found selection, ready toolbar/menu/new child, cleared/dialog predicates, default maximized25/75, five native drags, messages0/1/2/hidden, native normal/minimum/maximize/restore and manual profile reopen. MainWorkspace final connected GUI and readonly Properties route. | Legacy MainFormDialog/Designer split containers/Flow toolbar, DIV-052. WPF logical units, compact source groups; new original WPF vector for NewWindow. Current native cycle PASS; historical S04/F06/cold-read failures remain OPEN/NOT REPRODUCED, not silently closed. |
+| `src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs` | Existing page input/first/previous/next/last, zoom/rotation, variants, copy, image editing and stamp/DSP admissions; metadata-only horizontal variants, lazy thumbnails and window-local hide/show, independent document child. Demo page/rotation/zoom/variant/copy and SQL clean inline editor exercised. | Legacy DocControl and DocumentImageEditorControl grouping. Icons use existing packaged assets; Names/IDs/tooltips/predicates retained. Variant strip36 DIP includes scrollbar. Browser/full cache/native gates unchanged; stamp/DSP and every key route were not separately rerun by this slice. |
+| `src/DocView.Presentation.Wpf/Messages/MessagePane.cs` | Readonly sender/time and recipients/body, bounded pages/counter/empty status, compact arrows and pixel scrolling in all placements and minimum; real extents saved/restored. | Legacy InfoGrid two-column headers/rows. Message minimum64 and navigation-list minimum80 DIP accommodate modern paging and usable row; long body uses scroll. No matched runtime/higher-DPI acceptance. |
+| `src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs` | Existing collapsed/expanded SQL-backed signature rows and action predicates; action group wraps in narrow viewer. Final SQL screenshot viewed; no signature writes. | Legacy DocControl signDocumentPanel; source contract unchanged. No new conversation surface, permissions or signature semantics. |
+
+Portable owners: `src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs`,
+`WorkspaceViewportLayout.cs`, existing bounded `WorkspaceDisplayViewModel.cs`,
+`PreviewViewModel/PreviewViewModel.Commands.cs`. View fitting does not overwrite
+manual preferences; only completed named splitter gestures enter the local save
+queue. No SQL/files/decoding business logic lives in these views.
+
+Own finite scripts live in `tools/validation/main-workspace/`; shared UI driver,
+supervisor and B's `tools/validation/ui-parity/**` were not edited. Final actual
+screenshots and result/fingerprint receipts remain in private TEMP. Properties
+and SharedAccess views are reused under their existing owners; this list does
+not transfer their view files or expand the scope of the metadata batch.
+
 ## A-DEV-02 — existing rendition / printed replacement
 
 Implementation/tool/test source `940fe52f86d5b46705ae0e27c63beba326122d34`;

@@ -42,6 +42,12 @@ import в документ actual complete receipt, явную замену вс
 affected draft review и exact recovery. B13 остаётся InProgress; native gates
 и whitelist Б не расширяются.
 
+[A-DEV-03 главный workspace](features/agent-a-main-workspace-assignment.md),
+[валидация](features/agent-a-main-workspace-validation.md) и
+[handoff](audits/agent-a-main-workspace-handoff.md) описывают compact content,
+пять разделителей, manual profile/viewport fitting, ready commands и отдельный
+учёт historical resize/SharedAccess flakiness. Резерв 42 views Б не расширяется.
+
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
 source-based задачи восстановления. Предыдущий `StandVerified` не доказывает

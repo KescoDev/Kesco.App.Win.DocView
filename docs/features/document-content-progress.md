@@ -1,5 +1,21 @@
 # B10 — состояние реализации и проверок, 03.10.2026
 
+## Дополнение A-DEV-03 — главный workspace, 06.10.2026
+
+[Handoff](../audits/agent-a-main-workspace-handoff.md) и
+[валидация](agent-a-main-workspace-validation.md) фиксируют current shell/content
+на final candidate `6dd7749` (full/connected tested source `71803e4`): compact existing commands, window-local lazy thumbnail visibility,
+messages placements/paging/pixel scroll, five explicit-track splitters и manual
+profile с отдельным minimum-viewport fitting. Work/Catalog/Found и readonly SQL
+Properties/signature/clean editor routes прошли supervised GUI; 50/50 targeted
+tests; один full2141/2141 PASS, no failures/skips/native0. После узкой WPF
+MinHeight160 правки — только BoundsOnly GUI PASS на6dd7749; full не повторён.
+Final release: DocView/testhost0,140 source archive files unchanged по SHA256.
+Historical S04/F06/cold-read failures не объявлены закрытыми по successful run.
+42 reserved B views, persistence contracts, full-page cache default/config и
+production/browser/native gates не менялись. Ниже сохранена историческая B10
+запись: её ранний cache default и read-only scope не отменяют последующие решения.
+
 Это запись приёмки на локальном стенде, без заявления production parity. Работа строго по
 [детализированному заданию](document-content-assignment.md). Вся логика → визуал
 legacy → automated tests и simulator GUI → debug/validation → следующий этап.

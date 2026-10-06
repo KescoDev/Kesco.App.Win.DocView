@@ -1168,11 +1168,20 @@ LeftPanelWidth; source-derived WPF ранее открывался 1032×530 с 
 левой колонкой 309. Новая начальная компоновка: WindowState.Maximized и
 пропорциональные колонки 1:3 после разделителей и отдельной области сообщений,
 если она включена сбоку. Дерево и список остаются в общей левой области;
-GridSplitter разрешает ручное изменение пропорции. Диалоги сохраняют собственные
+Разделитель разрешает ручное изменение пропорции. Диалоги сохраняют собственные
 размеры. Это индивидуальное решение пользователя, не вычисленная visual parity.
 Записано до изменения; реализовано и проверено в Test-DocViewCatalog.ps1:
 WindowPattern.Maximized при запуске, 25% по bounds в maximized/normal/maximized,
 main-work checkpoint просмотрен. Полный GUI сценарий — 11 PASS.
+
+A-DEV-03 (06.10.2026) сохраняет это решение: explicit track splitter вместо
+PreviousAndNext рядом со скрытой message track; after-arrange capture записывает
+только завершённое ручное действие. Temporary minimum-viewport fitting не
+перезаписывает manual intent и восстанавливает его при maximize/reopen. Это
+локальная визуальная геометрия, без изменения SQL/server-visible patterns.
+Minimum message/list extents 64/80 DIP оставляют scrollable cells и list paging;
+WPF variant strip36 DIP сохраняет caption при horizontal scrollbar. Источники,
+измерения и ограничения: [A-DEV-03 validation](features/agent-a-main-workspace-validation.md).
 
 ## DIV-053 — Сортировка полного разрешённого набора до постраничной выборки
 
