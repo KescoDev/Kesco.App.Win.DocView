@@ -5,6 +5,16 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
+/// <summary>Additional owned review of the exact rendition target and affected drafts, before a final admission recheck.</summary>
+/// <remarks>The desktop adapter confirms replacement consequences and reviews only affected editors.
+/// Cancel preserves drafts; this port grants no file, catalog or native authority. Calls are awaited
+/// by the rendition command under its finite deadline, before the one-shot coordinator submission.</remarks>
+public interface IDocumentRenditionSaveInteraction : IDocumentSaveInteraction
+{
+    /// <summary>Reviews the immutable target/action and returns false on any refused or cancelled affected-editor close.</summary>
+    Task<bool> ReviewRenditionAsync(DocumentSaveRequest captured, CancellationToken token);
+}
+
 /// <summary>Portable one-shot review/save state for an exact existing-document rendition or replacement.</summary>
 /// <remarks>Composition captures mode, full source/destination/link baselines and stable page/output choices
 /// before opening this dialog. Current admission is checked before and after explicit warnings. One observed
@@ -57,7 +67,19 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Immutable private action shown by the dialog; requisites are not mutable property-save input.</summary>
-    public DocumentSaveRequest Captured { get; }
+    public DocumentSaveRequest Captured { get; private set; }
+    /// <summary>Explicit main-image choice, editable only before review starts; target/source authority never changes.</summary>
+    public bool MakeMain
+    {
+        get => Captured.Intent.MakeMain;
+        set
+        {
+            if (value == MakeMain) return;
+            if (!CanSubmit) throw new InvalidOperationException("Rendition choices are frozen during review or after submission.");
+            Captured = Captured with { Intent = Captured.Intent with { MakeMain = value } };
+            Captured.Validate(); Changed();
+        }
+    }
     /// <summary>Lifecycle phase; uncertainty is kept separate from an editable or successful state.</summary>
     public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
     /// <summary>Concise safe user status, without provider exception text or source contents.</summary>
@@ -96,6 +118,9 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
                 if (!await interaction.ConfirmAsync(candidate.Confirmations, request.Token))
                 { Set(DocumentSaveDialogState.Editing, "Сохранение отменено."); return; }
             }
+            if (interaction is IDocumentRenditionSaveInteraction rendition &&
+                !await rendition.ReviewRenditionAsync(candidate, request.Token))
+            { Set(DocumentSaveDialogState.Editing, "Сохранение отменено. Черновик не изменён."); return; }
             var current = await admission.CheckAsync(candidate, request.Token);
             if (current.Backend != backend || current.Check(candidate) != DocumentSaveIssue.None ||
                 !current.RequiredConfirmations.SequenceEqual(candidate.Confirmations))
@@ -110,8 +135,8 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
         { Failure(error); if (submitted) Unknown(); else Set(DocumentSaveDialogState.Editing, "Не удалось проверить условия сохранения."); }
         finally
         {
-            if (submitted) { sourceRegistration?.Dispose(); sourceRegistration = null; }
-            active = null; Changed();
+            try { if (submitted) { sourceRegistration?.Dispose(); sourceRegistration = null; } }
+            finally { active = null; Changed(); }
         }
     }
 
@@ -129,14 +154,21 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     /// <summary>Checks actual operation/backend/required/known target identities before exposing complete success.</summary>
     private void Accept(DocumentSaveResult result)
     {
-        bool recovering = State == DocumentSaveDialogState.Recovering; Result = result;
+        bool recovering = State == DocumentSaveDialogState.Recovering;
         if (recovering && result.OperationId == Captured.OperationId && result.Phase == DocumentSavePhase.Accepted &&
             result.Identities is null && result.Issue == DocumentSaveIssue.ReconciliationRequired && result.Required == DocumentSaveRequiredSteps.None)
         { Set(DocumentSaveDialogState.ReconciliationRequired, "Запись операции не найдена. Нужна сверка результата."); return; }
         if (result.OperationId != Captured.OperationId || result.Backend != backend || result.Required != Captured.Required ||
             result.Identities is { } ids && (ids.DocumentId != Captured.Intent.DocumentId ||
-                Captured.Intent.ImageId is { } imageId && imageId != ids.ImageId))
-        { Set(DocumentSaveDialogState.ReconciliationRequired, "Источник результата не подтверждён."); return; }
+                Captured.Intent.ImageId is { } imageId && imageId != ids.ImageId) ||
+            recovering && Result is { } previous &&
+                (previous.Identities is not null && result.Identities != previous.Identities ||
+                    (result.Completed & previous.Completed) != previous.Completed))
+        {
+            if (Result is null) Unknown();
+            Set(DocumentSaveDialogState.ReconciliationRequired, "Источник результата не подтверждён."); return;
+        }
+        Result = result;
         if (result.IsComplete)
         { Set(DocumentSaveDialogState.Completed, result.FollowUpIssues.IsEmpty ? "Изображение сохранено." : "Изображение сохранено. Дополнительные действия завершены не полностью."); return; }
         if (recovering && result.Outcome == DocumentSaveOutcome.NotStarted && result.Phase == DocumentSavePhase.Accepted ||
@@ -166,6 +198,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     /// <summary>Publishes one reentrant close observation, then cancels/joins only this dialog and its source registration.</summary>
     public ValueTask DisposeAsync()
     {
+        if (shutdown is { IsCompleted: true } && State != DocumentSaveDialogState.Closed) shutdown = null;
         if (shutdown is not null) return new(shutdown);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
         _ = DrainObservedAsync(completion); return new(shutdown);

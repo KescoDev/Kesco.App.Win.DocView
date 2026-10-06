@@ -20,7 +20,8 @@ internal sealed partial class DocumentSaveStandDesktop
     {
         token.ThrowIfCancellationRequested();
         bool selected = recoveryDemo || subsetResponseLoss == SubsetResponseLoss.First && subsetFirstActive ||
-            subsetResponseLoss == SubsetResponseLoss.Second && subsetSecondActive;
+            subsetResponseLoss == SubsetResponseLoss.Second && subsetSecondActive ||
+            renditionResponseLoss && renditionOperation == operationId;
         if (point == StandSaveFaultPoint.CatalogPublished && selected && Interlocked.Exchange(ref responseLost, 1) == 0)
             throw new IOException("Injected standalone lost response.");
         return Task.CompletedTask;
@@ -42,7 +43,9 @@ internal sealed partial class DocumentSaveStandDesktop
             window = new(model, logging) { Owner = owner }; recoveryWindow = window;
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
             var observed = model.HasCurrentResult ? model.Result : null;
-            ObserveSubsetRecovery(original, observed); return observed;
+            ObserveSubsetRecovery(original, observed);
+            if (observed?.IsComplete == true) await RefreshCommittedContentAsync(observed, token);
+            return observed;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -91,6 +94,7 @@ internal sealed partial class DocumentSaveStandDesktop
     /// <summary>Closes actual views and drains borrowed service users before their owners; failed disposal remains explicitly retryable.</summary>
     private async Task DrainRuntimeAsync()
     {
+        if (renditionWindow is not null) { await renditionWindow.CloseOwnedAsync(); renditionWindow = null; }
         await DrainSubsetViewsAsync();
         if (recoveryWindow is not null) { await recoveryWindow.CloseOwnedAsync(); recoveryWindow = null; }
         foreach (var window in saveWindows.ToArray()) { await window.CloseOwnedAsync(); saveWindows.Remove(window); }

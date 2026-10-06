@@ -46,10 +46,10 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         capturedOptions ??= new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing", "SaveGui", scope),
             unc ? PrivateArchiveStageProtocol.StandUncRoot : PrivateArchiveStageProtocol.StandLocalRoot,
-            1, 1, new(true, [new(1, true, false, []), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
+            1, 1, new(true, [new(1, true, false, [7]), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
             Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
             Path.Combine(temporary, "docview-save-artifacts-" + scope))
-        { Fault = recoveryDemo || subsetResponseLoss != SubsetResponseLoss.None ? LoseOneResponseAsync : null };
+        { Fault = recoveryDemo || subsetResponseLoss != SubsetResponseLoss.None || renditionResponseLoss ? LoseOneResponseAsync : null };
         var opened = await StandDocumentSaveRuntime.OpenAsync(capturedOptions, logging, token);
         try
         {
@@ -85,6 +85,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         {
             window = new(model, logging, Types, Persons, Storages) { Owner = owner }; saveWindows.Add(window);
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
+            if (model.Result?.IsComplete == true) await RefreshCommittedContentAsync(model.Result, token);
             return model.Result;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested && model.Result is not null)

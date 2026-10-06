@@ -22,6 +22,8 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     DocumentSaveResult? SaveObservation => null;
     /// <summary>A subset companion still needs explicit disposition, including unknown first/second results and failed cleanup.</summary>
     bool HasPendingRemainder => false;
+    /// <summary>Readonly current content reloaded after an actual completed standalone save; never a success or permission grant.</summary>
+    DocumentContentSnapshot? CommittedContent => null;
     /// <summary>Initialized composition remains available for new actions.</summary>
     bool IsAvailable { get; }
     /// <summary>Current availability changed on the owning presentation context.</summary>
@@ -34,6 +36,8 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<bool> OpenFaxAsync(CancellationToken token);
     /// <summary>Captures displayed acquisition and observes save review until actual close.</summary>
     Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
+    /// <summary>Owns an existing-target rendition review authorized by the exact completed stand receipt.</summary>
+    Task<DocumentSaveResult?> SaveRenditionAsync(DocumentSaveResult original, bool printedForm, CancellationToken token) => throw new NotSupportedException();
     /// <summary>Opens only the exact image supplied by a complete originating standalone receipt.</summary>
     Task<bool> OpenSavedAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException();
     /// <summary>Owns stable-page selection and the existing save review, retaining the actual first result.</summary>
@@ -68,6 +72,10 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         SaveLocalCommand = Command(ct => WriteAsync(interaction.SaveLocalAsync, ct), () => initialized && interaction.IsAvailable);
         OpenFaxCommand = Command(async ct => { if (await interaction.OpenFaxAsync(ct)) Status = "Тестовый факс открыт."; }, () => initialized && interaction.IsAvailable);
         SaveFaxCommand = Command(ct => WriteAsync(interaction.SaveFaxAsync, ct), () => initialized && interaction.IsAvailable && interaction.CanSaveFax);
+        SaveRenditionCommand = Command(ct => WriteAsync(t => interaction.SaveRenditionAsync(ExistingTargetResult!, false, t), ct),
+            () => initialized && interaction.IsAvailable && ExistingTargetResult is not null);
+        SavePrintedFormCommand = Command(ct => WriteAsync(t => interaction.SaveRenditionAsync(ExistingTargetResult!, true, t), ct),
+            () => initialized && interaction.IsAvailable && ExistingTargetResult is not null);
         OpenSavedCommand = Command(async ct =>
         {
             if (await interaction.OpenSavedAsync(LastSaveResult!, ct)) Status = "Сохранённое изображение открыто в редакторе.";
@@ -116,6 +124,10 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     public AsyncUiCommand OpenFaxCommand { get; }
     /// <summary>Owns current shared acquisition capture and save review.</summary>
     public AsyncUiCommand SaveFaxCommand { get; }
+    /// <summary>Adds a rendition through the common execution gate; unresolved handles cannot be displaced.</summary>
+    public AsyncUiCommand SaveRenditionCommand { get; }
+    /// <summary>Owns first printed insertion or explicit all-matching replacement through the same gate.</summary>
+    public AsyncUiCommand SavePrintedFormCommand { get; }
     /// <summary>Opens the exact complete result in the shared stand editor, never an assumed positive ID.</summary>
     public AsyncUiCommand OpenSavedCommand { get; }
     /// <summary>Owns the source page chooser and first subset save through actual window closure.</summary>
@@ -124,6 +136,15 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     public AsyncUiCommand RemainderCommand { get; }
     /// <summary>One captured actual observation, retained across cancelled windows and runtime reopening.</summary>
     public DocumentSaveResult? LastSaveResult { get; private set; }
+    /// <summary>Latest actual complete target receipt; a cancelled/rejected next review does not erase target selection.</summary>
+    /// <remarks>Separate from LastSaveResult's mandatory uncertainty hold. Every action still requires a current exact probe.
+    /// This is one presentation selection, not a second journal or an authority inferred from an integer ID.</remarks>
+    public DocumentSaveResult? ExistingTargetResult { get; private set; }
+    /// <summary>Lazy scalar captions for the current committed rendition list; source bytes are never loaded here.</summary>
+    public IReadOnlyList<string> CommittedImageCaptions => interaction.CommittedContent is { } current
+        ? current.Images.Select(image => $"Изображение {image.ImageId}: {image.Pages} стр., {image.Format}" +
+            (image.PrintedFormId is { } form ? $", печатная форма {form}" : "") +
+            (current.MainImageId == image.ImageId ? " — основное" : "")).ToArray() : [];
     /// <summary>Opens checking for the original result, without a new source/save request.</summary>
     public AsyncUiCommand RecoverCommand { get; }
     /// <summary>Owned runtime restart retains the original handle and private evidence.</summary>
@@ -173,6 +194,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         if (LastSaveResult is { } previous && previous.OperationId != result.OperationId && !IsResolvedObservation(previous))
             throw new InvalidDataException("An unresolved recovery handle cannot be displaced.");
         LastSaveResult = result;
+        if (result.IsComplete) ExistingTargetResult = result;
         Status = result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
             result.Outcome == DocumentSaveOutcome.OutcomeUnknown ? "Результат сохранения не подтверждён. Проверьте сохранение…" :
             result.Outcome == DocumentSaveOutcome.Committed ? "Сохранение завершено частично. Проверьте оставшиеся действия…" :
@@ -182,7 +204,7 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
     private void Notify()
     {
         ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
-        foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, OpenSavedCommand, SavePartCommand, RemainderCommand, RecoverCommand, ReopenCommand })
+        foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, SaveRenditionCommand, SavePrintedFormCommand, OpenSavedCommand, SavePartCommand, RemainderCommand, RecoverCommand, ReopenCommand })
             if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged);
     }
     /// <summary>View callback failures cannot leave admission busy forever or bypass the root's owned close observation.</summary>
@@ -207,13 +229,14 @@ public sealed class DocumentSaveStandViewModel : INotifyPropertyChanged, IAsyncD
         try
         {
             await Task.WhenAll(InitializeCommand.ExecutionTask, SaveLocalCommand.ExecutionTask, OpenFaxCommand.ExecutionTask, SaveFaxCommand.ExecutionTask,
-                OpenSavedCommand.ExecutionTask, SavePartCommand.ExecutionTask, RemainderCommand.ExecutionTask, RecoverCommand.ExecutionTask, ReopenCommand.ExecutionTask);
+                SaveRenditionCommand.ExecutionTask, SavePrintedFormCommand.ExecutionTask, OpenSavedCommand.ExecutionTask, SavePartCommand.ExecutionTask, RemainderCommand.ExecutionTask, RecoverCommand.ExecutionTask, ReopenCommand.ExecutionTask);
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             var decision = await interaction.PrepareShutdownAsync(deadline.Token);
             if (!decision.Allowed) { Status = decision.Error.Length == 0 ? "Закрытие отменено. Черновик сохранён." : decision.Error; return; }
             await interaction.DisposeAsync(); interaction.Changed -= InteractionChanged;
             await InitializeCommand.DisposeAsync(); await SaveLocalCommand.DisposeAsync(); await OpenFaxCommand.DisposeAsync(); await SaveFaxCommand.DisposeAsync();
             await RecoverCommand.DisposeAsync(); await ReopenCommand.DisposeAsync();
+            await SaveRenditionCommand.DisposeAsync(); await SavePrintedFormCommand.DisposeAsync();
             await OpenSavedCommand.DisposeAsync(); await SavePartCommand.DisposeAsync(); await RemainderCommand.DisposeAsync();
             closed = true; allowed = true;
         }
