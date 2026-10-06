@@ -35,6 +35,13 @@ apphosts и общий private .NET runtime; это ранняя упаковк�
 standalone UI выбора страниц, остатка, независимой копии и точного восстановления.
 [Кандидаты новых форм](ui-handoff/agent-a-ready-forms.md) не расширяют резерв Б.
 
+[A-DEV-02 existing rendition / printed replacement](features/agent-a-existing-rendition-desktop-assignment.md),
+[проверки](features/agent-a-existing-rendition-desktop-validation.md) и
+[handoff](audits/agent-a-existing-rendition-desktop-handoff.md) описывают local
+import в документ actual complete receipt, явную замену всех изображений формы,
+affected draft review и exact recovery. B13 остаётся InProgress; native gates
+и whitelist Б не расширяются.
+
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
 source-based задачи восстановления. Предыдущий `StandVerified` не доказывает

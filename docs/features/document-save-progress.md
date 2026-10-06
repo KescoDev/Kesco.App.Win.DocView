@@ -1,5 +1,34 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+## A-DEV-02: existing rendition / printed replacement desktop, 06.10.2026
+
+Reviewed C1 correction was accepted by the coordinator in
+[review](../audits/agent-a-recovery-retention-review-2026-10-06.md).
+The next [desktop assignment](agent-a-existing-rendition-desktop-assignment.md)
+is implemented at `940fe52f86d5b46705ae0e27c63beba326122d34`:
+local import into the actual complete receipt's document, first printed form,
+all-matching replacement, fresh explicit review and separate affected draft
+disposition, both MakeMain branches, exact unknown/reopen/completion retention.
+Existing C1 execution gate now also covers rendition/printed commands; no new
+save engine, journal, provider or native server access patterns.
+
+[Validation](agent-a-existing-rendition-desktop-validation.md) and
+[handoff](../audits/agent-a-existing-rendition-desktop-handoff.md) contain current
+counts/source and limitations. Final local/UNC GUI matrix is 14/14 with actual
+normal exits and retained source/canonical history; 27 new regression cases
+include real-worker paths. Full SQL/save opt-in suite passed 2135/2135, normal
+exit 0, zero failures/skips; discovery/TRX reconciled 2109+26=2135. Shared stand
+released at 2026-10-06 17:48:11 UTC. This is executor evidence for coordinator review,
+not whole B13 or production acceptance. Forms remain A-owned candidates.
+
+Remaining B13 gates: ordinary full-image replacement/editing capture desktop,
+general target browser, native full-original/master RPC, merge/delete desktop,
+native follow-ups, large-save profiling, SQL2008R2 runtime and production parity.
+Multiple old matching printed images are covered by pure group/proof guards,
+not a manufactured actual-worker legacy duplicate fixture. B13.01/B13.02 stay
+InProgress; no B14/browser or B whitelist expansion. Historical composition gaps
+below are superseded only for the explicitly connected current stand routes.
+
 ## A-DEV-01: subset/remainder/copy desktop, 06.10.2026
 
 ADEV-R1 correction/review takes priority over further stages. The previous 14-case

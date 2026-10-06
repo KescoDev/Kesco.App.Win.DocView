@@ -1,4 +1,40 @@
-# A-DEV-01 — candidate forms for a later visual batch
+# Agent A — candidate forms for a later visual batch
+
+## A-DEV-02 — existing rendition / printed replacement
+
+Implementation/tool/test source `940fe52f86d5b46705ae0e27c63beba326122d34`;
+initial implementation `246ffdec6131369fec010aafe6b2c6dc173b2d7b`.
+[Assignment](../features/agent-a-existing-rendition-desktop-assignment.md),
+[validation](../features/agent-a-existing-rendition-desktop-validation.md),
+[handoff](../audits/agent-a-existing-rendition-desktop-handoff.md).
+Forms remain A-owned candidates pending separate coordinator review/transfer;
+**B's 40-path whitelist is unchanged**. This inventory is not visual acceptance.
+
+| Exact source path / form | States and scenarios | Reference / resources / limitations |
+| --- | --- | --- |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs` | `Save.Rendition.Window`: readonly captured document/persons/description/image/links, first printed versus repeated replacement, MakeMain before submission, saving/busy, declined warnings/review, complete/Unknown, readonly recovery, Cancel/X/Escape and owned close. UIA `Save.Rendition.Main`, `Accept`, `Cancel`, `Recover`, `Status`, `Persons`. Full/CancelForm/DirtyCancel/Unknown/CloseReview, local and UNC. | Expanded legacy `Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs`: two columns, bottom Main and OK/Cancel; system WPF controls/brushes, virtualized persons. Type 1 / Form 7 trusted fixture; PDF/TIF only. No assets, ResourceManager/XAML or shared styles. Main enabled only if existing main and review editable. |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionConfirmationWindow.cs` | `Save.Rendition.Confirmation.Window`: exact target/form, all matching image IDs/count, Main consequence; `Accept` explicit, `Cancel` default, X/Escape false; cancelled/root closure joins owned review. Full/CancelReplacement/DirtyCancel/CloseReview. | Legacy full-group printed-replacement semantics plus assignment-required explicit review. This short safety confirmation is not claimed to be a legacy dialog. It never authorizes draft discard; existing draft review is separate. |
+| `src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandWindow.cs` | New `Save.Stand.Rendition` / `Save.Stand.PrintedForm` commands and virtualized `Save.Stand.Images` current committed list; unknown/pending remainder holds writes, exact completion restores them. | Existing standalone root, not the reserved MainWindow. List is current readonly metadata, not full image pixels. Existing save/recovery/completion/editor windows are reused without transferring ownership. |
+
+Composition/lifetime source:
+`src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.Renditions.cs`,
+`DocumentSaveStandDesktop.Recovery.cs`, `DocumentSaveStandDesktop.cs`.
+Portable state:
+`src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs`,
+`DocumentSaveStandViewModel.cs`. Views contain no SQL/file/encoding business logic.
+Runtime owns import registration, exact operation and modeless child lifetime;
+existing shared registry/reservation and save boundary retain authority.
+
+Finite scripts: `tools/validation/rendition-desktop/` with unchanged shared
+supervisors. Final `gui-matrix-final-1`: 14/14 local/UNC, actual normal exits,
+source/canonical preservation. Actual final PNGs inspected: UNC repeated review,
+all-matching confirmation and readonly recovery; local preserved dirty editor.
+Legacy SHA/gitlinks remain those recorded below. Comparison remains
+**SOURCE_REFERENCE_ONLY**; matched legacy executable unavailable. WPF sizing,
+short inline status and explicit confirmation are named differences. No new
+general target selector, unsupported editing capture or native capability.
+
+## A-DEV-01 — subset/remainder/copy
 
 Branch `codex/agent-a-development`; implementation/tool source
 `f8024d7c4d2103b0f27f919dfbc5ec46816a23dd` (application fix `6a8ac4d`).
