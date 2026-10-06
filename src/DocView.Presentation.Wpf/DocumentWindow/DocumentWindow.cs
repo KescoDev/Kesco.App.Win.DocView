@@ -31,6 +31,8 @@ internal sealed partial class DocumentWindow : Window
     private Task initial = Task.CompletedTask;
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
+    /// <summary>Main owner supplies display-only principal facts without another directory read or permission grant.</summary>
+    internal void SetMessageDisplayActor(int? actorId) => controller.SetMessageDisplayActor(actorId);
     internal DocumentWindow(DocumentWindowViewModel controller, ElectronicFormNavigationService? forms, WebFormConfiguration? configuration,
         ILogger logger, SelectedImageFileObserver? files = null,
         Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory = null,

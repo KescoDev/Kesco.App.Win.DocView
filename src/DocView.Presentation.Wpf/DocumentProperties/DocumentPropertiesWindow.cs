@@ -90,8 +90,8 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         var protection = Check("Давать права на документ только при его пересылке", nameof(viewModel.Protected), nameof(viewModel.CanEditProtection), "Properties.Protected");
         protection.Margin = new Thickness(2, 4, 0, 5); Grid.SetRow(protection, 2); layout.Children.Add(protection);
         var audit = new Grid(); audit.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); audit.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); Grid.SetRow(audit, 3); layout.Children.Add(audit);
-        var creator = Audit("Документ создал: ", nameof(viewModel.CreatorCaption), "Дата создания: ", "Original.SavedAt"); audit.Children.Add(creator);
-        var editor = Audit("Документ изменил: ", nameof(viewModel.EditorCaption), "Дата изменения: ", "Original.ModifiedAt"); Grid.SetColumn(editor, 1); audit.Children.Add(editor);
+        var creator = Audit("Документ создал: ", nameof(viewModel.CreatorCaption), "Дата создания: ", "Original.SavedAt", nameof(viewModel.CreatorCardCommand), "Properties.Creator"); audit.Children.Add(creator);
+        var editor = Audit("Документ изменил: ", nameof(viewModel.EditorCaption), "Дата изменения: ", "Original.ModifiedAt", nameof(viewModel.EditorCardCommand), "Properties.Editor"); Grid.SetColumn(editor, 1); audit.Children.Add(editor);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 4, 2, 4) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); AutomationProperties.SetAutomationId(status, "Properties.Status"); Grid.SetRow(status, 4); layout.Children.Add(status);
         var footer = new DockPanel(); Grid.SetRow(footer, 5); layout.Children.Add(footer);
         var open = Action("Открыть документ", "Properties.OpenDocument", nameof(viewModel.OpenDocumentCommand), 120); DockPanel.SetDock(open, Dock.Left); footer.Children.Add(open);
@@ -132,10 +132,16 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     { var check = new CheckBox { Content = caption, ContentTemplate = LegacyParityVisuals.WrappedCaption(), Margin = new Thickness(0, 3, 0, 3) }; check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); check.SetBinding(IsEnabledProperty, new Binding(enabled)); AutomationProperties.SetAutomationId(check, id); return check; }
     private static Button Action(string caption, string id, string command, double width)
     { var button = new Button { Content = caption, Width = width, Height = 26, Margin = new Thickness(5, 0, 0, 0) }; button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, id); return button; }
-    private static StackPanel Audit(string nameCaption, string name, string dateCaption, string date)
+    /// <summary>Preserves the two source audit columns; the employee link opens only a captured local card, never an external profile.</summary>
+    private static StackPanel Audit(string nameCaption, string name, string dateCaption, string date, string command, string id)
     {
-        var panel = new StackPanel { Margin = new Thickness(2) }; var label = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }; label.SetBinding(TextBlock.TextProperty, new Binding(name) { StringFormat = nameCaption + "{0}" }); panel.Children.Add(label);
-        var timestamp = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }; timestamp.SetBinding(TextBlock.TextProperty, new Binding(date) { Converter = new LocalAuditDate(dateCaption) }); panel.Children.Add(timestamp); return panel;
+        var panel = new StackPanel { Margin = new Thickness(2) };
+        var label = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, TextDecorations = TextDecorations.Underline };
+        label.SetBinding(TextBlock.TextProperty, new Binding(name) { StringFormat = nameCaption + "{0}" });
+        var link = new Button { Content = label, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(0), BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent };
+        link.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(link, id + ".View"); panel.Children.Add(link);
+        var timestamp = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }; timestamp.SetBinding(TextBlock.TextProperty, new Binding(date) { Converter = new LocalAuditDate(dateCaption) });
+        AutomationProperties.SetAutomationId(timestamp, id + ".Timestamp"); panel.Children.Add(timestamp); return panel;
     }
     private async Task InitializeAsync()
     { await viewModel.LoadCommand.ExecuteAsync(); if (closing) return; await viewModel.LoadLabelsCommand.ExecuteAsync(); QueuePeople(0); }
@@ -189,7 +195,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     }
     private sealed class LocalAuditDate(string caption) : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is DateTime date ? caption + DateTime.SpecifyKind(date, DateTimeKind.Utc).ToLocalTime().ToString("g", culture) : caption;
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => caption + DocumentPropertyAuditDisplay.Format(value is DateTime date ? date : null);
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
     private sealed class PersonRole : IValueConverter

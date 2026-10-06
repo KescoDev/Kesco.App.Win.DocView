@@ -439,6 +439,7 @@ internal sealed partial class MainWindow : Window
     }
     private void UpdateState()
     {
+        foreach (var child in documentWindows.Values.ToArray()) child.SetMessageDisplayActor(closing ? null : shell.OwnEmployeeId);
         contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
             workWindow is not null || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
         if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;

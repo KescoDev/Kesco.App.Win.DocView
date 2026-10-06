@@ -14,6 +14,7 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
     private readonly LatestOperation loading = new();
     private readonly Func<MessageViewModel>? messageFactory;
     private MessageViewModel? messages;
+    private int? displayActor;
     private int messagePosition;
     private DocumentDetails? details;
     private bool busy, closed;
@@ -41,7 +42,15 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
     /// <summary>Owns the supplied fresh preview; read adapter remains borrowed.</summary>
     public DocumentWindowViewModel(DocumentReadContext context, int documentId, PreviewViewModel preview,
         Func<DocumentReadContext, int, CancellationToken, Task<DocumentDetails?>> read, Func<MessageViewModel>? messageFactory = null)
-    { ArgumentNullException.ThrowIfNull(context); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId); Context = context; DocumentId = documentId; Preview = preview; this.read = read; this.messageFactory = messageFactory; }
+    { ArgumentNullException.ThrowIfNull(context); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId); Context = context; DocumentId = documentId; Preview = preview; this.read = read; this.messageFactory = messageFactory; Preview.PropertyChanged += PreviewDisplayChanged; }
+    /// <summary>Owner publishes the already-authorized principal from its own root; this affects display only, never document access.</summary>
+    public void SetMessageDisplayActor(int? actorId)
+    {
+        if (closed || displayActor == actorId) return;
+        displayActor = actorId; UpdateMessageDisplay();
+    }
+    private void PreviewDisplayChanged(object? sender, PropertyChangedEventArgs args) { if (!closed) UpdateMessageDisplay(); }
+    private void UpdateMessageDisplay() => messages?.SetDisplayContext(displayActor, Preview.ContentContext, Preview.SelectedImage);
     /// <summary>Shows/hides passive messages through the source layout choices, without read marks or document writes.</summary>
     public async Task SetMessagePositionAsync(int position)
     {
@@ -82,11 +91,11 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
         _ => { details = null; Preview.Clear(); messages?.Clear(); status = "Не удалось обновить документ."; Changed(); }, value => { busy = value; Changed(); }, token);
     }
     private void Validate(DocumentDetails? value) { if (value is not null && value.DocumentId != DocumentId) throw new InvalidDataException("Wrong standalone document."); }
-    private void Changed() => PropertyChanged?.Invoke(this, new(null));
+    private void Changed() { UpdateMessageDisplay(); PropertyChanged?.Invoke(this, new(null)); }
     /// <summary>Cancels/drains metadata and all view requests, then releases only this window's decoder lease.</summary>
     public async ValueTask DisposeAsync()
     {
-        if (closed) return; closed = true; loading.Cancel(); Preview.Clear(); messages?.Clear();
+        if (closed) return; closed = true; Preview.PropertyChanged -= PreviewDisplayChanged; loading.Cancel(); Preview.Clear(); messages?.Clear();
         try { await loading.DisposeAsync(); }
         finally { try { if (messages is not null) await messages.DisposeAsync(); } finally { await Preview.DisposeAsync(); } }
     }

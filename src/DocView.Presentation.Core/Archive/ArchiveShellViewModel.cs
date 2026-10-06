@@ -149,7 +149,12 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         _ => true
     });
     private void Observe(INotifyPropertyChanged source) { observed.Add(source); source.PropertyChanged += ModelChanged; }
-    private void ModelChanged(object? sender, PropertyChangedEventArgs args) => Changed();
+    private void ModelChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (!ReferenceEquals(sender, archive.Messages))
+            archive.Messages?.SetDisplayContext(OwnEmployeeId, archive.Preview?.ContentContext, archive.Preview?.SelectedImage);
+        Changed();
+    }
     private void Changed()
     {
         PropertyChanged?.Invoke(this, new(null)); foreach (var command in commands.Values) command.NotifyCanExecuteChanged();
