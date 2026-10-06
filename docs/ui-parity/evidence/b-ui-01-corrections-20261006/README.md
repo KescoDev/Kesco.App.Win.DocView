@@ -16,8 +16,10 @@ NOT_CAPTURED; a PNG frame is not inferred native client geometry. State probes
 use real product views/controllers in a synthetic dependency host, separately
 labelled from normal demo. Current rule client624×511 is measured at native96.
 
-The bundle is local under the latest user AGENTS no-push rule. Coordinator visual
-review/publication is pending; this index claims no independent acceptance.
+The bundle was first committed locally at9d00a6470a7f5e92ef61c0bdb134639611c61c76.
+The subsequent explicit user instruction authorizes ordinary publication with
+`codex/agent-b-legacy-ui`. Coordinator visual review remains pending; this index
+claims no independent acceptance.
 
 [Legacy inventory](receipts/legacy-runtime-inventory.json) is read-only metadata:
 the EXE and Framework are present, but binary/source equivalence is unverified

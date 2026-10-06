@@ -8729,7 +8729,8 @@
                                  "CuratedManifest":  "../evidence/b-ui-01-corrections-20261006/manifest.json",
                                  "OriginalShellImagesCopied":  38,
                                  "CoordinatorAcceptance":  "pending",
-                                 "Publication":  "new corrections local/no-push; historical shell was published at5d633ad",
+                                 "ReportSnapshotSha":  "9d00a6470a7f5e92ef61c0bdb134639611c61c76",
+                                 "Publication":  "corrections first committed locally; subsequent user instruction authorizes normal push only to B branch; historical shell was published at5d633ad",
                                  "PropertiesFactoryEvidence":  "BLOCKED_STAND_GUARD",
                                  "S04S05":  "preserved FAIL; exact owner transfer requested; not rerun"
                              }

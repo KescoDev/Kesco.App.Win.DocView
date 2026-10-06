@@ -7,13 +7,16 @@ Coordinator's NOT_ACCEPTED decision remains in force; this handoff requests revi
 not acceptance or a new batch. Product correction is
 `ecf855038a8e9feff814cbf0a724a796c9a9fb83`; final tool/test snapshot is
 `7b2ad12ea6b607ad89b6a51b4a496a4df3a66183`.
+Immutable report/evidence snapshot:
+`9d00a6470a7f5e92ef61c0bdb134639611c61c76`; later changes only record publication permission.
 
 The previously published shell source is477fc8b, report d350f56, ordinary merge
 and user-authorized published HEAD5d633ad. Coordinator8bd0c3c was then fetched
-and fast-forwarded without losing that history. **The new correction commits and
-this evidence/report stay local under the latest user-supplied AGENTS no-push
-rule.** Earlier local-only phases below are historical, not a claim that the
-shell was never published.
+and fast-forwarded without losing that history. The new correction commits and
+report were first saved locally under the user-supplied AGENTS no-push rule.
+The subsequent explicit user instruction authorizes an ordinary push of these
+results only to `codex/agent-b-legacy-ui`. Earlier local-only phases below are
+historical, not a claim that the shell was never published.
 
 BUI-R01: the name section is again a descendant of the original `heading`;
 local Grid rows preserve its lower visual position and original enabled inheritance.
@@ -27,8 +30,8 @@ are prepared in the repository, with original hashes, source attribution,
 safe receipts and [committed source fingerprints](evidence/b-ui-01-corrections-20261006/source-fingerprints.json).
 They include all38 shell artifacts, ten dialog before/after pairs, real rule
 busy/chooser states and minimum geometry. No raw logs/TRX/profiles or production
-screenshots are copied. They are available in this local checkout; remote access
-awaits a later authorized publication. Independent coordinator visual review is
+screenshots are copied. The user now authorizes publication with the branch;
+independent coordinator visual review is
 pending. Legacy remains SOURCE_REFERENCE_ONLY; native125/150/200% remains BLOCKED.
 Follow-up read-only inventory found a legacy EXE and direct managed dependencies;
 .NET Framework is installed. Its binary/source match is unverified and the four

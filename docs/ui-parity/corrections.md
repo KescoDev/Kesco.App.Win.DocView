@@ -3,7 +3,10 @@
 Status: **READY_FOR_REVIEW / SHELL_PARTIALLY_BLOCKED**, not full visual acceptance.
 Last published source477fc8b, reportd350f56 and merge5d633ad are preserved.
 Latest coordinator source8bd0c3c was incorporated by fast-forward. New work is
-local under the latest user AGENTS no-push rule. No next batch or A-owned image
+first saved locally under the user AGENTS no-push rule. The subsequent explicit
+user instruction authorizes ordinary publication only to `codex/agent-b-legacy-ui`.
+Report/evidence snapshot is9d00a6470a7f5e92ef61c0bdb134639611c61c76.
+No next batch or A-owned image
 toolbar edit was undertaken.
 
 ## BUI-R01 — inherited enabled state restored
@@ -85,7 +88,7 @@ registry views. This is a configuration admission gap, not evidence of a missing
 connection was started. See `receipts/legacy-runtime-inventory.json`.
 Before/after WPF images and source Designer/resx comparisons remain
 SOURCE_REFERENCE_ONLY. Coordinator has not independently reviewed these images;
-the local bundle awaits publication under a later explicit user instruction.
+the user subsequently authorized publication of this bundle with B's own branch.
 
 ## Exact owner-transfer request — S04/S05, not an ownership release
 
