@@ -10,7 +10,7 @@ public sealed record ArchiveShellCapabilities(bool Search, bool DocumentWork, bo
 
 /// <summary>Physical owned-window state reported by the UI adapter; contains no Window or framework object.</summary>
 public sealed record ArchiveShellViewState(bool Closing = false, bool WorkDialogOpen = false,
-    bool CatalogDialogOpen = false, bool SearchActionBusy = false);
+    bool CatalogDialogOpen = false, bool SearchActionBusy = false, bool Initializing = false);
 
 /// <summary>MVVM shell for the shared archive: command availability, observed actions and bound interaction failure.</summary>
 /// <remarks>WPF/Avalonia composition supplies window-opening adapters as actions. Existing observable
@@ -46,11 +46,11 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public IReadOnlyDictionary<string, AsyncUiCommand> Commands => commands;
     /// <summary>Current operator inferred from the already-authorized own root, never from UI selection.</summary>
     public int? OwnEmployeeId => archive.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
-    private bool WorkIdle => !view.Closing && !view.SearchActionBusy && !archive.IsBusy && !view.WorkDialogOpen &&
+    private bool WorkIdle => !view.Closing && !view.Initializing && !view.SearchActionBusy && !archive.IsBusy && !view.WorkDialogOpen &&
         history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.ActiveEditor is null;
-    private bool FolderIdle => !view.Closing && Workspace.IsWork && !view.CatalogDialogOpen && !view.WorkDialogOpen &&
+    private bool FolderIdle => !view.Closing && !view.Initializing && Workspace.IsWork && !view.CatalogDialogOpen && !view.WorkDialogOpen &&
         history?.IsBusy != true && archive.ReadMarks?.IsBusy != true;
-    private bool SharedIdle => !view.Closing && capabilities.SharedFolders && !view.WorkDialogOpen &&
+    private bool SharedIdle => !view.Closing && !view.Initializing && capabilities.SharedFolders && !view.WorkDialogOpen &&
         !view.CatalogDialogOpen && folders.ActiveEditor is null && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && !Workspace.IsBusy;
     /// <summary>Shared-root reconciliation is available outside conflicting owned workflows.</summary>
     public bool CanUseSharedCommands => SharedIdle;
@@ -65,9 +65,9 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     /// <summary>Own non-root rename; active dialogs/history prevent racing mutations.</summary>
     public bool CanRenameFolder => FolderIdle && folders.CanRename;
     /// <summary>Captured own-folder delete capability; server still rechecks current rights.</summary>
-    public bool CanDeleteFolder => !view.Closing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanDelete;
+    public bool CanDeleteFolder => !view.Closing && !view.Initializing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanDelete;
     /// <summary>Captured own-folder move capability.</summary>
-    public bool CanMoveFolder => !view.Closing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanMove;
+    public bool CanMoveFolder => !view.Closing && !view.Initializing && Workspace.IsWork && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.CanMove;
     /// <summary>Search is available only for an authenticated own operator and configured search adapter.</summary>
     public bool CanOpenSearch => WorkIdle && !view.CatalogDialogOpen && capabilities.Search && OwnEmployeeId.HasValue;
     /// <summary>Mailing-list manager needs its adapter but not a selected work row.</summary>
@@ -81,10 +81,10 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public bool CanOpenDocumentProperties => WorkIdle && !view.CatalogDialogOpen && !Workspace.IsBusy && capabilities.DocumentProperties &&
         Workspace.SelectedCount == 1 && Workspace.Details is not null && Workspace.ReadContext is not null;
     /// <summary>Read marking is unavailable after uncertain writes until authoritative reconciliation.</summary>
-    public bool CanMarkMessages => !view.Closing && !archive.IsBusy && archive.ReadMarks is { IsBusy: false, RequiresRefresh: false } &&
+    public bool CanMarkMessages => !view.Closing && !view.Initializing && !archive.IsBusy && archive.ReadMarks is { IsBusy: false, RequiresRefresh: false } &&
         !view.WorkDialogOpen && folders.ActiveEditor is null && history?.IsBusy != true && Workspace.CaptureWorkSelection().Length > 0;
     /// <summary>History serializes with work/read/folder operations independently of navigation context.</summary>
-    public bool CanUseHistory => !view.Closing && !archive.IsBusy && !view.WorkDialogOpen && history?.IsBusy != true &&
+    public bool CanUseHistory => !view.Closing && !view.Initializing && !archive.IsBusy && !view.WorkDialogOpen && history?.IsBusy != true &&
         archive.ReadMarks?.IsBusy != true && folders.ActiveEditor is null;
     /// <summary>Rules remain available for delegated work folders while folder creation stays owner-only.</summary>
     public bool CanOpenFolderRules => FolderIdle && folders.ActiveEditor is null && capabilities.FolderRules &&
@@ -116,7 +116,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         commands.Add(key, command); return command;
     }
     /// <summary>Central policy shared by toolbar/menu/key adapters; unknown presentation-only actions are enabled until close.</summary>
-    public bool CanExecute(string key) => !view.Closing && !Workspace.IsPreparingNavigation && (key switch
+    public bool CanExecute(string key) => !view.Closing && (!view.Initializing || key == "Archive.Cancel") && !Workspace.IsPreparingNavigation && (key switch
     {
         "Archive.Refresh" => !Workspace.IsBusy && folders.ActiveEditor is null && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true,
         "Archive.Cancel" => Workspace.IsBusy || Workspace.IsCardBusy || archive.Preview?.IsBusy == true || archive.Messages?.IsBusy == true || archive.ReadMarks?.IsBusy == true,
@@ -135,6 +135,8 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Archive.FindDocument" or "Archive.SearchFound" => CanOpenSearch,
         "Archive.WorkPlaces" => CanOpenDocumentWork && Workspace.Details is not null,
         "Menu.Properties" or "Menu.LinkDocument" or "Menu.AddForm" or "Menu.ChildForm" => CanOpenDocumentProperties,
+        "Menu.NewWindow" => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.CatalogDialogOpen &&
+            Workspace.ReadContext is not null && Workspace.Details is not null,
         "Menu.NewForm" => WorkIdle && !view.CatalogDialogOpen && capabilities.DocumentProperties,
         "Archive.EditWork" or "Archive.EndWork" => CanEditWork,
         "Archive.UndoWork" => CanUseHistory && history?.CanUndo == true,

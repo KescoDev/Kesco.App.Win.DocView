@@ -19,20 +19,33 @@ internal sealed class MessagePane : DockPanel, IDisposable
     private readonly Button previous, next;
     private readonly StackPanel toolbar;
     private readonly TextBlock status;
+    private readonly TextBlock pageCounter;
     /// <summary>Builds page controls and virtualized cards; run is the owning window's awaited exception boundary.</summary>
     internal MessagePane(MessageViewModel controller, Func<Func<Task>, Task> run)
     {
         this.controller = controller; DataContext = controller; Margin = new Thickness(0);
         AutomationProperties.SetAutomationId(this, "Messages.Pane");
-        toolbar = new StackPanel { Orientation = Orientation.Horizontal };
+        toolbar = new StackPanel { Orientation = Orientation.Horizontal, Height = 18 };
         Button Button(string text, string id, int direction)
         {
-            var button = new Button { Content = text, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(3) };
+            var button = new Button
+            {
+                Content = CommandIcons.Create(direction < 0 ? "Preview.Previous" : "Preview.Next"),
+                ToolTip = text,
+                Width = 21,
+                Height = 18,
+                Padding = new Thickness(2, 0, 2, 0),
+                BorderThickness = new Thickness(0),
+                Background = Brushes.Transparent
+            };
             AutomationProperties.SetAutomationId(button, id);
+            AutomationProperties.SetName(button, text);
             button.Click += async (_, _) => await run(() => controller.ChangePageAsync(direction)); return button;
         }
         previous = Button("Назад", "Messages.Previous", -1); next = Button("Далее", "Messages.Next", 1);
         toolbar.Children.Add(previous); toolbar.Children.Add(next); SetDock(toolbar, Dock.Top); Children.Add(toolbar);
+        pageCounter = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+        AutomationProperties.SetAutomationId(pageCounter, "Messages.PageCounter"); toolbar.Children.Add(pageCounter);
         status = new TextBlock { Margin = new Thickness(2), TextWrapping = TextWrapping.Wrap };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(controller.Status)));
         AutomationProperties.SetAutomationId(status, "Messages.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
@@ -40,10 +53,12 @@ internal sealed class MessagePane : DockPanel, IDisposable
         AutomationProperties.SetAutomationId(list, "Messages.List");
         list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(controller.Items)));
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
+        // Pixel scrolling makes the full body reachable even when a single wrapped message is taller than its viewport.
+        VirtualizingPanel.SetScrollUnit(list, ScrollUnit.Pixel);
         ScrollViewer.SetCanContentScroll(list, true); ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         var style = new Style(typeof(ListBoxItem));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
-        style.Setters.Add(new Setter(MarginProperty, new Thickness(0, 18, 0, 0)));
+        style.Setters.Add(new Setter(MarginProperty, new Thickness(0, 4, 0, 0)));
         var first = new Trigger { Property = ItemsControl.AlternationIndexProperty, Value = 0 };
         first.Setters.Add(new Setter(MarginProperty, new Thickness(0))); style.Triggers.Add(first);
         style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentMessage.Id)) { StringFormat = "Message.{0}" }));
@@ -78,6 +93,8 @@ internal sealed class MessagePane : DockPanel, IDisposable
         Visibility = controller.IsVisible ? Visibility.Visible : Visibility.Collapsed;
         previous.IsEnabled = !controller.IsBusy && controller.Offset >= 100;
         next.IsEnabled = !controller.IsBusy && controller.HasMore;
+        pageCounter.Text = controller.Items.Count == 0 ? "" : $"{controller.Offset + 1}–{controller.Offset + controller.Items.Count}";
+        pageCounter.ToolTip = pageCounter.Text.Length > 0 ? "Сообщения " + pageCounter.Text : null;
         toolbar.Visibility = controller.Offset > 0 || controller.HasMore ? Visibility.Visible : Visibility.Collapsed;
         status.Visibility = controller.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-06",
+  "from_branch": "codex/agent-a-development",
+  "source_sha": "5e262653d370c693ed9058e07718f8f022eedff9",
+  "to_branch": "codex/agent-b-legacy-ui",
+  "target_before_sha": "770ff09a40017508b0f24b79f3bd9be09963dd1b",
+  "task_id": "B-UI-03",
+  "description": "12 exact existing source blobs, no screenshot evidence or production integration. All 9 previously existing target files match the A-DEV-03 baseline; 3 new paths were absent. Runtime validation of composed B tree belongs to executor.",
+  "files": [
+    {
+      "path": "src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs",
+      "sha": "cbc1cd3f3aa08eb54ac40891579bfcb72a8b0816",
+      "previous_b_sha": "2c7c566db708c49ababd72e6686b383aafcf97da",
+      "permission": "read_only_support"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/Archive/WorkspaceViewportLayout.cs",
+      "sha": "bcdf3caf0680b2753572bdb23b7895effbc4ba7e",
+      "previous_b_sha": null,
+      "permission": "read_only_support"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs",
+      "sha": "5deab07ba5f5a7af94780140bcb7934c01ea3307",
+      "previous_b_sha": "d1d5b4aa586044d6f409e17a5cfd50500d03da1d",
+      "permission": "read_only_support"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+      "sha": "051db26106d4ae0278246b4bbe57e143fcde573e",
+      "previous_b_sha": "0b4d0dce6834e2fc1163745441e58fb0692874f0",
+      "permission": "visual_expressions_only"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+      "sha": "cea88ebe8dc7bedcb808474260f256d6a90537b8",
+      "previous_b_sha": "e891e76c55e7a3e3da700ed8eb6456bd03672fea",
+      "permission": "read_only_support"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+      "sha": "9a1317bd7d00cac823eeb2659150dd966bd4b1cf",
+      "previous_b_sha": "bbd69841108d1dff2ab56c3c46bffa84e1c9ca87",
+      "permission": "visual_expressions_only"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+      "sha": "c91ce0144ee199d5f6207fd50d7b8cd437f2e01a",
+      "previous_b_sha": "cef44399a0b2cbbd60a81ab6e835cd6a6cb7a0c0",
+      "permission": "visual_expressions_only"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+      "sha": "b196f52621c3af0c0e8213eb63e14bfe64def82c",
+      "previous_b_sha": null,
+      "permission": "read_only_support"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+      "sha": "9fec52e2fbe7fd1101290c27b3e996c1c564ed08",
+      "previous_b_sha": "4b97533a4a66e540460f9003d0bb8b76fcb98710",
+      "permission": "visual_expressions_only"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/MainWindow/WorkspacePanelSplitter.cs",
+      "sha": "2410f52af7ad3d286a08398377d1dc06a7034a74",
+      "previous_b_sha": null,
+      "permission": "read_only_support"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+      "sha": "9e306d4221bcbeff4f5ad8f12ac1f6fdfe4486f0",
+      "previous_b_sha": "bcd86f106a35aeb2043c159a6fae38c36af2b33b",
+      "permission": "visual_expressions_only"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+      "sha": "a811da8fea88ff767b8cad632b4f28bae063eedd",
+      "previous_b_sha": "0467eb5b554bb28c0370a43a3244963d22cefc37",
+      "permission": "visual_expressions_only"
+    }
+  ],
+  "unchanged_visual_path": {
+    "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+    "sha": "2e847a27bf9e3afbbbc62619ebdb3605cbac0641"
+  },
+  "late_docs_only_commit_preserved": "770ff09a40017508b0f24b79f3bd9be09963dd1b"
+}

@@ -305,20 +305,7 @@ internal sealed partial class MainWindow : Window
         workspace.PropertyChanged += ModelChanged;
         if (history is not null) history.PropertyChanged += ModelChanged;
         if (model.Preview is not null) model.Preview.PropertyChanged += ModelChanged;
-        Loaded += async (_, _) => await RunAsync(async () =>
-        {
-            await InitializeDisplayAsync();
-            await workspace.Catalog.InitializeSessionAsync();
-            if (model.ReadMarks is { } reads) await reads.InitializeAsync(); await model.RefreshAsync();
-            await workspace.Catalog.LoadPinnedAsync();
-            if (closing) return;
-            archiveLoaded = true;
-            if (webSelections is not null) await webSelections.StartAsync();
-            if (closing) return;
-            subscriptions?.RequestReconciliation();
-            if (notificationSource is not null) notificationReceiver = ReceiveNotificationsAsync();
-            UpdateState();
-        });
+        Loaded += async (_, _) => await StartWorkspaceAsync();
         Activated += (_, _) => { if (archiveLoaded) UpdateState(); };
         Deactivated += (_, _) => { if (archiveLoaded) UpdateState(); };
         StateChanged += (_, _) => { if (archiveLoaded) UpdateState(); };
@@ -337,7 +324,8 @@ internal sealed partial class MainWindow : Window
                 if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();
             }
             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
-            if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; await RunAsync(OpenCurrentDocumentAsync); }
+            if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
+            { e.Handled = true; if (shell.Commands.TryGetValue("Menu.NewWindow", out var command)) await command.ExecuteAsync(); }
             if (Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
             { if (contentSurface?.InlineEditorHasKeyboardFocus == true) return; e.Handled = true; await ((AsyncUiCommand)(e.Key == Key.Y ? redoWork : undoWork).Command).ExecuteAsync(); }
         };
@@ -451,11 +439,11 @@ internal sealed partial class MainWindow : Window
     {
         contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
             workWindow is not null || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
-        if (navigationTree is not null) navigationTree.IsEnabled = !workspace.IsPreparingNavigation;
-        if (documents is not null) documents.IsEnabled = !workspace.IsPreparingNavigation;
+        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
+        if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
         ApplyDisplayProfile();
         SyncVisibleSelection();
-        shell.UpdateViewState(new(closing, workWindow is not null, catalogDialog is not null, searchActionBusy));
+        shell.UpdateViewState(new(closing, workWindow is not null, catalogDialog is not null, searchActionBusy, Initializing: initializingWorkspace));
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
@@ -701,6 +689,7 @@ internal sealed partial class MainWindow : Window
     {
         if (closing) return;
         try { await action(); }
+        catch (OperationCanceledException) when (closing) { logger.LogDebug("Presentation action cancelled by shutdown"); }
         catch (Exception error) { logger.LogError(error, "Presentation action failed: {ExceptionType}", error.GetType().Name); model.ShowInteractionFailure(); }
     }
 
@@ -734,6 +723,7 @@ internal sealed partial class MainWindow : Window
         if (allowClose) return;
         e.Cancel = true;
         if (closing) return;
+        FlushLayoutCapture();
         closing = true; IsEnabled = false;
         // Dirty Cancel must happen before cancelling the workspace, transports or any reusable child resources.
         if (editingResources is DocumentEditingRuntime editorRuntime)
@@ -750,7 +740,7 @@ internal sealed partial class MainWindow : Window
                 closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
-        shell.UpdateViewState(new(Closing: true)); workspace.Cancel();
+        shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();
         logger.LogInformation(new EventId(1010, "ApplicationShutdownStarted"), "Main window shutdown started");
         try
@@ -799,6 +789,8 @@ internal sealed partial class MainWindow : Window
             if (editingResources is not null) await editingResources.DisposeAsync();
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();
+            if (workspaceStartup is not null) await workspaceStartup;
+            startupLifetime.Dispose();
             logger.LogInformation(new EventId(1011, "ApplicationResourcesDrained"),
                 "Application resources drained in {ElapsedMs} ms", shutdownWatch.ElapsedMilliseconds);
         }
