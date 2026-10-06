@@ -10,7 +10,7 @@ public sealed record ArchiveShellCapabilities(bool Search, bool DocumentWork, bo
 
 /// <summary>Physical owned-window state reported by the UI adapter; contains no Window or framework object.</summary>
 public sealed record ArchiveShellViewState(bool Closing = false, bool WorkDialogOpen = false,
-    bool CatalogDialogOpen = false, bool SearchActionBusy = false);
+    bool CatalogDialogOpen = false, bool SearchActionBusy = false, bool Initializing = false);
 
 /// <summary>MVVM shell for the shared archive: command availability, observed actions and bound interaction failure.</summary>
 /// <remarks>WPF/Avalonia composition supplies window-opening adapters as actions. Existing observable
@@ -46,11 +46,11 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public IReadOnlyDictionary<string, AsyncUiCommand> Commands => commands;
     /// <summary>Current operator inferred from the already-authorized own root, never from UI selection.</summary>
     public int? OwnEmployeeId => archive.Folders.FirstOrDefault(x => x.CanCreate && x.IsRoot)?.Key.EmployeeId;
-    private bool WorkIdle => !view.Closing && !view.SearchActionBusy && !archive.IsBusy && !view.WorkDialogOpen &&
+    private bool WorkIdle => !view.Closing && !view.Initializing && !view.SearchActionBusy && !archive.IsBusy && !view.WorkDialogOpen &&
         history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && folders.ActiveEditor is null;
-    private bool FolderIdle => !view.Closing && Workspace.IsWork && !view.CatalogDialogOpen && !view.WorkDialogOpen &&
+    private bool FolderIdle => !view.Closing && !view.Initializing && Workspace.IsWork && !view.CatalogDialogOpen && !view.WorkDialogOpen &&
         history?.IsBusy != true && archive.ReadMarks?.IsBusy != true;
-    private bool SharedIdle => !view.Closing && capabilities.SharedFolders && !view.WorkDialogOpen &&
+    private bool SharedIdle => !view.Closing && !view.Initializing && capabilities.SharedFolders && !view.WorkDialogOpen &&
         !view.CatalogDialogOpen && folders.ActiveEditor is null && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true && !Workspace.IsBusy;
     /// <summary>Shared-root reconciliation is available outside conflicting owned workflows.</summary>
     public bool CanUseSharedCommands => SharedIdle;
@@ -116,7 +116,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         commands.Add(key, command); return command;
     }
     /// <summary>Central policy shared by toolbar/menu/key adapters; unknown presentation-only actions are enabled until close.</summary>
-    public bool CanExecute(string key) => !view.Closing && !Workspace.IsPreparingNavigation && (key switch
+    public bool CanExecute(string key) => !view.Closing && (!view.Initializing || key == "Archive.Cancel") && !Workspace.IsPreparingNavigation && (key switch
     {
         "Archive.Refresh" => !Workspace.IsBusy && folders.ActiveEditor is null && !view.WorkDialogOpen && history?.IsBusy != true && archive.ReadMarks?.IsBusy != true,
         "Archive.Cancel" => Workspace.IsBusy || Workspace.IsCardBusy || archive.Preview?.IsBusy == true || archive.Messages?.IsBusy == true || archive.ReadMarks?.IsBusy == true,
@@ -135,6 +135,8 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Archive.FindDocument" or "Archive.SearchFound" => CanOpenSearch,
         "Archive.WorkPlaces" => CanOpenDocumentWork && Workspace.Details is not null,
         "Menu.Properties" or "Menu.LinkDocument" or "Menu.AddForm" or "Menu.ChildForm" => CanOpenDocumentProperties,
+        "Menu.NewWindow" => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.CatalogDialogOpen &&
+            Workspace.ReadContext is not null && Workspace.Details is not null,
         "Menu.NewForm" => WorkIdle && !view.CatalogDialogOpen && capabilities.DocumentProperties,
         "Archive.EditWork" or "Archive.EndWork" => CanEditWork,
         "Archive.UndoWork" => CanUseHistory && history?.CanUndo == true,

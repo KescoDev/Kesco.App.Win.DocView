@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
@@ -12,6 +13,30 @@ internal sealed partial class MainWindow
     private readonly WorkspaceDisplayViewModel display;
     private DocumentListProfile? appliedProfile;
     private bool applyingDisplay, displayReady;
+    private DispatcherOperation? pendingLayoutCapture;
+
+    /// <summary>Coalesces completed gestures into one owned capture after the new tracks have been arranged.</summary>
+    /// <remarks>DragCompleted precedes WPF layout; reading ActualWidth synchronously can persist the previous size.
+    /// Loaded priority follows layout/render. Close flushes the last capture before draining the display queue.</remarks>
+    private void QueueLayoutCapture()
+    {
+        if (!displayReady || closing) return;
+        pendingLayoutCapture?.Abort();
+        pendingLayoutCapture = Dispatcher.InvokeAsync(() =>
+        {
+            pendingLayoutCapture = null;
+            CaptureLayout();
+        }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Flushes the last arranged manual state before shutdown disposes the local persistence owner.</summary>
+    private void FlushLayoutCapture()
+    {
+        pendingLayoutCapture?.Abort(); pendingLayoutCapture = null;
+        if (!displayReady) return;
+        legacyBody?.UpdateLayout();
+        CaptureLayout();
+    }
     /// <summary>Restores only already-realized tree containers after a refused guard; no timer, source read or eager expansion.</summary>
     private void RestoreTreeSelection(TreeView tree, object? previous, object? rejected)
     {
@@ -50,9 +75,9 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>Restores local display state before navigation; model owns message visibility and all asynchronous work.</summary>
-    private async Task InitializeDisplayAsync()
+    private async Task InitializeDisplayAsync(CancellationToken token)
     {
-        await display.InitializeAsync(); if (closing) return;
+        await display.InitializeAsync(token); if (closing) return;
         model.ConfigureSort(display.Profile(DocumentListStyle.Work).Sort);
         workspace.Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
         workspace.Search?.ConfigureSort(display.Profile(DocumentListStyle.Found).Sort);
@@ -104,13 +129,19 @@ internal sealed partial class MainWindow
     /// <summary>Captures completed splitter changes into the portable layout snapshot, preserving hidden tracks.</summary>
     private void CaptureLayout()
     {
-        if (!displayReady || closing || legacyBody is null || legacyLeft is null || legacyRight is null) return;
+        if (!displayReady || legacyBody is null || legacyLeft is null || legacyRight is null || !legacyBody.IsVisible) return;
         var old = display.Current.Layout; bool visible = model.Messages?.IsVisible == true;
         double bodyWidth = legacyBody.ColumnDefinitions[0].ActualWidth + legacyBody.ColumnDefinitions[4].ActualWidth;
+        var leftWidth = legacyBody.ColumnDefinitions[0].Width; var rightWidth = legacyBody.ColumnDefinitions[4].Width;
+        // A temporary small window can clamp a star track to MinWidth. Preserve the manual proportional intent,
+        // rather than overwriting it merely because the user restored or resized the outer window.
+        double fraction = leftWidth.IsStar && rightWidth.IsStar && leftWidth.Value + rightWidth.Value > 0
+            ? leftWidth.Value / (leftWidth.Value + rightWidth.Value)
+            : bodyWidth > 0 ? legacyBody.ColumnDefinitions[0].ActualWidth / bodyWidth : old.LeftFraction;
         display.SetLayout(old with
         {
-            LeftFraction = bodyWidth > 0 ? Math.Clamp(legacyBody.ColumnDefinitions[0].ActualWidth / bodyWidth, .1, .75) : old.LeftFraction,
-            TreeHeight = Math.Clamp(legacyLeft.RowDefinitions[0].ActualHeight, 40, 2000),
+            LeftFraction = Math.Clamp(fraction, .1, .75),
+            TreeHeight = legacyLeft.RowDefinitions[0].ActualHeight > 0 ? Math.Clamp(legacyLeft.RowDefinitions[0].ActualHeight, 40, 2000) : old.TreeHeight,
             MessagePlacement = messagePlacement,
             MessagesVisible = visible,
             ListMessageHeight = visible && messagePlacement == 0 ? Math.Clamp(legacyLeft.RowDefinitions[2].ActualHeight, 24, 2000) : old.ListMessageHeight,

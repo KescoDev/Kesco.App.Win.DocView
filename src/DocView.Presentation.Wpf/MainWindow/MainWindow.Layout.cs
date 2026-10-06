@@ -39,6 +39,13 @@ internal sealed partial class MainWindow
         }
         void Separate() => tools.Children.Add(new Border { Width = 7, Height = 22, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) });
         Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
+        // Both entry points borrow the same portable command and selected typed context.
+        var windowItem = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
+            .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.NewWindow");
+        var newWindowButton = new Button { Command = windowItem.Command, IsEnabled = windowItem.Command is not null };
+        AutomationProperties.SetAutomationId(newWindowButton, "Toolbar.NewWindow");
+        AutomationProperties.SetName(newWindowButton, "Открыть в новом окне");
+        Add(newWindowButton, "Открыть документ в новом окне (Ctrl+W)");
         // This is a visual counterpart of the existing menu command, with no second registration or handler.
         var properties = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
             .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.Properties");
@@ -98,20 +105,14 @@ internal sealed partial class MainWindow
         root.Children.Add(legacyBody); ApplyMessagePlacement(); return root;
     }
 
-    /// <summary>Keeps each splitter between the same source areas; zero-sized tracks hide unused message placements.</summary>
+    /// <summary>Identifies the actual neighboring panels rather than an optional hidden message track.</summary>
     private void AddSplitter(Grid owner, bool vertical, int track, string id)
     {
-        var splitter = new GridSplitter
-        {
-            Background = SystemColors.ControlBrush,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Stretch,
-            ResizeDirection = vertical ? GridResizeDirection.Columns : GridResizeDirection.Rows,
-            ResizeBehavior = GridResizeBehavior.PreviousAndNext,
-            ShowsPreview = true
-        };
-        AutomationProperties.SetAutomationId(splitter, id); if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track); owner.Children.Add(splitter);
-        splitter.DragCompleted += (_, _) => CaptureLayout();
+        int first = track - 1;
+        int second = id is "Layout.DocumentSplitter" or "Layout.TreeSplitter" ? 4 : track + 1;
+        var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, QueueLayoutCapture);
+        if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track);
+        owner.Children.Add(splitter);
     }
 
     /// <summary>Moves the existing message View into source placements 0/1/2; hiding releases its allocated track.</summary>
@@ -122,12 +123,17 @@ internal sealed partial class MainWindow
         bool visible = model.Messages?.IsVisible == true;
         var layout = display.Current.Layout;
         if (displayReady && layout.MessagesVisible != visible) display.SetLayout(layout with { MessagesVisible = visible });
-        legacyLeft.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 0 ? layout.ListMessageHeight : 0);
+        // The modern pane includes an 18-DIP pager. Its two header/body rows must remain scrollable and readable.
+        // This is a visual minimum only; hidden placements retain their separately captured local dimensions.
+        legacyLeft.RowDefinitions[2].MinHeight = visible && messagePlacement == 0 ? 64 : 0;
+        legacyBody.ColumnDefinitions[2].MinWidth = visible && messagePlacement == 1 ? 100 : 0;
+        legacyRight.RowDefinitions[2].MinHeight = visible && messagePlacement == 2 ? 64 : 0;
+        legacyLeft.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 0 ? Math.Max(64, layout.ListMessageHeight) : 0);
         legacyLeft.RowDefinitions[3].Height = new GridLength(visible && messagePlacement == 0 ? 8 : 0);
         legacyBody.ColumnDefinitions[2].Width = new GridLength(visible && messagePlacement == 1 ? layout.SideMessageWidth : 0);
         legacyBody.ColumnDefinitions[3].Width = new GridLength(visible && messagePlacement == 1 ? 8 : 0);
         legacyRight.RowDefinitions[1].Height = new GridLength(visible && messagePlacement == 2 ? 8 : 0);
-        legacyRight.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 2 ? layout.BottomMessageHeight : 0);
+        legacyRight.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 2 ? Math.Max(64, layout.BottomMessageHeight) : 0);
         messagePane.Margin = new Thickness(0); messagePane.Height = double.NaN; Grid.SetRow(messagePane, 0); Grid.SetColumn(messagePane, 0);
         switch (messagePlacement)
         {

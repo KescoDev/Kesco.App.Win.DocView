@@ -27,17 +27,19 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
 {
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
-    private readonly ListBox variants = new() { Height = 36, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
+    private readonly ListBox variants = new() { Height = 28, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
     private readonly Image page = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private readonly Grid pageVisual = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private StampPlacementVisual? pointer;
     private readonly ScrollViewer scroll;
     private readonly TextBlock status = new() { Padding = new Thickness(4), TextWrapping = TextWrapping.Wrap };
-    private readonly TextBox number = new() { Width = 48, MaxLength = 10, VerticalContentAlignment = VerticalAlignment.Center };
+    private readonly TextBox number = new() { Width = 36, Height = 23, MaxLength = 10, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly List<Button> commands = [];
     private readonly WrapPanel toolbar = new() { Margin = new Thickness(0, 2, 0, 2) };
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea = new();
+    private GridLength thumbnailWidth = new(124);
+    private readonly GridSplitter thumbnailSplitter;
     private readonly ContentControl web = new();
     private readonly Button? requestCopy;
     private readonly ElectronicFormViewModel? electronic;
@@ -82,10 +84,21 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         SetDock(variants, Dock.Top); Children.Add(variants);
         Button Add(string caption, string id, AsyncUiCommand command)
         {
-            var button = new Button { Content = CommandContent(caption, id), ToolTip = caption, Padding = new Thickness(5, 2, 5, 2), Margin = new Thickness(0, 0, 2, 0) };
+            var button = new Button
+            {
+                Content = CommandContent(caption, id),
+                ToolTip = caption,
+                MinWidth = 25,
+                Height = 23,
+                Padding = new Thickness(3, 1, 3, 1),
+                Margin = new Thickness(0, 0, 2, 0),
+                BorderThickness = new Thickness(0),
+                Background = Brushes.Transparent
+            };
             AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, caption);
             button.Command = command; commands.Add(button); toolbar.Children.Add(button); return button;
         }
+        Add("Миниатюры", "Preview.ShowThumbnails", preview.ToggleThumbnailsCommand);
         Add("Первая страница", "Preview.First", preview.FirstCommand);
         Add("Предыдущая страница", "Preview.Previous", preview.PreviousCommand);
         AutomationProperties.SetAutomationId(number, "Preview.PageNumber"); AutomationProperties.SetName(number, "Номер страницы"); toolbar.Children.Add(number);
@@ -106,8 +119,9 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         }
         if (preview.CanRequestCopy)
         {
-            requestCopy = new() { Content = "Запросить копию", Margin = new Thickness(2), ToolTip = "Явный запрос копии в настроенный архив; ожидание по событиям." };
+            requestCopy = new() { Content = "Копия", Height = 23, Padding = new Thickness(4, 1, 4, 1), Margin = new Thickness(2, 0, 0, 0), ToolTip = "Запросить копию" };
             AutomationProperties.SetAutomationId(requestCopy, "Preview.RequestCopy"); toolbar.Children.Add(requestCopy);
+            AutomationProperties.SetName(requestCopy, "Запросить копию");
             requestCopy.Command = preview.RequestCopyCommand;
         }
         SetDock(toolbar, Dock.Top); Children.Add(toolbar);
@@ -117,7 +131,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(124) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         thumbnails = new(preview, logger); imageArea.Children.Add(thumbnails);
-        var splitter = new GridSplitter
+        thumbnailSplitter = new GridSplitter
         {
             Width = 5,
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -126,7 +140,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             ShowsPreview = true,
             Background = SystemColors.ControlDarkBrush
         };
-        Grid.SetColumn(splitter, 1); imageArea.Children.Add(splitter);
+        Grid.SetColumn(thumbnailSplitter, 1); imageArea.Children.Add(thumbnailSplitter);
         pageVisual.Children.Add(page);
         scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
@@ -143,9 +157,14 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     }
     private static object CommandContent(string caption, string id)
     {
-        var icon = CommandIcons.Create(id); if (icon is null) return caption;
-        var panel = new StackPanel { Orientation = Orientation.Horizontal }; panel.Children.Add(icon);
-        panel.Children.Add(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center }); return panel;
+        var icon = CommandIcons.Create(id); if (icon is not null) return icon;
+        // Boundary/commit/edit symbols supplement the packaged source artwork without new image resources.
+        return new TextBlock
+        {
+            Text = id switch { "Preview.First" => "|◀", "Preview.Last" => "▶|", "Preview.Go" => "↵", "Preview.Edit" => "✎", _ => caption },
+            FontFamily = new FontFamily("Segoe UI Symbol"),
+            VerticalAlignment = VerticalAlignment.Center
+        };
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) Render(); }
     /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>
@@ -161,6 +180,12 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
             toolbar.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
             web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
+            if (!preview.ThumbnailsVisible && imageArea.ColumnDefinitions[0].Width.Value > 0)
+            { thumbnailWidth = imageArea.ColumnDefinitions[0].Width; imageArea.ColumnDefinitions[0].Width = new(0); }
+            else if (preview.ThumbnailsVisible && imageArea.ColumnDefinitions[0].Width.Value == 0)
+                imageArea.ColumnDefinitions[0].Width = thumbnailWidth;
+            imageArea.ColumnDefinitions[1].Width = new(preview.ThumbnailsVisible ? 5 : 0);
+            thumbnails.Visibility = thumbnailSplitter.Visibility = preview.ThumbnailsVisible ? Visibility.Visible : Visibility.Collapsed;
             status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))

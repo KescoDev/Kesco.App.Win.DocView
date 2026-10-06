@@ -22,7 +22,7 @@ internal sealed class DocumentSignaturesPane : Expander, IAsyncDisposable
     {
         this.viewModel = viewModel; Header = "Подписи"; IsExpanded = false; Margin = new Thickness(0, 3, 0, 0); AutomationProperties.SetAutomationId(this, "Signatures.Panel");
         panel = new DockPanel { MaxHeight = 150 }; Content = panel;
-        var actions = new StackPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
+        var actions = new WrapPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
         void Action(string caption, string id, string command, object? parameter = null)
         { var button = new Button { Content = caption, MinWidth = 80, Height = 25, Margin = new Thickness(0, 3, 4, 3), CommandParameter = parameter }; button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
         Action("Подписать", "Signatures.Add.Primary", nameof(DocumentSignaturesViewModel.AddCommand), DocumentSignatureKind.Primary);

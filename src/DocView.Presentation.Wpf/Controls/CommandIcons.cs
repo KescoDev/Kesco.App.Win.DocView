@@ -63,6 +63,7 @@ internal static class CommandIcons
         ["Menu.ZoomIn"] = "toolbar-02.png",
         ["Menu.ZoomOut"] = "toolbar-03.png",
         ["Preview.Rotate"] = "toolbar-07.png",
+        ["Preview.ShowThumbnails"] = "editor-thumbnails.png",
         ["Preview.Stamp"] = "toolbar-46.png",
         ["Preview.DSP"] = "toolbar-47.png",
         ["Menu.Print"] = "toolbar-13.png",
@@ -79,6 +80,7 @@ internal static class CommandIcons
     /// <summary>Creates a fresh decorative Image for a known action; unknown actions retain their text.</summary>
     internal static Image? Create(string action)
     {
+        if (action == "Toolbar.NewWindow") return CreateWindowIcon();
         if (!Commands.TryGetValue(action, out string? file)) return null;
         if (!Cache.TryGetValue(file, out var source))
         {
@@ -100,6 +102,20 @@ internal static class CommandIcons
         disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
         AutomationProperties.SetAutomationId(image, "Icon." + action); AutomationProperties.SetName(image, "Иконка команды"); return image;
+    }
+    /// <summary>Creates the missing new-window outline directly in WPF without borrowing the unrelated Properties image.</summary>
+    /// <remarks>This small original vector drawing has no third-party artwork or serialized legacy resource dependency.
+    /// Each button owns its Image; the frozen drawing can safely be used at any monitor DPI.</remarks>
+    private static Image CreateWindowIcon()
+    {
+        var drawing = new DrawingGroup(); var pen = new Pen(SystemColors.ControlTextBrush, 1);
+        drawing.Children.Add(new GeometryDrawing(SystemColors.WindowBrush, pen, new RectangleGeometry(new Rect(1, 1, 10, 9))));
+        drawing.Children.Add(new GeometryDrawing(SystemColors.WindowBrush, pen, new RectangleGeometry(new Rect(5, 5, 10, 10))));
+        drawing.Children.Add(new GeometryDrawing(null, pen, new LineGeometry(new Point(5, 8), new Point(15, 8))));
+        var source = new DrawingImage(drawing); source.Freeze();
+        var image = new Image { Source = source, Width = 16, Height = 16, Focusable = false, IsHitTestVisible = false };
+        AutomationProperties.SetAutomationId(image, "Icon.Toolbar.NewWindow"); AutomationProperties.SetName(image, "Иконка нового окна");
+        return image;
     }
     /// <summary>Keeps a readable caption for ordinary buttons and accessible names when a toolbar displays only the icon.</summary>
     internal static object Content(string action, string caption, bool iconOnly = false)
