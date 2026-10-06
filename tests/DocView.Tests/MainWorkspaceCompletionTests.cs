@@ -9,6 +9,40 @@ namespace DocView.Tests;
 public sealed class MainWorkspaceCompletionTests
 {
     [Fact]
+    public void MinimumViewportFitsAllMessagePlacementsAndRestoresIndependentManualIntent()
+    {
+        var manual = new WorkspaceLayoutPreference(TreeHeight: 228, ListMessageHeight: 144, SideMessageWidth: 270, BottomMessageHeight: 190);
+        foreach (int placement in new[] { 0, 1, 2 })
+        {
+            var preference = manual with { MessagePlacement = placement };
+            var small = WorkspaceViewportLayout.Fit(preference, 704, 290);
+            Assert.InRange(small.TreeHeight + small.ListMessageHeight + (placement == 0 ? 16 : 8) + 80, 0, 290);
+            if (placement == 1) Assert.True(small.SideMessageWidth + 216 <= 704);
+            if (placement == 2) Assert.True(small.BottomMessageHeight + 168 <= 290);
+            var restored = WorkspaceViewportLayout.Fit(preference, 2560, 1270);
+            Assert.Equal(manual.TreeHeight, restored.TreeHeight);
+            if (placement == 0) Assert.Equal(manual.ListMessageHeight, restored.ListMessageHeight);
+            if (placement == 1) Assert.Equal(manual.SideMessageWidth, restored.SideMessageWidth);
+            if (placement == 2) Assert.Equal(manual.BottomMessageHeight, restored.BottomMessageHeight);
+            Assert.Equal(228, preference.TreeHeight);
+        }
+    }
+
+    [Fact]
+    public void HiddenMessagesReleaseAllTracksWithoutOverwritingManualDimensions()
+    {
+        var preference = new WorkspaceLayoutPreference(MessagesVisible: false, TreeHeight: 1900,
+            ListMessageHeight: 1800, SideMessageWidth: 2900, BottomMessageHeight: 1900);
+        var fitted = WorkspaceViewportLayout.Fit(preference, 704, 290);
+        Assert.Equal(0, fitted.ListMessageHeight);
+        Assert.Equal(0, fitted.SideMessageWidth);
+        Assert.Equal(0, fitted.BottomMessageHeight);
+        Assert.True(fitted.TreeHeight + 88 <= 290);
+        Assert.Equal(1900, preference.TreeHeight);
+        Assert.Equal(1900, preference.BottomMessageHeight);
+    }
+
+    [Fact]
     public async Task StartupAdmissionRejectsActionsAndRestoresOwnerOnlyCapabilitiesAfterCompletion()
     {
         var store = new SimulatedArchiveReader();

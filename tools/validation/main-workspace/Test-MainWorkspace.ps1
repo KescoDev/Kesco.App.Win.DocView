@@ -127,6 +127,13 @@ try{
  $root.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(720,430)
  Wait {[math]::Abs((Native).Width-720) -lt 3} 'native minimum geometry';Record 'minimum';Capture '05-minimum-selected'
  if((Find 'Preview.Status').Current.Name -notmatch 'Страница 2 из 3'){throw 'Resize lost selected page'}
+ Menu 'Menu.View' 'Menu.ShowMessages'
+ foreach($placement in @(0,1,2)){
+  Placement $placement;$n=Native;$grid=Bounds 'Archive.Documents';$messages=Bounds 'Messages.List';$viewer=Bounds 'Preview.ImageViewport'
+  if($grid.Height -lt 45 -or $grid.Bottom -gt $n.Top+$n.Height-8 -or $messages.Bottom -gt $n.Top+$n.Height-8 -or $viewer.Height -le 0){throw 'Minimum viewport clipped a required workspace surface'}
+  Capture ('05-minimum-messages-'+$placement)
+ }
+ Menu 'Menu.View' 'Menu.ShowMessages';Wait {$item=Find 'Messages.List';$null -eq $item -or $item.Current.IsOffscreen} 'messages hidden after minimum fitting'
  $root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([Windows.Automation.WindowVisualState]::Maximized)
  Wait {$n=Native;$n.Zoomed -and $n.Width -gt 1032} 'native repeated maximize';Record 're-maximized'
  $root.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal)

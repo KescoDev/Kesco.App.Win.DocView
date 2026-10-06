@@ -87,21 +87,22 @@ internal sealed partial class MainWindow
         legacyBody = new Grid(); AutomationProperties.SetAutomationId(legacyBody, "Layout.MainSplit");
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 100 });
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(8) });
-        legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0) }); legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
+        legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0), MaxWidth = 3000 }); legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(3, GridUnitType.Star), MinWidth = 100 });
         legacyLeft = new Grid(); AutomationProperties.SetAutomationId(legacyLeft, "Layout.Navigation");
-        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(183), MinHeight = 40 }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(8) });
-        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0) });
-        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
+        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(183), MinHeight = 40, MaxHeight = 2000 }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(8) });
+        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0) });
+        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 80 });
         legacyLeft.Children.Add(tree); AddSplitter(legacyLeft, false, 1, "Layout.TreeSplitter"); Grid.SetRow(list, 4); legacyLeft.Children.Add(list); legacyBody.Children.Add(legacyLeft);
         AddSplitter(legacyBody, true, 1, "Layout.DocumentSplitter"); AddSplitter(legacyBody, true, 3, "Layout.MessageSideSplitter");
         AddSplitter(legacyLeft, false, 3, "Layout.MessageListSplitter");
         legacyRight = new Grid(); AutomationProperties.SetAutomationId(legacyRight, "Layout.Document");
         legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
-        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) });
+        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 });
         var document = new DockPanel(); card.FontSize = 11; card.LineHeight = double.NaN; card.Margin = new Thickness(2); card.MaxHeight = 36;
         DockPanel.SetDock(card, Dock.Top); document.Children.Add(card); document.Children.Add(viewer); legacyRight.Children.Add(document);
         AddSplitter(legacyRight, false, 1, "Layout.MessageBottomSplitter"); Grid.SetColumn(legacyRight, 4); legacyBody.Children.Add(legacyRight);
+        legacyBody.SizeChanged += (_, _) => FitWorkspaceTracks();
         root.Children.Add(legacyBody); ApplyMessagePlacement(); return root;
     }
 
@@ -110,7 +111,7 @@ internal sealed partial class MainWindow
     {
         int first = track - 1;
         int second = id is "Layout.DocumentSplitter" or "Layout.TreeSplitter" ? 4 : track + 1;
-        var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, QueueLayoutCapture);
+        var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, () => QueueLayoutCapture(id));
         if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track);
         owner.Children.Add(splitter);
     }
@@ -141,6 +142,21 @@ internal sealed partial class MainWindow
             case 1: Grid.SetColumn(messagePane, 2); legacyBody.Children.Add(messagePane); break;
             case 2: Grid.SetRow(messagePane, 2); legacyRight.Children.Add(messagePane); break;
         }
+        FitWorkspaceTracks();
+    }
+
+    /// <summary>Fits fixed panels to the current body while preserving the separately saved manual intent.</summary>
+    /// <remarks>Only outer geometry/placement invokes this adapter. Temporary minimum-window fitting is never
+    /// captured as a new preference; only a completed pointer/keyboard splitter gesture commits its named track.</remarks>
+    private void FitWorkspaceTracks()
+    {
+        if (legacyBody is null || legacyLeft is null || legacyRight is null || !displayReady ||
+            legacyBody.ActualWidth <= 0 || legacyBody.ActualHeight <= 0) return;
+        var fitted = WorkspaceViewportLayout.Fit(display.Current.Layout, legacyBody.ActualWidth, legacyBody.ActualHeight);
+        legacyLeft.RowDefinitions[0].Height = new(fitted.TreeHeight);
+        legacyLeft.RowDefinitions[2].Height = new(fitted.ListMessageHeight);
+        legacyBody.ColumnDefinitions[2].Width = new(fitted.SideMessageWidth);
+        legacyRight.RowDefinitions[2].Height = new(fitted.BottomMessageHeight);
     }
 
     /// <summary>Builds the original top-menu order and places migrated commands in their original groups.</summary>

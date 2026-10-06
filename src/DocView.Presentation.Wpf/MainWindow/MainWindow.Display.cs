@@ -14,18 +14,21 @@ internal sealed partial class MainWindow
     private DocumentListProfile? appliedProfile;
     private bool applyingDisplay, displayReady;
     private DispatcherOperation? pendingLayoutCapture;
+    private readonly HashSet<string> pendingLayoutTracks = [];
 
     /// <summary>Coalesces completed gestures into one owned capture after the new tracks have been arranged.</summary>
     /// <remarks>DragCompleted precedes WPF layout; reading ActualWidth synchronously can persist the previous size.
     /// Loaded priority follows layout/render. Close flushes the last capture before draining the display queue.</remarks>
-    private void QueueLayoutCapture()
+    private void QueueLayoutCapture(string track)
     {
         if (!displayReady || closing) return;
+        pendingLayoutTracks.Add(track);
         pendingLayoutCapture?.Abort();
         pendingLayoutCapture = Dispatcher.InvokeAsync(() =>
         {
             pendingLayoutCapture = null;
             CaptureLayout();
+            pendingLayoutTracks.Clear();
         }, DispatcherPriority.Loaded);
     }
 
@@ -33,9 +36,10 @@ internal sealed partial class MainWindow
     private void FlushLayoutCapture()
     {
         pendingLayoutCapture?.Abort(); pendingLayoutCapture = null;
-        if (!displayReady) return;
+        if (!displayReady || pendingLayoutTracks.Count == 0) return;
         legacyBody?.UpdateLayout();
         CaptureLayout();
+        pendingLayoutTracks.Clear();
     }
     /// <summary>Restores only already-realized tree containers after a refused guard; no timer, source read or eager expansion.</summary>
     private void RestoreTreeSelection(TreeView tree, object? previous, object? rejected)
@@ -140,13 +144,13 @@ internal sealed partial class MainWindow
             : bodyWidth > 0 ? legacyBody.ColumnDefinitions[0].ActualWidth / bodyWidth : old.LeftFraction;
         display.SetLayout(old with
         {
-            LeftFraction = Math.Clamp(fraction, .1, .75),
-            TreeHeight = legacyLeft.RowDefinitions[0].ActualHeight > 0 ? Math.Clamp(legacyLeft.RowDefinitions[0].ActualHeight, 40, 2000) : old.TreeHeight,
+            LeftFraction = pendingLayoutTracks.Contains("Layout.DocumentSplitter") ? Math.Clamp(fraction, .1, .75) : old.LeftFraction,
+            TreeHeight = pendingLayoutTracks.Contains("Layout.TreeSplitter") && legacyLeft.RowDefinitions[0].ActualHeight > 0 ? Math.Clamp(legacyLeft.RowDefinitions[0].ActualHeight, 40, 2000) : old.TreeHeight,
             MessagePlacement = messagePlacement,
             MessagesVisible = visible,
-            ListMessageHeight = visible && messagePlacement == 0 ? Math.Clamp(legacyLeft.RowDefinitions[2].ActualHeight, 24, 2000) : old.ListMessageHeight,
-            SideMessageWidth = visible && messagePlacement == 1 ? Math.Clamp(legacyBody.ColumnDefinitions[2].ActualWidth, 80, 3000) : old.SideMessageWidth,
-            BottomMessageHeight = visible && messagePlacement == 2 ? Math.Clamp(legacyRight.RowDefinitions[2].ActualHeight, 40, 2000) : old.BottomMessageHeight
+            ListMessageHeight = pendingLayoutTracks.Contains("Layout.MessageListSplitter") && visible && messagePlacement == 0 ? Math.Clamp(legacyLeft.RowDefinitions[2].ActualHeight, 24, 2000) : old.ListMessageHeight,
+            SideMessageWidth = pendingLayoutTracks.Contains("Layout.MessageSideSplitter") && visible && messagePlacement == 1 ? Math.Clamp(legacyBody.ColumnDefinitions[2].ActualWidth, 80, 3000) : old.SideMessageWidth,
+            BottomMessageHeight = pendingLayoutTracks.Contains("Layout.MessageBottomSplitter") && visible && messagePlacement == 2 ? Math.Clamp(legacyRight.RowDefinitions[2].ActualHeight, 40, 2000) : old.BottomMessageHeight
         });
     }
     /// <summary>Moves the existing InfoGrid using a local profile; all messages remain owned by MessageViewModel.</summary>
