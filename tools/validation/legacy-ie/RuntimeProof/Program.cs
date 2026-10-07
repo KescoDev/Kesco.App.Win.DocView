@@ -96,6 +96,8 @@ internal static class Program
                 ManagedNavigationDenials = blockedNavigations,
                 PopupDenials = popupsBlocked,
                 NegativeResourceRequests = fixture.NegativeRequests,
+                fixture.NegativeConnections,
+                fixture.ClientDisconnects,
                 NegativeMainDocumentCompleted = negativeCompleted,
                 NegativeFailureType = negativeFailure,
                 ResourceBoundaryValidated = false,

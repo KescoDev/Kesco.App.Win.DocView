@@ -126,10 +126,11 @@ internal static class Program
                 await host.ExpectAsync(Command(BrowserCommandKind.Navigate, new Uri(fixture.Origin, "/plain").AbsoluteUri), BrowserState.Loaded);
                 await host.ExpectAsync(Command(BrowserCommandKind.Navigate, new Uri(fixture.Origin, "/negative").AbsoluteUri), BrowserState.Loaded);
                 await Task.Delay(1000);
+                cef = new { MainLoads = 2, NegativeRequests = fixture.NegativeRequests, fixture.NegativeConnections, fixture.ClientDisconnects, NormalExit = false };
                 Require(fixture.NegativeRequests.Count == 0, "ChromiumResourceEscape");
                 await host.ExpectAsync(Command(BrowserCommandKind.Close), BrowserState.Closed);
                 await host.ExitAsync(0);
-                cef = new { MainLoads = 2, NegativeRequests = fixture.NegativeRequests, NormalExit = true };
+                cef = new { MainLoads = 2, NegativeRequests = fixture.NegativeRequests, fixture.NegativeConnections, fixture.ClientDisconnects, NormalExit = true };
                 cases.Add("unchanged-chromium-load-negative-resources-normal-exit");
             }
             success = true;
