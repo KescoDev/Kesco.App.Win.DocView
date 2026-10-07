@@ -139,3 +139,13 @@ staging release fails; a confirmed save remains committed but must not be treate
 as released resources. Recovery retries original cleanup without dispatch.
 The acquisition consumer propagates this as DeliveryIssue.CleanupFailed, including
 proven pre-dispatch refusals, so a new import cannot bypass retained cleanup.
+
+For the incoming view's explicit requisites review, Presentation.Core adds
+`DocumentSaveCaptureSource(Guid OperationId, LocalDocumentSaveSource Source,
+EditingOutputFormat Format)` and optional `DocumentSaveDialogServices.CaptureSource`.
+The existing save view then performs the same type/person/warning/current review,
+but returns `DocumentSaveViewModel.CapturedRequest` in a distinct Captured state.
+It never calls SubmitAsync, reports a save result or consumes/disposes the borrowed
+registration. The outer acquisition consumer owns that registration and performs
+the original single submission after the actual review window closes. Ordinary
+save/fax/editor dialog behavior is unchanged; mixed source modes are refused.
