@@ -3,7 +3,7 @@
 A-DEV-06: SharedFolderMembershipWindow использует однократный observed shutdown
 с completion после actual Closed; independent command cleanup выполняется также
 после ошибки предыдущего drain. Существующие права, подтверждения, reconciliation
-и server-visible writes сохранены. [Handoff и GUI blocker](../audits/agent-a-search-workflow-handoff.md).
+и server-visible writes сохранены. [Handoff и сохранённый F06 reopen failure](../audits/agent-a-search-workflow-handoff.md).
 
 Native grants уточняются по [original individual command assignment](shared-grants-pattern-restoration.md)
 05.10.2026. Исторические claims whole-grant atomicity/no-op ниже superseded:

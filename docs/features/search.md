@@ -4,8 +4,7 @@
 [handoff](../audits/agent-a-search-workflow-handoff.md). Исправлены one-owner
 shutdown/actual Closed completion, retry и восстановление selection feedback.
 Существующие retained draft, повторная проверка прав и late-result suppression
-проверяются переносимыми регрессиями; новый connected GUI заблокирован допуском
-стенда. Прежние runtime результаты ниже не квалифицируют этот increment.
+проверяются переносимыми регрессиями; connected synthetic GUI прошёл с actual exit0 и освобождением стенда. F06 reopen failure остаётся открытым; production и legacy/high-DPI parity не заявляются.
 
 Статус: InProgress. Реализованы ID-поиск, XML-критерии кодов/даты с проверкой и
 подтверждением пропуска, «В работе» по DIV-009, распределение изображений по DIV-010,
