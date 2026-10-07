@@ -7,7 +7,8 @@ no SQL/archive access. The console supervisor borrows the existing browser job a
 owns a separate native STA. First failures persist; forced cleanup never becomes PASS.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,
+    [ValidateSet('Runtime','Host')][string]$ProofKind='Runtime')
 $ErrorActionPreference='Stop'
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
@@ -25,7 +26,9 @@ $ledger=Join-Path $artifact 'known-owned-processes.json'
 $known=@();$process=$null;$stdout=$null;$stderr=$null;$failure=$null;$release=$null;$forced=$false
 try{
     Enter-CompletedDialogStandLease $mutex $context
-    $proofExe=Join-Path $PSScriptRoot 'RuntimeProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.RuntimeProof.exe'
+    $proofExe=if($ProofKind -eq 'Host'){
+        Join-Path $PSScriptRoot 'HostProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.HostProof.exe'
+    }else{Join-Path $PSScriptRoot 'RuntimeProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.RuntimeProof.exe'}
     $supervisorExe=Join-Path $PSScriptRoot 'RuntimeSupervisor/bin/Release/net10.0/win-x64/DocView.LegacyIe.RuntimeSupervisor.exe'
     if(-not(Test-Path -LiteralPath $proofExe) -or -not(Test-Path -LiteralPath $supervisorExe)){throw 'Fresh proof binaries missing'}
     $start=[Diagnostics.ProcessStartInfo]::new($supervisorExe,('"'+$proofExe+'"'))
@@ -71,7 +74,7 @@ try{
         Lease='Local\DocView.AgentAB.StandLease';Acquired=$context.Held;MutexReturned=$context.Held;
         Success=$context.CaseSucceeded -and $release.Success -and -not $forced -and -not $failure;
         Proof=$release;ForcedSupervisorCleanup=$forced;FailureType=$failure;
-        GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;SourceSha=(git -C $repository rev-parse HEAD);
+        ProofKind=$ProofKind;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;SourceSha=(git -C $repository rev-parse HEAD);
         SourceTree=(git -C $repository rev-parse 'HEAD^{tree}');SchemaChecksRun=$false;SqlAccess=$false;ArchiveAccess=$false})
     if($process){$process.Dispose()}
     $mutex.Dispose()

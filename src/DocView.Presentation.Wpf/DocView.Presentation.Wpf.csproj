@@ -20,6 +20,7 @@
     <ProjectReference Include="../DocView.Infrastructure/DocView.Infrastructure.csproj" />
     <ProjectReference Include="../DocView.Browser.Wpf/DocView.Browser.Wpf.csproj" />
     <ProjectReference Include="../DocView.Browser.Host/DocView.Browser.Host.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
+    <ProjectReference Include="../DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
     <ProjectReference Include="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
   </ItemGroup>
@@ -48,12 +49,25 @@
     </ItemGroup>
     <Copy SourceFiles="@(PublishedBrowserHostFiles)" DestinationFiles="@(PublishedBrowserHostFiles->'$(PublishDir)BrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+  <!-- Temporary compatibility host stays physical and isolated from desktop framework/native loads. -->
+  <Target Name="CopyLegacyBrowserHost" AfterTargets="Build" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
+    <ItemGroup>
+      <LegacyBrowserHostFiles Include="../DocView.Browser.LegacyHost/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LegacyBrowserHostFiles)" DestinationFiles="@(LegacyBrowserHostFiles->'$(OutDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishLegacyBrowserHost" AfterTargets="Publish" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
+    <ItemGroup>
+      <PublishedLegacyBrowserHostFiles Include="../DocView.Browser.LegacyHost/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PublishedLegacyBrowserHostFiles)" DestinationFiles="@(PublishedLegacyBrowserHostFiles->'$(PublishDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
   <!-- The main process never initializes CEF. Its transitive locale files belong
        exclusively to the independently published BrowserHost, which retains them all. -->
   <Target Name="ExcludeExternalHostPublishAssets" BeforeTargets="_ComputeFilesToBundle" AfterTargets="ComputeFilesToPublish" Condition="'$(DocViewStandPublish)' == 'true'">
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('locales'))" />
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.Host.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Imaging.Worker.runtimeconfig.json'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.Host.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Imaging.Worker.runtimeconfig.json'" />
     </ItemGroup>
   </Target>
 </Project>

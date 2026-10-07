@@ -13,7 +13,8 @@ internal static class Program
 {
     private static async Task<int> Main(string[] args)
     {
-        if (args.Length != 1 || Path.GetFileName(args[0]) != "DocView.LegacyIe.RuntimeProof.exe") return 2;
+        if (args.Length != 1 || Path.GetFileName(args[0]) is not
+            ("DocView.LegacyIe.RuntimeProof.exe" or "DocView.LegacyIe.HostProof.exe")) return 2;
         string executable = Path.GetFullPath(args[0]);
         var start = new ProcessStartInfo(executable)
         {
