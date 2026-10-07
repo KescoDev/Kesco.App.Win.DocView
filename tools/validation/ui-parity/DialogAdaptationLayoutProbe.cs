@@ -99,8 +99,16 @@ internal static class DialogAdaptationLayoutProbe
                     .Select(x => new { Id = AutomationProperties.GetAutomationId(x), x.ActualWidth, x.ActualHeight, Virtualized = VirtualizingPanel.GetIsVirtualizing(x), Horizontal = ScrollViewer.GetHorizontalScrollBarVisibility(x).ToString() }).ToArray();
                 var gridSizes = Walk(root).OfType<DataGrid>().Select(x => new { Id = AutomationProperties.GetAutomationId(x), x.ActualWidth, x.ActualHeight }).ToArray();
                 bool listsFit = listSizes.All(x => x.ActualHeight >= 24 && x.ActualWidth >= 50 && x.Virtualized) && gridSizes.All(x => x.ActualHeight >= 24 && x.ActualWidth >= 50);
+                bool tooltipCaptionsWrap = true;
+                foreach (var tip in Walk(root).OfType<TextBlock>().Where(x => x.Text.Length > 100).Select(x => x.ToolTip).OfType<ToolTip>())
+                {
+                    tip.Measure(new Size(600, 400)); tip.Arrange(new Rect(tip.DesiredSize)); tip.UpdateLayout();
+                    await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                    var captions = Walk(tip).OfType<TextBlock>().Where(x => x.Text.Length > 100).ToArray();
+                    tooltipCaptionsWrap &= captions.Length > 0 && captions.All(x => x.TextWrapping == TextWrapping.Wrap && x.ActualHeight > 24);
+                }
                 var messages = Walk(root).OfType<TextBlock>().Where(x => AutomationProperties.GetAutomationId(x).EndsWith(".Status", StringComparison.Ordinal))
-                    .Select(x => new { Id = AutomationProperties.GetAutomationId(x), x.ActualHeight, FullTooltip = Equals(x.ToolTip, x.Text), Bounded = double.IsFinite(x.MaxHeight) }).ToArray();
+                    .Select(x => new { Id = AutomationProperties.GetAutomationId(x), x.ActualHeight, FullTooltip = Equals(x.ToolTip is ToolTip tip ? tip.Content : x.ToolTip, x.Text), Bounded = double.IsFinite(x.MaxHeight) }).ToArray();
                 bool summaryWraps = scenario.View != "SourceSearchWindow" || listSizes.Single(x => x.Id == "Found.Summary").Horizontal == "Disabled";
                 bool noNative = new WindowInteropHelper(window).Handle == IntPtr.Zero && !window.IsVisible && !PresentationSource.CurrentSources.OfType<HwndSource>().Any();
                 if (!noNative) throw new InvalidOperationException();
@@ -124,8 +132,8 @@ internal static class DialogAdaptationLayoutProbe
                     if (bitmap.PixelWidth != (int)Math.Ceiling(size.Width * scale) || bitmap.PixelHeight != (int)Math.Ceiling(size.Height * scale)) throw new InvalidOperationException();
                 }
                 bool fullMessages = messages.All(x => x.Bounded && x.FullTooltip);
-                bool fixedLayout = buttonsFit && listsFit && summaryWraps && fullMessages && wrappedRowReachable;
-                results.Add(new { scenario.Name, scenario.View, Kind = "SIMULATED_LAYOUT", scenario.Width, scenario.Height, ButtonsFit = buttonsFit, ListsFit = listsFit, SummaryWraps = summaryWraps, WrappedRowReachable = wrappedRowReachable, NoNativeWindow = noNative, Commands = commands, Lists = listSizes, Grids = gridSizes, Messages = messages, FixedLayout = fixedLayout });
+                bool fixedLayout = buttonsFit && listsFit && summaryWraps && fullMessages && wrappedRowReachable && tooltipCaptionsWrap;
+                results.Add(new { scenario.Name, scenario.View, Kind = "SIMULATED_LAYOUT", scenario.Width, scenario.Height, ButtonsFit = buttonsFit, ListsFit = listsFit, SummaryWraps = summaryWraps, WrappedRowReachable = wrappedRowReachable, TooltipCaptionsWrap = tooltipCaptionsWrap, NoNativeWindow = noNative, Commands = commands, Lists = listSizes, Grids = gridSizes, Messages = messages, FixedLayout = fixedLayout });
                 if (final && !fixedLayout) throw new InvalidOperationException();
             }
             foreach (var resource in Enumerable.Reverse(owned))

@@ -120,7 +120,7 @@ internal static class DialogAdaptationGuiProbe
                 enabled.Focus();
                 var handle = new WindowInteropHelper(window).Handle;
                 if (handle == IntPtr.Zero || !GetClientRect(handle, out var client) || !GetWindowRect(handle, out var outer)) throw new InvalidOperationException();
-                var message = Walk(root).OfType<TextBlock>().FirstOrDefault(x => x.IsVisible && x.ActualHeight > 0 && Equals(x.ToolTip, x.Text) && x.Text.Length > 100);
+                var message = Walk(root).OfType<TextBlock>().FirstOrDefault(x => x.IsVisible && x.ActualHeight > 0 && Equals(x.ToolTip is ToolTip tip ? tip.Content : x.ToolTip, x.Text) && x.Text.Length > 100);
                 var hover = message?.PointToScreen(new Point(Math.Min(15, message.ActualWidth / 2), message.ActualHeight / 2));
                 Json(current + ".prepare.json", new { WindowHandle = handle.ToInt64(), MenuId = "", PrepareId = "", PrepareKey = "TAB", TabIds = Array.Empty<string>(), Hover = final && hover is not null, HoverX = hover is null ? 0 : (int)(hover.Value.X - outer.Left), HoverY = hover is null ? 0 : (int)(hover.Value.Y - outer.Top) });
                 File.WriteAllText(Path.Combine(directory, current + ".prepare"), "ready");
@@ -137,7 +137,10 @@ internal static class DialogAdaptationGuiProbe
                     if (!GetWindowRect(x.Handle, out var bounds)) throw new InvalidOperationException();
                     bool fits = bounds.Left >= monitor.Work.Left && bounds.Top >= monitor.Work.Top && bounds.Right <= monitor.Work.Right && bounds.Bottom <= monitor.Work.Bottom;
                     if (!fits) throw new InvalidOperationException();
-                    return new { WindowHandle = x.Handle.ToInt64(), Dpi = GetDpiForWindow(x.Handle), FitsNativeWorkArea = fits, bounds.Left, bounds.Top, Width = bounds.Right - bounds.Left, Height = bounds.Bottom - bounds.Top };
+                    var captions = Walk(x.RootVisual).OfType<TextBlock>().Where(text => text.Text.Length > 100).ToArray();
+                    bool wrapped = captions.Length > 0 && captions.All(text => text.TextWrapping == TextWrapping.Wrap && text.ActualHeight > 24);
+                    if (final && !wrapped) throw new InvalidOperationException();
+                    return new { WindowHandle = x.Handle.ToInt64(), Dpi = GetDpiForWindow(x.Handle), FitsNativeWorkArea = fits, FullCaptionWrapped = wrapped, FullCaptionLength = captions.Select(text => text.Text.Length).DefaultIfEmpty().Max(), bounds.Left, bounds.Top, Width = bounds.Right - bounds.Left, Height = bounds.Bottom - bounds.Top };
                 }).ToArray();
                 bool wrappedRowReachable = true;
                 if (Property<string>(scenario, "View") == "SourceSearchWindow")
