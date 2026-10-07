@@ -1,0 +1,135 @@
+using DocView.Domain;
+
+namespace DocView.Application;
+
+/// <summary>Serial application owner for one-send intent, durable dispatch barrier and explicit reconciliation.</summary>
+/// <remarks>Used by B15/B16/B18 consumers, not a renderer/artifact store. One admitted action, immediate Busy,
+/// no retries, caller cancellation linked to a finite deadline. All dependency work is awaited to completion;
+/// production adapters must isolate uncooperative native work under their independent supervisor. Preparation
+/// owns all sources; dispatch starts only after every preparation/audit/right check succeeds. Receipt loss after
+/// the barrier is Unknown. Cleanup failure retains the preparation for explicit retry and closes admission.
+/// Composition owns the coordinator and its private journal for application lifetime.</remarks>
+public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? timeout = null) : IAsyncDisposable
+{
+    private readonly SemaphoreSlim gate = new(1, 1); // Serializes journal barriers, dispatch, reconciliation and close.
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly TimeSpan limit = ValidateTimeout(timeout);
+    private IPreparedDelivery? retained;
+    private bool closed;
+
+    /// <summary>Submits one immutable capture. Reusing an ID reads its original result; never invokes submit twice.</summary>
+    /// <remarks>Fingerprint is computed by each typed workflow over its exact request, excluding no effectful option.
+    /// prepare transfers ownership only on success; a throwing producer cleans its own resources. submit must
+    /// release all transport access before returning. Cancellation after acceptance preserves its receipt.</remarks>
+    public async Task<DeliveryReceipt> SendAsync(Guid id, string fingerprint,
+        Func<CancellationToken, ValueTask<IPreparedDelivery>> prepare,
+        Func<IPreparedDelivery, CancellationToken, ValueTask<DeliveryReceipt>> submit, CancellationToken token)
+    {
+        if (id == Guid.Empty || fingerprint is null || fingerprint.Length != 64 || !fingerprint.All(Uri.IsHexDigit))
+            return new(id, DeliveryState.NotStarted, DeliveryIssue.Invalid);
+        if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.NotStarted, DeliveryIssue.Busy);
+        try
+        {
+        using var deadline = new CancellationTokenSource(limit);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
+        DeliveryAttempt? attempt = null; bool dispatched = false; DeliveryReceipt result;
+        try
+        {
+            if (closed || retained is not null) return new(id, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
+            linked.Token.ThrowIfCancellationRequested();
+            var previous = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
+            if (previous is not null)
+                return previous.Fingerprint == fingerprint ? Previous(previous) : new(id, DeliveryState.NotStarted, DeliveryIssue.Invalid);
+            attempt = new(id, fingerprint, false, null);
+            if (!await store.CreateAsync(attempt, linked.Token).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+            retained = await prepare(linked.Token).ConfigureAwait(false) ?? throw new DeliveryRefusalException(DeliveryIssue.PreparationFailed);
+            if (retained.PreparationIssue != DeliveryIssue.None) throw new DeliveryRefusalException(retained.PreparationIssue);
+            linked.Token.ThrowIfCancellationRequested();
+            var barrier = attempt with { Dispatched = true };
+            if (!await store.ReplaceAsync(attempt, barrier, linked.Token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
+            attempt = barrier; dispatched = true;
+            linked.Token.ThrowIfCancellationRequested();
+            var reply = await submit(retained, linked.Token).ConfigureAwait(false);
+            result = reply is not null && reply.IsValidFor(id) ? reply : new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+        }
+        catch (DeliveryRefusalException refusal)
+        { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : refusal.Issue); }
+        catch (OperationCanceledException)
+        { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : deadline.IsCancellationRequested ? DeliveryIssue.TimedOut : DeliveryIssue.Cancelled); }
+        catch
+        { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : DeliveryIssue.Unavailable); }
+        {
+            using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            if (attempt is not null)
+            {
+                try
+                {
+                    if (!await store.ReplaceAsync(attempt, attempt with { Receipt = result }, completion.Token).ConfigureAwait(false) && result.State != DeliveryState.Accepted)
+                        result = new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+                }
+                catch { if (result.State != DeliveryState.Accepted) result = new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed); }
+            }
+            if (!await ReleaseRetainedAsync().ConfigureAwait(false))
+                result = result with { Issue = DeliveryIssue.CleanupFailed };
+            return result;
+        }
+        }
+        finally { gate.Release(); }
+    }
+
+    /// <summary>Queries a dispatched intent without preparing sources or repeating any external send.</summary>
+    public async Task<DeliveryReceipt> ReconcileAsync(Guid id,
+        Func<CancellationToken, ValueTask<DeliveryReceipt>> query, CancellationToken token)
+    {
+        if (id == Guid.Empty) return new(id, DeliveryState.NotStarted, DeliveryIssue.Invalid);
+        if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Busy);
+        using var deadline = new CancellationTokenSource(limit);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
+        try
+        {
+            if (closed) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+            var attempt = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
+            if (attempt is null || !attempt.Dispatched) return new(id, DeliveryState.NotStarted, DeliveryIssue.AlreadyAttempted);
+            if (attempt.Receipt?.State == DeliveryState.Accepted) return attempt.Receipt;
+            var receipt = await query(linked.Token).ConfigureAwait(false);
+            if (!receipt.IsValidFor(id) || receipt.State != DeliveryState.Accepted) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+            await store.ReplaceAsync(attempt, attempt with { Receipt = receipt }, linked.Token).ConfigureAwait(false);
+            return receipt;
+        }
+        catch { return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed); }
+        finally { gate.Release(); }
+    }
+
+    /// <summary>Retries only incomplete resource release, never dispatch, journal intent or business effects.</summary>
+    public async Task<bool> RetryCleanupAsync()
+    {
+        if (!await gate.WaitAsync(0).ConfigureAwait(false)) return false;
+        try { return await ReleaseRetainedAsync().ConfigureAwait(false); }
+        finally { gate.Release(); }
+    }
+
+    private static DeliveryReceipt Previous(DeliveryAttempt attempt) => attempt.Receipt ??
+        new(attempt.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+
+    private static TimeSpan ValidateTimeout(TimeSpan? timeout)
+    {
+        var value = timeout ?? TimeSpan.FromMinutes(2);
+        return value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(5) ? value : throw new ArgumentOutOfRangeException(nameof(timeout));
+    }
+
+    private async Task<bool> ReleaseRetainedAsync()
+    {
+        if (retained is null) return true;
+        using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        try { await retained.ReleaseAsync(cleanup.Token).ConfigureAwait(false); retained = null; return true; }
+        catch { return false; }
+    }
+
+    /// <summary>Closes admission, cancels and drains the active caller, then observes all transferred source releases.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);
+        try { closed = true; if (!await ReleaseRetainedAsync().ConfigureAwait(false)) throw new IOException("Delivery cleanup is incomplete."); }
+        finally { gate.Release(); }
+    }
+}
