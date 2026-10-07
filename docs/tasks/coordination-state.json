@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "phase": "finish_current_packages_then_merge_and_rotate",
+  "phase": "finish_current_packages_merge_then_agent_a_validation_before_rotation",
   "integration_branch": "codex/docview-rewrite",
   "accepted_source_sha": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64",
   "compiled_tested_sha": "cc34d2d06d0cb3d44d2f4a8a698b60baafcb0d61",
@@ -111,7 +111,7 @@
       "current_task_tested_sha": "58ff295fa9f03894bbc690ddfb5528dd29439559",
       "current_task_report_sha": "1acd232d2c5ded91a351d108cb96aa3bf11ac7e4",
       "current_task_runtime_verification": "executor_reported_portable1965_PASS_205_skip_and_connected_synthetic_GUI3_checks_exit0_lease_release_on_product58ff295_not_independently_rerun_private_PNG_unavailable;A06R1_R2_open",
-      "after_acceptance": "WAITING_FOR_MERGE_no_new_large_task"
+      "after_acceptance": "WAITING_FOR_MERGE_then_MERGE_VAL_02_on_published_integration_SHA"
     },
     "B": {
       "task_id": "B-UI-05",
@@ -157,7 +157,7 @@
       "current_guard_source_sha": "466d6120f6074235daf8d3fc5c2b1565dd058359",
       "current_guard_report_sha": "aee4fe97ad368931b08b374358ddff928fe35fa8",
       "current_guard_publication_sha": "d04926889c10ef784ec16b5156b8d311d1d755ea",
-      "after_acceptance": "WAITING_FOR_MERGE_wait_for_A_no_new_batch"
+      "after_acceptance": "WAITING_FOR_MERGE_and_A_post_merge_validation_success"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -168,11 +168,11 @@
     "audit/codex-agent-b-b14-output"
   ],
   "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
-  "branch_rotation_status": "pending_merge_new_branches_after_validated_integration",
-  "updated_at": "2026-10-07T11:06:16+03:00",
+  "branch_rotation_status": "blocked_until_post_merge_agent_a_validation_success_and_review",
+  "updated_at": "2026-10-07T11:17:18+03:00",
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
-  "latest_user_direction": "2026-10-07 11:06 Europe/Moscow: no new large A task before merge; B finishes B-UI-05, if accepted waits for A; after both ready merge integration excluding screenshots, create new branches and assign independent tasks under current A-development/B-ready-UI scheme.",
+  "latest_user_direction": "2026-10-07 11:17 Europe/Moscow: after merge assign Agent A validation and test run of exact published codex/docview-rewrite SHA; B waits; create new agent branches and independent tasks only after successful completion and coordinator review.",
   "last_checkpoint_review": "docs/audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md",
   "last_checkpoint_review_outcome": "ADEV06_evidence_recorded_A06R1_R2_still_open_BUI05_no_new_product_remote",
   "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update.",
@@ -193,6 +193,20 @@
     "require_review_and_combined_validation": true,
     "exclude_evidence": true,
     "create_new_agent_branches_from_same_merged_sha": true,
-    "preserve_old_branches": true
+    "preserve_old_branches": true,
+    "post_merge_validation": {
+      "required": true,
+      "owner": "A",
+      "task_id": "MERGE-VAL-02",
+      "status": "not_started_waiting_for_merge",
+      "source_branch": "codex/docview-rewrite",
+      "source_sha": null,
+      "result": null,
+      "review": null,
+      "report": "docs/audits/merge-validation-2026-10-07/agent-a-handoff.md",
+      "new_agent_branches_allowed": false,
+      "required_scope": "Windows build, full current automated suite, applicable integration and GUI gates",
+      "agent_b": "waiting"
+    }
   }
 }
