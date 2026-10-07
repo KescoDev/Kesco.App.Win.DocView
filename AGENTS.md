@@ -1,5 +1,9 @@
 # DocView — постоянные правила агента
 
+## Назначение 07.10.2026 — аудит производительности редактора после приёмки А
+
+A1518-R1/R2/R3 [приняты в ограниченной области](docs/audits/agent-a-b15-b18-review-fixes-acceptance-2026-10-07.md), продуктовый A SHA `2c02b540d599e7bebb695ae05d3bc891da826570`. **А ACTIVE A-IMG-PERF-01** в прежней codex/agent-a-b15-b18: [точное задание](docs/tasks/agent-a-document-image-editor-performance-boost-audit.md), source read-only, новые audit/measurement roots. Это разрешённый пользователем ранний аудит редактора до B20; общий post-B20 аудит сохраняется. Б ACTIVE B13/B14 и интеграция exact принятого A SHA, без ожидания аудита. Существующие product/editor/artifact/worker/Guard/shared файлы остаются у Б. Эти назначения выше прежних WAIT/CHANGES_REQUESTED/A-B15-B18 ACTIVE и исторических ролей ниже. Full-page cache OFF, focused tests, no full suite.
+
 ## Назначение пользователя 07.10.2026 20:01 МСК — новые ветки и два задания Б
 
 А ACTIVE A-B15-B18-01 в codex/agent-a-b15-b18. Б ACTIVE MERGE-VAL-03 scoped + B-B13-B14-01 в codex/agent-b-b13-b14. [Порядок и исключительное владение](docs/tasks/parallel-b13-b18-2026-10-07.md) заменяют исторические WAIT/no-rotation/visual-only/full-run указания ниже. Б получает оба задания сразу, объединяет свою локальную validation работу и новый пакет обычным Git merge; после готовности А также локально объединяет его exact опубликованный SHA и публикует только свою новую ветку. Integration/main остаются за координатором. MERGE-VAL-03 проверяет только изменённые последним merge paths/contracts и прямо затронутые сценарии, не полный suite. Б13/B14 и shared roots у Б, B15–B18 новые feature roots у А. А начинает независимую работу сейчас; отсутствие прежней приёмки не выдаётся за SUCCESS. Старые ветки пока сохранить.
