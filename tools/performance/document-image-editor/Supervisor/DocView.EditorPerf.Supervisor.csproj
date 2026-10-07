@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
+  <Target Name="RequirePinnedBaseline" BeforeTargets="PrepareForBuild" Condition="'$(DocViewBaselineRoot)' == ''">
+    <Error Text="Pass DocViewBaselineRoot pointing to the private pinned git archive." />
+  </Target>
+  <ItemGroup><Compile Include="$(DocViewBaselineRoot)/src/DocView.Infrastructure/Browser/BrowserProcessJob.cs" Link="BaselineBrowserProcessJob.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="$(DocViewBaselineRoot)/src/DocView.Infrastructure/Content/DecoderJob.cs" Link="BaselineDecoderJob.cs" /></ItemGroup>
+</Project>
