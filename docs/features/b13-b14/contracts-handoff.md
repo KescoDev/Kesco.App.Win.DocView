@@ -53,3 +53,29 @@ and `Task<DiskOutputDestination?> PickDestinationAsync(string, bool, Cancellatio
 Import contains an owned IEditingImportRegistration and display name; destination
 registration remains owned by composition until workflow cleanup. No file I/O in
 ViewModels/views. Existing public producer interfaces remain unchanged.
+
+## Local Email/Print finished consumers after exact A merge
+
+Additive Infrastructure adapters (no changes to A interfaces):
+
+* `FinishedLocalMailPreparation(ProcessEditingArtifactProvider provider, MailDraft draft,
+  IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem,
+  Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts)` implements IMailPreparation.
+* `FinishedLocalPrintPreparation(ProcessEditingArtifactProvider provider, PrintRequest request,
+  IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem,
+  Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts,
+  Func<Guid, CancellationToken, ValueTask<PageFrame>> preview)` implements IPrintPreparation.
+* `FinishedLocalPrint : IPreparedPrint` exposes immutable ordered
+  `ImmutableArray<FinishedLocalDeliveryArtifact> Artifacts`; each entry contains
+  ItemId, already-open read-only Content, Length and ContentType.
+
+The trusted preparation owner must prepare exact options/layout before constructing
+these bindings and retain original artifact leases through consumer release. The
+adapters transfer the existing finished handle/hold, never reopen paths or store
+bytes. They verify provider seals and binding metadata, not driver/layout fidelity.
+Independent current Email/Print facts are mandatory on reads and acquisition;
+Download rights/audit are never used. Archive inputs and electronic forms are
+refused before borrowing: native audit/mark/form contracts remain separate.
+Partial acquisition returns a refused prepared owner retaining every acquired hold
+for DeliveryCoordinator cleanup; failed release retains the same owner. Preview is
+a borrowed finite native-render port, with no synthetic fallback in these adapters.
