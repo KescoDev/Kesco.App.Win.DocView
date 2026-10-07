@@ -3,7 +3,7 @@
   "task_id": "B-UI-04",
   "source_sha": "9df99206918bba8001c312b204d9ca4033688c06",
   "owner": "B",
-  "status": "reviewed_visual_source_30_reserved_one_frozen_pending_exact_transfer",
+  "status": "BUI04_executor_scope_complete_30_reserved_one_frozen_pending_exact_transfer",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -68,9 +68,9 @@
     "existing shared test tools",
     "B14/browser/native production roots"
   ],
-  "rule": "B visual source at 651c11c is reviewed in scoped 96-DPI SOURCE_REFERENCE_ONLY evidence. B may not change product Views during B04-R1. SearchDocumentPickerWindow.cs is frozen pending exact transfer to A for lifecycle finding BUI04-A-CLOSE-01; neither agent edits it before transfer. Other30 Views remain B-reserved. LegacyParityVisuals and CommandIcons immutable.",
-  "revision": 6,
-  "priority_task": "docs/tasks/agent-b-completed-dialogs-review-followup.md",
+  "rule": "B-UI-04 executor scope is complete after accepted visual source 651c11c and B04-R1 source review. No product edits are assigned to B. SearchDocumentPickerWindow.cs remains frozen pending exact transfer to A for BUI04-A-CLOSE-01; neither agent edits it before transfer. Other30 visual Views remain reserved pending integration decision. LegacyParityVisuals and CommandIcons immutable.",
+  "revision": 7,
+  "priority_task": null,
   "immutable_shared_paths": [
     {
       "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
@@ -158,5 +158,12 @@
       "next_owner": "A_after_exact_transfer",
       "current_rule": "no_product_edits_by_either_agent_before_transfer"
     }
-  ]
+  ],
+  "guard_review": {
+    "status": "closed_source_review",
+    "candidate_sha": "d04926889c10ef784ec16b5156b8d311d1d755ea",
+    "tested_source_sha": "466d6120f6074235daf8d3fc5c2b1565dd058359",
+    "reported_result": "14_of_14_focused_no_shared_lease_GUI_SQL",
+    "review": "docs/audits/agent-b-stand-guard-followup-review-2026-10-07.md"
+  }
 }
