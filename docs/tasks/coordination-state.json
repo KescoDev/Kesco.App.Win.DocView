@@ -13,9 +13,9 @@
     "A": {
       "task_id": "A-DEV-06",
       "task": "docs/tasks/agent-a-search-workflow-8h.md",
-      "status": "correction_assigned_GUI_blocked",
+      "status": "correction_A06R1_R2_active_evidence_checkpoint_recorded",
       "expected_handoff": "docs/audits/agent-a-search-workflow-handoff.md",
-      "observed_head": "4b3341d1f833817c54f750d2b3ea510b44bc2981",
+      "observed_head": "1acd232d2c5ded91a351d108cb96aa3bf11ac7e4",
       "review": "docs/audits/agent-a-workspace-review-2026-10-06.md",
       "review_outcome": "accepted_development_checkpoint_source_review_executor_runtime",
       "accepted_task": "A-DEV-03",
@@ -25,12 +25,12 @@
       "blocking_findings": [
         {
           "id": "A06-R1",
-          "status": "open_owner_state_cleanup_after_faulted_close",
+          "status": "open_no_product_change_after_assignment",
           "owner": "A"
         },
         {
           "id": "A06-R2",
-          "status": "open_document_work_shutdown_outcome_not_observed_on_user_close",
+          "status": "open_no_product_change_after_assignment",
           "owner": "A"
         }
       ],
@@ -59,11 +59,11 @@
       "pending_functional_findings": [
         {
           "id": "BUI-F06",
-          "status": "open_current_runtime_diagnosis_blocked"
+          "status": "open_focus_dependent_synthetic_reproduction_product_cause_unestablished"
         },
         {
           "id": "catalog-worker-startup-read-flakiness",
-          "status": "open_current_runtime_diagnosis_blocked"
+          "status": "open_real_catalog_worker_not_exercised"
         },
         {
           "id": "BUI-S04",
@@ -105,12 +105,12 @@
       "current_package_followup_guard_sha": "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
       "current_package_followup_report_sha": "4561fa2924a687cf18a797b13c26636cabc15b37",
       "current_package_evidence_head": "c0f174b58d58478f39f3949fb409777784b650d4",
-      "current_task_review": "docs/audits/agent-a-search-workflow-review-2026-10-07.md",
-      "current_task_review_outcome": "changes_requested_owner_shutdown_outcome_GUI_blocked",
+      "current_task_review": "docs/audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md",
+      "current_task_review_outcome": "executor_connected_GUI_reported_product_correction_not_implemented",
       "current_task_source_sha": "58ff295fa9f03894bbc690ddfb5528dd29439559",
       "current_task_tested_sha": "58ff295fa9f03894bbc690ddfb5528dd29439559",
-      "current_task_report_sha": "4b3341d1f833817c54f750d2b3ea510b44bc2981",
-      "current_task_runtime_verification": "executor_reported_1965_PASS_205_skip_0_FAIL_including14_new_tests_not_independently_run;GUI_blocked_before_launch_no_PNG"
+      "current_task_report_sha": "1acd232d2c5ded91a351d108cb96aa3bf11ac7e4",
+      "current_task_runtime_verification": "executor_reported_portable1965_PASS_205_skip_and_connected_synthetic_GUI3_checks_exit0_lease_release_on_product58ff295_not_independently_rerun_private_PNG_unavailable;A06R1_R2_open"
     },
     "B": {
       "task_id": "B-UI-05",
@@ -120,7 +120,7 @@
       "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
       "revision": 8,
       "priority_task": null,
-      "observed_head": "f8e9c72a92640dd0077208f672416f72d3d27f7a",
+      "observed_head": "863f63b5481ae91abe3b1309b45890196c1229a2",
       "checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
       "checkpoint_source_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
       "executor_tested_sha": "7291a63ee76e4674df08b627dc932c387838c126",
@@ -171,14 +171,14 @@
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
   "latest_user_direction": "2026-10-07 07:50 Europe/Moscow: continue assigning work after acceptance; large coherent batches, proportional verification, no screenshot integration.",
-  "last_checkpoint_review": "docs/audits/agent-a-search-workflow-review-2026-10-07.md",
-  "last_checkpoint_review_outcome": "ADEV06_changes_requested_GUI_blocked_BUI05_no_new_remote_result",
+  "last_checkpoint_review": "docs/audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md",
+  "last_checkpoint_review_outcome": "ADEV06_evidence_recorded_A06R1_R2_still_open_BUI05_no_new_product_remote",
   "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update.",
   "active_transfer": "docs/tasks/search-picker-transfer-2026-10-07.json",
   "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
   "current_batch_coordination": "docs/tasks/development-ui-ownership.md",
-  "active_assignment_outcome": "ADEV06_correction_A06R1_R2_BUI05_continues",
+  "active_assignment_outcome": "ADEV06_correction_A06R1_R2_active_BUI05_continues",
   "estimated_hours_per_agent": 8,
   "shared_stand_review_rule": "preflight_after_every_mutex_acquire_not_only_abandoned_actual_own_exit_before_release_success_no_foreign_process_control",
   "ownership_revision": 8
