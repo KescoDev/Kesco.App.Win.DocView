@@ -92,7 +92,7 @@ internal static class DialogAdaptationGuiProbe
                 if (handle == IntPtr.Zero || !GetClientRect(handle, out var client) || !GetWindowRect(handle, out var outer)) throw new InvalidOperationException();
                 var message = Walk(root).OfType<TextBlock>().FirstOrDefault(x => x.IsVisible && x.ActualHeight > 0 && Equals(x.ToolTip, x.Text) && x.Text.Length > 100);
                 var hover = message?.PointToScreen(new Point(Math.Min(15, message.ActualWidth / 2), message.ActualHeight / 2));
-                Json(current + ".prepare.json", new { WindowHandle = handle.ToInt64(), MenuId = "", PrepareId = AutomationProperties.GetAutomationId(enabled), PrepareKey = "TAB", TabIds = Array.Empty<string>(), Hover = final && hover is not null, HoverX = hover is null ? 0 : (int)(hover.Value.X - outer.Left), HoverY = hover is null ? 0 : (int)(hover.Value.Y - outer.Top) });
+                Json(current + ".prepare.json", new { WindowHandle = handle.ToInt64(), MenuId = "", PrepareId = "", PrepareKey = "TAB", TabIds = Array.Empty<string>(), Hover = final && hover is not null, HoverX = hover is null ? 0 : (int)(hover.Value.X - outer.Left), HoverY = hover is null ? 0 : (int)(hover.Value.Y - outer.Top) });
                 File.WriteAllText(Path.Combine(directory, current + ".prepare"), "ready");
                 await Until(() => File.Exists(Path.Combine(directory, current + ".prepared")));
                 await Task.Delay(150);
