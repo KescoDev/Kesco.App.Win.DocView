@@ -23,6 +23,8 @@ internal static class Program
     private static string legacy = null!, chromium = null!;
     private static nint parent;
     private static int forced;
+    private static string? lastPhase, lastCode;
+    private static BrowserState? lastState;
 
     [STAThread]
     private static int Main(string[] args)
@@ -49,7 +51,7 @@ internal static class Program
 
     private static async Task RunAsync(Window window, Action<int> finish)
     {
-        bool success = false; string? failure = null; object? cef = null;
+        bool success = false; string? failure = null, assertion = null; object? cef = null;
         try
         {
             await using (var host = new Host(legacy))
@@ -132,7 +134,7 @@ internal static class Program
             }
             success = true;
         }
-        catch (Exception error) { failure = error.GetType().Name; }
+        catch (Exception error) { failure = error.GetType().Name; assertion = (error as ProbeFailureException)?.Code; }
         finally
         {
             Console.WriteLine(JsonSerializer.Serialize(new
@@ -142,6 +144,10 @@ internal static class Program
                 ActualOwnedExits = exits,
                 ForcedCleanupCount = forced,
                 FailureType = failure,
+                AssertionCode = assertion,
+                LastPhase = lastPhase,
+                LastHostState = lastState,
+                LastHostCode = lastCode,
                 ActualDpi = GetDpiForWindow(parent),
                 MainMshtmlLoaded = GetModuleHandleW("mshtml.dll") != 0,
                 LegacyBinarySha256 = Hash(legacy),
@@ -156,7 +162,8 @@ internal static class Program
     }
 
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
-    private static void Require(bool value, string code) { if (!value) throw new InvalidDataException(code); }
+    private sealed class ProbeFailureException(string code) : Exception { internal string Code { get; } = code; }
+    private static void Require(bool value, string code) { if (!value) throw new ProbeFailureException(code); }
     private static nint FindHostChild(int process)
     {
         nint found = 0;
@@ -193,11 +200,12 @@ internal static class Program
         {
             var reply = await BrowserProtocol.ReadAsync<BrowserNotice>(Process.StandardOutput.BaseStream, deadline.Token)
                 ?? throw new EndOfStreamException();
-            reply.Validate(); return reply;
+            reply.Validate(); lastState = reply.State; lastCode = reply.Code; return reply;
         }
         internal async Task<BrowserNotice> ExpectAsync(BrowserCommand command, BrowserState expected)
         {
             command.Validate();
+            lastPhase = command.Kind.ToString();
             await BrowserProtocol.WriteAsync(Process.StandardInput.BaseStream, command, deadline.Token);
             while (true)
             {
