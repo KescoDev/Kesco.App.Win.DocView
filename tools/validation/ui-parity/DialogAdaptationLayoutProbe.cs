@@ -35,6 +35,13 @@ internal static class DialogAdaptationLayoutProbe
     [STAThread]
     private static int Main(string[] args)
     {
+        var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        _ = application.Dispatcher.InvokeAsync(async () => application.Shutdown(await RunAsync(args)));
+        return application.Run();
+    }
+
+    private static async Task<int> RunAsync(string[] args)
+    {
         string directory = args[0];
         bool final = args[1] == "after";
         var results = new List<object>();
@@ -43,16 +50,27 @@ internal static class DialogAdaptationLayoutProbe
             foreach (var scenario in Scenarios())
             {
                 current = scenario.Name;
-                var window = scenario.Create();
+                // Fixture queues finish before a View subscribes; their public in-memory reads do not
+                // need a GUI synchronization context. The actual layout continuation remains on this STA.
+                var previousContext = SynchronizationContext.Current;
+                Window window;
+                try { SynchronizationContext.SetSynchronizationContext(null); window = scenario.Create(); }
+                finally { SynchronizationContext.SetSynchronizationContext(previousContext); }
                 if (window.IsVisible || new WindowInteropHelper(window).Handle != IntPtr.Zero) throw new InvalidOperationException();
                 var root = (FrameworkElement)window.Content;
                 // Window chrome is deliberately outside this detached client-layout probe.
                 var size = new Size(scenario.Width, scenario.Height);
                 root.Measure(size); root.Arrange(new Rect(size)); root.UpdateLayout();
+                // DataGrid star columns and binding/layout callbacks are deferred even without an HWND.
+                // Yield asynchronously to a finite worker's dispatcher instead of a nested DoEvents loop.
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                root.UpdateLayout();
                 foreach (var text in Walk(root).OfType<TextBlock>().Where(x => AutomationProperties.GetAutomationId(x).EndsWith(".Status", StringComparison.Ordinal)))
                     text.SetCurrentValue(TextBlock.TextProperty, Stress);
                 if (scenario.View == "SourceSearchWindow") PopulateSummary(root);
                 root.Measure(size); root.Arrange(new Rect(size)); root.UpdateLayout();
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                root.UpdateLayout();
                 var commands = Walk(root).OfType<Button>().Where(x => AutomationProperties.GetAutomationId(x).Length > 0).Select(x =>
                 {
                     var bounds = x.TransformToAncestor(root).TransformBounds(new Rect(x.RenderSize));
@@ -72,7 +90,13 @@ internal static class DialogAdaptationLayoutProbe
                 {
                     double scale = percent / 100d;
                     var bitmap = new RenderTargetBitmap((int)Math.Ceiling(size.Width * scale), (int)Math.Ceiling(size.Height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-                    bitmap.Render(root);
+                    var surface = new DrawingVisual();
+                    using (var drawing = surface.RenderOpen())
+                    {
+                        drawing.DrawRectangle(window.Background ?? SystemColors.ControlBrush, null, new Rect(size));
+                        drawing.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(size));
+                    }
+                    bitmap.Render(surface);
                     // Export one comparable raster per changed layout; higher scales remain explicit simulated checks.
                     if (percent == 100)
                     {
@@ -88,7 +112,7 @@ internal static class DialogAdaptationLayoutProbe
             }
             foreach (var resource in Enumerable.Reverse(owned))
             {
-                if (resource is IAsyncDisposable asyncDisposable) asyncDisposable.DisposeAsync().GetAwaiter().GetResult();
+                if (resource is IAsyncDisposable asyncDisposable) await asyncDisposable.DisposeAsync();
                 else if (resource is IDisposable disposable) disposable.Dispose();
             }
             if (mutations != 0) throw new InvalidOperationException();
