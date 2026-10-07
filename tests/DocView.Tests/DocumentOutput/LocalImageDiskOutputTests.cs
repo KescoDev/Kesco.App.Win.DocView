@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
+using BitMiracle.LibTiff.Classic;
 using DocView.Application;
 using DocView.Domain;
 using DocView.ImagingFixtures;
@@ -13,6 +14,19 @@ namespace DocView.Tests.DocumentOutput;
 /// <summary>Real native import/preparation/finished-borrow/publication, with only private synthetic files and no SQL.</summary>
 public sealed class LocalImageDiskOutputTests
 {
+    [Fact]
+    public async Task RepresentativeLargeTiffUsesRealSubsetPreparationAndReopensTwoPublishedPages()
+    {
+        await using var scope = new Scope(); var item = await scope.ImportAsync(false, large: true);
+        var row = new LocalImageOutputRow(item) { FirstPage = "2", LastPage = "3" };
+        var result = await scope.Output.ExecuteAsync(new(OutputTransport.Download, "fixture", [row.Capture()]), scope.Destination.Destination, scope.Token);
+        var receipt = Assert.Single(result.Batch!.PublishedFiles);
+        Assert.InRange(receipt.Length, 20L * 1024 * 1024, 32L * 1024 * 1024);
+        using var reopened = Tiff.Open(Path.Combine(scope.Target, receipt.LogicalFileName), "r");
+        Assert.NotNull(reopened); Assert.Equal(2, reopened.NumberOfDirectories());
+        Assert.Equal(scope.OriginalHash, Hash(scope.Original)); Assert.False(result.CleanupRequired);
+        Assert.Equal(0, scope.Publisher.Counters.ReservedStagingBytes);
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -93,10 +107,10 @@ public sealed class LocalImageDiskOutputTests
                 new NoArchiveReads(), NullLogger<ProcessEditingArtifactProvider>.Instance, 1251);
             Publisher = new(faultHook: hook); Output = new(Provider, Publisher);
         }
-        internal async Task<OutputSelectionItem> ImportAsync(bool pdf)
+        internal async Task<OutputSelectionItem> ImportAsync(bool pdf, bool large = false)
         {
             Original = Path.Combine(root, pdf ? "original.pdf" : "original.tif");
-            if (pdf) FixtureCorpus.WritePdf(Original); else FixtureCorpus.WriteTiff(Original, 64, 96, 3);
+            if (pdf) FixtureCorpus.WritePdf(Original); else if (large) WriteLargeTiff(Original); else FixtureCorpus.WriteTiff(Original, 64, 96, 3);
             OriginalHash = Hash(Original);
             Destination = await Publisher.RegisterDestinationAsync(Target, true, Token);
             using var registration = Provider.RegisterImport(Original);
@@ -110,6 +124,21 @@ public sealed class LocalImageDiskOutputTests
             if (!string.Equals(Path.GetDirectoryName(absolute), temporary, StringComparison.OrdinalIgnoreCase) || !Path.GetFileName(absolute).StartsWith("DocView-LocalOutput-", StringComparison.Ordinal))
                 throw new InvalidOperationException("Invalid test cleanup root.");
             Directory.Delete(absolute, true);
+        }
+    }
+    // A row-sized fixture generator, not a full decoded document buffer or disk-filling stress run.
+    private static void WriteLargeTiff(string path)
+    {
+        using var file = Tiff.Open(path, "w")!; var random = new Random(710); byte[] row = new byte[2048 * 3];
+        for (int page = 0; page < 4; page++)
+        {
+            file.SetField(TiffTag.IMAGEWIDTH, 2048); file.SetField(TiffTag.IMAGELENGTH, 2048);
+            file.SetField(TiffTag.SAMPLESPERPIXEL, 3); file.SetField(TiffTag.BITSPERSAMPLE, 8);
+            file.SetField(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG); file.SetField(TiffTag.PHOTOMETRIC, Photometric.RGB);
+            file.SetField(TiffTag.COMPRESSION, Compression.NONE); file.SetField(TiffTag.ROWSPERSTRIP, 64);
+            file.SetField(TiffTag.XRESOLUTION, 300d); file.SetField(TiffTag.YRESOLUTION, 300d); file.SetField(TiffTag.RESOLUTIONUNIT, ResUnit.INCH);
+            for (int y = 0; y < 2048; y++) { random.NextBytes(row); Assert.True(file.WriteScanline(row, y)); }
+            Assert.True(file.WriteDirectory());
         }
     }
     private sealed class NoArchiveReads : IArchiveLocationProvider

@@ -90,7 +90,7 @@ internal sealed partial class MainWindow : Window
         Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory = null,
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory = null,
         IAsyncDisposable? editingResources = null,
-        Func<Window, LocalImageOutputWindow>? localOutputFactory = null)
+        Func<Window, LocalImageOutputWindow>? localOutputFactory = null, FeatureEntryPoints? featureEntries = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
@@ -102,6 +102,7 @@ internal sealed partial class MainWindow : Window
         this.linkEditorFactory = linkEditorFactory;
         this.formWorkflowFactory = formWorkflowFactory;
         this.localOutputFactory = localOutputFactory;
+        this.featureEntries = featureEntries;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
         workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
@@ -758,6 +759,12 @@ internal sealed partial class MainWindow : Window
                 logger.LogWarning("Local output shutdown requires retry: {ExceptionType}", error.GetType().Name);
                 closing = false; IsEnabled = true; UpdateState(); return;
             }
+        }
+        try { await CloseFeatureWindowsAsync(); }
+        catch (Exception error)
+        {
+            logger.LogWarning("Feature shutdown requires retry: {ExceptionType}", error.GetType().Name);
+            closing = false; IsEnabled = true; UpdateState(); return;
         }
         shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();

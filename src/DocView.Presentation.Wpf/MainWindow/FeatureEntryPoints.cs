@@ -1,0 +1,10 @@
+using System.Windows;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Configured source/transport factories for the main shell; absent native capabilities remain disabled.</summary>
+/// <remarks>Factories construct an owned modeless view from captured authority, without starting a send/save.
+/// They must not substitute simulator IDs for the shell's native current document. MainWindow retains and
+/// observes actual closure before releasing its dependencies.</remarks>
+internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Func<Window, Window>? Print = null,
+    Func<Window, Window>? Incoming = null, Func<Window, Window>? Fax = null, Func<Window, Window>? MailHistory = null);

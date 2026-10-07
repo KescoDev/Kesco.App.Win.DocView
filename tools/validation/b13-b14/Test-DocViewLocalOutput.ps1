@@ -74,10 +74,29 @@ try{
     if($published.Count -ne 1 -or $published[0].Length -le 0){throw 'Collision output receipt missing'}
     $null=& "$tools\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $script:handle -OutputPath (Join-Path $ArtifactDirectory 'local-output.png') -TimeoutSeconds 8
     Act 'invoke' 'DiskOutput.Close';Wait {(Window 'DiskOutput.Window') -eq 0} 'actual output window closed after resource drain'
-    $script:handle=Window 'DocView.MainWindow';Act 'close' ''
+    $featureChecks=@(
+        @('Menu.Send','Menu.Email','B15.Compose','B15.Close'),
+        @('Menu.Send','Menu.Print','B16.Print','B16.Close'),
+        @('Menu.Send','Menu.MailHistory','B15.History','B15.HistoryClose'),
+        @('Menu.Goto','Menu.GotoFax','B18.Faxes','B18.Close'))
+    foreach($feature in $featureChecks){
+        $script:handle=Window 'DocView.MainWindow'
+        Step ('expand '+$feature[0]);(Find $feature[0]).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$feature[1]),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::MenuItem))
+        $entries=@([Windows.Automation.AutomationElement]::FromHandle([IntPtr]$script:handle).FindAll([Windows.Automation.TreeScope]::Descendants,$condition) | Group-Object { $_.GetRuntimeId() -join ':' } | ForEach-Object { $_.Group[0] })
+        if($entries.Count -ne 1 -or -not $entries[0].Current.IsEnabled){throw 'Feature entry unavailable'}
+        Step ('invoke '+$feature[1]);$entries[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Wait {($script:handle=Window $feature[2]) -ne 0} ('actual feature opened '+$feature[2])
+        Act 'invoke' $feature[3];Wait {(Window $feature[2]) -eq 0} ('actual feature closed '+$feature[2])
+    }
+    $script:handle=Window 'DocView.MainWindow'
+    Step 'open mail child for parent shutdown';(Find 'Menu.Send').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    (Find 'Menu.Email').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait {(Window 'B15.Compose') -ne 0} 'mail child retained before parent close'
+    Act 'close' ''
     Step 'normal main process exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Main process did not exit normally'}
     if((Get-FileHash -LiteralPath $fixture).Hash -ne $originalHash -or (Get-FileHash -LiteralPath $occupied).Hash -ne $occupiedHash){throw 'Original or collision target changed'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;NativeExitCode=$process.ExitCode;MainMenu=$true;ReasonRefused=$true;PublishedFiles=$published.Count;OriginalAndCollisionPreserved=$true;ActualOutputClosed=$true;SqlWrites=0})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;NativeExitCode=$process.ExitCode;MainMenu=$true;ReasonRefused=$true;PublishedFiles=$published.Count;OriginalAndCollisionPreserved=$true;ActualOutputClosed=$true;ActualFeatureCloses=$featureChecks.Count;ParentDrainedMailChild=$true;SimulatedTransports=$true;SqlWrites=0})
 }catch{
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;FailureType=$_.Exception.GetType().Name;Step=$script:version});throw
 }finally{if($process){if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}}

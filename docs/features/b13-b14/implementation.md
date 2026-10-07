@@ -63,3 +63,78 @@ Remaining: native archive fresh full facts plus real audit/mark, source-backed
 settings activation (legacy UseParametersToSave=false), full merge/delete master
 contract, A consumer wiring, broader B13 scoped proof and final integration report.
 This checkpoint does not close B13.01/B13.02/B14.01 or assert production parity.
+
+## Finished transport bridge and connected shell checkpoint
+
+`FinishedLocalMailPreparation` and `FinishedLocalPrintPreparation` now bind an
+exact immutable local request to existing finished provider artifacts. Independent
+fresh Email/Print observations are required; Download is never substituted. The
+borrow transfers the existing open stream and release callback, including partial
+preparation failures, to the delivery coordinator. No source path is reopened and
+no new artifact store, native transport or archive audit is introduced.
+
+Five bridge regressions verify actual native TIFF bytes, bounded native print
+preview, independent rights and revocation after borrow, mismatched page-plan
+refusal, partial acquisition cleanup and Unknown reconciliation without repeat.
+Together with the nine local-output/VM cases: **14 PASS, 0 FAIL, 0 SKIP** in
+`%TEMP%/docview-b-b13-b14-tests/delivery-local-final.trx`. The representative
+large input is four uncompressed 2048x2048 RGB TIFF pages (about 48 MiB); the
+two-page published subset is independently reopened with LibTiff, retains the
+original hash and returns the publisher staging reservation to zero. This is
+bounded representative coverage, not a general performance acceptance.
+
+Shared main-window composition owns up to five optional feature windows and
+awaits actual `Closed` before disposing dependencies. Demo composition connects
+A's mail, print, correspondence and fax factories through real main-menu entries;
+titles explicitly identify the test mode. These use private synthetic transport
+contexts, never native archive IDs. Missing native dependencies and incoming-save
+composition remain disabled. This does not constitute connected acquisition/fax
+save acceptance.
+
+Current Release WPF/helper build: zero warnings/errors. Focused formatting and
+verification passed for changed Infrastructure/WPF/test C# files. A separate
+**188 PASS, 0 FAIL, 0 SKIP** safety/native run covers output plans/workflows/local
+publisher, B13 ownership/dispatch/subset/deletion and actual authored annotation,
+embedded-image burn and internal-mark bytes. Evidence:
+`%TEMP%/docview-b-b13-b14-tests/b13-b14-safety-native.trx`.
+
+GUI evidence under unchanged Local session lease and retained-job supervision:
+
+* `docview-b-save-scoped-9b686440940e40c09dc46bf48b5e4884`: UnknownFirst subset
+  reopens the private runtime and reconciles the original save without resubmit;
+  LostDelete confirms captured non-main image deletion, preserves canonical files
+  and reconciles lost response. Both actual native root exits are zero, source
+  hashes unchanged, owned workers absent and lease release successful.
+* `docview-b-parent-drain-b0ac493ae2584630912523c74f447e53`: main-menu local output
+  refuses empty reason, publishes one collision copy, preserves originals, closes
+  four feature windows and drains a remaining mail child through parent shutdown.
+  Actual exit zero, no forced cleanup, lease returned. No SQL or actual transport
+  operations. Earlier connected-menu pass remains separately retained.
+
+### Explicit remaining implementation and external gates
+
+* Native archive release still requires fresh complete source facts and physical
+  metadata mark composition after the original audit. The mark contract itself
+  **is found**, not an unknown external contract: legacy
+  `ImageToSendLogParameters.BuildMark` uses `00714D50-<log:X4>#D-<image:X4>-<employee:X4>`
+  for disk (`#E` for email); `ReadWriteDrawExtensions` writes TIFF ImageDescription
+  or appends PDF Keywords. This package does not implement that native writer or
+  enable archive release. A successful local output has no archive audit/mark.
+* The held incoming-file stream -> existing B13 registered-source preparation,
+  actual capture/requisites review and correlated recovery consumer is still
+  implementation work. Reopening `FileStream.Name` or inventing a second save
+  store is not an acceptable substitute. Fax association and print Return need
+  their exact B13 capture/receipt as described in A's integration request.
+* Full merge inventory/execution and native document/form delete remain gated by
+  original master/server effects; no guessed procedure or extra read/write
+  workflow has been added. Existing stand image delete evidence does not cover
+  these operations.
+* Output preference persistence remains disabled as in legacy's inactive
+  `UseParametersToSave`; no dormant SQL settings workflow was revived.
+* A correction `2c02b540d599e7bebb695ae05d3bc891da826570` is published, but no
+  coordinator acceptance is present in the observed refs. Do not merge it as an
+  accepted integration or close the combined handoff yet. Earlier A `b7fa8e1`
+  remains CHANGES_REQUESTED; its existing merge history is retained.
+
+Registry rows retain InProgress. This is a verified implementation checkpoint,
+not completion of B13/B14 or the final combined integration.
