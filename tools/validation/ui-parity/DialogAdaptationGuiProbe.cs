@@ -1,0 +1,152 @@
+using System.Collections;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+
+/// <summary>Finite native B-UI-05 fixture for the twelve changed layouts, reusing the detached probe's public-port fixtures.</summary>
+/// <remarks>The existing stand guard and independent supervisor own admission and deadlines. This host
+/// shows real Views, records native HWND geometry and keyboard focus, and closes without invoking mutation
+/// commands. Long text is injected only into presentation. Higher raster scales are never native DPI evidence.</remarks>
+internal static class DialogAdaptationGuiProbe
+{
+    [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr window, out NativeRect rect);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out NativeRect rect);
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr window);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+    [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public uint Flags; }
+    [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+    private const BindingFlags FixtureMembers = BindingFlags.Static | BindingFlags.NonPublic;
+    private static readonly Type Fixture = typeof(DialogAdaptationLayoutProbe);
+    private static readonly List<object> captures = [];
+    private static string directory = "", current = "startup";
+
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        directory = args[0];
+        var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        _ = app.Dispatcher.InvokeAsync(async () => app.Shutdown(await RunAsync(args[1] == "after")));
+        return app.Run();
+    }
+
+    private static async Task<int> RunAsync(bool final)
+    {
+        try
+        {
+            var scenarios = ((IEnumerable)Fixture.GetMethod("Scenarios", FixtureMembers)!.Invoke(null, null)!).Cast<object>().ToArray();
+            Json("phase-plan.json", scenarios.Select(x => Property<string>(x, "Name")).ToArray());
+            foreach (var scenario in scenarios)
+            {
+                current = Property<string>(scenario, "Name");
+                var previous = SynchronizationContext.Current;
+                Window window;
+                try { SynchronizationContext.SetSynchronizationContext(null); window = Property<Func<Window>>(scenario, "Create")(); }
+                finally { SynchronizationContext.SetSynchronizationContext(previous); }
+                window.SizeToContent = SizeToContent.Manual;
+                window.Width = Math.Max(window.MinWidth, Property<double>(scenario, "Width") + 16);
+                window.Height = Math.Max(window.MinHeight, Property<double>(scenario, "Height") + 39);
+                window.WindowStartupLocation = WindowStartupLocation.Manual;
+                window.Left = 80; window.Top = 80;
+                window.Show(); window.Activate();
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var root = (FrameworkElement)window.Content;
+                string stress = (string)Fixture.GetField("Stress", FixtureMembers)!.GetValue(null)!;
+                foreach (var text in Walk(root).OfType<TextBlock>().Where(x => AutomationProperties.GetAutomationId(x).EndsWith(".Status", StringComparison.Ordinal)))
+                    text.SetCurrentValue(TextBlock.TextProperty, stress);
+                if (Property<string>(scenario, "View") == "SourceSearchWindow")
+                    Fixture.GetMethod("PopulateSummary", FixtureMembers)!.Invoke(null, [root]);
+                window.UpdateLayout();
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var enabled = Walk(root).OfType<Button>().First(x => x.IsEnabled && AutomationProperties.GetAutomationId(x).Length > 0);
+                enabled.Focus();
+                var handle = new WindowInteropHelper(window).Handle;
+                if (handle == IntPtr.Zero || !GetClientRect(handle, out var client) || !GetWindowRect(handle, out var outer)) throw new InvalidOperationException();
+                var message = Walk(root).OfType<TextBlock>().FirstOrDefault(x => x.IsVisible && x.ActualHeight > 0 && Equals(x.ToolTip, x.Text) && x.Text.Length > 100);
+                var hover = message?.PointToScreen(new Point(Math.Min(15, message.ActualWidth / 2), message.ActualHeight / 2));
+                Json(current + ".prepare.json", new { WindowHandle = handle.ToInt64(), MenuId = "", PrepareId = AutomationProperties.GetAutomationId(enabled), PrepareKey = "TAB", TabIds = Array.Empty<string>(), Hover = final && hover is not null, HoverX = hover is null ? 0 : (int)(hover.Value.X - outer.Left), HoverY = hover is null ? 0 : (int)(hover.Value.Y - outer.Top) });
+                File.WriteAllText(Path.Combine(directory, current + ".prepare"), "ready");
+                await Until(() => File.Exists(Path.Combine(directory, current + ".prepared")));
+                await Task.Delay(150);
+                bool nativeFocus = window.IsKeyboardFocusWithin && Keyboard.FocusedElement is DependencyObject;
+                if (!nativeFocus) throw new InvalidOperationException();
+                if (final && hover is not null) await Until(() => NativeTooltips().Any());
+                var popups = NativeTooltips().ToArray();
+                var monitor = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+                if (!GetMonitorInfo(MonitorFromWindow(handle, 2), ref monitor)) throw new InvalidOperationException();
+                var popupStates = popups.Select(x =>
+                {
+                    if (!GetWindowRect(x.Handle, out var bounds)) throw new InvalidOperationException();
+                    bool fits = bounds.Left >= monitor.Work.Left && bounds.Top >= monitor.Work.Top && bounds.Right <= monitor.Work.Right && bounds.Bottom <= monitor.Work.Bottom;
+                    if (!fits) throw new InvalidOperationException();
+                    return new { WindowHandle = x.Handle.ToInt64(), Dpi = GetDpiForWindow(x.Handle), FitsNativeWorkArea = fits, bounds.Left, bounds.Top, Width = bounds.Right - bounds.Left, Height = bounds.Bottom - bounds.Top };
+                }).ToArray();
+                bool wrappedRowReachable = true;
+                if (Property<string>(scenario, "View") == "SourceSearchWindow")
+                {
+                    var summary = Walk(root).OfType<ListBox>().Single(x => AutomationProperties.GetAutomationId(x) == "Found.Summary");
+                    var viewer = Walk(summary).OfType<ScrollViewer>().Single();
+                    var row = (FrameworkElement)summary.ItemContainerGenerator.ContainerFromIndex(0);
+                    if (row.ActualHeight > viewer.ActualHeight)
+                    {
+                        viewer.ScrollToEnd();
+                        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                        wrappedRowReachable = viewer.VerticalOffset > 0;
+                        viewer.ScrollToHome();
+                        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                    }
+                }
+                var commands = Walk(root).OfType<Button>().Where(x => AutomationProperties.GetAutomationId(x).Length > 0).Select(x =>
+                {
+                    var bounds = x.TransformToAncestor(root).TransformBounds(new Rect(x.RenderSize));
+                    return new { Id = AutomationProperties.GetAutomationId(x), Caption = x.Content?.ToString() ?? "", Enabled = x.IsEnabled, Default = x.IsDefault, Cancel = x.IsCancel, TabIndex = KeyboardNavigation.GetTabIndex(x), bounds.X, bounds.Y, bounds.Width, bounds.Height };
+                }).ToArray();
+                bool buttonsFit = commands.All(x => x.X >= -1 && x.Y >= -1 && x.Width >= 24 && x.Height >= 12 && x.X + x.Width <= root.ActualWidth + 1 && x.Y + x.Height <= root.ActualHeight + 1);
+                bool listsFit = Walk(root).OfType<ListBox>().Where(x => AutomationProperties.GetAutomationId(x).Length > 0).All(x => x.ActualHeight >= 24 && x.ActualWidth >= 50 && VirtualizingPanel.GetIsVirtualizing(x));
+                if (final && (!buttonsFit || !listsFit || !wrappedRowReachable)) throw new InvalidOperationException();
+                var state = new { Phase = current, Kind = "HOST_SYNTHETIC_NATIVE_GUI", WindowHandle = handle.ToInt64(), Dpi = GetDpiForWindow(handle), ClientWidth = client.Right - client.Left, ClientHeight = client.Bottom - client.Top, Commands = commands, ButtonsFit = buttonsFit, ListsFit = listsFit, WrappedRowReachable = wrappedRowReachable, ScrollRoute = "programmatic ScrollToEnd on native View; keyboard scroll not claimed", NativeFocusAfterTab = nativeFocus, HoverTooltipObserved = popups.Length > 0, PopupHandles = popups.Select(x => x.Handle.ToInt64()).ToArray(), PopupStates = popupStates, DismissPopup = false, CloseId = "NATIVE_OWNER", NativeTabOrder = Array.Empty<string>() };
+                captures.Add(state); Json(current + ".json", state);
+                File.WriteAllText(Path.Combine(directory, current + ".ready"), "ready");
+                await Until(() => File.Exists(Path.Combine(directory, current + ".release")));
+                await Until(() => !window.IsVisible && !NativeTooltips().Any());
+            }
+            foreach (object resource in ((IEnumerable)Fixture.GetField("owned", FixtureMembers)!.GetValue(null)!).Cast<object>().Reverse())
+            {
+                if (resource is IAsyncDisposable asyncDisposable) await asyncDisposable.DisposeAsync();
+                else if (resource is IDisposable disposable) disposable.Dispose();
+            }
+            int writes = (int)Fixture.GetField("mutations", FixtureMembers)!.GetValue(null)!;
+            if (writes != 0) throw new InvalidOperationException();
+            Json("probe-result.json", new { Success = true, Kind = "HOST_SYNTHETIC_NATIVE_GUI", Writes = writes, SqlUsed = false, Phases = captures });
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Json("probe-result.json", new { Success = false, Phase = current, FailureType = error.GetType().Name, SqlUsed = false });
+            return 1;
+        }
+    }
+
+    private static T Property<T>(object value, string name) => (T)value.GetType().GetProperty(name)!.GetValue(value)!;
+    private static IEnumerable<DependencyObject> Walk(DependencyObject root)
+    {
+        if (root is UIElement { Visibility: not Visibility.Visible }) yield break;
+        yield return root;
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++) foreach (var child in Walk(VisualTreeHelper.GetChild(root, index))) yield return child;
+    }
+    private static IEnumerable<HwndSource> NativeTooltips() => PresentationSource.CurrentSources.OfType<HwndSource>().Where(x => !x.IsDisposed && x.RootVisual is UIElement { IsVisible: true } && Walk(x.RootVisual).OfType<ToolTip>().Any(x => x.IsOpen));
+    private static async Task Until(Func<bool> predicate)
+    {
+        var timer = Stopwatch.StartNew();
+        while (!predicate()) { if (timer.Elapsed.TotalSeconds > 25) throw new TimeoutException(); await Task.Delay(25); }
+    }
+    private static void Json(string path, object value) => File.WriteAllText(Path.Combine(directory, path), JsonSerializer.Serialize(value));
+}
