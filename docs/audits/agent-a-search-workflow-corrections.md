@@ -50,6 +50,10 @@ SHA256 `c99462832b6b8ef4697957c9b0020388b40ace5a761a8959a0ef5ed032e99759`.
 
 Собственный connected tool проверяет Membership cancel → DocumentWork normal
 close → reopen → owner shutdown при открытом FolderName child. Writes не выполняет.
+Scoped tests доказывают fault handling и порядок переносимой координации.
+Отдельный narrow GUI нужен для фактического WPF framework owner/child Closed и
+завершения всего процесса на изменённом пути; этих framework events переносимые
+tests не создают. Прежний connected search на source58ff295 не повторялся.
 Первый отказ hidden-toolbar selector исправлен маршрутом через неизменённый
 Resolve-ScenarioCommand. Затем отдельные tool failures: disabled work command
 после возврата фокуса, nonfocusable row peer, отсутствующая Document.1 после
@@ -90,3 +94,9 @@ DocumentMenu уже возвращены А в revision8; прежнее обо�
 Untracked DocumentEditingHostService.cs сохранён без чтения/изменения/commit.
 SQL/native/browser/production gates, исторический F06 и real catalog-worker
 cold read не закрыты. Review acceptance принадлежит координатору.
+
+При публикации получены и обычным merge сохранены coordinator docs-only updates
+до `929b6e5`; product/test/tool source не изменился, успешные checks не повторялись.
+После review текущего пакета — WAITING_FOR_MERGE. MERGE-VAL-02 выполняется только
+по отдельному заданию на exact опубликованный integration SHA; новых веток или
+большого этапа этот handoff не создаёт.
