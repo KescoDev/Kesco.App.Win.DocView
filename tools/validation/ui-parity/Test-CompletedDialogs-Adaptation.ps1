@@ -188,8 +188,9 @@ try{
   $ready=Join-Path $ArtifactDirectory ($phase+'.ready');Wait {Test-Path -LiteralPath $ready} "$phase state observed"
   $state=Get-Content -LiteralPath (Join-Path $ArtifactDirectory ($phase+'.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
   $script:handle=[long]$state.WindowHandle;$phases.Add($state)
-  Driver 'screenshot' '' '' (Join-Path $ArtifactDirectory ($phase+'.png'))
+  # Tooltips retain their ordinary display deadline; capture the transient HWND first.
   foreach($popup in $state.PopupHandles){Driver 'screenshot' '' '' (Join-Path $ArtifactDirectory ($phase+'-popup.png')) ([long]$popup)}
+  Driver 'screenshot' '' '' (Join-Path $ArtifactDirectory ($phase+'.png'))
   Driver 'move' -X 20 -Y 10 # Dismiss an observed or late hover before the native owner close.
   if($state.DismissPopup){Driver 'key' '' 'ESC'}
   if($state.CloseId -eq 'ESCAPE'){Driver 'key' '' 'ESC'}elseif($state.CloseId -eq 'NATIVE_OWNER'){Driver 'close'}elseif($state.CloseId){Driver 'invoke' $state.CloseId}
