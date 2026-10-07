@@ -1,32 +1,34 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-07T21:40:00+03:00",
+  "updated_at": "2026-10-07T22:36:00+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "parallel_b13_b18_after_scoped_merge_acceptance",
+  "phase": "agent_a_review_corrections_agent_b_b13_b14_active",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
   "integration_source_tree": "34752a7af1c712e7219aae8be5b126b829325e8e",
-  "last_review": "docs/audits/merge-validation-2026-10-07/coordinator-merge-val-03-acceptance.md",
-  "last_review_outcome": "MERGE_SCOPE_ACCEPTED_B13_B18_ACTIVE",
+  "last_review": "docs/audits/agent-a-b15-b18-coordinator-review-2026-10-07.md",
+  "last_review_outcome": "A_B15_B18_CHANGES_REQUESTED",
   "guard_priority_sha": "438ee5392d9394294ae77020039fe8a1b55f81d8",
   "guard_manifest": "docs/tasks/guard-priority-merge-manifest-2026-10-07.json",
   "agent_a_branch": "codex/agent-a-b15-b18",
   "agent_b_branch": "codex/agent-b-b13-b14",
   "agents": {
     "A": {
-      "status": "ACTIVE_B15_B18",
+      "status": "CHANGES_REQUESTED",
       "completed_source": "2df2f012d31aff974ca7aea52c233d617920f74e",
-      "review_scope": "IE_POC_NOT_FULL_ADAPTER_ACCEPTANCE",
+      "review_scope": "B15_B18_SOURCE_AND_PUBLISHED_RECEIPTS_NOT_INDEPENDENT_RUNTIME",
       "limitations": [
         "resource_policy_failed_real_Legacy_navigation_blocked",
         "real_form_IWA_blocked"
       ],
-      "next_package": "B15-B18",
-      "next_package_status": "ACTIVE",
-      "task_id": "A-B15-B18-01",
-      "task": "docs/tasks/agent-a-b15-b18.md",
-      "expected_handoff": "docs/audits/agent-a-b15-b18-handoff.md"
+      "next_package": "Document Image Editor Performance Boost Audit",
+      "next_package_status": "NEXT_AFTER_CORRECTION_REVIEW",
+      "task_id": "A-B15-B18-R1",
+      "task": "docs/tasks/agent-a-b15-b18-review-fixes-2026-10-07.md",
+      "expected_handoff": "docs/audits/agent-a-b15-b18-review-fixes.md",
+      "reviewed_source": "b7fa8e16b5310b1e93c08ffb1fddd6946efac28e",
+      "expected_receipt": "docs/audits/agent-a-b15-b18-review-fixes.json"
     },
     "B": {
       "status": "ACTIVE_B13_B14",
@@ -55,7 +57,8 @@
         "coordinator_review": "docs/audits/merge-validation-2026-10-07/coordinator-merge-val-03-acceptance.md",
         "tested_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
         "tested_tree": "34752a7af1c712e7219aae8be5b126b829325e8e"
-      }
+      },
+      "a_integration_condition": "Include exact corrected A SHA after coordinator review; continue own B13-B14/wiring; preserve any earlier local merge history."
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -104,6 +107,27 @@
     {
       "id": "BUI-M01",
       "status": "open_owner_audit_card_date_contract_backlog"
+    },
+    {
+      "id": "A1518-R1",
+      "severity": "P1",
+      "status": "open_source_review",
+      "owner": "A",
+      "task": "A-B15-B18-R1"
+    },
+    {
+      "id": "A1518-R2",
+      "severity": "P2",
+      "status": "open_source_review",
+      "owner": "A",
+      "task": "A-B15-B18-R1"
+    },
+    {
+      "id": "A1518-R3",
+      "severity": "P2",
+      "status": "open_source_review",
+      "owner": "A",
+      "task": "A-B15-B18-R1"
     }
   ],
   "old_branches_deleted": [
@@ -118,5 +142,5 @@
   "validation_policy": "MERGE-VAL-03 affected-only, no FullTests/unfiltered; development packages focused tests and supervised GUI for changed behavior, no automatic full suite",
   "shared_stand_review_rule": "B priority during MERGE-VAL-03; A independent source/simulator work; shared fixture writes serial; Local session Guard priority438ee53; finite owned-process cleanup",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "New branches and full packages are active. MERGE-VAL-03 scoped accepted; A continues B15-B18, B continues B13-B14, then B locally merges A exact SHA and pushes only its branch."
+  "latest_user_direction": "Review completed A work; assign Document Image Editor Performance Boost Audit if acceptable. Review found A1518-R1/R2/R3; A fixes these first, desired audit remains next after correction review. B continues B13-B14 and wiring."
 }
