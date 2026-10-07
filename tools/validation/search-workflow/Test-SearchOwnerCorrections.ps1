@@ -22,7 +22,7 @@ if(-not $ScenarioWorker){
     try{
         $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0);Abandoned=$false}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true;Abandoned=$true}}}
         $inventory={
-            $facts=@(Get-DocViewStandProcessFacts)
+            $facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly)
             $inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts})
             Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray())
             $facts

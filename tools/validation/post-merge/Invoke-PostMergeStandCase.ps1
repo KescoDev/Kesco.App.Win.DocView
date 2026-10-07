@@ -63,7 +63,7 @@ $inventories=[Collections.Generic.List[object]]::new()
 $scriptPath=$PSCommandPath
 try{
     $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0)}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true}}}
-    $inventory={$facts=@(Get-DocViewStandProcessFacts);$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
+    $inventory={$facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly:($Case -like 'Image*'));$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
     $run={param($name)
         $caseDirectory=Join-Path $artifact $name
         $null=New-Item -ItemType Directory -Path $caseDirectory -Force

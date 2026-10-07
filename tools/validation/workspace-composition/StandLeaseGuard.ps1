@@ -52,14 +52,20 @@ function Invoke-DocViewStandLeaseBatch {
 
 function Get-DocViewStandProcessFacts {
     [CmdletBinding()]
-    param([int[]]$ExcludeIds=@($PID))
+    param([int[]]$ExcludeIds=@($PID),[int]$SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId,[switch]$GuiSessionOnly)
     # Command lines are used only for classification and never returned, logged or published.
     # Enumeration failures propagate: an unavailable process inventory is not proof of an empty stand.
-    foreach($entry in @(Get-CimInstance Win32_Process -ErrorAction Stop)){
+    foreach($entry in @(Get-CimInstance Win32_Process -OperationTimeoutSec 5 -ErrorAction Stop)){
         if($ExcludeIds -contains [int]$entry.ProcessId){continue}
+        if($GuiSessionOnly -and $null -ne $entry.SessionId -and [int]$entry.SessionId -ne $SessionId){continue}
         $runtime=$entry.Name -match '(?i)docview|^testhost\.exe$|^CefSharp\.BrowserSubprocess\.exe$|^sqlcmd\.exe$|^Архив документов\.exe$'
+        # Inaccessible generic shells on another desktop are not confirmed stand users.
+        # Known stand runtimes/runners still conflict across sessions: SQL/archive are shared.
+        # Same-session or unknown-session runner ownership remains fail-closed.
+        $unknownRunner=[string]::IsNullOrWhiteSpace($entry.CommandLine) -and
+            ($null -eq $entry.SessionId -or [int]$entry.SessionId -eq $SessionId)
         $runner=$entry.Name -match '^(?i:powershell|pwsh|dotnet)\.exe$' -and
-            ([string]::IsNullOrEmpty($entry.CommandLine) -or $entry.CommandLine -match '(?i)DocView\.Tests|Invoke-CombinedTests|Invoke-DocViewUiScenario|Test-DocView|tools[\\/]validation[\\/]|(?:Initialize|Prepare|Import)-DocView')
+            ($unknownRunner -or $entry.CommandLine -match '(?i)DocView\.Tests|Invoke-CombinedTests|Invoke-DocViewUiScenario|Test-DocView|tools[\\/]validation[\\/]|(?:Initialize|Prepare|Import)-DocView')
         if($runtime -or $runner){[pscustomobject]@{Id=[int]$entry.ProcessId;Name=[string]$entry.Name;Identifiable=([int]$entry.ProcessId -gt 0 -and $null -ne $entry.CreationDate)}}
     }
 }

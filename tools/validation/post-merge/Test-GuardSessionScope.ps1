@@ -1,0 +1,49 @@
+<#
+.SYNOPSIS
+Regression of real A/B process classifiers against isolated cross-session CIM fixtures.
+.DESCRIPTION
+No live inventory, GUI, SQL, mutex or process cleanup. Confirms desktop isolation while
+shared-resource A admission retains confirmed cross-session stand users and unknown ownership.
+#>
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$Repository,[Parameter(Mandatory)][string]$ArtifactDirectory)
+$ErrorActionPreference='Stop'
+. (Join-Path $Repository 'tools/validation/workspace-composition/StandLeaseGuard.ps1')
+. (Join-Path $Repository 'tools/validation/ui-parity/CompletedDialogStandGuard.ps1')
+$session=[Diagnostics.Process]::GetCurrentProcess().SessionId
+$results=[Collections.Generic.List[object]]::new()
+function Get-CimInstance {param($ClassName,$Property,$OperationTimeoutSec,$ErrorAction) if($script:unavailable){throw 'SyntheticInventoryUnavailable'};$script:rows}
+function Row([string]$name,[int]$sessionId,[string]$command=''){
+    [pscustomobject]@{ProcessId=31415;ParentProcessId=0;Name=$name;SessionId=$sessionId;CommandLine=$command;CreationDate=[DateTime]::UtcNow}
+}
+function Check([bool]$condition,[string]$name){if(-not $condition){throw $name};$results.Add([pscustomobject]@{Name=$name;Passed=$true})}
+$script:rows=@((Row 'powershell.exe' ($session+1)))
+Check (@(Get-DocViewStandProcessFacts).Count -eq 0) 'A foreign unknown shell does not occupy shared stand'
+Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'Other') 'B foreign unknown shell is retained as unrelated metadata'
+$script:rows=@((Row 'powershell.exe' $session))
+Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A current unknown shell blocks'
+$denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE'}
+Check $denied 'B current unknown shell refuses'
+$script:rows=@((Row 'DocView.Presentation.Wpf.exe' ($session+1)))
+Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A confirmed foreign runtime blocks shared resources'
+Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 0) 'A foreign GUI runtime does not occupy current desktop'
+Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'Other') 'B foreign GUI runtime does not occupy current desktop'
+$script:rows=@((Row 'dotnet.exe' ($session+1) 'dotnet test DocView.Tests'))
+Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A confirmed foreign test runner blocks shared resources'
+Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 0) 'A confirmed foreign runner does not occupy current desktop'
+$script:rows=@((Row 'DocView.Presentation.Wpf.exe' $session))
+Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 1) 'A current GUI runtime blocks'
+Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'StandProcess') 'B current GUI runtime blocks'
+$script:rows=@((Row 'powershell.exe' $session));$script:rows[0].SessionId=$null
+Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 1) 'A unknown session remains fail closed'
+$denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE'}
+Check $denied 'B unknown session remains fail closed'
+$script:unavailable=$true
+$denied=$false;try{$null=Get-DocViewStandProcessFacts -GuiSessionOnly}catch{$denied=$true}
+Check $denied 'A inventory failure remains fail closed'
+$denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Message -eq 'STAND_INVENTORY_UNREADABLE'}
+Check $denied 'B inventory failure remains fail closed'
+$null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
+$receipt=[pscustomobject]@{Success=$true;Passed=$results.Count;Cases=@($results.ToArray());Mode='IsolatedCimNoStandAccess'}
+$receipt|ConvertTo-Json -Depth 5|Set-Content (Join-Path $ArtifactDirectory 'session-scope-regression.json') -Encoding UTF8
+$receipt|Select-Object Success,Passed,Mode
