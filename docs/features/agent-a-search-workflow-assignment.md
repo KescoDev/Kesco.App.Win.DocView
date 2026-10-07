@@ -41,3 +41,11 @@ close/owner shutdown присоединяется к тому же completion. �
 cancel initial read/reopen/error/retry и exact retained Edit draft. Один narrow
 connected GUI через общий lease; unreadable inventory означает BLOCKED до
 запуска. F06/cold-read остаются OPEN без конкретного воспроизведения/причины.
+
+Последующий coordinator review A06-R1/R2 исправлен в source000c684:
+identity-safe release и sticky refresh при faulted membership completion,
+один observed normal/owner DocumentWork outcome и ранний Closed child latch.
+47/47 affected regressions PASS; connected owner/child synthetic GUI3 PASS,
+normal exit0/own exit proven/stand release true на tool6f7c450.
+Точная provenance и ограничения: [correction report](../audits/agent-a-search-workflow-corrections.md).
+Review acceptance, исторический F06 и real catalog-worker cold read остаются открыты.

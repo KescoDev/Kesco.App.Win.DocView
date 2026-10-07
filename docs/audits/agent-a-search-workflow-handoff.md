@@ -1,6 +1,10 @@
 # A-DEV-06 — поиск, выбор и закрытие, 07.10.2026
 
 **IMPLEMENTED / PORTABLE VERIFIED / CONNECTED SEARCH GUI VERIFIED / F06 OPEN / REVIEW PENDING.**
+Текущие A06-R1/R2 source corrections, 47/47 affected regressions и успешный
+connected owner/child GUI (3 PASS, normal exit0, stand released):
+[дополнение](agent-a-search-workflow-corrections.md). Ниже сохранена provenance
+исходного source58ff295; полный gate не переносится на correction SHA.
 Связный поиск проверен на synthetic стенде. Полная runtime/production-приёмка не заявляется: соседняя диагностика сохраняет конкретный отказ F06.
 Задание: [agent-a-search-workflow-8h.md](../tasks/agent-a-search-workflow-8h.md),
 coordinator `4389162b645047d40e255d83ac42652645d1ad80`, ownership revision8.

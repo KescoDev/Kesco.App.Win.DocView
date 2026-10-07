@@ -76,8 +76,10 @@ folder selected. Original failures are preserved, not replaced by a control PASS
 
 F06 and real catalog-worker cold read remain open unless independently proved.
 See [search handoff](agent-a-search-workflow-handoff.md) for product/test provenance,
-actual exit distinctions and accepted scope. The four B-reserved MainWindow files
-and shared UIA helper/supervisor/lease guard remain unchanged.
+actual exit distinctions and accepted scope. MainWindow.cs/Layout/Display/
+DocumentMenu are A-owned, returned in ownership revision8; the previous label
+"B-reserved" was incorrect. They were unchanged by the host-only probes described
+here. Shared UIA helper/supervisor/lease guard remain unchanged.
 
 ## Controlled result
 
