@@ -35,7 +35,7 @@ function Get-AdaptationReadableSnapshot {
   try {return Get-CompletedDialogStandSnapshot}
   catch {
    if($_.Exception.Message -ne 'STAND_INVENTORY_UNREADABLE'){throw}
-   $first=Join-Path $ArtifactDirectory 'first-inventory-wait.json'
+   $first=$ArtifactDirectory+'.first-inventory-wait.json'
    if(-not (Test-Path -LiteralPath $first)){
     $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
     Save-CompletedDialogGuardJson $first ([pscustomobject]@{Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];Utc=[DateTime]::UtcNow.ToString('o');ActionStarted=$false})
@@ -110,7 +110,7 @@ function Observe-OwnedProcesses{
   try {$script:known=Update-CompletedDialogKnownProcesses $ledgerPath $script:known;return}
   catch {
    if($_.Exception.Message -ne 'STAND_INVENTORY_UNREADABLE'){throw}
-   $first=Join-Path $ArtifactDirectory 'first-inventory-wait.json'
+   $first=$ArtifactDirectory+'.first-inventory-wait.json'
    if(-not (Test-Path -LiteralPath $first)){Save-CompletedDialogGuardJson $first ([pscustomobject]@{Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];Utc=[DateTime]::UtcNow.ToString('o');ActionStarted=$false})}
    if($timer.Elapsed.TotalSeconds -ge 20){throw}
    Start-Sleep -Milliseconds 200
