@@ -90,3 +90,22 @@ QueryFullProcessImageName against the same retained process handle, avoiding
 module enumeration/startup adaptation. A fresh kernel-query churn completed
 normally. The original native getter failure lacked a retained error code, so
 its exact native cause is not asserted. Live unreadable state still fails closed.
+
+The final UNC and combined GUI attempts refused the kernel reader with typed
+Win32 AccessDenied (5); unchanged refusals were not retried. The successful
+kernel-query ProcessChurn does not establish ownership of those unreadable GUI
+descendants. Known retained instances exited, but both failed-run reusable-stand
+receipts remain false.
+
+The first child consistency snapshot failed because PageFacts called the
+nonexistent SelectionPattern.GetCurrentSelection() method. The native pattern
+itself was obtained; this was not an unsupported-pattern/provider refusal.
+Local framework reflection confirms Current.GetSelection(). The ignored
+snapshot initializer now changes this getter while retaining all selected
+thumbnail/count, combo/footer/render assertions and deadlines. The failed
+first receipt remains unchanged; the targeted fresh run is recorded in handoff.
+The corrected snapshot passed one stable child-page2 observation: native combo,
+selected thumbnail, footer and painted content agree before/after capture;
+historical/current footer glyph hashes match. Child/root close normally, exit0,
+own exit proof and StandReleaseSuccess=true. This different sequence does not
+erase the separate first Demo normal-child-close failure.

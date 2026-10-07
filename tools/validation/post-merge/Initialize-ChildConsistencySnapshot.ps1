@@ -2,7 +2,7 @@
 .SYNOPSIS
 Materializes the existing child consistency case and its pinned historical fixture outside tracked source.
 .DESCRIPTION
-Only two paths in a copy of the existing scenario are adapted. All assertions,
+Two paths and the framework selection getter in a copy of the scenario are adapted. All assertions,
 deadlines, guards and ownership proofs remain in that scenario. The PNG is read
 from the reviewed Git blob; it is neither downloaded nor committed as evidence.
 The caller launches the returned ignored snapshot after other stand cases finish.
@@ -39,9 +39,15 @@ if(-not $text.Contains($originalTools) -or -not $text.Contains($originalFixture)
 $newTools='$tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot ''..\..\..\..''))'
 $newFixture='$historical=Join-Path $PSScriptRoot ''a05-child-band.png'''
 $text=$text.Replace($originalTools,$newTools).Replace($originalFixture,$newFixture)
+# SelectionPattern exposes GetSelection on Current, not GetCurrentSelection on the pattern.
+# Preserve the native selected-element/count assertions; change only their framework getter.
+$oldSelection='.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).GetCurrentSelection()'
+$newSelection='.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()'
+if(-not $text.Contains($oldSelection)){throw 'Selection getter changed; consistency assertions must be reviewed'}
+$text=$text.Replace($oldSelection,$newSelection)
 $snapshotScript=Join-Path $snapshot 'Test-WorkspaceComposition.ps1'
 # Windows PowerShell requires the BOM to parse the existing Cyrillic assertions.
 [IO.File]::WriteAllText($snapshotScript,$text,[Text.UTF8Encoding]::new($true))
 # The original relative companion imports now resolve from their reviewed group.
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'tools/validation/workspace-composition/StandLeaseGuard.ps1'),(Join-Path $repositoryRoot 'tools/validation/workspace-composition/PageConsistencyEvidence.ps1') -Destination $snapshot
-[pscustomobject]@{Script=$snapshotScript;ScriptSha256=(Get-FileHash -LiteralPath $snapshotScript).Hash;HistoricalBlob=$blob;FixtureSha256=(Get-FileHash -LiteralPath $fixture).Hash;SourceScenarioSha256=(Get-FileHash -LiteralPath $scenario).Hash;PathAdaptations=2;AssertionsChanged=$false}
+[pscustomobject]@{Script=$snapshotScript;ScriptSha256=(Get-FileHash -LiteralPath $snapshotScript).Hash;HistoricalBlob=$blob;FixtureSha256=(Get-FileHash -LiteralPath $fixture).Hash;SourceScenarioSha256=(Get-FileHash -LiteralPath $scenario).Hash;PathAdaptations=2;SelectionGetterAdaptations=1;AssertionsChanged=$false}
