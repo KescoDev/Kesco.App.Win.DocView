@@ -36,7 +36,8 @@ internal static class Program
         int blockedNavigations = 0, popupsBlocked = 0;
         var modes = new Dictionary<string, int>(StringComparer.Ordinal);
         bool script = false, normal = false;
-        string? failure = null;
+        bool negativeCompleted = false;
+        string? failure = null, negativeFailure = null;
         void Navigating(object? sender, WebBrowserNavigatingEventArgs e)
         {
             if (e.Url is null || e.Url.GetLeftPart(UriPartial.Authority) != fixture.Origin.GetLeftPart(UriPartial.Authority))
@@ -52,7 +53,7 @@ internal static class Program
         try
         {
             fixture.Start();
-            foreach (string phase in new[] { "plain", "mode8", "mode11", "negative" })
+            foreach (string phase in new[] { "plain", "mode8", "mode11" })
             {
                 requested = new(fixture.Origin, "/" + phase);
                 completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -67,6 +68,17 @@ internal static class Program
                 if (mode is < 0 or > 11) throw new InvalidOperationException("Invalid numeric document mode.");
                 modes.Add(phase, mode);
             }
+            // A cancelled cross-origin frame can prevent aggregate ReadyState.Complete.
+            // It must not hide the already completed runtime proof or turn the policy failure into PASS.
+            requested = new(fixture.Origin, "/negative");
+            completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            browser.Navigate(requested);
+            try
+            {
+                await completion.Task.WaitAsync(TimeSpan.FromSeconds(10), lifetime.Token);
+                negativeCompleted = true;
+            }
+            catch (TimeoutException error) { negativeFailure = error.GetType().Name; }
             // Finite settle interval belongs only to this network probe; native UI remains in Application.Run.
             await Task.Delay(TimeSpan.FromSeconds(2), lifetime.Token);
             form.ClientSize = new(900, 550); browser.Focus();
@@ -84,6 +96,8 @@ internal static class Program
                 ManagedNavigationDenials = blockedNavigations,
                 PopupDenials = popupsBlocked,
                 NegativeResourceRequests = fixture.NegativeRequests,
+                NegativeMainDocumentCompleted = negativeCompleted,
+                NegativeFailureType = negativeFailure,
                 ResourceBoundaryValidated = false,
                 RegistryWrites = false,
                 ExternalBridge = false,
