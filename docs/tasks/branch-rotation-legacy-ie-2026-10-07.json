@@ -1,0 +1,25 @@
+{
+  "request": "2026-10-07T16:49:43+03:00",
+  "new_agent_a_branch": "codex/agent-a-legacy-ie",
+  "new_agent_b_branch": "codex/agent-b-merge-fixes",
+  "baseline_carrier_sha": "9c535162b59460707a17d885b6a0ad8f876e38da",
+  "integration_sha": "176cd02ed1395174ea624b60629599a50523ed7c",
+  "published_product_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
+  "preserve_as_commit_parents": {
+    "codex/agent-a-development": "f98f44af7129ad486ec217900d795a26ee3b1bd6",
+    "codex/agent-b-legacy-ui": "9c535162b59460707a17d885b6a0ad8f876e38da",
+    "audit/codex-agent-a-remediation": "fca7bcf4ed6fdace618ba651ca0f69226d3c8a37",
+    "audit/codex-agent-b-b14-output": "f8e75722ec36fe560034a4ce95283162f52e3b16"
+  },
+  "delete_remote_refs": [
+    "codex/agent-a-development",
+    "codex/agent-b-legacy-ui",
+    "audit/codex-agent-a-remediation",
+    "audit/codex-agent-b-b14-output"
+  ],
+  "deletion_status": "pending_connector_delete_ref_unavailable",
+  "history_policy": "Preserve all listed tips in common new-branch ancestor before deletion; do not copy experimental source/evidence into tree. If a ref advances, preserve latest tip before deleting.",
+  "source_attachment_sha256": "83461374b10e3d9be6cfa6b2bcde9c37f10750de33ca3ca2c6779a0748609a72",
+  "agent_a_task": "docs/tasks/agent-a-legacy-ie-adapter.md",
+  "agent_b_task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md"
+}

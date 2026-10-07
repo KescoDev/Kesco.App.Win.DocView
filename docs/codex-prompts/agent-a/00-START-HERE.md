@@ -1,7 +1,7 @@
 # Agent A — START HERE
 
-**WAITING_FOR_B_POST_MERGE_CORRECTION.** Результат `7808925bb6e817bb9e2812589a779171a8c22646` проверен: MERGE-VAL-02 FAILED, mandatory UNC/combined BLOCKED. Build/full2220 PASS сохранены как executor-reported.
+**ACTIVE: A-IE-01. Рабочая ветка `codex/agent-a-legacy-ie`.** Последнее поручение пользователя отменяет старое ожидание/запрет rotation. Выполнить [задание](../../tasks/agent-a-legacy-ie-adapter.md).
 
-Пользователь назначил исправления **Б**: [MERGE-FIX-B-01](../../tasks/agent-b-post-merge-corrections-2026-10-07.md). А не делает параллельных product/tool edits, не занимает GUI/SQL/archive стенд и не повторяет успешные тесты. Сохранить TEMP first failures/receipts и все локальные изменения. [Review](../../audits/merge-validation-2026-10-07/post-merge-coordinator-review.md).
+`git fetch origin codex/agent-a-legacy-ie`; создать новый clean detached worktree от `origin/codex/agent-a-legacy-ie` по [инструкции перехода](../../tasks/branch-rotation-legacy-ie-2026-10-07.md). Не сбрасывать старую рабочую копию и не удалять untracked. Обычный push только `git push origin HEAD:refs/heads/codex/agent-a-legacy-ie`; старые ветки удаляются, НЕ воссоздавать их push.
 
-После review Б и переноса исправлений координатор отдельно назначит А проверку нового exact integration SHA. До этой команды ожидать. Новые ветки/большие этапы до финального SUCCESS и acceptance не создаются.
+Б исправляет lifecycle/stand в своей ветке; его файлы read-only. Б приоритетен на общем стенде. Все shared GUI/SQL/archive прогоны последовательно, bounded supervisors, actual owned exits и fixture preservation. Следующее назначение искать только в новой ветке. Failed post-merge ещё не принят; production/DB/schema/B14 restrictions сохраняются, browser implementation разрешена только в scope А.

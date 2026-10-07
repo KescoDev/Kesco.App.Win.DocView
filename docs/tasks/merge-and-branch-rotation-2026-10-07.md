@@ -51,3 +51,7 @@ MERGE-PRE-02 принят по [review](../audits/merge-validation-2026-10-07/ca
 
 ## Checkpoint — MERGE-VAL-02 FAILED, correction Б
 Review результата А7808925:2220/2220 full suite reported PASS; Demo close FAILED, UNC/combined mandatory BLOCKED. По последнему прямому поручению пользователя Б получает MERGE-FIX-B-01, А ждёт. После review Б — перенос narrow patch в integration, отдельная команда А проверить новый exact SHA и затем итоговая приёмка. Branch rotation остаётся заблокирован до SUCCESS. Синхронизация product baseline в существующую B-ветку не является созданием новых веток/раздачей больших этапов.
+
+
+## Приоритет 07.10.2026 16:49 МСК — пользователь изменил порядок
+Новые отдельные ветки создать сейчас: А legacy IE после исправления постановки, Б post-merge corrections; старые agent refs удалить после сохранения истории. Прежний запрет создания веток до SUCCESS отменён для этого поручения. [Текущий план](branch-rotation-legacy-ie-2026-10-07.md). FAILED/BLOCKED MERGE-VAL-02 не принят. Исправления Б и IE А интегрировать отдельно с соответствующими проверками; stale автоматизация не должна возвращать А в ожидание и не должна повторно создавать старые ветки.

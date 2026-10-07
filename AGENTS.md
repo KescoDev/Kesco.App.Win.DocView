@@ -1,5 +1,9 @@
 # DocView — постоянные правила агента
 
+## Текущее поручение пользователя — 07.10.2026 16:49 МСК
+
+Приоритет над всеми историческими назначениями ниже: **А — `codex/agent-a-legacy-ie`, A-IE-01; Б — `codex/agent-b-merge-fixes`, MERGE-FIX-B-01**. [Переход и история](docs/tasks/branch-rotation-legacy-ie-2026-10-07.md). Старые agent refs удаляются по поручению пользователя, push в них запрещён. Новые ветки/IE задание разрешены до закрытия MERGE-VAL-02, но FAILED результат не принят. А не ждёт Б для source work; стенд общий и последовательный, Б приоритетен. Browser temporary opt-in implementation/COM и при необходимости WinForms только в isolated LegacyHost разрешены A-IE-01; это не production activation/engine replacement. Б имеет узкое исключение из visual-only для correction. Новый exact integration после fixes всё равно проверяется по отдельной команде.
+
 ## Приоритет 07.10.2026 — MERGE-FIX-B-01
 
 По прямому поручению пользователя исправления FAILED/BLOCKED результата А теперь выполняет **Б** в существующей codex/agent-b-legacy-ui, включая только функциональные lifecycle/validation files, перечисленные в [задании](docs/tasks/agent-b-post-merge-corrections-2026-10-07.md). Это узкое исключение из visual-only роли ниже. **А ждёт Б**, product/tools не меняет и стенд не занимает. Новых веток до итоговой проверки А и coordinator acceptance нет. Актуальные START-HERE/state/ownership имеют приоритет над историческими назначениями ниже.
