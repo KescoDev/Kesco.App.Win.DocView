@@ -29,6 +29,7 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
     { FullMode = BoundedChannelFullMode.Wait, SingleReader = true, SingleWriter = false });
     private readonly Dictionary<string, (string Version, long Observed)> probes = new(StringComparer.OrdinalIgnoreCase);
     private readonly TimeSpan stability;
+    private readonly object changesGate = new(); // Enqueue, overflow and empty observation share one wake-up boundary.
     private int rescan, closed;
 
     /// <summary>Registers one actual folder identity and watcher; no shared stand directories are created or mutated.</summary>
@@ -112,8 +113,19 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
     {
         while (await changes.Reader.WaitToReadAsync(token).ConfigureAwait(false))
         {
-            if (Interlocked.Exchange(ref rescan, 0) != 0) yield return new(IncomingChangeKind.RescanRequired, null);
-            while (changes.Reader.TryRead(out var item)) yield return item;
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                IncomingFileChange? item;
+                lock (changesGate)
+                {
+                    // Overflow during an active drain must be consumed before returning to an empty-channel wait.
+                    // Once empty is observed under this lock, a producer must enqueue successfully and wake the reader.
+                    if (rescan != 0) { rescan = 0; item = new(IncomingChangeKind.RescanRequired, null); }
+                    else if (!changes.Reader.TryRead(out item)) break;
+                }
+                yield return item;
+            }
         }
     }
 
@@ -176,11 +188,14 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
     private void Renamed(object sender, RenamedEventArgs e)
     { Publish(new(IncomingChangeKind.Removed, e.OldName)); Publish(new(IncomingChangeKind.Renamed, e.Name)); }
     private void Overflow(object sender, ErrorEventArgs e)
-    { Interlocked.Exchange(ref rescan, 1); Publish(new(IncomingChangeKind.RescanRequired, null)); }
+    { Publish(new(IncomingChangeKind.RescanRequired, null)); }
     private void Publish(IncomingFileChange item)
     {
-        if (Volatile.Read(ref closed) != 0) return;
-        if (!changes.Writer.TryWrite(item)) Interlocked.Exchange(ref rescan, 1);
+        lock (changesGate)
+        {
+            if (Volatile.Read(ref closed) != 0) return;
+            if (!changes.Writer.TryWrite(item)) rescan = 1;
+        }
     }
     /// <summary>Stops callbacks, drains owned filesystem work and completes the single change stream; never closes borrowed reads.</summary>
     public async ValueTask DisposeAsync()

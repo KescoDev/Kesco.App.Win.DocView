@@ -13,7 +13,7 @@ internal static class Program
 {
     private static async Task<int> Main(string[] args)
     {
-        if (args.Length != 2 || Path.GetFileName(args[0]) != "DocView.B15B18.GuiProof.exe" || !Path.GetFullPath(args[1]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) return 2;
+        if (args.Length is not (2 or 3) || args.Length == 3 && args[2] != "--review-fixes" || Path.GetFileName(args[0]) != "DocView.B15B18.GuiProof.exe" || !Path.GetFullPath(args[1]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) return 2;
         string executable = Path.GetFullPath(args[0]);
         var start = new ProcessStartInfo(executable)
         {
@@ -24,6 +24,7 @@ internal static class Program
             RedirectStandardError = true
         };
         start.ArgumentList.Add(Path.GetFullPath(args[1]));
+        if (args.Length == 3) start.ArgumentList.Add("--review-fixes");
         var environment = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         foreach (string key in new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "LOCALAPPDATA", "APPDATA",
             "USERPROFILE", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "COMSPEC", "SystemDrive", "PROCESSOR_ARCHITECTURE" })

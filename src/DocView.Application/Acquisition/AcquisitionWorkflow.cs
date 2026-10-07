@@ -44,11 +44,19 @@ public interface IAcquisitionSaveConsumer
     /// <remarks>Unknown/cancel/failure cannot authorize original deletion. Reads all borrows before returning.
     /// Native implementation supplies real EditingImportSelection/DocumentSaveRequest; no synthetic archive IDs.</remarks>
     ValueTask<DeliveryReceipt> ImportAsync(AcquisitionRequest request, ImmutableArray<IIncomingFileRead> sources, CancellationToken token);
+    /// <summary>Queries B13's existing save authority for the original capture, without re-registering sources or saving again.</summary>
+    /// <remarks>The default preserves Unknown until composition supplies an authoritative correlated recovery seam.
+    /// No second save store is permitted; absence of a result cannot prove that the original import had no effect.</remarks>
+    ValueTask<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token) =>
+        ValueTask.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed));
 }
 
 /// <summary>Finite all-source acquisition owner with per-intent duplicate protection and captured target semantics.</summary>
 public sealed class AcquisitionWorkflow(IIncomingFileSource source, IAcquisitionSaveConsumer save, DeliveryCoordinator delivery)
 {
+    /// <summary>Queries only the original save intent; never reacquires input streams or calls ImportAsync.</summary>
+    public Task<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token) =>
+        delivery.ReconcileAsync(request.IntentId, cancellation => save.ReconcileAsync(request, cancellation), token);
     /// <summary>Acquires every ready source before save; failures release prior holds and never submit partial input.</summary>
     public Task<DeliveryReceipt> ImportAsync(AcquisitionRequest request, CancellationToken token)
     {

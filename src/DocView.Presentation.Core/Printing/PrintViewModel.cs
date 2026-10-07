@@ -9,6 +9,12 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
     Func<DeliveryReceipt, CancellationToken, Task<DocumentSaveResult>>? returnToDocument = null) : OwnedFeatureViewModel
 {
     private PrintRequest? captured;
+    /// <summary>A draft may submit after a known refusal with completed cleanup; uncertain jobs retain their capture.</summary>
+    public bool CanSubmit => !IsBusy && captured is null;
+    /// <summary>Only a captured unknown job can be reconciled.</summary>
+    public bool CanReconcile => !IsBusy && captured is not null && Receipt?.State == DeliveryState.Unknown;
+    /// <summary>Confirmed submission and completed cleanup permit an explicit Reprint action.</summary>
+    public bool CanReprint => !IsBusy && Receipt is { State: DeliveryState.Accepted } receipt && receipt.Issue != DeliveryIssue.CleanupFailed;
     /// <summary>Immutable settings draft replaced by the view before submit; includes pages/crop/groups/form.</summary>
     public PrintRequest Draft { get; set; } = initial;
     /// <summary>Local printer choice; actual available-device validation remains at preparation.</summary>
@@ -60,17 +66,22 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
     /// <summary>Creates one explicit print intent; repeat buttons cannot submit a second spooler job.</summary>
     public Task SubmitAsync()
     {
-        if (IsBusy || captured is not null) return Task.CompletedTask;
+        if (!CanSubmit) return Task.CompletedTask;
         captured = Draft with { IntentId = Guid.NewGuid() };
         var request = captured;
-        return RunAsync(async token => Display(await workflow.SubmitAsync(request, token), "Задание передано принтеру. Физическая печать не подтверждена."));
+        return RunAsync(async token =>
+        {
+            var result = await workflow.SubmitAsync(request, token);
+            if (result.State == DeliveryState.NotStarted && result.Issue != DeliveryIssue.CleanupFailed) captured = null;
+            Display(result, "Задание передано принтеру. Физическая печать не подтверждена.");
+        });
     }
     /// <summary>Queries only the existing intent/job after an uncertain submission.</summary>
-    public Task ReconcileAsync() => captured is null ? Task.CompletedTask : RunAsync(async token =>
+    public Task ReconcileAsync() => !CanReconcile || captured is null ? Task.CompletedTask : RunAsync(async token =>
         Display(await workflow.ReconcileAsync(captured.IntentId, captured.ActorId, token), "Задание передано принтеру. Физическая печать не подтверждена."));
     /// <summary>Explicit Reprint creates a new action only after a confirmed previous submission, never an unknown one.</summary>
     public void BeginReprint()
-    { if (IsBusy || Receipt?.State != DeliveryState.Accepted) return; captured = null; Receipt = null; ReturnResult = null; Status = "Новое задание повторной печати."; Changed(); }
+    { if (!CanReprint) return; captured = null; Receipt = null; ReturnResult = null; Status = "Новое задание повторной печати."; Changed(); }
     /// <summary>Drains action work and releases the frame reference before the owning window closes.</summary>
     public override async ValueTask DisposeAsync()
     { await base.DisposeAsync(); Preview = null; }

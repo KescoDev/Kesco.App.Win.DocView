@@ -16,7 +16,9 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
         commands.Children.Add(FeatureUi.Button("Обновить", "B17.Refresh", () => model.RefreshAsync()));
         commands.Children.Add(FeatureUi.Button("Далее", "B17.Next", () => model.Page?.Continuation is { } next ? model.RefreshAsync(next) : Task.CompletedTask));
         commands.Children.Add(FeatureUi.Button("Предпросмотр", "B17.Preview", model.PreviewAsync));
-        commands.Children.Add(FeatureUi.Button("Сохранить выбранные", "B17.Import", model.ImportAsync));
+        var import = FeatureUi.Button("Сохранить выбранные", "B17.Import", model.ImportAsync); commands.Children.Add(import);
+        var reconcile = FeatureUi.Button("Проверить приём", "B17.Reconcile", model.ReconcileImportAsync); commands.Children.Add(reconcile);
+        var begin = FeatureUi.Button("Новый приём", "B17.NewImport", () => { model.BeginNewImport(); return Task.CompletedTask; }); commands.Children.Add(begin);
         commands.Children.Add(FeatureUi.Button("Отмена", "B17.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
         commands.Children.Add(FeatureUi.Button("Закрыть", "B17.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
@@ -31,8 +33,13 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
         layout.Children.Add(list); Content = layout;
         IncomingFilePage? shown = null;
         DocView.Imaging.Contracts.PageFrame? shownFrame = null;
-        model.PropertyChanged += (_, _) => { list.IsEnabled = !model.IsBusy; if (!ReferenceEquals(shown, model.Page)) { shown = model.Page; list.ItemsSource = shown?.Items; }
-            if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); } };
+        void Update()
+        {
+            import.IsEnabled = model.CanImport; reconcile.IsEnabled = model.CanReconcileImport; begin.IsEnabled = model.CanBeginNewImport;
+            list.IsEnabled = !model.IsBusy; if (!ReferenceEquals(shown, model.Page)) { shown = model.Page; list.ItemsSource = shown?.Items; }
+            if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
+        }
+        model.PropertyChanged += (_, _) => Update(); Update();
         Loaded += async (_, _) => await model.RefreshAsync();
     }
 }

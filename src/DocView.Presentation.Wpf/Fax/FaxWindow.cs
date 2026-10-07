@@ -20,7 +20,7 @@ public sealed class FaxWindow : OwnedFeatureWindow
         var save = FeatureUi.Button("Сохранить в архив", "B18.Save", model.SaveAsync); save.IsEnabled = model.CanSave; commands.Children.Add(save);
         var compose = FeatureUi.Button("Переслать по почте", "B18.Mail", model.ComposeMailAsync); compose.IsEnabled = model.CanComposeMail; commands.Children.Add(compose);
         var send = FeatureUi.Button("Отправить факс", "B18.Send", model.SendAsync); send.IsEnabled = model.CanSend; commands.Children.Add(send);
-        commands.Children.Add(FeatureUi.Button("Проверить отправку", "B18.Reconcile", model.ReconcileSendAsync));
+        var reconcile = FeatureUi.Button("Проверить отправку", "B18.Reconcile", model.ReconcileSendAsync); commands.Children.Add(reconcile);
         commands.Children.Add(FeatureUi.Button("Закрыть", "B18.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         var status = FeatureUi.Status("B18.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
@@ -41,11 +41,15 @@ public sealed class FaxWindow : OwnedFeatureWindow
         layout.Children.Add(list); Content = layout;
         FaxPage? shown = null;
         DocView.Imaging.Contracts.PageFrame? shownFrame = null;
-        model.PropertyChanged += (_, _) => { list.IsEnabled = details.IsEnabled = !model.IsBusy;
+        void Update()
+        {
+            list.IsEnabled = details.IsEnabled = !model.IsBusy;
             edit.IsEnabled = spam.IsEnabled = read.IsEnabled = model.Selected?.Direction == FaxDirection.Incoming && model.Selected.Rights.EditIncoming;
-            number.IsEnabled = model.CanSend && model.Selected?.Rights.Send == true;
+            number.IsEnabled = send.IsEnabled = model.CanSubmitSend; reconcile.IsEnabled = model.CanReconcileSend;
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
-            if (!ReferenceEquals(shown, model.Page)) { shown = model.Page; list.ItemsSource = shown?.Items; } };
+            if (!ReferenceEquals(shown, model.Page)) { shown = model.Page; list.ItemsSource = shown?.Items; }
+        }
+        model.PropertyChanged += (_, _) => Update(); Update();
         Loaded += async (_, _) => await model.RefreshAsync();
     }
 }

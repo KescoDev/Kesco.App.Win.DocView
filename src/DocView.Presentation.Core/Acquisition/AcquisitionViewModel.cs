@@ -9,10 +9,22 @@ namespace DocView.Presentation.Core;
 public sealed class AcquisitionViewModel(IIncomingFileSource source, AcquisitionWorkflow workflow, int actorId,
     AcquisitionMode mode, AcquisitionTarget? target, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
 {
+    private ImmutableArray<IncomingFile> selected = [];
+    /// <summary>Original ordered sources and target retained until a known outcome explicitly admits a new import.</summary>
+    public AcquisitionRequest? CapturedImport { get; private set; }
+    /// <summary>Import outcome independent of refresh, preview and current selection.</summary>
+    public DeliveryReceipt? ImportReceipt { get; private set; }
+    /// <summary>One fresh import may start; reselection cannot replace an unresolved capture.</summary>
+    public bool CanImport => !IsBusy && CapturedImport is null && !Selected.IsDefaultOrEmpty;
+    /// <summary>Unknown permits only authoritative status lookup of the original save intent.</summary>
+    public bool CanReconcileImport => !IsBusy && ImportReceipt?.State == DeliveryState.Unknown;
+    /// <summary>Explicit new action is admitted only after a known outcome and completed source cleanup.</summary>
+    public bool CanBeginNewImport => !IsBusy && ImportReceipt is { State: DeliveryState.Accepted or DeliveryState.NotStarted } receipt &&
+        receipt.Issue != DeliveryIssue.CleanupFailed;
     /// <summary>Current bounded page; preview/import never enumerate the whole directory on the UI thread.</summary>
     public IncomingFilePage? Page { get; private set; }
     /// <summary>Explicit current-page multi-selection; selected file versions remain captured across await.</summary>
-    public ImmutableArray<IncomingFile> Selected { get; set; } = [];
+    public ImmutableArray<IncomingFile> Selected { get => selected; set { selected = value; Changed(); } }
     /// <summary>Current bounded preview frame, loaded only after exact source readiness and released on selection refresh.</summary>
     public PageFrame? Preview { get; private set; }
     /// <summary>Refreshes a page, clearing stale selection; notification handlers coalesce a refresh without auto-import.</summary>
@@ -45,9 +57,24 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     /// <summary>Imports the exact selected versions and target through the actual supplied save consumer.</summary>
     public Task ImportAsync()
     {
-        var request = new AcquisitionRequest(Guid.NewGuid(), actorId, mode, target, Selected);
-        return RunAsync(async token => Display(await workflow.ImportAsync(request, token), "Приём файлов подтверждён владельцем сохранения."));
+        if (!CanImport) return Task.CompletedTask;
+        var request = CapturedImport = new AcquisitionRequest(Guid.NewGuid(), actorId, mode, target, Selected);
+        return RunAsync(async token => ShowImport(await workflow.ImportAsync(request, token)));
     }
+    /// <summary>Recovers only the captured intent through the actual B13 consumer; no new sources or save dispatch.</summary>
+    public Task ReconcileImportAsync()
+    {
+        if (!CanReconcileImport || CapturedImport is not { } request) return Task.CompletedTask;
+        return RunAsync(async token => ShowImport(await workflow.ReconcileAsync(request, token)));
+    }
+    /// <summary>Explicitly separates a new import from a completed/refused one; Unknown and retained cleanup stay blocked.</summary>
+    public void BeginNewImport()
+    {
+        if (!CanBeginNewImport) return;
+        CapturedImport = null; ImportReceipt = null; Receipt = null; Status = "Выберите файлы для нового приёма."; Changed();
+    }
+    private void ShowImport(DeliveryReceipt value)
+    { ImportReceipt = value; Display(value, "Приём файлов подтверждён владельцем сохранения."); }
     /// <summary>Drains current import and stops this owner's watcher/metadata source; original files remain intact.</summary>
     public override async ValueTask DisposeAsync() { await base.DisposeAsync(); Preview = null; await source.DisposeAsync(); }
 }

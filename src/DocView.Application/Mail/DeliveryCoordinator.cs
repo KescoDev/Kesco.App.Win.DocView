@@ -30,49 +30,49 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.NotStarted, DeliveryIssue.Busy);
         try
         {
-        using var deadline = new CancellationTokenSource(limit);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
-        DeliveryAttempt? attempt = null; bool dispatched = false; DeliveryReceipt result;
-        try
-        {
-            if (closed || retained is not null) return new(id, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
-            linked.Token.ThrowIfCancellationRequested();
-            var previous = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
-            if (previous is not null)
-                return previous.Fingerprint == fingerprint ? Previous(previous) : new(id, DeliveryState.NotStarted, DeliveryIssue.Invalid);
-            attempt = new(id, fingerprint, false, null);
-            if (!await store.CreateAsync(attempt, linked.Token).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
-            retained = await prepare(linked.Token).ConfigureAwait(false) ?? throw new DeliveryRefusalException(DeliveryIssue.PreparationFailed);
-            if (retained.PreparationIssue != DeliveryIssue.None) throw new DeliveryRefusalException(retained.PreparationIssue);
-            linked.Token.ThrowIfCancellationRequested();
-            var barrier = attempt with { Dispatched = true };
-            if (!await store.ReplaceAsync(attempt, barrier, linked.Token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
-            attempt = barrier; dispatched = true;
-            linked.Token.ThrowIfCancellationRequested();
-            var reply = await submit(retained, linked.Token).ConfigureAwait(false);
-            result = reply is not null && reply.IsValidFor(id) ? reply : new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
-        }
-        catch (DeliveryRefusalException refusal)
-        { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : refusal.Issue); }
-        catch (OperationCanceledException)
-        { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : deadline.IsCancellationRequested ? DeliveryIssue.TimedOut : DeliveryIssue.Cancelled); }
-        catch
-        { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : DeliveryIssue.Unavailable); }
-        {
-            using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            if (attempt is not null)
+            using var deadline = new CancellationTokenSource(limit);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
+            DeliveryAttempt? attempt = null; bool dispatched = false; DeliveryReceipt result;
+            try
             {
-                try
-                {
-                    if (!await store.ReplaceAsync(attempt, attempt with { Receipt = result }, completion.Token).ConfigureAwait(false) && result.State != DeliveryState.Accepted)
-                        result = new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
-                }
-                catch { if (result.State != DeliveryState.Accepted) result = new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed); }
+                if (closed || retained is not null) return new(id, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
+                linked.Token.ThrowIfCancellationRequested();
+                var previous = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
+                if (previous is not null)
+                    return previous.Fingerprint == fingerprint ? Previous(previous) : new(id, DeliveryState.NotStarted, DeliveryIssue.Invalid);
+                attempt = new(id, fingerprint, false, null);
+                if (!await store.CreateAsync(attempt, linked.Token).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+                retained = await prepare(linked.Token).ConfigureAwait(false) ?? throw new DeliveryRefusalException(DeliveryIssue.PreparationFailed);
+                if (retained.PreparationIssue != DeliveryIssue.None) throw new DeliveryRefusalException(retained.PreparationIssue);
+                linked.Token.ThrowIfCancellationRequested();
+                var barrier = attempt with { Dispatched = true };
+                if (!await store.ReplaceAsync(attempt, barrier, linked.Token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
+                attempt = barrier; dispatched = true;
+                linked.Token.ThrowIfCancellationRequested();
+                var reply = await submit(retained, linked.Token).ConfigureAwait(false);
+                result = reply is not null && reply.IsValidFor(id) ? reply : new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
             }
-            if (!await ReleaseRetainedAsync().ConfigureAwait(false))
-                result = result with { Issue = DeliveryIssue.CleanupFailed };
-            return result;
-        }
+            catch (DeliveryRefusalException refusal)
+            { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : refusal.Issue); }
+            catch (OperationCanceledException)
+            { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : deadline.IsCancellationRequested ? DeliveryIssue.TimedOut : DeliveryIssue.Cancelled); }
+            catch
+            { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : DeliveryIssue.Unavailable); }
+            {
+                using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                if (attempt is not null)
+                {
+                    try
+                    {
+                        if (!await store.ReplaceAsync(attempt, attempt with { Receipt = result }, completion.Token).ConfigureAwait(false) && result.State != DeliveryState.Accepted)
+                            result = new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+                    }
+                    catch { if (result.State != DeliveryState.Accepted) result = new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed); }
+                }
+                if (!await ReleaseRetainedAsync().ConfigureAwait(false))
+                    result = result with { Issue = DeliveryIssue.CleanupFailed };
+                return result;
+            }
         }
         finally { gate.Release(); }
     }
@@ -90,14 +90,16 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
             if (closed) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
             var attempt = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
             if (attempt is null || !attempt.Dispatched) return new(id, DeliveryState.NotStarted, DeliveryIssue.AlreadyAttempted);
-            if (attempt.Receipt?.State == DeliveryState.Accepted) return attempt.Receipt;
+            if (attempt.Receipt?.State == DeliveryState.Accepted) return WithCleanup(attempt.Receipt);
             var receipt = await query(linked.Token).ConfigureAwait(false);
-            if (!receipt.IsValidFor(id) || receipt.State != DeliveryState.Accepted) return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+            if (!receipt.IsValidFor(id) || receipt.State != DeliveryState.Accepted) return WithCleanup(new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed));
             await store.ReplaceAsync(attempt, attempt with { Receipt = receipt }, linked.Token).ConfigureAwait(false);
-            return receipt;
+            return WithCleanup(receipt);
         }
         catch { return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed); }
         finally { gate.Release(); }
+
+        DeliveryReceipt WithCleanup(DeliveryReceipt receipt) => retained is null ? receipt : receipt with { Issue = DeliveryIssue.CleanupFailed };
     }
 
     /// <summary>Retries only incomplete resource release, never dispatch, journal intent or business effects.</summary>
