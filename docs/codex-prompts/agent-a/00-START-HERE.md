@@ -1,9 +1,9 @@
 # Agent A — START HERE
 
-ACTIVE: [A-B15-B18-R1 — исправления review](../../tasks/agent-a-b15-b18-review-fixes-2026-10-07.md) в `codex/agent-a-b15-b18`.
+ACTIVE: **[A-IMG-PERF-01 — Document Image Editor Performance Boost Audit](../../tasks/agent-a-document-image-editor-performance-boost-audit.md)** в существующей `codex/agent-a-b15-b18`.
 
-[Review результата b7fa8e16](../../audits/agent-a-b15-b18-coordinator-review-2026-10-07.md): CHANGES_REQUESTED. Исправить три пункта одним пакетом: повторный импорт после Unknown, восстановление print/fax после NotStarted, потерянное пробуждение при overflow. Только focused regressions/сборка и короткие затронутые GUI-сценарии, без полного прогона.
+[A-B15-B18-R1 принят](../../audits/agent-a-b15-b18-review-fixes-acceptance-2026-10-07.md) для трёх исправлений. Б интегрирует точный продуктовый результат `2c02b540d599e7bebb695ae05d3bc891da826570`; следующие audit commits не меняют этот handoff.
 
-Новый handoff: `docs/audits/agent-a-b15-b18-review-fixes.md` и `.json`. Push только `HEAD:refs/heads/codex/agent-a-b15-b18`; сохранить local/untracked, Guard и границы Б.
+Сейчас: аудит pipeline редактора, воспроизводимые замеры TIFF/PDF/UI/памяти и план ускорения. Product/editor/worker/shared code read-only; новые audit docs и отдельные measurement tools по точному whitelist. Full-page cache OFF; никаких автоматических оптимизаций, новых зависимостей или полного suite. Б сохраняет B13/B14/shared ownership.
 
-Следующее задание пользователя — **Document Image Editor Performance Boost Audit**, но условие «если всё нормально» пока не выполнено. Начало после coordinator review исправлений; редактор/worker/cache сейчас не менять. Б продолжает B13/B14 и wiring по [действующему разделению](../../tasks/parallel-b13-b18-2026-10-07.md).
+Результат: `docs/audits/document-image-editor-performance/report.md`, `baseline.csv`, `receipt.json`; инструмент воспроизведения при необходимости. Обычный push только `HEAD:refs/heads/codex/agent-a-b15-b18`. Сохранить local/untracked и пользовательский DocumentEditingHostService.cs.
