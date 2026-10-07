@@ -1,0 +1,100 @@
+{
+    "Task":  "A-DEV-06",
+    "TaskSha":  "4389162b645047d40e255d83ac42652645d1ad80",
+    "OwnershipRevision":  8,
+    "SourceSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "TestedSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "ToolSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "TestSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "Status":  "IMPLEMENTED_PORTABLE_VERIFIED_GUI_BLOCKED_REVIEW_PENDING",
+    "ReportPath":  "docs/audits/agent-a-search-workflow-handoff.md",
+    "AcceptedPickerBaseBlob":  "44797f398f35f81387274460dea12591b4f3d262",
+    "Build":  {
+                  "Configuration":  "Release",
+                  "SchemaVerificationRun":  false,
+                  "Errors":  0,
+                  "Warnings":  0
+              },
+    "Format":  {
+                   "Verified":  true,
+                   "Focused":  true
+               },
+    "FullGate":  {
+                     "OwnTestProcessGone":  true,
+                     "NewPassed":  14,
+                     "Passed":  1965,
+                     "NormalExit":  true,
+                     "FullUnfiltered":  true,
+                     "DeadlineSeconds":  900,
+                     "ElapsedSeconds":  300.75,
+                     "Executed":  1965,
+                     "SqlOptIn":  false,
+                     "SaveOptIn":  false,
+                     "NewRegressions":  14,
+                     "Skipped":  205,
+                     "NativeExitCode":  0,
+                     "Total":  2170,
+                     "OwnTestProcessId":  3436,
+                     "Failed":  0
+                 },
+    "Gui":  {
+                "BeforeAfterPng":  null,
+                "Attempts":  2,
+                "FirstFailurePreserved":  true,
+                "RuntimeOwnExitsApplicable":  false,
+                "ApplicationStarted":  false,
+                "ConflictingUnreadableProcesses":  8,
+                "OwnerQueryReturnCode":  2,
+                "Success":  false,
+                "Lease":  {
+                              "Acquired":  true,
+                              "CasesStarted":  0,
+                              "MutexReturned":  true,
+                              "StandReleaseSuccess":  false,
+                              "OwnExitProofs":  [
+
+                                                ],
+                              "FirstFailureType":  "RuntimeException",
+                              "CleanupFailureType":  null
+                          },
+                "Reason":  "StandPreflightSurvivors",
+                "CommandLinesPublished":  false
+            },
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "src/DocView.Presentation.Core/bin/Release/net10.0/DocView.Presentation.Core.dll",
+                                   "Sha256":  "1d307a91fb4bdfbc533c4a8347ca57e0d05341107e9e72cd5d31356b9601b3a8"
+                               },
+                               {
+                                   "File":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "77913c63e40436ec50190f9a2ba592e4ec89daf11a65ec0f136943731236aca3"
+                               },
+                               {
+                                   "File":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                                   "Sha256":  "ada16238cc8aeab7cac53bd20e13737eee776bf386755b72450687bbc4e5fc1f"
+                               }
+                           ],
+    "ArtifactHashes":  [
+                           {
+                               "File":  "a06-portable-full.trx",
+                               "Sha256":  "b49bdfb5729d1f22d82694b5e4e74f3555eb4b368e5cd0db0eb536f57c772c9a"
+                           },
+                           {
+                               "File":  "a06-portable-full-supervisor.json",
+                               "Sha256":  "278b782f20bc9edf355a5c5d290df8d396361cac7345bfe3562acbb16e3215d5"
+                           },
+                           {
+                               "File":  "lease-batch-receipt.json",
+                               "Sha256":  "bfd41f8e49f36c3a9182e9d9a72ee311f5745b9a2f9b929c4f7496fe1fa19ea1"
+                           },
+                           {
+                               "File":  "process-inventory.json",
+                               "Sha256":  "6bf7fac0afc99c2f78a3b475bc8025f7ac0c007dde04fd6313ac2264d4a8431c"
+                           }
+                       ],
+    "ProductionParityClaimed":  false,
+    "ReservedViewsChanged":  0,
+    "DatabaseSourceChanged":  false,
+    "HistoricalF06":  "OPEN_CURRENT_RUNTIME_DIAGNOSIS_BLOCKED",
+    "HistoricalCatalogStartup":  "OPEN_CURRENT_RUNTIME_DIAGNOSIS_BLOCKED"
+}
