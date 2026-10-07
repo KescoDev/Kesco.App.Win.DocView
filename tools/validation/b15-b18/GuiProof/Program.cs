@@ -39,7 +39,7 @@ internal static class Program
 
     private static async Task RunAsync(Window owner, Action<int> finish)
     {
-        string? failure = null; bool success = false;
+        string? failure = null, failureCode = null; bool success = false;
         try
         {
             phase = "MailCompose";
@@ -51,11 +51,11 @@ internal static class Program
                 [new("sender@example.invalid", "Synthetic sender")], [new("recipient@example.invalid", "Synthetic recipient")], selection);
             var window = new MailComposeWindow(model, delivery.DisposeAsync) { Owner = owner }; await ShowAsync(window);
             SetText(window, "B15.Subject", "Synthetic subject"); SetText(window, "B15.Body", "Synthetic body");
-            Click(window, "B15.Send"); await UntilAsync(() => !model.IsBusy && model.Receipt is not null);
+            await ClickAsync(window, "B15.Send"); await UntilAsync(() => !model.IsBusy && model.Receipt is not null);
             Require(model.Receipt!.State == DeliveryState.Unknown && endpoint.Effects == 1 && producer.Held == 0, "MailUnknownHold");
             passed.Add("Mail compose/accepted response lost/source release");
-            Click(window, "B15.Send"); await UntilAsync(() => !model.IsBusy); Require(endpoint.Effects == 1, "NoDuplicateMail");
-            Click(window, "B15.Reconcile"); await UntilAsync(() => !model.IsBusy && model.Receipt?.State == DeliveryState.Accepted);
+            await ClickAsync(window, "B15.Send"); await UntilAsync(() => !model.IsBusy); Require(endpoint.Effects == 1, "NoDuplicateMail");
+            await ClickAsync(window, "B15.Reconcile"); await UntilAsync(() => !model.IsBusy && model.Receipt?.State == DeliveryState.Accepted);
             passed.Add("Mail explicit UID reconciliation/no resend");
             await CloseAsync(window, "B15.Close");
 
@@ -66,20 +66,20 @@ internal static class Program
             var cancelModel = new MailComposeViewModel(new(cancelDelivery, cancelProducer, new SimulatedMailTransport(cancelEndpoint)), 7,
                 [new("sender@example.invalid", "Synthetic")], [new("recipient@example.invalid", "Synthetic")], selection);
             var cancelWindow = new MailComposeWindow(cancelModel, cancelDelivery.DisposeAsync) { Owner = owner }; await ShowAsync(cancelWindow);
-            SetText(cancelWindow, "B15.Subject", "Synthetic cancel"); Click(cancelWindow, "B15.Send");
-            await UntilAsync(() => cancelModel.IsBusy && cancelProducer.Held == 1); Click(cancelWindow, "B15.Cancel");
+            SetText(cancelWindow, "B15.Subject", "Synthetic cancel"); await ClickAsync(cancelWindow, "B15.Send");
+            await UntilAsync(() => cancelModel.IsBusy && cancelProducer.Held == 1); await ClickAsync(cancelWindow, "B15.Cancel");
             await UntilAsync(() => !cancelModel.IsBusy); Require(cancelEndpoint.Effects == 0 && cancelProducer.Held == 0, "CancelMailHold");
             passed.Add("Mail cancel/unknown boundary/no accepted effect/cleanup"); await CloseAsync(cancelWindow, "B15.Close");
 
             phase = "History";
             var conversations = new SimulatedMailConversations(); var session = new MailConversationSession(conversations, 7);
             var history = new MailHistoryViewModel(session, 22); var historyWindow = new MailHistoryWindow(history) { Owner = owner }; await ShowAsync(historyWindow);
-            Require(conversations.Reads == 0, "LazyHistory"); Click(historyWindow, "B15.HistoryLoad"); await UntilAsync(() => !history.IsBusy && history.Page is not null);
+            Require(conversations.Reads == 0, "LazyHistory"); await ClickAsync(historyWindow, "B15.HistoryLoad"); await UntilAsync(() => !history.IsBusy && history.Page is not null);
             Require(conversations.MessageReads == 0, "LazyMessage");
             Find<DataGrid>(historyWindow, "B15.Conversations").SelectedItem = history.Page!.Items[0];
-            Click(historyWindow, "B15.HistoryOpen"); await UntilAsync(() => !history.IsBusy && history.Message is not null);
+            await ClickAsync(historyWindow, "B15.HistoryOpen"); await UntilAsync(() => !history.IsBusy && history.Message is not null);
             Require(conversations.MessageReads == 1 && Find<TextBox>(historyWindow, "B15.HistoryBody").Text.Length > 0, "ActualMessageBody");
-            Click(historyWindow, "B15.HistoryReconnect"); await UntilAsync(() => !history.IsBusy && conversations.Subscriptions == 1);
+            await ClickAsync(historyWindow, "B15.HistoryReconnect"); await UntilAsync(() => !history.IsBusy && conversations.Subscriptions == 1);
             passed.Add("Mails lazy page/owned subscription"); await CloseAsync(historyWindow, "B15.HistoryClose"); Require(conversations.Subscriptions == 0, "HistoryClose");
 
             phase = "Print";
@@ -90,9 +90,9 @@ internal static class Program
             var printAdapter = new SyntheticPrintPdfAdapter(printEndpoint, root);
             var printing = new PrintViewModel(new(printDelivery, printProducer, printAdapter), request);
             var printWindow = new PrintWindow(printing, printDelivery.DisposeAsync) { Owner = owner }; await ShowAsync(printWindow);
-            Click(printWindow, "B16.Preview"); await UntilAsync(() => !printing.IsBusy && printing.Preview is not null);
+            await ClickAsync(printWindow, "B16.Preview"); await UntilAsync(() => !printing.IsBusy && printing.Preview is not null);
             Require(Find<Image>(printWindow, "B16.PreviewImage").Source is not null, "PrintPreviewPixels");
-            Click(printWindow, "B16.Submit"); await UntilAsync(() => !printing.IsBusy && printing.Receipt is not null);
+            await ClickAsync(printWindow, "B16.Submit"); await UntilAsync(() => !printing.IsBusy && printing.Receipt is not null);
             Require(printing.Receipt!.State == DeliveryState.Accepted && printEndpoint.Effects == 1 && printProducer.Held == 0, "PrintSubmitHold");
             var output = printAdapter.ResolveOutput(printing.Receipt.IntentId); Require(File.Exists(output), "PrintArtifact");
             using (var independent = UglyToad.PdfPig.PdfDocument.Open(output))
@@ -108,7 +108,7 @@ internal static class Program
             }
             File.WriteAllText(Path.Combine(root, "print-artifact.json"), JsonSerializer.Serialize(new { File = Path.GetFileName(output), Pages = 3, ExpectedSourcePageOrder = new[] { 3, 1, 2 }, Annotations = true, Copies = 2, IndependentParser = "PdfPig", IndependentlyVerified = true }));
             passed.Add("Print lazy preview/actual WPF pixels/submitted receipt/synthetic PDF/holds released");
-            Click(printWindow, "B16.Submit"); await UntilAsync(() => !printing.IsBusy); Require(printEndpoint.Effects == 1, "NoDuplicatePrint");
+            await ClickAsync(printWindow, "B16.Submit"); await UntilAsync(() => !printing.IsBusy); Require(printEndpoint.Effects == 1, "NoDuplicatePrint");
             await CloseAsync(printWindow, "B16.Close");
 
             phase = "Incoming";
@@ -120,9 +120,9 @@ internal static class Program
             var incomingWindow = new IncomingFilesWindow(acquisition, importDelivery.DisposeAsync) { Owner = owner }; await ShowAsync(incomingWindow);
             await UntilAsync(() => !acquisition.IsBusy && acquisition.Page is not null);
             var list = Find<DataGrid>(incomingWindow, "B17.Files"); list.SelectedItem = acquisition.Page!.Items[0];
-            Click(incomingWindow, "B17.Preview"); await UntilAsync(() => !acquisition.IsBusy && acquisition.Preview is not null);
+            await ClickAsync(incomingWindow, "B17.Preview"); await UntilAsync(() => !acquisition.IsBusy && acquisition.Preview is not null);
             Require(Find<Image>(incomingWindow, "B17.PreviewImage").Source is not null, "IncomingPreviewPixels");
-            Click(incomingWindow, "B17.Import"); await UntilAsync(() => !acquisition.IsBusy && acquisition.Receipt is not null);
+            await ClickAsync(incomingWindow, "B17.Import"); await UntilAsync(() => !acquisition.IsBusy && acquisition.Receipt is not null);
             Require(acquisition.Receipt!.State == DeliveryState.Accepted && import.Calls == 1 && File.Exists(Path.Combine(incomingRoot, "_1007153045.tif")), "ImportOriginalRetained");
             passed.Add("Incoming lazy list/stable readiness/preview/import fake/original retained"); await CloseAsync(incomingWindow, "B17.Close");
 
@@ -134,14 +134,14 @@ internal static class Program
             var fax = new FaxViewModel(new(faxSource, faxSource, faxDelivery), new(7, 1, FaxDirection.Incoming, true), new(faxDelivery, faxSource, faxSource), renderer: new SyntheticFeaturePreview());
             var faxWindow = new FaxWindow(fax, faxDelivery.DisposeAsync) { Owner = owner }; await ShowAsync(faxWindow);
             await UntilAsync(() => !fax.IsBusy && fax.Page is not null); var faxList = Find<DataGrid>(faxWindow, "B18.Rows"); faxList.SelectedItem = fax.Page!.Items[0];
-            Click(faxWindow, "B18.Locate"); await UntilAsync(() => !fax.IsBusy); Require(fax.Status.Contains("недоступен", StringComparison.Ordinal), "FaxLateFile");
-            faxSource.FileAvailable = true; Click(faxWindow, "B18.Locate"); await UntilAsync(() => !fax.IsBusy); Require(fax.Status == "Файл факса доступен.", "FaxArrival");
+            await ClickAsync(faxWindow, "B18.Locate"); await UntilAsync(() => !fax.IsBusy); Require(fax.Status.Contains("недоступен", StringComparison.Ordinal), "FaxLateFile");
+            faxSource.FileAvailable = true; await ClickAsync(faxWindow, "B18.Locate"); await UntilAsync(() => !fax.IsBusy); Require(fax.Status == "Файл факса доступен.", "FaxArrival");
             Require(Find<Image>(faxWindow, "B18.PreviewImage").Source is not null, "FaxPreviewPixels");
-            Click(faxWindow, "B18.Spam"); await UntilAsync(() => !fax.IsBusy && fax.Receipt is not null); Require(faxSource.Mutations == 1, "FaxSpam");
-            Click(faxWindow, "B18.Refresh"); await UntilAsync(() => !fax.IsBusy); faxList.SelectedItem = fax.Page!.Items[0];
-            SetText(faxWindow, "B18.Number", "SIMULATOR"); Click(faxWindow, "B18.Send"); await UntilAsync(() => !fax.IsBusy && fax.Receipt is not null);
+            await ClickAsync(faxWindow, "B18.Spam"); await UntilAsync(() => !fax.IsBusy && fax.Receipt is not null); Require(faxSource.Mutations == 1, "FaxSpam");
+            await ClickAsync(faxWindow, "B18.Refresh"); await UntilAsync(() => !fax.IsBusy); faxList.SelectedItem = fax.Page!.Items[0];
+            SetText(faxWindow, "B18.Number", "SIMULATOR"); await ClickAsync(faxWindow, "B18.Send"); await UntilAsync(() => !fax.IsBusy && fax.Receipt is not null);
             Require(fax.Receipt!.State == DeliveryState.Unknown && faxEndpoint.Effects == 1 && faxSource.Held == 0, "FaxUnknown");
-            Click(faxWindow, "B18.Reconcile"); await UntilAsync(() => !fax.IsBusy && fax.Receipt?.State == DeliveryState.Accepted);
+            await ClickAsync(faxWindow, "B18.Reconcile"); await UntilAsync(() => !fax.IsBusy && fax.Receipt?.State == DeliveryState.Accepted);
             passed.Add("Fax unsaved/late file/properties spam/fake resend unknown/reconcile/cleanup"); await CloseAsync(faxWindow, "B18.Close");
             phase = "FaxOut";
             var outgoingRow = faxRow with { Id = 2, Direction = FaxDirection.Outgoing, Status = -1 };
@@ -155,25 +155,30 @@ internal static class Program
             Find<DataGrid>(outgoingWindow, "B18.Rows").SelectedItem = outgoing.Page!.Items[0];
             Require(!Find<Button>(outgoingWindow, "B18.Spam").IsEnabled && !Find<Button>(outgoingWindow, "B18.Edit").IsEnabled &&
                 Find<TextBox>(outgoingWindow, "B18.Number").IsEnabled && outgoingRow.CanMarkResend, "FaxOutCapabilities");
-            SetText(outgoingWindow, "B18.Number", "SIMULATOR"); Click(outgoingWindow, "B18.Send");
+            SetText(outgoingWindow, "B18.Number", "SIMULATOR"); await ClickAsync(outgoingWindow, "B18.Send");
             await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Unknown);
-            Click(outgoingWindow, "B18.Send"); await UntilAsync(() => !outgoing.IsBusy);
-            Click(outgoingWindow, "B18.Reconcile"); await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Accepted);
+            await ClickAsync(outgoingWindow, "B18.Send"); await UntilAsync(() => !outgoing.IsBusy);
+            await ClickAsync(outgoingWindow, "B18.Reconcile"); await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Accepted);
             Require(outgoingEndpoint.Effects == 1 && outgoingSource.Held == 0 && outgoingSource.Mutations == 0, "FaxOutNoDuplicateOrPropertyWrite");
             passed.Add("FaxOut number enabled/incoming properties disabled/one synthetic job/unknown reconciliation");
             await CloseAsync(outgoingWindow, "B18.Close");
             Require(windows.All(x => !x.IsVisible), "ActualWindowClose"); success = true;
         }
-        catch (Exception error) { failure = error.GetType().Name; }
+        catch (Exception error) { failure = error.GetType().Name; failureCode = error is ProofAssertion assertion ? assertion.Code : error.GetType().Name; }
         finally
         {
-            foreach (var window in windows.Where(x => x.IsVisible)) window.Close();
+            foreach (var window in windows.Where(x => x.IsVisible))
+            {
+                try { window.Close(); await UntilAsync(() => !window.IsVisible); }
+                catch { success = false; failure ??= "CleanupIncomplete"; failureCode ??= "ActualWindowClose"; }
+            }
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 RuntimeProofSuccess = success,
                 Passed = passed,
                 FailureType = failure,
                 FirstFailurePhase = success ? null : phase,
+                FirstFailureCode = failureCode,
                 WindowCount = windows.Count,
                 ActualWindowsClosed = windows.Count(x => !x.IsVisible),
                 SqlAccess = false,
@@ -186,11 +191,12 @@ internal static class Program
     private static async Task ShowAsync(Window window)
     { windows.Add(window); window.Show(); await UntilAsync(() => window.IsLoaded && new WindowInteropHelper(window).Handle != 0); }
     private static async Task CloseAsync(Window window, string id)
-    { Click(window, id); await UntilAsync(() => !window.IsVisible); }
-    private static void Click(Window root, string id)
+    { await ClickAsync(window, id); await UntilAsync(() => !window.IsVisible); }
+    private static async Task ClickAsync(Window root, string id)
     {
         var button = Find<Button>(root, id); Require(button.IsEnabled, "EnabledCommand");
         var peer = new ButtonAutomationPeer(button); ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+        await root.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
     }
     private static void SetText(Window root, string id, string value)
     { var field = Find<TextBox>(root, id); var peer = new TextBoxAutomationPeer(field); ((IValueProvider)peer.GetPattern(PatternInterface.Value)).SetValue(value); }
@@ -206,7 +212,9 @@ internal static class Program
         var deadline = System.Diagnostics.Stopwatch.StartNew();
         while (!ready()) { if (deadline.Elapsed > TimeSpan.FromSeconds(10)) throw new TimeoutException("Feature scenario deadline."); await Task.Delay(10); }
     }
-    private static void Require(bool condition, string code) { if (!condition) throw new InvalidOperationException(code); }
+    private static void Require(bool condition, string code) { if (!condition) throw new ProofAssertion(code); }
+    private sealed class ProofAssertion(string code) : Exception("Feature proof assertion failed.")
+    { internal string Code { get; } = code; }
     private static OutputSelection Selection(OutputTransport transport, bool paged)
     {
         var artifact = Guid.NewGuid(); var facts = new OutputItemFacts(Guid.NewGuid(), new LocalOutputSource(Guid.NewGuid(), OutputLocalProvenance.FreeFile),
