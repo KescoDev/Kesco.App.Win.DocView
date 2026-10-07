@@ -11,6 +11,7 @@ internal sealed class LegacyOwnerWindow : Form
     private readonly BrowserCommand owner;
     private readonly HashSet<string> origins;
     private readonly WebBrowser browser;
+    private bool initializing;
 
     internal LegacyOwnerWindow(BrowserCommand owner)
     {
@@ -46,6 +47,23 @@ internal sealed class LegacyOwnerWindow : Form
         ValidateOwner(owner);
         if (GetParent(Handle) != (nint)owner.ParentHandle || (GetWindowLongW(Handle, -16) & 0x40000000) == 0)
             throw new InvalidOperationException("Legacy child attachment was not preserved.");
+    }
+
+    /// <summary>Creates the MSHTML document on this STA using only the fixed internal blank page before Ready.</summary>
+    /// <remarks>No IPC/page input can grant this exception. The finite startup token bounds event completion;
+    /// external owner/job deadline handles a non-returning COM call. Events are detached on this owning STA.</remarks>
+    internal async Task InitializeAsync(CancellationToken token)
+    {
+        var complete = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Completed(object? sender, WebBrowserDocumentCompletedEventArgs args)
+        {
+            if (args.Url?.AbsoluteUri == "about:blank" && browser.Url?.AbsoluteUri == "about:blank" &&
+                browser.ReadyState == WebBrowserReadyState.Complete) complete.TrySetResult();
+        }
+        initializing = true;
+        browser.DocumentCompleted += Completed;
+        try { browser.Navigate("about:blank"); await complete.Task.WaitAsync(token); }
+        finally { initializing = false; browser.DocumentCompleted -= Completed; }
     }
 
     /// <summary>Native ownership is verified again at attachment; a window owner is not a WS_CHILD parent.</summary>
@@ -88,7 +106,8 @@ internal sealed class LegacyOwnerWindow : Form
         }
     }
 
-    private static void DenyNavigation(object? sender, WebBrowserNavigatingEventArgs e) => e.Cancel = true;
+    private void DenyNavigation(object? sender, WebBrowserNavigatingEventArgs e) =>
+        e.Cancel = !initializing || e.Url?.AbsoluteUri != "about:blank";
     private static void DenyNewWindow(object? sender, System.ComponentModel.CancelEventArgs e) => e.Cancel = true;
     private static void DenyDownload(object? sender, EventArgs e) { if (sender is WebBrowser control) control.Stop(); }
 
