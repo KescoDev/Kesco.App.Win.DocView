@@ -21,21 +21,35 @@ internal static partial class Program
         var importDelivery = new DeliveryCoordinator(new SimulatedDeliveryAttemptStore()); var consumer = new FakeSave { LoseReply = true };
         var acquisition = new AcquisitionViewModel(source, new(source, consumer, importDelivery), 7, AcquisitionMode.NewDocument, null, new SyntheticFeaturePreview());
         var incomingWindow = new IncomingFilesWindow(acquisition, importDelivery.DisposeAsync) { Owner = owner }; await ShowAsync(incomingWindow);
+        phase = "R1.InitialList";
         await UntilAsync(() => !acquisition.IsBusy && acquisition.Page is not null);
         Require(!Find<Button>(incomingWindow, "B17.Import").IsEnabled, "EmptyImportDisabled");
         Find<DataGrid>(incomingWindow, "B17.Files").SelectedItem = acquisition.Page!.Items[0];
+        phase = "R1.FirstImport";
         await ClickAsync(incomingWindow, "B17.Import"); await UntilAsync(() => !acquisition.IsBusy && acquisition.ImportReceipt is not null);
         var captured = acquisition.CapturedImport;
         Require(acquisition.ImportReceipt!.State == DeliveryState.Unknown && consumer.Calls == 1, "ImportUnknownOneEffect");
         Require(!Find<Button>(incomingWindow, "B17.Import").IsEnabled && !Find<Button>(incomingWindow, "B17.NewImport").IsEnabled, "UnknownImportButtons");
+        phase = "R1.Refresh";
         await ClickAsync(incomingWindow, "B17.Refresh"); await UntilAsync(() => !acquisition.IsBusy);
+        Require(Find<DataGrid>(incomingWindow, "B17.Files").SelectedItems.Count == 0 && acquisition.Selected.IsEmpty, "ImportRefreshClearsBothSelections");
         Find<DataGrid>(incomingWindow, "B17.Files").SelectedItem = acquisition.Page!.Items[0];
-        await ClickAsync(incomingWindow, "B17.Preview"); await UntilAsync(() => !acquisition.IsBusy && acquisition.Preview is not null);
+        Require(acquisition.Selected.Length == 1, "ImportRefreshSelection");
+        phase = "R1.Preview";
+        await ClickAsync(incomingWindow, "B17.Preview"); await UntilAsync(() => !acquisition.IsBusy);
+        Require(acquisition.Preview is not null, acquisition.Status switch
+        {
+            "Источник изменился. Обновите список." => "ImportPreviewSourceChanged",
+            "Источник занят. Повторите после завершения записи." => "ImportPreviewBusy",
+            _ => "ImportPreviewUnavailable"
+        });
         Require(ReferenceEquals(captured, acquisition.CapturedImport) && !Find<Button>(incomingWindow, "B17.Import").IsEnabled, "RefreshPreviewKeepImportCapture");
         using (var releaseProbe = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Require(releaseProbe.Length == 3, "UnknownImportHoldReleased");
+        phase = "R1.Reconcile";
         await ClickAsync(incomingWindow, "B17.Reconcile"); await UntilAsync(() => !acquisition.IsBusy && acquisition.ImportReceipt?.State == DeliveryState.Accepted);
         Require(consumer.Calls == 1 && !Find<Button>(incomingWindow, "B17.Import").IsEnabled && Find<Button>(incomingWindow, "B17.NewImport").IsEnabled, "AcceptedImportNoImplicitRepeat");
         await ClickAsync(incomingWindow, "B17.NewImport"); consumer.LoseReply = false;
+        phase = "R1.ExplicitNewImport";
         await ClickAsync(incomingWindow, "B17.Import"); await UntilAsync(() => !acquisition.IsBusy && acquisition.ImportReceipt is not null);
         Require(consumer.Calls == 2 && acquisition.CapturedImport!.IntentId != captured!.IntentId && File.Exists(filePath), "ExplicitNewImport");
         using (var releaseProbe = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Require(releaseProbe.Length == 3, "AcceptedImportHoldReleased");
@@ -81,7 +95,9 @@ internal static partial class Program
         Require(fax.SendReceipt?.State == DeliveryState.NotStarted && fax.SendReceipt.Issue == DeliveryIssue.Denied && faxSource.Held == 0, "FaxPreparationRefusalCorrectable");
         faxSource.FileAvailable = true; await ClickAsync(faxWindow, "B18.Send"); await UntilAsync(() => !fax.IsBusy);
         Require(fax.SendReceipt?.State == DeliveryState.Unknown && faxEndpoint.Effects == 1 && faxSource.Held == 0 && !Find<Button>(faxWindow, "B18.Send").IsEnabled, "FaxCorrectedOneEffect");
-        await ClickAsync(faxWindow, "B18.Refresh"); await UntilAsync(() => !fax.IsBusy); Find<DataGrid>(faxWindow, "B18.Rows").SelectedItem = fax.Page!.Items[0];
+        await ClickAsync(faxWindow, "B18.Refresh"); await UntilAsync(() => !fax.IsBusy);
+        Require(Find<DataGrid>(faxWindow, "B18.Rows").SelectedItems.Count == 0 && fax.Selected is null, "FaxRefreshClearsBothSelections");
+        Find<DataGrid>(faxWindow, "B18.Rows").SelectedItem = fax.Page!.Items[0];
         Require(!Find<Button>(faxWindow, "B18.Send").IsEnabled && Find<Button>(faxWindow, "B18.Reconcile").IsEnabled, "FaxRefreshKeepsUnknown");
         await ClickAsync(faxWindow, "B18.Reconcile"); await UntilAsync(() => !fax.IsBusy && fax.SendReceipt?.State == DeliveryState.Accepted);
         Require(faxEndpoint.Effects == 1 && !Find<Button>(faxWindow, "B18.Send").IsEnabled && faxSource.Held == 0, "FaxAcceptedNoRedial");

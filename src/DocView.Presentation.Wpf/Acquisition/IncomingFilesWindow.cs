@@ -36,7 +36,13 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
         void Update()
         {
             import.IsEnabled = model.CanImport; reconcile.IsEnabled = model.CanReconcileImport; begin.IsEnabled = model.CanBeginNewImport;
-            list.IsEnabled = !model.IsBusy; if (!ReferenceEquals(shown, model.Page)) { shown = model.Page; list.ItemsSource = shown?.Items; }
+            list.IsEnabled = !model.IsBusy;
+            if (!ReferenceEquals(shown, model.Page))
+            {
+                shown = model.Page;
+                // Equal immutable rows can survive an ItemsSource replacement; mirror the VM's cleared selection.
+                list.UnselectAll(); list.ItemsSource = shown?.Items;
+            }
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
         }
         model.PropertyChanged += (_, _) => Update(); Update();

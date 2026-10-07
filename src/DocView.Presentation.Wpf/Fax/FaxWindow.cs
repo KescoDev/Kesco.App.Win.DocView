@@ -47,7 +47,12 @@ public sealed class FaxWindow : OwnedFeatureWindow
             edit.IsEnabled = spam.IsEnabled = read.IsEnabled = model.Selected?.Direction == FaxDirection.Incoming && model.Selected.Rights.EditIncoming;
             number.IsEnabled = send.IsEnabled = model.CanSubmitSend; reconcile.IsEnabled = model.CanReconcileSend;
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
-            if (!ReferenceEquals(shown, model.Page)) { shown = model.Page; list.ItemsSource = shown?.Items; }
+            if (!ReferenceEquals(shown, model.Page))
+            {
+                shown = model.Page;
+                // Refresh clears the VM selection even when the new page contains value-equal immutable rows.
+                list.UnselectAll(); list.ItemsSource = shown?.Items;
+            }
         }
         model.PropertyChanged += (_, _) => Update(); Update();
         Loaded += async (_, _) => await model.RefreshAsync();
