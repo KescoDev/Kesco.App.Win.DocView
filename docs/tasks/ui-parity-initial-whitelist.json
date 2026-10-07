@@ -3,7 +3,7 @@
   "task_id": "B-UI-05",
   "source_sha": "03ff04f38214cc75e20c678111788c7acd4f5d58",
   "owner": "B",
-  "status": "active_visual_only_30_views",
+  "status": "frozen_waiting_for_merge_and_post_merge_validation",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -67,9 +67,9 @@
     "existing shared test tools",
     "B14/browser/native production roots"
   ],
-  "rule": "B-UI-05 active visual-only on exact30 paths. SearchDocumentPickerWindow transferred to A with accepted B blob; B must not edit it. Public contracts and shared immutable controls unchanged.",
-  "revision": 8,
-  "priority_task": "docs/tasks/agent-b-dialog-adaptation-8h.md",
+  "rule": "B-UI-05 source/SIMULATED_LAYOUT accepted; no further B edits. Exact30 and helper frozen. A may read/test combined candidate under MERGE-PRE-02; product corrections require coordinator scope. Post-merge MERGE-VAL-02 SUCCESS required before new branches.",
+  "revision": 9,
+  "priority_task": null,
   "immutable_shared_paths": [
     {
       "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
