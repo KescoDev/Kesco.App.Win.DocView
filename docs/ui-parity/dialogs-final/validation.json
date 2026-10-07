@@ -3,7 +3,7 @@
     "Status":  "LOCAL_VISUAL_PACKAGE_READY_FOR_COORDINATOR_REVIEW",
     "ProductAndTools":  "651c11c597447a40b71d83008df420515fe89bf0",
     "EvidenceCommit":  "2192fce73b03a1d5ab7afdb2814574dcc4be38af",
-    "Publication":  "LOCAL_ONLY latest user AGENTS forbids push",
+    "Publication":  "Latest user authorizes own-branch push; actual result in publication.json",
     "PollingIntervalMinutes":  15,
     "ScopeRevision":  5,
     "AssignedViews":  31,
@@ -66,5 +66,6 @@
     "NoForeignCleanup":  true,
     "CoordinatorFilesUntouched":  true,
     "FrozenSharedBlobsPreserved":  true,
-    "NoNewDivBehavior":  true
+    "NoNewDivBehavior":  true,
+    "CoordinatorUpdate":  "5610ef2/cc2bc74 merged; no new B task; post-acquire preflight required before next GUI; no GUI/SQL after update"
 }

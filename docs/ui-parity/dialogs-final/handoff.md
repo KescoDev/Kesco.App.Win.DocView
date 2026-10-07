@@ -1,5 +1,12 @@
 # B-UI-04 — пакет локальных визуальных правок для review
 
+Последнее указание пользователя разрешило публикацию в `codex/agent-b-legacy-ui`.
+Получены coordinator updates5610ef2/cc2bc74 и объединены обычным mergee032d7b.
+Нового задания для Б нет; revision5 сохранён. Уточнение preflight после каждого
+acquire применяется перед следующим GUI/SQL запуском. После этих docs-only
+updates GUI/SQL не запускались, старые проверки не повторялись. Текущий статус
+публикации и remote verification — в [publication.json](publication.json).
+
 Обработаны31 назначенные View: изменены9, остальные22 сохранены с конкретным
 обоснованием в [assessment.csv](assessment.csv). Пакет готов для review в пределах
 визуального задания. Это не ACCEPTED и не подтверждение полной production parity.
@@ -8,9 +15,9 @@
 Продукт и инструменты: `651c11c597447a40b71d83008df420515fe89bf0`.
 Неизменяемый снимок доказательств: `2192fce73b03a1d5ab7afdb2814574dcc4be38af`.
 Основа задания: `4ad341e5e4eb07ecdfc803c47059d31c038ba671`, whitelist revision5.
-Публикация **LOCAL_ONLY**: последние предоставленные пользователем AGENTS.md
-запрещают push. Более раннее требование публикации в задании этим ограничено.
-Новые pinned GitHub URLs пока не опубликованы; локальные ссылки ниже доступны.
+На момент первоначального handoff публикация была **LOCAL_ONLY**: предоставленные
+тогда AGENTS.md запрещали push. Это историческое ограничение отменено новым прямым
+указанием пользователя; текущая публикация учитывается отдельным receipt.
 Предыдущие опубликованные доказательства и172 исключения сохранены.
 Опрос только `origin/codex/agent-b-legacy-ui` после этого пакета — раз в15 минут.
 
@@ -107,5 +114,5 @@ availability/visibility/lifecycle, SQL/DB workflow и configuration не мен�
 [Exact exclusions](../integration-exclusions.csv):236 PNG paths = прежние172 +64
 новых. Координатор исключает картинки из integration/main и сохраняет B-копию до
 приёмки. Никаких screenshot containers создано не было; product assets не исключены.
-Новые [review-links.csv](review-links.csv) pinned к локальному2192fce, пока
-unpublished. [validation.json](validation.json) содержит машинный итог и ограничения.
+Новые [review-links.csv](review-links.csv) pinned к2192fce; доступность подтверждается
+publication receipt. [validation.json](validation.json) содержит машинный итог и ограничения.
