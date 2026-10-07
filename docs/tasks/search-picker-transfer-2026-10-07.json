@@ -1,0 +1,13 @@
+{
+  "revision": 8,
+  "path": "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
+  "source_ref": "651c11c597447a40b71d83008df420515fe89bf0",
+  "source_blob": "44797f398f35f81387274460dea12591b4f3d262",
+  "expected_a_previous_blob": "58c3bc1f5350d1bda42303de491eace4ab97c354",
+  "verified_current_b_blob": "44797f398f35f81387274460dea12591b4f3d262",
+  "target_branch": "codex/agent-a-development",
+  "owner": "A",
+  "reason": "BUI04-A-CLOSE-01",
+  "verified_diff": "exactly two ContextMenu font initializers; no behavioral difference",
+  "integration_product_transfer": false
+}

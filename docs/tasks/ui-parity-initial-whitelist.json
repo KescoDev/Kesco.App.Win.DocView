@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "task_id": "B-UI-04",
-  "source_sha": "9df99206918bba8001c312b204d9ca4033688c06",
+  "task_id": "B-UI-05",
+  "source_sha": "03ff04f38214cc75e20c678111788c7acd4f5d58",
   "owner": "B",
-  "status": "BUI04_executor_scope_complete_30_reserved_one_frozen_pending_exact_transfer",
+  "status": "active_visual_only_30_views",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -23,7 +23,6 @@
     "src/DocView.Presentation.Wpf/Search/SearchDecisionWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchDescriptionWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs",
-    "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchEmployeesWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchIntervalWindow.cs",
     "src/DocView.Presentation.Wpf/Search/SearchLinkedDocumentWindow.cs",
@@ -43,7 +42,7 @@
     "src/DocView.Presentation.Wpf/Controls/CompletedDialogVisuals.cs"
   ],
   "excluded": [
-    "all src except exact31 paths and optional B-only helper",
+    "all src except exact30 paths and optional B-only helper",
     "MainWindow",
     "Content",
     "Messages",
@@ -68,9 +67,9 @@
     "existing shared test tools",
     "B14/browser/native production roots"
   ],
-  "rule": "B-UI-04 executor scope is complete after accepted visual source 651c11c and B04-R1 source review. No product edits are assigned to B. SearchDocumentPickerWindow.cs remains frozen pending exact transfer to A for BUI04-A-CLOSE-01; neither agent edits it before transfer. Other30 visual Views remain reserved pending integration decision. LegacyParityVisuals and CommandIcons immutable.",
-  "revision": 7,
-  "priority_task": null,
+  "rule": "B-UI-05 active visual-only on exact30 paths. SearchDocumentPickerWindow transferred to A with accepted B blob; B must not edit it. Public contracts and shared immutable controls unchanged.",
+  "revision": 8,
+  "priority_task": "docs/tasks/agent-b-dialog-adaptation-8h.md",
   "immutable_shared_paths": [
     {
       "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
@@ -99,7 +98,8 @@
     "src/DocView.Presentation.Wpf/Folders/SharedFolderMembershipWindow.cs",
     "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.CriteriaEditor.cs",
     "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.cs",
-    "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs"
+    "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs",
+    "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs"
   ],
   "metadata_baselines": [
     {
@@ -150,15 +150,7 @@
       "status": "readiness_not_established_not_B_editable"
     }
   ],
-  "frozen_pending_transfer": [
-    {
-      "path": "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
-      "accepted_b_source_sha": "651c11c597447a40b71d83008df420515fe89bf0",
-      "finding": "BUI04-A-CLOSE-01",
-      "next_owner": "A_after_exact_transfer",
-      "current_rule": "no_product_edits_by_either_agent_before_transfer"
-    }
-  ],
+  "frozen_pending_transfer": [],
   "guard_review": {
     "status": "closed_source_review",
     "candidate_sha": "d04926889c10ef784ec16b5156b8d311d1d755ea",
