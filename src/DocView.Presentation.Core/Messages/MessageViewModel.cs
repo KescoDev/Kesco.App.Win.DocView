@@ -10,8 +10,10 @@ namespace DocView.Presentation.Core;
 /// The bounded channel holds only the latest pending read; producers drop/complete superseded jobs and cancel the active read.
 /// No polling or retry. Every returned task completes, including dropped jobs; Dispose cancels and drains the consumer.
 /// Providers may ignore cancellation, but revision checks prevent stale results and concurrency remains one.</remarks>
-public sealed class MessageViewModel(MessageBrowser browser) : INotifyPropertyChanged, IAsyncDisposable
+public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? getUtcOffsetHours = null) : INotifyPropertyChanged, IAsyncDisposable
 {
+    // Existing message adapters use the current local whole-hour display offset, not historical DST conversion.
+    private readonly Func<int> utcOffsetHours = getUtcOffsetHours ?? (() => TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).Hours);
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(1)
     { SingleReader = false, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
     private Task? consumer, disposal;
@@ -88,8 +90,11 @@ public sealed class MessageViewModel(MessageBrowser browser) : INotifyPropertyCh
             active = job;
             try
             {
+                int offsetBefore = utcOffsetHours();
                 var page = await browser.LoadInContextAsync(job.Folder, job.DocumentId, job.Page, job.Cancellation.Token);
                 if (job.Revision != revision || disposed || job.Cancellation.IsCancellationRequested) continue;
+                // A clock-basis change during the dependency call is not enough evidence for a color comparison.
+                observedOffset = offsetBefore == utcOffsetHours() ? offsetBefore : null;
                 Items = page?.Items ?? []; HasMore = page?.HasMore ?? false;
                 Status = page is null ? "Документ больше недоступен. Обновите архив."
                     : Items.Count == 0 ? "Нет сообщений." : $"Сообщения {Offset + 1}–{Offset + Items.Count}";
@@ -109,7 +114,7 @@ public sealed class MessageViewModel(MessageBrowser browser) : INotifyPropertyCh
             }
         }
     }
-    private void Changed() => PropertyChanged?.Invoke(this, new(null));
+    private void Changed() { UpdateDisplayRows(); PropertyChanged?.Invoke(this, new(null)); }
     /// <summary>Owned by ArchiveViewModel; drains accepted work before the window disposes its diagnostics.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()

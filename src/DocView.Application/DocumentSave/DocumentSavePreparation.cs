@@ -7,7 +7,8 @@ namespace DocView.Application;
 /// <summary>Prepares an explicit local file, registered fax or exact shared editing draft through owned isolated output codecs.</summary>
 /// <remarks>Called by DocumentSaveCoordinator after admission and journal creation. The picker token is consumed
 /// once; source/output leases remain owned until ReleaseAsync after a proven abort or required completion.
-/// An unknown dispatch retains them. Sixteen operations bound retained metadata/leases; the injected artifact
+/// An unknown dispatch retains them until recovery or an independently verified stand-only durable handoff.
+/// Sixteen operations bound retained metadata/leases; the injected artifact
 /// provider independently bounds files, bytes and native processes. This adapter never touches SQL or clears dirty.
 /// Composition must keep the provider alive while unresolved operations remain, and provide durable recovery
 /// transfer before enabling desktop/native Save. Shared drafts use their existing queue/registry reservation;
@@ -73,7 +74,9 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
     }
 
     /// <summary>Observes preparation before releasing only this operation's leases; a cancelled observer does not abandon cleanup.</summary>
-    /// <remarks>The coordinator calls this only after no dispatch or confirmed required completion. Cleanup has one
+    /// <remarks>The coordinator calls this only after no dispatch or confirmed required completion. Stand shutdown
+    /// may also call it after TransferStandSubsetsForShutdownAsync verifies an independent durable stage;
+    /// that handoff preserves the journal, stage and unresolved result. Cleanup has one
     /// owned task shared by callers; failed disposal retains each failed lease and can be explicitly observed/retried.
     /// Provider disposal itself has a finite worker deadline. No source user file or archive object is deleted.</remarks>
     public Task ReleaseAsync(Guid operationId, CancellationToken token)
@@ -89,6 +92,54 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             cleanup = entry.Cleanup;
         }
         return cleanup.WaitAsync(token);
+    }
+
+    /// <summary>Transfers quiescent stand shared-editing preparations to their independently verified durable stage before runtime shutdown.</summary>
+    /// <remarks>Only StandDocumentSaveRuntime calls this after desktop commands and views drain. The first
+    /// result remains unknown/partial: no journal, dispatch, finalization or stage cleanup is performed.
+    /// Native and other preparations are untouched. The historical method name also covers full-page captures.
+    /// Exact journal/artifact/target/backend agreement and
+    /// physical stage verification are required before temporary output leases can be released. The separate
+    /// remainder owner still verifies/transfers its own durable companion. Active encoding, missing evidence
+    /// and failed disposal retain ownership for explicit retry. Caller owns the task; no UI context is required.</remarks>
+    public async Task TransferStandSubsetsForShutdownAsync(IDocumentSaveJournal journal, IDocumentSaveStageVerifier staging, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(journal); ArgumentNullException.ThrowIfNull(staging);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var requestScope = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        var transferToken = requestScope.Token;
+        Entry[] retained;
+        lock (sync) retained = entries.Values.Where(entry =>
+            entry.Request.Source is EditingDocumentSaveSource { Baseline.Origin: SimulatorDocumentContext }).ToArray();
+        foreach (var entry in retained)
+        {
+            transferToken.ThrowIfCancellationRequested();
+            if (!entry.Execution.IsCompleted || !entry.Completion.Task.IsCompletedSuccessfully)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            var artifact = await entry.Completion.Task.ConfigureAwait(false);
+            var request = entry.Request;
+            var observed = await journal.ReadAsync(request.OperationId, transferToken).ConfigureAwait(false) ??
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+            DocumentSaveJournalRules.Validate(observed);
+            var expected = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } baseline
+                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false)
+                : new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+                    request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
+            if (observed.OperationId != request.OperationId || observed.ActorId != request.ActorId ||
+                observed.ArchiveId != request.Intent.ArchiveId || observed.Mode != request.Intent.Mode ||
+                observed.TargetDocumentId != request.Intent.DocumentId || observed.TargetImageId != request.Intent.ImageId ||
+                observed.Required != request.Required || observed.Artifact != artifact || observed.Backend != DocumentSaveBackend.SimulatorArchive ||
+                observed.ExpectedImage != expected)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            if (observed.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted))
+            {
+                if (observed.StageToken is null || observed.Phase is not (DocumentSavePhase.Staged or DocumentSavePhase.DispatchIntent or
+                    DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized))
+                    throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+                await staging.VerifyAsync(request.OperationId, new(observed.StageToken.Value, observed.ArchiveId, artifact), transferToken).ConfigureAwait(false);
+            }
+            await ReleaseAsync(request.OperationId, transferToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>Owns local import/native preparation and publishes inspected evidence only after all expected geometry agrees.</summary>

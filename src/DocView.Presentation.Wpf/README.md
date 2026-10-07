@@ -1,5 +1,14 @@
 # DocView.Presentation.Wpf
 
+`DocumentSave/` supplies standalone subset page selection, source-layout remainder
+decisions/fresh original review and independently owned readonly copy preview.
+The desktop composes the existing Application preparation, save, retained-remainder
+and explicit completion engines, with PID-scoped finite GUI validation under
+`tools/validation/subset-desktop/`. Windows are modeless owned requests; closing
+joins commands/worker leases. Copy pages load only on demand and survive original
+editor closure. Native/local overwrite and whole B13 remain gated; see
+[A-DEV-01 assignment](../../docs/features/agent-a-b13-subset-desktop-assignment.md).
+
 `--demo-save`/`--demo-save-unc` open a separate standalone B13 desktop before native
 database composition. DocumentSaveStandWindow binds portable state; its desktop
 adapter owns the actual simulator runtime/editor and modeless reviews. DocumentSaveWindow

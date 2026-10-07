@@ -1,0 +1,155 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Existing-document AddDB composition: readonly requisites/persons left, image/description/links right.</summary>
+/// <remarks>Created only by the standalone rendition adapter with an exact captured target. The borrowed
+/// ViewModel owns save/recovery/source registration; this window joins it before actual HWND close.
+/// No image pixels, files, provider calls or target substitution live in control handlers.</remarks>
+internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
+{
+    private readonly DocumentRenditionSaveViewModel model;
+    private readonly ILogger logger;
+    private readonly bool hasMain;
+    private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Button accept = new() { Content = "OK", MinWidth = 87 };
+    private readonly Button recovery = new() { Content = "Проверить…", MinWidth = 87 };
+    private readonly CheckBox main = new() { Content = "Сделать основным", Margin = new Thickness(5, 6, 0, 0) };
+    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 360 };
+    private bool closing, allowClose, rendering;
+    private Task? shutdown;
+
+    internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
+        ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons)
+    {
+        target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>();
+        bool replacement = model.Captured.Intent.Mode == DocumentSaveMode.ReplaceImage;
+        hasMain = !replacement && target.MainImageId is not null;
+        if (replacement) main.Visibility = Visibility.Collapsed;
+        if (!model.IsSimulator || model.Captured.DestinationOrigin != target.Origin ||
+            model.Captured.DestinationBaseline is not { } baseline || !baseline.HasSameRevision(target.Properties))
+            throw new ArgumentException("Rendition view requires its exact captured stand target.");
+        Title = replacement ? "Сохранение изменений изображения" : "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
+        ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ShowInTaskbar = false; Background = SystemColors.ControlBrush; FontSize = 12;
+        Id(this, "Window");
+        var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
+        var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions); footer.Children.Add(status);
+        var cancel = new Button { Content = "Отмена", MinWidth = 87 };
+        foreach (var button in new[] { recovery, accept, cancel })
+        { button.Margin = new Thickness(5, 0, 0, 0); button.Padding = new Thickness(7, 4, 7, 4); actions.Children.Add(button); }
+        Id(accept, "Accept"); Id(cancel, "Cancel"); Id(recovery, "Recover"); Id(status, "Status"); Id(main, "Main");
+        accept.Click += async (_, _) => { if (model.State == DocumentSaveDialogState.Completed) Close(); else await model.SaveCommand.ExecuteAsync(); };
+        recovery.Command = model.RecoverCommand; cancel.Click += (_, _) => Close();
+
+        // Expanded AddDB's recognizable two columns, with no requisites-edit RPC masquerading as image insertion.
+        var body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(326) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(365) }); root.Children.Add(body);
+        var left = new StackPanel(); var right = new StackPanel { Margin = new Thickness(6, 0, 0, 0) };
+        body.Children.Add(left); Grid.SetColumn(right, 1); body.Children.Add(right);
+        var values = target.Properties.Values;
+        var fields = new StackPanel { Margin = new Thickness(6) };
+        fields.Children.Add(ReadonlyLine("Документ:", target.Properties.DocumentId.ToString()));
+        fields.Children.Add(ReadonlyLine("Тип:", types.SingleOrDefault(value => value.Id == values.TypeId)?.Caption ?? values.TypeId.ToString()));
+        fields.Children.Add(ReadonlyLine("Название:", values.Name)); fields.Children.Add(ReadonlyLine("Номер:", values.Number));
+        fields.Children.Add(ReadonlyLine("Дата:", values.Date?.ToString("dd.MM.yyyy") ?? ""));
+        left.Children.Add(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 });
+        var people = new ListBox
+        {
+            MaxHeight = 105,
+            MinHeight = 105,
+            ItemsSource = target.Properties.Persons.Select(person => persons.SingleOrDefault(value => value.Id == person.PersonId)?.Caption ?? $"Лицо {person.PersonId}").ToArray()
+        };
+        VirtualizingPanel.SetIsVirtualizing(people, true); VirtualizingPanel.SetVirtualizationMode(people, VirtualizationMode.Recycling);
+        ScrollViewer.SetCanContentScroll(people, true); Id(people, "Persons");
+        left.Children.Add(new GroupBox { Header = "Лица", Content = people, Margin = new Thickness(0, 3, 0, 0) }); left.Children.Add(main);
+        var description = new TextBox
+        {
+            Text = values.Description,
+            IsReadOnly = true,
+            MinHeight = 62,
+            MaxHeight = 62,
+            TextWrapping = TextWrapping.Wrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        };
+        right.Children.Add(new GroupBox { Header = "Описание", Content = description });
+        var image = new StackPanel { Margin = new Thickness(6) };
+        image.Children.Add(new TextBlock { Text = $"Формат: {(model.Captured.Selection.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF")}" });
+        var form = model.Captured.Intent.PrintedFormId;
+        var matching = form is null ? 0 : target.Images.Count(value => value.PrintedFormId == form);
+        image.Children.Add(new TextBlock
+        {
+            Text = replacement ? $"Замена изображения {model.Captured.Intent.ImageId}. Черновик сохраняется отдельно." : form is null ? "Добавление нового изображения" : matching == 0
+            ? $"Первое изображение печатной формы {form}" : $"Печатная форма {form}: замена всех изображений ({matching})",
+            TextWrapping = TextWrapping.Wrap
+        });
+        right.Children.Add(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) });
+        right.Children.Add(new GroupBox { Header = "Связи", Content = new TextBlock { Text = "Связи документа сохраняются.", Margin = new Thickness(6) }, MinHeight = 95, Margin = new Thickness(0, 3, 0, 0) });
+        main.Checked += (_, _) => { if (!rendering) model.MakeMain = true; };
+        main.Unchecked += (_, _) => { if (!rendering) model.MakeMain = false; };
+        model.PropertyChanged += ModelChanged;
+        Closed += (_, _) => closed.TrySetResult();
+        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+        Render();
+    }
+
+    private static void Id(DependencyObject value, string name) => AutomationProperties.SetAutomationId(value, "Save.Rendition." + name);
+    private static FrameworkElement ReadonlyLine(string caption, string text)
+    {
+        var line = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
+        var label = new TextBlock { Text = caption, Width = 78, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(label, Dock.Left);
+        line.Children.Add(label); line.Children.Add(new TextBox { Text = text, IsReadOnly = true }); return line;
+    }
+    private void ModelChanged(object? sender, PropertyChangedEventArgs args) => Render();
+    private void Render()
+    {
+        rendering = true;
+        try
+        {
+            status.Text = model.Status; main.IsChecked = model.MakeMain; main.IsEnabled = model.CanSubmit && hasMain;
+            accept.Content = model.State == DocumentSaveDialogState.Completed ? "Закрыть" : "OK";
+            accept.IsEnabled = model.CanSubmit || model.State == DocumentSaveDialogState.Completed;
+            recovery.Visibility = model.State == DocumentSaveDialogState.ReconciliationRequired ? Visibility.Visible : Visibility.Collapsed;
+        }
+        finally { rendering = false; }
+    }
+    internal Task ShowAsync() { Show(); return closed.Task; }
+
+    /// <inheritdoc />
+    public async Task CloseOwnedAsync()
+    {
+        Dispatcher.VerifyAccess(); if (allowClose) { await closed.Task; return; }
+        if (!closing) Close(); if (shutdown is not null) await shutdown;
+        if (!allowClose) throw new DocumentContentException("Закрытие сохранения изображения не завершено. Повторите закрытие.");
+        await closed.Task;
+    }
+    protected override async void OnClosing(CancelEventArgs args)
+    {
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
+        closing = true; IsEnabled = false; shutdown = CloseCoreAsync(); await shutdown;
+    }
+    /// <summary>Joins cancellation, owned prompts and one-shot save before HWND close; a failure retains this owner for retry.</summary>
+    private async Task CloseCoreAsync()
+    {
+        try
+        {
+            model.CancelCurrent(); await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
+            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        }
+        catch (Exception error)
+        {
+            try { logger.LogWarning("Rendition window close failed with {ExceptionType}", error.GetType().Name); } catch { }
+            status.Text = "Окно не удалось закрыть. Повторите закрытие.";
+        }
+        finally { if (!allowClose) { closing = false; IsEnabled = true; } }
+    }
+}

@@ -138,7 +138,8 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
             await gate.WaitAsync(token).ConfigureAwait(false);
             try
             {
-                if (stampReservations.ContainsKey(key.Image.ImageId) || savePreparations.ContainsKey(key.Image.ImageId)) return new(EditingRequestOutcome.Busy);
+                if (stampReservations.ContainsKey(key.Image.ImageId) || savePreparations.ContainsKey(key.Image.ImageId) ||
+                    archiveMutationReservations.ContainsKey(key.Image.ImageId)) return new(EditingRequestOutcome.Busy);
                 if (!owners.TryGetValue(key.Image.ImageId, out entry)) return new(EditingRequestOutcome.Closed);
                 if (entry.Key != key) throw new DocumentContentException("Редактор принадлежит другой версии или области доступа.");
                 retiring = entry.Retiring?.Task;

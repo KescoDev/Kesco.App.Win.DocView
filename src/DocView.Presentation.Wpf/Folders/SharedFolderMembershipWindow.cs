@@ -21,10 +21,11 @@ internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap }, status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox ids = new() { MaxLength = 1100, Margin = new Thickness(0, 8, 0, 8) };
     private readonly Button apply;
-    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private Task active = Task.CompletedTask; private bool closing, allowClose;
+    private readonly SearchWindowShutdown shutdown;
+    private Task active = Task.CompletedTask; private bool closing;
     internal SharedFolderMembershipWindow(SharedFolderCommandsViewModel controller, string caption, ILogger logger, bool? present = null, IReadOnlyList<int>? documentIds = null)
     {
+        shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         model = new(controller, present, documentIds, ConfirmRemovalAsync, logger); DataContext = model;
         this.controller = controller; this.present = present; Title = present is null ? $"Свойства общей папки «{caption}»" : $"Расположения в общей папке «{caption}»"; Width = 550; Height = 290; MinWidth = 450; MinHeight = 240; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, present is null ? "SharedProperties.Window" : "SharedMembership.Window"); var body = new DockPanel { Margin = new Thickness(14) }; Content = body;
@@ -41,10 +42,10 @@ internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
             ids.SetBinding(IsEnabledProperty, new Binding(nameof(model.IsInputEnabled))); ids.IsReadOnly = present == false; AutomationProperties.SetAutomationId(ids, "SharedMembership.Ids"); content.Children.Add(ids);
         }
         details.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Details))); status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status)));
-        AutomationProperties.SetAutomationId(status, "SharedMembership.Status"); content.Children.Add(status); Loaded += async (_, _) => await model.RefreshCommand.ExecuteAsync(); Closed += (_, _) => completion.TrySetResult();
+        AutomationProperties.SetAutomationId(status, "SharedMembership.Status"); content.Children.Add(status); Loaded += async (_, _) => { ids.Focus(); await model.RefreshCommand.ExecuteAsync(); }; Closed += (_, _) => shutdown.NotifyClosed();
     }
-    internal Task ShowAsync() { Show(); return completion.Task; }
-    public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
+    internal Task ShowAsync() { Show(); return shutdown.Completion; }
+    public Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
     private Button Button(string text, string id, Func<Task> action) { var button = new Button { Content = text, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4, 0, 0, 0) }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button; }
     private async Task<bool> ConfirmRemovalAsync()
     {
@@ -52,10 +53,16 @@ internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(confirmation, "SharedMembership.ConfirmRemove"); return await confirmation.AskAsync();
     }
     private Task RunAsync(Func<Task> action) => action();
-    protected override async void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return; closing = true; IsEnabled = false; controller.CancelCurrent();
-        try { foreach (var child in OwnedWindows.Cast<Window>().ToArray()) { if (child is IOwnedLookupWindow owned) await owned.CloseOwnedAsync(); else child.Close(); } await active; await model.DisposeAsync(); }
-        finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
+        base.OnClosing(e); if (!e.Cancel) e.Cancel = !shutdown.RequestClose();
+    }
+    private async Task CleanupAsync()
+    {
+        closing = true; IsEnabled = false; controller.CancelCurrent();
+        var drains = OwnedWindows.Cast<Window>().Select<Window, Func<Task>>(child => () =>
+        { if (child is IOwnedLookupWindow owned) return owned.CloseOwnedAsync(); child.Close(); return Task.CompletedTask; }).ToList();
+        drains.Add(() => active); drains.Add(() => model.DisposeAsync().AsTask());
+        await SearchWindowShutdown.DrainAllAsync(drains.ToArray());
     }
 }

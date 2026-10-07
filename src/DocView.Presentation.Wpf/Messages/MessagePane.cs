@@ -1,7 +1,10 @@
 using System.ComponentModel;
+using System.Globalization;
+using Condition = System.Windows.Condition;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
 using DocView.Domain;
@@ -51,7 +54,7 @@ internal sealed class MessagePane : DockPanel, IDisposable
         AutomationProperties.SetAutomationId(status, "Messages.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
         var list = new ListBox { BorderBrush = Brushes.LightGray, HorizontalContentAlignment = HorizontalAlignment.Stretch, AlternationCount = int.MaxValue };
         AutomationProperties.SetAutomationId(list, "Messages.List");
-        list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(controller.Items)));
+        list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(controller.DisplayItems)));
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
         // Pixel scrolling makes the full body reachable even when a single wrapped message is taller than its viewport.
         VirtualizingPanel.SetScrollUnit(list, ScrollUnit.Pixel);
@@ -63,7 +66,15 @@ internal sealed class MessagePane : DockPanel, IDisposable
         first.Setters.Add(new Setter(MarginProperty, new Thickness(0))); style.Triggers.Add(first);
         style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentMessage.Id)) { StringFormat = "Message.{0}" }));
         var unread = new DataTrigger { Binding = new Binding(nameof(DocumentMessage.IsRead)), Value = false };
-        unread.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold)); style.Triggers.Add(unread); list.ItemContainerStyle = style;
+        unread.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold)); style.Triggers.Add(unread);
+        style.Setters.Add(new Setter(Control.ForegroundProperty, new Binding(nameof(DocumentMessageDisplayRow.Tone)) { Converter = new MessageToneBrush() }));
+        var selected = new MultiTrigger(); selected.Conditions.Add(new Condition(ListBoxItem.IsSelectedProperty, true));
+        selected.Conditions.Add(new Condition(Selector.IsSelectionActiveProperty, true));
+        selected.Setters.Add(new Setter(Control.ForegroundProperty, SystemColors.HighlightTextBrush)); style.Triggers.Add(selected);
+        var inactive = new MultiTrigger(); inactive.Conditions.Add(new Condition(ListBoxItem.IsSelectedProperty, true));
+        inactive.Conditions.Add(new Condition(Selector.IsSelectionActiveProperty, false));
+        inactive.Setters.Add(new Setter(Control.ForegroundProperty, SystemColors.ControlTextBrush)); style.Triggers.Add(inactive);
+        list.ItemContainerStyle = style;
         // InfoStyle uses 80 px employees and a stretching date/message column.
         // Keep sender/date above recipients/body in those same two columns, without a new card toolbar.
         var card = new FrameworkElementFactory(typeof(StackPanel));
@@ -78,6 +89,8 @@ internal sealed class MessagePane : DockPanel, IDisposable
                 cell.SetValue(TextBox.IsReadOnlyProperty, true); cell.SetValue(TextBox.TextWrappingProperty, TextWrapping.Wrap);
                 cell.SetValue(Control.BorderThicknessProperty, new Thickness(0)); cell.SetValue(Control.BackgroundProperty, Brushes.Transparent);
                 cell.SetValue(Control.PaddingProperty, new Thickness(0)); if (header) cell.SetValue(TextBox.TextDecorationsProperty, TextDecorations.Underline);
+                cell.SetBinding(Control.ForegroundProperty, new Binding(nameof(Control.Foreground))
+                { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
             }
             left.SetBinding(TextBox.TextProperty, new Binding(leftProperty) { Mode = BindingMode.OneWay });
             right.SetBinding(TextBox.TextProperty, new Binding(rightProperty) { Mode = BindingMode.OneWay, StringFormat = header ? "{0:dd.MM.yyyy HH:mm}" : null });
@@ -102,15 +115,43 @@ internal sealed class MessagePane : DockPanel, IDisposable
     /// <summary>Detaches view subscription after the owner has drained the controller.</summary>
     public void Dispose() => controller.PropertyChanged -= Changed;
 
-    /// <summary>Preserves the source 80-DIP employee column while reserving a readable body in a narrow message placement.</summary>
-    /// <remarks>Only WPF column measurement is adapted: the left column is capped at80 and otherwise uses50% of
-    /// the available row. Text, readonly controls, bindings, virtualization, selection and message ownership are unchanged.</remarks>
+    /// <summary>Source80-DIP sender/body columns become stacked readonly cells in narrow placements, preserving full text and pixel scrolling.</summary>
     private sealed class MessageColumns : Grid
     {
+        private bool stacked;
         public MessageColumns()
         {
             ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MaxWidth = 80 });
             ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         }
+        protected override Size MeasureOverride(Size constraint)
+        {
+            bool next = constraint.Width < 280;
+            if (next != stacked)
+            {
+                stacked = next; RowDefinitions.Clear();
+                RowDefinitions.Add(new() { Height = GridLength.Auto });
+                if (stacked) RowDefinitions.Add(new() { Height = GridLength.Auto });
+                ColumnDefinitions[0].Width = stacked ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+                for (int index = 0; index < Children.Count; index++)
+                {
+                    SetColumn(Children[index], stacked ? 1 : index); SetRow(Children[index], stacked ? index : 0);
+                }
+            }
+            return base.MeasureOverride(constraint);
+        }
+    }
+    /// <summary>Maps portable source color states to WPF brushes only; selected/high-contrast rows retain readable system colors.</summary>
+    private sealed class MessageToneBrush : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => SystemParameters.HighContrast ? SystemColors.WindowTextBrush : value switch
+        {
+            MessageDisplayTone.Older => Brushes.Silver,
+            MessageDisplayTone.OtherUnread => Brushes.MediumBlue,
+            MessageDisplayTone.OtherRead => Brushes.CornflowerBlue,
+            MessageDisplayTone.OwnRead => Brushes.DimGray,
+            _ => SystemColors.WindowTextBrush
+        };
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 }

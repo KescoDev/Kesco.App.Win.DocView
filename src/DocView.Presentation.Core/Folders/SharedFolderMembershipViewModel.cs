@@ -56,8 +56,12 @@ public sealed class SharedFolderMembershipViewModel : INotifyPropertyChanged, IA
     public ValueTask DisposeAsync() => new(disposal ??= CloseAsync());
     private async Task CloseAsync()
     {
-        stopping = true; controller.CancelCurrent(); Changed(this, new(null)); await controller.DisposeAsync();
-        await Task.WhenAll(ApplyCommand.DisposeAsync().AsTask(), RefreshCommand.DisposeAsync().AsTask());
-        controller.PropertyChanged -= Changed; ApplyCommand.PropertyChanged -= Changed; RefreshCommand.PropertyChanged -= Changed;
+        stopping = true; controller.CancelCurrent(); Changed(this, new(null));
+        try
+        {
+            await SearchWindowShutdown.DrainAllAsync(() => controller.DisposeAsync().AsTask(),
+                () => Task.WhenAll(ApplyCommand.DisposeAsync().AsTask(), RefreshCommand.DisposeAsync().AsTask()));
+        }
+        finally { controller.PropertyChanged -= Changed; ApplyCommand.PropertyChanged -= Changed; RefreshCommand.PropertyChanged -= Changed; }
     }
 }

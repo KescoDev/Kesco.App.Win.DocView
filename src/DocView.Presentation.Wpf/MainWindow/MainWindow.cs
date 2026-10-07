@@ -311,6 +311,8 @@ internal sealed partial class MainWindow : Window
         StateChanged += (_, _) => { if (archiveLoaded) UpdateState(); };
         PreviewKeyDown += async (_, e) =>
         {
+            if (closing) return;
+            if (contentSurface is { } surface && await surface.TryHandlePageNavigationAsync(e)) return;
             if (e.Key == Key.F5) { e.Handled = true; await ((AsyncUiCommand)refresh.Command).ExecuteAsync(); }
             if (e.Key == Key.F3) { e.Handled = true; await ((AsyncUiCommand)searchDocuments.Command).ExecuteAsync(); }
             if (e.Key == Key.F4) { e.Handled = true; if (groupingButton?.Command is AsyncUiCommand grouping) await grouping.ExecuteAsync(); }
@@ -437,6 +439,7 @@ internal sealed partial class MainWindow : Window
     }
     private void UpdateState()
     {
+        foreach (var child in documentWindows.Values.ToArray()) child.SetMessageDisplayActor(closing ? null : shell.OwnEmployeeId);
         contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
             workWindow is not null || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
         if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
@@ -478,7 +481,7 @@ internal sealed partial class MainWindow : Window
         contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
             stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null,
-            embeddedRuntime: editingResources as DocumentEditingRuntime);
+            embeddedRuntime: editingResources as DocumentEditingRuntime, hostCommands: true);
         if (contentSurface.InlineEditor is { } pane) workspace.ConfigureNavigationGuard(pane.PrepareNavigationAsync, logger);
         return contentSurface;
     }
@@ -674,14 +677,18 @@ internal sealed partial class MainWindow : Window
     {
         if (!CanOpenDocumentWork || !await workspace.PrepareNavigationAsync() || !CanOpenDocumentWork) return;
         var operation = documentWorkFactory!(shell.WorkEmployeeId!.Value); workViewModel = operation;
-        workWindow = new DocumentWorkWindow(operation, documentId, logger) { Owner = this };
-        workWindow.Closed += async (_, _) =>
-        {
-            await operation.DisposeAsync(); workWindow = null; workViewModel = null;
-            if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
-            UpdateState();
-        };
-        workWindow.Show(); UpdateState();
+        var view = new DocumentWorkWindow(operation, documentId, logger) { Owner = this }; workWindow = view;
+        var lifetime = new OwnedWindowLifetime(() => view.Completion, view.CloseOwnedAsync,
+            () => operation.RequiresOwnerRefresh, refresh =>
+            {
+                ownedWorkRefreshRequired |= refresh;
+                if (ReferenceEquals(workWindow, view)) workWindow = null;
+                if (ReferenceEquals(workViewModel, operation)) workViewModel = null;
+            }, RefreshOwnedWorkAsync, UpdateState);
+        documentWorkLifetime = lifetime; documentWorkObservation = ObserveDocumentWorkAsync(lifetime);
+        try { view.Show(); }
+        catch { await CloseDocumentWorkAsync(lifetime); throw; }
+        UpdateState();
     }
 
     /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
@@ -766,6 +773,7 @@ internal sealed partial class MainWindow : Window
             else if (catalogDialog is DocumentLinksWindow links) await links.CloseOwnedAsync();
             else catalogDialog?.Close();
             logger.LogDebug("Main window notification shutdown completed");
+            if (documentWorkLifetime is { } documentWork) await CloseDocumentWorkAsync(documentWork);
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }

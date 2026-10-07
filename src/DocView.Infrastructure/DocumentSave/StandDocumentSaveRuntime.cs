@@ -15,6 +15,9 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
 {
     private readonly StandDocumentPageRenderer renderer;
     private readonly ILogger logger;
+    private readonly DocumentSavePreparation preparation;
+    private readonly IDocumentSaveJournal journal;
+    private readonly IDocumentSaveStageVerifier staging;
     // One shared shutdown task protects cleanup ordering; a refused dirty close may be explicitly retried.
     private readonly object shutdownSync = new();
     private Task? shutdown;
@@ -22,11 +25,13 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
 
     private StandDocumentSaveRuntime(SimulatorDocumentContext context, StandDocumentSaveBoundary boundary,
         ProcessEditingArtifactProvider artifacts, DocumentEditingOwnerRegistry owners, DocumentAcquisitionEditingOwners acquisitionOwners, DocumentEditingAccessService access,
-        DocumentSaveCoordinator saves, DocumentSaveRemainders remainders, StandDocumentPageRenderer renderer, ILoggerFactory logging)
+        DocumentSaveCoordinator saves, DocumentSaveRemainders remainders, StandDocumentPageRenderer renderer, ILoggerFactory logging,
+        DocumentSavePreparation preparation, IDocumentSaveJournal journal, IDocumentSaveStageVerifier staging)
     {
         Context = context; Boundary = boundary; Artifacts = artifacts; EditingOwners = owners; EditingAccess = access;
         AcquisitionEditingOwners = acquisitionOwners;
         Saves = saves; Remainders = remainders; this.renderer = renderer; logger = logging.CreateLogger<StandDocumentSaveRuntime>();
+        this.preparation = preparation; this.journal = journal; this.staging = staging;
         CreationReview = new(boundary, logging.CreateLogger<DocumentCreationReviewService>());
         CreationTypes = new(boundary, logging.CreateLogger<DocumentCreationTypeService>());
         FaxCapture = new(boundary, logging.CreateLogger<DocumentFaxSaveCaptureService>());
@@ -38,6 +43,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
 
     /// <summary>Exact private catalog provenance required by every stand document/image/target read.</summary>
     public SimulatorDocumentContext Context { get; }
+    /// <summary>Whether early shutdown refusal leaves the save/recovery dependencies available for an explicit retry.</summary>
+    public bool IsOperational { get { lock (shutdownSync) return !disposed && !dependenciesStopping; } }
     /// <summary>Current stand admission/file/required-completion and private directory authority; never a native provider.</summary>
     public StandDocumentSaveBoundary Boundary { get; }
     /// <summary>Borrowed private source/picker/codec adapter, owned by this runtime after editing and viewing drain.</summary>
@@ -116,7 +123,8 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
                 logging.CreateLogger<DocumentSaveCoordinator>());
             renderer = new(boundary, context, provider, logging.CreateLogger<StandDocumentPageRenderer>());
             linked.Token.ThrowIfCancellationRequested();
-            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, acquisitionOwners, access, saves, remainders, renderer, logging);
+            var runtime = new StandDocumentSaveRuntime(context, boundary, provider, owners, acquisitionOwners, access, saves, remainders, renderer, logging,
+                preparation, journal, staging);
             try { logger.LogInformation("Standalone save runtime opened in {ElapsedMs} ms", watch.ElapsedMilliseconds); } catch { }
             return runtime;
         }
@@ -146,8 +154,10 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
     private async Task DrainAsync()
     {
         var watch = Stopwatch.StartNew();
+        await preparation.TransferStandSubsetsForShutdownAsync(journal, staging, CancellationToken.None).ConfigureAwait(false);
         await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);
         await EditingOwners.DisposeAsync().ConfigureAwait(false);
+        lock (shutdownSync) dependenciesStopping = true;
         var failures = new List<Exception>();
         try { await AcquisitionEditingOwners.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await FaxFixtures.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
@@ -155,7 +165,6 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         try { await Saves.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         await Remainders.TransferForShutdownAsync(CancellationToken.None).ConfigureAwait(false);
         try { await Remainders.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
-        lock (shutdownSync) dependenciesStopping = true;
         try { await renderer.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try { await Artifacts.DisposeAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         try

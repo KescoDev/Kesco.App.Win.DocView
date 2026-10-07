@@ -14,7 +14,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed class LookupWindow : Window, IOwnedLookupWindow
 {
     /// <summary>Shows this already owned dialog and completes only after its detached draft and controller lifetime close.</summary>
-    internal Task<string?> PickAsync() { Show(); return completion.Task; }
+    internal async Task<string?> PickAsync() { Show(); await shutdown.Completion; return result; }
     private readonly LookupViewModel controller;
     private readonly DataGrid available;
     private readonly ListBox selected;
@@ -22,18 +22,20 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
     private readonly TextBlock status;
     private readonly Button previous, next, choose, remove, apply;
     private readonly StackPanel flags;
-    private bool closing, allowClose;
-    private readonly TaskCompletionSource<string?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private bool closing;
+    private readonly SearchWindowShutdown shutdown;
+    private Task initial = Task.CompletedTask;
     private string? result;
     internal LookupWindow(LookupViewModel controller)
     {
+        shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         this.controller = controller; Title = "Выбор из справочника — " + controller.Kind; Width = 720; Height = 620; MinWidth = 500; MinHeight = 450; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Lookup.Window");
         var layout = new DockPanel { Margin = new Thickness(12) }; Content = layout;
         var filter = new DockPanel { Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(filter, Dock.Top); layout.Children.Add(filter);
         search = new TextBox { MaxLength = 300, Padding = new Thickness(4) }; AutomationProperties.SetAutomationId(search, "Lookup.Text");
         var find = Button("Найти", "Lookup.Search", () => controller.SearchAsync(search.Text)); DockPanel.SetDock(find, Dock.Right); filter.Children.Add(find); filter.Children.Add(search);
-        search.KeyDown += async (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; await controller.SearchAsync(search.Text); } };
+        search.KeyDown += async (_, e) => { if (!closing && e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; await controller.SearchAsync(search.Text); } };
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) }; AutomationProperties.SetAutomationId(status, "Lookup.Status"); footer.Children.Add(status);
         var actions = new WrapPanel(); footer.Children.Add(actions);
@@ -58,20 +60,22 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
         flags = new StackPanel(); DockPanel.SetDock(flags, Dock.Bottom); draft.Children.Add(flags);
         VirtualizingPanel.SetIsVirtualizing(selected, true); VirtualizingPanel.SetVirtualizationMode(selected, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(selected, new VirtualizationCacheLength(0)); ScrollViewer.SetCanContentScroll(selected, true);
         selected.SelectionChanged += (_, _) => { BuildFlags(); Update(); }; draft.Children.Add(selected);
-        controller.PropertyChanged += Changed; Loaded += async (_, _) => await controller.SearchAsync(""); Update();
+        controller.PropertyChanged += Changed;
+        Loaded += async (_, _) => { search.Focus(); initial = controller.SearchAsync(""); await initial; };
+        Closed += (_, _) => shutdown.NotifyClosed(); Update();
     }
     /// <summary>Opens an owned asynchronous dialog; the task completes only after its pending catalog load drains.</summary>
     internal static Task<string?> PickAsync(Window owner, LookupViewModel controller)
     {
         if (controller.Kind == LookupKind.DocumentType && controller.Format == LookupValueFormat.Types) return new TypeSelectionWindow(controller) { Owner = owner }.PickAsync();
-        var window = new LookupWindow(controller) { Owner = owner }; window.Show(); return window.completion.Task;
+        return new LookupWindow(controller) { Owner = owner }.PickAsync();
     }
     /// <summary>Lets the owning View await picker shutdown before releasing shared application services.</summary>
-    internal Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
+    internal Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
     Task IOwnedLookupWindow.CloseOwnedAsync() => CloseOwnedAsync();
     private Button Button(string caption, string id, Func<Task> action)
     { var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 5, 0) }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await action(); }; return button; }
-    private void Choose() { if (available.SelectedItem is LookupEntry item) controller.Add(item); }
+    private void Choose() { if (!closing && !controller.IsBusy && available.SelectedItem is LookupEntry item) controller.Add(item); }
     private void BuildFlags()
     {
         flags.Children.Clear(); if (controller.Format != LookupValueFormat.Types || selected.SelectedItem is not LookupSelection item) return;
@@ -80,17 +84,19 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
     }
     private void Changed(object? sender, PropertyChangedEventArgs e) => Update();
     private void Update()
-    { available.ItemsSource = controller.Items; status.Text = controller.Status; previous.IsEnabled = !controller.IsBusy && controller.Offset > 0; next.IsEnabled = !controller.IsBusy && controller.HasMore; choose.IsEnabled = !controller.IsBusy && available.SelectedItem is LookupEntry; remove.IsEnabled = selected.SelectedItem is LookupSelection; apply.IsEnabled = !closing; }
-    protected override async void OnClosing(CancelEventArgs e)
     {
-        base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        try { await controller.DisposeAsync(); controller.PropertyChanged -= Changed; }
-        finally
-        {
-            // Even an already drained controller must leave this closing callback
-            // before a second Close; WPF rejects reentrant window closure.
-            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
-            completion.TrySetResult(result);
-        }
+        if (closing) return;
+        available.ItemsSource = controller.Items; available.IsEnabled = !controller.IsBusy;
+        status.Text = controller.IsBusy ? "Загрузка справочника…" : controller.Items.Count == 0 && controller.Status.StartsWith("Справочник загружен", StringComparison.Ordinal) ? "Значения не найдены. Измените запрос." : controller.Status;
+        previous.IsEnabled = !controller.IsBusy && controller.Offset > 0; next.IsEnabled = !controller.IsBusy && controller.HasMore; choose.IsEnabled = !controller.IsBusy && available.SelectedItem is LookupEntry; remove.IsEnabled = selected.SelectedItem is LookupSelection; apply.IsEnabled = !closing;
+    }
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e); if (!e.Cancel) e.Cancel = !shutdown.RequestClose();
+    }
+    private async Task CleanupAsync()
+    {
+        closing = true; IsEnabled = false; controller.PropertyChanged -= Changed;
+        await Task.WhenAll(controller.DisposeAsync().AsTask(), initial);
     }
 }

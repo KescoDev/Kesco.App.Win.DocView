@@ -1,5 +1,10 @@
 # B09 — каталог, организация и справочники
 
+A-DEV-06: A-owned LookupWindow блокирует устаревший double-click при loading,
+показывает loading/empty feedback, задаёт фокус и дожидается actual Closed после
+однократного cleanup. [Результат и ограничения](../audits/agent-a-search-workflow-handoff.md).
+Публичный LookupViewModel contract и B-reserved Views этим не изменены.
+
 Current DIV-032 correction: [original full-path RPC assignment](catalog-resolve-pattern-restoration.md) supersedes historical unified resolve/date and no-settings-effect statements. Native source matching/effects stay server-owned; MVVM reconciles returned settings.
 
 Current DIV-031 correction: [original metadata RPC assignment](catalog-read-pattern-restoration.md) supersedes the historical own SQL/full display selection below. Original procedures/settings effects retained; client visual pagination stays lazy.

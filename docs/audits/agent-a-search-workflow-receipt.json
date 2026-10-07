@@ -1,0 +1,452 @@
+{
+    "Task":  "A-DEV-06",
+    "TaskSha":  "4389162b645047d40e255d83ac42652645d1ad80",
+    "OwnershipRevision":  8,
+    "SourceSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "TestedSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "ToolSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "TestSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+    "Status":  "CORRECTIONS_SCOPED_AND_SYNTHETIC_GUI_VERIFIED_HISTORICAL_F06_OPEN_REVIEW_PENDING",
+    "ReportPath":  "docs/audits/agent-a-search-workflow-handoff.md",
+    "AcceptedPickerBaseBlob":  "44797f398f35f81387274460dea12591b4f3d262",
+    "Build":  {
+                  "Configuration":  "Release",
+                  "SchemaVerificationRun":  false,
+                  "Errors":  0,
+                  "Warnings":  0
+              },
+    "Format":  {
+                   "Verified":  true,
+                   "Focused":  true
+               },
+    "FullGate":  {
+                     "OwnTestProcessGone":  true,
+                     "NewPassed":  14,
+                     "Passed":  1965,
+                     "NormalExit":  true,
+                     "FullUnfiltered":  true,
+                     "DeadlineSeconds":  900,
+                     "ElapsedSeconds":  300.75,
+                     "Executed":  1965,
+                     "SqlOptIn":  false,
+                     "SaveOptIn":  false,
+                     "NewRegressions":  14,
+                     "Skipped":  205,
+                     "NativeExitCode":  0,
+                     "Total":  2170,
+                     "OwnTestProcessId":  3436,
+                     "Failed":  0,
+                     "SourceSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559"
+                 },
+    "Gui":  {
+                "Success":  true,
+                "SourceSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+                "CheckpointSha":  "4b3341d1f833817c54f750d2b3ea510b44bc2981",
+                "ToolSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+                "Attempts":  4,
+                "PriorPreflightRefusals":  3,
+                "FirstFailurePreserved":  true,
+                "ApplicationStarted":  true,
+                "RuntimeOwnExitsApplicable":  true,
+                "NormalApplicationExit":  true,
+                "ApplicationExitCode":  0,
+                "OwnExitProven":  true,
+                "DecoderInstancesObserved":  0,
+                "Lease":  {
+                              "Acquired":  true,
+                              "CasesStarted":  1,
+                              "MutexReturned":  true,
+                              "StandReleaseSuccess":  true,
+                              "OwnExitProofs":  [
+                                                    {
+                                                        "OwnExitProven":  true,
+                                                        "ProcessStates":  [
+                                                                              {
+                                                                                  "Kind":  "Application",
+                                                                                  "Id":  18388,
+                                                                                  "ActualInstanceGone":  true,
+                                                                                  "IdentityKnown":  true
+                                                                              }
+                                                                          ],
+                                                        "Reason":  "ActualInstancesAbsent"
+                                                    }
+                                                ],
+                              "FirstFailureType":  null,
+                              "CleanupFailureType":  null
+                          },
+                "FreshEmptyInventories":  4,
+                "Checks":  [
+                               "latest-choice-new-window-refresh-edit-retained-query",
+                               "synchronous-picker-cancel-and-reopen",
+                               "owner-shutdown-drains-nested-picker"
+                           ],
+                "BeforeAfterPng":  null,
+                "AfterPng":  {
+                                 "File":  "SearchWorkflow/picker.png",
+                                 "Sha256":  "d8d698076b8bf7ede6af0e115401fa97613332e81dd081ffa7b268e56c628e99",
+                                 "Width":  616,
+                                 "Height":  588,
+                                 "Inspected":  true,
+                                 "Synthetic":  true,
+                                 "Committed":  false
+                             },
+                "CommandLinesPublished":  false,
+                "ProductionParity":  false
+            },
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "src/DocView.Presentation.Core/bin/Release/net10.0/DocView.Presentation.Core.dll",
+                                   "Sha256":  "1d307a91fb4bdfbc533c4a8347ca57e0d05341107e9e72cd5d31356b9601b3a8"
+                               },
+                               {
+                                   "File":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "77913c63e40436ec50190f9a2ba592e4ec89daf11a65ec0f136943731236aca3"
+                               },
+                               {
+                                   "File":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                                   "Sha256":  "ada16238cc8aeab7cac53bd20e13737eee776bf386755b72450687bbc4e5fc1f"
+                               }
+                           ],
+    "ArtifactHashes":  [
+                           {
+                               "File":  "a06-portable-full.trx",
+                               "Sha256":  "b49bdfb5729d1f22d82694b5e4e74f3555eb4b368e5cd0db0eb536f57c772c9a"
+                           },
+                           {
+                               "File":  "a06-portable-full-supervisor.json",
+                               "Sha256":  "278b782f20bc9edf355a5c5d290df8d396361cac7345bfe3562acbb16e3215d5"
+                           },
+                           {
+                               "File":  "lease-batch-receipt.json",
+                               "Sha256":  "bfd41f8e49f36c3a9182e9d9a72ee311f5745b9a2f9b929c4f7496fe1fa19ea1"
+                           },
+                           {
+                               "File":  "process-inventory.json",
+                               "Sha256":  "6bf7fac0afc99c2f78a3b475bc8025f7ac0c007dde04fd6313ac2264d4a8431c"
+                           },
+                           {
+                               "File":  "gui-ready/lease-batch-receipt.json",
+                               "Sha256":  "42a418b566e00394e47ef42eb92ebb654c6022656784092b54b41aaaf26361cd"
+                           },
+                           {
+                               "File":  "gui-ready/process-inventory.json",
+                               "Sha256":  "b30a88fe979c2da168f99cdc99c83fd9de73c751c4d809b7ebe68908ef5e32f1"
+                           },
+                           {
+                               "File":  "gui-ready/SearchWorkflow/result.json",
+                               "Sha256":  "f0f59102270e569f59b5481c191476c3ef76e4054993f14884d820312b9ae96b"
+                           },
+                           {
+                               "File":  "gui-ready/SearchWorkflow/owned-exit-observations.json",
+                               "Sha256":  "3a8c0a68e050a3e84743f2f96ad980a540776b8aef5c8cef4db9dc1e8ec0dfa0"
+                           },
+                           {
+                               "File":  "neighbor-fixed/lease-batch-receipt.json",
+                               "Sha256":  "d510ec4111c03380513ee346ef2476e627cdf33bf1f90f9b9729d6d777b20a64"
+                           },
+                           {
+                               "File":  "neighbor-fixed/SearchNeighborReadiness/result.json",
+                               "Sha256":  "d9c1979b1077ff69bdfe5df0bdb797dfcf7284cae82cbba1ee7b76e868198cbd"
+                           },
+                           {
+                               "File":  "neighbor-fixed/SearchNeighborReadiness/owner-command-state.json",
+                               "Sha256":  "e6aa0185df776d371885d43d9a60d06e4f4b34a8079662a4c8bdc456b67e0c4d"
+                           },
+                           {
+                               "File":  "neighbor-fixed/SearchNeighborReadiness/owned-exit-observations.json",
+                               "Sha256":  "f31fda32128e37d34a1f59402471e66fdd751a1508fc08ad3c7b2e0b54c7d5a0"
+                           },
+                           {
+                               "File":  "host-focus-control/lease-batch-receipt.json",
+                               "Sha256":  "3276c5a5e214c6c79c37cf4b4d994d50960c579e18dce782da276b9c868c4e30"
+                           },
+                           {
+                               "File":  "host-focus-control/process-inventory.json",
+                               "Sha256":  "add9269f788196e60e2ad4820689cdb13f5d79fbf6777723f85127247f4d164b"
+                           },
+                           {
+                               "File":  "host-focus-control/SearchNeighborReadiness/result.json",
+                               "Sha256":  "992b1dff75abea00bbefc4660863b043752e674f14bca334b1cbf2abf434bcaf"
+                           },
+                           {
+                               "File":  "host-focus-control/SearchNeighborReadiness/host-selection-observations.json",
+                               "Sha256":  "6a8b5305e952f1a6de40a725a174ad5ed5bed0a00970301fcf9503bdc35c176b"
+                           },
+                           {
+                               "File":  "host-focus-control/SearchNeighborReadiness/owned-exit-observations.json",
+                               "Sha256":  "e3bfbefddde2e834c3ce61a1cf612d4f190528f8dafb1f2236d806ac64eb094d"
+                           },
+                           {
+                               "File":  "host-focus-failure/SearchNeighborReadiness/host-selection-observations.json",
+                               "Sha256":  "e9104926e3d49afa3e0ca882b3e2fc6ad37f2477e93b724085c27f229e676211"
+                           },
+                           {
+                               "File":  "host-focus-failure/SearchNeighborReadiness/owner-command-failure.png",
+                               "Sha256":  "c4ae4b61cf019a08838d271a5b9179af6cc6d1be06cf3ac60f60d74855360550"
+                           }
+                       ],
+    "ProductionParityClaimed":  false,
+    "ReservedViewsChanged":  0,
+    "DatabaseSourceChanged":  false,
+    "HistoricalF06":  "OPEN_CURRENT_SYNTHETIC_FOCUS_DEPENDENT_REPRODUCTION_PRIVATE_TOOL_CORRECTION_NO_PRODUCT_FIX",
+    "HistoricalCatalogStartup":  "OPEN_REAL_CATALOG_WORKER_READ_NOT_EXERCISED_BY_SYNTHETIC_RUN",
+    "NeighborReadiness":  {
+                              "Success":  false,
+                              "ToolSha":  "64e34b3f2abfc97ce34048cb6e422d7a15c2f46a",
+                              "FirstFailedToolSha":  "4511eb7e3d7ea9d909a364bce406136655bc6488",
+                              "ChecksPassed":  [
+                                                   "membership-initial-read-cancel-actual-close",
+                                                   "F06-owner-selection-command-readiness-lookup-cancel"
+                                               ],
+                              "Failure":  "OwnerSharedAccessDisabledOnReopen",
+                              "CapturedState":  {
+                                                    "SelectedOwnerFolder":  false,
+                                                    "RefreshEnabled":  true,
+                                                    "SharedAccessEnabled":  false,
+                                                    "OpenMembership":  false,
+                                                    "OpenLookup":  false,
+                                                    "Utc":  "2026-10-07T07:01:40.5342722Z"
+                                                },
+                              "Lease":  {
+                                            "Acquired":  true,
+                                            "CasesStarted":  1,
+                                            "MutexReturned":  true,
+                                            "StandReleaseSuccess":  false,
+                                            "OwnExitProofs":  [
+                                                                  {
+                                                                      "OwnExitProven":  true,
+                                                                      "ProcessStates":  [
+                                                                                            {
+                                                                                                "Kind":  "Application",
+                                                                                                "Id":  12568,
+                                                                                                "ActualInstanceGone":  true,
+                                                                                                "IdentityKnown":  true
+                                                                                            }
+                                                                                        ],
+                                                                      "Reason":  "ActualInstancesAbsent"
+                                                                  }
+                                                              ],
+                                            "FirstFailureType":  "RuntimeException",
+                                            "CleanupFailureType":  null
+                                        },
+                              "OwnExitProven":  true,
+                              "NormalApplicationExit":  false,
+                              "ApplicationExitCode":  -1,
+                              "CauseEstablished":  false,
+                              "HistoricalF06Fixed":  false,
+                              "PriorToolFailurePreserved":  true,
+                              "PriorLeaseAccessDenialPreserved":  true,
+                              "RealCatalogWorkerReadTested":  false
+                          },
+    "HostFocusControl":  {
+                             "Success":  true,
+                             "ToolSha":  "1937b3bbfadb7848673f49dfd3b14d5a3622de0e",
+                             "InstrumentedFailedToolSha":  "cc137a263d1729f73db30de1adb85ef92c19a8dc",
+                             "ProductSha":  "58ff295fa9f03894bbc690ddfb5528dd29439559",
+                             "ProductSourceChanged":  false,
+                             "Checks":  [
+                                            "membership-initial-read-cancel-actual-close",
+                                            "F06-owner-selection-command-readiness-lookup-cancel",
+                                            "owner-shutdown-drains-open-lookup"
+                                        ],
+                             "Intervention":  "ExplicitOwnedTreeItemSetFocusBeforeSelect",
+                             "ApplicationExitCode":  0,
+                             "NormalApplicationExit":  true,
+                             "OwnExitProven":  true,
+                             "Lease":  {
+                                           "Acquired":  true,
+                                           "CasesStarted":  1,
+                                           "MutexReturned":  true,
+                                           "StandReleaseSuccess":  true,
+                                           "OwnExitProofs":  [
+                                                                 {
+                                                                     "OwnExitProven":  true,
+                                                                     "ProcessStates":  [
+                                                                                           {
+                                                                                               "Kind":  "Application",
+                                                                                               "Id":  18900,
+                                                                                               "ActualInstanceGone":  true,
+                                                                                               "IdentityKnown":  true
+                                                                                           }
+                                                                                       ],
+                                                                     "Reason":  "ActualInstancesAbsent"
+                                                                 }
+                                                             ],
+                                           "FirstFailureType":  null,
+                                           "CleanupFailureType":  null
+                                       },
+                             "HistoricalF06Fixed":  false,
+                             "FailurePreserved":  true,
+                             "SharedToolsChanged":  false,
+                             "AclChanged":  false,
+                             "CurrentShellSession":  3,
+                             "PeerUnreadableCodexSession":  2,
+                             "CurrentShellElevated":  false,
+                             "OsLastBootUtc":  "2026-10-07T00:35:07.5000000Z",
+                             "UpdateCausationEstablished":  false,
+                             "ReportPath":  "docs/audits/agent-a-search-host-diagnostic.md"
+                         },
+    "Corrections":  {
+                        "Task":  "A06-R1/R2",
+                        "CoordinatorSha":  "edd4c06dde984cbed0c5df99c7fd160ac54e0198",
+                        "OwnershipRevision":  8,
+                        "SourceSha":  "000c684eac015361b30826c38c152dfcedf0408f",
+                        "TestedSha":  "000c684eac015361b30826c38c152dfcedf0408f",
+                        "TestSha":  "000c684eac015361b30826c38c152dfcedf0408f",
+                        "ToolSha":  "6f7c45040270a7ed27e7350db261b48f1bae26ce",
+                        "Status":  "CORRECTED_SCOPED_AND_CONNECTED_SYNTHETIC_GUI_VERIFIED_REVIEW_PENDING",
+                        "ReportPath":  "docs/audits/agent-a-search-workflow-corrections.md",
+                        "ReportShaMethod":  "Publication commit touching ReportPath; no self-hash",
+                        "Build":  {
+                                      "Configuration":  "Release",
+                                      "Errors":  0,
+                                      "Warnings":  0,
+                                      "SchemaVerificationRun":  false
+                                  },
+                        "Format":  {
+                                       "Focused":  true,
+                                       "Verified":  true
+                                   },
+                        "AffectedRegression":  {
+                                                   "Total":  47,
+                                                   "Executed":  47,
+                                                   "Passed":  47,
+                                                   "Failed":  0,
+                                                   "Skipped":  0,
+                                                   "NewOwnerRegressions":  11,
+                                                   "NativeExitCode":  0,
+                                                   "FullUnfiltered":  false,
+                                                   "SqlOptIn":  false,
+                                                   "TrxFile":  "a06-r1r2-final-focused.trx",
+                                                   "TrxSha256":  "c99462832b6b8ef4697957c9b0020388b40ace5a761a8959a0ef5ed032e99759"
+                                               },
+                        "Gui":  {
+                                    "Success":  true,
+                                    "Checks":  [
+                                                   "membership-close-releases-owner",
+                                                   "normal-document-work-close-releases-owner",
+                                                   "owner-shutdown-joins-work-and-folder-child"
+                                               ],
+                                    "ApplicationId":  1912,
+                                    "ApplicationExitCode":  0,
+                                    "NormalApplicationExit":  true,
+                                    "OwnExitProven":  true,
+                                    "FreshEmptyInventories":  4,
+                                    "Lease":  {
+                                                  "Acquired":  true,
+                                                  "CasesStarted":  1,
+                                                  "MutexReturned":  true,
+                                                  "StandReleaseSuccess":  true,
+                                                  "OwnExitProofs":  [
+                                                                        {
+                                                                            "OwnExitProven":  true,
+                                                                            "ProcessStates":  [
+                                                                                                  {
+                                                                                                      "Kind":  "Application",
+                                                                                                      "Id":  1912,
+                                                                                                      "ActualInstanceGone":  true,
+                                                                                                      "IdentityKnown":  true
+                                                                                                  }
+                                                                                              ],
+                                                                            "Reason":  "ActualInstancesAbsent"
+                                                                        }
+                                                                    ],
+                                                  "FirstFailureType":  null,
+                                                  "CleanupFailureType":  null
+                                              },
+                                    "DecoderInstancesObserved":  0,
+                                    "DatabaseWritePerformed":  false,
+                                    "ArtifactDirectory":  "docview-a06-r1r2-gui-retry-42be59d4f7c54fabb1a5fd7c483057bc",
+                                    "Screenshot":  {
+                                                       "File":  "SearchOwnerCorrections/owned-folder-child.png",
+                                                       "Width":  470,
+                                                       "Height":  201,
+                                                       "Inspected":  true,
+                                                       "Committed":  false,
+                                                       "MatchedParityClaimed":  false
+                                                   }
+                                },
+                        "PreservedFailedCases":  [
+                                                     {
+                                                         "ArtifactDirectory":  "docview-a06-r1r2-gui-free-57d68b90916a4044a358a9df89199027",
+                                                         "Cause":  "HiddenToolbarSelector",
+                                                         "ToolSha":  "483a72ae6eaa0ea68530e474286aa7eaf2a3813a",
+                                                         "StandReleaseSuccess":  false,
+                                                         "OwnExitProven":  true,
+                                                         "LeaseSha256":  "4e40d21af26771606fe58fcf4d4e2821fe78147dc58023b303d8b9dbb4371eef"
+                                                     },
+                                                     {
+                                                         "ArtifactDirectory":  "docview-a06-r1r2-gui-menu-2867d04bf4fd412c829dcbc3af7578ac",
+                                                         "Cause":  "WorkCommandDisabledOnReopen",
+                                                         "ToolSha":  "018951288a90d141cc0bedd1e1447f5db502db91",
+                                                         "StandReleaseSuccess":  false,
+                                                         "OwnExitProven":  true,
+                                                         "LeaseSha256":  "f17a4902d77b5e8515ae2701fe5598a6cdecaa1d1b75d5eeb7bda33798239fec"
+                                                     },
+                                                     {
+                                                         "ArtifactDirectory":  "docview-a06-r1r2-gui-focus-7c1b1420997d40a7b5c14d7616bdf70a",
+                                                         "Cause":  "RowPeerCannotFocus",
+                                                         "ToolSha":  "ff19bea52e935fe44920053b6c375066a15532a1",
+                                                         "StandReleaseSuccess":  false,
+                                                         "OwnExitProven":  true,
+                                                         "LeaseSha256":  "81319e6f7676f3e761ecfca34e4d86a031775358004fc2ec62db33ba7429985e"
+                                                     },
+                                                     {
+                                                         "ArtifactDirectory":  "docview-a06-r1r2-gui-final-151156d829ec405cb8473a029dbf1cc8",
+                                                         "Cause":  "CurrentWorkRowAbsent",
+                                                         "ToolSha":  "000c684eac015361b30826c38c152dfcedf0408f",
+                                                         "StandReleaseSuccess":  false,
+                                                         "OwnExitProven":  true,
+                                                         "LeaseSha256":  "08a60ac9fe563a67a7c88bddb65fe09fb72df6fa8ad333e10c08efea403988d9"
+                                                     }
+                                                 ],
+                        "PostToolCorrectionPreflightRefusals":  2,
+                        "PreflightBlockedProcess":  17024,
+                        "PreflightFailureMeaning":  "Unreadable process classification; lease was available; GUI use unestablished",
+                        "BinaryFingerprints":  [
+                                                   {
+                                                       "File":  "src/DocView.Presentation.Core/bin/Release/net10.0/DocView.Presentation.Core.dll",
+                                                       "Sha256":  "f47def2d582277365b982d9fdc658f4039f68653d41482aa6267f0a5af33b24b"
+                                                   },
+                                                   {
+                                                       "File":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                                       "Sha256":  "f4a442c3fa02e65d8ddf2e14a4e4eb38c280084cbbe07cc8b8c15d3e71d3b430"
+                                                   },
+                                                   {
+                                                       "File":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                                                       "Sha256":  "c0f8fbb441eb7355543d001a6042c6c846660b8531d62a77214d99d5f7015b48"
+                                                   }
+                                               ],
+                        "ArtifactHashes":  [
+                                               {
+                                                   "File":  "lease-batch-receipt.json",
+                                                   "Sha256":  "d85439e9e48022dbc33f1a9b59310c4fa953da47cccc0b8314933486a4ada0f9"
+                                               },
+                                               {
+                                                   "File":  "process-inventory.json",
+                                                   "Sha256":  "373e5cbb97142d3364296fee0ffd90ed50de550da3937233b6f28d2c104fdf8c"
+                                               },
+                                               {
+                                                   "File":  "SearchOwnerCorrections/result.json",
+                                                   "Sha256":  "8676600bd85ad458b17fc87c16d4f18d5f3c3277f9af8741f2c601c9342f0484"
+                                               },
+                                               {
+                                                   "File":  "SearchOwnerCorrections/owned-exit-observations.json",
+                                                   "Sha256":  "68436721f645afbfda412b5ceae7aeb1590f05543dee73cf170d4a8b0685fb57"
+                                               },
+                                               {
+                                                   "File":  "SearchOwnerCorrections/owned-folder-child.png",
+                                                   "Sha256":  "23519a205be44cc29278dd6d95aa1c0f9fbe565b85620138a4225622dd1ce112"
+                                               }
+                                           ],
+                        "ReservedViewsChanged":  0,
+                        "DatabaseSourceChanged":  false,
+                        "SharedToolsChanged":  false,
+                        "ProductionParityClaimed":  false,
+                        "HistoricalF06Fixed":  false,
+                        "RealCatalogWorkerColdReadExercised":  false,
+                        "FoundAlternativeGuiEntryVerified":  false,
+                        "CoordinatorAccepted":  false
+                    },
+    "CurrentSourceSha":  "000c684eac015361b30826c38c152dfcedf0408f"
+}

@@ -40,6 +40,7 @@ internal sealed class SearchQueryReviewWindow : Window
         });
         yes.Click += (_, _) => { accepted = controller.NeedsConfirmation; Close(); };
         no.Click += (_, _) => Close();
+        Loaded += (_, _) => no.Focus();
         controller.PropertyChanged += Changed;
         Closed += (_, _) => { controller.PropertyChanged -= Changed; completion.TrySetResult(accepted && controller.NeedsConfirmation); };
     }

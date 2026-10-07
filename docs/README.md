@@ -29,6 +29,39 @@ apphosts и общий private .NET runtime; это ранняя упаковк�
 описывает единый снимок, отдельное владение файлами и исходный full RPC;
 подготовка остатка не означает право на автоматическую замену источника.
 
+[A-DEV-01 desktop assignment](features/agent-a-b13-subset-desktop-assignment.md),
+[проверки](features/agent-a-b13-subset-desktop-validation.md) и
+[текущий handoff](audits/agent-a-main-development-handoff.md) описывают новый
+standalone UI выбора страниц, остатка, независимой копии и точного восстановления.
+[Кандидаты новых форм](ui-handoff/agent-a-ready-forms.md) не расширяют резерв Б.
+
+[A-DEV-02 existing rendition / printed replacement](features/agent-a-existing-rendition-desktop-assignment.md),
+[проверки](features/agent-a-existing-rendition-desktop-validation.md) и
+[handoff](audits/agent-a-existing-rendition-desktop-handoff.md) описывают local
+import в документ actual complete receipt, явную замену всех изображений формы,
+affected draft review и exact recovery. B13 остаётся InProgress; native gates
+и whitelist Б не расширяются.
+
+[A-DEV-03 главный workspace](features/agent-a-main-workspace-assignment.md),
+[валидация](features/agent-a-main-workspace-validation.md) и
+[handoff](audits/agent-a-main-workspace-handoff.md) описывают compact content,
+пять разделителей, manual profile/viewport fitting, ready commands и отдельный
+учёт historical resize/SharedAccess flakiness. Резерв 42 views Б не расширяется.
+
+[A-DEV-04 connected image workflow assignment](features/agent-a-image-workflow-assignment.md)
+defines the standalone target/edit/save/delete scope. It does not activate
+native save/deletion or transfer new forms to B; its historical49-view reserve
+is superseded by the active revision5 ownership.
+[A-DEV-04 executor handoff](audits/agent-a-image-workflow-handoff.md) records the
+connected local/UNC SaveAll/replacement/deletion and exact lost-response recovery,
+test receipts, retained source/history, known cold-start limitation and native gates.
+[A-DEV-05 composition analysis and implementation order](features/agent-a-workspace-composition-assignment.md)
+records the completed available main/child toolbar, upper variants/signatures,
+message display facts and bounded local audit-card work; revision5 applies.
+[A-DEV-05 executor handoff](audits/agent-a-desktop-completion-handoff.md) records
+exact source/test/tool snapshots, scoped tests and leased GUI, ready Views,
+retained first failures and open cold/production limitations.
+
 [Аудит DIV/DataAccess-контрактов](audits/div-dataaccess-contracts.md)
 содержит нарушения/неподтверждённые границы, индивидуальную инвентаризацию и
 source-based задачи восстановления. Предыдущий `StandVerified` не доказывает

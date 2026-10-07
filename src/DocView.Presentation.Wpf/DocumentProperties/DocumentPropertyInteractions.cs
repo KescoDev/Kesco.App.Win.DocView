@@ -52,6 +52,12 @@ internal sealed class DocumentPropertyInteractions(Func<Window> owner, CatalogBr
     /// <inheritdoc />
     public Task OpenDocumentAsync(DocumentReadContext context, int documentId, CancellationToken token) => openDocument(context, documentId, token);
     /// <inheritdoc />
+    public Task<bool> ShowAuditAsync(DocumentPropertyAuditCard card, CancellationToken token) => OnUi(async () =>
+    {
+        token.ThrowIfCancellationRequested(); var window = new DocumentPropertyAuditWindow(card) { Owner = owner() };
+        var shown = window.ShowOwnedAsync(); await OwnedWindowRequest.ObserveAsync(window, shown, token); return true;
+    });
+    /// <inheritdoc />
     public async Task<DocumentPropertyLabels> ReadLabelsAsync(DocumentPropertySnapshot original, int typeId, CancellationToken token)
     {
         var type = catalog.TypeNamesAsync([typeId], token);
