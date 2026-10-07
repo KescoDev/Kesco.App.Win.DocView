@@ -1,0 +1,136 @@
+{
+    "Version":  1,
+    "Assignment":  "A-B15-B18-01",
+    "Branch":  "codex/agent-a-b15-b18",
+    "ValidatedSourceSha":  "01a7f677185d99ec69cbe6645e07d5c7349858d2",
+    "ValidatedSourceTree":  "5bc5814b423822d3e6601e6f2f9e138ccd250277",
+    "ProductAndTestContentSha":  "a7ea22293c0483a45602d685726d1a9fed675154",
+    "ObservedUtc":  "2026-10-07T19:09:08.6823728Z",
+    "Status":  "IndependentImplementedAndFixtureVerified",
+    "BlanketCompleted":  false,
+    "SharedWiringApplied":  false,
+    "ConnectedB13B14Accepted":  false,
+    "ProductionAccepted":  false,
+    "NativeTransportExecuted":  false,
+    "SqlExecuted":  false,
+    "ArchiveMutation":  false,
+    "SchemaChecksRun":  false,
+    "ColumnChecksRun":  false,
+    "FullSizeCacheEnabled":  false,
+    "RegistryAndDivEdits":  "B-owned; pending exact integration request",
+    "ImplementedRows":  [
+                            "B15.01",
+                            "B16.01",
+                            "B17.01",
+                            "B18.01"
+                        ],
+    "UnitTests":  {
+                      "Passed":  54,
+                      "Failed":  0,
+                      "Skipped":  0,
+                      "ExitCode":  0,
+                      "TrxSha256":  "FCF42F686C7FD0E3AA671B85F5950C9B722F779F9B8A6B31FC80D2346C91C323",
+                      "EvidenceDirectory":  "docview-b15-b18-tests-65d620d4ec374b35bbbeb577d0316d07"
+                  },
+    "Build":  {
+                  "GuiProofExitCode":  0,
+                  "SupervisorExitCode":  0,
+                  "Warnings":  0,
+                  "Errors":  0,
+                  "SkipPublishedWorkers":  true
+              },
+    "FocusedFormatAndVerifyPassed":  true,
+    "Gui":  {
+                "Success":  true,
+                "NormalExit":  true,
+                "NativeExitCode":  0,
+                "ActualExit":  true,
+                "ForcedCleanup":  false,
+                "DeadlineSeconds":  60,
+                "AggregateChecks":  8,
+                "WindowCount":  7,
+                "ActualWindowsClosed":  7,
+                "ManagedBinarySha256":  {
+                                            "DocView.B15B18.GuiProof.dll":  "862B40EA87ED2D5FDD52EF29A43EE3D846029F7C3121F6A3E5D42FB68F240AB8",
+                                            "DocView.Domain.dll":  "B840F85E4424454EAB9C23B50F84D54D70B8861429AA4673A11964EB2EA21268",
+                                            "DocView.Application.dll":  "A1CBC7FF38CCAE02925AEB5143D6F28374F4679BA2EFFD5F6212C91022DBD71E",
+                                            "DocView.Infrastructure.dll":  "F06C1E84F9004E7D4782E2061406064661BF0E0828AE975E8ED5BF60C2B3A11C",
+                                            "DocView.Persistence.SqlServer.dll":  "D79D1EE21836A6A492E77D82A4872D5A37B804CB95EFDB23307DB449D64E4DDA",
+                                            "DocView.DataAccess.dll":  "8493F8E8481C3D1DF0C7FF9A8022C20CCB91168DA3AECAD588602E453B973A1C",
+                                            "DocView.Presentation.Core.dll":  "81617D40C0815C66923D2B7CE8C122E89A1A2B7B9F27B7426B503B72CFD4838D",
+                                            "DocView.Presentation.Wpf.dll":  "FABE1CF430E3B197BE4C141F625727279558B6EE9846E7BCA0A8BAB8505091CC",
+                                            "DocView.Simulation.dll":  "18D9B46F17215F3D62EDEEAEFE824202E5902D5F728CB39F0092E09A46EFCCA7",
+                                            "DocView.Imaging.Contracts.dll":  "C07AC273496C37940F13AC75A4B30A069BD2C5E78EBBC13DD8182121DE2DE307"
+                                        },
+                "AppHostSha256":  "673D461608F2D83FF93E577EC5C5372CA4A28660B97B10A51313CAA90B8DA88B",
+                "EvidenceDirectory":  "docview-b15-b18-gui-3851f96d70ee4ccf97b41fe394f2b68a"
+            },
+    "Guard":  {
+                  "Commit":  "438ee53",
+                  "GitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                  "Sha256":  "69C4B911D4ADB8A4B2C11A3867A0E9F33A939E2CC8F971FA4100D825C503B994",
+                  "Lease":  "Local\\DocView.AgentAB.StandLease",
+                  "Acquired":  true,
+                  "Returned":  true,
+                  "ReleaseSuccess":  true,
+                  "InventoryReadable":  true,
+                  "Reusable":  true,
+                  "KnownIdentityCount":  4,
+                  "RelevantSurvivorOrForeignConflictCount":  0,
+                  "ForcedSupervisorCleanup":  false
+              },
+    "IndependentPdf":  {
+                           "Capability":  "Synthetic fixture; not document fidelity or UDC/PDF24",
+                           "Parser":  "PdfPig 0.1.16",
+                           "Verified":  true,
+                           "Pages":  3,
+                           "SourcePageOrder":  [
+                                                   3,
+                                                   1,
+                                                   2
+                                               ],
+                           "CopiesIntent":  2,
+                           "AnnotationsIntentLabelVerified":  true
+                       },
+    "FirstFailures":  [
+                          {
+                              "Kind":  "UnitContract",
+                              "SourcePhase":  "Mail audit correlation fixture",
+                              "Passed":  50,
+                              "Failed":  1,
+                              "ExceptionType":  "DeliveryRefusalException",
+                              "Cause":  "Fixture assigned duplicate LogEmail IDs; production duplicate refusal preserved",
+                              "Resolution":  "Allocate distinct synthetic insert IDs",
+                              "EvidenceDirectory":  "docview-b15-b18-tests-65ab7197b6884992b63177455dbb3502"
+                          },
+                          {
+                              "Kind":  "Gui",
+                              "SourceSha":  "2a9dc85a3047859aad90078d84fd826858372bdc",
+                              "Phase":  "Fax",
+                              "ExceptionType":  "InvalidOperationException",
+                              "NativeExitCode":  1,
+                              "ForcedCleanup":  false,
+                              "ObservedWindowsClosed":  5,
+                              "WindowCount":  6,
+                              "Success":  false,
+                              "Resolution":  "Await routed UIA action; drain failure windows; preserve typed assertion code",
+                              "EvidenceDirectory":  "docview-b15-b18-gui-24dde628f5f04a9e94068d151ee62d7f"
+                          }
+                      ],
+    "Remaining":  [
+                      "B-owned shared menu/startup/node/IPC wiring and actual finished-borrow/save bridges",
+                      "EWS 2010 SP1/2013 native transport/subscriptions/mailbox/auth/test scope/attachment reads/primary-address policy/reply-forward",
+                      "Native Windows print driver supervisor/rendering fidelity/EForm/printer enumeration/UDC callback/type profile/connected Return/PDF24 capability",
+                      "B13 actual import and fax contact/association/save acceptance",
+                      "Supervised network-file adapter for remote scanner/fax roots",
+                      "Scanner replacement specification/DIV/hardware protocol/device UI",
+                      "Native fax folder/operator/server/audit/telephony contract; B15 resend MarkResend completion",
+                      "B-owned DIV publication and qualified registry update"
+                  ],
+    "IntegrationRequest":  "docs/features/b15-b18/integration-request.md",
+    "Publication":  {
+                        "Refspec":  "HEAD:refs/heads/codex/agent-a-b15-b18",
+                        "ForceAllowed":  false,
+                        "ResolveExactHandoffCommit":  "Pin the verified published commit containing this receipt; later handoff commit changes documentation only"
+                    }
+}

@@ -1,0 +1,67 @@
+using System.Collections.Immutable;
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Owned local compose draft with legacy from/to/subject/body/attachment composition and explicit send/receipt.</summary>
+public sealed class MailComposeViewModel : OwnedFeatureViewModel
+{
+    private readonly MailWorkflow workflow;
+    private readonly int actorId;
+    private readonly ImmutableArray<MailRecipient> contacts;
+    private MailDraft? captured;
+    /// <summary>Configured sender choices; preparation still rechecks actual mailbox authorization.</summary>
+    public ImmutableArray<MailRecipient> Senders { get; }
+    /// <summary>Selected sender; changing it cannot mutate an external primary address.</summary>
+    public MailRecipient Sender { get; set; }
+    /// <summary>Local bounded address input; captured contacts retain their original Person/subordinate association.</summary>
+    public string To { get; set; }
+    /// <summary>Local subject input; never diagnostic text.</summary>
+    public string Subject { get; set; } = "";
+    /// <summary>Local HTML body input; rich editor integration is separate from browser page execution.</summary>
+    public string HtmlBody { get; set; } = "";
+    /// <summary>Immutable B14 capture; selecting a different subset creates a replacement capture before send.</summary>
+    public OutputSelection Attachments { get; set; }
+    /// <summary>Creates a compose owner for one operator and an actual selected attachment capture.</summary>
+    public MailComposeViewModel(MailWorkflow workflow, int actorId, ImmutableArray<MailRecipient> senders,
+        ImmutableArray<MailRecipient> contacts, OutputSelection attachments)
+    {
+        if (actorId <= 0 || senders.IsDefaultOrEmpty || contacts.IsDefault) throw new ArgumentException("Compose context is required.");
+        this.workflow = workflow; this.actorId = actorId; Senders = senders; this.contacts = contacts;
+        Sender = senders[0]; To = string.Join("; ", contacts.Select(x => x.Address)); Attachments = attachments;
+    }
+    /// <summary>Freezes a new capture only after explicit send; changing fields after an unknown result cannot silently resend it.</summary>
+    public Task SendAsync()
+    {
+        if (IsBusy || captured is not null) return Task.CompletedTask;
+        if (To is null || To.Length > 40000) { Status = "Проверьте адресатов."; Changed(); return Task.CompletedTask; }
+        var recipients = To.Split([';', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(address => contacts.FirstOrDefault(x => x.Address.Equals(address, StringComparison.OrdinalIgnoreCase)) ?? new MailRecipient(address, ""))
+            .ToImmutableArray();
+        if (!Senders.Contains(Sender)) { Status = "Выберите разрешённого отправителя."; Changed(); return Task.CompletedTask; }
+        var draft = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments);
+        if (!draft.IsValid()) { Status = "Проверьте адресатов, тему и вложения."; Changed(); return Task.CompletedTask; }
+        captured = draft;
+        return RunAsync(async token => Display(await workflow.SendAsync(draft, token), "Почтовый сервер принял письмо."));
+    }
+    /// <summary>Queries the same captured UID; never sends another letter.</summary>
+    public Task ReconcileAsync() => captured is null ? Task.CompletedTask : RunAsync(async token =>
+        Display(await workflow.ReconcileAsync(captured.IntentId, actorId, token), "Почтовый сервер принял письмо."));
+    /// <summary>Starts a distinct draft only after a known no-send refusal; Unknown/Accepted cannot authorize resend.</summary>
+    public void BeginNewDraft()
+    {
+        if (IsBusy || Receipt?.State != DeliveryState.NotStarted) return;
+        captured = null; Receipt = null; Status = ""; Changed();
+    }
+
+    /// <summary>Replaces only selected flags; page/source identities and captured rights remain unchanged.</summary>
+    public void SelectAttachments(IEnumerable<Guid> itemIds)
+    {
+        if (IsBusy || captured is not null) return;
+        var ids = itemIds.Take(101).ToHashSet();
+        if (ids.Count > 100 || ids.Any(id => !Attachments.Items.Any(x => x.CapturedFacts.ItemId == id))) return;
+        Attachments = Attachments with { Items = [.. Attachments.Items.Select(x => x with { IsSelected = ids.Contains(x.CapturedFacts.ItemId) })] };
+        Changed();
+    }
+}
