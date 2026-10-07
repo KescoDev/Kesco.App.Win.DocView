@@ -1,7 +1,6 @@
 # Agent A — START HERE
-
-**WAITING_FOR_B_MERGE_VALIDATION.** Рабочая ветка codex/agent-a-legacy-ie. Последнее поручение пользователя: после merge проверяет **Б**, А ждёт и не занимает стенд. Новые IE/product/tools изменения пока не начинать.
-
-Merge source: e83cb9abffdc8103ef4ddd39bf558238281129d5. Guard priority: 438ee5392d9394294ae77020039fe8a1b55f81d8. [Review](../../audits/merge-validation-2026-10-07/guard-priority-merge-review.md). A-IE-01 интегрирован как POC: реальная Legacy navigation/resource policy и IWA остаются BLOCKED.
-
-Получить обновления своей ветки обычным fetch/fast-forward при чистой копии; dirty/untracked/старые worktrees сохранить, не reset/clean/force. Удалённые refs не воссоздавать. После принятого MERGE-VAL-03 координатор выдаст новую общую базу/ветку и единый пакет B15–B18. Сейчас этот пакет НЕ активен.
+ACTIVE: [A-B15-B18-01](../../tasks/agent-a-b15-b18.md). Новая ветка `codex/agent-a-b15-b18`.
+Последнее поручение пользователя 07.10.2026 20:01 МСК отменяет WAITING_FOR_B и прежний запрет выдачи пакетов. [Переход, контракты и ownership](../../tasks/parallel-b13-b18-2026-10-07.md).
+Один пакет B15–B18, без остановок после подэтапов. Б выполняет scoped MERGE-VAL-03 и B13–B14, затем локально объединяет готовые результаты в своей ветке.
+А не меняет B13/B14/shared composition/Guard; новые feature files и integration-request по заданию. Общий изменяемый стенд последовательно, при проверке merge приоритет Б.
+Сохранить старую local/untracked работу, не reset/clean/force. Push только HEAD:refs/heads/codex/agent-a-b15-b18. Handoff docs/audits/agent-a-b15-b18-handoff.md + .json. Реальные внешние интеграции отдельно от simulator.

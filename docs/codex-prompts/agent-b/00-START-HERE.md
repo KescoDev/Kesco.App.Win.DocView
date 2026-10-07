@@ -1,9 +1,7 @@
 # Agent B — START HERE
-
-**ACTIVE: MERGE-VAL-03.** После merge проверку выполняет Б по прямому поручению пользователя. [Задание и команды](../../tasks/post-merge-guard-validation-2026-10-07.md).
-
-Tested source строго e83cb9abffdc8103ef4ddd39bf558238281129d5, tree 34752a7af1c712e7219aae8be5b126b829325e8e, clean detached validation worktree. Рабочая/reporting ветка codex/agent-b-merge-fixes. Бывший 438ee53 — приоритетная версия Guard, но НЕ цель post-merge проверки. А ждёт; shared SQL/archive сценарии последовательно, Local/session guards сохраняются.
-
-Fresh build, один full run и применимые native/SQL/UNC/IE regression gates; не менять исходники или ослаблять проверки ради PASS. Отчёт docs/audits/merge-validation-2026-10-07/agent-b-merged-guard-validation.md + .json. Обычный push HEAD:refs/heads/codex/agent-b-merge-fixes. Не push integration/main/старые refs, не reset/clean/force.
-
-После SUCCESS и review — новая ветка и единый пакет B13–B14. До проверки его не начинать.
+ACTIVE TWO TASKS. Новая ветка `codex/agent-b-b13-b14`.
+1. [MERGE-VAL-03 scoped](../../tasks/post-merge-guard-validation-2026-10-07.md): только изменения e83cb9ab, полный suite отменён; сохранить уже готовый exact-SHA результат.
+2. [B-B13-B14-01](../../tasks/agent-b-b13-b14.md): весь доступный остаток B13/B14, затем локальное объединение готовой ветки А и проверка стыков.
+[Переход, контракты, ownership, локальный merge и push](../../tasks/parallel-b13-b18-2026-10-07.md) — обязательный порядок. Оба задания назначены сразу; новой команды между ними не ждать.
+Обычным merge перенести свою готовую локальную validation работу в новую ветку, сохранив новые задания. После публикации А merge его exact SHA в свою Б-ветку; conflicts разрешать по ownership, Guard438ee53 priority сохраняется. Push только HEAD:refs/heads/codex/agent-b-b13-b14; не integration/main/A.
+Старое ожидание/запрет новых веток и full-run требование отменены пользователем. Результат исходного merge пока не принят. Сохранность local work/DB/originals, finite supervisors/owned exits и честные runtime limitations остаются обязательными.
