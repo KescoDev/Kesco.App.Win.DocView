@@ -148,3 +148,10 @@ source transfer. Оба агента ждут следующего разреш�
 Эта запись заменяет ожидание revision7. А выполняет [связный поиск/выбор/закрытие](agent-a-search-workflow-8h.md), Б — [адаптацию 30 готовых диалогов](agent-b-dialog-adaptation-8h.md). Около8 часов каждому, без искусственных тестовых повторов.
 SearchDocumentPickerWindow.cs передан А exact accepted B blob 44797f398f35f81387274460dea12591b4f3d262 из651c11c; manifest search-picker-transfer-2026-10-07.json. А исправляет BUI04-A-CLOSE-01, сохраняя visual diff. Б больше не меняет picker. Остальные30 exact Views снова активны для visual-only Б; А не меняет их и их публичные contracts. B-only helper/инструменты не трогать А; Б не меняет Core/поведение/инструменты А.
 Transfer применяется только к ветке А. В integration обновляются только coordinator documents, product integration/production acceptance не выполняются. LegacyParityVisuals/CommandIcons, B14/browser/DB/shared-stand gates сохраняются. Все screenshots/evidence bundles исключаются из integration/main.
+
+
+## Review A-DEV-06 — 07.10.2026
+
+[Review](../audits/agent-a-search-workflow-review-2026-10-07.md) candidate `4b3341d1f833817c54f750d2b3ea510b44bc2981`, source/tested `58ff295fa9f03894bbc690ddfb5528dd29439559`: BUI04-A-CLOSE-01 закрыт по source review, A-DEV-06 целиком CHANGES_REQUESTED / GUI_BLOCKED.
+А выполняет единый [correction A06-R1/R2](agent-a-search-workflow-review-followup.md): owner-state cleanup при ошибке закрытия и наблюдение DocumentWork shutdown outcome при обычном user-close. После narrow fix только affected regression/scoped build, не повторять полный gate. Reported1965 PASS/205 skipped/14 new included; Windows/SQL/GUI координатором не запускались. GUI остановлен до запуска, новых PNG нет; неизменный preflight blocker не перезапускать и не обходить.
+Ownership revision8/exact30 сохраняются. Б продолжает B-UI-05; новых remote результатов нет, локальная работа неизвестна. Нового отдельного этапа/READY_FOR_VISUAL/production integration нет. Source/evidence не переносились.
