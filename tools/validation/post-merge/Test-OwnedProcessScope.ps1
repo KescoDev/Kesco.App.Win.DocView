@@ -71,6 +71,15 @@ $results.Add([pscustomobject]@{Case='injected-access-denied-real-live-owned-proc
 $scope=[DocViewValidation.OwnedProcessScope]::new();$foreign=[DocViewValidation.RetainedProcess]::new($PID)
 try{Check (-not $scope.Contains($foreign) -and $scope.ActiveCount -eq 0 -and -not $foreign.HasExited) 'Foreign/reused instance acquired job ownership'}finally{$foreign.Dispose();$scope.Dispose()}
 $results.Add([pscustomobject]@{Case='foreign-retained-handle-never-owned';Passed=$true})
+foreach($expected in @(0,7)){
+    $info=[Diagnostics.ProcessStartInfo]::new('cmd.exe',('/c exit '+$expected));$info.UseShellExecute=$false;$info.CreateNoWindow=$true
+    $native=[Diagnostics.Process]::Start($info)
+    try{$null=$native.Handle;Check ($native.WaitForExit(5000) -and [DocViewValidation.FrameworkProcessExit]::Read($native) -eq $expected) 'Retained native exit code differs'}finally{$native.Dispose()}
+    $results.Add([pscustomobject]@{Case=('retained-framework-native-exit-'+$expected);Passed=$true})
+}
+$self=[Diagnostics.Process]::GetCurrentProcess()
+try{$refused=$false;try{$null=[DocViewValidation.FrameworkProcessExit]::Read($self)}catch{$refused=$true};Check $refused 'Live Framework handle was accepted as exited'}finally{$self.Dispose()}
+$results.Add([pscustomobject]@{Case='retained-framework-live-exit-refused';Passed=$true})
 $pending=[Threading.Tasks.TaskCompletionSource[int]]::new()
 $watch=[Diagnostics.Stopwatch]::StartNew()
 Check (-not (Wait-DocViewPipeDrain -Tasks @($pending.Task) -TimeoutMilliseconds 100) -and $watch.ElapsedMilliseconds -lt 2000) 'Unfinished redirected pipe drain is unbounded'

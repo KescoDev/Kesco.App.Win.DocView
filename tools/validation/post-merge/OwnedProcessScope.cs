@@ -8,6 +8,23 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocViewValidation
 {
+    /// <summary>Reads the actual exit code from an already retained Framework Process handle after its signal.</summary>
+    /// <remarks>Framework Process can cache STILL_ACTIVE while observing a process that is exiting.
+    /// Caller keeps the Process alive and owns disposal; this method neither opens a PID nor terminates it.</remarks>
+    public static class FrameworkProcessExit
+    {
+        [DllImport("kernel32.dll", SetLastError = true)] private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+        [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetExitCodeProcess(IntPtr handle, out uint code);
+        public static int Read(Process process)
+        {
+            IntPtr handle = process.Handle;
+            if (WaitForSingleObject(handle, 0) != 0) throw new InvalidOperationException("Retained process exit is not signaled");
+            uint code;
+            if (!GetExitCodeProcess(handle, out code)) throw Native.Error("GetExitCodeProcess", Marshal.GetLastWin32Error(), 0);
+            GC.KeepAlive(process);
+            return unchecked((int)code);
+        }
+    }
     /// <summary>Exact retained instance with only query and synchronization rights; no PID-based cleanup.</summary>
     public sealed class RetainedProcess : IDisposable
     {
@@ -109,12 +126,24 @@ namespace DocViewValidation
             IntPtr buffer = Marshal.AllocHGlobal(size);
             try
             {
-                if (!Native.QueryInformationJobObject(job, 3, buffer, size, IntPtr.Zero)) throw Native.Error("QueryJobProcessIds", Marshal.GetLastWin32Error(), 0);
-                int total = Marshal.ReadInt32(buffer), count = Marshal.ReadInt32(buffer, 4);
-                if (total > capacity || count < 0 || count > capacity || total != count) throw new InvalidOperationException("Job inventory exceeded bounded capacity");
-                var result = new int[count];
-                for (int i = 0; i < count; i++) result[i] = checked((int)Marshal.ReadIntPtr(buffer, 8 + i * IntPtr.Size).ToInt64());
-                return result;
+                for (int attempt = 0; attempt < 4; attempt++)
+                {
+                    if (!Native.QueryInformationJobObject(job, 3, buffer, size, IntPtr.Zero)) throw Native.Error("QueryJobProcessIds", Marshal.GetLastWin32Error(), 0);
+                    int total = Marshal.ReadInt32(buffer), count = Marshal.ReadInt32(buffer, 4);
+                    if (total < 0 || total > capacity || count < 0 || count > capacity)
+                        throw new InvalidOperationException("Job inventory exceeded bounded capacity");
+                    // Fast child churn can change membership during enumeration. Never return a partial list.
+                    if (total != count)
+                    {
+                        if (attempt == 3) throw new InvalidOperationException("Job inventory remained incomplete: assigned=" + total + ", returned=" + count);
+                        System.Threading.Thread.Sleep(1);
+                        continue;
+                    }
+                    var result = new int[count];
+                    for (int i = 0; i < count; i++) result[i] = checked((int)Marshal.ReadIntPtr(buffer, 8 + i * IntPtr.Size).ToInt64());
+                    return result;
+                }
+                throw new InvalidOperationException("Job inventory unavailable");
             }
             finally { Marshal.FreeHGlobal(buffer); }
         }
