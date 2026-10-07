@@ -112,7 +112,7 @@ internal static class DialogAdaptationLayoutProbe
                     using (var drawing = surface.RenderOpen())
                     {
                         drawing.DrawRectangle(window.Background ?? SystemColors.ControlBrush, null, new Rect(size));
-                        drawing.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(VisualTreeHelper.GetOffset(root), root.RenderSize));
+                        drawing.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect((Point)VisualTreeHelper.GetOffset(root), root.RenderSize));
                     }
                     bitmap.Render(surface);
                     // Export one comparable raster per changed layout; higher scales remain explicit simulated checks.
