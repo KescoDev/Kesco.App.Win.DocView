@@ -1,0 +1,16 @@
+{
+    "Task":  "B-UI-05",
+    "ToolSource":  "bfc159f5872694d8ba5d2a57a23f85eeb0b6d5c1",
+    "ObservedUtc":  "2026-10-07T06:35:14.0545055Z",
+    "GuiStarted":  false,
+    "Sql":  false,
+    "Success":  false,
+    "ForeignCleanup":  false,
+    "SharedAclChanged":  false,
+    "Status":  "FAIL_CLOSED_BEFORE_GUI",
+    "FailureType":  "InvalidOperationException",
+    "Preflight":  null,
+    "AcquireKind":  "New",
+    "MutexAcquired":  true,
+    "MutexReturned":  true
+}

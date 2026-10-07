@@ -1,0 +1,19 @@
+{
+    "Success":  true,
+    "Kind":  "SIMULATED_LAYOUT",
+    "Mode":  "after",
+    "SourceSha":  "953b57ce73e78a34faf7c0eb2b790633cb041634",
+    "TrackedWorkingTreeDirty":  true,
+    "BinarySourceSha":  "0407fa5",
+    "ProbeSourceSha256":  "1FE90B4A12036F886B75324542DA73E0DA8B45C93FF4A74FBF378346C0519D4E",
+    "WrapperSourceSha256":  "BB85B82E531A15E8FE768225F492344DBB00C86A190DE603AB59F18196DD6782",
+    "WpfBinarySha256":  "CC7435183FA347AE3FA449C8E9D6F72C2A71EA3689B4193A89B9CD5C43D1543E",
+    "OwnProcessCount":  2,
+    "ActualExited":  true,
+    "RemainingOwnNativeIdentities":  0,
+    "SharedLeaseUsed":  false,
+    "Gui":  false,
+    "Sql":  false,
+    "NativeDpiAcceptance":  false,
+    "FinishedUtc":  "2026-10-07T07:49:48.5561416Z"
+}

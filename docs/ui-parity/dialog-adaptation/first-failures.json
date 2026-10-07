@@ -1,0 +1,22 @@
+[
+    {
+        "Run":  "before-first",
+        "Scenario":  "source-search-minimum",
+        "FailureType":  "AmbiguousMatchException",
+        "ObservedUtc":  "2026-10-07T05:57:27.4345280Z",
+        "KnownCause":  "AmbiguousMatchException: private Render reflection also matched an inherited method; fixed DeclaredOnly signature",
+        "Source":  "Dirty diagnostic checkout based on f8e9c72; not final committed-source acceptance",
+        "OriginalPrivateArtifactsPreserved":  true,
+        "AssertionsWeakened":  false
+    },
+    {
+        "Run":  "after-first",
+        "Scenario":  "folder-rule-editor-minimum",
+        "FailureType":  "InvalidOperationException",
+        "ObservedUtc":  "2026-10-07T06:01:53.3336909Z",
+        "KnownCause":  "Chooser width18.22DIP below existing24DIP guard target; fixed product minimum width24, assertions retained",
+        "Source":  "Dirty diagnostic checkout based on f8e9c72; not final committed-source acceptance",
+        "OriginalPrivateArtifactsPreserved":  true,
+        "AssertionsWeakened":  false
+    }
+]

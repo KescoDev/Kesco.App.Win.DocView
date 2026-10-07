@@ -1,0 +1,23 @@
+{
+    "Task":  "B-UI-05",
+    "ProductSource":  "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
+    "ToolSource":  "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
+    "EvidenceSource":  "fe5f3187cbb4981d44b54826b8852529fb072175",
+    "WhitelistRevision":  8,
+    "AssignedViews":  30,
+    "ChangedViews":  22,
+    "RetainedViews":  8,
+    "OnlyOwnProductPathsChanged":  true,
+    "ImmutableSharedBlobsPreserved":  true,
+    "AProductAndCoordinatorFilesPreserved":  true,
+    "OldExclusionRowsUnchanged":  236,
+    "NewExactPngExclusions":  36,
+    "TotalExactPngExclusions":  272,
+    "HistoricalInventoryIds":  139,
+    "PinnedImageHashesMatched":  36,
+    "SourceReview":  "No handler bodies or existing model/availability bindings changed; only visual expressions, tooltip bindings and virtualization-compatible scrolling",
+    "CheckedUtc":  "2026-10-07T08:07:01.9568825Z",
+    "NativeBaselineEvidence":  "cde7ed28a9b297b6efca354aa452aecd54dff6da",
+    "CoordinatorUpdateMerged":  "863f63b5481ae91abe3b1309b45890196c1229a2",
+    "ExecutorDiffAgainstOwnOriginCoordinatorPaths":  0
+}

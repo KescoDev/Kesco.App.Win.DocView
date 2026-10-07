@@ -1,0 +1,27 @@
+{
+    "Task":  "B-UI-05",
+    "SourceSha":  "ffb42b042f5276c443024f0d4a873b40b0acc42d",
+    "ProductCoreUnchangedAfterTests":  true,
+    "Passed":  124,
+    "Failed":  0,
+    "Total":  124,
+    "Skipped":  0,
+    "Configuration":  "Release",
+    "Families":  [
+                     "FolderRuleTests",
+                     "FolderRuleCoordinationTests",
+                     "FolderMoveTests",
+                     "SharedFolderCoordinationTests",
+                     "DocumentTypeLookupTests",
+                     "SourceSearchEditorDraftTests",
+                     "SourceSearchLocalWorkflowTests",
+                     "CatalogLookupTests",
+                     "SavedQueryTests"
+                 ],
+    "TrxSha256":  "BDF588A3061831EEF489481B7BDD982FBCDA9603181CAA09A4FBA85C246C2331",
+    "RawTrxRetainedPrivately":  true,
+    "Sql":  false,
+    "SchemaOrColumnChecks":  false,
+    "Full2141":  false,
+    "SourceAfterTests":  "Only WPF pixel scroll/helper and private rendering probe changed; portable tested source unchanged"
+}

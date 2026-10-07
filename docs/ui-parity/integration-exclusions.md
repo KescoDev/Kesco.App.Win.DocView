@@ -1,3 +1,12 @@
+B-UI-05 update 2026-10-07: **260 exact PNG exclusions** = historical236 unchanged
+plus24 SIMULATED_LAYOUT review PNGs, pinned to `fe5f3187cbb4981d44b54826b8852529fb072175`.
+See [adaptation handoff](dialog-adaptation/handoff.md) and
+[pinned image links](dialog-adaptation/review-links.csv). These detached client
+renders are not native GUI/DPI acceptance. Preserve the B copy and exclude the
+whole new evidence bundle from integration/main; product icons remain included.
+Current whitelist revision8 reserves30 Views; SearchDocumentPicker belongs to A.
+Earlier scope/publication paragraphs below remain historical.
+
 Publication update: the latest user instruction authorizes ordinary push only to codex/agent-b-legacy-ui. B-UI-04 package798b534 and evidence2192fce are published and verified; actual remote verification is recorded in [publication.json](dialogs-final/publication.json). Earlier local-only statements below describe the initial handoff.
 
 B-UI-04 update2026-10-07: 236 exact PNG exclusions = historical172 unchanged +64 new review PNGs at local immutable evidence2192fce73b03a1d5ab7afdb2814574dcc4be38af. See [completed-dialogs handoff](dialogs-final/handoff.md) and [review links](dialogs-final/review-links.csv). New pinned GitHub URLs are unpublished under the latest user AGENTS no-push rule. Preserve B evidence until acceptance; omit every review PNG from final integration/main, retain product assets. Current whitelist revision5 assigns31 completed Views/local menu visuals to B and returns18 paths to A. Historical publication/scope statements below keep their original time.

@@ -1,0 +1,49 @@
+{
+    "BaselineProduct":  "651c11c597447a40b71d83008df420515fe89bf0",
+    "BaselineTool":  "bdf8e5c986beec3dfbafa36133e9e3e0b66272cc",
+    "BaselineEvidence":  "cde7ed28a9b297b6efca354aa452aecd54dff6da",
+    "BaselineCases":  12,
+    "BaselineWholeScenarioPassed":  true,
+    "ActualDpi":  96,
+    "NormalExitCode":  0,
+    "FinalInventoryHistoricalReadableAndReusable":  true,
+    "BaselineFinishedUtc":  "2026-10-07T07:28:55.2341159Z",
+    "FinalProduct":  "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
+    "FinalProductNativeGui":  "WAITING_FOREIGN_PROCESS_GROUP_AFTER_POST_ACQUIRE_DENIAL",
+    "EarlierE3PartialAfter":  "First six states captured before tooltip expiration failure; second attempt stopped on a driver deadline; neither is accepted final native validation",
+    "ConfirmedVisualDefect":  "Default string tooltip measured 1920x26 pixels at96 DPI for a long caption, with no wrapping",
+    "DefectCorrection":  "Final own helper uses an explicit per-caption tooltip with560DIP wrapping text and400DIP scrollable viewport; ordinary hover delay/duration retained",
+    "NativeCorrectedTooltipAcceptance":  false,
+    "CurrentExternalBlocker":  {
+                                   "Ids":  [
+                                               12212,
+                                               12368,
+                                               4828,
+                                               608,
+                                               8084,
+                                               14472
+                                           ],
+                                   "ParentId":  13484,
+                                   "CreatedUtc":  "2026-10-07T07:35:42.2516630Z",
+                                   "CommandLineReadable":  false,
+                                   "UserClosedOriginalPid10424":  true,
+                                   "ForeignCleanupPerformed":  false
+                               },
+    "Sql":  false,
+    "Full31GuiRepeated":  false,
+    "PrivateFailuresRetained":  true,
+    "BaselineDataQualifier":  "Native queues use the owner UI context and required Types format; FolderRules native list is empty; filled long-cell stress remains detached-only",
+    "LatestAttempt":  {
+                          "ToolSource":  "cde7ed28a9b297b6efca354aa452aecd54dff6da",
+                          "ProductSource":  "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
+                          "CaseStarted":  false,
+                          "AcquireKind":  "New",
+                          "FailureCategory":  "RUNNER_COMMAND_LINE_UNREADABLE",
+                          "FirstBlockingPid":  12212,
+                          "MutexReturned":  true,
+                          "FinalInventoryReadable":  false,
+                          "Success":  false,
+                          "Artifacts":  "TEMP/docview-b-ui05-native-after-wrapped-final",
+                          "CompletedUtc":  "2026-10-07T08:00:50.1491838Z"
+                      }
+}
