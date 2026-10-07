@@ -260,3 +260,33 @@ typed observations; successful/failed preparation cleanup retains owned leases
 until release/close succeeds. Ports/held original leases are borrowed. Native
 composition still requires actual source origin, configured original SQL adapters,
 authenticated employee and a trusted matching destination registration/directory.
+
+This initial ArchiveDiskReleaseFacts binding represents an immutable unchanged
+archive snapshot (EditingRevision=0), with explicit page/options capture. An active
+edited graph requires its own current-editor revision observation; nonzero revisions
+are refused as unsupported rather than treating a captured revision as fresh.
+
+## Inspected UDC Return into the original B13 owner
+
+Source inspection confirms the optional second number in legacy UDC filename
+`#document#type.tif` is passed as `printed` to DocImageDALC.DocImageInsert, hence
+`@КодПечатнойФормы`, **not** `@КодТипаДокумента`. MainFormDialog's first number is
+the existing document ID. Type=0 follows NewImage; positive Type follows PrintedForm
+with that exact current form ID. Native printer profile/job/callback correlation
+and the unavailable-document legacy fallback require their configured authority.
+
+Additive `HeldUdcSaveRequestFactory(ProcessEditingArtifactProvider provider,
+UdcReturnRequest captured, FileStream heldSource, DocumentSaveBackend backend,
+Func<UdcReturnRequest, LocalDocumentSaveSource, CancellationToken,
+Task<DocumentSaveRequest?>> review)` implements IUdcSaveRequestFactory/IAsyncDisposable.
+It binds one exact inspected callback, independently verifies held TIFF bytes/page
+count, borrows that existing sealed snapshot, and retains a real local registration
+through the original UdcReturnWorkflow submission. The review callback captures
+requisites/current target only, never dispatches. Wrong actor, target, operation,
+form mapping, backend, format or partial-page selection refuses before save.
+CapturedRequest retains the original immutable request for exact-owner recovery.
+Close follows UdcReturnWorkflow drain, retries owned snapshot/hold cleanup, and
+never closes/deletes/moves the caller's original file. There is no second save store.
+Native Return remains disabled without the real successful job/inspected callback
+binding; a picked filename, simulated print receipt or source version is insufficient.
+This in-process producer bridge does not claim native fresh-process UDC recovery.
