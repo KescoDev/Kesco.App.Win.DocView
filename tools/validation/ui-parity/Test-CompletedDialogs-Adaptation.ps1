@@ -16,6 +16,18 @@ $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $repository=[IO.Path]::GetFullPath((Join-Path $tools '..'))
 . "$PSScriptRoot\CompletedDialogStandGuard.ps1"
+# Only this process's own launch console is detached and cleaned up, before admission.
+# Do not exempt consoles from ownership checks: their actual exit is verified instead.
+Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class AdaptationOwnConsole { [DllImport("kernel32.dll")] public static extern bool FreeConsole(); }'
+$consoleChildren=@(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$PID) -Property ProcessId,ParentProcessId,Name,SessionId,CreationDate -OperationTimeoutSec 5 -ErrorAction Stop | Where-Object {$_.Name -eq 'conhost.exe'})
+$null=[AdaptationOwnConsole]::FreeConsole()
+foreach($console in $consoleChildren){
+ $fresh=Get-CimInstance Win32_Process -Filter ('ProcessId='+$console.ProcessId) -Property ProcessId,ParentProcessId,Name,SessionId,CreationDate -OperationTimeoutSec 5 -ErrorAction Stop
+ if(-not $fresh){continue}
+ if($null -eq $console.CreationDate -or $fresh.Name -ne 'conhost.exe' -or $fresh.ParentProcessId -ne $PID -or $fresh.SessionId -ne $console.SessionId -or $fresh.CreationDate.ToUniversalTime().Ticks -ne $console.CreationDate.ToUniversalTime().Ticks){throw 'OWN_CONSOLE_IDENTITY_CHANGED'}
+ $ownConsole=[Diagnostics.Process]::GetProcessById([int]$console.ProcessId)
+ try{if(-not $ownConsole.HasExited){$ownConsole.Kill()};if(-not $ownConsole.WaitForExit(5000) -or -not $ownConsole.HasExited){throw 'OWN_CONSOLE_EXIT_UNCONFIRMED'}}finally{$ownConsole.Dispose()}
+}
 function Get-AdaptationReadableSnapshot {
  $timer=[Diagnostics.Stopwatch]::StartNew()
  do {
@@ -126,7 +138,7 @@ try{
  $references=foreach($dll in Get-ChildItem -LiteralPath $appFolder -Filter '*.dll' | Where-Object {$_.Name -like 'DocView.*' -or $_.Name -like 'Microsoft.Extensions.*'}){
   '<Reference Include="'+[Security.SecurityElement]::Escape($dll.BaseName)+'"><HintPath>'+[Security.SecurityElement]::Escape($dll.FullName)+'</HintPath></Reference>'
  }
- $project='<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><UseSharedCompilation>false</UseSharedCompilation><StartupObject>DialogAdaptationGuiProbe</StartupObject><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>DocView.CompletedDialogProbe</AssemblyName></PropertyGroup><ItemGroup>'+
+ $project='<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><UseSharedCompilation>false</UseSharedCompilation><StartupObject>DialogAdaptationGuiProbe</StartupObject><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>DocView.CompletedDialogProbe</AssemblyName></PropertyGroup><ItemGroup>'+
  ($references -join '')+'<Compile Include="'+[Security.SecurityElement]::Escape((Join-Path $PSScriptRoot 'DialogAdaptationLayoutProbe.cs'))+'" /><Compile Include="'+[Security.SecurityElement]::Escape($source)+'" /></ItemGroup></Project>'
  $projectPath=Join-Path $buildFolder 'probe.csproj';[IO.File]::WriteAllText($projectPath,$project)
  & dotnet build $projectPath -c Release --nologo -v minimal --disable-build-servers > (Join-Path $ArtifactDirectory 'probe-build.log')
