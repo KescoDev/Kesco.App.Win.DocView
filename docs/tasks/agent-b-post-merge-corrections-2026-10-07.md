@@ -1,6 +1,8 @@
+> Приоритетное изменение пользователя 07.10.2026 16:49 МСК: Б работает в `codex/agent-b-merge-fixes`; А выполняет A-IE-01 в отдельной ветке. Прежнее ожидание А/запрет rotation отменены. Старые refs не воссоздавать. Browser roots, Program.cs, csproj/solution и ElectronicFormDisplay принадлежат А; Б сохраняет свой узкий correction scope. Общий стенд последовательно, Б приоритетен.
+
 # MERGE-FIX-B-01 — исправления post-merge, агент Б
 
-**Выполнять сейчас в существующей `codex/agent-b-legacy-ui`. А ждёт.** Прямое поручение пользователя 07.10.2026: проверить результат А и при ошибках назначить исправления Б. Это исключение из visual-only роли Б для данного correction batch. Нового большого этапа/rotation нет.
+**Выполнять сейчас в новой `codex/agent-b-merge-fixes`. А параллельно выполняет A-IE-01, без пересечения файлов.** Прямое поручение пользователя 07.10.2026: проверить результат А и при ошибках назначить исправления Б. Это исключение из visual-only роли Б для данного correction batch. Новая ветка разрешена последним поручением пользователя; это не приёмка FAILED результата.
 
 [Review](../audits/merge-validation-2026-10-07/post-merge-coordinator-review.md). Pinned результат А: `7808925bb6e817bb9e2812589a779171a8c22646`, tested product `00a1dec5a33d4965c636c0ff0abdc625ad71341b`. Handoff/receipt/tools перенесены exact; [manifest](post-merge-correction-transfer-2026-10-07.json). База src/tests/build в обновлённой B-ветке соответствует объединённому продукту; не возвращаться к старому B product tree.
 
@@ -8,15 +10,15 @@
 
 ```powershell
 git status --short
-git fetch origin codex/agent-b-legacy-ui
+git fetch origin codex/agent-b-merge-fixes
 $correctionPath = Join-Path (Split-Path (Get-Location).Path -Parent) ('docview-mfix-b-' + [guid]::NewGuid().ToString('N').Substring(0,8))
-git worktree add --detach $correctionPath origin/codex/agent-b-legacy-ui
+git worktree add --detach $correctionPath origin/codex/agent-b-merge-fixes
 Set-Location $correctionPath
 git rev-parse HEAD
 git status --short
 ```
 
-Новая ветка не создаётся. Работать/коммитить в этом detached worktree; финальный обычный push `git push origin HEAD:refs/heads/codex/agent-b-legacy-ui`. Если remote продвинулся, fetch/read diff и обычное merge, без force/reset/rebase/clean. Не переносить старые product changes своей локальной B-ветки. Все old refs/evidence/untracked, в том числе DocumentEditingHostService.cs, сохранить.
+Новая ветка уже создана координатором. Работать/коммитить в этом detached worktree; финальный обычный push `git push origin HEAD:refs/heads/codex/agent-b-merge-fixes`. Если remote продвинулся, fetch/read diff и обычное merge, без force/reset/rebase/clean. Не переносить старые product changes своей локальной B-ветки. Все old refs/evidence/untracked, в том числе DocumentEditingHostService.cs, сохранить.
 
 Читать актуальные AGENTS/state/ownership, testing и stand-data. Сначала проверить baseline manifest и git status; source target каждого run записывать явно. Pinned инструменты hardcode00a1dec: параметризовать expected source SHA/проверку чистоты для нового correction target, сохраняя отказ при mismatch. Нельзя просто удалить exact-source guard или объявить изменённый код тестом00a1dec.
 
@@ -57,4 +59,4 @@ Meaningful regression: воспроизводит найденную причи�
 
 Дополнить provenance новым receipt: в историческом A receipt README hash устарел; actual опубликованный README SHA256 `91dd3afee064907ed51b37e00aa4da11a271c242776563fa1caf846f5b6349a3`. Не менять исторические claimed tool/test SHA; дать корректные новые hashes. Если TEMP evidence А недоступны, прямо указать это и создать только нужное fresh affected evidence.
 
-После push проверить remote и ждать review. А не исправляет параллельно и стенд не занимает. Координатор проверяет patch, переносит исправления в integration без screenshots, затем А проверяет новый exact integration target по отдельной команде. **Новых веток и больших заданий до итогового SUCCESS А и review нет.**
+После push проверить remote и ждать review. А не исправляет B scope; его browser GUI допускается только после освобождения общего стенда Б. Координатор проверяет patch, переносит исправления в integration без screenshots, затем А проверяет новый exact integration target по отдельной команде. **Текущие новые ветки и A-IE-01 разрешены пользователем. FAILED merge не принят; исправленный integration всё равно требует отдельной проверки.**
