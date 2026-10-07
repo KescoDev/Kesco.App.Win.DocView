@@ -62,3 +62,18 @@ baseline BUI04-A-CLOSE-01. Б выполняет только
 pending exact accepted-blob transfer к А; automation production source не
 переносит. Ownership revision6. Все236 evidence PNG исключаются из
 integration/main.
+
+
+## Review B04-R1, 07.10.2026
+
+B head `d04926889c10ef784ec16b5156b8d311d1d755ea` проверен: post-acquire
+preflight применяется к normal/new/abandoned acquire; финальный release-success
+зависит от точного owned ledger, нового inventory и actual exit. Исполнитель
+сообщил 14/14 focused PASS на `466d6120f6074235daf8d3fc5c2b1565dd058359`.
+Coordinator Windows/GUI/SQL не запускал; shared lease в regression не использован,
+текущий stand не сертифицирован, старые visual receipts не переаттестованы.
+
+B04-R1 закрыт по source review. B-UI-04 со стороны Б завершён в принятом 96-DPI
+SOURCE_REFERENCE_ONLY scope; нового задания Б нет. Picker lifecycle
+BUI04-A-CLOSE-01 остаётся frozen pending exact accepted-blob transfer к А.
+Automation production source не переносит. Ownership revision7; оба агента ждут.
