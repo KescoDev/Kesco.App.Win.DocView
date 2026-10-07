@@ -1,279 +1,95 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "phase": "parallel_legacy_ie_and_post_merge_corrections",
+  "updated_at": "2026-10-07T19:06:00+03:00",
+  "owner": "ChatGPT coordinator",
+  "phase": "merged_waiting_for_agent_b_validation",
   "integration_branch": "codex/docview-rewrite",
-  "accepted_source_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
-  "compiled_tested_sha": "c206046d17ea06974bea32bbd89d40ec3561682d",
-  "last_review": "docs/audits/merge-validation-2026-10-07/post-merge-coordinator-review.md",
-  "last_review_outcome": "CHANGES_REQUESTED_FAILED_MANDATORY_BLOCKED",
+  "integration_source_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
+  "integration_source_tree": "34752a7af1c712e7219aae8be5b126b829325e8e",
+  "last_review": "docs/audits/merge-validation-2026-10-07/guard-priority-merge-review.md",
+  "last_review_outcome": "SOURCE_MERGE_VERIFIED_RUNTIME_PENDING",
+  "guard_priority_sha": "438ee5392d9394294ae77020039fe8a1b55f81d8",
+  "guard_manifest": "docs/tasks/guard-priority-merge-manifest-2026-10-07.json",
   "agent_a_branch": "codex/agent-a-legacy-ie",
   "agent_b_branch": "codex/agent-b-merge-fixes",
   "agents": {
     "A": {
-      "task_id": "A-IE-01",
-      "task": "docs/tasks/agent-a-legacy-ie-adapter.md",
-      "status": "ASSIGNED",
-      "expected_handoff": "docs/features/legacy-ie-adapter/agent-a-handoff.md",
-      "observed_head": "f98f44af7129ad486ec217900d795a26ee3b1bd6",
-      "review": "docs/audits/agent-a-workspace-review-2026-10-06.md",
-      "review_outcome": "accepted_development_checkpoint_source_review_executor_runtime",
-      "accepted_task": "A-DEV-03",
-      "accepted_task_source_sha": "6dd77499e052091cad5fe252cca82b6c6b43beef",
-      "executor_tested_sha": "71803e4ee650ec502c5cfc528a355b6eef673b91",
-      "runtime_verification": "executor_reported_full2141_targeted50_connected_SQL_GUI_on71803e4_bounds_GUI_on6dd7749_not_independently_rerun",
-      "blocking_findings": [
-        {
-          "id": "MV02-A-01",
-          "owner": "B",
-          "status": "open_Demo_child_close_FAILED"
-        },
-        {
-          "id": "MV02-A-03",
-          "owner": "B",
-          "status": "open_UNC_combined_BLOCKED"
-        }
+      "status": "WAITING_FOR_B_MERGE_VALIDATION",
+      "completed_source": "2df2f012d31aff974ca7aea52c233d617920f74e",
+      "review_scope": "IE_POC_NOT_FULL_ADAPTER_ACCEPTANCE",
+      "limitations": [
+        "resource_policy_failed_real_Legacy_navigation_blocked",
+        "real_form_IWA_blocked"
       ],
-      "resolved_findings": [
-        {
-          "id": "ADEV-R1",
-          "status": "closed_in_reviewed_standalone_scope"
-        },
-        {
-          "id": "A05-R1",
-          "status": "closed_source_review_guard_b4769f1_executor_reported_17_of_17"
-        },
-        {
-          "id": "A05-E1",
-          "status": "closed_delivery_coordinator_reviewed_12_of_12_png_and_verified_hashes"
-        },
-        {
-          "id": "A05-V1",
-          "status": "closed_coordinator_transcription_error_preserved_png_combo_footer_painted_page2"
-        },
-        {
-          "id": "BUI04-A-CLOSE-01",
-          "status": "closed_source_review_queued_final_close_on58ff295_no_WPF_runtime_acceptance"
-        },
-        {
-          "id": "A06-R1",
-          "status": "closed_source_review_executor47_focused_and3_connected_reported"
-        },
-        {
-          "id": "A06-R2",
-          "status": "closed_source_review_executor47_focused_and3_connected_reported"
-        }
-      ],
-      "pending_functional_findings": [
-        {
-          "id": "BUI-F06",
-          "status": "open_focus_dependent_synthetic_reproduction_product_cause_unestablished"
-        },
-        {
-          "id": "catalog-worker-startup-read-flakiness",
-          "status": "open_real_catalog_worker_not_exercised"
-        },
-        {
-          "id": "BUI-S04",
-          "status": "open_historical_cause_not_established"
-        },
-        {
-          "id": "BUI-M01",
-          "status": "open_owner_audit_card_date_contract_backlog"
-        }
-      ],
-      "publication_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
-      "queued_followup": {
-        "status": "activated_in_ADEV05_by_user_8h_request",
-        "findings": [
-          "BUI-W01",
-          "BUI-W02",
-          "BUI-W03",
-          "BUI-W04",
-          "BUI-W05",
-          "BUI-M01"
-        ],
-        "transfer": "docs/tasks/desktop-night-transfer-2026-10-06.json"
-      },
-      "included_prior_task": {
-        "task_id": "A-DEV-04",
-        "status": "source_and_synthetic_evidence_reviewed_standalone_only_current_A05_visual_consistency_open",
-        "handoff": "docs/audits/agent-a-image-workflow-handoff.md",
-        "tested_sha": "785f8e8ead675c4ea405fda384270decb21c50a2",
-        "reported_runtime": "2169_instances_2143_definitions_four_connected_GUI_not_independently_run"
-      },
-      "returned_view_count": 18,
-      "current_package_review": "docs/audits/agent-a-desktop-final-review-2026-10-07.md",
-      "current_package_review_outcome": "accepted_source_and_synthetic_evidence_scope_no_production_or_runtime_independent_acceptance",
-      "review_followup": "docs/tasks/agent-a-search-workflow-review-followup.md",
-      "current_package_source_sha": "0537ec5d647fcf2b95b82360d28251522a28ad6b",
-      "current_package_tested_sha": "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
-      "current_package_report_sha": "3f5109fb3c42ecb6d04c7a6fde50ecf653518859",
-      "current_package_runtime_verification": "executor_reported_guard17_of17_and_prior_tests_GUI_not_independently_rerun; coordinator_source_reviewed_guard_verified_3_PS_and4_JSON_hashes_and_viewed12_of12_PNG",
-      "current_package_followup_guard_sha": "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
-      "current_package_followup_report_sha": "4561fa2924a687cf18a797b13c26636cabc15b37",
-      "current_package_evidence_head": "c0f174b58d58478f39f3949fb409777784b650d4",
-      "current_task_review": "docs/audits/merge-validation-2026-10-07/post-merge-coordinator-review.md",
-      "current_task_review_outcome": "FAILED_MANDATORY_BLOCKED",
-      "current_task_source_sha": "000c684eac015361b30826c38c152dfcedf0408f",
-      "current_task_tested_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
-      "current_task_report_sha": "7808925bb6e817bb9e2812589a779171a8c22646",
-      "current_task_runtime_verification": "executor47_focused_and3_connected_reported_not_independently_rerun",
-      "after_acceptance": "review_ie_patch_separately_no_production_activation",
-      "post_merge_validation_role": "After B correction review/integration, validate new exact integration in separate worktree on coordinator command; preserve independent IE work."
+      "next_package": "B15-B18",
+      "next_package_status": "QUEUED_NOT_ASSIGNED"
     },
     "B": {
-      "task_id": "MERGE-FIX-B-01",
-      "task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md",
       "status": "ASSIGNED",
-      "expected_handoff": "docs/audits/merge-validation-2026-10-07/agent-b-correction-handoff.md",
-      "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
-      "revision": 12,
-      "priority_task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md",
-      "observed_head": "9c535162b59460707a17d885b6a0ad8f876e38da",
-      "checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
-      "checkpoint_source_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
-      "executor_tested_sha": "7291a63ee76e4674df08b627dc932c387838c126",
-      "evidence_sha": "f0c661bb099907029cb563f138022db7e5475716",
-      "visual_acceptance": "source_and12_SIMULATED_LAYOUT_pairs_coordinator_reviewed_native_AFTER_executor_reported_on_candidate_not_independent_visual_or_legacy_parity",
-      "resolved_findings": [
-        "BUI-R01",
-        "BUI-R03",
-        "BUI-R02_accessible_evidence_delivery_only",
-        "BUI-V04_inspected_96DPI_state_only",
-        "B04-R1_closed_source_review_executor_reported_14_of14_no_shared_GUI_SQL_rerun"
-      ],
-      "open_findings": [
-        "legacy_runtime_reference",
-        "native_high_DPI",
-        "unreviewed_visual_states_in_reserved31",
-        "SQL_signatures_guard_Allowed0",
-        "native_candidate_GUI_executor_reported_private_PNG_not_coordinator_visually_verified",
-        "post_merge_validation_pending"
-      ],
-      "next_batch_assigned": false,
-      "returned_to_a": "13 reviewed workspace/metadata Views plus5 readiness-unconfirmed paths; exact transfer manifest",
-      "reserved_view_count": 30,
-      "runtime_verification": "executor_reported_B04R1_14_of14_private_mutex_native_children_no_shared_lease_GUI_SQL; coordinator_source_review_only",
-      "executor_final_message_tested_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
-      "previous_task_reviewed": "B-UI-03",
-      "publication_status": "BUI05_source_simulated_visual_reviewed_WAITING_FOR_MERGE",
-      "current_package_review": "docs/audits/pre-merge-review-2026-10-07.md",
-      "current_product_sha": "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
-      "current_evidence_sha": "2192fce73b03a1d5ab7afdb2814574dcc4be38af",
-      "current_report_head": "5e1e54a6effbdc1d1550bd01af5d3d2465b9f096",
-      "blocking_findings": [
-        {
-          "id": "MV02-A-01",
-          "owner": "B",
-          "status": "assigned"
-        },
-        {
-          "id": "MV02-A-03",
-          "owner": "B",
-          "status": "assigned"
-        }
-      ],
-      "frozen_pending_transfer_count": 0,
-      "current_guard_review": "docs/audits/agent-b-stand-guard-followup-review-2026-10-07.md",
-      "current_guard_source_sha": "466d6120f6074235daf8d3fc5c2b1565dd058359",
-      "current_guard_report_sha": "aee4fe97ad368931b08b374358ddff928fe35fa8",
-      "current_guard_publication_sha": "d04926889c10ef784ec16b5156b8d311d1d755ea",
-      "after_acceptance": "review_and_integrate_corrections_then_A_exact_validation",
-      "correction_source_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
-      "correction_input_a_sha": "7808925bb6e817bb9e2812589a779171a8c22646"
+      "task_id": "MERGE-VAL-03",
+      "task": "docs/tasks/post-merge-guard-validation-2026-10-07.md",
+      "expected_handoff": "docs/audits/merge-validation-2026-10-07/agent-b-merged-guard-validation.md",
+      "expected_receipt": "docs/audits/merge-validation-2026-10-07/agent-b-merged-guard-validation.json",
+      "tested_source_target": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
+      "correction_source": "438ee5392d9394294ae77020039fe8a1b55f81d8",
+      "next_package": "B13-B14",
+      "next_package_status": "QUEUED_NOT_ASSIGNED"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "production_b14_activation": false,
-  "browser_change_approved": true,
-  "old_branches_retained": [],
-  "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
-  "branch_rotation_status": "completed_old_refs_deleted_by_user_verified",
-  "updated_at": "2026-10-07T17:23:49+03:00",
-  "owner": "ChatGPT coordinator",
-  "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
-  "latest_user_direction": "Create separate new branches for B corrections and A legacy IE task; correct supplied IE assignment first; delete old agent branches. This supersedes no-rotation/wait rule, not failed validation result.",
-  "last_checkpoint_review": "docs/audits/merge-validation-2026-10-07/candidate-coordinator-review.md",
-  "last_checkpoint_review_outcome": "candidate_accepted_source_and_executor_reported_runtime_product_merge_published_post_merge_pending",
-  "integration_source_note": "Published merge 00a1dec5a33d4965c636c0ff0abdc625ad71341b has exact candidate source/tests/tools; candidate Windows evidence is executor-reported. Mandatory separate post-merge full validation is PENDING; later coordination carriers are docs-only.",
-  "active_transfer": null,
-  "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
-  "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "current_batch_coordination": "docs/tasks/branch-rotation-legacy-ie-2026-10-07.md",
-  "active_assignment_outcome": "A_IE_01_and_MERGE_FIX_B_01_parallel_nonoverlapping",
-  "estimated_hours_per_agent": null,
-  "shared_stand_review_rule": "preflight_after_every_mutex_acquire_not_only_abandoned_actual_own_exit_before_release_success_no_foreign_process_control",
-  "ownership_revision": 12,
+  "ownership_revision": 13,
   "merge_plan": {
-    "status": "published_correction_required",
-    "document": "docs/tasks/merge-and-branch-rotation-2026-10-07.md",
-    "target_branch": "codex/docview-rewrite",
-    "authorized_by_user": true,
-    "no_new_large_tasks_before_merge": true,
-    "require_review_and_combined_validation": true,
-    "exclude_evidence": true,
-    "create_new_agent_branches_from_same_merged_sha": true,
-    "preserve_old_branches": true,
+    "status": "PUBLISHED_VALIDATION_PENDING",
+    "published_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
+    "published_tree": "34752a7af1c712e7219aae8be5b126b829325e8e",
     "post_merge_validation": {
       "required": true,
-      "owner": "A",
-      "task_id": "MERGE-VAL-02",
-      "status": "FAILED_WITH_MANDATORY_BLOCKED",
-      "source_branch": "codex/docview-rewrite",
-      "source_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
-      "result": "FAILED",
-      "review": "docs/audits/merge-validation-2026-10-07/post-merge-coordinator-review.md",
-      "report": "docs/audits/merge-validation-2026-10-07/agent-a-handoff.md",
-      "new_agent_branches_allowed": true,
-      "required_scope": "Windows build, full current automated suite, applicable integration and GUI gates",
-      "agent_b": "corrections_in_new_branch",
-      "source_tree": "71faf53856ca97d00ede6f1b06d2196e5828a011",
-      "task": "docs/tasks/post-merge-validation-2026-10-07.md",
-      "report_sha": "7808925bb6e817bb9e2812589a779171a8c22646"
-    },
-    "candidate": {
-      "sha": "c206046d17ea06974bea32bbd89d40ec3561682d",
-      "tree_sha": "f43729c7e52ccd418e2762b8ecaa0583a542e936",
-      "task": "MERGE-PRE-02",
-      "owner": "A",
-      "status": "ACCEPTED",
-      "manifest": "docs/tasks/merge-candidate-manifest-2026-10-07.json",
-      "report": "docs/audits/merge-validation-2026-10-07/candidate-agent-a-handoff.md",
-      "product_integration_published": true,
-      "review": "docs/audits/merge-validation-2026-10-07/candidate-coordinator-review.md",
-      "report_sha": "0a74ce1872308aa1c616752cd8b89e2bd3c6c68a"
-    },
-    "published_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
-    "published_tree": "71faf53856ca97d00ede6f1b06d2196e5828a011",
-    "correction": {
-      "task_id": "MERGE-FIX-B-01",
       "owner": "B",
-      "task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md",
-      "branch": "codex/agent-b-merge-fixes",
+      "task_id": "MERGE-VAL-03",
+      "source_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
       "status": "ASSIGNED",
-      "final_validation_owner": "A"
+      "result": null,
+      "new_agent_branches_allowed": false
     },
-    "rotation_user_override": "2026-10-07 16:49 explicit new branches and A IE task authorized before validation success; acceptance still required."
+    "future_rotation": {
+      "condition": "accepted_successful_post_merge_validation",
+      "same_verified_base": true,
+      "B": "B13-B14_one_coherent_package",
+      "A": "B15-B18_one_coherent_package",
+      "contracts_before_start": true
+    }
   },
-  "browser_change_scope": "A-IE-01 opt-in temporary isolated MSHTML adapter only; Chromium default; no production rollout, selector protocol or WebView2 replacement",
-  "old_branches_pending_deletion": [],
-  "history_preservation_manifest": "docs/tasks/branch-rotation-legacy-ie-2026-10-07.json",
+  "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
+  "pending_functional_findings": [
+    {
+      "id": "BUI-F06",
+      "status": "open_focus_dependent_synthetic_reproduction_product_cause_unestablished"
+    },
+    {
+      "id": "catalog-worker-startup-read-flakiness",
+      "status": "open_real_catalog_worker_not_exercised"
+    },
+    {
+      "id": "BUI-S04",
+      "status": "open_historical_cause_not_established"
+    },
+    {
+      "id": "BUI-M01",
+      "status": "open_owner_audit_card_date_contract_backlog"
+    }
+  ],
   "old_branches_deleted": [
     "codex/agent-a-development",
     "codex/agent-b-legacy-ui",
     "audit/codex-agent-a-remediation",
     "audit/codex-agent-b-b14-output"
   ],
-  "branch_deletion_verification": {
-    "verified_at": "2026-10-07T17:23:49+03:00",
-    "method": "GitHub branches API; exactly five remaining refs",
-    "remaining_refs": [
-      "chore/update-submodule-urls",
-      "codex/agent-a-legacy-ie",
-      "codex/agent-b-merge-fixes",
-      "codex/docview-rewrite",
-      "main"
-    ]
-  }
+  "production_b14_activation": false,
+  "browser_change_approved": true,
+  "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
+  "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
+  "shared_stand_review_rule": "B only during validation; preserve Local session isolation; same shared SQL/archive mutations serial; preflight after every acquire; whole-owned-tree exits required",
+  "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
+  "latest_user_direction": "Merge both pushes carefully; Guard priority 438ee53. Post-merge testing goes to B, A waits. After accepted validation assign B13-B14 to B and B15-B18 to A in new branches."
 }

@@ -1,5 +1,9 @@
 # DocView — постоянные правила агента
 
+## Приоритет пользователя — merge 07.10.2026, проверка у Б
+
+Работа A-IE-01 и MERGE-FIX-B-01 объединена в e83cb9abffdc8103ef4ddd39bf558238281129d5. Guard имеет приоритет точной версии 438ee53; не возвращать cross-session Global lease/старую классификацию. Б выполняет **MERGE-VAL-03**, [точное задание](docs/tasks/post-merge-guard-validation-2026-10-07.md); А ждёт и стенд не занимает. Это заменяет исторические A-validation/отдельный IE merge/active IE поручения ниже. A-IE-01 интегрирован только как controlled POC с BLOCKED real navigation, не как завершённый adapter. После SUCCESS и coordinator review — новые ветки и единые пакеты: Б B13–B14, А B15–B18; до этого их не начинать.
+
 ## Текущее поручение пользователя — 07.10.2026 16:49 МСК
 
 Приоритет над всеми историческими назначениями ниже: **А — `codex/agent-a-legacy-ie`, A-IE-01; Б — `codex/agent-b-merge-fixes`, MERGE-FIX-B-01**. [Переход и история](docs/tasks/branch-rotation-legacy-ie-2026-10-07.md). Старые agent refs удаляются по поручению пользователя, push в них запрещён. Новые ветки/IE задание разрешены до закрытия MERGE-VAL-02, но FAILED результат не принят. А не ждёт Б для source work; стенд общий и последовательный, Б приоритетен. Browser temporary opt-in implementation/COM и при необходимости WinForms только в isolated LegacyHost разрешены A-IE-01; это не production activation/engine replacement. Б имеет узкое исключение из visual-only для correction. Новый exact integration после fixes всё равно проверяется по отдельной команде.
