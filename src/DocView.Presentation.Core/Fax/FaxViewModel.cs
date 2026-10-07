@@ -10,6 +10,12 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     Func<FaxSummary, CancellationToken, Task>? composeMail = null, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
 {
     private FaxSendRequest? sendCapture;
+    /// <summary>Send outcome is retained independently of folder refresh and property mutation receipts.</summary>
+    public DeliveryReceipt? SendReceipt { get; private set; }
+    /// <summary>Known refusal with completed cleanup reopens the draft; unknown/accepted actions never redial.</summary>
+    public bool CanSubmitSend => !IsBusy && CanSend && sendCapture is null && Selected?.Rights.Send == true;
+    /// <summary>Queries only the original unknown fax intent, even after refresh/reselection.</summary>
+    public bool CanReconcileSend => !IsBusy && sender is not null && sendCapture is not null && SendReceipt?.State == DeliveryState.Unknown;
     /// <summary>Captured folder/filter; direction is never inferred from a send receipt.</summary>
     public FaxPageRequest Request { get; set; } = initial;
     /// <summary>Current bounded fax page, including rows whose physical file arrives later.</summary>
@@ -47,14 +53,21 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     /// <summary>Captures one fax-server action; unknown outcome allows only status lookup, not another call.</summary>
     public Task SendAsync()
     {
-        if (sender is null || Selected is not { } row || sendCapture is not null || IsBusy) return Task.CompletedTask;
+        if (!CanSubmitSend || sender is null || Selected is not { } row) return Task.CompletedTask;
         sendCapture = new(Guid.NewGuid(), Request.ActorId, row.Id, row.Version, row.Recipient, FaxNumber, Description);
         var capture = sendCapture;
-        return RunAsync(async token => Display(await sender.SubmitAsync(capture, token), "Факсовый сервер принял задание."));
+        return RunAsync(async token =>
+        {
+            var result = await sender.SubmitAsync(capture, token);
+            if (result.State == DeliveryState.NotStarted && result.Issue != DeliveryIssue.CleanupFailed) sendCapture = null;
+            ShowSend(result);
+        });
     }
     /// <summary>Explicit reconciliation of the original fax-server action, never another call.</summary>
-    public Task ReconcileSendAsync() => sender is null || sendCapture is null ? Task.CompletedTask : RunAsync(async token =>
-        Display(await sender.ReconcileAsync(sendCapture.IntentId, sendCapture.ActorId, token), "Факсовый сервер принял задание."));
+    public Task ReconcileSendAsync() => !CanReconcileSend || sender is null || sendCapture is null ? Task.CompletedTask : RunAsync(async token =>
+        ShowSend(await sender.ReconcileAsync(sendCapture.IntentId, sendCapture.ActorId, token)));
+    private void ShowSend(DeliveryReceipt value)
+    { SendReceipt = value; Display(value, "Факсовый сервер принял задание."); }
     /// <summary>Delegates captured SaveFax to B13's supplied review/use-case chain; only actual complete identities are shown.</summary>
     public Task SaveAsync()
     {

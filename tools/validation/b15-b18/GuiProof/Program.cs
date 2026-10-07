@@ -17,19 +17,21 @@ using DocView.Simulation;
 namespace DocView.B15B18.GuiProof;
 
 /// <summary>Finite actual DocView feature windows, synthetic-only ports and real WPF automation button/input events.</summary>
-internal static class Program
+internal static partial class Program
 {
     private static readonly List<string> passed = [];
     private static readonly List<Window> windows = [];
     private static string phase = "Startup";
     private static string root = null!;
+    private static bool reviewFixes;
 
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length != 1 || !Path.GetFullPath(args[0]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) ||
+        if (args.Length is not (1 or 2) || args.Length == 2 && args[1] != "--review-fixes" || !Path.GetFullPath(args[0]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) ||
             !Directory.Exists(args[0]) || Console.ReadLine() != "RUN") return 2;
         root = Path.GetFullPath(args[0]);
+        reviewFixes = args.Length == 2;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var owner = new Window { Title = "DocView B15-B18 synthetic proof", Width = 940, Height = 700 };
         Task? run = null; int code = 1;
@@ -42,6 +44,7 @@ internal static class Program
         string? failure = null, failureCode = null; bool success = false;
         try
         {
+            if (reviewFixes) { await ReviewFixesAsync(owner); success = true; return; }
             phase = "MailCompose";
             var selection = Selection(OutputTransport.Email, paged: false);
             var endpoint = new SimulatedDeliveryEndpoint { Behavior = SimulatedDeliveryBehavior.AcceptThenLoseReply };
@@ -108,7 +111,7 @@ internal static class Program
             }
             File.WriteAllText(Path.Combine(root, "print-artifact.json"), JsonSerializer.Serialize(new { File = Path.GetFileName(output), Pages = 3, ExpectedSourcePageOrder = new[] { 3, 1, 2 }, Annotations = true, Copies = 2, IndependentParser = "PdfPig", IndependentlyVerified = true }));
             passed.Add("Print lazy preview/actual WPF pixels/submitted receipt/synthetic PDF/holds released");
-            await ClickAsync(printWindow, "B16.Submit"); await UntilAsync(() => !printing.IsBusy); Require(printEndpoint.Effects == 1, "NoDuplicatePrint");
+            Require(!Find<Button>(printWindow, "B16.Submit").IsEnabled, "NoDuplicatePrint");
             await CloseAsync(printWindow, "B16.Close");
 
             phase = "Incoming";
@@ -157,7 +160,7 @@ internal static class Program
                 Find<TextBox>(outgoingWindow, "B18.Number").IsEnabled && outgoingRow.CanMarkResend, "FaxOutCapabilities");
             SetText(outgoingWindow, "B18.Number", "SIMULATOR"); await ClickAsync(outgoingWindow, "B18.Send");
             await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Unknown);
-            await ClickAsync(outgoingWindow, "B18.Send"); await UntilAsync(() => !outgoing.IsBusy);
+            Require(!Find<Button>(outgoingWindow, "B18.Send").IsEnabled, "FaxOutNoDuplicateSend");
             await ClickAsync(outgoingWindow, "B18.Reconcile"); await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Accepted);
             Require(outgoingEndpoint.Effects == 1 && outgoingSource.Held == 0 && outgoingSource.Mutations == 0, "FaxOutNoDuplicateOrPropertyWrite");
             passed.Add("FaxOut number enabled/incoming properties disabled/one synthetic job/unknown reconciliation");
@@ -183,7 +186,8 @@ internal static class Program
                 ActualWindowsClosed = windows.Count(x => !x.IsVisible),
                 SqlAccess = false,
                 NativeTransport = false,
-                SharedFixtureMutation = false
+                SharedFixtureMutation = false,
+                ReviewFixesOnly = reviewFixes
             }));
             finish(success ? 0 : 1);
         }
@@ -228,11 +232,20 @@ internal static class Program
     private sealed class FakeSave : IAcquisitionSaveConsumer
     {
         internal int Calls;
+        internal bool LoseReply;
+        internal AcquisitionRequest? Capture;
         public async ValueTask<DeliveryReceipt> ImportAsync(AcquisitionRequest request, ImmutableArray<IIncomingFileRead> sources, CancellationToken token)
         {
             foreach (var source in sources)
             { byte[] buffer = new byte[128]; int bytes = await source.Content.ReadAsync(buffer, token); Require(bytes == source.File.Length, "SyntheticRead"); }
-            Calls++; return new(request.IntentId, DeliveryState.Accepted, DeliveryIssue.None, "SIM-IMPORT");
+            Calls++; Capture = request;
+            if (LoseReply) throw new IOException("Synthetic response loss.");
+            return new(request.IntentId, DeliveryState.Accepted, DeliveryIssue.None, "SIM-IMPORT");
+        }
+        public ValueTask<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token)
+        {
+            Require(ReferenceEquals(Capture, request), "OriginalImportRecovery");
+            return ValueTask.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.Accepted, DeliveryIssue.None, "SIM-IMPORT"));
         }
     }
 }

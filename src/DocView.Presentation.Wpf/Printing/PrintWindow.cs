@@ -28,9 +28,9 @@ public sealed class PrintWindow : OwnedFeatureWindow
         var commands = new WrapPanel();
         var page = model.Draft.Selection.Items.Where(x => x.IsSelected).SelectMany(x => x.Editing?.Pages ?? []).FirstOrDefault(x => x.IsIncluded);
         commands.Children.Add(FeatureUi.Button("Предпросмотр", "B16.Preview", () => page is null ? Task.CompletedTask : model.PreviewAsync(page.Id)));
-        commands.Children.Add(FeatureUi.Button("Печать", "B16.Submit", model.SubmitAsync));
-        commands.Children.Add(FeatureUi.Button("Проверить исход", "B16.Reconcile", model.ReconcileAsync));
-        commands.Children.Add(FeatureUi.Button("Повторная печать", "B16.Reprint", () => { model.BeginReprint(); return Task.CompletedTask; }));
+        var submit = FeatureUi.Button("Печать", "B16.Submit", model.SubmitAsync); commands.Children.Add(submit);
+        var reconcile = FeatureUi.Button("Проверить исход", "B16.Reconcile", model.ReconcileAsync); commands.Children.Add(reconcile);
+        var reprint = FeatureUi.Button("Повторная печать", "B16.Reprint", () => { model.BeginReprint(); return Task.CompletedTask; }); commands.Children.Add(reprint);
         var returnButton = FeatureUi.Button("Возврат в документ", "B16.Return", model.ReturnAsync); returnButton.IsEnabled = model.CanReturn; commands.Children.Add(returnButton);
         commands.Children.Add(FeatureUi.Button("Закрыть", "B16.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
@@ -39,6 +39,12 @@ public sealed class PrintWindow : OwnedFeatureWindow
         System.Windows.Automation.AutomationProperties.SetAutomationId(preview, "B16.PreviewImage");
         layout.Children.Add(preview); Content = layout;
         DocView.Imaging.Contracts.PageFrame? shown = null;
-        model.PropertyChanged += (_, _) => { settings.IsEnabled = !model.IsBusy; if (model.Preview is { } frame && !ReferenceEquals(shown, frame)) { shown = frame; preview.Source = FeaturePreviewImage.Create(frame); } };
+        void Update()
+        {
+            settings.IsEnabled = submit.IsEnabled = model.CanSubmit; reconcile.IsEnabled = model.CanReconcile; reprint.IsEnabled = model.CanReprint;
+            returnButton.IsEnabled = model.CanReturn && !model.IsBusy && model.Receipt?.State == DeliveryState.Accepted;
+            if (model.Preview is { } frame && !ReferenceEquals(shown, frame)) { shown = frame; preview.Source = FeaturePreviewImage.Create(frame); }
+        }
+        model.PropertyChanged += (_, _) => Update(); Update();
     }
 }

@@ -7,7 +7,7 @@ no SQL/archive access. The console supervisor borrows the existing browser job a
 owns a separate native STA. First failures persist; forced cleanup never becomes PASS.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ReviewFixes)
 $ErrorActionPreference='Stop'
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
@@ -32,6 +32,7 @@ try{
     $supervisorExe=Join-Path $PSScriptRoot 'Supervisor/bin/Release/net10.0/win-x64/DocView.B15B18.Supervisor.exe'
     if(-not(Test-Path -LiteralPath $proofExe) -or -not(Test-Path -LiteralPath $supervisorExe)){throw 'Fresh proof binaries missing'}
     $start=[Diagnostics.ProcessStartInfo]::new($supervisorExe,('"'+$proofExe+'" "'+$artifact+'"'))
+    if($ReviewFixes){$start.Arguments+=' --review-fixes'}
     $start.UseShellExecute=$false;$start.CreateNoWindow=$true
     $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
     $process=[Diagnostics.Process]::Start($start);$null=$process.Handle

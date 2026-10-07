@@ -1,5 +1,11 @@
 # B15–B18 independent feature proof
 
+For the review correction package, use the same fresh builds and wrapper with `-ReviewFixes`.
+This selects only three actual feature windows: incoming lost-response/reselection/preview/recovery/explicit new import,
+print invalid copies/empty printer/correction/Unknown/reconciliation/explicit Reprint, and fax invalid number/preparation
+refusal/correction/Unknown/refresh/reconciliation. It does not rerun the original seven-window matrix.
+All effects and recovery results are explicitly fake; source-release probes use only the private local fixture.
+
 Run from the A checkout after successful fresh builds:
 
 ```powershell
