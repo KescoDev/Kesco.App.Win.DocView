@@ -8,9 +8,14 @@
 3. В рамках этого адаптера детерминированно проверить закрытие FolderNameWindow во время ожидаемого FinishAsync: не пропустить уже произошедший Closed и не зависнуть/повторно Close закрытое окно. Это проверка риска по source, не заявленное GUI воспроизведение. FolderNameWindow.cs и все30 B-reserved Views неизменны; общие B-контракты не расширять.
 4. После исправления — focused regression: faulted shared-member close освобождает занятость и не теряет refresh; обычный document-work close с ошибкой cleanup наблюдается ровно один раз; owner-close присоединяется к тому же outcome; порядок Finish/Closed покрыт без случайных sleeps. Проверять реальные owner adapters/координацию, а не только повторить существующий SearchWindowShutdown test.
 5. Один scoped build/affected regression, без нового unfiltered2170 и прежних GUI matrices. При реальном общем риске отдельно объяснить дополнительный gate. Docs-only не требуют runtime.
-6. GUI пока BLOCKED: не запускать повторные preflight при той же причине, не ослаблять inventory/lease/ACL и не управлять чужими процессами. Если получено проверяемое разрешённое восстановление допуска — выполнить один подготовленный connected scenario с finite supervisor, actual exits и безопасным evidence. Иначе сохранить blocker и продолжить source corrections; отсутствие GUI не маскировать.
+6. Connected synthetic search GUI уже executor-reported PASS на неизменном product `58ff295`; его не повторять. Для correction выполнить прежде всего детерминированные focused adapter tests. Новый GUI запускать только если изменённый owner-close путь нельзя подтвердить ими; кратко обосновать, использовать тот же lease/preflight/finite supervisor/actual exits. Не ослаблять inventory/lease/ACL и не управлять чужими процессами.
 7. Опубликовать correction commit и дополнение к docs/audits/agent-a-search-workflow-handoff.md / receipt с точными source/test/tool/report SHA, actual results и remaining limitations; ordinary push только codex/agent-a-development. Существующие private receipts и untracked work сохранить. Передавать сырые command lines/персональные данные в Git не нужно.
 
 Ownership revision8 сохраняется. Изменения только в A-owned code/tests и собственных tools/validation/search-workflow/**; coordinator docs/whitelist не редактировать. Б продолжает B-UI-05.
 BUI04-A-CLOSE-01 закрыт source review; новый код А не передан Б и не интегрирован.
 После единого correction handoff — review текущего пакета, без самостоятельного запуска нового этапа.
+
+
+## Статус после evidence checkpoint `1acd232d2c5ded91a351d108cb96aa3bf11ac7e4`
+
+Диагностика стенда и synthetic GUI сохранены в [checkpoint review](../audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md), но product/test source после coordinator review не менялся. Поэтому A06-R1/R2 остаются активны. Не продолжать host/focus исследование в рамках этого correction без нового установленного product finding; перейти к пунктам1–5 выше. Успешные portable/connected receipts не повторять.

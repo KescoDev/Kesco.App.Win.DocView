@@ -84,3 +84,20 @@ Automation production source не переносит. Ownership revision7; об�
 [Review](../audits/agent-a-search-workflow-review-2026-10-07.md) candidate `4b3341d1f833817c54f750d2b3ea510b44bc2981`, source/tested `58ff295fa9f03894bbc690ddfb5528dd29439559`: BUI04-A-CLOSE-01 закрыт по source review, A-DEV-06 целиком CHANGES_REQUESTED / GUI_BLOCKED.
 А выполняет единый [correction A06-R1/R2](agent-a-search-workflow-review-followup.md): owner-state cleanup при ошибке закрытия и наблюдение DocumentWork shutdown outcome при обычном user-close. После narrow fix только affected regression/scoped build, не повторять полный gate. Reported1965 PASS/205 skipped/14 new included; Windows/SQL/GUI координатором не запускались. GUI остановлен до запуска, новых PNG нет; неизменный preflight blocker не перезапускать и не обходить.
 Ownership revision8/exact30 сохраняются. Б продолжает B-UI-05; новых remote результатов нет, локальная работа неизвестна. Нового отдельного этапа/READY_FOR_VISUAL/production integration нет. Source/evidence не переносились.
+
+
+## Evidence checkpoint A-DEV-06, 07.10.2026
+
+[Checkpoint review](../audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md) head `1acd232d2c5ded91a351d108cb96aa3bf11ac7e4`: executor reported connected synthetic search GUI PASS (3 checks, app exit0, own exit proven, lease returned) on unchanged product/source `58ff295`. PNG/raw receipts remain private TEMP; coordinator did not rerun or visually verify them, so no visual/production acceptance.
+Host/focus diagnostics are recorded as evidence only: explicit focus made a private synthetic route pass, but no product fix/root cause for historical F06 is established. F06 and real catalog-worker read remain open.
+A06-R1/R2 remain active because diff after assignment contains no product/test correction. A must implement the existing single correction batch and focused regressions; do not repeat portable1965 or connected search GUI. Ownership revision8/exact30 remain unchanged. B continues B-UI-05; no new B product remote result. No source/evidence transfer or product integration.
+
+
+## Приоритетное поручение 07.10.2026 11:06 МСК — завершение и merge
+
+Действует [порядок завершения, merge и новых веток](merge-and-branch-rotation-2026-10-07.md). А заканчивает A-DEV-06/A06-R1/R2 без нового большого этапа. Б заканчивает B-UI-05, после review без ошибок ждёт А; новые формы не выдавать. После приёмки обоих координатор выполняет проверенное объединение в codex/docview-rewrite без screenshot evidence, создаёт две новые ветки от общего merge SHA, публикует команды перехода и независимые задания по текущей схеме А=функционал/UI, Б=визуал готовых форм. Старые ветки и local work сохранять. До merge ownership revision8/exact30 не меняется. Это прямое разрешение координатору на условную integration, заменяющее прежние docs-only ограничения; production/deploy/main gates не открываются.
+
+
+## Уточнение пользователя 07.10.2026 11:17 МСК — обязательная проверка после merge
+
+После публикации merge в codex/docview-rewrite координатор выдаёт А MERGE-VAL-02: проверка точного integration SHA, Windows-сборка и прогон тестов объединённого результата. Б ждёт. **Новые рабочие ветки и задания не создавать до успешного завершения проверки А и review отчёта.** FAILED/BLOCKED/пропущенные обязательные проверки не разрешают переход. При ошибках — исправление и проверка обновлённой integration-базы. Предварительные проверки до merge этот этап не заменяют. Подробности в [порядке merge](merge-and-branch-rotation-2026-10-07.md). Текущие A06-R1/R2 и B-UI-05 продолжаются без изменения scope.
