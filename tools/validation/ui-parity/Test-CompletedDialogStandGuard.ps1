@@ -52,6 +52,15 @@ function NativeRows([int[]]$Ids) {
 }
 
 try {
+    Case 'atomic-ledger-three-generations-retained' {
+        $ledger = Join-Path $ArtifactDirectory 'replacement-ledger.json'
+        foreach ($generation in 1..3) {
+            Save-CompletedDialogGuardJson $ledger ([pscustomobject]@{Version=1;Generation=$generation})
+            $actual = Get-Content -Raw -Encoding UTF8 -LiteralPath $ledger | ConvertFrom-Json
+            Check ($actual.Generation -eq $generation) 'ATOMIC_LEDGER_GENERATION_LOST'
+        }
+        Check (@(Get-ChildItem -LiteralPath $ArtifactDirectory -Filter 'replacement-ledger.json.*.tmp').Count -eq 0) 'ATOMIC_LEDGER_TEMP_REMAINS'
+    }
     Case 'normal-acquire-race-denied-before-case' {
         $mutex = PrivateMutex 'normal'; $context = Context; $script:reads = 0
         try {

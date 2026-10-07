@@ -76,7 +76,7 @@ if($script:known[0].ParentId -ne $leaseOwner.Id){throw 'LEASE_OWNER_NOT_PARENT'}
 $script:known+=$leaseOwner
 Save-CompletedDialogGuardJson $ledgerPath ([pscustomobject]@{Version=1;Known=$script:known})
 function Observe-OwnedProcesses{
- $script:known=Update-CompletedDialogKnownProcesses $ledgerPath $script:known
+ try{$script:known=Update-CompletedDialogKnownProcesses $ledgerPath $script:known}catch{Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'inventory-denial-diagnostic.json') ([pscustomobject]@{Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];FailureType=$_.Exception.GetType().Name;Utc=[DateTime]::UtcNow.ToString('o')});throw}
 }
 function Step([string]$Action){$script:version++;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$handle})}
 function Wait([scriptblock]$Condition,[string]$Label){Step $Label;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};if($process -and $process.HasExited){throw 'Probe exited before expected state; see private probe-result.json'};Start-Sleep -Milliseconds 50}while($watch.Elapsed.TotalSeconds -lt 25);throw $Label}
