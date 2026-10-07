@@ -98,3 +98,37 @@ selection; preparation reads the complete exact held file. The caller must not
 concurrently read or reposition the borrowed handle. Existing path-based picker
 registration and all save consumer signatures remain compatible. Unsupported
 platform/stream/format or malformed native content refuses before dispatch.
+For an overlapped source handle, the worker derives its synchronous read handle
+using Windows ReOpenFile on the pinned duplicate, not a pathname; both child
+handles remain worker-owned. This preserves identity even if the name is replaced
+and does not move asynchronous I/O onto the UI. Sharing/access conflicts refuse.
+See the [Windows object-handle contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-reopenfile).
+
+## Acquisition correlation and original B13 recovery
+
+Additive `DocumentSaveRequest.AcquisitionFingerprint` and
+`DocumentSaveJournalEntry.AcquisitionFingerprint` are nullable SHA256 strings.
+Existing requests/records remain valid without them. Acquisition composition uses
+`DocumentSaveAcquisitionCorrelation.Fingerprint(AcquisitionRequest)` on the exact
+ordered actor/mode/target/source-version capture, including its random intent ID.
+The fingerprint is private correlation metadata, not an authorization token; no
+filenames or contents are added to the journal. It is immutable through phases.
+
+`DocumentSaveCoordinator.RecoverAcquisitionAsync(AcquisitionRequest capture,
+DocumentSaveBackend backend, CancellationToken token)` uses the existing queue,
+journal and recovery probe. Actor, backend and fingerprint must match before any
+probe/result is exposed. Missing/mismatched historical correlation stays Unknown;
+there is no source reopening, guessed receipt or replay after owner/window restart.
+Existing plain RecoverAsync remains unchanged for its original trusted owners.
+
+`SingleFileAcquisitionSaveConsumer(ProcessEditingArtifactProvider provider,
+DocumentSaveCoordinator saves, int actorId, DocumentSaveBackend backend,
+Func<AcquisitionRequest, LocalDocumentSaveSource, CancellationToken,
+Task<DocumentSaveRequest?>> review)` implements IAcquisitionSaveConsumer. It
+borrows dependencies, registers one exact held native file, awaits an explicit
+review callback (null means cancelled), binds original intent/fingerprint and
+calls the original coordinator. The callback performs capture/review only and
+must not dispatch a save. Unsupported multi-file selections refuse atomically;
+there is no partial batch disguised as a single save. Reconcile calls the
+correlated B13 API and never needs the original file handle. Sources are never
+deleted, and simulator results are never converted to native archive authority.
