@@ -1,0 +1,540 @@
+﻿{
+    "Assignment":  "MERGE-FIX-B-01",
+    "Status":  "CORRECTIONS_VERIFIED_AWAITING_INTEGRATION_REVIEW",
+    "Utc":  "2026-10-07T15:45:25.1800770Z",
+    "Branch":  "codex/agent-b-merge-fixes",
+    "CoordinatorBaseline":  "d56550a5382fff38f1bcd7c89706be1f33b63a0b",
+    "ProductBaseline":  "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
+    "Source":  {
+                   "SourceSha":  "15b8ef172eeb9dec1ac5f11484a93a53b8f373af",
+                   "SourceTree":  "602114115f25ff6afeec875b4a19df3efd5f9d7c",
+                   "ProductBuildSource":  "b0047a21507062842fedc2064578e329e7ee5841",
+                   "ProductIdenticalToBuild":  true,
+                   "ChangedSourceAndTools":  [
+                                                 {
+                                                     "Path":  "src/DocView.Presentation.Wpf/DocumentWindow/DocumentWindow.cs",
+                                                     "Sha256":  "2E1309E2C9594D1F6FFAAD9DF8EB3FF859BD3934580E87A4BD4EC375B14F46DC",
+                                                     "GitBlob":  "5cac6e436f3d561326f87e3e18e90f93eb9d120f"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/Initialize-DocViewAdminWorkspace.ps1",
+                                                     "Sha256":  "EB9FF4DC43AE36AC17917A113C4F9194A145256D794DD7A18CB2922F5E70681B",
+                                                     "GitBlob":  "dd1c03673d5216d36dcdc9f9afbcc4c0da9ffd88"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/Test-DocViewEditorConflict.ps1",
+                                                     "Sha256":  "E07A39739040229879F8CCF8927C04A19E393B46D65C8D1A9ECD07FFAEE3C656",
+                                                     "GitBlob":  "b511f8c43582fc7a020c56ea0969c326fbb19a25"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/fixtures/add-admin-workspace.sql",
+                                                     "Sha256":  "E3A42BFB486D198143D9BAEB59CC34AB6DE70F478F58BD031D795858966E23E1",
+                                                     "GitBlob":  "0060f0cbce6f7540bd35170cb118bf27a5ef0b51"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/image-workflow/Test-DocViewImageWorkflow.ps1",
+                                                     "Sha256":  "9E2EF65B3B73FCBC4B267119C0F8CE9ED7EC1E47C14554E075B1A86BD6C9E70D",
+                                                     "GitBlob":  "2eca78f47c09bc11c911817ccf890166616c0a98"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/main-workspace/Test-WorkspacePropertiesReadOnly.ps1",
+                                                     "Sha256":  "9E30F83A4E36C6467B2C22D944B8C989ECE1837987012725F56BE09076070E72",
+                                                     "GitBlob":  "ff2b3e057cdde4a4bd78f9376bfc54e65258d0f6"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Assert-ValidationSource.ps1",
+                                                     "Sha256":  "E7C19ECFE115C52DB91F990F6BDF31D0C1ACBA1116D1EF614F24429E11E1D41F",
+                                                     "GitBlob":  "7b4eccb5788db2a3e0fb732941ba89dc8ceb4dfa"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/DocumentShutdownProbe.cs",
+                                                     "Sha256":  "97767A6F5512B700BA2127B5F9C4495C7AAFC4A8FB0E43A515515049A3A23EBB",
+                                                     "GitBlob":  "6a5ccc062aa6e007758227e961e33bfb439b8cfe"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Initialize-ChildConsistencySnapshot.ps1",
+                                                     "Sha256":  "A3F3ABEBD29715C4A63C713EEDEB00BBA0C712895E7E5461B1798ED169D11E6E",
+                                                     "GitBlob":  "0a0ef471d4a3dd68df74cbcf5e0611395a505887"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Invoke-AdmittedUiScenario.ps1",
+                                                     "Sha256":  "123A7CDC95887246B08B64E8DC9E8DAC36E9950C62BAE498A6194478483C1501",
+                                                     "GitBlob":  "6c863853bd3974f94476c33e04c3463f77ba28fe"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Invoke-PostMergeStandCase.ps1",
+                                                     "Sha256":  "B36ED145A44EFE83FBF307508B74B27D5F7D134C3CA1A219A764864C9A0A4568",
+                                                     "GitBlob":  "900e45fa6512793932183c4f769d9c771193baf3"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/OwnedProcessIdentity.ps1",
+                                                     "Sha256":  "7F7E0ADAEA4A3A9ECF5F83952A2C9B3AAA961B4CD0A0F484ACADA9175BE45E95",
+                                                     "GitBlob":  "cb341fa89997c798d07ebb537bcd96ec7e7b122f"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/OwnedProcessScope.cs",
+                                                     "Sha256":  "4DAFD1CCE238C6333E8A7CBC99C6DA47EB4A31C510375E8D4BD5EBD38ED29E5C",
+                                                     "GitBlob":  "9f5b1972c4a86009f1fa8008050731f8e5f6b427"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/README.md",
+                                                     "Sha256":  "A321B7A80417A4D3E7FE740DCED0FD6C508DBFADC26B5548EAA6AE71D1CB0F72",
+                                                     "GitBlob":  "a9e6af79a775123f535c732f7c75bbf4c05ba2fa"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Test-DocumentShutdown.ps1",
+                                                     "Sha256":  "104B9FB467CF359189BDF5582BE2CA1269803E6E6CA3EFD8DAA7C0EA57E5B60D",
+                                                     "GitBlob":  "bfa20b46210ba4cc1db45a378a46e0fb821d23ed"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Test-GuardSessionScope.ps1",
+                                                     "Sha256":  "8F2457FC1F4595DDF48628B986E1D8F4106FFFFF3239C42A8793CF5A9B3780B1",
+                                                     "GitBlob":  "82e104722e78730f7b5cadb64dff1f39e222d1fc"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Test-NativeTextReachability.ps1",
+                                                     "Sha256":  "CFAC98438E1B37A49BF40D854AE0EBDAE43AB0AE34343CB8D0C0C10DCA32EF39",
+                                                     "GitBlob":  "ad9e735526ac5e38dacea07b26c35989618ab8f6"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/post-merge/Test-OwnedProcessScope.ps1",
+                                                     "Sha256":  "07E4331A19B0404D45DEAF5BC08772DBB0C608A4DACB028A7B1FDEA8E2EA67F6",
+                                                     "GitBlob":  "4004cc3285f9597cf751d10af9ae39b0c7da9035"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/ui-parity/CompletedDialogStandGuard.ps1",
+                                                     "Sha256":  "11EDF46FF9333F8B43BAB640D3DA7C4A565F12A6ACCDEA7AADD7CE5F3E2FBC48",
+                                                     "GitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/ui-parity/Test-CompletedDialogs-Adaptation.ps1",
+                                                     "Sha256":  "FFB4EADF30B2C712D24CDB0D8C760D5099A83CA5ED827D372EFA6AC8C10A243F",
+                                                     "GitBlob":  "77c8140d5995619da2dd92527030b7d1a23ab417"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/ui-parity/Test-CompletedDialogs.ps1",
+                                                     "Sha256":  "FBCC1E6A55D3B1D77F1D0AD17E88280B8F149EBD30ADC5A35FE04E3A0CA68079",
+                                                     "GitBlob":  "4b3c370f1053a497ec6d15f4b0e3bb67fd53a929"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/ui-parity/Test-WorkspaceVisuals.ps1",
+                                                     "Sha256":  "B8DD74BE764089C1977FED873BCE879CD8A0D232EEA0C1038240FC149CE8DA55",
+                                                     "GitBlob":  "6fa9b05de88bf4b76af4e8215ee082da381a1080"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/workspace-composition/README.md",
+                                                     "Sha256":  "CF71C9317F828B19A26DCC88871D83B95B4827AD78192B5BCB9E2914920DC591",
+                                                     "GitBlob":  "225b902bc3fa54cc9f4c73f0551b84d9b4ef5f88"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/workspace-composition/StandLeaseGuard.ps1",
+                                                     "Sha256":  "EB2EBC43E901471B31DD3CEFF13EEB35E30183E135DF962933EBBB765F0D6FA5",
+                                                     "GitBlob":  "8012ceb658a2d445f279dddeae4716f2b10674f1"
+                                                 },
+                                                 {
+                                                     "Path":  "tools/validation/workspace-composition/Test-WorkspaceComposition.ps1",
+                                                     "Sha256":  "AC0DBC962A564094E3F61011780F5DB69BC27C609CF776365C70E71C6589AA9E",
+                                                     "GitBlob":  "5a0dcb2dd37e4bf036a240eb8effbf680e5ec13d"
+                                                 }
+                                             ]
+               },
+    "Build":  {
+                  "SourceSha":  "b0047a21507062842fedc2064578e329e7ee5841",
+                  "SourceTree":  "abc1f0e95b88bc5c62d3564d5ed246330634c3a8",
+                  "Binaries":  [
+                                   {
+                                       "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                       "Sha256":  "FF6D47B173DB0492D4D8BB9073142ED53D59BC57BF6AA0D76349F3EBA082D329"
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Core.dll",
+                                       "Sha256":  "3F73CD4DB27E798FCB958F40655BD5033C9D9D409D8C52BE5EA6DFE5087FFCDF"
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                                       "Sha256":  "9A2EB82A7007A4150FA06592640CCA92D1CD2B1405CD09B25DCDE2491C124B13"
+                                   }
+                               ]
+              },
+    "EarlierBuild":  {
+                         "SourceSha":  "3944a170171795941b3a31f437d39aa08b5eb4f8",
+                         "SourceTree":  "a5a91fe4faf100266ab3f906fc7e113e103cba9e",
+                         "Binaries":  [
+                                          {
+                                              "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                              "Sha256":  "4DCFD9C82FFE11467654827FFF3188CE97815CDA1AA8BF7B01536489303834D7"
+                                          },
+                                          {
+                                              "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Core.dll",
+                                              "Sha256":  "35341D49F8F830D0BEFA701A91BB1D2997DA8165DF2DD961D2AB5FB6687CA9FA"
+                                          },
+                                          {
+                                              "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                                              "Sha256":  "DB2C18862A970C1E70E725918ADDF9E4ADCC777C57BCBA321AD5DE162B720551"
+                                          }
+                                      ]
+                     },
+    "BuildWarnings":  0,
+    "BuildErrors":  0,
+    "FocusedFormatVerify":  "PASS",
+    "Regressions":  [
+                        {
+                            "Name":  "Focused WorkspaceComposition/Preview/OwnedWindowLifetime",
+                            "Passed":  34,
+                            "Skipped":  0,
+                            "Evidence":  {
+                                             "Path":  "%TEMP%/docview-mfix-b-focused-tests/mfix-focused.trx",
+                                             "Sha256":  "73E84E5CCAB6D725D290002F31467F7070FE8E34FAAE3C7A965D99F3FA20B68B"
+                                         },
+                            "Note":  "Executed during correction; final product source unchanged since focused run"
+                        },
+                        {
+                            "Name":  "SessionScope",
+                            "Passed":  62,
+                            "Evidence":  {
+                                             "Path":  "%TEMP%/docview-mfix-session-final-6d8284c53b6244f7a851aa01fad81772/session-scope-regression.json",
+                                             "Sha256":  "5FF133811F0CC49786BA667BA8CECA270AF2CFF0C754BBA254C002886E677ABD"
+                                         }
+                        },
+                        {
+                            "Name":  "Native process ownership",
+                            "Passed":  11,
+                            "Evidence":  {
+                                             "Path":  "%TEMP%/docview-mfix-b-process-final-2/result.json",
+                                             "Sha256":  "EC93F40DE30CC0A2B7D6006269D90B6B8CF1600EB63AC49FA75ED89209B47001"
+                                         }
+                        },
+                        {
+                            "Name":  "StandLeaseGuard",
+                            "Passed":  17,
+                            "Evidence":  {
+                                             "Path":  "%TEMP%/docview-mfix-b-session-guards-51aa757f142b48eb8e379929396226b9/lease/guard-regression-receipt.json",
+                                             "Sha256":  "533C8966158B013DA3B34EF83881419ECDCD73EDD036478795BF869DDF9D1BB6"
+                                         }
+                        },
+                        {
+                            "Name":  "CompletedDialog native guard",
+                            "Passed":  15,
+                            "Evidence":  {
+                                             "Path":  "%TEMP%/docview-mfix-b-session-guards-51aa757f142b48eb8e379929396226b9/native/result.json",
+                                             "Sha256":  "931EDF67A1E841D3309DC0D2F7435BB8D548A842C0E0DCD24E5942A3BF118440"
+                                         }
+                        }
+                    ],
+    "MandatoryGates":  [
+                           {
+                               "Name":  "Demo",
+                               "Status":  "PASS",
+                               "SourceSha":  "3944a170171795941b3a31f437d39aa08b5eb4f8",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-final-92177198249d47378db88ac2d1988d65/workspace/Demo/result.json",
+                                              "Sha256":  "E941BC1B7A37AF734B6BD69B8161A3456CE6033F7074026D23F1F4F85E57FEAC"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-final-92177198249d47378db88ac2d1988d65/workspace/Demo-supervisor/harness-result.json",
+                                                  "Sha256":  "BF23CB87EAFAFBB03B00A3EC7A3D1CEDEDB81A356D3551E025100DC16B1F6A65"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  630,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  121,
+                                            "FailureType":  null
+                                        }
+                           },
+                           {
+                               "Name":  "DemoChildConsistency",
+                               "Status":  "PASS",
+                               "SourceSha":  "3944a170171795941b3a31f437d39aa08b5eb4f8",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-final-92177198249d47378db88ac2d1988d65/consistency/DemoChildConsistency/result.json",
+                                              "Sha256":  "D49AA54547FCF6CC3D78EF7173EB84016AB24668662A7535ADE8F7BB5FC5F1A5"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-final-92177198249d47378db88ac2d1988d65/consistency/DemoChildConsistency-supervisor/harness-result.json",
+                                                  "Sha256":  "3F6670C595DA62ABBC1A094D830C1DA6E9B3228F5EE456E79B0BA71948E17D7F"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  630,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  25,
+                                            "FailureType":  null
+                                        }
+                           },
+                           {
+                               "Name":  "DocumentShutdownFive",
+                               "Status":  "PASS",
+                               "SourceSha":  "3944a170171795941b3a31f437d39aa08b5eb4f8",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-final-92177198249d47378db88ac2d1988d65/shutdown/Shutdown/result.json",
+                                              "Sha256":  "58B1846994310B35AFA95D8C678AB5B922C8E15D8E507929695FDC37C0C6150A"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-final-92177198249d47378db88ac2d1988d65/shutdown/Shutdown-supervisor/harness-result.json",
+                                                  "Sha256":  "BBA07E3D1274A805BD52C3ACC2E84ACB8873692FFE1301B2236605F7DCED006E"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  210,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  9,
+                                            "FailureType":  null
+                                        }
+                           },
+                           {
+                               "Name":  "SqlChild",
+                               "Status":  "PASS",
+                               "SourceSha":  "b0047a21507062842fedc2064578e329e7ee5841",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-complete-b0047a2/workspace/SqlChild/result.json",
+                                              "Sha256":  "7D31F6E820DD378998DD4349FCD68FCBD59B95C0644D0740032ED40D25412942"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-complete-b0047a2/workspace/SqlChild-supervisor/harness-result.json",
+                                                  "Sha256":  "8C6CFAFE92955EC51B5EC50F76CA18DECCF68AC91DE551F8E4EF87798FAE67D4"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  630,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  27,
+                                            "FailureType":  null
+                                        }
+                           },
+                           {
+                               "Name":  "ImageFullLocal",
+                               "Status":  "PASS",
+                               "SourceSha":  "15b8ef172eeb9dec1ac5f11484a93a53b8f373af",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-complete-15b8ef1/image-local/ImageFullLocal/scenario/result.json",
+                                              "Sha256":  "2FB069D3E6E59D2A54C39598876E691AC5DA9CBA2D09E23D3F24F63831373939"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-complete-15b8ef1/image-local/ImageFullLocal/harness-result.json",
+                                                  "Sha256":  "6F73CB2ED1938A9CA52B941F018BE93F687AB8AFFCB2A358C9CF506E4892F244"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  720,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  939,
+                                            "FailureType":  null
+                                        }
+                           },
+                           {
+                               "Name":  "ImageFullUnc",
+                               "Status":  "PASS",
+                               "SourceSha":  "15b8ef172eeb9dec1ac5f11484a93a53b8f373af",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-complete-15b8ef1/image-unc/ImageFullUnc/scenario/result.json",
+                                              "Sha256":  "BF04AA1181A43DBDA197F82976A539F1667A9F0F3CEFBAAB8F12792407E7D799"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-complete-15b8ef1/image-unc/ImageFullUnc/harness-result.json",
+                                                  "Sha256":  "26129E93EFF1BD5B6BC12253CE4CB17A4465723FBE1AD858D9EE03DBA0FD51D0"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  720,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  936,
+                                            "FailureType":  null
+                                        }
+                           },
+                           {
+                               "Name":  "CombinedGuiScopedSeven",
+                               "Status":  "PASS",
+                               "SourceSha":  "15b8ef172eeb9dec1ac5f11484a93a53b8f373af",
+                               "Result":  {
+                                              "Path":  "%TEMP%/docview-mfix-b-complete-15b8ef1/combined/CombinedGui/gui-results.json",
+                                              "Sha256":  "1D38821AA227792AF8F94463A77A0F59F43594F743677A487267CB17B052AAA3"
+                                          },
+                               "Supervisor":  {
+                                                  "Path":  "%TEMP%/docview-mfix-b-complete-15b8ef1/combined/CombinedGui/harness-result.json",
+                                                  "Sha256":  "803BC5BFFEC92C85158C1B1FB76C38076D495B8B167A3718C978DECBE9CBDCFB"
+                                              },
+                               "Exit":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  3000,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  389,
+                                            "FailureType":  null
+                                        },
+                               "Cases":  [
+                                             {
+                                                 "Name":  "ui-self-test",
+                                                 "Script":  "Invoke-DocViewUi.ps1",
+                                                 "ScriptSha256":  "DB922A81490C9CD4ED4146744DA3A4711AAE3427200B58B1348DFF5C59AE6BD1",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  3.61
+                                             },
+                                             {
+                                                 "Name":  "shell",
+                                                 "Script":  "Test-DocViewShell.ps1",
+                                                 "ScriptSha256":  "86E2C69C9C383364F75A5C0E88070B0B53543517CFC310B9FB574E31823AC2D0",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  4.88
+                                             },
+                                             {
+                                                 "Name":  "archive-sql",
+                                                 "Script":  "Test-DocViewArchive.ps1",
+                                                 "ScriptSha256":  "63B1D20ADDA47E0A2EFA88470E6090509E4AE3C9A787AEFF5390067B15FC4311",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  9.39
+                                             },
+                                             {
+                                                 "Name":  "archive-sql-notifications",
+                                                 "Script":  "Test-DocViewArchive.ps1",
+                                                 "ScriptSha256":  "63B1D20ADDA47E0A2EFA88470E6090509E4AE3C9A787AEFF5390067B15FC4311",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  11.08
+                                             },
+                                             {
+                                                 "Name":  "NativeContent",
+                                                 "Script":  "Test-DocViewNativeContent.ps1",
+                                                 "ScriptSha256":  "8242813DDFCB77555A772F3C130786E13CF78C95A625E58D5097EFC3A809CA99",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  28.3
+                                             },
+                                             {
+                                                 "Name":  "EditorConflict",
+                                                 "Script":  "Test-DocViewEditorConflict.ps1",
+                                                 "ScriptSha256":  "E07A39739040229879F8CCF8927C04A19E393B46D65C8D1A9ECD07FFAEE3C656",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  26.71
+                                             },
+                                             {
+                                                 "Name":  "SaveRecovery",
+                                                 "Script":  "Test-DocViewSaveRecovery.ps1",
+                                                 "ScriptSha256":  "1130FAB590E22B582DA834569C14926324BEDF093AAE85645AE88CC703EC470A",
+                                                 "NativeExitCode":  0,
+                                                 "NormalExit":  true,
+                                                 "Success":  true,
+                                                 "ElapsedSeconds":  27.83
+                                             }
+                                         ]
+                           }
+                       ],
+    "SqlBothIdentities":  {
+                              "value":  [
+                                            {
+                                                "Principal":  "admin",
+                                                "VisibleDocuments":  138,
+                                                "VisibleFolders":  3,
+                                                "PrivateVisible":  0
+                                            },
+                                            {
+                                                "Principal":  "Nick",
+                                                "VisibleDocuments":  138,
+                                                "VisibleFolders":  3,
+                                                "PrivateVisible":  0
+                                            }
+                                        ],
+                              "Count":  2
+                          },
+    "AdminFixture":  {
+                         "Fixture":  "DOCVIEW-TEST-v1",
+                         "SchemaChanged":  false,
+                         "Utc":  "2026-10-07T15:24:08.0865623Z",
+                         "EmployeeId":  4,
+                         "Created":  false,
+                         "VisibleDocuments":  138,
+                         "RootWorkItems":  125,
+                         "Folders":  3,
+                         "PrivateDocumentsHidden":  true,
+                         "NickBindingPreserved":  true
+                     },
+    "ChildConsistencyFixture":  {
+                                    "Script":  "C:\\docView_migration\\docview-mfix-b-c491b6ea\\tools\\validation\\post-merge\\bin\\child-consistency\\Test-WorkspaceComposition.ps1",
+                                    "ScriptSha256":  "D7792C71B2DFD188A7CC82812788096CB61FFC9B1DC118D0EBD75627C436E3D5",
+                                    "HistoricalBlob":  "c0f174b58d58478f39f3949fb409777784b650d4:docs/audits/agent-a-desktop-evidence/a05-child-band.png",
+                                    "FixtureSha256":  "8DD4D380CF6341989987579CA2D6E48557632C27E1555464FC62ECFE34D51603",
+                                    "SourceScenarioSha256":  "A12B40325EBA97CF3D55DE05139E054611DAB6FB6E8D72C3AE5CC5B57E1B6200",
+                                    "PathAdaptations":  2,
+                                    "SelectionGetterAdaptations":  1,
+                                    "AssertionsChanged":  false
+                                },
+    "OriginalPdfSha256":  "F5F8C352C9099FF6E08D53E4BCF870271C054298B2FC02DDA8135069A536490B",
+    "Safety":  {
+                   "SchemaChecksRun":  false,
+                   "SchemaChanged":  false,
+                   "ProductionAccess":  false,
+                   "FullSizeCacheEnabled":  false,
+                   "AgentChangedAcl":  false,
+                   "FixtureProvisioning":  "Separate explicit user authorization for admin, no reseed",
+                   "UnknownScopesDeleted":  false,
+                   "SimultaneousRdpEndToEndRun":  false
+               },
+    "HistoricalFullSuite":  {
+                                "SourceSha":  "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
+                                "ReportedBy":  "Agent A",
+                                "Passed":  2220,
+                                "RerunByB":  false,
+                                "HistoricalTempAvailable":  false
+                            },
+    "PreservedEarlierFailureEvidence":  [
+                                            "docview-mfix-b-sync-before-6523a2f57aaf42eeb5a574572e05d992",
+                                            "docview-mfix-b-shutdown-7bcdc695fce540a4ae203a39e6ffab3e",
+                                            "docview-mfix-b-workspace-0a58f658545148ccaef13707a48f2819",
+                                            "docview-mfix-b-final-92177198249d47378db88ac2d1988d65/image-local",
+                                            "docview-mfix-b-final-92177198249d47378db88ac2d1988d65/image-unc",
+                                            "docview-mfix-b-complete-b0047a2/image-local",
+                                            "docview-mfix-b-complete-b0047a2/image-unc"
+                                        ],
+    "Limitations":  [
+                        "Integration target still needs coordinator acceptance",
+                        "Original intermittent Demo failure artifacts unavailable; synchronous reentrant Close independently reproduced",
+                        "Original Framework-only decoder failure had no inner numeric code; exact cause unproven",
+                        "RDP-local leases do not isolate shared SQL documents/files",
+                        "Old employee-1-specific tests not converted wholesale",
+                        "Raw screenshots/logs/TRX and partial/successful simulator scopes retained outside Git"
+                    ]
+}
