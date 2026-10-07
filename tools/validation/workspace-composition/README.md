@@ -41,3 +41,14 @@ It covers ordinary and abandoned survivors, ordinary retry after refusal, busy,
 nonexiting own child, first-failure preservation, inventory/release errors and
 clean release. The harness receipt is a guard regression, not a new GUI run or
 retroactive qualification of A05's older wrapper.
+
+`-Cases DemoChildConsistency` runs only the A05-V1 synthetic three-page child:
+main page3, child page1 then Next to2, independent close. It brackets one original
+PrintWindow capture with identical combo/selected-thumbnail/footer/ready facts,
+then identifies actual painted page by the simulator's green grid marker inside
+the clipped main image. Historical/current footer glyph pixels are compared
+without modifying either PNG. Neither UIA status alone nor a later random PASS
+qualifies the historical screenshot. Existing deadlines and approved R1 guard,
+shared supervisor/driver, production code and SQL contracts remain unchanged.
+`Test-PageConsistencyEvidence.ps1 -ArtifactDirectory <fresh private directory>`
+is an offline reader regression, not a runtime child acceptance.

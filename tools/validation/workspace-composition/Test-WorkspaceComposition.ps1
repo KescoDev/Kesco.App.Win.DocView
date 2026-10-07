@@ -7,11 +7,12 @@ The parent owns the global lease throughout supervised workers and confirms proc
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,
-    [ValidateSet('Demo','Sql','SqlChild')][string[]]$Cases=@('Demo','Sql','SqlChild'))
+    [ValidateSet('Demo','Sql','SqlChild','DemoChildConsistency')][string[]]$Cases=@('Demo','Sql','SqlChild'))
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . "$tools\Write-DocViewUiScenarioState.ps1"
 . "$PSScriptRoot\StandLeaseGuard.ps1"
+. "$PSScriptRoot\PageConsistencyEvidence.ps1"
 if(-not $ScenarioWorker){
     $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
     $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
@@ -37,7 +38,7 @@ if(-not $ScenarioWorker){
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$tools\Write-DocViewUiScenarioState.ps1"
 $case=$env:DOCVIEW_WORKSPACE_COMPOSITION_CASE
-if($case -notin @('Demo','Sql','SqlChild')){throw 'Explicit supervised case is required.'}
+if($case -notin @('Demo','Sql','SqlChild','DemoChildConsistency')){throw 'Explicit supervised case is required.'}
 $script:process=$null;$script:handle=0;$script:root=$null;$script:version=0;$connection=$null
 $checks=[Collections.Generic.List[string]]::new();$geometry=[Collections.Generic.List[object]]::new();$children=[Collections.Generic.List[Diagnostics.Process]]::new()
 $identities=[Collections.Generic.List[object]]::new();$exitObservations=[Collections.Generic.List[object]]::new();$lastChildScan=[Diagnostics.Stopwatch]::StartNew();$scenarioFailure=$null
@@ -78,6 +79,14 @@ function Page([int]$page){
     # Existing worker permits two finite 20-second read-only attempts including its CPU fallback; observe the whole contract.
     Wait {(Find 'Preview.Status').Current.Name -match ('^Страница '+$page+' из 3') -and (Find 'Preview.Go').Current.IsEnabled} "current page $page" 50
 }
+function PageFacts {
+    $combo=Find 'Preview.PageNumber'
+    $value=$combo.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+    $selected=(Find 'Preview.Thumbnails').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).GetCurrentSelection()
+    if($selected.Count -ne 1){throw 'Expected one selected thumbnail'}
+    [pscustomobject]@{WindowHandle=$handle;Combo=$value;SelectedThumbnail=$selected[0].Current.AutomationId;
+        Footer=(Find 'Preview.Status').Current.Name;NavigationReady=(Find 'Preview.Go').Current.IsEnabled}
+}
 function Menu([string]$group,[string]$id){
     Act 'focus' $group;(Find $group).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Wait {$item=Find $id;$item -and -not $item.Current.IsOffscreen} "visible menu $id"
@@ -113,7 +122,7 @@ try{
     $start=[Diagnostics.ProcessStartInfo]::new($exe);$start.UseShellExecute=$false
     $start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$start.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
     $start.EnvironmentVariables.Remove('DOCVIEW_WEB_FORM_FALLBACK');$start.EnvironmentVariables.Remove('DOCVIEW_WEB_ALLOWED_ORIGINS')
-    if($case -eq 'Demo'){$start.Arguments='--demo --demo-substitution --demo-display-profile "'+$profile+'"';$row='Document.1'}
+    if($case -in @('Demo','DemoChildConsistency')){$start.Arguments='--demo --demo-substitution --demo-display-profile "'+$profile+'"';$row='Document.1'}
     else{
         Step 'unchanged existing synthetic SQL guard; SELECT only'
         $connection=[Data.SqlClient.SqlConnection]::new('Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.WorkspaceCompositionReadOnlyGui');$connection.Open()
@@ -143,7 +152,7 @@ THEN 1 ELSE 0 END AS Allowed
     Act 'select' $row;Page 1;TrackDecoders
     $variant=Bounds 'Preview.Variants';$first=Bounds 'Preview.First'
     if($first.Bottom -gt $variant.Top+1){throw 'Viewer command band is not in the global upper tools region'}
-    if($case -ne 'SqlChild'){
+    if($case -notin @('SqlChild','DemoChildConsistency')){
     Act 'invoke' 'Preview.Last';Page 3;Act 'invoke' 'Preview.First';Page 1
     Act 'set-text' 'Preview.PageNumber' '2';Act 'key' 'Preview.PageNumber' 'ENTER';Page 2
     Act 'set-text' 'Preview.PageNumber' 'abc';Act 'key' 'Preview.PageNumber' 'ENTER'
@@ -153,7 +162,34 @@ THEN 1 ELSE 0 END AS Allowed
     Act 'focus' 'Preview.PageNumber';Act 'key' 'Preview.PageNumber' 'ALT+DOWN';Act 'key' 'Preview.PageNumber' 'DOWN';Act 'key' 'Preview.PageNumber' 'ENTER';Page 3
     Capture 'host-tools-page-combo';$checks.Add('global-band-editable-page-combo-boundaries-invalid-text-enter-source-hotkeys')
     }
-    if($case -eq 'Demo'){
+    if($case -eq 'DemoChildConsistency'){
+        # Reproduce the historical main3/child1->2 sequence, without the old GUI matrices or SQL access.
+        Act 'invoke' 'Preview.Last';Page 3
+        Act 'select' 'Preview.Variant.Image.10011';Page 1;Act 'select' 'Preview.Variant.Image.10010';Page 3
+        Act 'invoke' 'Toolbar.NewWindow';Wait {$null -ne (Window 'Document.Window')} 'independent three-page child'
+        $child=[long](Window 'Document.Window').Current.NativeWindowHandle;Host $child;Page 1
+        Act 'invoke' 'Preview.Next';Page 2
+        Wait {$facts=PageFacts;$facts.Combo -eq '2' -and $facts.SelectedThumbnail -eq 'Preview.Thumbnail.2' -and $facts.NavigationReady} 'committed child combo and thumbnail page2'
+        $beforeCapture=PageFacts;$image=Bounds 'Preview.Page';$viewport=Bounds 'Preview.ImageViewport';$windowBounds=$root.Current.BoundingRectangle
+        Capture 'child-page2-consistent'
+        $png=Join-Path $ArtifactDirectory ('child-page2-consistent-'+$version+'.png');$afterCapture=PageFacts
+        if(($beforeCapture|ConvertTo-Json -Compress) -ne ($afterCapture|ConvertTo-Json -Compress)){throw 'Page observation changed across capture'}
+        $paint=Get-DocViewSyntheticPaintEvidence -Path $png -Left ([int][math]::Ceiling([math]::Max($image.Left,$viewport.Left)-$windowBounds.Left+4)) -Top ([int][math]::Ceiling([math]::Max($image.Top,$viewport.Top)-$windowBounds.Top+4)) -Right ([int][math]::Floor([math]::Min($image.Right,$viewport.Right)-$windowBounds.Left-4)) -Bottom ([int][math]::Floor([math]::Min($image.Bottom,$viewport.Bottom)-$windowBounds.Top-4))
+        if($paint.Page -ne 2 -or $afterCapture.Footer -notmatch '^Страница 2 из 3'){throw 'Painted page and committed navigation disagree'}
+        $historical=Join-Path $tools '..\docs\audits\agent-a-desktop-evidence\a05-child-band.png'
+        $oldPaint=Get-DocViewSyntheticPaintEvidence -Path $historical -Left 150 -Top 130 -Right 960 -Bottom 660
+        # Same native child size/font, exact glyph region: historical footer versus UIA-confirmed current page2.
+        $oldFooterHash=Get-DocViewPixelRegionHash -Path $historical -Left 12 -Top 674 -Width 76 -Height 14
+        $newFooterHash=Get-DocViewPixelRegionHash -Path $png -Left 12 -Top 674 -Width 76 -Height 14
+        Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'page-consistency.json') ([pscustomobject]@{
+            ObservationId=[guid]::NewGuid().ToString('N');RequestedPage=2;InitialChildPage=1;BeforeCapture=$beforeCapture;AfterCapture=$afterCapture;
+            Painted=$paint;HistoricalPainted=$oldPaint;HistoricalFooterGlyphHash=$oldFooterHash;CurrentFooterGlyphHash=$newFooterHash;
+            FooterGlyphsIdentical=($oldFooterHash -eq $newFooterHash);FooterRegion=@(12,674,76,14);
+            Scope='Stable externally observed synthetic page publication, not a production decoder revision or new product API'})
+        if($oldPaint.Page -ne 2 -or $oldFooterHash -ne $newFooterHash){throw 'Historical footer identity not proven; preserve diagnosis as unresolved'}
+        Host $main;Page 3;Host $child;Act 'close' '';Wait {$null -eq (Window 'Document.Window')} 'actual child closure'
+        Host $main;Page 3;CloseRoot;$checks.Add('one-stable-child-page2-combo-thumbnail-footer-painted-content-and-historical-footer-pixel-identity')
+    }elseif($case -eq 'Demo'){
         Act 'select' 'Preview.Variant.Image.10011';Page 1;Act 'select' 'Preview.Variant.Image.10010';Page 3
         Act 'invoke' 'Toolbar.NewWindow';Wait {$null -ne (Window 'Document.Window')} 'independent document window'
         $child=[long](Window 'Document.Window').Current.NativeWindowHandle;Host $child;Page 1
@@ -258,7 +294,7 @@ THEN 1 ELSE 0 END AS Allowed
         $checks.Add('exact-existing-SQL-guard-lazy-upper-signatures-source-dates-local-cards-owner-close-no-metadata-write')
     }
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'geometry.json') $geometry
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -ne 'Demo')})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$case;Checks=$checks;NativeExitCode=[int]$process.ExitCode;WorkerExitCodes=@($children|ForEach-Object {$_.ExitCode});ReadOnlySql=($case -notin @('Demo','DemoChildConsistency'))})
 }catch{
     $failure=$_;$scenarioFailure=$failure
     try{if($process -and -not $process.HasExited -and $handle){Capture 'first-failure';$null=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $handle -TimeoutSeconds 3|ConvertTo-Json -Depth 8|Set-Content -Encoding UTF8 (Join-Path $ArtifactDirectory 'failure-tree.json')}}catch{}
