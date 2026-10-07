@@ -89,7 +89,8 @@ internal sealed partial class MainWindow : Window
         Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory = null,
         Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory = null,
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory = null,
-        IAsyncDisposable? editingResources = null)
+        IAsyncDisposable? editingResources = null,
+        Func<Window, LocalImageOutputWindow>? localOutputFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
@@ -100,6 +101,7 @@ internal sealed partial class MainWindow : Window
         this.signaturePanelFactory = signaturePanelFactory;
         this.linkEditorFactory = linkEditorFactory;
         this.formWorkflowFactory = formWorkflowFactory;
+        this.localOutputFactory = localOutputFactory;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
         workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
@@ -744,6 +746,16 @@ internal sealed partial class MainWindow : Window
             catch (Exception error)
             {
                 logger.LogWarning("Editor shutdown review failed with {ExceptionType}", error.GetType().Name);
+                closing = false; IsEnabled = true; UpdateState(); return;
+            }
+        }
+        // Keep the parent alive if local output still owns quarantined native resources.
+        if (localOutputWindow is { } outputWindow)
+        {
+            try { await outputWindow.CloseOwnedAsync(); }
+            catch (Exception error)
+            {
+                logger.LogWarning("Local output shutdown requires retry: {ExceptionType}", error.GetType().Name);
                 closing = false; IsEnabled = true; UpdateState(); return;
             }
         }

@@ -189,6 +189,7 @@ internal sealed partial class MainWindow
         Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.New)); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
         Item(doc, "Найти…", "Menu.Search", OpenSearchAsync, searchDocuments); Item(doc, "Найти по коду…", "Menu.FindDocument", OpenIdSearchAsync, findDocument); Separator(doc);
         Item(doc, "Сохранить…", "Menu.Save", null); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
+        Item(doc, "Сохранить изображения с диска…", "Menu.LocalImageOutput", localOutputFactory is null ? null : OpenLocalOutputAsync);
         Item(doc, "Размещение в рабочих папках…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(workspace.Details?.DocumentId), workPlaces);
         Item(doc, "Изменить расположения…", "Archive.EditWork", () => OpenWorkBatchAsync(false), editWork);
         Item(doc, "Завершить работу с документом", "Archive.EndWork", () => OpenWorkBatchAsync(true), endWork); Separator(doc);
