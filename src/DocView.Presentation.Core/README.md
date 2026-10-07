@@ -1,5 +1,13 @@
 # DocView.Presentation.Core
 
+`DocumentSave/` now composes the supported standalone SavePart workflow:
+revision-bound page selection, distinct first/second results, retained remainder
+decisions, explicit missing-group completion and independent lazy-copy state.
+DocumentDetachedCopyViewModel borrows until the ready-window acknowledgment;
+accepted copies own their lease and retry failed disposal. No WPF, native SQL or
+source overwrite authority is inferred. See [A-DEV-01](../../docs/features/agent-a-b13-subset-desktop-assignment.md)
+and DocumentSaveSubsetDesktopTests/DocumentSaveStandRuntimeTests.
+
 DocumentSaveStandViewModel owns standalone desktop commands/status and conditional
 close through IDocumentSaveStandInteraction, without worker/provider/WPF references.
 One finite command scope disables overlapping actions; shutdown cancels/joins it,

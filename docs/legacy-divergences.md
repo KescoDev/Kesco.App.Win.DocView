@@ -1168,11 +1168,20 @@ LeftPanelWidth; source-derived WPF ранее открывался 1032×530 с 
 левой колонкой 309. Новая начальная компоновка: WindowState.Maximized и
 пропорциональные колонки 1:3 после разделителей и отдельной области сообщений,
 если она включена сбоку. Дерево и список остаются в общей левой области;
-GridSplitter разрешает ручное изменение пропорции. Диалоги сохраняют собственные
+Разделитель разрешает ручное изменение пропорции. Диалоги сохраняют собственные
 размеры. Это индивидуальное решение пользователя, не вычисленная visual parity.
 Записано до изменения; реализовано и проверено в Test-DocViewCatalog.ps1:
 WindowPattern.Maximized при запуске, 25% по bounds в maximized/normal/maximized,
 main-work checkpoint просмотрен. Полный GUI сценарий — 11 PASS.
+
+A-DEV-03 (06.10.2026) сохраняет это решение: explicit track splitter вместо
+PreviousAndNext рядом со скрытой message track; after-arrange capture записывает
+только завершённое ручное действие. Temporary minimum-viewport fitting не
+перезаписывает manual intent и восстанавливает его при maximize/reopen. Это
+локальная визуальная геометрия, без изменения SQL/server-visible patterns.
+Minimum message/list extents 64/80 DIP оставляют scrollable cells и list paging;
+WPF variant strip36 DIP сохраняет caption при horizontal scrollbar. Источники,
+измерения и ограничения: [A-DEV-03 validation](features/agent-a-main-workspace-validation.md).
 
 ## DIV-053 — Сортировка полного разрешённого набора до постраничной выборки
 
@@ -3114,3 +3123,96 @@ FullTargetPathLimitIsAnExplicitGateEvenWhenTheComponentFitsWindows.
 G-OPTIONS/G-DESTINATION/G-GUI остаются в
 [assignment](features/agent-a-b14-release-gate-evidence-assignment.md);
 UNC/cloud/removable/long-path/hostile ancestor/crash/production parity не заявляются.
+
+## DIV-137 — Последовательное сохранение с доступным восстановлением
+
+Решение агента 06.10.2026 по делегированию любого DIV, до исправления ADEV-R1.
+Legacy Document gitlink `cde65781b44a50b6abeef150baec2e23688e6cbd`,
+`Controls/DocControl.cs:2019–2237` SaveNew/SavePart: продолжение остатка следует
+за успешным сохранением; legacy не имеет современного точного Unknown recovery.
+Новый standalone root держал P в subsetResult, но новое обычное/fax сохранение Q
+заменяло LastSaveResult, единственный доступный root recovery handle.
+
+Решение: в standalone root отказать новой local/fax/subset записи, пока прежнее
+сохранение не получило подтверждённое полное/Aborted состояние либо безопасный
+pre-admission отказ, и пока его остаток не разрешён явно. Отказ объяснять в status
+и проверять при исполнении portable команды и платформенного взаимодействия.
+Recovery/reopen/закрытие/существующее explicit completion доступны; Cancel/null,
+ошибка cleanup и отсутствие proof hold не снимают. Положительные ID не являются
+разрешением; точное восстановление не повторяет Submit. Наблюдения ordinary/fax,
+как subset, удерживаются до cleanup. После разрешения новая запись вновь доступна.
+
+Наблюдаемое отличие: временное ограничение нового сохранения в тестовом root вместо
+потери доступного recovery пути. Нет нового общего журнала/UI браузера, save engine
+или автоматического выбора/завершения. Второй результат и независимая копия остаются
+у существующих владельцев. Это решение агента, не отдельное одобрение пользователя.
+
+DataAccess: исключительно клиентские admission/владение/status; SQL, server-visible
+read/write patterns, поля, процедуры, транзакции и production gates не меняются.
+Проверка: pre-fix 4/4 failures `165d80b`, portable interleaved local/fax и
+late-result/cleanup/cancel/reopen, real-worker local/marked UNC P→Q вместе с полной
+14-case матрицей; точные результаты — в correction handoff после прогона.
+
+A-DEV-04,06.10.2026: то же правило применяется между сохранением и удалением
+изображений в standalone root. Результат удаления имеет собственный тип и точный
+captured request; unconfirmed submitted deletion не заменяется новым save/delete,
+а unresolved save/remainder не вытесняется удалением. Recovery читает только
+историческое доказательство, без replay/физической очистки. Rejected deletion
+сам по себе не доказывает отсутствие прежних эффектов и hold не снимает.
+План до реализации: [connected image workflow](features/agent-a-image-workflow-assignment.md).
+Это расширение клиентского admission того же DIV, без изменения SQL/server-visible
+patterns. Проверки этого расширения: 28 новых regression instances, в том числе
+actual-worker capture/replacement/deletion и exact reopen; четыре связанных
+local/UNC/lost-save/lost-delete GUI-сценария прошли с native exit0, сохранностью
+исходника/canonical history и без replay. Итоговый full SQL/save результат и точные
+SHAs: [A-DEV-04 handoff](audits/agent-a-image-workflow-handoff.md).
+Это executor evidence, не production/coordinator acceptance; B13 остаётся InProgress.
+
+## DIV-138 — Локальная карточка автора/редактора при недоступном профиле
+
+Решение агента07.10.2026 до реализации A-DEV-05, по делегированию любого DIV.
+Legacy cda8bc4, PropertiesDialogs/PropertiesDBDocDialog.cs541–552/580–581:
+имя автора/редактора ведёт к UsersURL, даты отображаются локально с секундами.
+Production UserDialog URL отложен пользователем; новая логика не вправе
+добавлять сетевой probe или выдумывать контактные данные.
+
+Рекомендуемое решение: по нажатию показывать readonly локальную audit-карточку
+только из уже загруженных Original и bounded labels: код/имя/роль/дата этого
+документа. Полный профиль/контакты явно недоступны. При отсутствии подтверждённых
+фактов — unavailable, без подстановок и новых запросов. Даты приводятся к
+dd.MM.yyyy HH:mm:ss существующим UTC-to-local правилом; sentinel не печатается.
+Хранимые значения и concurrency snapshots не изменяются. Это не воспроизведение
+продуктовой внешней карточки. Проверка: captured факты/Cancel/close, формат и
+отсутствующие значения в portable tests, один owned GUI-карточка/выход.
+[План](features/agent-a-workspace-composition-assignment.md); без изменений SQL,
+DataAccess contracts, browser или новой capability отправки/редактирования.
+
+Проверено A-DEV-05:7 audit instances (включая3 culture/timezone cases), captured
+Original/labels, отсутствие write/lookup, unavailable identity/host, cancellation
+с ожиданием actual closure; real SQL properties GUI — creator/editor, source
+seconds, повторное открытие и owner-close с карточкой, metadata unchanged,
+app/decoder exits0. [Handoff](audits/agent-a-desktop-completion-handoff.md).
+
+## DIV-139 — Нейтральный цвет сообщений при отсутствии проверенных display facts
+
+Решение агента07.10.2026 до реализации A-DEV-05. Источник: InfoStyle.cs62–87,
+MainFormDialog.cs7951/8060, DocControl.cs3054; legacy сравнивает время сообщения
+с фактическим ImageDate, текущего сотрудника и признак прочтения. В старом grid
+есть MinValue default, но он не доказывает известное время выбранного изображения.
+
+С известными actor/image-time facts сохраняется исходное правило цвета; View
+только отображает переносимое состояние. Когда эти facts отсутствуют или время
+не сопоставимо — нейтральный системный цвет и сохранение unread emphasis, без
+догадок об actor/дате, правок прочтения или дополнительных SQL-запросов. Это
+явное ограничение для отсутствующего image/electronic display контракта, а не
+синтетическая дата. Проверка: равные/старые/новые времена, свой/чужой отправитель,
+read/unread, отсутствующие facts и смена контекста; GUI с реальными доступными facts.
+[План](features/agent-a-workspace-composition-assignment.md). Backend read/write
+patterns остаются прежними; source parity остальных сообщений сохраняется.
+
+Проверено A-DEV-05:19 workspace instances, включая8 source-color cases и6
+missing/invalid-fact cases; stable row identity, context/document mismatch,
+clock-basis change, superseded completion, independent owners и no extra read.
+Real/main-child GUI и3 placements проверены, extreme SQL sender name не добавлен;
+electronic creation-time fact остаётся unavailable, без выдуманного цвета.
+[Handoff](audits/agent-a-desktop-completion-handoff.md).

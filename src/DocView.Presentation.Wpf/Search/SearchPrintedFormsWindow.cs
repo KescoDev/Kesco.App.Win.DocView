@@ -33,7 +33,7 @@ internal sealed class SearchPrintedFormsWindow : Window, IOwnedLookupWindow
         var panel = new Canvas { Width = 402, Height = 166, Background = SystemColors.ControlBrush }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
-        Put(list, 8, 8, 305, 108, "Found.PrintForms.Items");
+        CompletedDialogVisuals.RowCaptions(list, nameof(Row.Caption)); Put(list, 8, 8, 305, 108, "Found.PrintForms.Items");
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
         var select = new Button { Content = "Выбрать" }; Put(select, 322, 8, 75, 23, "Found.PrintForms.Select");
         var delete = new Button { Content = "Удалить" }; Put(delete, 322, 37, 75, 23, "Found.PrintForms.Delete");

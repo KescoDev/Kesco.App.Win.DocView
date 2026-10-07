@@ -1,0 +1,107 @@
+[
+    {
+        "LegacyRelativePath":  "Kesco.App.Win.DocView/Forms/MainFormDialog.Designer.cs",
+        "FileSha256":  "DAF4582F91E1F3D5179BBDB0EA65ACAA52AF82322E3E97987D9E9BE8FBFE8D03",
+        "ComponentHead":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.App.Win.DocView/Forms/MainFormDialog.cs",
+        "FileSha256":  "9E0D8FD8AF44B7CD211D4643AC16CF53BC107F80820AA550FAB5F50044CC79DC",
+        "ComponentHead":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+        "FileSha256":  "B4F2E85A3A35F30C029065004938B7071A2E9E68BB67AF63B5DD9FDFD514D7D8",
+        "ComponentHead":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.App.Win.DocView/Forms/MainFormDialog.ru.resx",
+        "FileSha256":  "191292E6365A8B3F04E35CBF3E8A3700EACF107CAEC565769968466494D4BE80",
+        "ComponentHead":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.App.Win.DocView/Grids/InfoGrid.cs",
+        "FileSha256":  "A25D8D9D1E66947BBA5AB6BB5D936FF952ABEF475E861102993AE694F39914ED",
+        "ComponentHead":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.App.Win.DocView/Grids/Styles/FormattedStyles/InfoStyle.cs",
+        "FileSha256":  "F24D7CE4FAF2973AE8725C0C60566594A9E35AAB7C6BFC9261FD4ED1CE505358",
+        "ComponentHead":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.Document/Controls/DocControl.cs",
+        "FileSha256":  "0C64A827CA1FA382BC3DD20758F78E9B03BDE68AC58A7F911BA71599C55A0843",
+        "ComponentHead":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.Document/Controls/DocControl.resx",
+        "FileSha256":  "E6E8EDFE395C8834CA79353348B1F66159A5B10A27F6350D16F2389252580806",
+        "ComponentHead":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.Document/Controls/DocControl.ru.resx",
+        "FileSha256":  "DDB8BEF062C1EE36DBC514C984A3DD03D7C28D582415CC57EBD2006AACA36B77",
+        "ComponentHead":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.Document/Controls/SignDocumentPanel.Designer.cs",
+        "FileSha256":  "1851E1D5C91B8E7E5E7F2000CA49112073604B9204301CAEDEEC71BDFED44429",
+        "ComponentHead":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.Document/Controls/SignDocumentPanel.cs",
+        "FileSha256":  "F84744623CA554C8A9B68D58D7A2AC59912ECF44DDEF5048F4206CD776322BCE",
+        "ComponentHead":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.Document/Controls/SignDocumentPanel.resx",
+        "FileSha256":  "B028E1A84C2B8CF3D93964BB86A2B51CE0CC95BB650BFF29C383C6730EBD15EF",
+        "ComponentHead":  "cde65781b44a50b6abeef150baec2e23688e6cbd",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.cs",
+        "FileSha256":  "CB8955652C2158CA6EF2FE3CCE7731F0577C23E52D8EE958D5473ACE0ECBEF42",
+        "ComponentHead":  "8e6c4548e66ddbacf6d53a8b7fdf020c3d6f46a2",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.ru.resx",
+        "FileSha256":  "8A28A413C7D256D4F2A701F519001804A0D43B4FFD82F9BDA8C019EACDCFBF3E",
+        "ComponentHead":  "8e6c4548e66ddbacf6d53a8b7fdf020c3d6f46a2",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    },
+    {
+        "LegacyRelativePath":  "Kesco.Lib.Win.DocumentImageEditor/Tools/ControlExtensions.cs",
+        "FileSha256":  "609301BED409C2F93F6CDE328971F371A4F09A62AED37387F6DCCF9814FFD868",
+        "ComponentHead":  "8e6c4548e66ddbacf6d53a8b7fdf020c3d6f46a2",
+        "ReferenceKind":  "SOURCE_REFERENCE_ONLY",
+        "ModifiedByB":  false
+    }
+]

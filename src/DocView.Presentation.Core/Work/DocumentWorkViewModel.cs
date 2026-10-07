@@ -106,8 +106,13 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
     public async Task CompleteCreateFolderAsync(IFolderNameEditor editor)
     {
         if (!ReferenceEquals(editor, FolderEditor)) return;
-        await editor.DisposeAsync(); FolderEditor = null;
-        RequiresOwnerRefresh |= editor.SavedFolder is not null || editor.RequiresRefresh;
+        try { await editor.DisposeAsync(); }
+        finally
+        {
+            if (ReferenceEquals(editor, FolderEditor)) FolderEditor = null;
+            RequiresOwnerRefresh |= editor.SavedFolder is not null || editor.RequiresRefresh;
+            RequiresRefresh |= editor.RequiresRefresh;
+        }
         if (!disposed) await StartAsync(LoadDestinationsAsync);
     }
 

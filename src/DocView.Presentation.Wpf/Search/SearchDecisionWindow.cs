@@ -14,6 +14,8 @@ internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
     internal SearchDecisionWindow(string prompt, string details = "")
     {
         Title = "Поиск документа"; Width = details.Length == 0 ? 430 : 520; Height = details.Length == 0 ? 165 : 300;
+        LegacyParityVisuals.Dialog(this);
+        if (details.Length == 0) { SizeToContent = SizeToContent.Height; MinHeight = 140; MaxHeight = 420; }
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize;
         AutomationProperties.SetAutomationId(this, "Found.Decision.Window");
         var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;
@@ -24,7 +26,8 @@ internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(yes, "Found.Decision.Yes"); AutomationProperties.SetAutomationId(no, "Found.Decision.No");
         actions.Children.Add(yes); actions.Children.Add(no);
         var text = new TextBlock { Text = prompt, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
-        DockPanel.SetDock(text, Dock.Top); panel.Children.Add(text);
+        var promptScroll = CompletedDialogVisuals.Prompt(text, details.Length == 0 ? 280 : 70);
+        DockPanel.SetDock(promptScroll, Dock.Top); panel.Children.Add(promptScroll);
         if (details.Length > 0) panel.Children.Add(new TextBox { Text = details, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         yes.Click += (_, _) => { accepted = true; Close(); }; no.Click += (_, _) => Close();
         Closed += (_, _) => completion.TrySetResult(accepted);

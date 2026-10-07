@@ -1,0 +1,12 @@
+﻿{
+    "Status":  "PRESERVED_FAIL",
+    "PrivateRun":  "native-splitter-activated-current",
+    "OriginalResultSha256":  "33911D22CBEA81A7C5033E028C7081E39114D91120ED43FCDCE551BBD1B63E66",
+    "Checks":  [
+                   "maximized-toolbar-order-and-visibility"
+               ],
+    "Failure":  "Native document splitter failed to change/persist left fraction",
+    "OriginalSanitizedProvenance":  "docs/ui-parity/main-window/evidence-manifest.json",
+    "RepairOwner":  "A after exact coordinator transfer",
+    "RerunPerformed":  false
+}

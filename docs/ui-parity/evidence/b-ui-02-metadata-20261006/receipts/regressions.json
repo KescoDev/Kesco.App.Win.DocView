@@ -1,0 +1,10 @@
+{
+    "SourceAtRun":  "20d71a3d3c293589a38e96debeb7f0ad4fabd3fa",
+    "Scope":  "WPF visual work tree; selected portable tests unchanged from final source",
+    "Total":  63,
+    "Passed":  63,
+    "Failed":  0,
+    "TrxSha256":  "DA13CA3ADC65319DD3A99CE8CB55FF5692908A569831F28664C2B1D2944F1033",
+    "Filter":  "FolderRuleTests|FolderRuleCoordinationTests|DocumentPropertyServiceTests|DocumentPropertyRulesTests|CatalogLinkTreeTests",
+    "SchemaOrColumnCheckRun":  false
+}

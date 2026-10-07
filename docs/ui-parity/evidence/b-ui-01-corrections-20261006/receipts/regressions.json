@@ -1,0 +1,12 @@
+﻿{
+    "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+    "Filter":  "FolderRuleTests OR FolderRuleCoordinationTests OR FolderRulePartialDeletionTests",
+    "Passed":  24,
+    "Failed":  0,
+    "Total":  24,
+    "Skipped":  0,
+    "TrxSha256":  "6CC9055167828B65D4F9743E82B4777C7C2C36E56DC6FF51AC937AAB285A04E1",
+    "Result":  "PASS; 24 overlap previously reported 214; not new unique tests",
+    "SchemaExecution":  "disabled; no schema/column verification executed",
+    "FinishedUtc":  "2026-10-06T20:00:45.5058196+03:00"
+}

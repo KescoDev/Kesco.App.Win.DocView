@@ -17,7 +17,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     private readonly Func<LookupKind, string, LookupViewModel> lookup;
     private readonly Func<Window, string, CancellationToken, Task<DocumentDetails?>> chooseDocument;
     private readonly StackPanel conditions = new();
-    private readonly StackPanel heading = new();
+    private readonly Grid heading = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button save;
     private readonly CancellationTokenSource lifetime = new();
@@ -30,36 +30,55 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     {
         this.controller = controller; this.draft = draft; this.lookup = lookup; this.chooseDocument = chooseDocument;
         Title = draft.Original is null ? "Создание правила папки" : "Изменение правила папки";
-        Width = 740; Height = 560; MinWidth = 630; MinHeight = 460; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Width = 640; Height = 550; MinWidth = 630; MinHeight = 460; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderRule.Editor");
-        var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;
-        var top = heading; DockPanel.SetDock(top, Dock.Top); panel.Children.Add(top);
-        top.Children.Add(new TextBlock { Text = "Название правила:" });
+        var panel = new Grid { Margin = new Thickness(12) }; Content = panel;
+        foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto })
+            panel.RowDefinitions.Add(new() { Height = height });
+        // The original heading still owns both name and direction, so Render's disabled state is inherited.
+        // Shared rows align this spanning visual container with the sibling conditions and explanation.
+        Grid.SetIsSharedSizeScope(panel, true);
+        for (int row = 0; row < 4; row++)
+        {
+            var definition = new RowDefinition { Height = panel.RowDefinitions[row].Height };
+            if (row != 1) definition.SharedSizeGroup = panel.RowDefinitions[row].SharedSizeGroup = "RuleRow" + row;
+            heading.RowDefinitions.Add(definition);
+        }
+        Grid.SetRowSpan(heading, 4); panel.Children.Add(heading);
+        var top = new StackPanel(); heading.Children.Add(top);
+        top.Children.Add(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) });
+        var nameSection = new StackPanel();
+        // Keep the original logical keyboard traversal (name, direction, actions, conditions), independently of visual rows.
+        Grid.SetRow(nameSection, 3); heading.Children.Insert(0, nameSection);
+        nameSection.Children.Add(new TextBlock { Text = "Название правила:" });
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
-        AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; top.Children.Add(name);
-        var modes = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) }; top.Children.Add(modes);
+        AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; nameSection.Children.Add(name);
+        var modes = new StackPanel { Margin = new Thickness(0, 0, 0, 8) }; top.Children.Add(modes);
         foreach (var (caption, mode) in new[] { ("При получении сообщения", FolderRuleMode.Received), ("При отправке сообщения", FolderRuleMode.Sent) })
         {
-            var radio = new RadioButton { Content = caption, GroupName = "Direction", IsChecked = draft.Mode == mode, Margin = new Thickness(0, 0, 18, 0) };
+            var radio = new RadioButton { Content = caption, GroupName = "Direction", IsChecked = draft.Mode == mode, Margin = new Thickness(0, 0, 0, 4) };
             AutomationProperties.SetAutomationId(radio, "FolderRule.Mode." + mode);
             radio.Checked += (_, _) => { if (!closing && !controller.IsBusy && !choosing) { try { draft.SetMode(mode); BuildConditions(); } catch (ArgumentException error) { status.Text = error.Message; } } };
             modes.Children.Add(radio);
         }
-        var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); panel.Children.Add(footer);
-        footer.Children.Add(new TextBlock { Text = $"Совпадающие документы помещаются в «{controller.Caption}». Сохранение не применяет правило к текущим документам.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 6) });
-        AutomationProperties.SetAutomationId(status, "FolderRule.Editor.Status"); footer.Children.Add(status);
-        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; footer.Children.Add(buttons);
+        var footer = new StackPanel(); Grid.SetRow(footer, 2); panel.Children.Add(footer);
+        var explanation = new TextBlock { Text = $"Совпадающие документы помещаются в «{controller.Caption}». Сохранение не применяет правило к текущим документам.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 6) }; CompletedDialogVisuals.BoundedText(explanation); footer.Children.Add(explanation);
+        CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderRule.Editor.Status"); Grid.SetRow(status, 4); panel.Children.Add(status);
+        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; Grid.SetRow(buttons, 5); panel.Children.Add(buttons);
         save = Button("Сохранить", "FolderRule.Save", async () =>
         { long version = controller.SavedVersion; await controller.SaveAsync(draft); if (!closing && controller.SavedVersion > version) Close(); });
         buttons.Children.Add(save); buttons.Children.Add(Button("Отмена", "FolderRule.Cancel", () => { Close(); return Task.CompletedTask; }));
-        panel.Children.Add(new ScrollViewer { Content = conditions, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        // Reserve space inside the scrollbar edge so Auto-width choosers remain fully visible at minimum width.
+        var conditionScroll = new ScrollViewer { Content = conditions, Padding = new Thickness(0, 0, 8, 0), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        Grid.SetRow(conditionScroll, 1); panel.Children.Add(conditionScroll);
         BuildConditions(); controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(); Render();
     }
     internal Task ShowAsync() { Show(); return completion.Task; }
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(9, 4, 9, 4), Margin = new Thickness(4, 0, 0, 0) };
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinWidth = 24, MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) };
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button;
     }

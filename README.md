@@ -1,5 +1,11 @@
 # DocView
 
+Текущий increment A-DEV-06 поиска/выбора/закрытия:
+[handoff](docs/audits/agent-a-search-workflow-handoff.md). Реализация и переносимые
+регрессии и connected synthetic GUI проверены. [A06-R1/R2 corrections](docs/audits/agent-a-search-workflow-corrections.md)
+проверены 47/47 affected regressions и owner/child GUI; review координатора ожидается,
+исторический F06 остаётся открытым.
+
 Новая реализация на C# / .NET 10 / WPF без XAML и WinForms. Первый рабочий
 сценарий: дерево рабочих папок, постраничный список документов, карточка
 реквизитов, просмотр основного PDF/TIFF, страницы, поворот, масштаб и отмена.
@@ -10,12 +16,12 @@
 Декодирование выполняется в отдельном процессе. Доступ к БД: ADO.NET + Dapper,
 соединения и обработка ошибок вынесены в отдельную сборку DocView.DataAccess.
 
-Разработка: `C:\docView_migration\docView`, локальная ветка
-`audit/codex-agent-a-remediation`. Эталон: `C:\docView_migration\docView_old`.
-Текущая работа — [аудит и исправления B00–B13](docs/codex-prompts/agent-a/00-START-HERE.md).
-По последней команде пользователя результат завершённого задания публикуется только
-в `audit/codex-agent-a-remediation`; затем её новые коммиты проверяются каждые пять
-минут для получения следующего задания. Другие ветки не публикуются.
+Разработка: `C:\docView_migration\docView`, ветка А `codex/agent-a-development`.
+Эталон: `C:\docView_migration\docView_old`.
+Текущее поручение — [Agent A START HERE](docs/codex-prompts/agent-a/00-START-HERE.md).
+По последней команде пользователя результат полностью завершённого задания
+публикуется только в свою указанную ветку; затем её новые коммиты проверяются
+каждые 15 минут. Во время выполнения задания GitHub не опрашивается.
 
 ```powershell
 dotnet build '.\Архив документов.sln'

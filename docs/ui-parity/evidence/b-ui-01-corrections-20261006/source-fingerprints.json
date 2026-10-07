@@ -1,0 +1,86 @@
+﻿[
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderRuleEditorWindow.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "7c8a7cf5060220b0a2f9ce6ead27804ae802b0ed",
+        "WorkingFileSha256":  "6603C8F34FF0A4793EE33AB668C02D49FE3E0AAD6917EDB6A8F6F6EC8579216A",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/validation/ui-parity/RuleEditorStateProbe.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "ae87e5405de0a45267080c0a93c2e44e8add3719",
+        "WorkingFileSha256":  "7B1A2526AECEAB18184923DA912F893152B8E0FB39D98BB3760A8526300C9E84",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/validation/ui-parity/Test-RuleEditorStates.ps1",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "55c6f0984264bdcd6a22c825e2bbb65ccbb887c9",
+        "WorkingFileSha256":  "80DB833F6D28ED84719C27587BF53569CE8C6AA82996EF66BD4A0232435C497C",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/validation/ui-parity/Test-AssignedLayouts.ps1",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "b39e865c659ffdf85d9a2fa3120e16bfd71e4a9b",
+        "WorkingFileSha256":  "4924C830AEFD1DD1FC0A6C1232F7F47E0F6712027750017A989F8D407E2FE1DF",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/validation/ui-parity/Test-ShellLayouts.ps1",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "0b7a4cc5527b932bbfa9ab2a14f9430a66cec38b",
+        "WorkingFileSha256":  "2ABAA71B26E24669D8527D3E64D70AFB4DD839F04C0CAABDE1BDBC8D076F62E9",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/Invoke-DocViewUiScenario.ps1",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "a4ec152d01452550b3a4d6be167dc2a0eeadc1f0",
+        "WorkingFileSha256":  "79C8A16E09844B07D21F0268DC6CEFA95CE3AF3BEDF2B99908716BE3F05A24C9",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/Invoke-DocViewUi.ps1",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "49c1aae21c6fc188b1d09110036794b259352dda",
+        "WorkingFileSha256":  "DB922A81490C9CD4ED4146744DA3A4711AAE3427200B58B1348DFF5C59AE6BD1",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "tools/DocView.UiAutomation/WindowDriver.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "975486e2502d66dd69fae8d3397f9a7bd24a3bdd",
+        "WorkingFileSha256":  "61F1400DB349B1A3CF060D928F1215F9BAFD0CFC6C5CE9AC6373317978941D44",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "4b97533a4a66e540460f9003d0bb8b76fcb98710",
+        "WorkingFileSha256":  "766E7E4C533765EF67F7AFBE6D7F384655C0442AEA679C177C300E4D072E0A5B",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "cef44399a0b2cbbd60a81ab6e835cd6a6cb7a0c0",
+        "WorkingFileSha256":  "DB67F5E25DE851D08B9772A4C3D1CEDD5BF77AA01D7CF3C068BF42E2837AED37",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "bbd69841108d1dff2ab56c3c46bffa84e1c9ca87",
+        "WorkingFileSha256":  "33CA9D2EED8322C26358113B9EE896421DC4695DB5F972EBE39417194E61DC03",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+        "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+        "GitBlob":  "2e847a27bf9e3afbbbc62619ebdb3605cbac0641",
+        "WorkingFileSha256":  "D14339A0A155B6310BBDBDCE55F316AD7682BD12BD6F2E4508CED486AE57AEA4",
+        "Encoding":  "working-file hash includes actual EOL; Git blob normalized by attributes"
+    }
+]

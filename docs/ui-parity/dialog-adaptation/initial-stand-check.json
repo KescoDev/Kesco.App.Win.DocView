@@ -1,0 +1,10 @@
+{
+    "CheckedUtc":  "2026-10-07T05:43:31.0273057Z",
+    "SourceSha":  "f8e9c72a92640dd0077208f672416f72d3d27f7a",
+    "SharedLeaseAcquired":  false,
+    "GuiStarted":  false,
+    "Sql":  false,
+    "Readable":  false,
+    "Reusable":  false,
+    "Reason":  "STAND_INVENTORY_UNREADABLE"
+}

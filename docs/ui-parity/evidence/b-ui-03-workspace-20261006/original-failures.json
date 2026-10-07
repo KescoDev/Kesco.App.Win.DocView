@@ -1,0 +1,44 @@
+[
+    {
+        "Attempt":  "initial workspace PS parse",
+        "Failure":  "Missing UTF8 BOM under Windows PowerShell 5",
+        "BeforeGuiLaunch":  true,
+        "Resolution":  "UTF8 BOM; successful d394 before full run"
+    },
+    {
+        "Attempt":  "initial edge wrapper PS parse",
+        "Failure":  "Generated wrapper finally token omitted",
+        "BeforeGuiLaunch":  true,
+        "Resolution":  "Restored original wrapper structural token before capture"
+    },
+    {
+        "Attempt":  "initial edge fixture",
+        "FailureType":  "TimeoutException",
+        "Phase":  "viewer-long-collapsed",
+        "Cause":  "Synthetic employee exceeded existing 200-character contract",
+        "Resolution":  "180-character valid employee; rerun without widening provider limit"
+    },
+    {
+        "Attempt":  "75af197 Release build",
+        "FailureCodes":  [
+                             "CS0118",
+                             "CS0103"
+                         ],
+        "Cause":  "Font properties used directly on DockPanel",
+        "Resolution":  "7291a63 WPF TextElement attached properties; subsequent Release build passes"
+    },
+    {
+        "Attempt":  "read-only SQL signatures",
+        "Failure":  "BLOCKED_STAND_GUARD",
+        "Allowed":  0,
+        "GuiLaunched":  false,
+        "GuardModified":  false,
+        "Resolution":  "Unchanged admission; independent synthetic real-view port fixture only"
+    },
+    {
+        "Attempt":  "7291a63 narrow messages",
+        "Failure":  "Visual sender fragmentation in 40-percent candidate",
+        "Resolution":  "62d0aed capped 80/equal half; 6 focused GUI placements and 12 MessageTests pass",
+        "Evidence":  "2 rejected native PNGs retained"
+    }
+]

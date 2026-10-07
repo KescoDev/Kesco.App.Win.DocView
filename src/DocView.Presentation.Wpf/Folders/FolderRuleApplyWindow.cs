@@ -24,12 +24,13 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     internal FolderRuleApplyWindow(FolderRulesViewModel controller)
     {
         this.controller = controller; Title = $"Применение правила «{controller.Applying!.Definition.Name}»";
-        Width = 620; Height = 440; MinWidth = 480; MinHeight = 350; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Width = 380; Height = 479; MinWidth = 320; MinHeight = 390; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderRule.Apply.Window");
         var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;
         var caption = new TextBlock { Text = "Выберите исходную папку:", Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); panel.Children.Add(footer); footer.Children.Add(nested); footer.Children.Add(status);
-        AutomationProperties.SetAutomationId(nested, "FolderRule.Apply.Nested"); AutomationProperties.SetAutomationId(status, "FolderRule.Apply.Status");
+        AutomationProperties.SetAutomationId(nested, "FolderRule.Apply.Nested"); CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderRule.Apply.Status");
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; footer.Children.Add(actions);
         preview = Button("Предварительный просмотр", "FolderRule.Apply.Preview", async () =>
         { if (sources.SelectedItem is FolderDestination source) await controller.PreviewAsync(source.Key, nested.IsChecked == true); });
@@ -38,7 +39,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
         actions.Children.Add(preview); actions.Children.Add(apply); actions.Children.Add(Button("Отмена", "FolderRule.Apply.Cancel", () => { Close(); return Task.CompletedTask; }));
         sources.ItemsSource = controller.Sources; sources.DisplayMemberPath = nameof(FolderDestination.Caption); sources.SelectionMode = SelectionMode.Single;
         AutomationProperties.SetAutomationId(sources, "FolderRule.Apply.Sources");
-        var style = new Style(typeof(ListBoxItem)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding("Key.FolderId") { StringFormat = "FolderRule.Scope.{0}", TargetNullValue = "FolderRule.Scope.Root" })); sources.ItemContainerStyle = style;
+        var style = new Style(typeof(ListBoxItem)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding("Key.FolderId") { StringFormat = "FolderRule.Scope.{0}", TargetNullValue = "FolderRule.Scope.Root" })); CompletedDialogVisuals.FullCaption(style, nameof(FolderDestination.Caption)); sources.ItemContainerStyle = style;
         style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(FolderDestination.Caption))));
         VirtualizingPanel.SetIsVirtualizing(sources, true); VirtualizingPanel.SetVirtualizationMode(sources, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(sources, new VirtualizationCacheLength(0)); ScrollViewer.SetCanContentScroll(sources, true); panel.Children.Add(sources);
@@ -50,7 +51,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4, 0, 0, 0) }; AutomationProperties.SetAutomationId(button, id);
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 3) }; AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !controller.IsBusy) { active = action(); await active; } }; return button;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Render();

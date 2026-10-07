@@ -1,0 +1,3091 @@
+﻿{
+    "Success":  true,
+    "SourceSha":  "8febb380e58c0ed2725709e42f3665252fac13e5",
+    "TrackedSourceClean":  true,
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "DocView.Presentation.Wpf.exe",
+                                   "Sha256":  "B1F530DE3F2B7DAFFEF090F0729157504DD0D56B0FA1160AA2C33CD53EA0CEFD"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "18BA86A94CEE306669E31E3A6239D34F857A1B971A221112534E7581516CC31A"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Core.dll",
+                                   "Sha256":  "D712CD408EF0CEDB456E4B6285AE2F19462D66A47A2E8B69838A3AB34C52CFBA"
+                               },
+                               {
+                                   "File":  "DocView.Application.dll",
+                                   "Sha256":  "F04B3F5389BEFE3D54F0614D1C7A663623EA46BCDD6EB2B4AA6D879DD2CFA17C"
+                               },
+                               {
+                                   "File":  "DocView.Simulation.dll",
+                                   "Sha256":  "2C54554ED647279E065BC0F926D6DA8A93A02C60597B15FE392C8978F9A6F9D0"
+                               }
+                           ],
+    "ProbeSourceSha256":  "22DCE6C3A6B70E585161AB25032E991A018F90D367F467E3048346F311796085",
+    "ScriptSha256":  "0072B9517134D44006AEE0FB5DA1748B95AB14901197981AD88505F931F4DA17",
+    "ProbeBinarySha256":  "7E422843A1C99D88F7CDF757A084C44B332CAE20C08C86BCAE4E47BB97C7056F",
+    "Owner":  {
+                  "Id":  6420,
+                  "SessionId":  11,
+                  "StartTimeUtcTicks":  639269115993919707,
+                  "Host":  "HOST_SYNTHETIC; not normal application"
+              },
+    "FinishedUtc":  "2026-10-06T19:27:09.2741113Z",
+    "NativeExitCode":  0,
+    "NormalExit":  true,
+    "OwnedCleanup":  "views closed; models disposed; host exited",
+    "Phases":  [
+                   {
+                       "Phase":  "properties-read",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5701848,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "",
+                       "Dpi":  96,
+                       "ClientWidth":  604,
+                       "ClientHeight":  431,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  620,
+                                            "Height":  470
+                                        },
+                                        {
+                                            "Id":  "Properties.Type.Choose",
+                                            "IsEnabled":  false,
+                                            "X":  213.13471502590676,
+                                            "Y":  39.45,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Type",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  28.450000000000003,
+                                            "Width":  123.13471502590676,
+                                            "Height":  48
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  190.13471502590676,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  46
+                                        },
+                                        {
+                                            "Id":  "Properties.UseCustomName",
+                                            "IsEnabled":  false,
+                                            "X":  21,
+                                            "Y":  84.45,
+                                            "Width":  220.13471502590676,
+                                            "Height":  23.900000000000002
+                                        },
+                                        {
+                                            "Id":  "Properties.Name",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  115.35000000000001,
+                                            "Width":  156.13471502590676,
+                                            "Height":  51.800000000000004
+                                        },
+                                        {
+                                            "Id":  "Properties.Number",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  173.15000000000003,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.NoNumber",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  194.60000000000002,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Date",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  217.6983400344849,
+                                            "Width":  156.13471502590676,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  241.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  17,
+                                            "Height":  212.65165996551514
+                                        },
+                                        {
+                                            "Id":  "Properties.Description",
+                                            "IsEnabled":  false,
+                                            "X":  291.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  291.86528497409324,
+                                            "Height":  31.549999999999997
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  false,
+                                            "X":  565,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  29.549999999999997
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  428,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Next",
+                                            "IsEnabled":  false,
+                                            "X":  459,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Choose",
+                                            "IsEnabled":  false,
+                                            "X":  498,
+                                            "Y":  215.10165996551513,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.List",
+                                            "IsEnabled":  true,
+                                            "X":  291.13471502590676,
+                                            "Y":  98.45,
+                                            "Width":  291.86528497409324,
+                                            "Height":  100.20165996551513
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Open",
+                                            "IsEnabled":  true,
+                                            "X":  493,
+                                            "Y":  281.5516599655151,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Protected",
+                                            "IsEnabled":  false,
+                                            "X":  10,
+                                            "Y":  327.5516599655151,
+                                            "Width":  586,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Status",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  380.54999999999995,
+                                            "Width":  584,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.OpenDocument",
+                                            "IsEnabled":  true,
+                                            "X":  13,
+                                            "Y":  396.99999999999994,
+                                            "Width":  120,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Reload",
+                                            "IsEnabled":  true,
+                                            "X":  226,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Edit",
+                                            "IsEnabled":  true,
+                                            "X":  316,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Save",
+                                            "IsEnabled":  false,
+                                            "X":  406,
+                                            "Y":  396.99999999999994,
+                                            "Width":  100,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Close",
+                                            "IsEnabled":  true,
+                                            "X":  511,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "properties-edit-minimum",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5701848,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "",
+                       "Dpi":  96,
+                       "ClientWidth":  604,
+                       "ClientHeight":  431,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  620,
+                                            "Height":  470
+                                        },
+                                        {
+                                            "Id":  "Properties.Type.Choose",
+                                            "IsEnabled":  true,
+                                            "X":  213.13471502590676,
+                                            "Y":  39.45,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Type",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  28.450000000000003,
+                                            "Width":  123.13471502590676,
+                                            "Height":  48
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  190.13471502590676,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  46
+                                        },
+                                        {
+                                            "Id":  "Properties.UseCustomName",
+                                            "IsEnabled":  true,
+                                            "X":  21,
+                                            "Y":  84.45,
+                                            "Width":  220.13471502590676,
+                                            "Height":  23.900000000000002
+                                        },
+                                        {
+                                            "Id":  "Properties.Name",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  115.35000000000001,
+                                            "Width":  156.13471502590676,
+                                            "Height":  51.800000000000004
+                                        },
+                                        {
+                                            "Id":  "Properties.Number",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  173.15000000000003,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.NoNumber",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  194.60000000000002,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Date",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  217.6983400344849,
+                                            "Width":  156.13471502590676,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  241.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  17,
+                                            "Height":  212.65165996551514
+                                        },
+                                        {
+                                            "Id":  "Properties.Description",
+                                            "IsEnabled":  true,
+                                            "X":  291.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  291.86528497409324,
+                                            "Height":  31.549999999999997
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  565,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  29.549999999999997
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  428,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Next",
+                                            "IsEnabled":  false,
+                                            "X":  459,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Choose",
+                                            "IsEnabled":  true,
+                                            "X":  498,
+                                            "Y":  215.10165996551513,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.List",
+                                            "IsEnabled":  true,
+                                            "X":  291.13471502590676,
+                                            "Y":  98.45,
+                                            "Width":  291.86528497409324,
+                                            "Height":  100.20165996551513
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Open",
+                                            "IsEnabled":  true,
+                                            "X":  493,
+                                            "Y":  281.5516599655151,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Protected",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  327.5516599655151,
+                                            "Width":  586,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Status",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  380.54999999999995,
+                                            "Width":  584,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.OpenDocument",
+                                            "IsEnabled":  true,
+                                            "X":  13,
+                                            "Y":  396.99999999999994,
+                                            "Width":  120,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Reload",
+                                            "IsEnabled":  true,
+                                            "X":  226,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Edit",
+                                            "IsEnabled":  false,
+                                            "X":  316,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Save",
+                                            "IsEnabled":  true,
+                                            "X":  406,
+                                            "Y":  396.99999999999994,
+                                            "Width":  100,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Close",
+                                            "IsEnabled":  true,
+                                            "X":  511,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "properties-validation",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5701848,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "",
+                       "Dpi":  96,
+                       "ClientWidth":  604,
+                       "ClientHeight":  431,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  620,
+                                            "Height":  470
+                                        },
+                                        {
+                                            "Id":  "Properties.Type.Choose",
+                                            "IsEnabled":  true,
+                                            "X":  213.13471502590676,
+                                            "Y":  39.45,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Type",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  28.450000000000003,
+                                            "Width":  123.13471502590676,
+                                            "Height":  48
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  190.13471502590676,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  46
+                                        },
+                                        {
+                                            "Id":  "Properties.UseCustomName",
+                                            "IsEnabled":  true,
+                                            "X":  21,
+                                            "Y":  84.45,
+                                            "Width":  220.13471502590676,
+                                            "Height":  23.900000000000002
+                                        },
+                                        {
+                                            "Id":  "Properties.Name",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  115.35000000000001,
+                                            "Width":  156.13471502590676,
+                                            "Height":  51.800000000000004
+                                        },
+                                        {
+                                            "Id":  "Properties.Number",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  173.15000000000003,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.NoNumber",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  194.60000000000002,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Date",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  217.6983400344849,
+                                            "Width":  156.13471502590676,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  241.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  17,
+                                            "Height":  212.65165996551514
+                                        },
+                                        {
+                                            "Id":  "Properties.Description",
+                                            "IsEnabled":  true,
+                                            "X":  291.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  291.86528497409324,
+                                            "Height":  31.549999999999997
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  565,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  29.549999999999997
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  428,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Next",
+                                            "IsEnabled":  false,
+                                            "X":  459,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Choose",
+                                            "IsEnabled":  true,
+                                            "X":  498,
+                                            "Y":  215.10165996551513,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.List",
+                                            "IsEnabled":  true,
+                                            "X":  291.13471502590676,
+                                            "Y":  98.45,
+                                            "Width":  291.86528497409324,
+                                            "Height":  100.20165996551513
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Open",
+                                            "IsEnabled":  true,
+                                            "X":  493,
+                                            "Y":  281.5516599655151,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Protected",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  327.5516599655151,
+                                            "Width":  586,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Status",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  380.54999999999995,
+                                            "Width":  584,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.OpenDocument",
+                                            "IsEnabled":  true,
+                                            "X":  13,
+                                            "Y":  396.99999999999994,
+                                            "Width":  120,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Reload",
+                                            "IsEnabled":  true,
+                                            "X":  226,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Edit",
+                                            "IsEnabled":  false,
+                                            "X":  316,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Save",
+                                            "IsEnabled":  false,
+                                            "X":  406,
+                                            "Y":  396.99999999999994,
+                                            "Width":  100,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Close",
+                                            "IsEnabled":  true,
+                                            "X":  511,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "properties-busy",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5701848,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "",
+                       "Dpi":  96,
+                       "ClientWidth":  604,
+                       "ClientHeight":  431,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  620,
+                                            "Height":  470
+                                        },
+                                        {
+                                            "Id":  "Properties.Type.Choose",
+                                            "IsEnabled":  false,
+                                            "X":  213.13471502590676,
+                                            "Y":  39.45,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Type",
+                                            "IsEnabled":  true,
+                                            "X":  85,
+                                            "Y":  28.450000000000003,
+                                            "Width":  123.13471502590676,
+                                            "Height":  48
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  190.13471502590676,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  46
+                                        },
+                                        {
+                                            "Id":  "Properties.UseCustomName",
+                                            "IsEnabled":  false,
+                                            "X":  21,
+                                            "Y":  84.45,
+                                            "Width":  220.13471502590676,
+                                            "Height":  23.900000000000002
+                                        },
+                                        {
+                                            "Id":  "Properties.Name",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  115.35000000000001,
+                                            "Width":  156.13471502590676,
+                                            "Height":  51.800000000000004
+                                        },
+                                        {
+                                            "Id":  "Properties.Number",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  173.15000000000003,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.NoNumber",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  194.60000000000002,
+                                            "Width":  156.13471502590676,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Date",
+                                            "IsEnabled":  false,
+                                            "X":  85,
+                                            "Y":  217.6983400344849,
+                                            "Width":  156.13471502590676,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  241.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  17,
+                                            "Height":  212.65165996551514
+                                        },
+                                        {
+                                            "Id":  "Properties.Description",
+                                            "IsEnabled":  false,
+                                            "X":  291.13471502590676,
+                                            "Y":  28.450000000000003,
+                                            "Width":  291.86528497409324,
+                                            "Height":  31.549999999999997
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  false,
+                                            "X":  565,
+                                            "Y":  29.450000000000003,
+                                            "Width":  17,
+                                            "Height":  29.549999999999997
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  428,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Next",
+                                            "IsEnabled":  false,
+                                            "X":  459,
+                                            "Y":  216.60165996551513,
+                                            "Width":  28,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.Choose",
+                                            "IsEnabled":  false,
+                                            "X":  498,
+                                            "Y":  215.10165996551513,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Persons.List",
+                                            "IsEnabled":  true,
+                                            "X":  291.13471502590676,
+                                            "Y":  98.45,
+                                            "Width":  291.86528497409324,
+                                            "Height":  100.20165996551513
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Open",
+                                            "IsEnabled":  false,
+                                            "X":  493,
+                                            "Y":  281.5516599655151,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Protected",
+                                            "IsEnabled":  false,
+                                            "X":  10,
+                                            "Y":  327.5516599655151,
+                                            "Width":  586,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Properties.Status",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  380.54999999999995,
+                                            "Width":  584,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Properties.OpenDocument",
+                                            "IsEnabled":  false,
+                                            "X":  13,
+                                            "Y":  396.99999999999994,
+                                            "Width":  120,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Reload",
+                                            "IsEnabled":  false,
+                                            "X":  226,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Edit",
+                                            "IsEnabled":  false,
+                                            "X":  316,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Save",
+                                            "IsEnabled":  false,
+                                            "X":  406,
+                                            "Y":  396.99999999999994,
+                                            "Width":  100,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Close",
+                                            "IsEnabled":  true,
+                                            "X":  511,
+                                            "Y":  396.99999999999994,
+                                            "Width":  85,
+                                            "Height":  26
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "rights-minimum",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  16384724,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "",
+                       "Dpi":  96,
+                       "ClientWidth":  304,
+                       "ClientHeight":  221,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Rights.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  320,
+                                            "Height":  260
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Previous",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  185,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Next",
+                                            "IsEnabled":  true,
+                                            "X":  42,
+                                            "Y":  185,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Close",
+                                            "IsEnabled":  true,
+                                            "X":  109.5,
+                                            "Y":  185,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Employees",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  30.450000000000003,
+                                            "Width":  284,
+                                            "Height":  130.1
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "rights-next",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  16384724,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Properties.Rights.Close",
+                       "Dpi":  96,
+                       "ClientWidth":  304,
+                       "ClientHeight":  221,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Rights.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  320,
+                                            "Height":  260
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Previous",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  185,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Next",
+                                            "IsEnabled":  false,
+                                            "X":  42,
+                                            "Y":  185,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Close",
+                                            "IsEnabled":  true,
+                                            "X":  109.5,
+                                            "Y":  185,
+                                            "Width":  85,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Rights.Employees",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  30.450000000000003,
+                                            "Width":  284,
+                                            "Height":  130.1
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "property-number-warning",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5832920,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Properties.Confirm.NoNumber",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  181,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Confirm.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  220
+                                        },
+                                        {
+                                            "Id":  "Properties.Confirm.Edit",
+                                            "IsEnabled":  true,
+                                            "X":  137,
+                                            "Y":  52.900000000000006,
+                                            "Width":  85,
+                                            "Height":  27
+                                        },
+                                        {
+                                            "Id":  "Properties.Confirm.NoNumber",
+                                            "IsEnabled":  true,
+                                            "X":  226,
+                                            "Y":  52.900000000000006,
+                                            "Width":  85,
+                                            "Height":  27
+                                        },
+                                        {
+                                            "Id":  "Properties.Confirm.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  315,
+                                            "Y":  52.900000000000006,
+                                            "Width":  85,
+                                            "Height":  27
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "property-country-warning",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  16515796,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Properties.Confirm.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  181,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Confirm.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  220
+                                        },
+                                        {
+                                            "Id":  "Properties.Confirm.Accept",
+                                            "IsEnabled":  true,
+                                            "X":  226,
+                                            "Y":  52.900000000000006,
+                                            "Width":  85,
+                                            "Height":  27
+                                        },
+                                        {
+                                            "Id":  "Properties.Confirm.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  315,
+                                            "Y":  52.900000000000006,
+                                            "Width":  85,
+                                            "Height":  27
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "link-role-long",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  16581332,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Links.Role.Results",
+                       "Dpi":  96,
+                       "ClientWidth":  484,
+                       "ClientHeight":  441,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Links.Role.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  500,
+                                            "Height":  480
+                                        },
+                                        {
+                                            "Id":  "Links.Role.Results",
+                                            "IsEnabled":  true,
+                                            "X":  246,
+                                            "Y":  146.05,
+                                            "Width":  222,
+                                            "Height":  28
+                                        },
+                                        {
+                                            "Id":  "Links.Role.Bases",
+                                            "IsEnabled":  false,
+                                            "X":  16,
+                                            "Y":  146.05,
+                                            "Width":  222,
+                                            "Height":  28
+                                        },
+                                        {
+                                            "Id":  "Links.Role.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  197,
+                                            "Y":  299.65000000000003,
+                                            "Width":  90,
+                                            "Height":  26
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "links-long",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6095064,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "ESCAPE",
+                       "Dpi":  96,
+                       "ClientWidth":  296,
+                       "ClientHeight":  200,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Links.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  296,
+                                            "Height":  200
+                                        },
+                                        {
+                                            "Id":  "Pinned.Add",
+                                            "IsEnabled":  true,
+                                            "X":  1,
+                                            "Y":  176,
+                                            "Width":  294,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Links.Tree",
+                                            "IsEnabled":  true,
+                                            "X":  1,
+                                            "Y":  1,
+                                            "Width":  294,
+                                            "Height":  175
+                                        },
+                                        {
+                                            "Id":  "Links.Node.Bases.Root.0",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  292,
+                                            "Height":  65.80000000000001
+                                        },
+                                        {
+                                            "Id":  "Links.Node.Bases.Document.2",
+                                            "IsEnabled":  true,
+                                            "X":  21,
+                                            "Y":  18,
+                                            "Width":  273,
+                                            "Height":  49.800000000000004
+                                        },
+                                        {
+                                            "Id":  "Links.Node.Results.Root.0",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  67.80000000000001,
+                                            "Width":  292,
+                                            "Height":  65.80000000000001
+                                        },
+                                        {
+                                            "Id":  "Links.Node.Results.Document.1",
+                                            "IsEnabled":  true,
+                                            "X":  21,
+                                            "Y":  83.80000000000001,
+                                            "Width":  273,
+                                            "Height":  49.800000000000004
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "similar-minimum",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  16712404,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "",
+                       "Dpi":  96,
+                       "ClientWidth":  604,
+                       "ClientHeight":  301,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Similar.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  620,
+                                            "Height":  340
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Type",
+                                            "IsEnabled":  true,
+                                            "X":  404,
+                                            "Y":  8,
+                                            "Width":  192,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.PersonDate",
+                                            "IsEnabled":  true,
+                                            "X":  404,
+                                            "Y":  35,
+                                            "Width":  192,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Date",
+                                            "IsEnabled":  true,
+                                            "X":  404,
+                                            "Y":  62,
+                                            "Width":  192,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  250,
+                                            "Y":  267,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Next",
+                                            "IsEnabled":  false,
+                                            "X":  283,
+                                            "Y":  267,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Leave",
+                                            "IsEnabled":  true,
+                                            "X":  316,
+                                            "Y":  267,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Merge",
+                                            "IsEnabled":  false,
+                                            "X":  411,
+                                            "Y":  267,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  506,
+                                            "Y":  267,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Documents",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  97,
+                                            "Width":  588,
+                                            "Height":  145.55
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "similar-selected",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  16712404,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Properties.Similar.Merge",
+                       "Dpi":  96,
+                       "ClientWidth":  604,
+                       "ClientHeight":  301,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Properties.Similar.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  620,
+                                            "Height":  340
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Type",
+                                            "IsEnabled":  true,
+                                            "X":  404,
+                                            "Y":  8,
+                                            "Width":  192,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.PersonDate",
+                                            "IsEnabled":  true,
+                                            "X":  404,
+                                            "Y":  35,
+                                            "Width":  192,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Date",
+                                            "IsEnabled":  true,
+                                            "X":  404,
+                                            "Y":  62,
+                                            "Width":  192,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  250,
+                                            "Y":  267,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Next",
+                                            "IsEnabled":  false,
+                                            "X":  283,
+                                            "Y":  267,
+                                            "Width":  28,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Leave",
+                                            "IsEnabled":  true,
+                                            "X":  316,
+                                            "Y":  267,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Merge",
+                                            "IsEnabled":  true,
+                                            "X":  411,
+                                            "Y":  267,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  506,
+                                            "Y":  267,
+                                            "Width":  90,
+                                            "Height":  26
+                                        },
+                                        {
+                                            "Id":  "Properties.Similar.Documents",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  97,
+                                            "Width":  588,
+                                            "Height":  145.55
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "rule-minimum",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6226136,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "FolderRule.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  614,
+                       "ClientHeight":  421,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+                                            {
+                                                "Id":  "FolderRule.Choose.SenderId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.SignerId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.TypeId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.PersonId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.RelatedDocumentId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.NotSignerId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.NotPersonId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            },
+                                            {
+                                                "Id":  "FolderRule.Choose.UnrelatedDocumentId",
+                                                "Right":  565,
+                                                "ViewportWidth":  565,
+                                                "ScrollbarGap":  8,
+                                                "FullyVisibleHorizontally":  true
+                                            }
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "FolderRule.Editor",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  630,
+                                            "Height":  460
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Name",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  343.0999999999999,
+                                            "Width":  590,
+                                            "Height":  14.450000000000003
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Mode.Received",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  28.450000000000003,
+                                            "Width":  590,
+                                            "Height":  14
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Mode.Sent",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  46.45,
+                                            "Width":  590,
+                                            "Height":  14
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Editor.Status",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  365.54999999999995,
+                                            "Width":  590,
+                                            "Height":  12.450000000000001
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Save",
+                                            "IsEnabled":  true,
+                                            "X":  479.35333333333335,
+                                            "Y":  385.99999999999994,
+                                            "Width":  66.85,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  550.2033333333334,
+                                            "Y":  385.99999999999994,
+                                            "Width":  51.79666666666667,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.SenderId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  76.40082998275757,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.SenderId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  72.45,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.SenderId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  72.45,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.MessageText",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  100.45,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.MessageText",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  100.45,
+                                            "Width":  270,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.SignerId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  124.49917001724243,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.SignerId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  120.54834003448487,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.SignerId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  120.54834003448487,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.TypeId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  152.49917001724242,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.TypeId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  148.54834003448485,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.TypeId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  148.54834003448485,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Type.Descendants",
+                                            "IsEnabled":  true,
+                                            "X":  36,
+                                            "Y":  176.54834003448485,
+                                            "Width":  86.91164702097575,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Type.Synonyms",
+                                            "IsEnabled":  true,
+                                            "X":  138.91164702097575,
+                                            "Y":  176.54834003448485,
+                                            "Width":  94.96498035430909,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.PersonId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  201.59751005172728,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.PersonId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  197.64668006896972,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.PersonId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  197.64668006896972,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.RelatedDocumentId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  229.59751005172728,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.RelatedDocumentId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  225.64668006896972,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.RelatedDocumentId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  225.64668006896972,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.NotSignerId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  257.5975100517273,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.NotSignerId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  253.64668006896972,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.NotSignerId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  253.64668006896972,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.NotPersonId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  285.5975100517273,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.NotPersonId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  281.6466800689697,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.NotPersonId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  281.6466800689697,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Condition.UnrelatedDocumentId",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  313.5975100517273,
+                                            "Width":  290,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Value.UnrelatedDocumentId",
+                                            "IsEnabled":  true,
+                                            "X":  307,
+                                            "Y":  309.6466800689697,
+                                            "Width":  247.77999999999997,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "FolderRule.Choose.UnrelatedDocumentId",
+                                            "IsEnabled":  true,
+                                            "X":  558.78,
+                                            "Y":  309.6466800689697,
+                                            "Width":  18.22,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  585,
+                                            "Y":  72.45,
+                                            "Width":  17,
+                                            "Height":  215.3
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "types-empty",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5832874,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Lookup.TypePicker.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  538,
+                       "ClientHeight":  471,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Lookup.TypePicker.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  554,
+                                            "Height":  510
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Filter",
+                                            "IsEnabled":  true,
+                                            "X":  64,
+                                            "Y":  8,
+                                            "Width":  184,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Types",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  55.45,
+                                            "Width":  231,
+                                            "Height":  359.55
+                                        },
+                                        {
+                                            "Id":  "Lookup.Descendants",
+                                            "IsEnabled":  true,
+                                            "X":  258,
+                                            "Y":  40,
+                                            "Width":  280,
+                                            "Height":  16
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Children",
+                                            "IsEnabled":  true,
+                                            "X":  258,
+                                            "Y":  71.45,
+                                            "Width":  272,
+                                            "Height":  207.55
+                                        },
+                                        {
+                                            "Id":  "Lookup.Similar",
+                                            "IsEnabled":  true,
+                                            "X":  258,
+                                            "Y":  287,
+                                            "Width":  280,
+                                            "Height":  16
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Similar",
+                                            "IsEnabled":  true,
+                                            "X":  258,
+                                            "Y":  318.45,
+                                            "Width":  272,
+                                            "Height":  96.55
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Status",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  440.775,
+                                            "Width":  359,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Apply",
+                                            "IsEnabled":  false,
+                                            "X":  375,
+                                            "Y":  436,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  460,
+                                            "Y":  436,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "types-no-search-flags",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  2687784,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Lookup.TypePicker.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  538,
+                       "ClientHeight":  471,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Lookup.TypePicker.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  554,
+                                            "Height":  510
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Filter",
+                                            "IsEnabled":  true,
+                                            "X":  64,
+                                            "Y":  8,
+                                            "Width":  184,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Types",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  55.45,
+                                            "Width":  231,
+                                            "Height":  359.55
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Type.1",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  57.45,
+                                            "Width":  467.7066666666667,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  396,
+                                            "Width":  227,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Children",
+                                            "IsEnabled":  true,
+                                            "X":  258,
+                                            "Y":  71.45,
+                                            "Width":  272,
+                                            "Height":  207.55
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Similar",
+                                            "IsEnabled":  true,
+                                            "X":  258,
+                                            "Y":  318.45,
+                                            "Width":  272,
+                                            "Height":  96.55
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Status",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  440.775,
+                                            "Width":  359,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Apply",
+                                            "IsEnabled":  false,
+                                            "X":  375,
+                                            "Y":  436,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Lookup.TypePicker.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  460,
+                                            "Y":  436,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "employees-inline-hints",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5963946,
+                       "PopupHandles":  [
+                                            6553816
+                                        ],
+                       "CloseId":  "Found.Employees.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  482,
+                       "ClientHeight":  184,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Employees.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  498,
+                                            "Height":  223
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.First",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  52,
+                                            "Width":  376,
+                                            "Height":  82
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.DeleteFirst",
+                                            "IsEnabled":  false,
+                                            "X":  402,
+                                            "Y":  44,
+                                            "Width":  72,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.InputFirst",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  8,
+                                            "Width":  466,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.BrowseFirst",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  8,
+                                            "Width":  72,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.TextFirst",
+                                            "IsEnabled":  true,
+                                            "X":  88,
+                                            "Y":  10,
+                                            "Width":  386,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.Any",
+                                            "IsEnabled":  true,
+                                            "X":  402,
+                                            "Y":  84,
+                                            "Width":  48,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.Every",
+                                            "IsEnabled":  true,
+                                            "X":  402,
+                                            "Y":  108,
+                                            "Width":  48,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.Status",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  137,
+                                            "Width":  466,
+                                            "Height":  14
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.OK",
+                                            "IsEnabled":  true,
+                                            "X":  322,
+                                            "Y":  152,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Employees.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  402,
+                                            "Y":  152,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "date-equal",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6029482,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Interval.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  330,
+                       "ClientHeight":  256,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Interval.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  346,
+                                            "Height":  295
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Equal",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  16,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.AtMost",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  61,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.AtLeast",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  105,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Range",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  146,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Equal",
+                                            "IsEnabled":  true,
+                                            "X":  184,
+                                            "Y":  16,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.AtMost",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  61,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.AtLeast",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  105,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Minimum",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  146,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Maximum",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  170,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.FromLabel",
+                                            "IsEnabled":  true,
+                                            "X":  151,
+                                            "Y":  148,
+                                            "Width":  33,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.ToLabel",
+                                            "IsEnabled":  true,
+                                            "X":  160,
+                                            "Y":  170,
+                                            "Width":  24,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Today.Equal",
+                                            "IsEnabled":  true,
+                                            "X":  184,
+                                            "Y":  38,
+                                            "Width":  100,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Today.AtMost",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  87,
+                                            "Width":  100,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Today.AtLeast",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  126,
+                                            "Width":  100,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Missing",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  193,
+                                            "Width":  120,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Error",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  216,
+                                            "Width":  154,
+                                            "Height":  40
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.OK",
+                                            "IsEnabled":  true,
+                                            "X":  170,
+                                            "Y":  224.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  250,
+                                            "Y":  224.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "date-range",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6095018,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Interval.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  330,
+                       "ClientHeight":  256,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Interval.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  346,
+                                            "Height":  295
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Equal",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  16,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.AtMost",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  61,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.AtLeast",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  105,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Range",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  146,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Equal",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  16,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.AtMost",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  61,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.AtLeast",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  105,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Minimum",
+                                            "IsEnabled":  true,
+                                            "X":  184,
+                                            "Y":  146,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Maximum",
+                                            "IsEnabled":  true,
+                                            "X":  184,
+                                            "Y":  170,
+                                            "Width":  136,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.FromLabel",
+                                            "IsEnabled":  true,
+                                            "X":  151,
+                                            "Y":  148,
+                                            "Width":  33,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.ToLabel",
+                                            "IsEnabled":  true,
+                                            "X":  160,
+                                            "Y":  170,
+                                            "Width":  24,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Today.Equal",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  38,
+                                            "Width":  100,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Today.AtMost",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  87,
+                                            "Width":  100,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Today.AtLeast",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  126,
+                                            "Width":  100,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Missing",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  193,
+                                            "Width":  120,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Error",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  216,
+                                            "Width":  154,
+                                            "Height":  40
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.OK",
+                                            "IsEnabled":  true,
+                                            "X":  170,
+                                            "Y":  224.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  250,
+                                            "Y":  224.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "numeric-equal",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6160554,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Interval.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  330,
+                       "ClientHeight":  207,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Interval.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  346,
+                                            "Height":  246
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Equal",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  16,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.AtMost",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  48,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.AtLeast",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  80,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Mode.Range",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  110,
+                                            "Width":  152,
+                                            "Height":  24
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Equal",
+                                            "IsEnabled":  true,
+                                            "X":  184,
+                                            "Y":  16,
+                                            "Width":  136,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.AtMost",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  48,
+                                            "Width":  136,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.AtLeast",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  80,
+                                            "Width":  136,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Minimum",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  110,
+                                            "Width":  136,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Value.Maximum",
+                                            "IsEnabled":  false,
+                                            "X":  184,
+                                            "Y":  136,
+                                            "Width":  136,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.FromLabel",
+                                            "IsEnabled":  true,
+                                            "X":  151,
+                                            "Y":  112,
+                                            "Width":  33,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.ToLabel",
+                                            "IsEnabled":  true,
+                                            "X":  160,
+                                            "Y":  139,
+                                            "Width":  24,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Error",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  167,
+                                            "Width":  154,
+                                            "Height":  40
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.OK",
+                                            "IsEnabled":  true,
+                                            "X":  170,
+                                            "Y":  175.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Interval.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  250,
+                                            "Y":  175.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "decision-delete-rule",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6226090,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Decision.No",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  151,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Decision.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  190
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.Yes",
+                                            "IsEnabled":  true,
+                                            "X":  240,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.No",
+                                            "IsEnabled":  true,
+                                            "X":  323,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "decision-remove-grant",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6291626,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Decision.No",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  151,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Decision.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  190
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.Yes",
+                                            "IsEnabled":  true,
+                                            "X":  240,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.No",
+                                            "IsEnabled":  true,
+                                            "X":  323,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "decision-remove-membership",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6357162,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Decision.No",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  151,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Decision.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  190
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.Yes",
+                                            "IsEnabled":  true,
+                                            "X":  240,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.No",
+                                            "IsEnabled":  true,
+                                            "X":  323,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "decision-zero-results",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6422698,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Decision.No",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  151,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Decision.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  190
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.Yes",
+                                            "IsEnabled":  true,
+                                            "X":  240,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.No",
+                                            "IsEnabled":  true,
+                                            "X":  323,
+                                            "Y":  112,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "decision-unsupported-query",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6488234,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Decision.No",
+                       "Dpi":  96,
+                       "ClientWidth":  504,
+                       "ClientHeight":  261,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Decision.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  520,
+                                            "Height":  300
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.Yes",
+                                            "IsEnabled":  true,
+                                            "X":  330,
+                                            "Y":  222,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Decision.No",
+                                            "IsEnabled":  true,
+                                            "X":  413,
+                                            "Y":  222,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "catalog-share-long",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6553770,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Catalog.Share.Cancel",
+                       "Dpi":  96,
+                       "ClientWidth":  414,
+                       "ClientHeight":  181,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Catalog.Share.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  430,
+                                            "Height":  220
+                                        },
+                                        {
+                                            "Id":  "Catalog.Share.Confirm",
+                                            "IsEnabled":  false,
+                                            "X":  240,
+                                            "Y":  142,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Catalog.Share.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  323,
+                                            "Y":  142,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "source-search-find-id",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  6619306,
+                       "PopupHandles":  [
+
+                                        ],
+                       "CloseId":  "Found.Close",
+                       "Dpi":  96,
+                       "ClientWidth":  560,
+                       "ClientHeight":  446,
+                       "CurrentCulture":  "ru-RU",
+                       "Geometry":  "Public host geometry preset for paired rendering; not normal application defaults",
+                       "ChooserEdges":  [
+
+                                        ],
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  576,
+                                            "Height":  485
+                                        },
+                                        {
+                                            "Id":  "Found.Categories",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  560,
+                                            "Height":  34.900000000000006
+                                        },
+                                        {
+                                            "Id":  "Found.Category.1",
+                                            "IsEnabled":  true,
+                                            "X":  133.32333333333332,
+                                            "Y":  18.450000000000003,
+                                            "Width":  150.94666666666666,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.2",
+                                            "IsEnabled":  true,
+                                            "X":  284.27,
+                                            "Y":  18.450000000000003,
+                                            "Width":  133.32333333333332,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.3",
+                                            "IsEnabled":  true,
+                                            "X":  417.5933333333333,
+                                            "Y":  18.450000000000003,
+                                            "Width":  140.4066666666667,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.4",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  124.27,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.5",
+                                            "IsEnabled":  true,
+                                            "X":  126.27,
+                                            "Y":  2,
+                                            "Width":  235.32666666666665,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.6",
+                                            "IsEnabled":  true,
+                                            "X":  361.59666666666664,
+                                            "Y":  2,
+                                            "Width":  81.80333333333331,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.7",
+                                            "IsEnabled":  true,
+                                            "X":  443.4,
+                                            "Y":  2,
+                                            "Width":  114.60000000000002,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Category.0",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  16.450000000000003,
+                                            "Width":  135.32333333333332,
+                                            "Height":  18.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.Options",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  34.900000000000006,
+                                            "Width":  560,
+                                            "Height":  232
+                                        },
+                                        {
+                                            "Id":  "Found.Option.КодДокумента",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  38.900000000000006,
+                                            "Width":  95.69831368764243,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.СтрокаПоиска",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  57.99834003448487,
+                                            "Width":  68.62831368764242,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.ЛицаКонтрагенты",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  77.09668006896973,
+                                            "Width":  112.86831368764243,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.ТипДокумента",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  96.1950201034546,
+                                            "Width":  94.97164702097575,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.Название",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  115.29336013793946,
+                                            "Width":  125.74164702097576,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.Номер",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  134.39170017242432,
+                                            "Width":  109.98831368764242,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.Дата",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  153.49004020690919,
+                                            "Width":  101.35164702097575,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.Описание",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  172.58838024139405,
+                                            "Width":  68.35831368764242,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.ВРаботе",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  191.6867202758789,
+                                            "Width":  171.96164702097576,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.Option.Document.ChangedBy",
+                                            "IsEnabled":  true,
+                                            "X":  7,
+                                            "Y":  210.78506031036378,
+                                            "Width":  184.8649803543091,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.SummarySplitter",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  266.9,
+                                            "Width":  560,
+                                            "Height":  3
+                                        },
+                                        {
+                                            "Id":  "Found.Status",
+                                            "IsEnabled":  true,
+                                            "X":  4,
+                                            "Y":  392.55,
+                                            "Width":  552,
+                                            "Height":  12.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Found.Summary",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  269.9,
+                                            "Width":  560,
+                                            "Height":  121.65000000000002
+                                        },
+                                        {
+                                            "Id":  "Found.Summary.0",
+                                            "IsEnabled":  true,
+                                            "X":  6,
+                                            "Y":  272.9,
+                                            "Width":  247.46,
+                                            "Height":  14.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Found.ClearCriteria",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  414.5,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.SaveAs",
+                                            "IsEnabled":  false,
+                                            "X":  432,
+                                            "Y":  414,
+                                            "Width":  120,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Search",
+                                            "IsEnabled":  true,
+                                            "X":  266,
+                                            "Y":  414,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Close",
+                                            "IsEnabled":  true,
+                                            "X":  349,
+                                            "Y":  414,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ]
+                   }
+               ],
+    "NativeTabOrder":  [
+                           "FolderRule.Name",
+                           "FolderRule.Mode.Received",
+                           "FolderRule.Mode.Sent",
+                           "FolderRule.Save",
+                           "FolderRule.Cancel",
+                           "FolderRule.Condition.SenderId"
+                       ],
+    "Fixture":  "HOST_SYNTHETIC real views/public ports; no SQL",
+    "MatchedLegacyRuntime":  false,
+    "VisualInspection":  "pending",
+    "PropertyWrites":  0
+}

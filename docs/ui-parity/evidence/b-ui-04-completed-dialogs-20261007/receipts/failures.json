@@ -1,0 +1,52 @@
+[
+    {
+        "Id":  "first-driver",
+        "Outcome":  "FAIL",
+        "Stage":  "native SHIFT+F10 via UIA TreeView SetFocus",
+        "FailureType":  "InvalidOperationException",
+        "Resolution":  "Host focuses actual TreeViewItem; native key targets owning HWND; shared driver unchanged"
+    },
+    {
+        "Id":  "person-fixture",
+        "Outcome":  "FAIL",
+        "Stage":  "person hints setup",
+        "FailureType":  "TimeoutException",
+        "Resolution":  "Public fixture NameRl uses existing EmployeeSearch.Fold; provider behavior unchanged"
+    },
+    {
+        "Id":  "save-disabled",
+        "Outcome":  "INVALID_VALIDATION_PRESET",
+        "Stage":  "empty SaveAs native Enter",
+        "Resolution":  "Real Save disabled; corrected error preset uses public SaveQueryAsync; no write; explicit HOST_PUBLIC_CONTROLLER_VALIDATION"
+    },
+    {
+        "Id":  "persons-menu-owner",
+        "Outcome":  "FAIL",
+        "Stage":  "menu on editor after Escape",
+        "FailureType":  "InvalidOperationException",
+        "Resolution":  "Native Escape may close the real editor; new actual editor for menu case; no product routing change"
+    },
+    {
+        "Id":  "extra-build",
+        "Outcome":  "FAIL",
+        "Stage":  "host compilation",
+        "Code":  "CS8852",
+        "Resolution":  "StorageDirectory init-only preset moved into synthetic store initializer"
+    },
+    {
+        "Id":  "picker-before",
+        "Outcome":  "FAIL",
+        "Stage":  "real picker closure after native menu capture",
+        "FailureType":  "InvalidOperationException",
+        "Owner":  "A lifecycle",
+        "Resolution":  "OPEN; no handler change; baseline source reproduces; worker exits1; native exit code not retained"
+    },
+    {
+        "Id":  "picker-after",
+        "Outcome":  "FAIL",
+        "Stage":  "same real picker closure",
+        "FailureType":  "InvalidOperationException",
+        "Owner":  "A lifecycle",
+        "Resolution":  "OPEN unchanged; lease released after actual own process gone; worker exits1; native exit code not retained"
+    }
+]

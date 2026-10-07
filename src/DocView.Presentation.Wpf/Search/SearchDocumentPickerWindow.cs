@@ -27,13 +27,13 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private readonly TextBlock previewCaption = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly DocumentContentSurface? contentSurface;
     private readonly ILogger logger;
-    private readonly Button ok, open;
+    private readonly Button ok, open, refresh;
     private readonly Func<DocumentReadContext, int, CancellationToken, Task>? openDocument;
     private readonly CancellationTokenSource lifetime = new();
-    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly SearchWindowShutdown shutdown;
     private IReadOnlyList<FoundDocument>? rows;
     private DocumentLinkPopupViewModel? observedLinks;
-    private bool closing, allowClose, rendering;
+    private bool closing, rendering;
     private long selectionRevision;
     private Task externalTask = Task.CompletedTask;
     private IAsyncDisposable? notifications;
@@ -48,6 +48,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     {
         this.controller = controller; this.surface = surface; this.openDocument = openDocument;
         this.logger = logger ?? NullLogger.Instance;
+        shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         Title = "Выбор документа"; Width = 616; Height = 588; MinWidth = 606; MinHeight = 574;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Found.DocumentPicker.Window");
@@ -150,8 +151,11 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         }
         else viewer.Children.Add(new TextBlock { Text = "Просмотр изображения недоступен на этом стенде.", TextWrapping = TextWrapping.Wrap });
         var footer = new Grid(); Grid.SetRow(footer, 4); root.Children.Add(footer);
-        status.Margin = new Thickness(8, 5, 178, 0); status.VerticalAlignment = VerticalAlignment.Top; footer.Children.Add(status);
+        status.Margin = new Thickness(8, 5, 260, 0); status.VerticalAlignment = VerticalAlignment.Top; footer.Children.Add(status);
         AutomationProperties.SetAutomationId(status, "Found.DocumentPicker.Status");
+        refresh = new Button { Content = "Обновить", Width = 75, Height = 23, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 13, 178, 0) };
+        AutomationProperties.SetAutomationId(refresh, "Found.DocumentPicker.Refresh"); footer.Children.Add(refresh);
+        refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy && !controller.IsAccepting) await ChangePageAsync(controller.Offset); };
         var actions = new Canvas { Width = 170, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
         ok = new Button { Content = "OK", Width = 75, Height = 23, IsDefault = true }; Canvas.SetTop(ok, 13); actions.Children.Add(ok);
         var cancel = new Button { Content = "Отмена", Width = 75, Height = 23, IsCancel = true }; Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 13); actions.Children.Add(cancel);
@@ -164,7 +168,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         controller.PropertyChanged += Changed; surface.PropertyChanged += Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged += Changed;
         Loaded += async (_, _) => { initial = InitializeAsync(); await initial; };
-        Closed += (_, _) => completion.TrySetResult(); Update();
+        Closed += (_, _) => shutdown.NotifyClosed(); Update();
     }
     private async Task InitializeAsync() { if (!controller.Loaded) await controller.LoadPageAsync(token: lifetime.Token); if (!closing) Update(); }
     /// <summary>Attaches the main owner's bounded notification/file registration before Show; this View owns its drain.</summary>
@@ -187,7 +191,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             if (links.SelectedItem is DocumentLinkPopupNode { Item.DocumentId: { } id } node) await surface.PreviewRelatedAsync(id, node.Direction);
             else await surface.RestorePreviewAsync();
         };
-        var menu = new ContextMenu(); links.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; links.ContextMenu = menu;
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear(); if (surface.Links is not { } current || links.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) return;
@@ -201,7 +205,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     }
     private static void AttachPaging(Control control, Func<int> offset, Func<bool> more, Func<int, Task> load)
     {
-        var menu = new ContextMenu(); control.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = control.FontFamily, FontSize = control.FontSize }; control.ContextMenu = menu;
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear(); Add("Обновить", true, offset()); Add("Предыдущие элементы", offset() > 0, Math.Max(0, offset() - 100)); Add("Следующие элементы", more(), offset() + 100);
@@ -239,6 +243,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         {
             if (!ReferenceEquals(rows, controller.Documents)) { rows = controller.Documents; documents.ItemsSource = rows; }
             documents.IsEnabled = !controller.IsBusy && !controller.IsAccepting; ok.IsEnabled = controller.CanAccept;
+            refresh.IsEnabled = !controller.IsBusy && !controller.IsAccepting;
             open.IsEnabled = openDocument is not null && controller.CanAccept && externalTask.IsCompleted;
             people.ItemsSource = surface.People;
             if (!ReferenceEquals(observedLinks, surface.Links))
@@ -248,33 +253,32 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         }
         finally { rendering = false; }
     }
-    internal Task ShowAsync() { Show(); return completion.Task; }
+    internal Task ShowAsync() { Show(); return shutdown.Completion; }
     /// <inheritdoc />
-    public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
-    protected override async void OnClosing(CancelEventArgs args)
+    public Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
+    protected override void OnClosing(CancelEventArgs args)
     {
-        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
+        base.OnClosing(args); if (!args.Cancel) args.Cancel = !shutdown.RequestClose();
+    }
+    /// <summary>Stops input/notifications before draining the borrowed display bindings and their owned controllers.</summary>
+    private async Task CleanupAsync()
+    {
         closing = true; IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;
         if (observedLinks is not null) observedLinks.PropertyChanged -= Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged -= Changed;
-        var failures = new List<Exception>();
         try
         {
-            if (notifications is not null) try { await notifications.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             // Native browser and thumbnail bindings must drain before the borrowed preview lease is released.
-            if (contentSurface is not null) try { await contentSurface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
-            try { await Task.WhenAll(controller.DisposeAsync().AsTask(), surface.DisposeAsync().AsTask(), externalTask, initial); }
-            catch (Exception error) { failures.Add(error); }
+            await SearchWindowShutdown.DrainAllAsync(
+                () => notifications?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+                () => contentSurface?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+                () => Task.WhenAll(controller.DisposeAsync().AsTask(), surface.DisposeAsync().AsTask(), externalTask, initial));
         }
-        finally
+        catch (Exception error)
         {
-            lifetime.Dispose();
-            if (failures.Count > 0)
-            {
-                logger.LogWarning("Nested document picker cleanup failed in {Count} owned operations", failures.Count);
-                completion.TrySetException(new AggregateException(failures));
-            }
-            allowClose = true; Close();
+            logger.LogWarning("Nested document picker cleanup failed: {ExceptionType}", error.GetType().Name);
+            throw;
         }
+        finally { lifetime.Dispose(); }
     }
 }

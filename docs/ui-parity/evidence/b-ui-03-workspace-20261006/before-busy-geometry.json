@@ -1,0 +1,442 @@
+[
+    {
+        "State":  "maximized-empty",
+        "Native":  {
+                       "Left":  -8,
+                       "Top":  -8,
+                       "Width":  1936,
+                       "Height":  1048,
+                       "ClientWidth":  1920,
+                       "ClientHeight":  1009,
+                       "Dpi":  96,
+                       "Zoomed":  true
+                   },
+        "Regions":  [
+                        {
+                            "Id":  "Archive.Folders",
+                            "Left":  0,
+                            "Top":  70,
+                            "Width":  478,
+                            "Height":  183,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Archive.Documents",
+                            "Left":  0,
+                            "Top":  333,
+                            "Width":  478,
+                            "Height":  654,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Archive.DocumentCard",
+                            "Left":  488,
+                            "Top":  72,
+                            "Width":  1430,
+                            "Height":  12,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Выберите документ в списке слева."
+                        },
+                        {
+                            "Id":  "Archive.Status",
+                            "Left":  3,
+                            "Top":  1011,
+                            "Width":  1914,
+                            "Height":  21,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Документы 1–100"
+                        },
+                        {
+                            "Id":  "Messages.List",
+                            "Left":  0,
+                            "Top":  261,
+                            "Width":  478,
+                            "Height":  48,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Preview.Variants",
+                            "Left":  488,
+                            "Top":  88,
+                            "Width":  1430,
+                            "Height":  36,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Preview.First",
+                            "Left":  515,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Первая страница"
+                        },
+                        {
+                            "Id":  "Preview.Previous",
+                            "Left":  542,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Предыдущая страница"
+                        },
+                        {
+                            "Id":  "Preview.PageNumber",
+                            "Left":  569,
+                            "Top":  126,
+                            "Width":  36,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Номер страницы"
+                        },
+                        {
+                            "Id":  "Preview.Go",
+                            "Left":  605,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Перейти"
+                        },
+                        {
+                            "Id":  "Preview.Next",
+                            "Left":  632,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Следующая страница"
+                        },
+                        {
+                            "Id":  "Preview.Last",
+                            "Left":  659,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Последняя страница"
+                        },
+                        {
+                            "Id":  "Preview.Rotate",
+                            "Left":  686,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Повернуть"
+                        },
+                        {
+                            "Id":  "Preview.ZoomOut",
+                            "Left":  713,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "−"
+                        },
+                        {
+                            "Id":  "Preview.ZoomIn",
+                            "Left":  740,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "+"
+                        },
+                        {
+                            "Id":  "Preview.ShowThumbnails",
+                            "Left":  488,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Миниатюры"
+                        },
+                        {
+                            "Id":  "Preview.RequestCopy",
+                            "Left":  769,
+                            "Top":  126,
+                            "Width":  42,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Запросить копию"
+                        },
+                        {
+                            "Id":  "Preview.ImageViewport",
+                            "Left":  617,
+                            "Top":  151,
+                            "Width":  1301,
+                            "Height":  837,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Preview.Status",
+                            "Left":  488,
+                            "Top":  988,
+                            "Width":  1430,
+                            "Height":  20,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Выберите документ с изображением."
+                        }
+                    ]
+    },
+    {
+        "State":  "maximized-busy",
+        "Native":  {
+                       "Left":  -8,
+                       "Top":  -8,
+                       "Width":  1936,
+                       "Height":  1048,
+                       "ClientWidth":  1920,
+                       "ClientHeight":  1009,
+                       "Dpi":  96,
+                       "Zoomed":  true
+                   },
+        "Regions":  [
+                        {
+                            "Id":  "Archive.Folders",
+                            "Left":  0,
+                            "Top":  70,
+                            "Width":  478,
+                            "Height":  183,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Archive.Documents",
+                            "Left":  0,
+                            "Top":  333,
+                            "Width":  478,
+                            "Height":  654,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Archive.DocumentCard",
+                            "Left":  488,
+                            "Top":  72,
+                            "Width":  1430,
+                            "Height":  12,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Тестовый договор 001 · Т-001 · 29.09.2026 · #1001"
+                        },
+                        {
+                            "Id":  "Archive.Status",
+                            "Left":  3,
+                            "Top":  1011,
+                            "Width":  1866,
+                            "Height":  21,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Документы 1–100 · Выбрано: 1"
+                        },
+                        {
+                            "Id":  "Messages.List",
+                            "Left":  0,
+                            "Top":  279,
+                            "Width":  478,
+                            "Height":  46,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Messages.Previous",
+                            "Left":  0,
+                            "Top":  261,
+                            "Width":  21,
+                            "Height":  18,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Назад"
+                        },
+                        {
+                            "Id":  "Messages.Next",
+                            "Left":  21,
+                            "Top":  261,
+                            "Width":  21,
+                            "Height":  18,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Далее"
+                        },
+                        {
+                            "Id":  "Messages.PageCounter",
+                            "Left":  45,
+                            "Top":  264,
+                            "Width":  28,
+                            "Height":  12,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "1–100"
+                        },
+                        {
+                            "Id":  "Preview.Variants",
+                            "Left":  488,
+                            "Top":  88,
+                            "Width":  1430,
+                            "Height":  36,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Preview.First",
+                            "Left":  515,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Первая страница"
+                        },
+                        {
+                            "Id":  "Preview.Previous",
+                            "Left":  542,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Предыдущая страница"
+                        },
+                        {
+                            "Id":  "Preview.PageNumber",
+                            "Left":  569,
+                            "Top":  126,
+                            "Width":  36,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Номер страницы"
+                        },
+                        {
+                            "Id":  "Preview.Go",
+                            "Left":  605,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Перейти"
+                        },
+                        {
+                            "Id":  "Preview.Next",
+                            "Left":  632,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Следующая страница"
+                        },
+                        {
+                            "Id":  "Preview.Last",
+                            "Left":  659,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Последняя страница"
+                        },
+                        {
+                            "Id":  "Preview.Rotate",
+                            "Left":  686,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Повернуть"
+                        },
+                        {
+                            "Id":  "Preview.ZoomOut",
+                            "Left":  713,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "−"
+                        },
+                        {
+                            "Id":  "Preview.ZoomIn",
+                            "Left":  740,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "+"
+                        },
+                        {
+                            "Id":  "Preview.ShowThumbnails",
+                            "Left":  488,
+                            "Top":  126,
+                            "Width":  25,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  false,
+                            "Name":  "Миниатюры"
+                        },
+                        {
+                            "Id":  "Preview.RequestCopy",
+                            "Left":  769,
+                            "Top":  126,
+                            "Width":  42,
+                            "Height":  23,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Запросить копию"
+                        },
+                        {
+                            "Id":  "Preview.ImageViewport",
+                            "Left":  617,
+                            "Top":  151,
+                            "Width":  1301,
+                            "Height":  837,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  ""
+                        },
+                        {
+                            "Id":  "Preview.Status",
+                            "Left":  488,
+                            "Top":  988,
+                            "Width":  1430,
+                            "Height":  20,
+                            "Offscreen":  false,
+                            "Enabled":  true,
+                            "Name":  "Загрузка страницы…"
+                        }
+                    ]
+    }
+]

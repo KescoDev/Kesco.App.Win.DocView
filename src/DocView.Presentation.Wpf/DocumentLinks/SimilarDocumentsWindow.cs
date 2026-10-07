@@ -19,21 +19,27 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
     private readonly Button leave, merge, previous, next;
     internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel)
     {
-        this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; Width = 780; Height = 350;
-        MinWidth = 580; MinHeight = 260; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; Width = 650; Height = 390;
+        MinWidth = 620; MinHeight = 340; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "Properties.Similar.Window");
-        var panel = new DockPanel { Margin = new Thickness(10) }; Content = panel;
+        var panel = new DockPanel { Margin = new Thickness(8) }; Content = panel;
+        var introduction = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+        introduction.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        introduction.ColumnDefinitions.Add(new() { Width = new GridLength(200) });
+        DockPanel.SetDock(introduction, Dock.Top); panel.Children.Add(introduction);
         var message = new TextBlock { Text = "Найдены похожие документы. Оставьте текущий документ или выберите документ для объединения.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
-        DockPanel.SetDock(message, Dock.Top); panel.Children.Add(message);
-        var filters = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(filters, Dock.Top); panel.Children.Add(filters);
+        introduction.Children.Add(message);
+        var filters = new StackPanel { Margin = new Thickness(8, 0, 0, 0) }; Grid.SetColumn(filters, 1); introduction.Children.Add(filters);
         Button Mode(string text, string id, SimilarDocumentMode mode)
-        { var button = new Button { Content = text, MinWidth = 90, Height = 25, Margin = new Thickness(0, 0, 6, 0), Command = viewModel.LoadCommand, CommandParameter = new SimilarDocumentViewport(mode, 0) }; AutomationProperties.SetAutomationId(button, id); filters.Children.Add(button); return button; }
+        { var button = new Button { Content = text, MinWidth = 90, Height = 23, Margin = new Thickness(0, 0, 0, 4), Command = viewModel.LoadCommand, CommandParameter = new SimilarDocumentViewport(mode, 0) }; AutomationProperties.SetAutomationId(button, id); filters.Children.Add(button); return button; }
         Mode("По типу", "Properties.Similar.Type", SimilarDocumentMode.TypeDefault); Mode("Лица и дата", "Properties.Similar.PersonDate", SimilarDocumentMode.PersonsAndDate); Mode("Дата", "Properties.Similar.Date", SimilarDocumentMode.Date);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
         Button Action(string text, string id, Action execute)
         { var button = new Button { Content = text, MinWidth = 90, Height = 26, Margin = new Thickness(5, 0, 0, 0) }; AutomationProperties.SetAutomationId(button, id); button.Click += (_, _) => execute(); actions.Children.Add(button); return button; }
         previous = Action("←", "Properties.Similar.Previous", () => viewModel.LoadCommand.Execute(new SimilarDocumentViewport(viewModel.Mode, Math.Max(0, viewModel.Offset - 100))));
         next = Action("→", "Properties.Similar.Next", () => viewModel.LoadCommand.Execute(new SimilarDocumentViewport(viewModel.Mode, checked(viewModel.Offset + 100))));
+        previous.Width = previous.MinWidth = next.Width = next.MinWidth = 28;
         leave = Action("Оставить", "Properties.Similar.Leave", () => Decide(new(SimilarDocumentChoice.KeepOwn)));
         merge = Action("Объединить", "Properties.Similar.Merge", () => Decide(new(SimilarDocumentChoice.Merge, viewModel.SelectedDocumentId)));
         var cancel = Action("Отмена", "Properties.Similar.Cancel", () => Close()); cancel.IsCancel = cancel.IsDefault = true;
