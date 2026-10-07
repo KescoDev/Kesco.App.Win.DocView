@@ -1,5 +1,50 @@
 # Post-merge validation tools
 
+## MERGE-FIX-B-01 correction
+
+Current stand entries require `-ExpectedSourceSha <full committed SHA>` and a
+clean worktree. The older MERGE-VAL-02 receipts below remain historical. Build
+Release WPF and Debug `tools/DocView.UiAutomation` before native scenarios.
+
+`Test-DocumentShutdown.ps1` runs five real WPF child cases: navigation/ordinary
+close, owner close, fully synchronous cleanup, repeated pending close, and
+cleanup failure. Its diagnostic baseline reproduced WPF `VerifyNotClosing`;
+the production correction queues final Close and publishes cleanup outcome
+after Closed. Pre-draining real adapters makes synchronous completion
+deterministic; it is not a replacement for the connected Demo/SqlChild gates.
+
+`OwnedProcessScope.cs` uses retained `SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION`
+handles (0x00101000). The previous .NET Framework `Process.Handle` path could
+request full access for discovered children. Typed failures record the exact API
+and requested mask. No ACL/privilege changes or name-based descendant exemption.
+
+An admission barrier puts the launcher in a private non-breakaway Windows Job
+before any scenario tools start. Job active count proves whole-tree completion,
+including children that exit before discovery or outlive their parent. Retained
+instances supply a separate subset proof. Unknown/failed identity, forced cleanup,
+unfinished pipes or nonzero exit cannot produce a successful stand release.
+Overall deadline, one ten-second whole-tree cleanup budget, and five-second pipe
+drain are finite. Cleanup can terminate only the private job's processes.
+
+`Invoke-PostMergeStandCase.ps1` holds Global admission for every image case because
+local and UNC save simulators share archive roots. GUI runs also hold Local
+admission. Existing image/combined scenarios remain unchanged and do not reacquire
+these leases. Workspace and shutdown entries wrap their existing UI supervisor
+in the same job contract while retaining their original step/overall deadlines.
+
+`Test-OwnedProcessScope.ps1` exercises fast exit, orphaned second child/inherited
+pipes, forced deadline cleanup, a deterministic access-denied port on a real live
+owned process, foreign handles, bounded pipe drain, and denied stand release.
+The injected denial is not a claim that the unavailable historical AccessDenied
+artifact was reproduced. Existing guard regressions additionally cover PID reuse
+and normal/new/abandoned lease acquisition.
+
+Windows contracts: [process access rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights),
+[job inheritance](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects),
+[Framework Process implementation](https://github.com/microsoft/referencesource/blob/main/System/services/monitoring/system/diagnosticts/Process.cs).
+
+## Historical MERGE-VAL-02 tooling
+
 The product binaries are the fresh Release output of
 `00a1dec5a33d4965c636c0ff0abdc625ad71341b`. Validation-only guard changes were
 explicitly authorized by the user after the original frozen-source assignment.

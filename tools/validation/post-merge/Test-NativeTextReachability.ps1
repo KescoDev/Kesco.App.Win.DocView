@@ -7,13 +7,14 @@ that ignored launch snapshot retains the exact product source. The recorded vali
 overlay, existing UI driver and independent supervisor own the run. Artifacts stay in TEMP.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[string]$ExpectedSourceSha=$env:DOCVIEW_CORRECTION_SOURCE_SHA,[switch]$ScenarioWorker)
 $ErrorActionPreference='Stop'
 $directory=[IO.DirectoryInfo]::new($PSScriptRoot)
 while($directory -and -not (Test-Path -LiteralPath (Join-Path $directory.FullName 'AGENTS.md'))){$directory=$directory.Parent}
 if(-not $directory){throw 'Merge checkout required'}
 $repository=$directory.FullName
-if((git -C $repository rev-parse HEAD) -ne '00a1dec5a33d4965c636c0ff0abdc625ad71341b'){throw 'Exact MERGE-VAL-02 product required'}
+. (Join-Path $repository 'tools/validation/post-merge/Assert-ValidationSource.ps1')
+$null=Assert-DocViewValidationSource -Repository $repository -ExpectedSourceSha $ExpectedSourceSha
 $tools=Join-Path $repository 'tools'
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase)){throw 'Private TEMP required'}
@@ -21,6 +22,7 @@ $null=New-Item -ItemType Directory -Path $artifact -Force
 . (Join-Path $tools 'Write-DocViewUiScenarioState.ps1')
 . (Join-Path $tools 'validation/workspace-composition/StandLeaseGuard.ps1')
 if(-not $ScenarioWorker){
+    $priorSource=$env:DOCVIEW_CORRECTION_SOURCE_SHA;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$ExpectedSourceSha
     $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
     $workerScript=$PSCommandPath
     $inventories=[Collections.Generic.List[object]]::new()
@@ -30,7 +32,7 @@ if(-not $ScenarioWorker){
         $run={param($case) & (Join-Path $tools 'Invoke-DocViewUiScenario.ps1') -ScriptPath $workerScript -ArtifactDirectory (Join-Path $artifact $case) -TimeoutSeconds 180 -StepTimeoutSeconds 60}
         $proof={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $artifact $case)}
         $null=Invoke-DocViewStandLeaseBatch -Cases @('NativeTextReachability') -Acquire $acquire -Release {$mutex.ReleaseMutex()} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
-    }finally{$mutex.Dispose()}
+    }finally{$mutex.Dispose();$env:DOCVIEW_CORRECTION_SOURCE_SHA=$priorSource}
     return
 }
 $process=$null

@@ -7,17 +7,22 @@ The parent owns the global lease throughout supervised workers and confirms proc
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ScenarioWorker,
+    [string]$ExpectedSourceSha=$env:DOCVIEW_CORRECTION_SOURCE_SHA,
     [ValidateSet('Demo','Sql','SqlChild','DemoChildConsistency')][string[]]$Cases=@('Demo','Sql','SqlChild'))
 $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . "$tools\Write-DocViewUiScenarioState.ps1"
 . "$PSScriptRoot\StandLeaseGuard.ps1"
 . "$PSScriptRoot\PageConsistencyEvidence.ps1"
+. "$tools\validation\post-merge\Assert-ValidationSource.ps1"
+. "$tools\validation\post-merge\OwnedProcessIdentity.ps1"
+$source=Assert-DocViewValidationSource -Repository (Split-Path $tools -Parent) -ExpectedSourceSha $ExpectedSourceSha
 if(-not $ScenarioWorker){
     $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
     $usesSql=@($Cases|Where-Object {$_ -in @('Sql','SqlChild')}).Count -gt 0
     $sharedMutex=if($usesSql){[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')}else{$null}
     $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
+    $priorSource=$env:DOCVIEW_CORRECTION_SOURCE_SHA;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$ExpectedSourceSha
     $workerScriptPath=$PSCommandPath
     $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
     try{
@@ -35,18 +40,20 @@ if(-not $ScenarioWorker){
         $live={Get-DocViewStandProcessFacts -GuiSessionOnly:(-not $usesSql)}
         $run={param($case)
             $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
-            & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $workerScriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
+            Invoke-DocViewOwnedUiScenario -ScriptPath $workerScriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
         }
-        $prove={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory $case)}
+        $prove={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory ($case+'/supervisor'))}
         $record={param($receipt) Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'lease-batch-receipt.json') $receipt}
         $null=Invoke-DocViewStandLeaseBatch -Cases $Cases -Acquire $acquire -Release $release -GetLiveProcesses $live -RunCase $run -ProveOwnExit $prove -WriteReceipt $record
     }finally{
         [Environment]::SetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE',$prior,'Process')
+        $env:DOCVIEW_CORRECTION_SOURCE_SHA=$priorSource
         $mutex.Dispose()
         if($sharedMutex){$sharedMutex.Dispose()}
     }
     return
 }
+Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'source.json') $source
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$tools\Write-DocViewUiScenarioState.ps1"
 $case=$env:DOCVIEW_WORKSPACE_COMPOSITION_CASE

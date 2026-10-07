@@ -10,11 +10,21 @@ Read-only fixture admission precedes SQL tests. Artifacts and raw diagnostics st
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Repository,[Parameter(Mandatory)][string]$ArtifactDirectory,
     [ValidateSet('FullTests','CombinedGui','ImageFullLocal','ImageFullUnc','ImageLostSave','ImageLostDelete','ProcessChurn')][string]$Case='FullTests',
-    [switch]$ScenarioWorker)
+    [Parameter(Mandatory)][string]$ExpectedSourceSha,[string]$AdmissionFile,[switch]$ScenarioWorker)
 $ErrorActionPreference='Stop'
+# No tool/child starts until the supervisor admits this launcher to its private job.
+if($ScenarioWorker){
+    if(-not $AdmissionFile){throw 'Owned admission barrier required'}
+    $barrier=[Diagnostics.Stopwatch]::StartNew()
+    while(-not [IO.File]::Exists($AdmissionFile)){
+        if($barrier.Elapsed.TotalSeconds -ge 30){throw 'Owned admission deadline exceeded'}
+        Start-Sleep -Milliseconds 20
+    }
+}
 $repositoryRoot=[IO.Path]::GetFullPath($Repository)
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
-if((git -C $repositoryRoot rev-parse HEAD) -ne '00a1dec5a33d4965c636c0ff0abdc625ad71341b'){throw 'Exact MERGE-VAL-02 source required'}
+. (Join-Path $PSScriptRoot 'Assert-ValidationSource.ps1')
+$source=Assert-DocViewValidationSource -Repository $repositoryRoot -ExpectedSourceSha $ExpectedSourceSha
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase) -or $artifact.Contains('"') -or $repositoryRoot.Contains('"')){throw 'Private TEMP and literal paths required'}
 $null=New-Item -ItemType Directory -Path $artifact -Force
 $tools=Join-Path $repositoryRoot 'tools'
@@ -74,8 +84,8 @@ SELECT
     }finally{$connection.Dispose()}
 }
 $imageCase=$Case -like 'Image*'
-$mutex=[Threading.Mutex]::new($false,$(if($imageCase){'Local\DocView.AgentAB.StandLease'}else{'Global\DocView.AgentAB.StandLease'}))
-$desktopMutex=if($Case -eq 'CombinedGui'){[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')}else{$null}
+$mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
+$desktopMutex=if($Case -eq 'CombinedGui' -or $imageCase){[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')}else{$null}
 $inventories=[Collections.Generic.List[object]]::new()
 $scriptPath=$PSCommandPath
 try{
@@ -89,92 +99,29 @@ try{
         }
         [pscustomobject]@{Held=$held}
     }
-    $inventory={$facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly:($Case -like 'Image*'));$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
+    $inventory={$facts=@(Get-DocViewStandProcessFacts);$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
     $run={param($name)
         $caseDirectory=Join-Path $artifact $name
         $null=New-Item -ItemType Directory -Path $caseDirectory -Force
         $sqlCase=$name -in @('FullTests','CombinedGui')
         $before=$null
         if($sqlCase){$before=Read-SyntheticStand;Write-DocViewScenarioJson (Join-Path $caseDirectory 'stand-before.json') $before}
-        $owned=[Collections.Generic.List[Diagnostics.Process]]::new()
-        $identities=[Collections.Generic.List[object]]::new()
-        $observations=[Collections.Generic.List[object]]::new()
-        $transientExits=[Collections.Generic.List[object]]::new()
-        function Register([Diagnostics.Process]$instance,[string]$kind,$snapshot=$null){
-            # Typed getters preserve native getter failures instead of PowerShell's null adaptation.
-            $owned.Add($instance)
-            try{
-                if(-not $snapshot){$snapshot=[DocViewValidation.OwnedProcessIdentity]::Read($instance)}
-                $identities.Add([pscustomobject]@{Id=$snapshot.Id;StartTimeUtcTicks=$snapshot.StartTimeUtcTicks;Executable=$snapshot.Executable;Kind=$kind})
-            }catch{
-                if(-not $instance.PSBase.HasExited){throw}
-                $transientExits.Add([pscustomobject]@{Id=$instance.Id;Kind=$kind;ActualExited=$true;Reason='ExitedBeforeIdentityCapture'})
-                $null=$owned.Remove($instance);$instance.Dispose()
-                Write-DocViewScenarioJson (Join-Path $caseDirectory 'transient-child-exits.json') @($transientExits.ToArray())
-                return
-            }
-            Write-DocViewScenarioJson (Join-Path $caseDirectory 'owned-runtime-identities.json') @($identities.ToArray())
-        }
-        function Observe-Descendants{
-            $rows=@(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate -OperationTimeoutSec 5 -ErrorAction Stop)
-            $knownIds=@($identities.Id)
-            do{
-                $added=$false
-                foreach($row in $rows){
-                    if($row.ParentProcessId -notin $knownIds -or $row.ProcessId -in $knownIds){continue}
-                    $parent=@($owned | Where-Object {$_.Id -eq $row.ParentProcessId -and -not $_.HasExited})
-                    if(-not $parent.Count){continue}
-                    try{$instance=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId)}catch [ArgumentException]{continue}
-                    try{
-                        $snapshot=[DocViewValidation.OwnedProcessIdentity]::Read($instance)
-                        $parentIdentity=@($identities | Where-Object Id -eq $row.ParentProcessId)[0]
-                        if($snapshot.StartTimeUtcTicks -lt $parentIdentity.StartTimeUtcTicks){$instance.Dispose();continue}
-                        Register $instance 'Descendant' $snapshot;$knownIds+= $row.ProcessId;$added=$true
-                    }catch{
-                        $nativeFailure=$_.Exception.InnerException
-                        Write-DocViewScenarioJson (Join-Path $caseDirectory 'identity-read-failure.json') ([pscustomobject]@{
-                            FailureType=$_.Exception.GetType().Name;NativeFailureType=if($nativeFailure){$nativeFailure.GetType().Name}else{$null};
-                            NativeErrorCode=if($nativeFailure -is [ComponentModel.Win32Exception]){$nativeFailure.NativeErrorCode}else{$null};
-                            NativeGetter=if($nativeFailure -and $nativeFailure.StackTrace -match 'MainModule|GetModuleInfos'){'Module'}elseif($nativeFailure -and $nativeFailure.StackTrace -match 'StartTime'){'StartTime'}else{'KernelIdentity'};
-                            ActualExited=$instance.PSBase.HasExited})
-                        if(-not $instance.PSBase.HasExited){throw};$instance.Dispose()
-                    }
-                }
-            }while($added)
-        }
         $deadline=if($name -eq 'FullTests'){1980}elseif($name -eq 'CombinedGui'){3000}elseif($name -eq 'ProcessChurn'){90}else{720}
-        $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$scriptPath+'" -ScenarioWorker -Repository "'+$repositoryRoot+'" -ArtifactDirectory "'+$caseDirectory+'" -Case '+$name))
+        $admission=Join-Path $caseDirectory 'launcher-admitted'
+        $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$scriptPath+'" -ScenarioWorker -Repository "'+$repositoryRoot+'" -ArtifactDirectory "'+$caseDirectory+'" -Case '+$name+' -ExpectedSourceSha '+$ExpectedSourceSha+' -AdmissionFile "'+$admission+'"'))
         $start.WorkingDirectory=$repositoryRoot;$start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
-        $launcher=$null;$normal=$false;$nativeExit=$null;$stdout=$null;$stderr=$null;$forcedCleanup=$false
-        $watch=[Diagnostics.Stopwatch]::StartNew();$heartbeat=0
+        Write-DocViewScenarioJson (Join-Path $caseDirectory 'source.json') $source
+        $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf'
+        $fixtureBefore=(Get-FileHash -LiteralPath $fixture).Hash
+        Write-DocViewScenarioJson (Join-Path $caseDirectory 'fixture-before.json') ([pscustomobject]@{SourceSha256=$fixtureBefore;SetupRun=$false})
         try{
-            $launcher=[Diagnostics.Process]::Start($start);Register $launcher 'Launcher'
-            $stdout=$launcher.StandardOutput.ReadToEndAsync();$stderr=$launcher.StandardError.ReadToEndAsync()
-            while(-not $launcher.WaitForExit(1000)){
-                Observe-Descendants
-                if($watch.Elapsed.TotalSeconds -gt $deadline){throw 'Owned stand case deadline exceeded'}
-                if($watch.Elapsed.TotalSeconds -gt $heartbeat+30){$heartbeat=[int]$watch.Elapsed.TotalSeconds;Write-Host ($name+' running '+$heartbeat+'s')}
-            }
-            $normal=$true;$nativeExit=$launcher.ExitCode
+            Invoke-DocViewOwnedProcess -StartInfo $start -ArtifactDirectory $caseDirectory -AdmissionFile $admission -DeadlineSeconds $deadline
         }finally{
-            foreach($instance in $owned){
-                if(-not $instance.HasExited -and -not $instance.WaitForExit(5000)){
-                    $forcedCleanup=$true
-                    try{$instance.Kill()}catch{Write-DocViewScenarioJson (Join-Path $caseDirectory ('cleanup-failure-'+$instance.Id+'.json')) ([pscustomobject]@{FailureType=$_.Exception.GetType().Name})}
-                }
-                $kind=@($identities | Where-Object Id -eq $instance.Id)[0].Kind
-                $observations.Add((Get-DocViewOwnedExitObservation -Owned $instance -Kind $kind))
-            }
-            if($stdout -and $launcher.HasExited){[IO.File]::WriteAllText((Join-Path $caseDirectory 'launcher.stdout.txt'),$stdout.GetAwaiter().GetResult());[IO.File]::WriteAllText((Join-Path $caseDirectory 'launcher.stderr.txt'),$stderr.GetAwaiter().GetResult())}
-            $proven=@($observations | Where-Object {-not $_.Exited}).Count -eq 0 -and $observations.Count -gt 0
-            Write-DocViewScenarioJson (Join-Path $caseDirectory 'owned-exit-observations.json') ([pscustomobject]@{OwnExitProven=$proven;Processes=@($observations.ToArray())})
-            foreach($instance in $owned){$instance.Dispose()}
+            $fixtureAfter=(Get-FileHash -LiteralPath $fixture).Hash
+            Write-DocViewScenarioJson (Join-Path $caseDirectory 'fixture-after.json') ([pscustomobject]@{SourceSha256=$fixtureAfter;Preserved=($fixtureBefore -eq $fixtureAfter);SetupRun=$false})
+            if($sqlCase){$after=Read-SyntheticStand;Write-DocViewScenarioJson (Join-Path $caseDirectory 'stand-after.json') $after;if($after.OriginalPdfSha256 -ne $before.OriginalPdfSha256){throw 'Original fixture source changed'}}
+            if($fixtureBefore -ne $fixtureAfter){throw 'Original fixture source changed'}
         }
-        if($sqlCase){$after=Read-SyntheticStand;Write-DocViewScenarioJson (Join-Path $caseDirectory 'stand-after.json') $after;if($after.OriginalPdfSha256 -ne $before.OriginalPdfSha256){throw 'Original fixture source changed'}}
-        $outcome=[pscustomobject]@{Success=$normal -and $nativeExit -eq 0 -and -not $forcedCleanup -and $proven;NativeExitCode=$nativeExit;NormalExit=$normal;ForcedCleanup=$forcedCleanup;DeadlineSeconds=$deadline;ObservedOwnProcesses=$observations.Count;Case=$name}
-        Write-DocViewScenarioJson (Join-Path $caseDirectory 'harness-result.json') $outcome
-        if(-not $outcome.Success){throw 'Existing stand runner failed; first evidence retained'}
-        $outcome
     }
     $proof={param($name) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $artifact $name)}
     $null=Invoke-DocViewStandLeaseBatch -Cases @($Case) -Acquire $acquire -Release {try{if($desktopMutex){$desktopMutex.ReleaseMutex()}}finally{$mutex.ReleaseMutex()}} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}

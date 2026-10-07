@@ -16,11 +16,11 @@ function Get-CompletedDialogStandSnapshot {
         $rows = foreach ($item in $native) {
             if ($null -eq $item.ProcessId -or $null -eq $item.ParentProcessId -or [string]::IsNullOrWhiteSpace($item.Name)) { $denialCategory = 'MISSING_REQUIRED_ID_OR_NAME'; throw 'Incomplete native inventory' }
             $kind = 'Other'
-            if ($item.Name -like 'DocView*' -or $item.Name -like '*WindowDriver*') { $kind = 'StandProcess' }
-            if ($item.Name -match '^(powershell|pwsh|dotnet|cmd)\.exe$') {
-                if ([string]::IsNullOrWhiteSpace($item.CommandLine)) { $denialCategory = 'RUNNER_COMMAND_LINE_UNREADABLE'; $denialProcessId = [int]$item.ProcessId; throw 'Unreadable runner ownership' }
+            if (($null -eq $item.SessionId -or [int]$item.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId) -and ($item.Name -like 'DocView*' -or $item.Name -like '*WindowDriver*')) { $kind = 'StandProcess' }
+            if (($null -eq $item.SessionId -or [int]$item.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId) -and $item.Name -match '^(powershell|pwsh|dotnet|cmd)\.exe$') {
+                if ([string]::IsNullOrWhiteSpace($item.CommandLine) -and $null -eq $item.SessionId) { $denialCategory = 'RUNNER_COMMAND_LINE_UNREADABLE'; $denialProcessId = [int]$item.ProcessId; throw 'Unreadable runner ownership' }
                 if (($item.Name -match '^(powershell|pwsh)\.exe$' -and $item.CommandLine -match '\s-File\s+.*((Initialize|Import|Restore|Test|Validate|Invoke)-DocView|Test-CompletedDialogs)') -or
-                    ($item.Name -match '^(dotnet|cmd)\.exe$' -and $item.CommandLine -match 'DocView\.Tests|CompletedDialogProbe|(Initialize|Import|Restore|Test|Validate|Invoke)-DocView')) { $kind = 'FixtureRunner' }
+                    ($item.Name -match '^(dotnet|cmd)\.exe$' -and $item.CommandLine -match 'DocView\.Tests|DocView\.UiAutomation|WindowDriver|CompletedDialogProbe|(Initialize|Import|Restore|Test|Validate|Invoke)-DocView')) { $kind = 'FixtureRunner' }
             }
             [pscustomobject]@{
                 Id = [int]$item.ProcessId; ParentId = [int]$item.ParentProcessId; SessionId = [int]$item.SessionId

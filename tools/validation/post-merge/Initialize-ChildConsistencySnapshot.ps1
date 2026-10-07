@@ -8,10 +8,11 @@ from the reviewed Git blob; it is neither downloaded nor committed as evidence.
 The caller launches the returned ignored snapshot after other stand cases finish.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Repository)
+param([Parameter(Mandatory)][string]$Repository,[Parameter(Mandatory)][string]$ExpectedSourceSha)
 $ErrorActionPreference='Stop'
 $repositoryRoot=[IO.Path]::GetFullPath($Repository)
-if((git -C $repositoryRoot rev-parse HEAD) -ne '00a1dec5a33d4965c636c0ff0abdc625ad71341b'){throw 'Exact MERGE-VAL-02 product required'}
+. (Join-Path $PSScriptRoot 'Assert-ValidationSource.ps1')
+$null=Assert-DocViewValidationSource -Repository $repositoryRoot -ExpectedSourceSha $ExpectedSourceSha
 $snapshot=Join-Path $repositoryRoot 'tools/validation/post-merge/bin/child-consistency'
 $null=New-Item -ItemType Directory -Path $snapshot -Force
 $fixture=Join-Path $snapshot 'a05-child-band.png'
@@ -24,6 +25,7 @@ $output=[IO.File]::Open($fixture,[IO.FileMode]::Create,[IO.FileAccess]::Write,[I
 try{
     $copy=$process.StandardOutput.BaseStream.CopyToAsync($output)
     if(-not $process.WaitForExit(15000)){throw 'Owned fixture materialization deadline exceeded'}
+    if(-not [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($copy,$errors),5000)){throw 'Owned fixture pipe deadline exceeded'}
     $null=$copy.GetAwaiter().GetResult()
     if($process.ExitCode -ne 0){throw 'Pinned historical fixture unavailable'}
 }finally{
@@ -31,6 +33,7 @@ try{
     if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)}
     $process.Dispose()
 }
+if((Get-FileHash -LiteralPath $fixture).Hash -ne '8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603'){throw 'Pinned historical fixture hash mismatch'}
 $scenario=Join-Path $repositoryRoot 'tools/validation/workspace-composition/Test-WorkspaceComposition.ps1'
 $text=[IO.File]::ReadAllText($scenario)
 $originalTools='$tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot ''..\..''))'
