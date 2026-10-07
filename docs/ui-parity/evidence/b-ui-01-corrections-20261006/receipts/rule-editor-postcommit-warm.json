@@ -1,0 +1,43 @@
+﻿{
+    "SourceSha":  "ecf855038a8e9feff814cbf0a724a796c9a9fb83",
+    "TrackedProductSourceCleanAtRun":  true,
+    "IdentityBasis":  "committed build immediately before GUI; no intervening source/build mutations",
+    "Owner":  {
+                  "Id":  8008,
+                  "StartTimeUtcTicks":  639269026113431231
+              },
+    "SessionId":  "NOT_CAPTURED by existing layout runner",
+    "NativeExitCode":  0,
+    "ExitBasis":  "success requires WaitForExit and ExitCode zero in committed runner",
+    "FinishedUtc":  "2026-10-06T16:57:01.1630286Z",
+    "Checks":  [
+                   "rule-list-empty-name-below-conditions-minimum-preview-buttons"
+               ],
+    "Script":  "tools/validation/ui-parity/Test-AssignedLayouts.ps1",
+    "ScriptSha256":  "4924C830AEFD1DD1FC0A6C1232F7F47E0F6712027750017A989F8D407E2FE1DF",
+    "BinaryFingerprintsCapturedImmediatelyBeforeRun":  [
+                                                           {
+                                                               "File":  "DocView.Presentation.Wpf.exe",
+                                                               "Sha256":  "674F5C320A1C314AD183CB39D6D64F59602B36B2B3FAEE9C06DD530A3356C6B4"
+                                                           },
+                                                           {
+                                                               "File":  "DocView.Presentation.Wpf.dll",
+                                                               "Sha256":  "A1133731289C01E5B7C87A644099E319B811F7D49C6278BD49F1638352E96597"
+                                                           },
+                                                           {
+                                                               "File":  "DocView.Presentation.Core.dll",
+                                                               "Sha256":  "1844246E981D4D95139AC1A49FA91C028139FDC35DC85A09F5EF30DD546E1CA0"
+                                                           },
+                                                           {
+                                                               "File":  "DocView.Application.dll",
+                                                               "Sha256":  "D32C89D5D264592274B9E6F0C295E916FDD5CBE841ABE5D76938EFA3C4FCCBFE"
+                                                           },
+                                                           {
+                                                               "File":  "DocView.Simulation.dll",
+                                                               "Sha256":  "D906A24E50163B729EEDA6E085445458C94A2F5CC28BEBCBE51987CD32AAE3CC"
+                                                           }
+                                                       ],
+    "NativeDpi":  96,
+    "NativeClientArea":  "NOT_CAPTURED in this older runner; PNG outer dimensions recorded separately",
+    "Cleanup":  "normal owned application exit; no foreign PID controlled"
+}

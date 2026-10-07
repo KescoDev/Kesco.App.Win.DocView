@@ -28,7 +28,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
         var panel = new Canvas { Width = 282, Height = 95, Background = SystemColors.ControlBrush }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
-        label = new() { Text = "Введите имя запроса:", TextTrimming = TextTrimming.CharacterEllipsis }; Put(label, 8, 11, 264, 16, "Found.QueryName.Status");
+        label = new() { Text = "Введите имя запроса:", TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap }; Put(label, 8, 4, 264, 26, "Found.QueryName.Status");
         name = new() { Text = controller.OpenedQuery?.Name ?? "", MaxLength = 110000 }; Put(name, 8, 32, 264, 20, "Found.QueryName.Text");
         ok = new() { Content = "OK", IsDefault = true }; Put(ok, 120, 64, 75, 23, "Found.QueryName.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 200, 64, 75, 23, "Found.QueryName.Cancel");

@@ -21,11 +21,16 @@ public sealed partial class PreviewViewModel
     private IReadOnlyList<DocumentVariantChoice> variantChoices = [];
     private string pageNumber = "";
     private bool notifyingCommands;
+    private bool thumbnailsVisible = true;
     private readonly List<AsyncUiCommand> commands = [];
     /// <summary>Detached one-based toolbar input; invalid text is retained while the current page stays visible.</summary>
     public string PageNumber { get => pageNumber; set => Set(ref pageNumber, value ?? ""); }
     /// <summary>Bound metadata-only strip; variants and page visuals remain lazy.</summary>
     public IReadOnlyList<DocumentVariantChoice> VariantChoices => variantChoices;
+    /// <summary>Window-local thumbnail visibility; hiding withdraws the view's viewport without changing content or caches.</summary>
+    public bool ThumbnailsVisible { get => thumbnailsVisible; private set => Set(ref thumbnailsVisible, value); }
+    /// <summary>Toggles the lazy thumbnail lane through either UI framework's compact toolbar.</summary>
+    public AsyncUiCommand ToggleThumbnailsCommand { get; private set; } = null!;
     /// <summary>Image actions require an authorized current frame outside loads and edit guards.</summary>
     public bool IsImageReady => !IsBusy && !IsContentBusy && !IsTransitionBusy && Frame is not null;
     /// <summary>Variant selection remains separate from page decoding and is disabled during the edit guard.</summary>
@@ -66,6 +71,7 @@ public sealed partial class PreviewViewModel
         RotateCommand = Add(_ => RotateAsync(), () => IsImageReady);
         ZoomOutCommand = Add(_ => ZoomAsync(-1), () => IsImageReady && Resolution > 800);
         ZoomInCommand = Add(_ => ZoomAsync(1), () => IsImageReady && Resolution < 3200);
+        ToggleThumbnailsCommand = Add(_ => { ThumbnailsVisible = !ThumbnailsVisible; return Task.CompletedTask; }, () => IsImageReady);
         RequestCopyCommand = Add(RequestArchiveCopyAsync, () => CanRequestCopy && !IsCopyBusy && !IsContentBusy && !IsTransitionBusy && SelectedImage is not null);
         SelectVariantCommand = new((value, token) => SelectVariantAsync(value is DocumentVariantChoice choice ? choice.Variant.Key : (DocumentContentKey)value!, token),
             logger, value => CanSelectVariant && value is DocumentContentKey or DocumentVariantChoice);

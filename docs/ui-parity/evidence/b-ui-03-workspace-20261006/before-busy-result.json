@@ -1,0 +1,17 @@
+{
+    "Success":  true,
+    "SourceSha":  "d394fad163b1ce66799503dbb896daed72105448",
+    "TrackedCleanAtStart":  false,
+    "Checks":  [
+                   "held-render-original-predicates-and-cancel-on-close"
+               ],
+    "NativeExitCodes":  [
+                            0
+                        ],
+    "FinishedUtc":  "2026-10-06T20:16:02.5002853Z",
+    "LegacyRuntimeMatched":  false,
+    "Scope":  "normal application synthetic demo; no SQL or document writes",
+    "ImagesRequireInspection":  true,
+    "ExecutableSha256":  "DCE611F75ED89BE601BDCA7526B64BA2261D35E46B13D7F23C2BA7FAE82BF6B7",
+    "WpfDllSha256":  "9E16DDBF680A73DB4FCA2C75C2D9904CEDD7D9526ADDBA3B8D6D8C6665798AC0"
+}

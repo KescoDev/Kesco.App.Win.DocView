@@ -23,8 +23,13 @@ internal sealed partial class MainWindow
         var controller = new SharedFolderCommandsViewModel(sharedFolderService!, ownerFolder: folder.Key);
         var view = new SharedFolderAccessWindow(controller, folder.Name, value => lookupFactory(LookupKind.Employee, value, LookupValueFormat.Ids, true)) { Owner = this };
         workWindow = view; UpdateState();
-        try { await view.ShowAsync(); }
-        finally { await view.CloseOwnedAsync(); workWindow = null; if (!closing && controller.NeedsRefresh) await workspace.RefreshAsync(); if (!closing) UpdateState(); }
+        var lifetime = new OwnedWindowLifetime(view.ShowAsync, view.CloseOwnedAsync,
+            () => controller.NeedsRefresh, refresh =>
+            {
+                ownedWorkRefreshRequired |= refresh;
+                if (ReferenceEquals(workWindow, view)) workWindow = null;
+            }, RefreshOwnedWorkAsync, UpdateState);
+        await lifetime.Completion;
     }
     /// <summary>Captures one incoming shared-folder command; it never delegates to owner Work/end-work services.</summary>
     private async Task OpenSharedMembershipAsync(bool? present)
@@ -34,8 +39,13 @@ internal sealed partial class MainWindow
         if (present == false && selected.Length is < 1 or > 100) return;
         var controller = new SharedFolderCommandsViewModel(sharedFolderService!, sharedFolder: folder.Key, history: history);
         var view = new SharedFolderMembershipWindow(controller, folder.Name, logger, present, selected) { Owner = this }; workWindow = view; UpdateState();
-        try { await view.ShowAsync(); }
-        finally { await view.CloseOwnedAsync(); workWindow = null; if (!closing && controller.NeedsRefresh) await workspace.RefreshAsync(); if (!closing) UpdateState(); }
+        var lifetime = new OwnedWindowLifetime(view.ShowAsync, view.CloseOwnedAsync,
+            () => controller.NeedsRefresh, refresh =>
+            {
+                ownedWorkRefreshRequired |= refresh;
+                if (ReferenceEquals(workWindow, view)) workWindow = null;
+            }, RefreshOwnedWorkAsync, UpdateState);
+        await lifetime.Completion;
     }
     /// <summary>Shared-root context has properties and scoped placement actions, never foreign folder CRUD/rules.</summary>
     private void PrepareSharedFolderMenu(ContextMenu menu, SharedFolderNode node)

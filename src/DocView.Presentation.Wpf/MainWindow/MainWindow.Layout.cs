@@ -24,29 +24,58 @@ internal sealed partial class MainWindow
 
     /// <summary>Constructs the source-derived main frame: menu/toolbar, shared tree/messages/list, document, status bar.</summary>
     /// <remarks>DIV-052 replaces source 309/8/right with user-requested 25/75 proportional widths and a movable splitter.
-    /// Tree 183 and InfoGrid 48 remain source defaults; visual review follows the current approximate target.
-    /// Variant/signature/conversation subcontrols remain B10 work. There is no separate catalog workspace or invented tab pair.</remarks>
+    /// Tree and message dimensions retain the existing persisted layout contract. The source Flow toolbar wraps at narrow widths.
+    /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
     private FrameworkElement CreateLegacyLayout(TreeView tree, FrameworkElement list, FrameworkElement viewer)
     {
         var root = new DockPanel { Background = SystemColors.ControlBrush };
         var menu = CreateLegacyMenu(); DockPanel.SetDock(menu, Dock.Top); root.Children.Add(menu);
-        var tools = new ToolBar { Padding = new Thickness(0), Height = 30 };
+        var tools = new WrapPanel { Background = SystemColors.ControlBrush, Margin = new Thickness(0, 5, 0, 0) };
         void Add(Button button, string tip)
         {
             string id = AutomationProperties.GetAutomationId(button); button.Content = CommandIcons.Content(id, id == "Catalog.Goto" ? "Архив" : AutomationProperties.GetName(button), true);
-            button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; tools.Items.Add(button);
+            button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; button.MinHeight = 23;
+            button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent; tools.Children.Add(button);
         }
-        Add(searchDocuments, "Найти документ в архиве (F3)"); tools.Items.Add(new Separator());
+        void Separate() => tools.Children.Add(new Border { Width = 7, Height = 22, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) });
+        Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
+        // Both entry points borrow the same portable command and selected typed context.
+        var windowItem = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
+            .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.NewWindow");
+        var newWindowButton = new Button { Command = windowItem.Command, IsEnabled = windowItem.Command is not null };
+        AutomationProperties.SetAutomationId(newWindowButton, "Toolbar.NewWindow");
+        AutomationProperties.SetName(newWindowButton, "Открыть в новом окне");
+        Add(newWindowButton, "Открыть документ в новом окне (Ctrl+W)");
+        // This is a visual counterpart of the existing menu command, with no second registration or handler.
+        var properties = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
+            .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.Properties");
+        var propertiesButton = new Button
+        {
+            Command = properties.Command,
+            IsEnabled = properties.Command is not null,
+            Content = CommandIcons.Create("Menu.Properties"),
+            Padding = new Thickness(4, 1, 4, 1),
+            MinWidth = 25,
+            MinHeight = 23,
+            BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent,
+            ToolTip = "Свойства документа"
+        };
+        AutomationProperties.SetAutomationId(propertiesButton, "Toolbar.Properties"); AutomationProperties.SetName(propertiesButton, "Свойства документа");
+        if (propertiesButton.Content is Image propertiesIcon) AutomationProperties.SetAutomationId(propertiesIcon, "Icon.Toolbar.Properties");
+        tools.Children.Add(propertiesButton); Separate();
         Add(refresh, "Обновить список документов (F5)");
         groupingButton = ActionButton("Группировка…", "Catalog.Grouping", OpenCatalogGroupingAsync);
         filterButton = ActionButton("Фильтр…", "Catalog.Filter", OpenCatalogFilterAsync);
-        Add(groupingButton, "Группировка документов (F4)"); Add(filterButton, "Фильтр (Ctrl+F)"); tools.Items.Add(new Separator());
+        Add(groupingButton, "Группировка документов (F4)"); Add(filterButton, "Фильтр (Ctrl+F)"); Separate();
         if (model.Messages is { } messages) Add(ActionButton("Сообщения", "Archive.ToggleMessages", () => messages.SetVisibleAsync(!messages.IsVisible)), "Отображать сообщения");
-        if (sendMessage is not null) Add(sendMessage, "Отправить сообщение (F7)"); tools.Items.Add(new Separator());
-        linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа"); tools.Items.Add(new Separator());
+        Separate(); if (sendMessage is not null) Add(sendMessage, "Отправить сообщение (F7)"); Separate();
+        linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
         Add(ActionButton("В архив документов", "Catalog.Goto", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId)), "Перейти в архив документов");
         Add(ActionButton("В рабочую папку", "Archive.GotoWork", () => (model.SelectedFolder ?? model.Folders.FirstOrDefault()) is { } folder ? workspace.SelectAsync(folder) : Task.CompletedTask), "Перейти к документам в работе");
-        tools.Items.Add(new Separator()); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
+        Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
+        // This preview creates its own fresh band; command state remains owned by the surface, not the shell.
+        if (contentSurface?.HostCommandBand is { } viewerCommands) { Separate(); tools.Children.Add(viewerCommands); }
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
@@ -60,38 +89,34 @@ internal sealed partial class MainWindow
         legacyBody = new Grid(); AutomationProperties.SetAutomationId(legacyBody, "Layout.MainSplit");
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 100 });
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(8) });
-        legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0) }); legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
+        legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0), MaxWidth = 3000 }); legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(3, GridUnitType.Star), MinWidth = 100 });
         legacyLeft = new Grid(); AutomationProperties.SetAutomationId(legacyLeft, "Layout.Navigation");
-        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(183), MinHeight = 40 }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(8) });
-        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0) });
-        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
+        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(183), MinHeight = 40, MaxHeight = 2000 }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(8) });
+        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 }); legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(0) });
+        legacyLeft.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 80 });
         legacyLeft.Children.Add(tree); AddSplitter(legacyLeft, false, 1, "Layout.TreeSplitter"); Grid.SetRow(list, 4); legacyLeft.Children.Add(list); legacyBody.Children.Add(legacyLeft);
         AddSplitter(legacyBody, true, 1, "Layout.DocumentSplitter"); AddSplitter(legacyBody, true, 3, "Layout.MessageSideSplitter");
         AddSplitter(legacyLeft, false, 3, "Layout.MessageListSplitter");
         legacyRight = new Grid(); AutomationProperties.SetAutomationId(legacyRight, "Layout.Document");
-        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
-        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) });
+        // The same minimum reserved by viewport fitting also bounds live pointer/keyboard resizing.
+        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 160 });
+        legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 });
         var document = new DockPanel(); card.FontSize = 11; card.LineHeight = double.NaN; card.Margin = new Thickness(2); card.MaxHeight = 36;
         DockPanel.SetDock(card, Dock.Top); document.Children.Add(card); document.Children.Add(viewer); legacyRight.Children.Add(document);
         AddSplitter(legacyRight, false, 1, "Layout.MessageBottomSplitter"); Grid.SetColumn(legacyRight, 4); legacyBody.Children.Add(legacyRight);
+        legacyBody.SizeChanged += (_, _) => FitWorkspaceTracks();
         root.Children.Add(legacyBody); ApplyMessagePlacement(); return root;
     }
 
-    /// <summary>Keeps each splitter between the same source areas; zero-sized tracks hide unused message placements.</summary>
+    /// <summary>Identifies the actual neighboring panels rather than an optional hidden message track.</summary>
     private void AddSplitter(Grid owner, bool vertical, int track, string id)
     {
-        var splitter = new GridSplitter
-        {
-            Background = SystemColors.ControlBrush,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Stretch,
-            ResizeDirection = vertical ? GridResizeDirection.Columns : GridResizeDirection.Rows,
-            ResizeBehavior = GridResizeBehavior.PreviousAndNext,
-            ShowsPreview = true
-        };
-        AutomationProperties.SetAutomationId(splitter, id); if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track); owner.Children.Add(splitter);
-        splitter.DragCompleted += (_, _) => CaptureLayout();
+        int first = track - 1;
+        int second = id is "Layout.DocumentSplitter" or "Layout.TreeSplitter" ? 4 : track + 1;
+        var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, () => QueueLayoutCapture(id));
+        if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track);
+        owner.Children.Add(splitter);
     }
 
     /// <summary>Moves the existing message View into source placements 0/1/2; hiding releases its allocated track.</summary>
@@ -102,12 +127,17 @@ internal sealed partial class MainWindow
         bool visible = model.Messages?.IsVisible == true;
         var layout = display.Current.Layout;
         if (displayReady && layout.MessagesVisible != visible) display.SetLayout(layout with { MessagesVisible = visible });
-        legacyLeft.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 0 ? layout.ListMessageHeight : 0);
+        // The modern pane includes an 18-DIP pager. Its two header/body rows must remain scrollable and readable.
+        // This is a visual minimum only; hidden placements retain their separately captured local dimensions.
+        legacyLeft.RowDefinitions[2].MinHeight = visible && messagePlacement == 0 ? 64 : 0;
+        legacyBody.ColumnDefinitions[2].MinWidth = visible && messagePlacement == 1 ? 100 : 0;
+        legacyRight.RowDefinitions[2].MinHeight = visible && messagePlacement == 2 ? 64 : 0;
+        legacyLeft.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 0 ? Math.Max(64, layout.ListMessageHeight) : 0);
         legacyLeft.RowDefinitions[3].Height = new GridLength(visible && messagePlacement == 0 ? 8 : 0);
         legacyBody.ColumnDefinitions[2].Width = new GridLength(visible && messagePlacement == 1 ? layout.SideMessageWidth : 0);
         legacyBody.ColumnDefinitions[3].Width = new GridLength(visible && messagePlacement == 1 ? 8 : 0);
         legacyRight.RowDefinitions[1].Height = new GridLength(visible && messagePlacement == 2 ? 8 : 0);
-        legacyRight.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 2 ? layout.BottomMessageHeight : 0);
+        legacyRight.RowDefinitions[2].Height = new GridLength(visible && messagePlacement == 2 ? Math.Max(64, layout.BottomMessageHeight) : 0);
         messagePane.Margin = new Thickness(0); messagePane.Height = double.NaN; Grid.SetRow(messagePane, 0); Grid.SetColumn(messagePane, 0);
         switch (messagePlacement)
         {
@@ -115,6 +145,21 @@ internal sealed partial class MainWindow
             case 1: Grid.SetColumn(messagePane, 2); legacyBody.Children.Add(messagePane); break;
             case 2: Grid.SetRow(messagePane, 2); legacyRight.Children.Add(messagePane); break;
         }
+        FitWorkspaceTracks();
+    }
+
+    /// <summary>Fits fixed panels to the current body while preserving the separately saved manual intent.</summary>
+    /// <remarks>Only outer geometry/placement invokes this adapter. Temporary minimum-window fitting is never
+    /// captured as a new preference; only a completed pointer/keyboard splitter gesture commits its named track.</remarks>
+    private void FitWorkspaceTracks()
+    {
+        if (legacyBody is null || legacyLeft is null || legacyRight is null || !displayReady ||
+            legacyBody.ActualWidth <= 0 || legacyBody.ActualHeight <= 0) return;
+        var fitted = WorkspaceViewportLayout.Fit(display.Current.Layout, legacyBody.ActualWidth, legacyBody.ActualHeight);
+        legacyLeft.RowDefinitions[0].Height = new(fitted.TreeHeight);
+        legacyLeft.RowDefinitions[2].Height = new(fitted.ListMessageHeight);
+        legacyBody.ColumnDefinitions[2].Width = new(fitted.SideMessageWidth);
+        legacyRight.RowDefinitions[2].Height = new(fitted.BottomMessageHeight);
     }
 
     /// <summary>Builds the original top-menu order and places migrated commands in their original groups.</summary>

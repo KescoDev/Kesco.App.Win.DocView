@@ -1,0 +1,1088 @@
+{
+    "Success":  true,
+    "SourceSha":  "d394fad163b1ce66799503dbb896daed72105448",
+    "TrackedSourceClean":  false,
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "DocView.Presentation.Wpf.exe",
+                                   "Sha256":  "DCE611F75ED89BE601BDCA7526B64BA2261D35E46B13D7F23C2BA7FAE82BF6B7"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "9E16DDBF680A73DB4FCA2C75C2D9904CEDD7D9526ADDBA3B8D6D8C6665798AC0"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Core.dll",
+                                   "Sha256":  "D2DA831EC864EFC932D0ABFD864B8E3243D1A8D16E0EBD44B7CF30611E835FFD"
+                               },
+                               {
+                                   "File":  "DocView.Application.dll",
+                                   "Sha256":  "C246D11F313E905F3D6600FD011B6EAC59CCD7051E841336466D5C5894AFA47F"
+                               },
+                               {
+                                   "File":  "DocView.Simulation.dll",
+                                   "Sha256":  "FE73C49263151F6711A9A83B2E2FDCCD8408D79E4860F35436F2000E213FE239"
+                               }
+                           ],
+    "ProbeSourceSha256":  "753AE83E8D5903CFCD2AF659FBD8379947AFECA84DE87FD89A4E61F970D1C53C",
+    "ScriptSha256":  "868E16EA714864E7D34734B7351EBDCF75C3C0C83434A8CAB8BE8F9FC02565FB",
+    "ProbeBinarySha256":  "546894D3484683C7B7938C2C3C3EA19AB9356FB241E837ACC8100BC8C37F1975",
+    "Owner":  {
+                  "Id":  10280,
+                  "SessionId":  11,
+                  "StartTimeUtcTicks":  639269144974213502,
+                  "Host":  "HOST_SYNTHETIC; not normal application"
+              },
+    "FinishedUtc":  "2026-10-06T20:15:04.9842655Z",
+    "NativeExitCode":  0,
+    "NormalExit":  true,
+    "OwnedCleanup":  "views closed; models disposed; host exited",
+    "Phases":  [
+                   {
+                       "Phase":  "viewer-long-collapsed",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  10617422,
+                       "Dpi":  96,
+                       "ClientWidth":  634,
+                       "ClientHeight":  431,
+                       "Controls":  [
+                                        {
+                                            "Id":  "DocView.ViewerEdgeFixture",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  650,
+                                            "Height":  470
+                                        },
+                                        {
+                                            "Id":  "Preview.Surface",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  630,
+                                            "Height":  427
+                                        },
+                                        {
+                                            "Id":  "Preview.Variants",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  630,
+                                            "Height":  36
+                                        },
+                                        {
+                                            "Id":  "Preview.Variant.Image.10",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  3,
+                                            "Width":  241.94000000000003,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Preview.Variant.Image.11",
+                                            "IsEnabled":  true,
+                                            "X":  244.94000000000003,
+                                            "Y":  3,
+                                            "Width":  1637.2633333333335,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  20,
+                                            "Width":  628,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Preview.ShowThumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ShowThumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  6.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.First",
+                                            "IsEnabled":  false,
+                                            "X":  29,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  56,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  60.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.PageNumber",
+                                            "IsEnabled":  true,
+                                            "X":  83,
+                                            "Y":  40,
+                                            "Width":  36,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Go",
+                                            "IsEnabled":  true,
+                                            "X":  119,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Next",
+                                            "IsEnabled":  true,
+                                            "X":  146,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Next",
+                                            "IsEnabled":  true,
+                                            "X":  150.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.Last",
+                                            "IsEnabled":  true,
+                                            "X":  173,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Rotate",
+                                            "IsEnabled":  true,
+                                            "X":  200,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Rotate",
+                                            "IsEnabled":  true,
+                                            "X":  204.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.ZoomOut",
+                                            "IsEnabled":  true,
+                                            "X":  227,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ZoomOut",
+                                            "IsEnabled":  true,
+                                            "X":  231.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.ZoomIn",
+                                            "IsEnabled":  true,
+                                            "X":  254,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ZoomIn",
+                                            "IsEnabled":  true,
+                                            "X":  258.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.Status",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  408.55,
+                                            "Width":  630,
+                                            "Height":  20.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Signatures.Panel",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  385.55,
+                                            "Width":  630,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  65,
+                                            "Width":  124,
+                                            "Height":  299.1
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.1",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  66,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.1",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  77.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.2",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  206,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.2",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  217.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.3",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  346,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.3",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  357.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  108,
+                                            "Y":  66,
+                                            "Width":  17,
+                                            "Height":  297.1
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailStatus",
+                                            "IsEnabled":  true,
+                                            "X":  5,
+                                            "Y":  367.1,
+                                            "Width":  118,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Preview.ImageViewport",
+                                            "IsEnabled":  true,
+                                            "X":  131,
+                                            "Y":  65,
+                                            "Width":  501,
+                                            "Height":  317.55
+                                        },
+                                        {
+                                            "Id":  "Preview.Page",
+                                            "IsEnabled":  true,
+                                            "X":  134.5,
+                                            "Y":  65,
+                                            "Width":  477,
+                                            "Height":  636
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  615,
+                                            "Y":  65,
+                                            "Width":  17,
+                                            "Height":  317.55
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "viewer-long-expanded",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  10617422,
+                       "Dpi":  96,
+                       "ClientWidth":  634,
+                       "ClientHeight":  431,
+                       "Controls":  [
+                                        {
+                                            "Id":  "DocView.ViewerEdgeFixture",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  650,
+                                            "Height":  470
+                                        },
+                                        {
+                                            "Id":  "Preview.Surface",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  630,
+                                            "Height":  427
+                                        },
+                                        {
+                                            "Id":  "Preview.Variants",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  630,
+                                            "Height":  36
+                                        },
+                                        {
+                                            "Id":  "Preview.Variant.Image.10",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  3,
+                                            "Width":  241.94000000000003,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Preview.Variant.Image.11",
+                                            "IsEnabled":  true,
+                                            "X":  244.94000000000003,
+                                            "Y":  3,
+                                            "Width":  1637.2633333333335,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  20,
+                                            "Width":  628,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Preview.ShowThumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ShowThumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  6.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.First",
+                                            "IsEnabled":  false,
+                                            "X":  29,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  56,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  60.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.PageNumber",
+                                            "IsEnabled":  true,
+                                            "X":  83,
+                                            "Y":  40,
+                                            "Width":  36,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Go",
+                                            "IsEnabled":  true,
+                                            "X":  119,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Next",
+                                            "IsEnabled":  true,
+                                            "X":  146,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Next",
+                                            "IsEnabled":  true,
+                                            "X":  150.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.Last",
+                                            "IsEnabled":  true,
+                                            "X":  173,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Rotate",
+                                            "IsEnabled":  true,
+                                            "X":  200,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Rotate",
+                                            "IsEnabled":  true,
+                                            "X":  204.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.ZoomOut",
+                                            "IsEnabled":  true,
+                                            "X":  227,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ZoomOut",
+                                            "IsEnabled":  true,
+                                            "X":  231.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.ZoomIn",
+                                            "IsEnabled":  true,
+                                            "X":  254,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ZoomIn",
+                                            "IsEnabled":  true,
+                                            "X":  258.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.Status",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  408.55,
+                                            "Width":  630,
+                                            "Height":  20.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Signatures.Panel",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  288.75,
+                                            "Width":  630,
+                                            "Height":  119.80000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Status",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  310.75,
+                                            "Width":  628,
+                                            "Height":  12.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Add.Primary",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  379.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Add.Final",
+                                            "IsEnabled":  false,
+                                            "X":  87,
+                                            "Y":  379.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Add.Annul",
+                                            "IsEnabled":  true,
+                                            "X":  171,
+                                            "Y":  379.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Reload",
+                                            "IsEnabled":  true,
+                                            "X":  255,
+                                            "Y":  379.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Remove",
+                                            "IsEnabled":  false,
+                                            "X":  339,
+                                            "Y":  379.55,
+                                            "Width":  100,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Rows",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  323.2,
+                                            "Width":  628,
+                                            "Height":  53.35000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Row.-1",
+                                            "IsEnabled":  true,
+                                            "X":  4,
+                                            "Y":  344.65,
+                                            "Width":  626,
+                                            "Height":  15.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Row.0",
+                                            "IsEnabled":  true,
+                                            "X":  4,
+                                            "Y":  360.1,
+                                            "Width":  626,
+                                            "Height":  15.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  65,
+                                            "Width":  124,
+                                            "Height":  202.3
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.1",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  66,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.1",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  77.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.2",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  206,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.2",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  217.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.3",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  346,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.3",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  357.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  108,
+                                            "Y":  66,
+                                            "Width":  17,
+                                            "Height":  200.3
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailStatus",
+                                            "IsEnabled":  true,
+                                            "X":  5,
+                                            "Y":  270.3,
+                                            "Width":  118,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Preview.ImageViewport",
+                                            "IsEnabled":  true,
+                                            "X":  131,
+                                            "Y":  65,
+                                            "Width":  501,
+                                            "Height":  220.75
+                                        },
+                                        {
+                                            "Id":  "Preview.Page",
+                                            "IsEnabled":  true,
+                                            "X":  134.5,
+                                            "Y":  65,
+                                            "Width":  477,
+                                            "Height":  636
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  615,
+                                            "Y":  65,
+                                            "Width":  17,
+                                            "Height":  220.75
+                                        }
+                                    ]
+                   },
+                   {
+                       "Phase":  "viewer-minimum-expanded",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  10617422,
+                       "Dpi":  96,
+                       "ClientWidth":  434,
+                       "ClientHeight":  321,
+                       "Controls":  [
+                                        {
+                                            "Id":  "DocView.ViewerEdgeFixture",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  450,
+                                            "Height":  360
+                                        },
+                                        {
+                                            "Id":  "Preview.Surface",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  430,
+                                            "Height":  317
+                                        },
+                                        {
+                                            "Id":  "Preview.Variants",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  2,
+                                            "Width":  430,
+                                            "Height":  36
+                                        },
+                                        {
+                                            "Id":  "Preview.Variant.Image.10",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  3,
+                                            "Width":  241.94000000000003,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Preview.Variant.Image.11",
+                                            "IsEnabled":  true,
+                                            "X":  244.94000000000003,
+                                            "Y":  3,
+                                            "Width":  1637.2633333333335,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  20,
+                                            "Width":  428,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Preview.ShowThumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ShowThumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  6.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.First",
+                                            "IsEnabled":  false,
+                                            "X":  29,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  56,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Previous",
+                                            "IsEnabled":  false,
+                                            "X":  60.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.PageNumber",
+                                            "IsEnabled":  true,
+                                            "X":  83,
+                                            "Y":  40,
+                                            "Width":  36,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Go",
+                                            "IsEnabled":  true,
+                                            "X":  119,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Next",
+                                            "IsEnabled":  true,
+                                            "X":  146,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Next",
+                                            "IsEnabled":  true,
+                                            "X":  150.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.Last",
+                                            "IsEnabled":  true,
+                                            "X":  173,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Preview.Rotate",
+                                            "IsEnabled":  true,
+                                            "X":  200,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.Rotate",
+                                            "IsEnabled":  true,
+                                            "X":  204.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.ZoomOut",
+                                            "IsEnabled":  true,
+                                            "X":  227,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ZoomOut",
+                                            "IsEnabled":  true,
+                                            "X":  231.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.ZoomIn",
+                                            "IsEnabled":  true,
+                                            "X":  254,
+                                            "Y":  40,
+                                            "Width":  25,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Icon.Preview.ZoomIn",
+                                            "IsEnabled":  true,
+                                            "X":  258.5,
+                                            "Y":  43.5,
+                                            "Width":  16.002233505249023,
+                                            "Height":  16.002233505249023
+                                        },
+                                        {
+                                            "Id":  "Preview.Status",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  298.55,
+                                            "Width":  430,
+                                            "Height":  20.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Signatures.Panel",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  130.75,
+                                            "Width":  430,
+                                            "Height":  167.8
+                                        },
+                                        {
+                                            "Id":  "Signatures.Status",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  152.75,
+                                            "Width":  428,
+                                            "Height":  12.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Add.Primary",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  238.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Add.Final",
+                                            "IsEnabled":  false,
+                                            "X":  87,
+                                            "Y":  238.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Add.Annul",
+                                            "IsEnabled":  true,
+                                            "X":  171,
+                                            "Y":  238.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Reload",
+                                            "IsEnabled":  true,
+                                            "X":  255,
+                                            "Y":  238.55,
+                                            "Width":  80,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Remove",
+                                            "IsEnabled":  false,
+                                            "X":  3,
+                                            "Y":  269.55,
+                                            "Width":  100,
+                                            "Height":  25
+                                        },
+                                        {
+                                            "Id":  "Signatures.Rows",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  165.2,
+                                            "Width":  428,
+                                            "Height":  70.35000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Row.-1",
+                                            "IsEnabled":  true,
+                                            "X":  4,
+                                            "Y":  186.65,
+                                            "Width":  605,
+                                            "Height":  15.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Signatures.Row.0",
+                                            "IsEnabled":  true,
+                                            "X":  4,
+                                            "Y":  202.10000000000002,
+                                            "Width":  605,
+                                            "Height":  15.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnails",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  65,
+                                            "Width":  124,
+                                            "Height":  44.3
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.1",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  66,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.1",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  77.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.2",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  206,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.2",
+                                            "IsEnabled":  true,
+                                            "X":  16.125,
+                                            "Y":  217.275,
+                                            "Width":  78.75,
+                                            "Height":  105
+                                        },
+                                        {
+                                            "Id":  "Preview.Thumbnail.3",
+                                            "IsEnabled":  true,
+                                            "X":  3,
+                                            "Y":  346,
+                                            "Width":  105,
+                                            "Height":  140
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailImage.3",
+                                            "IsEnabled":  true,
+                                            "X":  55.5,
+                                            "Y":  409.775,
+                                            "Width":  0,
+                                            "Height":  0
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  108,
+                                            "Y":  66,
+                                            "Width":  17,
+                                            "Height":  42.3
+                                        },
+                                        {
+                                            "Id":  "Preview.ThumbnailStatus",
+                                            "IsEnabled":  true,
+                                            "X":  5,
+                                            "Y":  112.3,
+                                            "Width":  118,
+                                            "Height":  12.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Preview.ImageViewport",
+                                            "IsEnabled":  true,
+                                            "X":  131,
+                                            "Y":  65,
+                                            "Width":  301,
+                                            "Height":  62.75
+                                        },
+                                        {
+                                            "Id":  "Preview.Page",
+                                            "IsEnabled":  true,
+                                            "X":  134.5,
+                                            "Y":  65,
+                                            "Width":  277,
+                                            "Height":  369.3333333333333
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  415,
+                                            "Y":  65,
+                                            "Width":  17,
+                                            "Height":  62.75
+                                        }
+                                    ]
+                   }
+               ],
+    "NativeTabOrder":  [
+
+                       ],
+    "Fixture":  "HOST_SYNTHETIC real views/public ports; no SQL",
+    "MatchedLegacyRuntime":  false,
+    "VisualInspection":  "pending",
+    "SignatureWrites":  0,
+    "SignatureReads":  1
+}

@@ -1,0 +1,58 @@
+{
+    "Status":  "BLOCKED_CONFIGURATION_AND_UNVERIFIED_BINARY_SOURCE",
+    "CheckedUtc":  "2026-10-06T17:22:18.0194273Z",
+    "ReadOnly":  true,
+    "LegacyApplicationLaunched":  false,
+    "DatabaseConnectionOpened":  false,
+    "FrameworkRelease":  533320,
+    "TargetFramework":  "v4.7.2",
+    "TargetingPackPresent":  true,
+    "Exe":  "Kesco.App.Win.DocView/bin/Debug/DocView.exe",
+    "ExeSha256":  "F77DB8D0226809C1EFE24D254A5A79CDEB8D74F000D34B30A1DD25029DCE4360",
+    "ExeLastWriteTimeUtc":  "2026-09-30T10:24:32.9323609Z",
+    "DirectNonFrameworkManagedReferencesPresent":  true,
+    "Limit":  "Metadata inventory only; no transitive/native binding or launch success established; binary not matched to pinned legacy source",
+    "RegistryOptions":  [
+                            {
+                                "RegistryView":  "Registry32",
+                                "Option":  "DS_user",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry32",
+                                "Option":  "DS_doc",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry32",
+                                "Option":  "DS_person",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry32",
+                                "Option":  "DS_buh",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry64",
+                                "Option":  "DS_user",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry64",
+                                "Option":  "DS_doc",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry64",
+                                "Option":  "DS_person",
+                                "Present":  false
+                            },
+                            {
+                                "RegistryView":  "Registry64",
+                                "Option":  "DS_buh",
+                                "Present":  false
+                            }
+                        ],
+    "SourceReference":  "Kesco.Lib.Win.Options/Root.cs and Kesco.App.Win.DocView/Program.cs:SetConnectionString"
+}

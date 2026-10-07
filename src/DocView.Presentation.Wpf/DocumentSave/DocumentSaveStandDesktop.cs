@@ -22,8 +22,11 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
     private readonly List<DocumentSaveWindow> saveWindows = [];
     private readonly List<DocumentEditorViewModel> pendingEditors = [];
     private bool stopping, disposed;
+    private DocumentSaveResult? saveObservation;
     /// <inheritdoc />
-    public bool IsAvailable => runtime is not null && host is not null && !stopping;
+    public DocumentSaveResult? SaveObservation => saveObservation;
+    /// <inheritdoc />
+    public bool IsAvailable => runtime is { IsOperational: true } && host is not null && !stopping;
     /// <inheritdoc />
     public bool CanSaveFax => IsAvailable && faxEditor is { ViewModel.CanEdit: true };
     /// <inheritdoc />
@@ -38,28 +41,35 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         if (stopping || disposed) throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
         if (IsAvailable) return;
-        var scope = recoveryScope ?? (unc ? "4bdf1b321dbd431590f773451d6fe893" : "407d7f1cba8946a8a685785c77464c2e");
+        var scope = subsetScope ?? recoveryScope ?? (unc ? "4bdf1b321dbd431590f773451d6fe893" : "407d7f1cba8946a8a685785c77464c2e");
         var temporary = Path.GetTempPath();
         capturedOptions ??= new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing", "SaveGui", scope),
             unc ? PrivateArchiveStageProtocol.StandUncRoot : PrivateArchiveStageProtocol.StandLocalRoot,
-            1, 1, new(true, [new(1, true, false, []), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
+            1, 1, new(true, [new(1, true, false, [7]), new(2, true, false, [])], [1, 2], [1]) { AnnotationAuthorName = "Тестовый сотрудник" },
             Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
             Path.Combine(temporary, "docview-save-artifacts-" + scope))
-        { Fault = recoveryDemo ? LoseOneResponseAsync : null };
+        { Fault = recoveryDemo || subsetResponseLoss != SubsetResponseLoss.None || renditionResponseLoss || workflowResponseLoss != WorkflowResponseLoss.None ? LoseOneResponseAsync : null };
         var opened = await StandDocumentSaveRuntime.OpenAsync(capturedOptions, logging, token);
         try
         {
-            host = new(opened.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review => faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor : owner),
-                logging.CreateLogger<DocumentEditingHostService>(), opened.AcquisitionEditingOwners);
+            host = CreateEditingHost(opened);
             runtime = opened;
         }
         catch { await opened.DisposeAsync(); throw; }
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Creates the presentation owner only while the runtime is operational, including recovery after an early shutdown refusal.</summary>
+    private DocumentEditingHostService CreateEditingHost(StandDocumentSaveRuntime current) =>
+        new(current.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review =>
+            faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor :
+            savedEditor is { IsVisible: true } archived && review.Key == archived.ViewModel.ArchiveKey ? archived : owner),
+            logging.CreateLogger<DocumentEditingHostService>(), current.AcquisitionEditingOwners);
+
     /// <summary>Owns common save review until actual HWND/command teardown; output/dispatch belongs to Application.</summary>
-    private async Task<DocumentSaveResult?> ShowSaveAsync(AcquiredFaxDocumentSaveSource? acquisition, EditorAcquisitionSaveIntent? editing, CancellationToken token)
+    private async Task<DocumentSaveResult?> ShowSaveAsync(AcquiredFaxDocumentSaveSource? acquisition, EditorAcquisitionSaveIntent? editing, CancellationToken token,
+        EditorArchiveSaveIntent? archiveEditing = null, Action<DocumentSaveResult?>? observeResult = null)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         if (!IsAvailable) throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
@@ -70,17 +80,21 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         var input = new DocumentPropertyDraft(new(1, "", "", null, false, ""), false, false, []);
         var services = new DocumentSaveDialogServices(current.CreationTypes, MessageRequired: acquisition is not null) { AcquiredFaxSource = acquisition };
         var model = new DocumentSaveViewModel(current.CreationReview, current.Saves, interaction, current.Context.ActorId, 1, current.Context,
-            DocumentSaveBackend.SimulatorArchive, input, services, logging.CreateLogger<DocumentSaveViewModel>(), acquisitionEditingSource: editing);
+            DocumentSaveBackend.SimulatorArchive, input, services, logging.CreateLogger<DocumentSaveViewModel>(), editingSource: archiveEditing, acquisitionEditingSource: editing);
         try
         {
             window = new(model, logging, Types, Persons, Storages) { Owner = owner }; saveWindows.Add(window);
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
+            if (model.Result?.IsComplete == true) await RefreshCommittedContentAsync(model.Result, token);
             return model.Result;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested && model.Result is not null)
         { return model.Result; }
         finally
         {
+            // Capture the actual observation before a failed HWND/VM drain can prevent the caller's return.
+            try { if (model.Result is { } actual) saveObservation = actual; observeResult?.Invoke(model.Result); }
+            catch (Exception error) { try { logging.CreateLogger<DocumentSaveStandDesktop>().LogWarning("Save result notification failed with {ExceptionType}", error.GetType().Name); } catch { } }
             if (window is not null)
             {
                 await window.CloseOwnedAsync(); saveWindows.Remove(window);
@@ -140,13 +154,24 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
     public Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        RequireWriteAdmission();
         if (!CanSaveFax) throw new DocumentContentException("Входной черновик недоступен для сохранения.");
         var capture = faxEditor!.ViewModel.CaptureAcquisitionSave();
         return ShowSaveAsync(capture.Source.Acquisition, capture, token);
     }
 
     /// <inheritdoc />
-    public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token) => ShowSaveAsync(null, null, token);
+    public Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested(); RequireWriteAdmission();
+        return ShowSaveAsync(null, null, token);
+    }
+    /// <summary>Defends direct platform entry points as well as portable commands; retained evidence is never replaced to bypass recovery.</summary>
+    private void RequireWriteAdmission()
+    {
+        if (!DocumentSaveStandViewModel.IsResolvedObservation(saveObservation) || HasPendingRemainder || deletionObservation is { IsComplete: false })
+            throw new InvalidOperationException("Resolve the originating save and retained remainder before another write.");
+    }
     private void FaxChanged(object? sender, PropertyChangedEventArgs args) => Changed?.Invoke(this, EventArgs.Empty);
     /// <inheritdoc />
     public Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token)

@@ -1,0 +1,12 @@
+{
+    "Task":  "B04-R1",
+    "SourceSha":  "466d6120f6074235daf8d3fc5c2b1565dd058359",
+    "ObservedUtc":  "2026-10-07T04:01:09.7107139Z",
+    "SharedLeaseUsed":  false,
+    "Gui":  false,
+    "Sql":  false,
+    "InventoryReadable":  false,
+    "Reusable":  false,
+    "Status":  "STAND_INVENTORY_UNREADABLE",
+    "RelevantInventory":  null
+}

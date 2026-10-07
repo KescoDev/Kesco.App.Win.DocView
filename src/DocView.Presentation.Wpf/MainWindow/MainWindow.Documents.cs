@@ -31,6 +31,7 @@ internal sealed partial class MainWindow
         { if (previous.WindowState == WindowState.Minimized) previous.WindowState = WindowState.Normal; previous.Activate(); return Task.CompletedTask; }
         if (documentWindows.Count + documentPickers.Count >= 7) throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
         var window = documentWindowFactory(context, id, hint => notifications.Publish(hint)); window.Owner = this; documentWindows.Add(key, window);
+        window.SetMessageDisplayActor(shell.OwnEmployeeId);
         window.Activated += (_, _) => { if (!closing) UpdateState(); }; window.Deactivated += (_, _) => { if (!closing) UpdateState(); };
         window.Closed += async (_, _) =>
         {

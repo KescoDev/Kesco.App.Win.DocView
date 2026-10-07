@@ -1,0 +1,40 @@
+using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Presentation.Wpf;
+
+internal sealed partial class MainWindow
+{
+    private OwnedWindowLifetime? documentWorkLifetime;
+    private Task documentWorkObservation = Task.CompletedTask;
+    private bool ownedWorkRefreshRequired;
+
+    /// <summary>Retains refresh intent through failed cleanup/reads; only a successful authoritative read clears it.</summary>
+    private async Task RefreshOwnedWorkAsync()
+    {
+        if (closing || !ownedWorkRefreshRequired) return;
+        long refusal = workspace.NavigationRefusalVersion;
+        await workspace.RefreshAsync();
+        // Workspace reads may report an inline error or refuse navigation without throwing.
+        ownedWorkRefreshRequired = workspace.Error.Length != 0 || workspace.NavigationRefusalVersion != refusal;
+    }
+
+    /// <summary>Normal user-close is observed without an async-void Closed handler or another controller disposal.</summary>
+    private async Task ObserveDocumentWorkAsync(OwnedWindowLifetime lifetime)
+    {
+        try { await lifetime.Completion; }
+        catch (Exception error)
+        {
+            logger.LogError("Document work lifetime failed: {ExceptionType}", error.GetType().Name);
+            if (closing) ShutdownExitCode = 1;
+            else model.ShowInteractionFailure();
+        }
+    }
+
+    /// <summary>Owner shutdown joins the same retained observer, which reports a failed outcome once.</summary>
+    private async Task CloseDocumentWorkAsync(OwnedWindowLifetime lifetime)
+    {
+        _ = lifetime.CloseAsync();
+        await documentWorkObservation;
+    }
+}

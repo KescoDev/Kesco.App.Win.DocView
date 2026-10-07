@@ -7,6 +7,35 @@ public sealed partial class DocumentEditingOwnerRegistry
     // Protects absence of the exact image's draft while deletion is awaited; admissions use the same registry gate.
     private readonly Dictionary<int, TaskCompletionSource> archiveMutationReservations = [];
 
+    /// <summary>Protects only the exact published source draft during standalone full-image replacement dispatch.</summary>
+    /// <remarks>The immutable output has already transferred to save preparation. The stand boundary owns
+    /// this finite lease until its actual dispatch outcome; source dirty/history state is retained, never
+    /// checkpointed. No missing/different/retiring source may be reopened or substituted. Stamp/preparation,
+    /// new view admission and retirement share the same bounded marker and shutdown observation.</remarks>
+    public async Task<IAsyncDisposable> ReserveEditingReplacementAsync(EditingDocumentSaveSource source, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source.Baseline.Origin is not SimulatorDocumentContext || source.DraftId == Guid.Empty)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        int imageId = source.Baseline.Image.ImageId;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            if (disposed || Volatile.Read(ref closing) != 0 || archiveMutationReservations.Count >= MaximumOwners ||
+                archiveMutationReservations.ContainsKey(imageId) || stampReservations.ContainsKey(imageId) ||
+                uncertainStamps.ContainsKey(imageId) || savePreparations.ContainsKey(imageId))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            if (!owners.TryGetValue(imageId, out var entry) || !entry.Published || entry.Handle?.DraftId != source.DraftId ||
+                entry.Key.Origin != source.Baseline.Origin || entry.Key.Image != source.Baseline.Image)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            if (entry.Retiring is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            archiveMutationReservations.Add(imageId, completion);
+        }
+        finally { gate.Release(); }
+        return new ImageDeletionReservation(this, imageId, completion);
+    }
+
     /// <summary>Reserves an owner-free image for B13 deletion; an active/opening/retiring draft requires explicit user closure first.</summary>
     /// <remarks>Used by the root's DocumentImageDeletionService(DIV-127). No source read, implicit discard or
     /// dependency await holds the gate. At most eight reservations; shutdown observes release before disposing

@@ -1,0 +1,138 @@
+[
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs",
+        "WorkingFileSha256":  "ACAA5DA8B5BAEC11B9C9B2B1C6169B6B19197C1BAC441DFCB3775C4F4D92EFE0",
+        "FinalGitBlob":  "cbc1cd3f3aa08eb54ac40891579bfcb72a8b0816",
+        "TransferBaseGitBlob":  "cbc1cd3f3aa08eb54ac40891579bfcb72a8b0816",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "cbc1cd3f3aa08eb54ac40891579bfcb72a8b0816"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Core/Archive/WorkspaceViewportLayout.cs",
+        "WorkingFileSha256":  "3A0A9CE2B69F0162884ADBF8197428972213F062B6C3E05243F92324B30A5094",
+        "FinalGitBlob":  "bcdf3caf0680b2753572bdb23b7895effbc4ba7e",
+        "TransferBaseGitBlob":  "bcdf3caf0680b2753572bdb23b7895effbc4ba7e",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "bcdf3caf0680b2753572bdb23b7895effbc4ba7e"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs",
+        "WorkingFileSha256":  "0C9D2BF966DEDEE73A1E0510834CA3A31CF531FAF2FAF04E707A62A8230C3FA4",
+        "FinalGitBlob":  "5deab07ba5f5a7af94780140bcb7934c01ea3307",
+        "TransferBaseGitBlob":  "5deab07ba5f5a7af94780140bcb7934c01ea3307",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "5deab07ba5f5a7af94780140bcb7934c01ea3307"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+        "WorkingFileSha256":  "68617830019777E95445EF20613544E9E10A7EACC0E5F7E179A08B13B738A725",
+        "FinalGitBlob":  "6981c619a3353761e8d179d271188d4268283d5c",
+        "TransferBaseGitBlob":  "051db26106d4ae0278246b4bbe57e143fcde573e",
+        "UnchangedFromTransfer":  false,
+        "ExpectedTransferBlob":  "051db26106d4ae0278246b4bbe57e143fcde573e"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+        "WorkingFileSha256":  "62F3184A1AD0C6E9D01964804FDEB83DD9A75AC66D738333DD7CC2811989AA6A",
+        "FinalGitBlob":  "cea88ebe8dc7bedcb808474260f256d6a90537b8",
+        "TransferBaseGitBlob":  "cea88ebe8dc7bedcb808474260f256d6a90537b8",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "cea88ebe8dc7bedcb808474260f256d6a90537b8"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+        "WorkingFileSha256":  "FF23D480A29F3B3D5B90B2BC07B67212FD932B755DF65C2C115354804C70412D",
+        "FinalGitBlob":  "9a1317bd7d00cac823eeb2659150dd966bd4b1cf",
+        "TransferBaseGitBlob":  "9a1317bd7d00cac823eeb2659150dd966bd4b1cf",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "9a1317bd7d00cac823eeb2659150dd966bd4b1cf"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+        "WorkingFileSha256":  "2B7CCBE62E01ED0E9BB971139C281B6413AA4E25E65E0EFD99710EC21E65C91C",
+        "FinalGitBlob":  "c91ce0144ee199d5f6207fd50d7b8cd437f2e01a",
+        "TransferBaseGitBlob":  "c91ce0144ee199d5f6207fd50d7b8cd437f2e01a",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "c91ce0144ee199d5f6207fd50d7b8cd437f2e01a"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+        "WorkingFileSha256":  "D984EFB8FFF1D4805C4217430DA64712C0453A709A6E281ED5D3567BED652956",
+        "FinalGitBlob":  "b196f52621c3af0c0e8213eb63e14bfe64def82c",
+        "TransferBaseGitBlob":  "b196f52621c3af0c0e8213eb63e14bfe64def82c",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "b196f52621c3af0c0e8213eb63e14bfe64def82c"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+        "WorkingFileSha256":  "2392709EE8CA4D701144135BC223E3BA86492C2D8115161BCD192FE361586B8C",
+        "FinalGitBlob":  "9fec52e2fbe7fd1101290c27b3e996c1c564ed08",
+        "TransferBaseGitBlob":  "9fec52e2fbe7fd1101290c27b3e996c1c564ed08",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "9fec52e2fbe7fd1101290c27b3e996c1c564ed08"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/MainWindow/WorkspacePanelSplitter.cs",
+        "WorkingFileSha256":  "20CFBE37337497D0FA1ED37C1D321BFF8AFB70C974140AB532DA122B7111175F",
+        "FinalGitBlob":  "2410f52af7ad3d286a08398377d1dc06a7034a74",
+        "TransferBaseGitBlob":  "2410f52af7ad3d286a08398377d1dc06a7034a74",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  "2410f52af7ad3d286a08398377d1dc06a7034a74"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+        "WorkingFileSha256":  "B743C38CA2BFEA36C54DE992BB2BE55E919CA1147691AC999027BBBD71331B83",
+        "FinalGitBlob":  "360b37e5880f301088da191768e6878b81b918fc",
+        "TransferBaseGitBlob":  "9e306d4221bcbeff4f5ad8f12ac1f6fdfe4486f0",
+        "UnchangedFromTransfer":  false,
+        "ExpectedTransferBlob":  "9e306d4221bcbeff4f5ad8f12ac1f6fdfe4486f0"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+        "WorkingFileSha256":  "20237AE64F9CEEDE14B98C02670828C4C5CA205F6ACD3EA6DCA369B7383B049A",
+        "FinalGitBlob":  "3ff0820eb4352876a275555853114c60041ea761",
+        "TransferBaseGitBlob":  "a811da8fea88ff767b8cad632b4f28bae063eedd",
+        "UnchangedFromTransfer":  false,
+        "ExpectedTransferBlob":  "a811da8fea88ff767b8cad632b4f28bae063eedd"
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+        "WorkingFileSha256":  "D14339A0A155B6310BBDBDCE55F316AD7682BD12BD6F2E4508CED486AE57AEA4",
+        "FinalGitBlob":  "2e847a27bf9e3afbbbc62619ebdb3605cbac0641",
+        "TransferBaseGitBlob":  "2e847a27bf9e3afbbbc62619ebdb3605cbac0641",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  null
+    },
+    {
+        "RepositoryPath":  "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
+        "WorkingFileSha256":  "3D9FBA5B6F67A0DE5BE1F0237EF04FC1EC638B44C91905A5A776F9AABDF647FC",
+        "FinalGitBlob":  "95c3b4d1592f062101c64aa6c119776855b835b7",
+        "TransferBaseGitBlob":  "95c3b4d1592f062101c64aa6c119776855b835b7",
+        "UnchangedFromTransfer":  true,
+        "ExpectedTransferBlob":  null
+    },
+    {
+        "RepositoryPath":  "tools/validation/ui-parity/Test-WorkspaceVisuals.ps1",
+        "WorkingFileSha256":  "96C309950353ED32E42C94AAB45042E8E8019AEFF29BDFBA757EBE2FD0BF6876",
+        "FinalGitBlob":  "13f7b6583bb9fe5f5ba643d2319ee949970e8ff1",
+        "TransferBaseGitBlob":  null,
+        "UnchangedFromTransfer":  false,
+        "ExpectedTransferBlob":  null
+    },
+    {
+        "RepositoryPath":  "tools/validation/ui-parity/Test-ViewerEdges.ps1",
+        "WorkingFileSha256":  "868E16EA714864E7D34734B7351EBDCF75C3C0C83434A8CAB8BE8F9FC02565FB",
+        "FinalGitBlob":  "f3cbc913b300261191b23caf6ca6f20d99abb957",
+        "TransferBaseGitBlob":  null,
+        "UnchangedFromTransfer":  false,
+        "ExpectedTransferBlob":  null
+    },
+    {
+        "RepositoryPath":  "tools/validation/ui-parity/ViewerEdgeProbe.cs",
+        "WorkingFileSha256":  "472B8CCAD0A2721514AF4A57F6FE35DBC4B26CB6C702A5327D042769DA5B378D",
+        "FinalGitBlob":  "3f552e939a05cdb61ce665ebf714a57350bb444e",
+        "TransferBaseGitBlob":  null,
+        "UnchangedFromTransfer":  false,
+        "ExpectedTransferBlob":  null
+    }
+]

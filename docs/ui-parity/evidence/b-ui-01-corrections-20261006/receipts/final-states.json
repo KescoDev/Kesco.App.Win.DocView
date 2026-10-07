@@ -1,0 +1,97 @@
+﻿{
+    "Success":  true,
+    "SourceSha":  "7b2ad12ea6b607ad89b6a51b4a496a4df3a66183",
+    "TrackedSourceClean":  true,
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "DocView.Presentation.Wpf.exe",
+                                   "Sha256":  "301FF25857FB48FBFBB3B2894F5B85C5526B87133D040E091EC3AA42F1D6E839"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "B8F3B58FA5E11329163B8558BB5066C1B1412AB20D6DA09848DD5FFD2A1583C9"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Core.dll",
+                                   "Sha256":  "95D616A2C4648610853697F9A801ADAD536CEDD28D429869A368DEA7B4C18097"
+                               },
+                               {
+                                   "File":  "DocView.Application.dll",
+                                   "Sha256":  "F3C7882A352A584B889FAD82FB36987F4ABE3F1CEE3A03C73F440400A4744062"
+                               },
+                               {
+                                   "File":  "DocView.Simulation.dll",
+                                   "Sha256":  "1A3DA58DCBB4D5596A987AE7E69ADEDCA7D022D1ACA9D6F72053464D2D63F8D9"
+                               }
+                           ],
+    "ProbeSourceSha256":  "7B1A2526AECEAB18184923DA912F893152B8E0FB39D98BB3760A8526300C9E84",
+    "ScriptSha256":  "80DB833F6D28ED84719C27587BF53569CE8C6AA82996EF66BD4A0232435C497C",
+    "ProbeBinarySha256":  "BC042F080CB949578C1A69E114D36403A94CF06E3E3365053C93980F3270F758",
+    "Owner":  {
+                  "Id":  14148,
+                  "SessionId":  11,
+                  "StartTimeUtcTicks":  639269027822260269,
+                  "Host":  "synthetic view fixture; not normal application"
+              },
+    "FinishedUtc":  "2026-10-06T16:59:53.5220816Z",
+    "NativeExitCode":  0,
+    "NormalExit":  true,
+    "OwnedCleanup":  "chooser drained; controller disposed; host exited",
+    "Phases":  [
+                   {
+                       "Phase":  "idle",
+                       "WindowHandle":  590624,
+                       "ChooserHandle":  0,
+                       "NativeDpi":  96,
+                       "ClientWidth":  624,
+                       "ClientHeight":  511,
+                       "NameEnabled":  true,
+                       "Busy":  false,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   },
+                   {
+                       "Phase":  "busy",
+                       "WindowHandle":  590624,
+                       "ChooserHandle":  0,
+                       "NativeDpi":  96,
+                       "ClientWidth":  624,
+                       "ClientHeight":  511,
+                       "NameEnabled":  false,
+                       "Busy":  true,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   },
+                   {
+                       "Phase":  "chooser",
+                       "WindowHandle":  590624,
+                       "ChooserHandle":  33489204,
+                       "NativeDpi":  96,
+                       "ClientWidth":  624,
+                       "ClientHeight":  511,
+                       "NameEnabled":  false,
+                       "Busy":  false,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   },
+                   {
+                       "Phase":  "restored",
+                       "WindowHandle":  590624,
+                       "ChooserHandle":  0,
+                       "NativeDpi":  96,
+                       "ClientWidth":  624,
+                       "ClientHeight":  511,
+                       "NameEnabled":  true,
+                       "Busy":  false,
+                       "Data":  "synthetic injected dependencies; unchanged product view"
+                   }
+               ],
+    "NativeTabOrder":  [
+                           "FolderRule.Name",
+                           "FolderRule.Mode.Received",
+                           "FolderRule.Mode.Sent",
+                           "FolderRule.Save",
+                           "FolderRule.Cancel",
+                           "FolderRule.Condition.SenderId"
+                       ],
+    "Fixture":  "synthetic injected read barrier and existing lookup; unchanged product view",
+    "MatchedLegacyRuntime":  false,
+    "VisualInspection":  "pending"
+}

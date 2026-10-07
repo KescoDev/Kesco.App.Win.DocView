@@ -1,0 +1,105 @@
+{
+    "Task":  "B-UI-03",
+    "Status":  "VISUAL_CHANGES_AND_SCOPED_VALIDATION_COMPLETE_READY_FOR_REVIEW",
+    "Acceptance":  "COORDINATOR_REVIEW_PENDING_NOT_FULL_PARITY",
+    "Base":  "3fc7077f4a20fc98387452d221c7d825df1b571b",
+    "ProductFinal":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+    "WholeGuiTested":  "7291a63ee76e4674df08b627dc932c387838c126",
+    "FocusedFinalTested":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+    "EvidenceCommit":  "f0c661bb099907029cb563f138022db7e5475716",
+    "Format":  {
+                   "Scope":  [
+                                 "Content/DocumentContentSurface.cs",
+                                 "Messages/MessagePane.cs",
+                                 "Signatures/DocumentSignaturesPane.cs",
+                                 "owned ViewerEdgeProbe.cs"
+                             ],
+                   "FocusedAndVerify":  "PASS",
+                   "UnrelatedFormatChanges":  0
+               },
+    "Build":  {
+                  "Configuration":  "Release",
+                  "Baseline":  "PASS 0 warnings/errors",
+                  "Initial75af197":  "FAIL CS0118 CS0103 retained",
+                  "Fixed7291a63":  "PASS 0 warnings/errors",
+                  "Final62d0aed":  "PASS 0 warnings/errors",
+                  "SchemaColumnChecks":  "DISABLED; not invoked"
+              },
+    "Tests":  {
+                  "ExistingFilter":  "WorkspaceDisplayTests|PreviewTests|MessageTests|DocumentSignatureRulesTests|DocumentSignatureServiceTests|DocumentLazyPanelTests|MvvmTests",
+                  "WholeRelevantAt7291a63":  {
+                                                 "Passed":  84,
+                                                 "Failed":  0,
+                                                 "Skipped":  0
+                                             },
+                  "MessageAt62d0aed":  {
+                                           "Passed":  12,
+                                           "Failed":  0,
+                                           "Skipped":  0
+                                       },
+                  "Full2141Suite":  "NOT_RUN_VISUAL_ONLY",
+                  "NoBui02Rerun":  true,
+                  "Receipt":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/f0c661bb099907029cb563f138022db7e5475716/docs/ui-parity/evidence/b-ui-03-workspace-20261006/regressions.json"
+              },
+    "Gui":  {
+                "NormalBeforeStates":  16,
+                "WholeAfterStates":  16,
+                "FinalMessagePlacements":  6,
+                "BusyBeforeAfter":  "PASS original predicates/cancel close",
+                "EdgesBeforeAfter":  "HOST_SYNTHETIC real views/public ports; reads1 writes0 each",
+                "SuccessfulActualProcessExits":  [
+                                                     0,
+                                                     0,
+                                                     0,
+                                                     0,
+                                                     0,
+                                                     0,
+                                                     0,
+                                                     0,
+                                                     0
+                                                 ],
+                "MatchedPairs":  18,
+                "RegressionOnlyStates":  2,
+                "ActualInspectedCuratedImages":  42,
+                "RejectedImages":  2,
+                "NativeDpi":  96,
+                "NoForeignKill":  true,
+                "DesktopReleased":  true,
+                "ManualProfileAcrossRuns":  "NOT_IDENTICAL_STATE",
+                "ManualWithinRun":  "NATIVE_DRAG_PERSIST_REOPEN_PASS"
+            },
+    "Boundaries":  {
+                       "ChangedProductViews":  3,
+                       "ChangedCoreDomainApplicationPersistence":  0,
+                       "ChangedSharedTools":  0,
+                       "Transferred12BlobsMatched":  true,
+                       "FrozenSupportUnchanged":  true,
+                       "CommandsBindingsPredicatesInputOwnershipUnchanged":  true,
+                       "MetadataBui02Preserved":  true,
+                       "DatabaseWrites":  0,
+                       "GuardModified":  false,
+                       "SchemaModified":  false,
+                       "ProductionUrlsActivated":  false,
+                       "CacheDefaultUnchanged":  true,
+                       "CoordinatorStateOrWhitelistEdited":  false
+                   },
+    "Limits":  [
+                   "SOURCE_REFERENCE_ONLY legacy executable/build/config unmatched",
+                   "SQL signatures guard Allowed0; no normal SQL signatures GUI",
+                   "HOST_SYNTHETIC edge fixture not normal app/production",
+                   "native higher DPI unavailable; PNG not resized",
+                   "S04/F06/cold reads OPEN/NOT_REPRODUCED; no root cause claim",
+                   "BUI-W01-W05 and BUI-M01 named owner/review gates",
+                   "Production SQL2008R2 and parity not established"
+               ],
+    "OriginalFailures":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/f0c661bb099907029cb563f138022db7e5475716/docs/ui-parity/evidence/b-ui-03-workspace-20261006/original-failures.json",
+    "Integration":  {
+                        "NewReviewPng":  42,
+                        "HistoricalReviewPng":  130,
+                        "TotalExactExclusions":  172,
+                        "ExcludeBeforeFinalMainPublication":  true,
+                        "RetainUntilAcceptance":  true,
+                        "ProductAssetsRetained":  true,
+                        "ImmutableReviewUrls":  "review-links.csv"
+                    }
+}

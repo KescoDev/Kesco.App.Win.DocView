@@ -145,9 +145,13 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
     public async ValueTask DisposeAsync()
     {
         if (closed) return; closed = true; revision++; cardLifetime?.Cancel(); selection.Cancel(); people.Cancel(); previewTarget.Cancel(); preview?.Clear();
-        await Task.WhenAll(selection.DisposeAsync().AsTask(), people.DisposeAsync().AsTask(), previewTarget.DisposeAsync().AsTask());
-        if (ownedLinks is { } links) await links.DisposeAsync();
-        if (preview is not null) await preview.DisposeAsync();
-        cardLifetime?.Dispose(); ownedLinks = Links = null; People = [];
+        try
+        {
+            await SearchWindowShutdown.DrainAllAsync(
+                () => Task.WhenAll(selection.DisposeAsync().AsTask(), people.DisposeAsync().AsTask(), previewTarget.DisposeAsync().AsTask()),
+                () => ownedLinks?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+                () => preview?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+        }
+        finally { cardLifetime?.Dispose(); ownedLinks = Links = null; People = []; }
     }
 }

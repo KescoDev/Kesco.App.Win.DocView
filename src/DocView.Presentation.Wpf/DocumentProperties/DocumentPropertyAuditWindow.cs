@@ -1,0 +1,48 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Owned read-only local audit card opened by the properties ViewModel; external employee profiles remain unavailable.</summary>
+/// <remarks>Uses only detached already-loaded facts. No browser, database, background task or owned native image exists.
+/// The completion signal follows actual Closed; owner cancellation uses OwnedWindowRequest to close this window.</remarks>
+internal sealed class DocumentPropertyAuditWindow : Window
+{
+    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>Builds bounded local fields without obtaining or inventing employee contact/profile data.</summary>
+    internal DocumentPropertyAuditWindow(DocumentPropertyAuditCard card)
+    {
+        Title = card.RoleCaption; Width = 420; Height = 240; MinWidth = 320; MinHeight = 220;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        AutomationProperties.SetAutomationId(this, "Properties.Audit.Window");
+        var layout = new DockPanel { Margin = new Thickness(12) }; Content = layout;
+        var close = new Button { Content = "Закрыть", Width = 85, Height = 26, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right };
+        AutomationProperties.SetAutomationId(close, "Properties.Audit.Close"); close.Click += (_, _) => Close();
+        DockPanel.SetDock(close, Dock.Bottom); layout.Children.Add(close);
+        var fields = new StackPanel(); layout.Children.Add(new ScrollViewer { Content = fields, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        void Field(string value, string id)
+        {
+            var text = new TextBox
+            {
+                Text = value,
+                IsReadOnly = true,
+                BorderThickness = new Thickness(0),
+                Background = SystemColors.WindowBrush,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            AutomationProperties.SetAutomationId(text, id); fields.Children.Add(text);
+        }
+        Field(card.EmployeeCaption, "Properties.Audit.Employee");
+        Field($"Сотрудник: #{card.EmployeeId}; документ: #{card.DocumentId}", "Properties.Audit.Identity");
+        Field(DocumentPropertyAuditDisplay.Format(card.TimestampUtc), "Properties.Audit.Timestamp");
+        Field("Профиль и контакты недоступны. Показаны сведения из реквизитов документа.", "Properties.Audit.Unavailable");
+        Closed += (_, _) => completion.TrySetResult();
+    }
+
+    /// <summary>Shows nonmodally under the property owner and completes only after actual closure.</summary>
+    internal Task ShowOwnedAsync() { Show(); return completion.Task; }
+}

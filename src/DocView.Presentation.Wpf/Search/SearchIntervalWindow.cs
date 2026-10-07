@@ -66,7 +66,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         }
         var footer = new Grid { Height = 40, VerticalAlignment = VerticalAlignment.Bottom }; root.Children.Add(footer);
         error = new TextBlock { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 0, 168, 0), FontSize = 10 };
-        AutomationProperties.SetAutomationId(error, "Found.Interval.Error"); footer.Children.Add(error);
+        CompletedDialogVisuals.BoundedText(error, 40); AutomationProperties.SetAutomationId(error, "Found.Interval.Error"); footer.Children.Add(error);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Width = 168 };
         footer.Children.Add(actions);
         var ok = new Button { Content = "OK", IsDefault = true, Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0) };

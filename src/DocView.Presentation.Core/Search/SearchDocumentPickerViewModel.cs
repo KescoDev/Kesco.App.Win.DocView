@@ -15,6 +15,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     private readonly LatestOperation page = new(), card = new(), acceptance = new();
     private long revision;
     private bool closed;
+    private string pageStatus = "";
     /// <summary>Captured reviewed read scope; changing criteria creates a new picker, never mutates this context.</summary>
     public AdHocQueryDocumentContext Context { get; }
     /// <summary>Only the current hundred-row viewport; retained rows never confer continuing access.</summary>
@@ -49,13 +50,14 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     {
         if (closed) return Task.CompletedTask;
         var request = new PageRequest(offset); revision++; ClearSelection();
-        Documents = []; HasMore = false; Loaded = false; Status = "Загрузка документов…"; Changed();
+        Documents = []; HasMore = false; Loaded = false; pageStatus = ""; Status = "Загрузка документов…"; Changed();
         return page.RunAsync(ct => browser.DocumentsAsync(Context, request, ct), value =>
         {
             Documents = value.Items; HasMore = value.HasMore; Offset = offset; Loaded = true;
-            Status = value.Items.Any(x => x.ContentMissing || x.SignatureWithoutForm)
+            pageStatus = value.Items.Any(x => x.ContentMissing || x.SignatureWithoutForm)
                 ? "Ошибка целостности: есть документ без содержимого или подпись без формы. Результаты сохранены."
                 : value.Items.Count == 0 ? "Документы не найдены." : "";
+            Status = pageStatus;
             Changed();
         }, _ => { Status = "Не удалось прочитать документы. Повторите загрузку."; Changed(); },
             busy => { IsBusy = busy; Changed(); }, token);
@@ -66,7 +68,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
         if (closed) return Task.CompletedTask;
         revision++; ClearSelection();
         if (IsBusy || id is null || !Documents.Any(x => x.DocumentId == id)) { Changed(); return Task.CompletedTask; }
-        SelectedId = id; Changed();
+        SelectedId = id; Status = pageStatus; Changed();
         return card.RunAsync(ct => browser.DetailsAsync(Context, id.Value, ct), details =>
         { Details = details; if (details is null) Status = "Документ больше не входит в доступный результат."; Changed(); },
             _ => { Status = "Не удалось прочитать выбранный документ."; Changed(); },

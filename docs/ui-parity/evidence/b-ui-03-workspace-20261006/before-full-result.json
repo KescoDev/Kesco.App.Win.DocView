@@ -1,0 +1,19 @@
+{
+    "Success":  true,
+    "SourceSha":  "d394fad163b1ce66799503dbb896daed72105448",
+    "TrackedCleanAtStart":  true,
+    "Checks":  [
+                   "native-drag-profile-reopen-retains-manual-dimensions",
+                   "page-two-retained-through-normal-minimum-maximize-three-message-positions-child-and-thumbnails"
+               ],
+    "NativeExitCodes":  [
+                            0,
+                            0
+                        ],
+    "FinishedUtc":  "2026-10-06T20:05:23.7797638Z",
+    "LegacyRuntimeMatched":  false,
+    "Scope":  "normal application synthetic demo; no SQL or document writes",
+    "ImagesRequireInspection":  true,
+    "ExecutableSha256":  "DCE611F75ED89BE601BDCA7526B64BA2261D35E46B13D7F23C2BA7FAE82BF6B7",
+    "WpfDllSha256":  "9E16DDBF680A73DB4FCA2C75C2D9904CEDD7D9526ADDBA3B8D6D8C6665798AC0"
+}

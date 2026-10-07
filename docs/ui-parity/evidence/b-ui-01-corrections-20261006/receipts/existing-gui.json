@@ -1,0 +1,26 @@
+﻿[
+    {
+        "Name":  "shell",
+        "Script":  "Test-DocViewShell.ps1",
+        "ScriptSha256":  "86E2C69C9C383364F75A5C0E88070B0B53543517CFC310B9FB574E31823AC2D0",
+        "NativeExitCode":  0,
+        "NormalExit":  true,
+        "Success":  true,
+        "ElapsedSeconds":  4.16,
+        "DeadlineSeconds":  120,
+        "StartedUtcTicks":  639269025901510782,
+        "SourceSha":  "ecf855038a8e9feff814cbf0a724a796c9a9fb83"
+    },
+    {
+        "Name":  "FolderRules",
+        "Script":  "Test-DocViewFolderRules.ps1",
+        "ScriptSha256":  "7D44C9EDA3D81C5789A52A9581C102DFBCAB3596742D0B1D531C2F25D40E915F",
+        "NativeExitCode":  0,
+        "NormalExit":  true,
+        "Success":  true,
+        "ElapsedSeconds":  16.33,
+        "DeadlineSeconds":  600,
+        "StartedUtcTicks":  639269025943843196,
+        "SourceSha":  "ecf855038a8e9feff814cbf0a724a796c9a9fb83"
+    }
+]

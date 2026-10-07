@@ -10,7 +10,7 @@ namespace DocView.Infrastructure;
 /// and sixteen waiting callers are bounded by an overall five-minute deadline including private retention;
 /// cleanup has twenty seconds. Isolated workers reserve exact sources, copy/hash/flush and close handles.
 /// Caller owns tasks. No dispatch, retry, source mutation, native checkpoint or automatic shutdown cleanup.</remarks>
-public sealed class StandDocumentSaveStaging : IDocumentSaveStaging
+public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSaveStageVerifier
 {
     private readonly ProcessDocumentSaveArtifactStore artifacts;
     private readonly EditingWorkerTransport transport;

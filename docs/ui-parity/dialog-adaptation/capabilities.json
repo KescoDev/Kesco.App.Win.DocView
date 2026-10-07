@@ -1,0 +1,18 @@
+{
+    "Task":  "B-UI-05",
+    "CheckedUtc":  "2026-10-07T05:50:43.4724514Z",
+    "NativeMonitorScalePercent":  [
+                                      100
+                                  ],
+    "Native125Available":  false,
+    "Native150Available":  false,
+    "Native200Available":  false,
+    "SystemSettingsChanged":  false,
+    "Net20X86RuntimeFilePresent":  true,
+    "LegacyDocViewExecutableCandidates":  2,
+    "MatchedLegacyRuntimeLaunched":  false,
+    "LegacyComparison":  "SOURCE_REFERENCE_ONLY",
+    "GuiStarted":  false,
+    "Sql":  false,
+    "LegacyRuntimeGate":  "Two executable candidates and .NET 2 runtime file present; native launch/parity not tested because shared stand inventory is unreadable"
+}

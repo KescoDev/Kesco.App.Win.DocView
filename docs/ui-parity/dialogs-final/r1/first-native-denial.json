@@ -1,0 +1,20 @@
+{
+    "Task":  "B04-R1",
+    "Status":  "EXPECTED_FAIL_CLOSED_NATIVE_INVENTORY_DENIAL",
+    "Reason":  "STAND_INVENTORY_UNREADABLE",
+    "HistoricalFirstObservation":  true,
+    "OriginalObservedUtc":  null,
+    "OriginalTimeNotRetained":  true,
+    "OriginalCheckout":  "working tree based on coordinator52915a3; guard edits in progress; not a committed-source runtime claim",
+    "NativeRowsObserved":  253,
+    "IncompleteBaseRowsObserved":  0,
+    "UnreadableGenericRunnerCommandLines":  1,
+    "UnreadableRunnerPid":  8232,
+    "CommandLineRetained":  false,
+    "SharedLeaseUsed":  false,
+    "GuiStarted":  false,
+    "Sql":  false,
+    "ForeignCleanup":  false,
+    "RecordedUtc":  "2026-10-07T04:01:09.6620516Z",
+    "Interpretation":  "Preserved first denial from initial native smoke, not a failed regression and not a certificate of current shared-stand availability"
+}

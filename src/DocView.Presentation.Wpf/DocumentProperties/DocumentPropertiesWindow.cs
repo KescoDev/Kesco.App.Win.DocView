@@ -40,17 +40,20 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     internal DocumentPropertiesWindow(DocumentPropertiesViewModel viewModel, ILogger<DocumentPropertiesWindow> logger)
     {
         this.viewModel = viewModel; this.logger = logger; DataContext = viewModel; Title = $"Свойства документа ({viewModel.DocumentId})";
-        Width = 650; Height = 470; MinWidth = 620; MinHeight = 450; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        Width = 650; Height = 490; MinWidth = 620; MinHeight = 470; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Properties.Window");
         var layout = new Grid { Margin = new Thickness(8) }; Content = layout;
-        foreach (var height in new[] { new GridLength(240), GridLength.Auto, GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto })
+        // Requisites/people consume the remaining height; audit/status/buttons keep their measured height.
+        foreach (var height in new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto })
             layout.RowDefinitions.Add(new() { Height = height });
 
         // The source's two-column top region is preserved; each section binds the same frozen editor state.
         var top = new Grid(); top.ColumnDefinitions.Add(new() { Width = new GridLength(266, GridUnitType.Star) }); top.ColumnDefinitions.Add(new() { Width = new GridLength(313, GridUnitType.Star) });
-        top.RowDefinitions.Add(new() { Height = new GridLength(82) }); top.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.Children.Add(top);
-        var requisites = Group("Документ", Requisites(), new Thickness(0, 0, 7, 0)); Grid.SetRowSpan(requisites, 2); top.Children.Add(requisites);
+        top.RowDefinitions.Add(new() { Height = new GridLength(70) }); top.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.Children.Add(top);
+        // Keep long readonly inputs accessible without pushing audit/commands outside the window.
+        var requisiteScroll = new ScrollViewer { Content = Requisites(), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        var requisites = Group("Документ", requisiteScroll, new Thickness(0, 0, 7, 0)); Grid.SetRowSpan(requisites, 2); top.Children.Add(requisites);
         var description = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 500, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         BindInput(description, nameof(viewModel.Description), nameof(viewModel.CanEditDescription), "Properties.Description");
         var descriptionGroup = Group("Описание", description, new Thickness(0, 0, 0, 5)); Grid.SetColumn(descriptionGroup, 1); top.Children.Add(descriptionGroup);
@@ -87,8 +90,8 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         var protection = Check("Давать права на документ только при его пересылке", nameof(viewModel.Protected), nameof(viewModel.CanEditProtection), "Properties.Protected");
         protection.Margin = new Thickness(2, 4, 0, 5); Grid.SetRow(protection, 2); layout.Children.Add(protection);
         var audit = new Grid(); audit.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); audit.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); Grid.SetRow(audit, 3); layout.Children.Add(audit);
-        var creator = Audit("Документ создал: ", nameof(viewModel.CreatorCaption), "Дата создания: ", "Original.SavedAt"); audit.Children.Add(creator);
-        var editor = Audit("Документ изменил: ", nameof(viewModel.EditorCaption), "Дата изменения: ", "Original.ModifiedAt"); Grid.SetColumn(editor, 1); audit.Children.Add(editor);
+        var creator = Audit("Документ создал: ", nameof(viewModel.CreatorCaption), "Дата создания: ", "Original.SavedAt", nameof(viewModel.CreatorCardCommand), "Properties.Creator"); audit.Children.Add(creator);
+        var editor = Audit("Документ изменил: ", nameof(viewModel.EditorCaption), "Дата изменения: ", "Original.ModifiedAt", nameof(viewModel.EditorCardCommand), "Properties.Editor"); Grid.SetColumn(editor, 1); audit.Children.Add(editor);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 4, 2, 4) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); AutomationProperties.SetAutomationId(status, "Properties.Status"); Grid.SetRow(status, 4); layout.Children.Add(status);
         var footer = new DockPanel(); Grid.SetRow(footer, 5); layout.Children.Add(footer);
         var open = Action("Открыть документ", "Properties.OpenDocument", nameof(viewModel.OpenDocumentCommand), 120); DockPanel.SetDock(open, Dock.Left); footer.Children.Add(open);
@@ -110,9 +113,9 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         void Input(UIElement input, int row, bool span = false) { Grid.SetRow(input, row); Grid.SetColumn(input, span ? 0 : 1); if (span) Grid.SetColumnSpan(input, 2); grid.Children.Add(input); }
         Label("Тип:", 0); var type = new DockPanel { Margin = new Thickness(0, 0, 0, 5) }; var choose = Action("…", "Properties.Type.Choose", nameof(viewModel.ChooseTypeCommand), 28); DockPanel.SetDock(choose, Dock.Right); type.Children.Add(choose);
         // TextBox.Text defaults to TwoWay even for a readonly visual; this display label has no public setter.
-        var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30 }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
+        var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
         Input(Check("Документ имеет название, отличное от типа", nameof(viewModel.UseCustomName), nameof(viewModel.CanChooseCustomName), "Properties.UseCustomName"), 1, true);
-        var name = new TextBox { TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 34, MaxLength = 100, Margin = new Thickness(0, 4, 0, 4) }; BindInput(name, nameof(viewModel.Name), nameof(viewModel.CanEditName), "Properties.Name"); Input(name, 2);
+        var name = new TextBox { TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 34, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = 100, Margin = new Thickness(0, 4, 0, 4) }; BindInput(name, nameof(viewModel.Name), nameof(viewModel.CanEditName), "Properties.Name"); Input(name, 2);
         Label("Номер:", 3); var number = new TextBox { MaxLength = 50, Margin = new Thickness(0, 2, 0, 3) }; BindInput(number, nameof(viewModel.Number), nameof(viewModel.CanEditNumber), "Properties.Number"); Input(number, 3);
         Input(Check("у документа нет номера", nameof(viewModel.NoNumber), nameof(viewModel.CanChooseNoNumber), "Properties.NoNumber"), 4);
         Label("Дата д-та:", 5); var date = new DatePicker { Margin = new Thickness(0, 5, 0, 0), SelectedDateFormat = DatePickerFormat.Short };
@@ -126,13 +129,19 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     private static void BindInput(TextBox input, string property, string enabled, string id)
     { input.SetBinding(TextBox.TextProperty, new Binding(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }); input.SetBinding(IsEnabledProperty, new Binding(enabled)); AutomationProperties.SetAutomationId(input, id); }
     private static CheckBox Check(string caption, string property, string enabled, string id)
-    { var check = new CheckBox { Content = caption, Margin = new Thickness(0, 3, 0, 3) }; check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); check.SetBinding(IsEnabledProperty, new Binding(enabled)); AutomationProperties.SetAutomationId(check, id); return check; }
+    { var check = new CheckBox { Content = caption, ContentTemplate = LegacyParityVisuals.WrappedCaption(), Margin = new Thickness(0, 3, 0, 3) }; check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); check.SetBinding(IsEnabledProperty, new Binding(enabled)); AutomationProperties.SetAutomationId(check, id); return check; }
     private static Button Action(string caption, string id, string command, double width)
     { var button = new Button { Content = caption, Width = width, Height = 26, Margin = new Thickness(5, 0, 0, 0) }; button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, id); return button; }
-    private static StackPanel Audit(string nameCaption, string name, string dateCaption, string date)
+    /// <summary>Preserves the two source audit columns; the employee link opens only a captured local card, never an external profile.</summary>
+    private static StackPanel Audit(string nameCaption, string name, string dateCaption, string date, string command, string id)
     {
-        var panel = new StackPanel { Margin = new Thickness(2) }; var label = new TextBlock(); label.SetBinding(TextBlock.TextProperty, new Binding(name) { StringFormat = nameCaption + "{0}" }); panel.Children.Add(label);
-        var timestamp = new TextBlock(); timestamp.SetBinding(TextBlock.TextProperty, new Binding(date) { Converter = new LocalAuditDate(dateCaption) }); panel.Children.Add(timestamp); return panel;
+        var panel = new StackPanel { Margin = new Thickness(2) };
+        var label = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, TextDecorations = TextDecorations.Underline };
+        label.SetBinding(TextBlock.TextProperty, new Binding(name) { StringFormat = nameCaption + "{0}" });
+        var link = new Button { Content = label, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(0), BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent };
+        link.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(link, id + ".View"); panel.Children.Add(link);
+        var timestamp = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis }; timestamp.SetBinding(TextBlock.TextProperty, new Binding(date) { Converter = new LocalAuditDate(dateCaption) });
+        AutomationProperties.SetAutomationId(timestamp, id + ".Timestamp"); panel.Children.Add(timestamp); return panel;
     }
     private async Task InitializeAsync()
     { await viewModel.LoadCommand.ExecuteAsync(); if (closing) return; await viewModel.LoadLabelsCommand.ExecuteAsync(); QueuePeople(0); }
@@ -186,7 +195,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     }
     private sealed class LocalAuditDate(string caption) : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is DateTime date ? caption + DateTime.SpecifyKind(date, DateTimeKind.Utc).ToLocalTime().ToString("g", culture) : caption;
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => caption + DocumentPropertyAuditDisplay.Format(value is DateTime date ? date : null);
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
     private sealed class PersonRole : IValueConverter

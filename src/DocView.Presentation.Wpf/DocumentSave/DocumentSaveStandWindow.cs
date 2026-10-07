@@ -37,7 +37,26 @@ internal sealed class DocumentSaveStandWindow : Window
         Add("Сохранить документ…", "New", model.SaveLocalCommand); Add("Открыть тестовый факс…", "OpenFax", model.OpenFaxCommand);
         Add("Сохранить факс…", "SaveFax", model.SaveFaxCommand); Add("Подключить стенд", "Initialize", model.InitializeCommand);
         Add("Проверить сохранение…", "Recovery", model.RecoverCommand); Add("Переоткрыть стенд", "Reopen", model.ReopenCommand);
-        root.Children.Add(new TextBlock { Text = "Сохранение документов и работа с тестовым факсом", Margin = new Thickness(16), FontSize = 18 });
+        Add("Открыть сохранённое…", "OpenSaved", model.OpenSavedCommand); Add("Сохранить часть…", "SavePart", model.SavePartCommand);
+        Add("Остаток…", "Remainder", model.RemainderCommand);
+        Add("Добавить изображение…", "Rendition", model.SaveRenditionCommand);
+        Add("Печатная форма…", "PrintedForm", model.SavePrintedFormCommand);
+        Add("Выбрать изображение…", "ChooseTarget", model.ChooseTargetCommand);
+        Add("Открыть выбранное…", "OpenTarget", model.OpenTargetCommand);
+        Add("Сохранить всё как документ…", "SaveAll", model.SaveAllCommand);
+        Add("Сохранить изменения…", "ReplaceImage", model.ReplaceImageCommand);
+        Add("Удалить изображение…", "DeleteImage", model.DeleteImageCommand);
+        Add("Проверить удаление…", "DeletionRecovery", model.RecoverDeletionCommand);
+        var selected = new TextBlock { Margin = new Thickness(16, 0, 16, 6) };
+        selected.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.SelectedTargetCaption)));
+        AutomationProperties.SetAutomationId(selected, "Save.Stand.SelectedTarget");
+        DockPanel.SetDock(selected, Dock.Top); root.Children.Add(selected);
+        var content = new ListBox { Margin = new Thickness(16) };
+        VirtualizingPanel.SetIsVirtualizing(content, true); VirtualizingPanel.SetVirtualizationMode(content, VirtualizationMode.Recycling);
+        ScrollViewer.SetCanContentScroll(content, true);
+        AutomationProperties.SetAutomationId(content, "Save.Stand.Images");
+        content.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(DocumentSaveStandViewModel.CommittedImageCaptions)));
+        root.Children.Add(content);
         Loaded += async (_, _) => await model.InitializeCommand.ExecuteAsync();
         void Add(string caption, string id, AsyncUiCommand command)
         {

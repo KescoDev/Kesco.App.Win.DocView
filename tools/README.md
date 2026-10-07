@@ -340,3 +340,26 @@ real HTTP/stdio callback until the rendered Chromium window is captured. Native
 HWND enumeration finds only the owned selector; its authoritative returned caption,
 actual selector closure, BrowserHost exit and normal owner exit are asserted.
 Neither transport uses a production page or persists its capability.
+
+`validation/main-workspace/Test-MainWorkspace.ps1` runs one connected owned
+simulator workspace: real Work/Catalog/code-search/Found navigation, compact
+page/rotation/zoom/variants, lazy thumbnail toggle, explicit copy event, message
+paging/placements, owner-grant cancel/reopen, native splitter input, minimum
+viewport fitting, native resize/maximize/restore and manual-profile reopen.
+UIA screen points are translated to the existing native driver's outer-HWND
+offsets. Geometry comes from actual child/pager bounds; a DockPanel has no peer.
+Its unchanged independent supervisor has 360-second overall /35-second state bounds.
+Optional `-BoundsOnly` runs just the affected extreme bottom drag, nonzero image
+viewport and minimum-close/manual-intent check after a narrow layout change;
+it does not stand in for the connected scenario or full test suite.
+
+`validation/main-workspace/Test-WorkspacePropertiesReadOnly.ps1` uses the exact
+existing synthetic SQL fixture guard and SELECT-only diagnostic queries. It
+does not seed metadata/persons, edit ACL/credentials, apply properties or sign.
+The existing application's session initialization contract stays unchanged.
+It checks native PDF/signature surface/clean inline editor, Properties menu and
+toolbar on the current authorized card, cancel/reopen and unchanged document125;
+real root/decoder normal exit0. Supervisor bounds are240/35 seconds.
+`Measure-WorkspaceWindowState.ps1` is diagnostic only, not a replacement PASS
+for the historical maximize failure. All evidence stays in private TEMP; see
+[A-DEV-03 validation](../docs/features/agent-a-main-workspace-validation.md).

@@ -148,7 +148,7 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         SaveCommand = new((_, token) => SaveAsync(token), logger, _ => !stopping && !IsBusy && !DateInputError && State == DocumentPropertyEditorState.Editing && !history.IsBusy && !history.IsUncertain,
             () => { if (!stopping) { if (State == DocumentPropertyEditorState.Saving) State = DocumentPropertyEditorState.Uncertain; else if (State == DocumentPropertyEditorState.Confirming) State = DocumentPropertyEditorState.Editing; Status = State == DocumentPropertyEditorState.Uncertain ? "Проверьте состояние документа перед повторной записью." : "Не удалось завершить действие. Введённые значения сохранены."; Changed(); } });
         InitializeSelections(selection);
-        commands = [LoadCommand, EditCommand, CancelEditCommand, SaveCommand, ChooseTypeCommand, ChoosePersonsCommand, ShowRightsCommand, OpenDocumentCommand, LoadLabelsCommand];
+        commands = [LoadCommand, EditCommand, CancelEditCommand, SaveCommand, ChooseTypeCommand, ChoosePersonsCommand, ShowRightsCommand, OpenDocumentCommand, LoadLabelsCommand, CreatorCardCommand, EditorCardCommand];
         history.PropertyChanged += HistoryChanged;
     }
 

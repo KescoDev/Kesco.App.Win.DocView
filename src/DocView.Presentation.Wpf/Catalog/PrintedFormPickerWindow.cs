@@ -22,7 +22,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
     private readonly CheckBox inTypes = new() { Content = "в типах документов", IsChecked = true };
     private readonly CheckBox inForms = new() { Content = "в печатных формах", IsChecked = true };
     private readonly Button ok = new() { Content = "OK", IsDefault = true, Width = 75, Height = 23 };
-    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 2, 8, 2) };
     private readonly TaskCompletionSource<IReadOnlyList<string>?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IReadOnlyList<string>? result;
     private IReadOnlyList<LookupEntry>? renderedTypes, renderedForms;
@@ -36,16 +36,21 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; LegacyDialogFrame.HideResizeButtons(this);
         AutomationProperties.SetAutomationId(this, "Found.PrintPicker.Window");
         var root = new DockPanel { Background = SystemColors.ControlBrush }; Content = root;
-        var top = new Canvas { Height = 48 }; DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
-        void Top(FrameworkElement item, int x, int y, int width, int height, string id)
-        { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); top.Children.Add(item); }
-        Top(new TextBlock { Text = "Фильтр:" }, 12, 9, 50, 13, "Found.PrintPicker.Label");
-        Top(filter, 63, 6, 128, 20, "Found.PrintPicker.Filter");
-        Top(inTypes, 63, 28, 132, 18, "Found.PrintPicker.InTypes");
-        Top(inForms, 195, 28, 193, 18, "Found.PrintPicker.InForms");
-        var footer = new Grid { Height = 34 }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        var top = new Grid { Margin = new Thickness(12, 6, 12, 2) }; DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
+        top.RowDefinitions.Add(new() { Height = new GridLength(20) }); top.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        top.ColumnDefinitions.Add(new() { Width = new GridLength(51) }); top.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        var label = new TextBlock { Text = "Фильтр:", VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetAutomationId(label, "Found.PrintPicker.Label"); top.Children.Add(label);
+        filter.Width = 128; filter.HorizontalAlignment = HorizontalAlignment.Left; Grid.SetColumn(filter, 1);
+        AutomationProperties.SetAutomationId(filter, "Found.PrintPicker.Filter"); top.Children.Add(filter);
+        var scopes = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) }; Grid.SetRow(scopes, 1); Grid.SetColumn(scopes, 1); top.Children.Add(scopes);
+        inTypes.Margin = new Thickness(0, 0, 8, 2); inForms.Margin = new Thickness(0, 0, 0, 2);
+        AutomationProperties.SetAutomationId(inTypes, "Found.PrintPicker.InTypes"); AutomationProperties.SetAutomationId(inForms, "Found.PrintPicker.InForms");
+        scopes.Children.Add(inTypes); scopes.Children.Add(inForms);
+        var footer = new Grid { Height = 60 }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        footer.RowDefinitions.Add(new() { Height = new GridLength(28) }); footer.RowDefinitions.Add(new() { Height = new GridLength(32) });
         footer.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); footer.ColumnDefinitions.Add(new() { Width = new GridLength(164) });
-        footer.Children.Add(status); var actions = new Canvas(); Grid.SetColumn(actions, 1); footer.Children.Add(actions);
+        Grid.SetColumnSpan(status, 2); footer.Children.Add(status); var actions = new Canvas(); Grid.SetColumn(actions, 1); Grid.SetRow(actions, 1); footer.Children.Add(actions);
         Canvas.SetTop(ok, 6); actions.Children.Add(ok); AutomationProperties.SetAutomationId(ok, "Found.PrintPicker.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23 }; Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 6); actions.Children.Add(cancel);
         AutomationProperties.SetAutomationId(cancel, "Found.PrintPicker.Cancel");
@@ -78,9 +83,9 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id))
         { StringFormat = isTypes ? "Found.PrintPicker.Type.{0}" : "Found.PrintPicker.Form.{0}" }));
-        list.ItemContainerStyle = rowStyle;
+        CompletedDialogVisuals.FullCaption(rowStyle, nameof(LookupEntry.Caption)); list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
-        var menu = new ContextMenu(); list.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; list.ContextMenu = menu;
         foreach (int direction in new[] { -1, 1 })
         { var item = new MenuItem { Header = direction < 0 ? "Предыдущая страница" : "Следующая страница" }; menu.Items.Add(item); item.Click += async (_, _) => { if (!closing) await controller.PageAsync(isTypes, direction); }; }
         list.PreviewKeyDown += async (_, args) =>

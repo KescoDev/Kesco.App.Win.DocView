@@ -201,6 +201,177 @@ public sealed class DocumentSaveStandRuntimeTests
     }
 
     [SaveStandFact]
+    public Task SubsetDesktopActualWorkerReplacesOnlyOriginalWithExactRemainder() => SubsetDesktopReplacementAsync(false);
+
+    [SaveStandFact]
+    public async Task SubsetDesktopUnknownFirstTransfersVerifiedStageAndReopensReadonlyWithoutRepublishing()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var token = deadline.Token;
+        const string fixture = @"C:\docView_migration\TestArchive\v1\0000\00000001.pdf";
+        byte[] before;
+        await using (var input = File.OpenRead(fixture)) before = await System.Security.Cryptography.SHA256.HashDataAsync(input, token);
+        var scope = Guid.NewGuid().ToString("N"); var temporary = Path.GetTempPath();
+        var firstOperation = Guid.NewGuid(); var publications = new List<Guid>();
+        var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
+            Path.Combine(temporary, "docview-editing-" + scope), PrivateArchiveStageProtocol.StandLocalRoot, 1, 1,
+            new(true, [new(1, true, false, [])], [1], [1]), Path.Combine(temporary, "docview-save-simulator-" + scope),
+            Path.Combine(temporary, "docview-save-journal-" + scope), Path.Combine(temporary, "docview-save-artifacts-" + scope))
+        {
+            Fault = (point, operation, _) =>
+            {
+                if (point == StandSaveFaultPoint.CatalogPublished)
+                { publications.Add(operation); if (operation == firstOperation) throw new IOException("Injected first response loss"); }
+                return Task.CompletedTask;
+            }
+        };
+        DocumentSaveIdentities originalIds;
+        await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token))
+        {
+            using var source = runtime.Artifacts.RegisterImport(fixture);
+            var input = new DocumentPropertyDraft(new(1, "", "", new(2026, 10, 6), false, ""), false, true, [1]);
+            var review = await runtime.CreationReview.ReviewAsync(Guid.NewGuid(), 1, input, token); Assert.NotNull(review);
+            var request = new DocumentSaveRequest(Guid.NewGuid(), 1, runtime.Context, null, new LocalDocumentSaveSource(source.Selection),
+                new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null, review.Validation.Candidate),
+                new(EditingOutputFormat.Pdf, [], []), [], null, review.Validation.Confirmations);
+            var original = await runtime.Saves.SubmitAsync(request, token); Assert.True(original.IsComplete); originalIds = original.Identities!;
+            var content = await ((IDocumentContentReader)runtime.Boundary).ReadAsync(runtime.Context, originalIds.DocumentId, token);
+            var image = Assert.Single(content!.Images);
+            var owner = (await runtime.EditingOwners.GetOrOpenAsync(new(runtime.Context, image), token)).Owner!;
+            var graph = (await owner.ExecuteAsync(new ReadEditingState(), token)).State!.Graph;
+            var access = (await runtime.EditingAccess.ReadAsync(runtime.Context, image, token)).Access!;
+            var uncertain = await runtime.Saves.SubmitAsync(request with
+            {
+                OperationId = firstOperation,
+                Source = new EditingDocumentSaveSource(owner.DraftId, graph.Revision, access),
+                Selection = new(EditingOutputFormat.Pdf, [graph.Pages[0].Id], []) { RetainPageRemainder = true }
+            }, token);
+            Assert.False(uncertain.IsComplete); Assert.Equal(2, publications.Count); Assert.Equal(1, runtime.Remainders.PendingCount);
+            Assert.Equal(EditingRequestOutcome.Closed, (await runtime.EditingOwners.CloseAsync(owner.Key, graph.Revision, true, token)).Outcome);
+            await runtime.DisposeAsync(); Assert.False(runtime.IsOperational);
+        }
+        await using var restarted = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token);
+        Assert.Contains(firstOperation, restarted.Remainders.PendingOperationIds);
+        var observed = await restarted.Saves.RecoverAsync(firstOperation, token); Assert.False(observed.IsComplete);
+        Assert.NotNull(observed.Identities); Assert.Equal(2, publications.Count);
+        await Assert.ThrowsAsync<DocumentSaveOperationException>(() => restarted.Remainders.ReadConfirmedAsync(firstOperation, token));
+        var completion = await restarted.Saves.ReadCompletionAsync(firstOperation, token);
+        var completed = await restarted.Saves.ContinueCompletionAsync(new(Guid.NewGuid(), completion, completion.RequiredConfirmations), token);
+        Assert.True(completed.IsComplete); Assert.Equal(observed.Identities, completed.Identities); Assert.Equal(firstOperation, completed.OperationId);
+        Assert.Equal(2, (await restarted.Remainders.ReadConfirmedAsync(firstOperation, token)).Artifact.Pages);
+        await restarted.Remainders.DiscardAsync(firstOperation, token); Assert.Empty(restarted.Remainders.PendingOperationIds);
+        Assert.Equal(2, publications.Count);
+        var unchangedOriginal = await ((IDocumentContentReader)restarted.Boundary).ReadAsync(restarted.Context, originalIds.DocumentId, token);
+        Assert.Equal(3, Assert.Single(unchangedOriginal!.Images).Pages);
+        await using var unchanged = File.OpenRead(fixture); Assert.Equal(before, await System.Security.Cryptography.SHA256.HashDataAsync(unchanged, token));
+    }
+
+    [SaveStandFact]
+    public Task SubsetDesktopUnknownSecondRestoresPinnedHandleReadonlyWithoutRepublishing() => SubsetDesktopReplacementAsync(true);
+
+    /// <summary>Exercises actual encoded outputs and durable second ownership; the deterministic fault changes response delivery only.</summary>
+    private static async Task SubsetDesktopReplacementAsync(bool loseSecond)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var token = deadline.Token;
+        const string fixture = @"C:\docView_migration\TestArchive\v1\0000\00000001.pdf";
+        byte[] before;
+        await using (var input = File.OpenRead(fixture)) before = await System.Security.Cryptography.SHA256.HashDataAsync(input, token);
+        var scope = Guid.NewGuid().ToString("N"); var temporary = Path.GetTempPath();
+        var publications = new List<Guid>(); var secondActive = false;
+        var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
+            Path.Combine(temporary, "docview-editing-" + scope), PrivateArchiveStageProtocol.StandLocalRoot, 1, 1,
+            new(true, [new(1, true, false, [])], [1], [1]),
+            Path.Combine(temporary, "docview-save-simulator-" + scope), Path.Combine(temporary, "docview-save-journal-" + scope),
+            Path.Combine(temporary, "docview-save-artifacts-" + scope))
+        {
+            Fault = (point, operation, _) =>
+            {
+                if (point == StandSaveFaultPoint.CatalogPublished)
+                { publications.Add(operation); if (secondActive && loseSecond) throw new IOException("Injected second response loss"); }
+                return Task.CompletedTask;
+            }
+        };
+        Guid firstOperation; DocumentSaveIdentities originalIds, selectedIds; DocumentSaveResult second;
+        await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token))
+        {
+            using var source = runtime.Artifacts.RegisterImport(fixture);
+            var draft = new DocumentPropertyDraft(new(1, "", "", new(2026, 10, 6), false, ""), false, true, [1]);
+            var creation = await runtime.CreationReview.ReviewAsync(Guid.NewGuid(), 1, draft, token);
+            Assert.NotNull(creation); Assert.True(creation.Validation.IsValid);
+            var request = new DocumentSaveRequest(Guid.NewGuid(), 1, runtime.Context, null, new LocalDocumentSaveSource(source.Selection),
+                new(DocumentSaveMode.NewDocument, 1, null, null, null, true, null, creation.Validation.Candidate), new(EditingOutputFormat.Pdf, [], []), [], null,
+                creation.Validation.Confirmations);
+            var original = await runtime.Saves.SubmitAsync(request, token); Assert.True(original.IsComplete, $"{original.Outcome}/{original.Phase}/{original.Issue}"); originalIds = original.Identities!;
+            var content = await ((IDocumentContentReader)runtime.Boundary).ReadAsync(runtime.Context, originalIds.DocumentId, token);
+            var image = Assert.Single(content!.Images); Assert.Equal(3, image.Pages);
+            var access = (await runtime.EditingAccess.ReadAsync(runtime.Context, image, token)).Access!;
+            var owner = (await runtime.EditingOwners.GetOrOpenAsync(new(runtime.Context, image), token)).Owner!;
+            var graph = (await owner.ExecuteAsync(new ReadEditingState(), token)).State!.Graph;
+            graph = (await owner.ExecuteAsync(new RotateEditingPages([graph.Pages[0].Id], 1), token)).State!.Graph;
+            firstOperation = Guid.NewGuid();
+            var selected = await runtime.Saves.SubmitAsync(request with
+            {
+                OperationId = firstOperation,
+                Source = new EditingDocumentSaveSource(owner.DraftId, graph.Revision, access),
+                Selection = new(EditingOutputFormat.Pdf, [graph.Pages[0].Id], []) { RetainPageRemainder = true }
+            }, token);
+            Assert.True(selected.IsComplete); selectedIds = selected.Identities!; Assert.NotEqual(originalIds.DocumentId, selectedIds.DocumentId);
+            var retained = await runtime.Remainders.ReadConfirmedAsync(firstOperation, token); Assert.Equal(2, retained.Artifact.Pages);
+            var review = await runtime.RemainderReplacement.ReviewAsync(firstOperation, token);
+            Assert.Equal(originalIds.DocumentId, review.Request.Intent.DocumentId); Assert.Equal(originalIds.ImageId, review.Request.Intent.ImageId);
+            // Existing source owner exclusion is enforced before any second dispatch.
+            await Assert.ThrowsAsync<DocumentSaveOperationException>(() => runtime.RemainderReplacement.SubmitAsync(review, token));
+            Assert.False(runtime.RemainderReplacement.HasSubmitted(firstOperation)); Assert.Equal(2, publications.Count);
+            var closed = await runtime.EditingOwners.CloseAsync(owner.Key, graph.Revision, true, token); Assert.Equal(EditingRequestOutcome.Closed, closed.Outcome);
+            review = await runtime.RemainderReplacement.ReviewAsync(firstOperation, token); secondActive = true;
+            second = await runtime.RemainderReplacement.SubmitAsync(review, token);
+            Assert.NotEqual(firstOperation, second.OperationId); Assert.Equal(3, publications.Count);
+            if (loseSecond) { Assert.False(second.IsComplete); Assert.Equal(1, runtime.Remainders.PendingCount); }
+            else { Assert.True(second.IsComplete); await runtime.Remainders.DiscardAsync(firstOperation, token); Assert.Equal(0, runtime.Remainders.PendingCount); }
+        }
+        await using var restarted = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token);
+        if (loseSecond)
+        {
+            Assert.True(restarted.RemainderReplacement.HasSubmitted(firstOperation));
+            var prompt = new SubsetSecondPrompt(restarted);
+            await using var decision = new DocumentSaveRemainderViewModel(firstOperation, restarted.Remainders,
+                NullLogger<DocumentSaveRemainderViewModel>.Instance, replacement: restarted.RemainderReplacement, replacementInteraction: prompt);
+            await decision.LoadCommand.ExecuteAsync().WaitAsync(token); Assert.True(decision.SecondSubmitted);
+            await decision.RecoverCommand.ExecuteAsync().WaitAsync(token); var observed = decision.SecondResult!;
+            Assert.False(observed.IsComplete); Assert.Equal(second.OperationId, observed.OperationId); Assert.Equal(originalIds, observed.Identities);
+            Assert.False(decision.ApplyCommand.CanExecute(null)); Assert.True(decision.CompleteSecondCommand.CanExecute(null));
+            await decision.CompleteSecondCommand.ExecuteAsync().WaitAsync(token); Assert.False(decision.Resolved);
+            Assert.Contains(firstOperation, restarted.Remainders.PendingOperationIds);
+            Assert.Equal(2, (await restarted.Remainders.ReadConfirmedAsync(firstOperation, token)).Artifact.Pages); Assert.Equal(3, publications.Count);
+            prompt.Accept = true; await decision.CompleteSecondCommand.ExecuteAsync().WaitAsync(token);
+            observed = decision.SecondResult!;
+            Assert.True(observed.IsComplete); Assert.Equal(second.OperationId, observed.OperationId); Assert.Equal(originalIds, observed.Identities);
+            Assert.True(decision.Resolved); Assert.Equal(2, prompt.Reviews); Assert.Equal(3, publications.Count);
+            Assert.Equal(0, restarted.Remainders.PendingCount); Assert.False(decision.CompleteSecondCommand.CanExecute(null));
+            Assert.DoesNotContain(firstOperation, restarted.Remainders.PendingOperationIds);
+        }
+        var savedOriginal = await ((IDocumentContentReader)restarted.Boundary).ReadAsync(restarted.Context, originalIds.DocumentId, token);
+        var savedSelected = await ((IDocumentContentReader)restarted.Boundary).ReadAsync(restarted.Context, selectedIds.DocumentId, token);
+        Assert.Equal(2, Assert.Single(savedOriginal!.Images).Pages); Assert.Equal(1, Assert.Single(savedSelected!.Images).Pages);
+        Assert.Equal(3, publications.Count);
+        await using var unchanged = File.OpenRead(fixture); Assert.Equal(before, await System.Security.Cryptography.SHA256.HashDataAsync(unchanged, token));
+    }
+
+    /// <summary>Deterministic desktop approval port using the actual stand completion service; refusal performs no mutation.</summary>
+    private sealed class SubsetSecondPrompt(StandDocumentSaveRuntime runtime) : IDocumentSaveRemainderReplacementInteraction
+    {
+        internal bool Accept; internal int Reviews;
+        public bool CanCompleteSecond => true;
+        public Task<bool> ConfirmAsync(DocumentSaveRemainderReplacementReview review, CancellationToken token) => throw new InvalidOperationException("Image resubmit is forbidden here.");
+        public async Task CompleteSecondAsync(DocumentSaveResult original, CancellationToken token)
+        {
+            var review = await runtime.Saves.ReadCompletionAsync(original.OperationId, token); Reviews++;
+            Assert.Equal(original.OperationId, review.OperationId); if (!Accept) return;
+            var result = await runtime.Saves.ContinueCompletionAsync(new(Guid.NewGuid(), review, review.RequiredConfirmations), token);
+            Assert.True(result.IsComplete); Assert.Equal(original.Identities, result.Identities);
+        }
+    }
+
+    [SaveStandFact]
     public async Task ActualWorkerNewPrintedReplacementAndRestartRecoveryPreserveSourceAndProvenance()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));

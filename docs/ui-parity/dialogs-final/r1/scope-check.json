@@ -1,0 +1,17 @@
+{
+    "Task":  "B04-R1",
+    "CheckedSource":  "466d6120f6074235daf8d3fc5c2b1565dd058359",
+    "ObservedUtc":  "2026-10-07T04:01:47.6462324Z",
+    "PowerShellScriptsParsed":  3,
+    "ToolReceiptHashesMatched":  true,
+    "ProductSrcDiffFrom651c11c":  0,
+    "EvidenceDiffFrom2192fce":  0,
+    "ExactPngExclusions":  236,
+    "InventoryIds":  139,
+    "OnlyOwnToolsChangedFromCoordinator":  true,
+    "NoNewCSharp":  true,
+    "SharedSupervisorAndDriverChanged":  false,
+    "CoordinatorFilesChanged":  false,
+    "SqlOrGui":  false,
+    "WhitespaceCheck":  "PASS"
+}

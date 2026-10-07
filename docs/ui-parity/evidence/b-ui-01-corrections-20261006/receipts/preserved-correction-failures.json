@@ -1,0 +1,32 @@
+﻿[
+    {
+        "Run":  "precommit-states",
+        "Status":  "PRESERVED_FAIL",
+        "Reason":  "Existing driver correctly rejected probe executable outside checkout; moved private build under ignored checkout bin",
+        "SupervisorReceiptSha256":  "B31032490E92B33460A116A450A2B953CF2A3566C7D020FB14A1261785E9CB67"
+    },
+    {
+        "Run":  "precommit-states-in-checkout",
+        "Status":  "PRESERVED_FAIL",
+        "Reason":  "Test-script dynamic-scope shadowing of expected ID; corrected Wait label parameter",
+        "SupervisorReceiptSha256":  "250314074F68CFA2D05E04F24A03633791EBEF56E7FE857D5744E0A3B5625C43"
+    },
+    {
+        "Run":  "precommit-states-scope-corrected",
+        "Status":  "PRESERVED_FAIL",
+        "Reason":  "Test assumed Received-\u003eSave; baseline measurement confirms Received-\u003eSent-\u003eSave",
+        "SupervisorReceiptSha256":  "57C5BB64659535641B87F707741A298AE2DDD15ADFE69C49F8C7E58648CCFD3F"
+    },
+    {
+        "Run":  "baseline-states-tab-diagnostic",
+        "Status":  "PRESERVED_FAIL",
+        "Reason":  "Baseline actual focused element Sent; saved as independent golden traversal evidence",
+        "SupervisorReceiptSha256":  "B8F69943DD08906EF9616514881E44295FE89A6E2E1DEB2658C8795E21FA213E"
+    },
+    {
+        "Run":  "rule-editor-postcommit",
+        "Status":  "PRESERVED_FAIL",
+        "Reason":  "Normal app did not expose main HWND within unchanged 20-second deadline; first failure retained; later normal runs passed; root cause unknown",
+        "SupervisorReceiptSha256":  "2ECC5E643922D3CDABD16C803F7242AB70EE8035527C718D958F8332AB649B6D"
+    }
+]

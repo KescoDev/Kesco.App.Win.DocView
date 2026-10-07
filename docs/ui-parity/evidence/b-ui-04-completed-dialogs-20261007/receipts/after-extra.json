@@ -1,0 +1,555 @@
+﻿{
+    "Success":  true,
+    "SourceSha":  "651c11c597447a40b71d83008df420515fe89bf0",
+    "TrackedSourceClean":  true,
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "DocView.Presentation.Wpf.exe",
+                                   "Sha256":  "79F1031DBA2C6078E40C38E89BE9A8686688610FD83E14CB7FFF03F8A3A4281D"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "7BAA4A0BD6C448BBA04995F9BD18EBB83C43322DFD72214739EFB4DDD877E739"
+                               },
+                               {
+                                   "File":  "DocView.Presentation.Core.dll",
+                                   "Sha256":  "CEEA3524F378FFC2CEFEF40AFFD3E263C7F87EB8B89EB83CE34CE4D58B12113D"
+                               },
+                               {
+                                   "File":  "DocView.Application.dll",
+                                   "Sha256":  "473ED77804C1BE2F0CD55398F80328863537945514C3D58E29BEB2DC7240680D"
+                               },
+                               {
+                                   "File":  "DocView.Simulation.dll",
+                                   "Sha256":  "149089A869FD91DC0D755E4B9C9366105F491C2EF436022EC284082B7F9AB9A3"
+                               }
+                           ],
+    "ProbeSourceSha256":  "5D15EA9BED17CFE0A3DB93B679A03C57E6CBCA8A33F786FFC6EE252874285FD5",
+    "ScriptSha256":  "D402214DDE95BECDA5C9B495A6CE0FEC9CA4D8E63590ADBB72911BAB69F12355",
+    "ProbeBinarySha256":  "6A0DE5A0A12505EEE98F3E1BEFCF1530F0C9D189E1C99D3869C387DCEB3B2673",
+    "ProbeAssemblySha256":  "27D90439C68F46D506DC9F6BBD80001EB068C313FC33C236E39F197B62FAD925",
+    "Owner":  {
+                  "Id":  13412,
+                  "SessionId":  11,
+                  "StartTimeUtcTicks":  639269201360667282,
+                  "Host":  "HOST_SYNTHETIC; not normal application"
+              },
+    "FinishedUtc":  "2026-10-06T21:49:09.8214551Z",
+    "NativeExitCode":  0,
+    "NormalExit":  true,
+    "OwnedCleanup":  "views closed; models disposed; host exited",
+    "Phases":  [
+                   {
+                       "Phase":  "storage-empty",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  5767980,
+                       "Dpi":  96,
+                       "ClientWidth":  292,
+                       "ClientHeight":  273,
+                       "FontFamily":  "Microsoft Sans Serif",
+                       "FontSize":  11,
+                       "WorkArea":  {
+                                        "Left":  0,
+                                        "Top":  0,
+                                        "Right":  1920,
+                                        "Bottom":  1032
+                                    },
+                       "PopupHandles":  [
+
+                                        ],
+                       "PopupStates":  [
+
+                                       ],
+                       "DismissPopup":  false,
+                       "CloseId":  "ESCAPE",
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.StoragePicker.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  308,
+                                            "Height":  312
+                                        },
+                                        {
+                                            "Id":  "Found.StoragePicker.Tree",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  292,
+                                            "Height":  207
+                                        },
+                                        {
+                                            "Id":  "Found.StoragePicker.Status",
+                                            "IsEnabled":  true,
+                                            "X":  2,
+                                            "Y":  209,
+                                            "Width":  288,
+                                            "Height":  28
+                                        },
+                                        {
+                                            "Id":  "Found.StoragePicker.OK",
+                                            "IsEnabled":  false,
+                                            "X":  120,
+                                            "Y":  243,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.StoragePicker.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  205,
+                                            "Y":  243,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ],
+                       "NativeTabOrder":  [
+
+                                          ]
+                   },
+                   {
+                       "Phase":  "printed-source",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  36241532,
+                       "Dpi":  96,
+                       "ClientWidth":  407,
+                       "ClientHeight":  442,
+                       "FontFamily":  "Microsoft Sans Serif",
+                       "FontSize":  11,
+                       "WorkArea":  {
+                                        "Left":  0,
+                                        "Top":  0,
+                                        "Right":  1920,
+                                        "Bottom":  1032
+                                    },
+                       "PopupHandles":  [
+
+                                        ],
+                       "PopupStates":  [
+
+                                       ],
+                       "DismissPopup":  false,
+                       "CloseId":  "ESCAPE",
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.PrintPicker.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  423,
+                                            "Height":  481
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Label",
+                                            "IsEnabled":  true,
+                                            "X":  12,
+                                            "Y":  9.774999999999999,
+                                            "Width":  51,
+                                            "Height":  12.450000000000001
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Filter",
+                                            "IsEnabled":  true,
+                                            "X":  63,
+                                            "Y":  6,
+                                            "Width":  128,
+                                            "Height":  20
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.InTypes",
+                                            "IsEnabled":  true,
+                                            "X":  63,
+                                            "Y":  28,
+                                            "Width":  121.19164702097575,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.InForms",
+                                            "IsEnabled":  true,
+                                            "X":  192.19164702097575,
+                                            "Y":  28,
+                                            "Width":  121.18498035430909,
+                                            "Height":  15.098340034484863
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.OK",
+                                            "IsEnabled":  false,
+                                            "X":  243,
+                                            "Y":  416,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  328,
+                                            "Y":  416,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Types",
+                                            "IsEnabled":  true,
+                                            "X":  6,
+                                            "Y":  60.548340034484866,
+                                            "Width":  182,
+                                            "Height":  315.45165996551515
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Type.1",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  62.548340034484866,
+                                            "Width":  998.24,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  357,
+                                            "Width":  178,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Forms",
+                                            "IsEnabled":  true,
+                                            "X":  204,
+                                            "Y":  60.548340034484866,
+                                            "Width":  197,
+                                            "Height":  315.45165996551515
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.1",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  62.548340034484866,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.10",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  78.99834003448487,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.100",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  95.44834003448487,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.101",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  111.89834003448487,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.102",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  128.34834003448486,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.103",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  144.79834003448488,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.104",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  161.2483400344849,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.105",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  177.6983400344849,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.11",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  194.14834003448487,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.12",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  210.59834003448486,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.13",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  227.04834003448485,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.14",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  243.49834003448484,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.15",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  259.94834003448483,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.16",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  276.3983400344848,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.17",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  292.8483400344848,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.18",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  309.2983400344848,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.19",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  325.7483400344848,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.2",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  342.1983400344848,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "Found.PrintPicker.Form.20",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  358.64834003448476,
+                                            "Width":  1016.59,
+                                            "Height":  16.450000000000003
+                                        },
+                                        {
+                                            "Id":  "VerticalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  382,
+                                            "Y":  62.548340034484866,
+                                            "Width":  17,
+                                            "Height":  294.45165996551515
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  206,
+                                            "Y":  357,
+                                            "Width":  176,
+                                            "Height":  17
+                                        }
+                                    ],
+                       "NativeTabOrder":  [
+
+                                          ]
+                   },
+                   {
+                       "Phase":  "persons-menu-selected",
+                       "Kind":  "HOST_SYNTHETIC",
+                       "WindowHandle":  20971982,
+                       "Dpi":  96,
+                       "ClientWidth":  282,
+                       "ClientHeight":  336,
+                       "FontFamily":  "Microsoft Sans Serif",
+                       "FontSize":  11,
+                       "WorkArea":  {
+                                        "Left":  0,
+                                        "Top":  0,
+                                        "Right":  1920,
+                                        "Bottom":  1032
+                                    },
+                       "PopupHandles":  [
+                                            21824212
+                                        ],
+                       "PopupStates":  [
+                                           {
+                                               "WindowHandle":  21824212,
+                                               "ClientWidth":  182,
+                                               "ClientHeight":  33,
+                                               "Dpi":  96,
+                                               "Left":  214,
+                                               "Top":  174,
+                                               "Width":  182,
+                                               "Height":  33,
+                                               "Fonts":  [
+                                                             {
+                                                                 "Kind":  "ContextMenu",
+                                                                 "FontFamily":  "Microsoft Sans Serif",
+                                                                 "FontSize":  11
+                                                             }
+                                                         ],
+                                               "Items":  [
+                                                             {
+                                                                 "Header":  "Копировать имя",
+                                                                 "IsEnabled":  true
+                                                             }
+                                                         ],
+                                               "FitsNativeWorkArea":  true
+                                           }
+                                       ],
+                       "DismissPopup":  true,
+                       "CloseId":  "",
+                       "Controls":  [
+                                        {
+                                            "Id":  "Found.Persons.Window",
+                                            "IsEnabled":  true,
+                                            "X":  0,
+                                            "Y":  0,
+                                            "Width":  298,
+                                            "Height":  375
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Input",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  10,
+                                            "Width":  176,
+                                            "Height":  22
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Items",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  34,
+                                            "Width":  176,
+                                            "Height":  250
+                                        },
+                                        {
+                                            "Id":  "HorizontalScrollBar",
+                                            "IsEnabled":  true,
+                                            "X":  10,
+                                            "Y":  265,
+                                            "Width":  172,
+                                            "Height":  17
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Find",
+                                            "IsEnabled":  true,
+                                            "X":  189,
+                                            "Y":  8,
+                                            "Width":  80,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.FindAll",
+                                            "IsEnabled":  true,
+                                            "X":  189,
+                                            "Y":  39,
+                                            "Width":  80,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Delete",
+                                            "IsEnabled":  true,
+                                            "X":  189,
+                                            "Y":  72,
+                                            "Width":  80,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Any",
+                                            "IsEnabled":  true,
+                                            "X":  208,
+                                            "Y":  104,
+                                            "Width":  48,
+                                            "Height":  16
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Every",
+                                            "IsEnabled":  true,
+                                            "X":  208,
+                                            "Y":  128,
+                                            "Width":  48,
+                                            "Height":  16
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Status",
+                                            "IsEnabled":  true,
+                                            "X":  8,
+                                            "Y":  288,
+                                            "Width":  266,
+                                            "Height":  14
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.OK",
+                                            "IsEnabled":  true,
+                                            "X":  122,
+                                            "Y":  304,
+                                            "Width":  75,
+                                            "Height":  23
+                                        },
+                                        {
+                                            "Id":  "Found.Persons.Cancel",
+                                            "IsEnabled":  true,
+                                            "X":  202,
+                                            "Y":  304,
+                                            "Width":  75,
+                                            "Height":  23
+                                        }
+                                    ],
+                       "NativeTabOrder":  [
+
+                                          ]
+                   }
+               ],
+    "NativeTabOrder":  [
+
+                       ],
+    "Fixture":  "HOST_SYNTHETIC real views/public ports; no SQL",
+    "MatchedLegacyRuntime":  false,
+    "VisualInspection":  "pending",
+    "Writes":  0,
+    "Lease":  "Global\\DocView.AgentAB.StandLease",
+    "BinarySnapshotOverride":  false,
+    "BinarySnapshotSource":  null
+}

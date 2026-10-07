@@ -1,5 +1,91 @@
 # B13 — текущая реализация и оставшиеся задачи
 
+## A-DEV-04: connected target/edit/save/delete — executor candidate
+
+[Assignment](agent-a-image-workflow-assignment.md) recorded before implementation,
+coordinator base0cab81e. Bounded metadata target browser, shared live SaveAll,
+supported stand same-image replacement, exact image-deletion/recovery desktop and
+cross-operation C1 admission are composed in the standalone root. Preparation
+shutdown handoff now also verifies full stand editing captures before releasing
+temporary output to the existing durable stage; source dirty state is not reset.
+Candidate `785f8e8ead675c4ea405fda384270decb21c50a2`; Release build passes,
+0warnings/errors. 28 new regression instances include actual-worker save/recovery
+and metadata deletion. Four connected local/UNC/lost-save/lost-delete GUI cases
+passed with actual normal root/observed decoder exits and retained source/canonical
+hashes. The final full unfiltered SQL/save result is 2169/2169 PASS, native exit0, zero failures/skips, 748.9s.
+An actual new-window idle-close reentrancy bug was fixed; one cold worker startup
+timeout remains unexplained, not claimed resolved by later successful starts.
+All49 B-reserved views/frozen support and native/browser/B14/DataAccess gates remain
+unchanged. [Handoff](../audits/agent-a-image-workflow-handoff.md) names checked
+source/results and remaining capabilities. B13.01/B13.02 stay InProgress;
+native master/full-original/file CAS, native merge/document/form deletion,
+production follow-ups, fresh-process recovery without originating trusted handle,
+SQL2008R2 runtime, large-save profiling and production parity remain open.
+
+## A-DEV-02: existing rendition / printed replacement desktop, 06.10.2026
+
+Reviewed C1 correction was accepted by the coordinator in
+[review](../audits/agent-a-recovery-retention-review-2026-10-06.md).
+The next [desktop assignment](agent-a-existing-rendition-desktop-assignment.md)
+is implemented at `940fe52f86d5b46705ae0e27c63beba326122d34`:
+local import into the actual complete receipt's document, first printed form,
+all-matching replacement, fresh explicit review and separate affected draft
+disposition, both MakeMain branches, exact unknown/reopen/completion retention.
+Existing C1 execution gate now also covers rendition/printed commands; no new
+save engine, journal, provider or native server access patterns.
+
+[Validation](agent-a-existing-rendition-desktop-validation.md) and
+[handoff](../audits/agent-a-existing-rendition-desktop-handoff.md) contain current
+counts/source and limitations. Final local/UNC GUI matrix is 14/14 with actual
+normal exits and retained source/canonical history; 27 new regression cases
+include real-worker paths. Full SQL/save opt-in suite passed 2135/2135, normal
+exit 0, zero failures/skips; discovery/TRX reconciled 2109+26=2135. Shared stand
+released at 2026-10-06 17:48:11 UTC. This is executor evidence for coordinator review,
+not whole B13 or production acceptance. Forms remain A-owned candidates.
+
+Historical A-DEV-02 remaining list is superseded by A-DEV-04 only for the supported
+stand target browser, full editing capture/replacement and image metadata deletion.
+Native full-original/master RPC, native merge/document/form deletion/follow-ups,
+large-save profiling, SQL2008R2 runtime and production parity remain open.
+Multiple old matching printed images are covered by pure group/proof guards,
+not a manufactured actual-worker legacy duplicate fixture. B13.01/B13.02 stay
+InProgress; no B14/browser or B whitelist expansion. Historical composition gaps
+below are superseded only for the explicitly connected current stand routes.
+
+## A-DEV-01: subset/remainder/copy desktop, 06.10.2026
+
+ADEV-R1 correction/review takes priority over further stages. The previous 14-case
+GUI and full test results below did not cover P→Q displacement; coordinator review
+returned CHANGES_REQUESTED. Current source and interleaved evidence are in the
+[retention correction handoff](../audits/agent-a-subset-recovery-retention-handoff.md).
+B13 remains InProgress and new forms remain A-owned pending coordinator review.
+
+C1 executor verification at `fc220bd`: 67/67 targeted, complete 16/16 local/UNC
+matrix and 2108/2108 full SQL/save tests; no failures/skips, normal exits and
+released stand. New writes cannot displace an unresolved ordinary/fax/subset
+result; exact completion plus explicit remainder disposition restores admission.
+This is submitted correction evidence, not coordinator acceptance.
+
+[Assignment](agent-a-b13-subset-desktop-assignment.md),
+[validation](agent-a-b13-subset-desktop-validation.md) and
+[handoff](../audits/agent-a-main-development-handoff.md) supersede the historical
+subset/remainder/copy composition gap below. A complete actual stand receipt opens
+its shared multi-page editor; a proper captured subset uses the existing save
+engine and independently owned remainder. Fresh original replacement review,
+explicit discard and separately leased lazy readonly copy are wired to actual
+windows. First/second unknown retain exact originating IDs, readonly reopen and
+existing explicit missing-group completion; image content is never resubmitted.
+Stand shutdown verifies a durable independent stage before volatile preparation
+handoff, with negative ownership and real-worker recovery regressions.
+
+Twenty-seven focused tests pass; final supervised local/UNC matrix passes 14/14
+with actual worker/source/exit checks. Full unfiltered evidence is recorded in
+the linked validation after execution. New forms are candidates for coordinator
+review, not added to B's whitelist. B13.01 and B13.02 remain **InProgress**:
+existing rendition/printed/deletion desktop completion, native full-original RPC,
+master merge/delete, native follow-ups, large-save performance, SQL2008R2 runtime
+and production parity are still open. No B14 or browser activation.
+
 ## B13-RD: exact-result recovery desktop, 06.10.2026
 
 [Concrete assignment](agent-a-b13-recovery-desktop-assignment.md) and
@@ -19,7 +105,7 @@ no generic journal scan or second handle store is introduced. A fresh process
 without a trusted originating handle has no recovery entry.
 
 This slice composes reviewed completion under existing DIV-132. It does not
-complete all B13 desktop routes: existing/subset/remainder/copy/printed/deletion
+complete all B13 desktop routes: existing/printed/deletion
 composition, native save/replacement/merge/contracts, optional native follow-ups,
 large-save profiling, SQL2008R2 runtime and production parity remain open.
 Both B13 registry rows remain InProgress. Historical evidence below remains
@@ -67,7 +153,11 @@ Work/message/navigation/forms remain unavailable in simulator composition rather
 than sending private stand IDs to native B04/B06/B11 ports. Production URL/hardware,
 SQL2008R2 runtime comparison and whole-stage production parity remain outstanding.
 
-## Актуальный остаток B13 (05.10.2026)
+## Исторический остаток B13 (05.10.2026)
+
+Этот список сохранён как история прежнего среза. Актуальные поддерживаемые
+stand-маршруты и оставшиеся gates перечислены в A-DEV-04 выше; прежние pending
+и переход к B14 ниже не являются текущим заданием или разрешением координатора.
 
 Этап всё ещё InProgress, фаза логики. Исторические срезы ниже не заменяют этот
 список и не означают functional/production parity.

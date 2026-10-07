@@ -1,0 +1,161 @@
+{
+    "RawExceptionMessagesOrCommandLinesCommitted":  false,
+    "FailureReceipts":  [
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "first",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T06:56:25.7123886Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "second",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T06:58:08.2157184Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "third",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:00:55.7579479Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "fourth",
+                                "Stage":  "acquire-preflight",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:02:52.0495330Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "fifth",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:03:53.4664491Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "sixth",
+                                "Stage":  "scenario",
+                                "FailureType":  "HostException",
+                                "ObservedUtc":  "2026-10-07T07:06:37.1051366Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "seventh",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:09:13.9862062Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "eighth",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:12:27.9878639Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "ninth",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:13:53.9056491Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "tenth",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:15:27.2165099Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "eleventh",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:17:56.7924743Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "twelfth",
+                                "Stage":  "acquire-preflight",
+                                "FailureType":  "MethodInvocationException",
+                                "ObservedUtc":  "2026-10-07T07:20:03.9398857Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "thirteenth",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:21:56.6179365Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "before",
+                                "Attempt":  "fourteenth",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:24:55.4686635Z",
+                                "PrivateOriginalsRetained":  true,
+                                "AcceptedFinalBaseline":  false
+                            },
+                            {
+                                "Mode":  "after-e3",
+                                "Attempt":  "first",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:31:01.6735338Z",
+                                "PrivateOriginalsRetained":  true,
+                                "Accepted":  false
+                            },
+                            {
+                                "Mode":  "after-e3",
+                                "Attempt":  "second",
+                                "Stage":  "scenario",
+                                "FailureType":  "RuntimeException",
+                                "ObservedUtc":  "2026-10-07T07:34:08.8514872Z",
+                                "PrivateOriginalsRetained":  true,
+                                "Accepted":  false
+                            }
+                        ],
+    "KnownCorrections":  [
+                             "PowerShell NullString for true null File.Replace backup path, new regression15 PASS",
+                             "Console-free finite compiler and git query processes; exact owned initial conhost cleanup before admission",
+                             "Typed transient inventory wait before actions with unchanged strict guard",
+                             "Fresh scenario directory kept separate from admission wait receipt",
+                             "Proper owner dispatcher for queued native models; Types format for TypeSelection",
+                             "Visible synthetic owner and native window-scoped Tab",
+                             "Tooltip screenshot ordering before owner screenshot; ordinary tooltip lifetime retained"
+                         ],
+    "AssertionsWeakened":  false,
+    "UnexpectedBaselineClippingIsComparisonInput":  true,
+    "FinalNativeStillPending":  true
+}

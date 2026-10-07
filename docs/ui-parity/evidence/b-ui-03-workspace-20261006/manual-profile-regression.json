@@ -1,0 +1,22 @@
+{
+    "Before":  {
+                   "MessagePlacement":  2,
+                   "MessagesVisible":  false,
+                   "LeftFraction":  0.2897489539748954,
+                   "TreeHeight":  183,
+                   "ListMessageHeight":  48,
+                   "SideMessageWidth":  160,
+                   "BottomMessageHeight":  120
+               },
+    "AfterWhole":  {
+                       "MessagePlacement":  2,
+                       "MessagesVisible":  false,
+                       "LeftFraction":  0.28556485355648537,
+                       "TreeHeight":  183,
+                       "ListMessageHeight":  48,
+                       "SideMessageWidth":  160,
+                       "BottomMessageHeight":  120
+                   },
+    "AcrossRuns":  "NOT_IDENTICAL_MANUAL_STATE; regression only",
+    "WithinRun":  "native drag changed fraction, profile persisted and reopened within .01; manual heights/widths within 2; default and minimum protections unchanged"
+}

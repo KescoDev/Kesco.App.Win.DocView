@@ -20,6 +20,9 @@ public interface IDocumentPropertySelectionInteraction
     Task OpenDocumentAsync(DocumentReadContext context, int documentId, CancellationToken token);
     /// <summary>Resolves at most one type and two audit employee names; no whole-directory read or implicit recent-use write.</summary>
     Task<DocumentPropertyLabels> ReadLabelsAsync(DocumentPropertySnapshot original, int typeId, CancellationToken token);
+    /// <summary>Shows captured local audit facts until actual closure; false explicitly denotes an unavailable host capability.</summary>
+    /// <remarks>Cancellation dismisses the owned card and waits closure. No employee/profile/directory query is authorized by this port.</remarks>
+    Task<bool> ShowAuditAsync(DocumentPropertyAuditCard card, CancellationToken token) => Task.FromResult(false);
 }
 
 /// <summary>Property editor selection/display commands, retaining their lifetime and state in portable MVVM.</summary>
@@ -60,6 +63,10 @@ public sealed partial class DocumentPropertiesViewModel
     public AsyncUiCommand OpenDocumentCommand { get; private set; } = null!;
     /// <summary>Loads visible type/audit captions without initiating a property save or reading all employees.</summary>
     public AsyncUiCommand LoadLabelsCommand { get; private set; } = null!;
+    /// <summary>Opens the original creator's captured local audit facts, without reading a profile or writing metadata.</summary>
+    public AsyncUiCommand CreatorCardCommand { get; private set; } = null!;
+    /// <summary>Opens the original editor's captured local audit facts, sharing the property's owned selection lifetime.</summary>
+    public AsyncUiCommand EditorCardCommand { get; private set; } = null!;
 
     /// <summary>View reports only date-parser validity; business date/range/confirmation rules remain in Domain/Application.</summary>
     public void SetDateInputError(bool invalid)
@@ -94,5 +101,18 @@ public sealed partial class DocumentPropertiesViewModel
             if (ReferenceEquals(original, Original) && TypeId == capturedType)
             { TypeCaption = labels.TypeCaption; CreatorCaption = labels.CreatorCaption; EditorCaption = labels.EditorCaption; }
         }, token), logger, _ => selection is not null && !stopping && !IsBusy && Original is not null);
+        AsyncUiCommand Card(bool creator) => new((_, token) => Select(async ct =>
+        {
+            var original = Original!;
+            int employeeId = creator ? original.SavedBy : original.ModifiedBy;
+            string caption = creator ? CreatorCaption : EditorCaption;
+            var card = new DocumentPropertyAuditCard(DocumentId, employeeId,
+                string.IsNullOrWhiteSpace(caption) ? $"#{employeeId}" : caption, creator,
+                creator ? original.SavedAt : original.ModifiedAt);
+            bool displayed = await selection!.ShowAuditAsync(card, ct); ct.ThrowIfCancellationRequested();
+            if (!displayed && !stopping) Status = "Локальная карточка недоступна. Внешний профиль не подключён.";
+        }, token), logger, _ => selection is not null && !stopping && !IsBusy && Original is { } original &&
+            (creator ? original.SavedBy : original.ModifiedBy) > 0);
+        CreatorCardCommand = Card(true); EditorCardCommand = Card(false);
     }
 }

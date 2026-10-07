@@ -1,0 +1,86 @@
+{
+    "ProductSourceSha":  "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
+    "ToolCaptureSourceSha":  "953b57ce73e78a34faf7c0eb2b790633cb041634",
+    "WpfSha256":  "CC7435183FA347AE3FA449C8E9D6F72C2A71EA3689B4193A89B9CD5C43D1543E",
+    "ExactCommittedSourceBuildPassed":  true,
+    "BuildWarnings":  0,
+    "BuildErrors":  0,
+    "ProbeBinarySourceIdInRawReceipt":  "0407fa5",
+    "ResolvedExactFullCommit":  "0407fa5f39f47eaf7d21ee50a175c48e2660e7f5",
+    "TrackedDirtyPathsAtCapture":  [
+                                       "docs/ui-parity/integration-exclusions.csv",
+                                       "docs/ui-parity/integration-exclusions.md"
+                                   ],
+    "ProductAndToolsCleanAtCapture":  true,
+    "OnlyCoordinatorDocsMergedAfterProduct":  true,
+    "PortableTestedSource":  "ffb42b042f5276c443024f0d4a873b40b0acc42d",
+    "PortableSourcesStillUnchanged":  true,
+    "FinalDetachedCases":  12,
+    "FinalTooltipSurfaceWrappingVerified":  true,
+    "RasterKind":  "SIMULATED_LAYOUT; tooltip prototypes measured without opening a native popup",
+    "ExistingImmutableRasterCommit":  "fe5f3187cbb4981d44b54826b8852529fb072175",
+    "ReusedAfterRasterHashes":  [
+                                    {
+                                        "Name":  "catalog-share-long.png",
+                                        "Sha256":  "116FB0177105E6C3792BD82373FA8874363F1079595D13C83784155F01C1B630",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "decision-prompt-long.png",
+                                        "Sha256":  "2E6D08B1FAA79EC1B06950BBCC97CCED286E1087EACE59C12707037FFADE0DE9",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "decision-review-long.png",
+                                        "Sha256":  "437404C03C344A392EA96206486CCDA42BF9838D99185266560AA55E6E487434",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "document-type-status.png",
+                                        "Sha256":  "3A1E911797BA241B337DA3484E67029E45DC82ECE91926967B80A1DF9802F374",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "folder-delete-long.png",
+                                        "Sha256":  "4FFA4E34B0CA3282BFFD6FF943AFBA9E27719C013914270E72E5AD26930849A7",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "folder-move-minimum.png",
+                                        "Sha256":  "5FC2547F1794FC73C6845275C5744D01D8D68B4E4964FDFD59A9CA90E9B6C976",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "folder-rule-apply-minimum.png",
+                                        "Sha256":  "293C716E9EB4AEF2CBDE7F19870AC4E3B36E5752E0FC14A9DA53E81EE8C5CFAB",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "folder-rule-editor-minimum.png",
+                                        "Sha256":  "811026FEDC4EC15CD15B4F73B6807E7D648EA038F8FA710C2E34E7431E10D4DB",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "folder-rules-minimum.png",
+                                        "Sha256":  "F796E6844328D58A493938D055AC58F15F6B1338308923CD8A91474B37020487",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "shared-access-minimum.png",
+                                        "Sha256":  "B06B20C0D0EBB6FAAE8F7C5E987E8ADEEA0581450B8D30DC6CF587574A9E0568",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "source-search-minimum.png",
+                                        "Sha256":  "ABEE78CE214210544B556137FC34DE7FBA65E97981717E7BDB5490EB908851C3",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    },
+                                    {
+                                        "Name":  "type-selection-status.png",
+                                        "Sha256":  "E5EF55EA8F0427AB06CC1A7B9D0E4EA4C69D9510508C7792EFD38CF7C52594E5",
+                                        "MatchesPreviouslyInspectedPinnedRaster":  true
+                                    }
+                                ],
+    "Earlier0407SnapshotQualifier":  "First diagnostic snapshot preceded an XML comment edit only; exact candidate-0407fa5-exact was rebuilt and separately validated",
+    "NativeFinalProductAcceptance":  false
+}

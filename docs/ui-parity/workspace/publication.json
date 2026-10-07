@@ -1,0 +1,18 @@
+{
+    "Task":  "B-UI-03",
+    "PublishedPackageCommit":  "5d3c17a97655e7a3c87b43e5f093107330d2308f",
+    "VerifiedOwnRemoteHead":  "5d3c17a97655e7a3c87b43e5f093107330d2308f",
+    "VerifiedUtc":  "2026-10-06T20:43:34.1988336Z",
+    "Branch":  "codex/agent-b-legacy-ui",
+    "Remote":  "origin",
+    "EvidenceCommit":  "f0c661bb099907029cb563f138022db7e5475716",
+    "ProductCheckpoint":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+    "ReportReviewUrl":  "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/5d3c17a97655e7a3c87b43e5f093107330d2308f/docs/ui-parity/workspace/handoff.md",
+    "OrdinaryPush":  true,
+    "ForcePush":  false,
+    "OtherBranchesChanged":  false,
+    "Status":  "PUBLISHED_OWN_BRANCH_READY_FOR_COORDINATOR_REVIEW",
+    "FullLegacyParity":  false,
+    "ExactPngExclusions":  172,
+    "FreshGuiAfterDocsOnly":  "Not repeated; actual tested sources and failures preserved"
+}

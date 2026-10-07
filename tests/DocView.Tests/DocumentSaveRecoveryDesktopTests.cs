@@ -20,7 +20,7 @@ public sealed class DocumentSaveRecoveryDesktopTests
         interaction.CancelSave = true; await root.SaveLocalCommand.ExecuteAsync(); Assert.Same(captured, root.LastSaveResult);
         await root.ReopenCommand.ExecuteAsync(); Assert.Same(captured, root.LastSaveResult);
         await root.RecoverCommand.ExecuteAsync();
-        Assert.Same(captured, interaction.Recovered); Assert.Equal(2, interaction.Saves); Assert.Equal(1, interaction.Reopens);
+        Assert.Same(captured, interaction.Recovered); Assert.Equal(1, interaction.Saves); Assert.Equal(1, interaction.Reopens);
         Assert.Equal(1, interaction.Recoveries);
     }
 

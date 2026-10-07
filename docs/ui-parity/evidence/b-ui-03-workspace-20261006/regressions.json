@@ -1,0 +1,32 @@
+[
+    {
+        "Artifact":  "b-ui-03-regressions.trx",
+        "Sha256":  "70B37EA29A733916C99C0C4DF31ABF99E3E0EF472A79500F8B3FC700B73CA60E",
+        "Counters":  {
+                         "Total":  84,
+                         "Executed":  84,
+                         "Passed":  84,
+                         "Failed":  0,
+                         "NotExecuted":  0,
+                         "Error":  0,
+                         "Timeout":  0
+                     },
+        "RawTrxCommitted":  false,
+        "TestedSource":  "7291a63ee76e4674df08b627dc932c387838c126"
+    },
+    {
+        "Artifact":  "b-ui-03-message-final.trx",
+        "Sha256":  "74047366B6A5C53DFA90D8AB7D6DAD7B396861F7862E6428EA7F403AD4AD40BC",
+        "Counters":  {
+                         "Total":  12,
+                         "Executed":  12,
+                         "Passed":  12,
+                         "Failed":  0,
+                         "NotExecuted":  0,
+                         "Error":  0,
+                         "Timeout":  0
+                     },
+        "RawTrxCommitted":  false,
+        "TestedSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392"
+    }
+]

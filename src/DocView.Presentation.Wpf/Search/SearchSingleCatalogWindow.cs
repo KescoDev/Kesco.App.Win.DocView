@@ -19,7 +19,7 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
 {
     private readonly LookupViewModel controller;
     private readonly ListBox list = new() { DisplayMemberPath = nameof(LookupEntry.Caption) };
-    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };
     private readonly Button ok = new() { Content = "OK", IsDefault = true };
     private readonly TaskCompletionSource<IReadOnlyDictionary<string, string>?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IReadOnlyDictionary<string, string>? result;
@@ -41,17 +41,17 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
         var panel = new Canvas { Width = width, Height = 176, Background = SystemColors.ControlBrush }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int w, int h, string id)
         { control.Width = w; control.Height = h; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
-        Put(list, 8, 8, accounting ? 270 : 358, 120, "Found.SingleCatalog.Items");
+        Put(list, 8, 8, accounting ? 270 : 358, 104, "Found.SingleCatalog.Items");
         var rowStyle = new Style(typeof(ListBoxItem));
         rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id)) { StringFormat = "Found.SingleCatalog.Item.{0}" }));
-        list.ItemContainerStyle = rowStyle;
+        CompletedDialogVisuals.FullCaption(rowStyle, nameof(LookupEntry.Caption)); list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(list, true);
-        Put(status, 8, 130, width - 16, 14, "Found.SingleCatalog.Status");
+        Put(status, 8, 114, width - 16, 26, "Found.SingleCatalog.Status");
         Put(ok, width - 160, 144, 75, 23, "Found.SingleCatalog.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, width - 80, 144, 75, 23, "Found.SingleCatalog.Cancel");
-        var menu = new ContextMenu(); list.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; list.ContextMenu = menu;
         AddPage("Предыдущая страница", -1); AddPage("Следующая страница", 1);
         var refresh = new MenuItem { Header = "Обновить" }; menu.Items.Add(refresh);
         refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy) await controller.SearchAsync(""); };

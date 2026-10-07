@@ -15,11 +15,17 @@ internal sealed partial class DocumentSaveStandDesktop
     private DocumentSaveRecoveryWindow? recoveryWindow;
     private int responseLost;
 
-    /// <summary>Existing simulator seam loses one response after canonical publication; normal/native startup never installs it.</summary>
+    /// <summary>Existing simulator seam loses one explicitly selected response after canonical publication; native startup never installs it.</summary>
     private Task LoseOneResponseAsync(StandSaveFaultPoint point, Guid operationId, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (point == StandSaveFaultPoint.CatalogPublished && Interlocked.Exchange(ref responseLost, 1) == 0)
+        bool selected = recoveryDemo || subsetResponseLoss == SubsetResponseLoss.First && subsetFirstActive ||
+            subsetResponseLoss == SubsetResponseLoss.Second && subsetSecondActive ||
+            renditionResponseLoss && renditionOperation == operationId || workflowResponseLoss == WorkflowResponseLoss.Save && workflowSaving;
+        if (point == StandSaveFaultPoint.ImageDeleteAfterPublish && workflowResponseLoss == WorkflowResponseLoss.Delete &&
+            workflowDeletingOperation == operationId && Interlocked.Exchange(ref responseLost, 1) == 0)
+            throw new IOException("Injected standalone lost deletion response.");
+        if (point == StandSaveFaultPoint.CatalogPublished && selected && Interlocked.Exchange(ref responseLost, 1) == 0)
             throw new IOException("Injected standalone lost response.");
         return Task.CompletedTask;
     }
@@ -39,14 +45,31 @@ internal sealed partial class DocumentSaveStandDesktop
         {
             window = new(model, logging) { Owner = owner }; recoveryWindow = window;
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
-            return model.HasCurrentResult ? model.Result : null;
+            var observed = model.HasCurrentResult ? model.Result : null;
+            ObserveSubsetRecovery(original, observed);
+            if (observed?.IsComplete == true) await RefreshCommittedContentAsync(observed, token);
+            return observed;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
-        { return model.HasCurrentResult ? model.Result : null; }
+        {
+            var observed = model.HasCurrentResult ? model.Result : null;
+            ObserveSubsetRecovery(original, observed); return observed;
+        }
         finally
         {
-            if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
-            recoveryWindow = null;
+            // Capture actual first/local/fax recovery before failed close can prevent its return.
+            // A pinned second belongs to the remainder owner and must never replace the root's first handle.
+            try
+            {
+                var observed = model.HasCurrentResult ? model.Result : null;
+                ObserveSubsetRecovery(original, observed);
+                if (saveObservation?.OperationId == original.OperationId && observed is not null) saveObservation = observed;
+            }
+            finally
+            {
+                if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
+                recoveryWindow = null;
+            }
         }
     }
 
@@ -58,7 +81,14 @@ internal sealed partial class DocumentSaveStandDesktop
         var decision = await PrepareShutdownAsync(token);
         if (!decision.Allowed) return false;
         stopping = true; Changed?.Invoke(this, EventArgs.Empty);
-        await DrainRuntimeAsync();
+        try { await DrainRuntimeAsync(); }
+        catch
+        {
+            // An early proof/ownership refusal must preserve exact-result recovery, not strand the live coordinator behind a UI flag.
+            stopping = runtime?.IsOperational != true;
+            if (!stopping && host is null) host = CreateEditingHost(runtime!);
+            Changed?.Invoke(this, EventArgs.Empty); throw;
+        }
         stopping = false;
         await InitializeAsync(token);
         return true;
@@ -67,6 +97,9 @@ internal sealed partial class DocumentSaveStandDesktop
     /// <summary>Closes actual views and drains borrowed service users before their owners; failed disposal remains explicitly retryable.</summary>
     private async Task DrainRuntimeAsync()
     {
+        await DrainImageWorkflowViewsAsync();
+        if (renditionWindow is not null) { await renditionWindow.CloseOwnedAsync(); renditionWindow = null; }
+        await DrainSubsetViewsAsync();
         if (recoveryWindow is not null) { await recoveryWindow.CloseOwnedAsync(); recoveryWindow = null; }
         foreach (var window in saveWindows.ToArray()) { await window.CloseOwnedAsync(); saveWindows.Remove(window); }
         if (faxEditor is not null) { await faxEditor.CloseOwnedAsync(); faxEditor = null; }

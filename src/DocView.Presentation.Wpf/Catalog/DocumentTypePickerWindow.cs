@@ -29,7 +29,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
         this.controller = controller; Title = "Выбор типа документа"; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Lookup.TypePicker.Window");
-        var layout = new Grid { Width = 538, Height = 471 }; layout.RowDefinitions.Add(new() { Height = new GridLength(40) }); layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.RowDefinitions.Add(new() { Height = new GridLength(48) }); Content = layout;
+        var layout = new Grid { Width = 538, Height = 471 }; layout.RowDefinitions.Add(new() { Height = new GridLength(40) }); layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.RowDefinitions.Add(new() { Height = GridLength.Auto }); Content = layout;
         var filterPanel = new Grid(); layout.Children.Add(filterPanel); filterPanel.Children.Add(new TextBlock { Text = "Фильтр:", Margin = new Thickness(8, 10, 0, 0), VerticalAlignment = VerticalAlignment.Top });
         filter = new TextBox { Height = 20, Width = 184, MaxLength = 300, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(64, 8, 0, 0) }; AutomationProperties.SetAutomationId(filter, "Lookup.TypePicker.Filter"); filterPanel.Children.Add(filter);
         filter.TextChanged += async (_, _) => { if (!changing && !closing) await controller.SearchAsync(filter.Text); };
@@ -44,9 +44,9 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
         similar = List("Lookup.TypePicker.Similar", "Lookup.TypePicker.Synonym", DocumentTypeLookupSection.Similar); var similarGroup = Group("Похожие типы", similar, DocumentTypeLookupSection.Similar); Grid.SetRow(similarGroup, 3); related.Children.Add(similarGroup);
         descendantsCheck.Checked += (_, _) => { if (!changing) controller.IncludeDescendants = true; }; descendantsCheck.Unchecked += (_, _) => { if (!changing) controller.IncludeDescendants = false; };
         similarCheck.Checked += (_, _) => { if (!changing) controller.IncludeSimilar = true; }; similarCheck.Unchecked += (_, _) => { if (!changing) controller.IncludeSimilar = false; };
-        var footer = new Grid(); Grid.SetRow(footer, 2); layout.Children.Add(footer);
-        status = new TextBlock { Margin = new Thickness(8, 2, 171, 2), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }; AutomationProperties.SetAutomationId(status, "Lookup.TypePicker.Status"); footer.Children.Add(status);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 13, 3, 12) }; footer.Children.Add(buttons);
+        var footer = new Grid(); footer.RowDefinitions.Add(new() { Height = GridLength.Auto }); footer.RowDefinitions.Add(new() { Height = new GridLength(36) }); Grid.SetRow(footer, 2); layout.Children.Add(footer);
+        status = new TextBlock { Margin = new Thickness(8, 2, 8, 2), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }; CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "Lookup.TypePicker.Status"); footer.Children.Add(status);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 3, 7) }; Grid.SetRow(buttons, 1); footer.Children.Add(buttons);
         apply = Action("OK", "Lookup.TypePicker.Apply", () => { result = controller.BuildChoice(); Close(); return Task.CompletedTask; }); apply.IsDefault = true; buttons.Children.Add(apply);
         var cancel = Action("Отмена", "Lookup.TypePicker.Cancel", () => { Close(); return Task.CompletedTask; }); cancel.IsCancel = true; cancel.Margin = new Thickness(10, 0, 0, 0); buttons.Children.Add(cancel);
         if (!showSearchOptions) descendantsCheck.Visibility = similarCheck.Visibility = Visibility.Collapsed;
@@ -56,7 +56,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
     {
         var list = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), BorderThickness = new Thickness(1) }; AutomationProperties.SetAutomationId(list, id); TypeSelectionWindow.Virtualize(list);
         var style = new Style(typeof(ListBoxItem)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id)) { StringFormat = rowPrefix + ".{0}" }));
-        style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption)))); list.ItemContainerStyle = style;
+        style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption)))); CompletedDialogVisuals.FullCaption(style, nameof(LookupEntry.Caption)); list.ItemContainerStyle = style;
         list.SelectionChanged += async (_, _) => { if (!changing && !closing && list.SelectedItem is LookupEntry item) await controller.SelectAsync(item, section); };
         list.MouseDoubleClick += async (_, _) =>
         {

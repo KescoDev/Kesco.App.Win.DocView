@@ -171,6 +171,16 @@ public interface IDocumentSavePreparation
 /// <summary>Closed archive Temp lease; staging registers its operation ownership before creating physical files.</summary>
 public sealed record DocumentSaveStage(Guid Token, int ArchiveId, DocumentSaveArtifact Artifact);
 
+/// <summary>Read-only physical proof that an exact independently owned stage survives temporary preparation shutdown.</summary>
+/// <remarks>The explicit stand staging adapter implements this for the shutdown handoff. Verification
+/// must check sealed durable ownership/content and captured token without copying, dispatching or cleanup.
+/// Caller owns the finite cancellable task. Implementing this grants no native save or DB authority.</remarks>
+public interface IDocumentSaveStageVerifier
+{
+    /// <summary>Rejects missing, altered or mismatched durable stage evidence before any temporary lease is released.</summary>
+    Task VerifyAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token);
+}
+
 /// <summary>Exclusive archive staging without arbitrary paths in Application or guesses during cleanup.</summary>
 /// <remarks>Root comes from the trusted archive catalog. Stage copies with bounded buffers, verifies bytes/hash,
 /// closes streams before return and durably registers ownership. Unknown dispatch retains staged/prepared files.

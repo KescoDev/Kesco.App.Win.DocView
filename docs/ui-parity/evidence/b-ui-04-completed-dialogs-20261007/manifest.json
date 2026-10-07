@@ -1,0 +1,530 @@
+{
+    "Task":  "B-UI-04",
+    "Product":  "651c11c597447a40b71d83008df420515fe89bf0",
+    "Assignment":  "4ad341e5e4eb07ecdfc803c47059d31c038ba671",
+    "BaselineBinarySource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+    "BaselineAllSrcIdenticalToAssignment":  true,
+    "BaselineTrackedTreeDirtyDuringCapture":  true,
+    "MatchedLegacyRuntime":  false,
+    "LegacyStatus":  "SOURCE_REFERENCE_ONLY",
+    "Dpi":  96,
+    "InspectedImages":  64,
+    "Images":  [
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/access-full-row.png",
+                       "Run":  "before-main",
+                       "Sha256":  "6BCE70E48A86450A9AAB5240AA9144E7B4140FD3E50C52F0EED5E27DFECD8A69",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/access-readonly-row.png",
+                       "Run":  "before-main",
+                       "Sha256":  "17C84DB6516B6594BF6F8AED1C1E334A8C5A504942B69F5112105924E6E0DE30",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/employees-hints-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "0D06144A7F4D9E3ABBCF6B8F70B55A8E2C26FB1886455A93595EA7274F468555",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/employees-hints.png",
+                       "Run":  "before-main",
+                       "Sha256":  "EFD4E0D427DE4A59E3D0AF4ECE3D29C82D2D0D832CA4A64D771610C75303860D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/move-minimum.png",
+                       "Run":  "before-main",
+                       "Sha256":  "CFE958835E7B31EBE66AFE17A4C944538DE901D0AD438E57FE6943F9BC28912B",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/persons-hints-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "5E43AF1AC60805C7CD91CEEB4FEAC6445EA400BB788F657AB9A498849B3AC16D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/persons-hints.png",
+                       "Run":  "before-main",
+                       "Sha256":  "837560933592EF92DA1352917162E6769F837C36A06839CFE6B420DBAF73025D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/persons-menu-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "9F4A7AE30FC179008C1F2307DB9EB885FD385A313A0C1580C91672B76BCDAC19",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/persons-menu.png",
+                       "Run":  "before-main",
+                       "Sha256":  "0C0D39B399E1733789A9EBADA54A391B726AD558FB090949FB6AADA4FE7A72F1",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/printed-menu-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "EBBDD3551EA40CD7139CA5EA8B30DAA1DB33AF9D500D55B7B2B7F26203359140",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/printed-menu.png",
+                       "Run":  "before-main",
+                       "Sha256":  "7E2887E7CAC7FF3B11687B1DDC6A4ED22FD6E158D735DCEFB434D01614574B1D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/printed-minimum.png",
+                       "Run":  "before-main",
+                       "Sha256":  "7E2887E7CAC7FF3B11687B1DDC6A4ED22FD6E158D735DCEFB434D01614574B1D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/queryname-validation.png",
+                       "Run":  "before-main",
+                       "Sha256":  "1ECA4F9A4CF42AE0D647CE18F721C904DF843894C2A5CF2B20FFD6E22DCEDB4E",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/rules-long-minimum.png",
+                       "Run":  "before-main",
+                       "Sha256":  "B2262A67A539C931DCE2133AC3BEC185CE78FF66B7305E6C8A09426BD6C7E521",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/saveas-long.png",
+                       "Run":  "before-main",
+                       "Sha256":  "08487FC4BA9EB34B19F1A496CD65CBF3071E1B70E6A3A54BB5A55829F5B7E9D5",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/saveas-menu-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "50738E743D5563585B3EC4ADEAF1E73C4C4F422100A5FD0C31C9A9F1A350F203",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/saveas-menu.png",
+                       "Run":  "before-main",
+                       "Sha256":  "71C8A2A6AFF508805BBF455EA52C926ED37D7838BC96C7746B01147870B0D64C",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/saveas-validation.png",
+                       "Run":  "before-main",
+                       "Sha256":  "72E785B785E7CF2CDAE4FE230781EE87BCFAB26E537F13C1E846E1864C3B0F2C",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/singlecatalog-long.png",
+                       "Run":  "before-main",
+                       "Sha256":  "3408DEE79F8EF1E01DF6203E7AA5E9A81297520C055A63CC3416B7FD992548E0",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/singlecatalog-menu-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "FF1978964E335ACC61C8DE81063BDFE96FD6033BE9CD94A09D14CCBC0B5E8DE6",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/singlecatalog-menu.png",
+                       "Run":  "before-main",
+                       "Sha256":  "09899EA6D5444CF01B18AD264B874DB18647AF12CF3FCE763E6BC2ED0FA93A28",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/storage-long.png",
+                       "Run":  "before-main",
+                       "Sha256":  "1C81F419B50B549395403E58BB6BD11DAB41A91E975C99757D9BE28A4A0B2ABC",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/storage-menu-popup.png",
+                       "Run":  "before-main",
+                       "Sha256":  "6DE6F9B7366C904920E77477C844A1F3F3178D6482F35C9436CC3CDD3233C938",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/storage-menu.png",
+                       "Run":  "before-main",
+                       "Sha256":  "E3D424475CFB37B00F61CEF45235C533C944279276ABF9CAD55D747B8EB35052",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/storage-unavailable.png",
+                       "Run":  "before-main",
+                       "Sha256":  "A3061B5DE81E5AC882171142BB94FDEF9F84A1ADC297E4D3969AE5B397991111",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/persons-menu-selected-popup.png",
+                       "Run":  "before-extra",
+                       "Sha256":  "7C374199DC3AA00E2DFAA1B513B759FEFFC1C2002ED3C40F076D33A209F099B5",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/persons-menu-selected.png",
+                       "Run":  "before-extra",
+                       "Sha256":  "4B7CF2FD01F20444B4D0A9C6538AC77126C81EAFE10B89EC1239CFDA9B8007A0",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/printed-source.png",
+                       "Run":  "before-extra",
+                       "Sha256":  "C06B993776F77B96481BDB7D20B75746C4A7034EF3CB80D9AC3FCD4144E76549",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/storage-empty.png",
+                       "Run":  "before-extra",
+                       "Sha256":  "D2BBD682216930D067FF3D93B0905F7417EBD5738C85554EFBD813E5A40B74AD",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/access-full-row.png",
+                       "Run":  "after-main",
+                       "Sha256":  "CC5848099E6988CB6176FA11D66D2F0E3EBBA246393F0731F927F0CEEAFCE0C3",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/access-readonly-row.png",
+                       "Run":  "after-main",
+                       "Sha256":  "C48FA5CD37A5882E6F73022D05598F65F8BA01B7CF9FFED1A6F7C46139929C9F",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/employees-hints-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "0D06144A7F4D9E3ABBCF6B8F70B55A8E2C26FB1886455A93595EA7274F468555",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/employees-hints.png",
+                       "Run":  "after-main",
+                       "Sha256":  "EFD4E0D427DE4A59E3D0AF4ECE3D29C82D2D0D832CA4A64D771610C75303860D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/move-minimum.png",
+                       "Run":  "after-main",
+                       "Sha256":  "77C1A9D6FADE4AEB44060FBF54C9A82F38DB9C0160B649B80C31769064ABDCD7",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/persons-hints-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "5E43AF1AC60805C7CD91CEEB4FEAC6445EA400BB788F657AB9A498849B3AC16D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/persons-hints.png",
+                       "Run":  "after-main",
+                       "Sha256":  "EE23088C9AE4A007A5174DA02E2D1941CB306CA7DE18086A428D77A353AC7FA4",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/persons-menu-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "E74922DBF170AFC94A43465F937BE5827D08DA59C9D05ABF92047519F33DB691",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/persons-menu.png",
+                       "Run":  "after-main",
+                       "Sha256":  "0C0D39B399E1733789A9EBADA54A391B726AD558FB090949FB6AADA4FE7A72F1",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/printed-menu-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "06D6B3DD30283016C8D7A760FA1424322BD152E7AA03C0FAA4A4A00CD54D22C9",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/printed-menu.png",
+                       "Run":  "after-main",
+                       "Sha256":  "19EB112DFA699A284123D737213448B6C92979D8652FA93B01EF8812497E518E",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/printed-minimum.png",
+                       "Run":  "after-main",
+                       "Sha256":  "19EB112DFA699A284123D737213448B6C92979D8652FA93B01EF8812497E518E",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/queryname-validation.png",
+                       "Run":  "after-main",
+                       "Sha256":  "D30FCBC4AD303C4DA6B3D4A2AF218069573A52A21090860CED9F4E20198CF81B",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/rules-long-minimum.png",
+                       "Run":  "after-main",
+                       "Sha256":  "B2262A67A539C931DCE2133AC3BEC185CE78FF66B7305E6C8A09426BD6C7E521",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/saveas-long.png",
+                       "Run":  "after-main",
+                       "Sha256":  "D2ABFED342D9F38B663F8AF205337E2237154732FD09D30040E906B749480031",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/saveas-menu-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "C21D102A633E32B18061E6A67677760F36DFA91AB38F0AC6D9625CEF3D75EA5D",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/saveas-menu.png",
+                       "Run":  "after-main",
+                       "Sha256":  "CC8F5B1FA72BE59697BF6339878AD50004D899361B7A51C9F26A917CE626972E",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/saveas-validation.png",
+                       "Run":  "after-main",
+                       "Sha256":  "C81E0711B280355AC79003EAEDA6DB374E9ED6CC4E0E24A8F71F17593DC7B71F",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/singlecatalog-long.png",
+                       "Run":  "after-main",
+                       "Sha256":  "7B50153368B17878E48E9F818E3EA495FEE33217F0E29D39E61F0AF9B606569A",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/singlecatalog-menu-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "92E590E99A09DBB6EA38700971CCEDA52ACF7B826ADFD8C54E68D263E54A8183",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/singlecatalog-menu.png",
+                       "Run":  "after-main",
+                       "Sha256":  "4B04B9E587B04E8B63149171A9824D4705F559881D44A709AA71B4636548F4BC",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/storage-long.png",
+                       "Run":  "after-main",
+                       "Sha256":  "25BD424F39EBF229B9FC357EA963260119AAD5F5450390255DF6ADF17042A053",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/storage-menu-popup.png",
+                       "Run":  "after-main",
+                       "Sha256":  "931E9066BA39982C6D76E353C8DD417427B6AC9A08FBFD968F5611FFF7181766",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/storage-menu.png",
+                       "Run":  "after-main",
+                       "Sha256":  "A75CC4FE93BFC3A9FA5E8D504AC563D8057D886A89E314A962F2640DA2E7C7DB",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/storage-unavailable.png",
+                       "Run":  "after-main",
+                       "Sha256":  "A7AA40AD01C040D1948AA989D372D74DB96F0D0BD535920B61E0CA2CEB45B07B",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/persons-menu-selected-popup.png",
+                       "Run":  "after-extra",
+                       "Sha256":  "3B1F513DB9678897FFC785D0A53DAC1C6605C1090538B4CE52BD9D9C5F6590C3",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/persons-menu-selected.png",
+                       "Run":  "after-extra",
+                       "Sha256":  "4B7CF2FD01F20444B4D0A9C6538AC77126C81EAFE10B89EC1239CFDA9B8007A0",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/printed-source.png",
+                       "Run":  "after-extra",
+                       "Sha256":  "0001EE6598132425E6FE231402190393550DE8AF0E50ED99720C11911DF3B050",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/storage-empty.png",
+                       "Run":  "after-extra",
+                       "Sha256":  "7A4D41CAC683405694BD169E47B39F4204AFD28971CC727EA245C57CA4BF5BD2",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "PASS normal host exit0"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/document-picker-menu-popup.png",
+                       "Run":  "before-picker",
+                       "Sha256":  "287E53FE942C62E3910323DDC619007BCB446C2B92ECF21320E3AD5E87DC024A",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "FAIL on real picker closure; capture only"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/before/document-picker-menu.png",
+                       "Run":  "before-picker",
+                       "Sha256":  "943F70942AA90B9A860D6E4846E0BB7FEC1CA312E99B42985958BF5E22CCDB66",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "FAIL on real picker closure; capture only"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/document-picker-menu-popup.png",
+                       "Run":  "after-picker",
+                       "Sha256":  "4857CDED220922AF48B8996C18488874D71A5E5612C3926823568DE7A9AEB062",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "FAIL on real picker closure; capture only"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/after/document-picker-menu.png",
+                       "Run":  "after-picker",
+                       "Sha256":  "943F70942AA90B9A860D6E4846E0BB7FEC1CA312E99B42985958BF5E22CCDB66",
+                       "ActualInspection":  "native original PNG viewed; byte-identical copy",
+                       "CaptureSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+                       "Completion":  "FAIL on real picker closure; capture only"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/original-failures/first-driver-focus-failure.png",
+                       "Run":  "original failure retained",
+                       "Sha256":  "1C81F419B50B549395403E58BB6BD11DAB41A91E975C99757D9BE28A4A0B2ABC",
+                       "ActualInspection":  "native original PNG viewed",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "NOT final paired validation"
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-04-completed-dialogs-20261007/original-failures/original-disabled-save-not-validation.png",
+                       "Run":  "original failure retained",
+                       "Sha256":  "2EF21C59CD5997ECA79926E9180BD9C1AAFBF08FD153D344F0AB089BE6C3C009",
+                       "ActualInspection":  "native original PNG viewed",
+                       "CaptureSource":  "62d0aedbedfde84e22dd644d295c617f6f82c392",
+                       "Completion":  "NOT final paired validation"
+                   }
+               ],
+    "NoSql":  true,
+    "NoMutationPorts":  true,
+    "OriginalArtifactsRetainedPrivately":  true,
+    "Publication":  "LOCAL_ONLY; latest user AGENTS forbids push"
+}
