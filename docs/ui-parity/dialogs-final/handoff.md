@@ -1,3 +1,18 @@
+# B-UI-04 — актуальный follow-up B04-R1
+
+Координатор принял визуальный пакет только в 96-DPI SOURCE_REFERENCE_ONLY scope
+в review `52915a389cfe70b8425d0f2014b323e51b709156`. B04-R1 реализован и прошёл
+14 focused guard checks; ответ исполнителя готов к review. Подробности, точные
+SHA и пределы проверки — в [B04-R1 handoff](r1/handoff.md) и
+[focused-result.json](r1/focused-result.json). Product `651c11c` и evidence
+`2192fce` сохранены. BUI04-A-CLOSE-01 остаётся у А, picker frozen.
+Новых GUI/SQL запусков нет. Первоначальный отказ при нечитаемом native inventory
+сохранён отдельно; успешные guard tests не доказывают доступность всего стенда.
+После публикации — ожидание review и опрос своей ветки раз в 15 минут.
+
+Далее сохранён исторический handoff исходного visual package; его статусы и
+runtime receipts относятся к прежним запускам, до B04-R1.
+
 # B-UI-04 — пакет локальных визуальных правок для review
 
 Последнее указание пользователя разрешило публикацию в `codex/agent-b-legacy-ui`.

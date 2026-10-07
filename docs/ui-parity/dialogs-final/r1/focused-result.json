@@ -1,0 +1,76 @@
+{
+    "Task":  "B04-R1",
+    "Passed":  14,
+    "Failed":  0,
+    "Cases":  [
+                  {
+                      "Case":  "normal-acquire-race-denied-before-case",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "new-acquire-also-gated",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "unreadable-post-acquire-fails-closed",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "abandoned-native-acquire-also-gated",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "live-native-exact-owned-identity-denies-release",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "native-descendant-survives-parent-and-denies-release",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "untracked-potential-orphan-blocks-but-is-not-cleanup-owned",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "reused-pid-does-not-match-owned-identity",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "potential-descendant-unreadable-identity-denied",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "production-wrapper-uses-post-acquire-entry-before-supervisor",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "release-unreadable-ledger-denied",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "release-unreadable-inventory-denied",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "clean-release-proof-after-case-exits",
+                      "Passed":  true
+                  },
+                  {
+                      "Case":  "returned-mutex-does-not-certify-failed-case-success",
+                      "Passed":  true
+                  }
+              ],
+    "RemainingOwnNativeChildren":  0,
+    "NativeChildren":  4,
+    "NativeFinalProcessSlice":  [
+
+                                ],
+    "Gui":  false,
+    "Sql":  false,
+    "SharedLeaseUsed":  false,
+    "SourceSha":  "466d6120f6074235daf8d3fc5c2b1565dd058359",
+    "GuardSha256":  "CB26B2CF5AE9DC13562C516C3EB3D1EF78D226671A348E1D36B9E323CA7D24D7",
+    "WrapperSha256":  "5D65E8E30FC18E82DD56990CD7898B477E9337C4ADF0C613731C2953A21E209C",
+    "TestSha256":  "50997A35F241B3E35EF3AA4A042F843BD3AA2D1968A0F24098C45268F36ADFB0",
+    "FinishedUtc":  "2026-10-07T03:59:36.3710620Z"
+}

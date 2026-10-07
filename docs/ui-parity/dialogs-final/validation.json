@@ -1,6 +1,6 @@
 {
     "Task":  "B-UI-04",
-    "Status":  "LOCAL_VISUAL_PACKAGE_READY_FOR_COORDINATOR_REVIEW",
+    "Status":  "COORDINATOR_ACCEPTED_96_DPI_SOURCE_VISUAL_SCOPE; B04-R1_EXECUTOR_READY_FOR_REVIEW; A_CLOSE_OPEN",
     "ProductAndTools":  "651c11c597447a40b71d83008df420515fe89bf0",
     "EvidenceCommit":  "2192fce73b03a1d5ab7afdb2814574dcc4be38af",
     "Publication":  "PUSHED_VERIFIED_OWN_BRANCH package798b534; details in publication.json",
@@ -67,5 +67,28 @@
     "CoordinatorFilesUntouched":  true,
     "FrozenSharedBlobsPreserved":  true,
     "NoNewDivBehavior":  true,
-    "CoordinatorUpdate":  "5610ef2/cc2bc74 merged; no new B task; post-acquire preflight required before next GUI; no GUI/SQL after update"
+    "CoordinatorUpdate":  "52915a389cfe70b8425d0f2014b323e51b709156; ownership revision6; B04-R1 guard-only follow-up; product/evidence/picker frozen",
+    "B04R1":  {
+                  "Task":  "B04-R1",
+                  "Status":  "EXECUTOR_REPORTED_FOCUSED_PASS_AWAITING_COORDINATOR_REVIEW",
+                  "AssignmentCommit":  "52915a389cfe70b8425d0f2014b323e51b709156",
+                  "GuardImplementationCommit":  "4698d2e876d59cb3ce9cf1f174fc6bd7ef36d55a",
+                  "NativeFinalInventoryTestCommit":  "e520dc15dec6d84a5643ada131931f32ea9d470c",
+                  "TestedToolAndTestSource":  "466d6120f6074235daf8d3fc5c2b1565dd058359",
+                  "Result":  "r1/focused-result.json",
+                  "Passed":  14,
+                  "Failed":  0,
+                  "OwnNativeChildren":  4,
+                  "RemainingOwnNativeChildren":  0,
+                  "FinalOwnNativePidSliceCount":  0,
+                  "Gui":  false,
+                  "Sql":  false,
+                  "SharedLeaseUsed":  false,
+                  "NativeInventoryCheck":  "r1/native-inventory-check.json",
+                  "FirstNativeDenial":  "r1/first-native-denial.json",
+                  "WholeStandAvailabilityCertified":  false,
+                  "HistoricalVisualReceiptsNotReclassified":  true,
+                  "Handoff":  "r1/handoff.md",
+                  "ReportCommit":  "Resolved by git log -- docs/ui-parity/dialogs-final/r1/handoff.md; publication receipt records exact report SHA"
+              }
 }
