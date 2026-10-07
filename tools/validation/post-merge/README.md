@@ -26,10 +26,13 @@ unfinished pipes or nonzero exit cannot produce a successful stand release.
 Overall deadline, one ten-second whole-tree cleanup budget, and five-second pipe
 drain are finite. Cleanup can terminate only the private job's processes.
 
-`Invoke-PostMergeStandCase.ps1` holds Global admission for every image case because
-local and UNC save simulators share archive roots. GUI runs also hold Local
-admission. Existing image/combined scenarios remain unchanged and do not reacquire
-these leases. Workspace and shutdown entries wrap their existing UI supervisor
+The user's subsequent explicit independent-RDP-stand instruction supersedes the
+assignment's earlier Global requirement. All related entries now hold only
+`Local\DocView.AgentAB.StandLease`. Both guards exclude known foreign SessionIds
+before runner classification or CommandLine access; an unreadable runner in the
+current/unknown session still refuses admission, including older GuiSessionOnly
+callers. Existing image/combined scenarios do not reacquire this lease.
+Workspace and shutdown entries wrap their existing UI supervisor
 in the same job contract while retaining their original step/overall deadlines.
 
 `Test-OwnedProcessScope.ps1` exercises fast exit, orphaned second child/inherited
@@ -37,7 +40,9 @@ pipes, forced deadline cleanup, a deterministic access-denied port on a real liv
 owned process, foreign handles, bounded pipe drain, and denied stand release.
 The injected denial is not a claim that the unavailable historical AccessDenied
 artifact was reproduced. Existing guard regressions additionally cover PID reuse
-and normal/new/abandoned lease acquisition.
+and normal/new/abandoned lease acquisition. `Test-GuardSessionScope.ps1` exercises
+all four runner names with foreign/current empty CommandLine, throwing foreign
+metadata getters, and Local lease literals in all nine related wrappers.
 
 Windows contracts: [process access rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights),
 [job inheritance](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects),

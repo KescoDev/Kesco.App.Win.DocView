@@ -19,8 +19,6 @@ $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $source=Assert-DocViewValidationSource -Repository (Split-Path $tools -Parent) -ExpectedSourceSha $ExpectedSourceSha
 if(-not $ScenarioWorker){
     $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
-    $usesSql=@($Cases|Where-Object {$_ -in @('Sql','SqlChild')}).Count -gt 0
-    $sharedMutex=if($usesSql){[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')}else{$null}
     $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
     $priorSource=$env:DOCVIEW_CORRECTION_SOURCE_SHA;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$ExpectedSourceSha
     $workerScriptPath=$PSCommandPath
@@ -29,15 +27,10 @@ if(-not $ScenarioWorker){
         $acquire={
             $held=$false;$abandoned=$false
             try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true;$abandoned=$true}
-            if($held -and $sharedMutex){
-                try{$sharedHeld=$sharedMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$sharedHeld=$true;$abandoned=$true}
-                catch{$mutex.ReleaseMutex();throw}
-                if(-not $sharedHeld){$mutex.ReleaseMutex();$held=$false}
-            }
             [pscustomobject]@{Held=$held;Abandoned=$abandoned}
         }
-        $release={try{if($sharedMutex){$sharedMutex.ReleaseMutex()}}finally{$mutex.ReleaseMutex()}}
-        $live={Get-DocViewStandProcessFacts -GuiSessionOnly:(-not $usesSql)}
+        $release={$mutex.ReleaseMutex()}
+        $live={Get-DocViewStandProcessFacts}
         $run={param($case)
             $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
             Invoke-DocViewOwnedUiScenario -ScriptPath $workerScriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
@@ -49,7 +42,6 @@ if(-not $ScenarioWorker){
         [Environment]::SetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE',$prior,'Process')
         $env:DOCVIEW_CORRECTION_SOURCE_SHA=$priorSource
         $mutex.Dispose()
-        if($sharedMutex){$sharedMutex.Dispose()}
     }
     return
 }

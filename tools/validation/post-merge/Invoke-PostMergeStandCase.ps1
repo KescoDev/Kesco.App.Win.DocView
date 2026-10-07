@@ -83,20 +83,13 @@ SELECT
         [pscustomobject]@{SqlSyntheticGuard=$true;OriginalPdfSha256=(Get-FileHash -LiteralPath $source).Hash;SetupRun=$false;SchemaChecksRun=$false;Utc=[DateTime]::UtcNow.ToString('o')}
     }finally{$connection.Dispose()}
 }
-$imageCase=$Case -like 'Image*'
-$mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
-$desktopMutex=if($Case -eq 'CombinedGui' -or $imageCase){[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')}else{$null}
+$mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
 $inventories=[Collections.Generic.List[object]]::new()
 $scriptPath=$PSCommandPath
 try{
     $acquire={
         $held=$false
         try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true}
-        if($held -and $desktopMutex){
-            try{$desktopHeld=$desktopMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$desktopHeld=$true}
-            catch{$mutex.ReleaseMutex();throw}
-            if(-not $desktopHeld){$mutex.ReleaseMutex();$held=$false}
-        }
         [pscustomobject]@{Held=$held}
     }
     $inventory={$facts=@(Get-DocViewStandProcessFacts);$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
@@ -124,5 +117,5 @@ try{
         }
     }
     $proof={param($name) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $artifact $name)}
-    $null=Invoke-DocViewStandLeaseBatch -Cases @($Case) -Acquire $acquire -Release {try{if($desktopMutex){$desktopMutex.ReleaseMutex()}}finally{$mutex.ReleaseMutex()}} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
-}finally{$mutex.Dispose();if($desktopMutex){$desktopMutex.Dispose()}}
+    $null=Invoke-DocViewStandLeaseBatch -Cases @($Case) -Acquire $acquire -Release {$mutex.ReleaseMutex()} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
+}finally{$mutex.Dispose()}

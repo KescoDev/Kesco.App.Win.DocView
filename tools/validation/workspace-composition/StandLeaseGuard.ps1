@@ -56,16 +56,13 @@ function Get-DocViewStandProcessFacts {
     # Command lines are used only for classification and never returned, logged or published.
     # Enumeration failures propagate: an unavailable process inventory is not proof of an empty stand.
     foreach($entry in @(Get-CimInstance Win32_Process -OperationTimeoutSec 5 -ErrorAction Stop)){
+        # Independent RDP stands: exclude a known foreign session before reading runner metadata.
+        # GuiSessionOnly remains accepted for older callers; every invocation is now session scoped.
+        if($null -ne $entry.SessionId -and [int]$entry.SessionId -ne $SessionId){continue}
         if($ExcludeIds -contains [int]$entry.ProcessId){continue}
-        if($GuiSessionOnly -and $null -ne $entry.SessionId -and [int]$entry.SessionId -ne $SessionId){continue}
         $runtime=$entry.Name -match '(?i)docview|^testhost\.exe$|^CefSharp\.BrowserSubprocess\.exe$|^sqlcmd\.exe$|^Архив документов\.exe$'
-        # Inaccessible generic shells on another desktop are not confirmed stand users.
-        # Known stand runtimes/runners still conflict across sessions: SQL/archive are shared.
-        # Generic shells cannot establish GUI occupancy; the lease serializes admitted launchers.
-        # Shared-resource admission remains conservative about current/unknown-session shells.
-        $unknownRunner=-not $GuiSessionOnly -and [string]::IsNullOrWhiteSpace($entry.CommandLine) -and
-            ($null -eq $entry.SessionId -or [int]$entry.SessionId -eq $SessionId)
-        $runner=$entry.Name -match '^(?i:powershell|pwsh|dotnet)\.exe$' -and
+        $unknownRunner=[string]::IsNullOrWhiteSpace($entry.CommandLine)
+        $runner=$entry.Name -match '^(?i:powershell|pwsh|dotnet|cmd)\.exe$' -and
             ($unknownRunner -or $entry.CommandLine -match '(?i)DocView\.Tests|DocView\.UiAutomation|WindowDriver|Invoke-CombinedTests|Invoke-DocViewUiScenario|Test-DocView|tools[\\/]validation[\\/]|(?:Initialize|Prepare|Import)-DocView')
         if($runtime -or $runner){[pscustomobject]@{Id=[int]$entry.ProcessId;Name=[string]$entry.Name;Identifiable=([int]$entry.ProcessId -gt 0 -and $null -ne $entry.CreationDate)}}
     }

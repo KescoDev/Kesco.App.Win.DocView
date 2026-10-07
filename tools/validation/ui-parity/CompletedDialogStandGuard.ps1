@@ -10,15 +10,18 @@ Unknown descendants block reuse but are never eligible for cleanup.
 function Get-CompletedDialogStandSnapshot {
     $ErrorActionPreference = 'Stop'
     $denialCategory = 'CIM_READ_FAILED'; $denialProcessId = 0
+    $sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
     try {
         $native = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, SessionId, CreationDate, Name, CommandLine -OperationTimeoutSec 5 -ErrorAction Stop)
         if ($native.Count -eq 0) { $denialCategory = 'EMPTY_INVENTORY'; throw 'Empty native inventory' }
         $rows = foreach ($item in $native) {
+            # Another RDP desktop is excluded before runner classification or CommandLine access.
+            if ($null -ne $item.SessionId -and [int]$item.SessionId -ne $sessionId) { continue }
             if ($null -eq $item.ProcessId -or $null -eq $item.ParentProcessId -or [string]::IsNullOrWhiteSpace($item.Name)) { $denialCategory = 'MISSING_REQUIRED_ID_OR_NAME'; throw 'Incomplete native inventory' }
             $kind = 'Other'
-            if (($null -eq $item.SessionId -or [int]$item.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId) -and ($item.Name -like 'DocView*' -or $item.Name -like '*WindowDriver*')) { $kind = 'StandProcess' }
-            if (($null -eq $item.SessionId -or [int]$item.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId) -and $item.Name -match '^(powershell|pwsh|dotnet|cmd)\.exe$') {
-                if ([string]::IsNullOrWhiteSpace($item.CommandLine) -and $null -eq $item.SessionId) { $denialCategory = 'RUNNER_COMMAND_LINE_UNREADABLE'; $denialProcessId = [int]$item.ProcessId; throw 'Unreadable runner ownership' }
+            if ($item.Name -like 'DocView*' -or $item.Name -like '*WindowDriver*') { $kind = 'StandProcess' }
+            if ($item.Name -match '^(powershell|pwsh|dotnet|cmd)\.exe$') {
+                if ([string]::IsNullOrWhiteSpace($item.CommandLine)) { $denialCategory = 'RUNNER_COMMAND_LINE_UNREADABLE'; $denialProcessId = [int]$item.ProcessId; throw 'Unreadable runner ownership' }
                 if (($item.Name -match '^(powershell|pwsh)\.exe$' -and $item.CommandLine -match '\s-File\s+.*((Initialize|Import|Restore|Test|Validate|Invoke)-DocView|Test-CompletedDialogs)') -or
                     ($item.Name -match '^(dotnet|cmd)\.exe$' -and $item.CommandLine -match 'DocView\.Tests|DocView\.UiAutomation|WindowDriver|CompletedDialogProbe|(Initialize|Import|Restore|Test|Validate|Invoke)-DocView')) { $kind = 'FixtureRunner' }
             }

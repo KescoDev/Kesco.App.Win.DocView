@@ -5,11 +5,13 @@ worktree. Build the Release WPF application and Debug UI automation driver first
 The existing scenario supervisor now starts behind private Windows Job admission;
 `<case>-supervisor` records kernel whole-tree exit separately from retained-process
 proof and enforces a finite overall cleanup/pipe drain. The parent alone holds
-Local GUI admission plus Global admission for SQL cases. Existing scenario
+Local session admission for every case, following the user's independent-RDP
+stand instruction. Foreign sessions are filtered before runner metadata;
+unreadable current-session runners still block. Existing scenario
 assertions and step deadlines are retained. Historical receipts are unchanged.
 
 `Test-WorkspaceComposition.ps1 -ArtifactDirectory <fresh private TEMP directory>`
-holds `Global\DocView.AgentAB.StandLease` atomically across three supervised cases.
+holds `Local\DocView.AgentAB.StandLease` atomically across three supervised cases.
 Every normal/new/abandoned acquire checks a fresh process inventory before input
 or SQL fixture access. Busy/survivors/unknown runner identity/unavailable inventory
 refuse work. Do not bypass
