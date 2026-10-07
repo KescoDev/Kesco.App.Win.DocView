@@ -1,4 +1,4 @@
-Publication update: the latest user instruction authorizes ordinary push only to codex/agent-b-legacy-ui. B-UI-04 package and evidence2192fce are prepared for publication; actual remote verification is recorded in [publication.json](dialogs-final/publication.json). Earlier local-only statements below describe the initial handoff.
+Publication update: the latest user instruction authorizes ordinary push only to codex/agent-b-legacy-ui. B-UI-04 package798b534 and evidence2192fce are published and verified; actual remote verification is recorded in [publication.json](dialogs-final/publication.json). Earlier local-only statements below describe the initial handoff.
 
 Latest2026-10-07: [B-UI-04 completed-dialogs local handoff](dialogs-final/handoff.md). Nine of31 assigned Views corrected;68 portable regressions and21 focused native GUI states pass. Real document-picker closure remains OPEN for A. Product651c11c/evidence2192fce,64 inspected PNGs/236 exact exclusions,139 stable inventory IDs. Source-only/runtime/DPI/SQL gates remain explicit. Local only under latest AGENTS no-push; polling interval15 minutes. Historical B-UI-01/02/03 reports below remain unchanged.
 
