@@ -1,0 +1,117 @@
+{
+    "Task":  "B-UI-05",
+    "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+    "ProductSource":  "651c11c597447a40b71d83008df420515fe89bf0",
+    "ToolTestedSource":  "bdf8e5c986beec3dfbafa36133e9e3e0b66272cc",
+    "ActualNativeDpi":  96,
+    "NativeHighDpi":  false,
+    "Cases":  12,
+    "PhaseExecutionSuccess":  true,
+    "BaselineOverflowExpected":  true,
+    "FinalSourceAcceptance":  false,
+    "Sql":  false,
+    "ViewMutationCalls":  0,
+    "FixtureSeed":  "One public in-memory rule seed for Apply; not a View mutation or SQL write",
+    "OwnHostExitedNormally":  true,
+    "WholeStandFinalReadableAndReusable":  true,
+    "OriginalPngsInspected":  12,
+    "Images":  [
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/catalog-share-long.png",
+                       "Sha256":  "86153ED2317474F386BF0B64D81AAFCE79DA500AE6EC089AF8F6899FE1E80FA1",
+                       "GitBlob":  "33e54bb5cb90cd3b6f1b3b4e63b8887904489e91",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/decision-prompt-long.png",
+                       "Sha256":  "A69C23636A729398B9E904B03692D307B11FA9E78C24DC0CF828446001E0E01E",
+                       "GitBlob":  "267abf5d69ae36629e2c5cbca0580eed62eaa316",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/decision-review-long.png",
+                       "Sha256":  "1B04C7339AB5AA045D6E30B76C39B2611190DEF74B6585FA7DDE40895AC22919",
+                       "GitBlob":  "f53fa7fb0afe93b3e1cbe156de1d45db6ebeda44",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/document-type-status.png",
+                       "Sha256":  "0750C6EDDBBDC3241C2C5A8A9C497CFA910DD3163DBC206C90048F91BDE122CF",
+                       "GitBlob":  "30495ee9df74706e612e3ee56b606953f6141042",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/folder-delete-long.png",
+                       "Sha256":  "768CD6EF9CFB721F9EF1A44D407024585BAA76024AEC7E3B10966501A22A8752",
+                       "GitBlob":  "26fe7531275d4638940efae375cdc33ee816f733",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/folder-move-minimum.png",
+                       "Sha256":  "DB01B7C645A859FBE46D82FE83D7D1259D19AC365D8E5F1FC659186B0F0B2703",
+                       "GitBlob":  "18b37613ee0921144039a7cf7f97fb11b0a86436",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/folder-rule-apply-minimum.png",
+                       "Sha256":  "1C8FC8D9E109031E02A8A0D7D77FA98901F82DC577C0AC47E8CCCF2B22F6B756",
+                       "GitBlob":  "c9e7712841d2dd07c5854fd7412beda6161706b7",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/folder-rule-editor-minimum.png",
+                       "Sha256":  "F9C9594A9CE9762F3DE6DCA513F202BB4BBC7CE210E2D107A1388A9FA0D7B2E9",
+                       "GitBlob":  "584d404f1452f1fc95741e2307d84ce4a116d2a7",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/folder-rules-minimum.png",
+                       "Sha256":  "4E5A9E55D26AABD286AA21FC41965E8C8FA4826DAA287A83A8DE518419FD05F7",
+                       "GitBlob":  "26a427bd067716f9bb655d1d82eaac398015fcd5",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/shared-access-minimum.png",
+                       "Sha256":  "C61FE18B55B37546F72CB36FD12DEC7817467B71EC5A9FBAE19B9775EA1FA2F6",
+                       "GitBlob":  "3757196f58d6ad8e3174547b290cf9cef66dbdfe",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/source-search-minimum.png",
+                       "Sha256":  "7C9E1FB1AA3BB6B4073AF148EBC9483C4203349FC7B2A4F38BB94E51A711B4D0",
+                       "GitBlob":  "eb9ec348ecc3f61d477c63438c363b9463214a50",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   },
+                   {
+                       "Path":  "docs/ui-parity/evidence/b-ui-05-native-baseline-20261007/before/type-selection-status.png",
+                       "Sha256":  "2F4A474B42AD28340F5EF26F17157FFF73E41B8CBF02F3FF3AC826C44C588D37",
+                       "GitBlob":  "704b381a0f0e074d65312b56cca851692ff92780",
+                       "InspectedOriginal":  true,
+                       "Kind":  "HOST_SYNTHETIC_NATIVE_GUI_BEFORE",
+                       "ExcludeFromIntegration":  true
+                   }
+               ],
+    "Exclusion":  "Entire immutable baseline evidence bundle only in B branch; exclude from integration/main"
+}

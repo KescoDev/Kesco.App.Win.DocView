@@ -1,0 +1,8 @@
+{
+    "Lease":  "Global\\DocView.AgentAB.StandLease",
+    "MutexReturned":  true,
+    "Success":  true,
+    "ReusableStand":  true,
+    "AcquireKind":  "New",
+    "ReleasedUtc":  "2026-10-07T07:28:56.0372377Z"
+}

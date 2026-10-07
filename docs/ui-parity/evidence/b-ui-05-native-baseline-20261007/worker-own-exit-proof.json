@@ -1,0 +1,10 @@
+{
+    "Readable":  true,
+    "ObservedUtc":  "2026-10-07T07:28:55.5411188Z",
+    "Reusable":  true,
+    "RelevantInventory":  [
+
+                          ],
+    "KnownIdentityCount":  4,
+    "FixtureCheck":  "exclusive lease and observable DocView/fixture runners; no SQL query"
+}
