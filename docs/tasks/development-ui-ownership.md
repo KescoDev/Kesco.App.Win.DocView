@@ -183,3 +183,9 @@ Integration product ref ещё не обновлён. После принято�
 
 ## Revision 10 — merge опубликован, MERGE-VAL-02, 07.10.2026
 Product merge `00a1dec5a33d4965c636c0ff0abdc625ad71341b` опубликован после accepted MERGE-PRE-02: [review](../audits/merge-validation-2026-10-07/candidate-coordinator-review.md). Source/tests/tools exact candidate;306 evidence paths/284 PNG исключены. А получает [MERGE-VAL-02](post-merge-validation-2026-10-07.md) на этот exact integration SHA, full current tests и применимые GUI/SQL gates. Разрешён read/test всего merge и минимальный validation-only tools/validation/post-merge/**; product/source fixes требуют отдельной correction-передачи. Б WAITING_FOR_POST_MERGE_VALIDATION, exact30/helper frozen, общий стенд не занимает. Candidate native runtime принят как executor-reported; independent native visual/production/legacy/high-DPI acceptance не заявлена. Новые ветки/большие этапы только после SUCCESS post-merge и review. Старые refs/local/untracked work сохраняются.
+
+
+
+## Revision 11 — исправления после merge поручены Б, 07.10.2026
+
+Последнее поручение пользователя заменяет ожидание Б: [MERGE-FIX-B-01](agent-b-post-merge-corrections-2026-10-07.md). Б временно владеет точными lifecycle files/associated regression tests и validation guards/wrappers перечисленными в задании; это разрешённые функциональные corrections, не новый visual batch. А WAITING_FOR_B_POST_MERGE_CORRECTION и стенд не занимает. Остальные30 forms/визуальные helpers frozen. Б работает на exact integration product baseline в существующей ветке с перенесёнными A tools как correction input. Старые B-only evidence сохраняются в истории по pinned SHA, в новый carrier не копируются. Интеграция patch только координатором; последующая проверка нового integration SHA снова у А. Новые ветки только после итогового SUCCESS А и review. Все DB/privacy/native/browser/production ограничения сохраняются.

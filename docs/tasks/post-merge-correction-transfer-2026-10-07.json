@@ -1,0 +1,90 @@
+{
+  "task_id": "MERGE-FIX-B-01",
+  "product_source_sha": "00a1dec5a33d4965c636c0ff0abdc625ad71341b",
+  "integration_parent_sha": "4d06aa8e72d7952384060c76ab0076c805095349",
+  "previous_b_head": "72b156b8514f1dbad532a8e3c0b923931e4a9420",
+  "a_report_and_tool_source_sha": "7808925bb6e817bb9e2812589a779171a8c22646",
+  "policy": "B correction carrier uses integration tree plus these exact A text blobs. Old B-only docs/evidence are preserved in parent history, not copied into the new tree. src/tests/build unchanged relative integration. Tools are input for correction, not accepted. Integration/A receive only coordinator docs. No new branch; previous B head retained as first parent.",
+  "transfers": [
+    {
+      "path": "docs/audits/merge-validation-2026-10-07/agent-a-handoff.md",
+      "sha": "f45efcad9efc20383b47ee101b059acaa80f2979",
+      "purpose": "pinned_report"
+    },
+    {
+      "path": "docs/audits/merge-validation-2026-10-07/agent-a-receipt.json",
+      "sha": "98c19718933535588bca705ffd33a34af3449e26",
+      "purpose": "pinned_report"
+    },
+    {
+      "path": "docs/audits/merge-validation-2026-10-07/stand-filter-findings.md",
+      "sha": "c3faa1d7fae2a3760e9f18625d80fb3d094dd643",
+      "purpose": "pinned_report"
+    },
+    {
+      "path": "tools/validation/post-merge/CompletedDialogStandGuard-session.patch",
+      "sha": "1e92dd9782e3c82026fda7835e8c20bd6fc8a4b3",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/Initialize-ChildConsistencySnapshot.ps1",
+      "sha": "106b8e3048bde3b29bf38f3e5e0cd0025112c782",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/Invoke-PostMergeStandCase.ps1",
+      "sha": "50c70b84803a0818a5c9ae7f54b10e655888de12",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/NativeTextReachabilityProbe.cs",
+      "sha": "99ed0530fa438cf50d75cd194de164b9e0a56e87",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/OwnedProcessIdentity.ps1",
+      "sha": "70716e1e560bdbc12d89a5ae79d8ffe93fc78c82",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/README.md",
+      "sha": "5ef9cb96dd13bd961547a1305eb6209890755a69",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/Test-GuardSessionScope.ps1",
+      "sha": "74c57bf65da3ec6e0226f0460a1fd1228d2d5bc7",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/post-merge/Test-NativeTextReachability.ps1",
+      "sha": "11957e33e3b64d04a564af4d2d604d98a4f7cabf",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/search-workflow/Test-SearchNeighborReadiness.ps1",
+      "sha": "7d69ec03223144de0bb156e846137b2ae49ba032",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/search-workflow/Test-SearchOwnerCorrections.ps1",
+      "sha": "0b3faf9095e3a649804b9b16459dbe09b62ea082",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/search-workflow/Test-SearchWorkflow.ps1",
+      "sha": "96375ec6e825b1be0ff71047e600de8ce290c32a",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/workspace-composition/StandLeaseGuard.ps1",
+      "sha": "51f6428f0f7332b0c28efed73eb21bb75ff1845d",
+      "purpose": "unaccepted_validation_correction_input"
+    },
+    {
+      "path": "tools/validation/workspace-composition/Test-WorkspaceComposition.ps1",
+      "sha": "943af83e7360c6b8d36fb7204e790deb0d7d3933",
+      "purpose": "unaccepted_validation_correction_input"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "task_id": "B-UI-05",
   "source_sha": "03ff04f38214cc75e20c678111788c7acd4f5d58",
   "owner": "B",
-  "status": "frozen_waiting_for_post_merge_validation",
+  "status": "visual_forms_frozen_post_merge_B_correction_exception",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -67,9 +67,9 @@
     "existing shared test tools",
     "B14/browser/native production roots"
   ],
-  "rule": "Merged exact30/helper in 00a1dec5a33d4965c636c0ff0abdc625ad71341b. A may read/test exact integration under MERGE-VAL-02. No B edits/new batches; product corrections require coordinator scope. New working branches only after accepted post-merge SUCCESS.",
-  "revision": 10,
-  "priority_task": null,
+  "rule": "Visual whitelist remains frozen. Explicit MERGE-FIX-B-01 lifecycle/test/validation paths are temporarily owned by B per user; A waits. No branch rotation until final A validation accepted.",
+  "revision": 11,
+  "priority_task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md",
   "immutable_shared_paths": [
     {
       "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",

@@ -1,9 +1,7 @@
 # Agent B — START HERE
 
-**WAITING_FOR_POST_MERGE_VALIDATION.**
+**ACTIVE: MERGE-FIX-B-01.** По прямому поручению пользователя Б исправляет результат MERGE-VAL-02, включая узкий product lifecycle scope. Visual-only ограничение отменено только для этого batch.
 
-Merge **`00a1dec5a33d4965c636c0ff0abdc625ad71341b`** опубликован в `codex/docview-rewrite`.
-А назначен отдельный [MERGE-VAL-02](../../tasks/post-merge-validation-2026-10-07.md): полный прогон опубликованного объединения. Б продолжает ждать; GUI/SQL стенд не занимать, новых изменений/форм/тестовых повторов не начинать. Exact30 Views и CompletedDialogVisuals остаются frozen.
+Прочитать и выполнить [точное задание](../../tasks/agent-b-post-merge-corrections-2026-10-07.md): Demo child close; process supervision/AccessDenied и shared archive lease; завершить UNC/combined gates. База product/tests уже синхронизирована с00a1dec в этой существующей ветке; tools А переданы как correction input. [Transfer](../../tasks/post-merge-correction-transfer-2026-10-07.json).
 
-B-UI-05 source/SIMULATED_LAYOUT review сохранён. Final native AFTER выполнен А на candidate и принят как executor-reported runtime; coordinator не видел private native PNG, legacy/high-DPI/production parity не заявлена.
-Новые рабочие ветки и независимые задания будут выданы только после accepted post-merge SUCCESS. Сохранить свою текущую ветку, evidence/local/untracked/browser experiments; не reset/clean/force/удалять refs. [Review](../../audits/merge-validation-2026-10-07/candidate-coordinator-review.md).
+Получить обновления и работать в clean detached worktree по командам задания, push только HEAD:refs/heads/codex/agent-b-legacy-ui. Новой ветки нет. А ждёт, общий стенд доступен Б после fail-closed admission. Не запускать старый B product checkout, не повторять полный suite без конкретной причины. [Review](../../audits/merge-validation-2026-10-07/post-merge-coordinator-review.md).
