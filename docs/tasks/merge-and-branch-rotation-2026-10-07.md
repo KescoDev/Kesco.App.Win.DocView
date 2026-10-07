@@ -42,3 +42,7 @@
 
 ## Checkpoint 07.10.2026 — кандидат подготовлен
 А A06-R1/R2 закрыты source review, Б B-UI-05 принят source/SIMULATED_LAYOUT. Candidate c206046d17ea06974bea32bbd89d40ec3561682d создан без evidence; продуктовая integration пока не опубликована. Активен [MERGE-PRE-02](merge-candidate-validation-2026-10-07.md) для А по пункту5; Б WAITING_FOR_MERGE. После candidate SUCCESS/review выполнить merge, затем обязательно MERGE-VAL-02 полного прогона опубликованного SHA. Branch rotation остаётся заблокированной до post-merge SUCCESS/review.
+
+
+## Checkpoint 07.10.2026 — merge опубликован
+MERGE-PRE-02 принят по [review](../audits/merge-validation-2026-10-07/candidate-coordinator-review.md); product merge **`00a1dec5a33d4965c636c0ff0abdc625ad71341b`** опубликован non-force от fresh integration с additional parent exact candidate. А назначен [MERGE-VAL-02](post-merge-validation-2026-10-07.md) на опубликованный SHA. Полный suite/применимые GUI и SQL gates обязательны; Б ждёт. Новых рабочих веток нет. Только успешный post-merge отчёт и review разрешают rotation. Предварительные результаты165 tests/12 AFTER/3 lifecycle/2 last-line — executor-reported, не подмена нового полного прогона.

@@ -1,8 +1,9 @@
 # Agent B — START HERE
 
-**WAITING_FOR_MERGE.** B-UI-05 принят в source + inspected SIMULATED_LAYOUT scope;24 PNG/12 пары проверены. Native final AFTER, hover/popup/настоящий повышенный DPI не приняты и не объявлены PASS.
-[Review](../../audits/pre-merge-review-2026-10-07.md).
+**WAITING_FOR_POST_MERGE_VALIDATION.**
 
-Работу по текущему пакету завершить ожиданием: новые формы, правки и повторные тесты не начинать. Все30 View и CompletedDialogVisuals заморожены. А назначен MERGE-PRE-02 на кандидат `c206046d17ea06974bea32bbd89d40ec3561682d`, включая завершение final native AFTER на общем стенде; Б GUI/SQL не занимает.
+Merge **`00a1dec5a33d4965c636c0ff0abdc625ad71341b`** опубликован в `codex/docview-rewrite`.
+А назначен отдельный [MERGE-VAL-02](../../tasks/post-merge-validation-2026-10-07.md): полный прогон опубликованного объединения. Б продолжает ждать; GUI/SQL стенд не занимать, новых изменений/форм/тестовых повторов не начинать. Exact30 Views и CompletedDialogVisuals остаются frozen.
 
-После проверки координатор выполнит merge в codex/docview-rewrite. Затем А обязательно выполняет MERGE-VAL-02 с полным прогоном опубликованной версии, Б продолжает ждать. Новые ветки/задания — только после post-merge SUCCESS и review. Сохранить текущую ветку, evidence и local/untracked experiments; новых веток/reset/clean/force не делать. Следовать будущему новому START-HERE, не историческим заданиям.
+B-UI-05 source/SIMULATED_LAYOUT review сохранён. Final native AFTER выполнен А на candidate и принят как executor-reported runtime; coordinator не видел private native PNG, legacy/high-DPI/production parity не заявлена.
+Новые рабочие ветки и независимые задания будут выданы только после accepted post-merge SUCCESS. Сохранить свою текущую ветку, evidence/local/untracked/browser experiments; не reset/clean/force/удалять refs. [Review](../../audits/merge-validation-2026-10-07/candidate-coordinator-review.md).
