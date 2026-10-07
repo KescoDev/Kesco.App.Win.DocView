@@ -56,6 +56,8 @@ internal static class Program
             if (process is not null && !process.HasExited)
             {
                 forced = true;
+                // Assignment failure still leaves a directly retained owned child to terminate.
+                if (job is null) process.Kill();
                 job?.Dispose(); job = null;
                 try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)); }
                 catch (Exception error) { failure ??= error.GetType().Name; }

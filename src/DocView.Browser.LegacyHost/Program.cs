@@ -13,6 +13,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args is not ["--stdio"]) return 2;
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         using var dispatcher = new Control();
         dispatcher.CreateControl();

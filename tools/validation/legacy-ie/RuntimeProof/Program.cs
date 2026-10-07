@@ -12,6 +12,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args.Length != 0) return 2;
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         using var form = new Form { Text = "DocView MSHTML runtime proof", ClientSize = new(850, 500) };
         using var browser = new WebBrowser
