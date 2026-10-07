@@ -90,6 +90,13 @@ internal static class DialogAdaptationGuiProbe
                     await model.LoadAsync(); await model.BeginApplyAsync(model.Items[0]);
                     window = NativeView("FolderRuleApplyWindow", model);
                 }
+                else if (Property<string>(scenario, "View") == "TypeSelectionWindow")
+                {
+                    var browser = (CatalogBrowser)Fixture.GetMethod("Browser", FixtureMembers)!.Invoke(null, null)!;
+                    var model = Own(new LookupViewModel(browser, LookupKind.DocumentType, "1", LookupValueFormat.Types));
+                    model.Selected.Add(new LookupSelection(2, (string)Fixture.GetField("LongCaption", FixtureMembers)!.GetValue(null)!));
+                    window = NativeView("TypeSelectionWindow", model);
+                }
                 else window = Property<Func<Window>>(scenario, "Create")();
                 window.SizeToContent = SizeToContent.Manual;
                 window.Owner = owner;
