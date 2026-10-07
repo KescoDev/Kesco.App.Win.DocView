@@ -13,23 +13,16 @@
     "A": {
       "task_id": "A-DEV-05",
       "task": "docs/tasks/agent-a-desktop-completion-8h.md",
-      "status": "current_package_visual_consistency_followup",
+      "status": "current_package_scoped_review_complete_waiting_no_new_stage",
       "expected_handoff": "docs/audits/agent-a-desktop-completion-handoff.md",
-      "observed_head": "ae87bf881f8a32af6e83122bd80bb6aea144917d",
+      "observed_head": "c0f174b58d58478f39f3949fb409777784b650d4",
       "review": "docs/audits/agent-a-workspace-review-2026-10-06.md",
       "review_outcome": "accepted_development_checkpoint_source_review_executor_runtime",
       "accepted_task": "A-DEV-03",
       "accepted_task_source_sha": "6dd77499e052091cad5fe252cca82b6c6b43beef",
       "executor_tested_sha": "71803e4ee650ec502c5cfc528a355b6eef673b91",
       "runtime_verification": "executor_reported_full2141_targeted50_connected_SQL_GUI_on71803e4_bounds_GUI_on6dd7749_not_independently_rerun",
-      "blocking_findings": [
-        {
-          "id": "A05-V1",
-          "status": "open_child_page_combo2_footer3_same_capture_requires_cause_and_stable_revision_proof",
-          "severity": "P2",
-          "kind": "contradictory_visual_evidence"
-        }
-      ],
+      "blocking_findings": [],
       "resolved_findings": [
         {
           "id": "ADEV-R1",
@@ -42,6 +35,10 @@
         {
           "id": "A05-E1",
           "status": "closed_delivery_coordinator_reviewed_12_of_12_png_and_verified_hashes"
+        },
+        {
+          "id": "A05-V1",
+          "status": "closed_coordinator_transcription_error_preserved_png_combo_footer_painted_page2"
         }
       ],
       "pending_functional_findings": [
@@ -83,31 +80,31 @@
         "reported_runtime": "2169_instances_2143_definitions_four_connected_GUI_not_independently_run"
       },
       "returned_view_count": 18,
-      "current_package_review": "docs/audits/agent-a-desktop-followup-review-2026-10-07.md",
-      "current_package_review_outcome": "R1_closed_E1_closed_one_contradictory_child_page_capture_requires_narrow_correction_no_full_visual_or_production_acceptance",
-      "review_followup": "docs/tasks/agent-a-desktop-visual-consistency-followup.md",
+      "current_package_review": "docs/audits/agent-a-desktop-final-review-2026-10-07.md",
+      "current_package_review_outcome": "accepted_source_and_synthetic_evidence_scope_no_production_or_runtime_independent_acceptance",
+      "review_followup": null,
       "current_package_source_sha": "0537ec5d647fcf2b95b82360d28251522a28ad6b",
       "current_package_tested_sha": "8cfbfd1f6bbaac9e0b7e4b2d4552b4b755ac7c5a",
       "current_package_report_sha": "3f5109fb3c42ecb6d04c7a6fde50ecf653518859",
       "current_package_runtime_verification": "executor_reported_guard17_of17_and_prior_tests_GUI_not_independently_rerun; coordinator_source_reviewed_guard_verified_3_PS_and4_JSON_hashes_and_viewed12_of12_PNG",
       "current_package_followup_guard_sha": "b4769f14a40fee947a9c0012ac9d2c22a9398feb",
       "current_package_followup_report_sha": "4561fa2924a687cf18a797b13c26636cabc15b37",
-      "current_package_evidence_head": "ae87bf881f8a32af6e83122bd80bb6aea144917d"
+      "current_package_evidence_head": "c0f174b58d58478f39f3949fb409777784b650d4"
     },
     "B": {
       "task_id": "B-UI-04",
       "task": "docs/tasks/agent-b-completed-dialogs-8h.md",
-      "status": "assigned_8h_completed_catalog_search_folder_visual_completion",
+      "status": "current_package_review_followup_B04_R1",
       "expected_handoff": "docs/ui-parity/dialogs-final/handoff.md",
       "whitelist": "docs/tasks/ui-parity-initial-whitelist.json",
-      "revision": 5,
-      "priority_task": "docs/tasks/agent-b-completed-dialogs-8h.md",
-      "observed_head": "5610ef2d52ba614ae492bdd774605d8154b627ef",
+      "revision": 6,
+      "priority_task": "docs/tasks/agent-b-completed-dialogs-review-followup.md",
+      "observed_head": "07b5f5db5b6c06873154e3b5ab02655c080a9dd9",
       "checkpoint_review": "docs/audits/agent-b-workspace-review-2026-10-06.md",
       "checkpoint_source_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
       "executor_tested_sha": "7291a63ee76e4674df08b627dc932c387838c126",
       "evidence_sha": "f0c661bb099907029cb563f138022db7e5475716",
-      "visual_acceptance": "scoped_improvements_accepted_12_of42_images_viewed_full_workspace_parity_open",
+      "visual_acceptance": "scoped_source_visual_accepted_31_of31_pairs_reviewed_96DPI_SOURCE_REFERENCE_ONLY_full_parity_open",
       "resolved_findings": [
         "BUI-R01",
         "BUI-R03",
@@ -122,11 +119,28 @@
       ],
       "next_batch_assigned": true,
       "returned_to_a": "13 reviewed workspace/metadata Views plus5 readiness-unconfirmed paths; exact transfer manifest",
-      "reserved_view_count": 31,
+      "reserved_view_count": 30,
       "runtime_verification": "executor_reported84_targeted_plus12_message_subset_rerun_GUI_not_independently_rerun",
       "executor_final_message_tested_sha": "62d0aedbedfde84e22dd644d295c617f6f82c392",
       "previous_task_reviewed": "B-UI-03",
-      "publication_status": "no_BUI04_product_or_handoff_result_at_2026_10_07_followup_review_local_progress_unknown"
+      "publication_status": "BUI04_published_and_reviewed_visual_source_accepted_package_open_guard_and_picker_lifecycle",
+      "current_package_review": "docs/audits/agent-b-completed-dialogs-review-2026-10-07.md",
+      "current_product_sha": "651c11c597447a40b71d83008df420515fe89bf0",
+      "current_evidence_sha": "2192fce73b03a1d5ab7afdb2814574dcc4be38af",
+      "current_report_head": "07b5f5db5b6c06873154e3b5ab02655c080a9dd9",
+      "blocking_findings": [
+        {
+          "id": "B04-R1",
+          "status": "open_post_acquire_preflight_and_final_survivor_inventory",
+          "owner": "B"
+        },
+        {
+          "id": "BUI04-A-CLOSE-01",
+          "status": "open_baseline_reentrant_close_frozen_pending_exact_transfer",
+          "owner": "A_after_transfer"
+        }
+      ],
+      "frozen_pending_transfer_count": 1
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -142,14 +156,15 @@
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
   "latest_user_direction": "2026-10-06 23:55 Europe/Moscow: assign approximately8 hours of independent work to both agents. A finishes04 and continues05 composition without intermediate pause; B completes31 ready dialog Views. No padding duration with repeated tests.",
-  "last_checkpoint_review": "docs/audits/agent-a-desktop-followup-review-2026-10-07.md",
-  "last_checkpoint_review_outcome": "ADEV05_R1_E1_closed_A05V1_narrow_visual_consistency_correction_required",
+  "last_checkpoint_review": "docs/audits/agent-b-completed-dialogs-review-2026-10-07.md",
+  "last_checkpoint_review_outcome": "ADEV05_scoped_accepted_BUI04_visual_source_accepted_B04R1_and_picker_lifecycle_open",
   "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update.",
   "active_transfer": "docs/tasks/desktop-night-transfer-2026-10-06.json",
   "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
   "current_batch_coordination": "docs/tasks/desktop-night-coordination-2026-10-06.md",
-  "active_assignment_outcome": "ADEV05_same_package_visual_consistency_followup_BUI04_continues_revision5_no_product_integration",
+  "active_assignment_outcome": "ADEV05_review_complete_no_new_stage_BUI04_guard_correction_only_picker_frozen_pending_transfer_no_product_integration",
   "estimated_hours_per_agent": 8,
-  "shared_stand_review_rule": "preflight_after_every_mutex_acquire_not_only_abandoned_actual_own_exit_before_release_success_no_foreign_process_control"
+  "shared_stand_review_rule": "preflight_after_every_mutex_acquire_not_only_abandoned_actual_own_exit_before_release_success_no_foreign_process_control",
+  "ownership_revision": 6
 }

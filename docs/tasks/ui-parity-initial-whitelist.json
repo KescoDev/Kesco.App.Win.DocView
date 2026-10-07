@@ -3,7 +3,7 @@
   "task_id": "B-UI-04",
   "source_sha": "9df99206918bba8001c312b204d9ca4033688c06",
   "owner": "B",
-  "status": "reserved_completed_catalog_search_folder_visuals",
+  "status": "reviewed_visual_source_30_reserved_one_frozen_pending_exact_transfer",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -68,9 +68,9 @@
     "existing shared test tools",
     "B14/browser/native production roots"
   ],
-  "rule": "B visual expressions only in31 completed exact Views and their existing embedded menu/popup controls; no behavior/model/binding/availability/lifecycle/SQL changes. A owns returned18 paths and supporting workspace contracts; A must preserve all public behavior/contracts used by B31. LegacyParityVisuals and CommandIcons immutable to both. New optional CompletedDialogVisuals helper B-only for these31 Views; source reference is not runtime parity.",
-  "revision": 5,
-  "priority_task": "docs/tasks/agent-b-completed-dialogs-8h.md",
+  "rule": "B visual source at 651c11c is reviewed in scoped 96-DPI SOURCE_REFERENCE_ONLY evidence. B may not change product Views during B04-R1. SearchDocumentPickerWindow.cs is frozen pending exact transfer to A for lifecycle finding BUI04-A-CLOSE-01; neither agent edits it before transfer. Other30 Views remain B-reserved. LegacyParityVisuals and CommandIcons immutable.",
+  "revision": 6,
+  "priority_task": "docs/tasks/agent-b-completed-dialogs-review-followup.md",
   "immutable_shared_paths": [
     {
       "path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
@@ -148,6 +148,15 @@
     {
       "path": "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs",
       "status": "readiness_not_established_not_B_editable"
+    }
+  ],
+  "frozen_pending_transfer": [
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
+      "accepted_b_source_sha": "651c11c597447a40b71d83008df420515fe89bf0",
+      "finding": "BUI04-A-CLOSE-01",
+      "next_owner": "A_after_exact_transfer",
+      "current_rule": "no_product_edits_by_either_agent_before_transfer"
     }
   ]
 }
