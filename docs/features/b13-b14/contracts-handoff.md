@@ -290,3 +290,28 @@ never closes/deletes/moves the caller's original file. There is no second save s
 Native Return remains disabled without the real successful job/inspected callback
 binding; a picked filename, simulated print receipt or source version is insufficient.
 This in-process producer bridge does not claim native fresh-process UDC recovery.
+
+## Connected archive mutation review, before implementation
+
+Additive Presentation.Core `DocumentArchiveReviewKind` contains Merge,
+DocumentDelete and ElectronicFormDelete. `DocumentArchiveReviewOutcome` contains
+Cancelled, Conflict, Denied and CapabilityUnavailable; none is a mutation success.
+`IDocumentArchiveReviewInteraction : IDocumentMergeChoiceInteraction` adds
+`Task<bool> ConfirmDeletionAsync(DocumentArchiveReviewKind kind,
+DocumentMergeFacts target, CancellationToken token)`, returning only explicit Yes.
+`DocumentArchiveReviewViewModel(kind, first, second, IDocumentSaveTargetCatalog,
+interaction, ILoggerFactory)` owns review/confirmation and independent fresh
+full-facts reads with ten-second deadlines. Second is required only for Merge.
+It exposes the existing optional MergeChoice, captured First/Second, Outcome,
+Status and ConfirmCommand. Dispose cancels and joins its commands and choice.
+
+Default optional `IDocumentSaveStandInteraction.CanReviewArchiveMutations=false`
+and `ReviewArchiveMutationAsync(kind, token)` preserve existing implementers.
+The connected stand uses actual selected catalog captures and a separate second
+chooser; review never changes the first target or creates an operation. Known
+images/persons/signatures are shown; links/memberships/messages/financial/form
+transfer inventory remains explicitly unknown. Explicit accepted choices are
+rechecked for both targets, then report unavailable master capability. Document
+and electronic-form deletion have distinct captured prompts and no write port.
+The missing master procedure body and form trigger's ambient transaction effects
+remain native gates. No synthetic successful merge/delete receipt is introduced.
