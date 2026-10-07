@@ -1,10 +1,7 @@
 # Agent A — START HERE
 
-**Сейчас MERGE-VAL-02: обязательная проверка уже опубликованного объединения.**
+**WAITING_FOR_B_POST_MERGE_CORRECTION.** Результат `7808925bb6e817bb9e2812589a779171a8c22646` проверен: MERGE-VAL-02 FAILED, mandatory UNC/combined BLOCKED. Build/full2220 PASS сохранены как executor-reported.
 
-Merge в `codex/docview-rewrite`: **`00a1dec5a33d4965c636c0ff0abdc625ad71341b`**.
-[Точное задание и команды](../../tasks/post-merge-validation-2026-10-07.md).
-Проверять этот SHA в clean detached worktree: Windows Release build, полный unfiltered current suite с documented SQL/save stand opt-ins, обязательные применимые GUI gates. MERGE-PRE-02 принят; не повторять его вместо этого отдельного post-merge прогона.
+Пользователь назначил исправления **Б**: [MERGE-FIX-B-01](../../tasks/agent-b-post-merge-corrections-2026-10-07.md). А не делает параллельных product/tool edits, не занимает GUI/SQL/archive стенд и не повторяет успешные тесты. Сохранить TEMP first failures/receipts и все локальные изменения. [Review](../../audits/merge-validation-2026-10-07/post-merge-coordinator-review.md).
 
-Handoff `docs/audits/merge-validation-2026-10-07/agent-a-handoff.md`, receipt `agent-a-receipt.json`; ordinary push только в существующую `codex/agent-a-development`. Product corrections отдельно согласует/переносит координатор. Все local/untracked work сохранять; reset/clean/force/новые рабочие ветки запрещены.
-Б ждёт, стенд не занимает. Новые независимые этапы/ветки только после SUCCESS этого задания и coordinator review. [Review кандидата](../../audits/merge-validation-2026-10-07/candidate-coordinator-review.md).
+После review Б и переноса исправлений координатор отдельно назначит А проверку нового exact integration SHA. До этой команды ожидать. Новые ветки/большие этапы до финального SUCCESS и acceptance не создаются.

@@ -46,3 +46,8 @@
 
 ## Checkpoint 07.10.2026 — merge опубликован
 MERGE-PRE-02 принят по [review](../audits/merge-validation-2026-10-07/candidate-coordinator-review.md); product merge **`00a1dec5a33d4965c636c0ff0abdc625ad71341b`** опубликован non-force от fresh integration с additional parent exact candidate. А назначен [MERGE-VAL-02](post-merge-validation-2026-10-07.md) на опубликованный SHA. Полный suite/применимые GUI и SQL gates обязательны; Б ждёт. Новых рабочих веток нет. Только успешный post-merge отчёт и review разрешают rotation. Предварительные результаты165 tests/12 AFTER/3 lifecycle/2 last-line — executor-reported, не подмена нового полного прогона.
+
+
+
+## Checkpoint — MERGE-VAL-02 FAILED, correction Б
+Review результата А7808925:2220/2220 full suite reported PASS; Demo close FAILED, UNC/combined mandatory BLOCKED. По последнему прямому поручению пользователя Б получает MERGE-FIX-B-01, А ждёт. После review Б — перенос narrow patch в integration, отдельная команда А проверить новый exact SHA и затем итоговая приёмка. Branch rotation остаётся заблокирован до SUCCESS. Синхронизация product baseline в существующую B-ветку не является созданием новых веток/раздачей больших этапов.
