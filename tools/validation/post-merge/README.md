@@ -48,3 +48,12 @@ processes receive separate identity/exit checks. The isolated regression include
 two identities and refuses a surviving second child even when its launcher exited.
 The new 20-case isolated run and actual ProcessChurn run verify this correction;
 the earlier failed receipts remain unchanged.
+
+Initialize-ChildConsistencySnapshot.ps1 materializes DemoChildConsistency in the
+ignored merge tools snapshot. Its historical a05-child-band.png is extracted as
+binary from c0f174b58d58478f39f3949fb409777784b650d4, SHA256
+8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603.
+Only the tools-root and fixture paths are replaced in a copy of the existing
+scenario; assertions, timeouts and companion guards are preserved. Windows
+PowerShell receives UTF-8 with BOM for the Cyrillic assertions. No historical PNG
+is imported into a tracked documentation or product directory.
