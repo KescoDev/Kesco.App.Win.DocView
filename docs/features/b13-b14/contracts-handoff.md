@@ -158,3 +158,17 @@ and editor sources cannot be mixed. The outer owner calls FaxSaveWorkflow with
 CapturedRequest after the dialog actually closes, retains the operation for
 recovery and owns its runtime until actual feature-window shutdown. This is a
 composition seam, not a second save engine or a native fax-server capability.
+
+## Ordered held-file batch preparation
+
+Additive `ProcessEditingArtifactProvider.RegisterHeldImports(
+ImmutableArray<(FileStream Source, string Format)> sources)` borrows 1–16 distinct
+read-only held Windows files in captured order. One registration uses the existing
+selection budget. Preparation inspects every source, then combines complete native
+page graphs through the existing output worker/store before B13 can dispatch.
+TIFF-only batches retain TIFF; any PDF input selects a PDF intermediate. The user's
+final TIFF/PDF choice remains the ordinary B13 preparation choice. All intermediate
+leases have the same bounded provider ownership/cleanup. Originals remain borrowed.
+SingleFileAcquisitionSaveConsumer retains its existing type/API for compatibility
+but supports the bounded batch through this additive registration. Reconciliation
+binds the existing exact ordered acquisition fingerprint and still never reimports.
