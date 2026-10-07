@@ -1,10 +1,10 @@
 # Agent A — START HERE
 
-**Сейчас MERGE-PRE-02: короткая проверка точного объединённого кандидата.**
-A06-R1/R2 закрыты по source review; прежнее указание исправлять их завершено.
+**Сейчас MERGE-VAL-02: обязательная проверка уже опубликованного объединения.**
 
-Прочитать [новое задание](../../tasks/merge-candidate-validation-2026-10-07.md) и [review](../../audits/pre-merge-review-2026-10-07.md).
-Candidate `c206046d17ea06974bea32bbd89d40ec3561682d` проверять в clean detached worktree. Новых веток не создавать. Release build, один affected test batch, final B native AFTER и owner/child smoke; полный suite здесь не повторять. При недоступном стенде — честный BLOCKED и доступные независимые проверки.
+Merge в `codex/docview-rewrite`: **`00a1dec5a33d4965c636c0ff0abdc625ad71341b`**.
+[Точное задание и команды](../../tasks/post-merge-validation-2026-10-07.md).
+Проверять этот SHA в clean detached worktree: Windows Release build, полный unfiltered current suite с documented SQL/save stand opt-ins, обязательные применимые GUI gates. MERGE-PRE-02 принят; не повторять его вместо этого отдельного post-merge прогона.
 
-Handoff: `docs/audits/merge-validation-2026-10-07/candidate-agent-a-handoff.md`; ordinary push только `codex/agent-a-development`. Product integration ещё не опубликована. Б ждёт.
-После успешной проверки кандидата координатор выполнит merge, затем выдаст обязательный **MERGE-VAL-02** с полным прогоном exact опубликованного integration SHA. Только после его SUCCESS и review — новые рабочие ветки/независимые задания. Local/untracked work сохранить; reset/clean/force запрещены.
+Handoff `docs/audits/merge-validation-2026-10-07/agent-a-handoff.md`, receipt `agent-a-receipt.json`; ordinary push только в существующую `codex/agent-a-development`. Product corrections отдельно согласует/переносит координатор. Все local/untracked work сохранять; reset/clean/force/новые рабочие ветки запрещены.
+Б ждёт, стенд не занимает. Новые независимые этапы/ветки только после SUCCESS этого задания и coordinator review. [Review кандидата](../../audits/merge-validation-2026-10-07/candidate-coordinator-review.md).
