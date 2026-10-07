@@ -201,3 +201,36 @@ configured original authority; the private demo scope does not enable native SQL
 The isolated codec follows Microsoft's [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)
 and [CryptUnprotectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata)
 contracts, with current-user scope, forbidden prompts and owned LocalFree cleanup.
+
+## Physical archive release metadata
+
+Additive Imaging.Contracts `NativeArchiveReleaseMark(int LogId, int ImageId,
+int EmployeeId, string Transport = "D")` validates positive real identities and
+only legacy disk D/email E codes. Its Value is exactly
+`00714D50-<log:X4>#<transport>-<image:X4>-<employee:X4>`. This is private metadata,
+never authority, SQL input or diagnostic content. NativeOutputPlan and
+NativeOutputBegin gain nullable ReleaseMark properties; existing constructors
+and unmarked plans stay compatible. SourcePreparationReply gains nullable
+ReleaseMark read-back evidence on Ready only. Parents require an exact match;
+an old/ignoring worker cannot produce a marked artifact receipt.
+
+Additive `ProcessEditingArtifactProvider.PrepareMarkedNativeOutputAsync(
+DocumentEditingSnapshot graph, ImmutableArray<IEditingArtifactLease> sources,
+NativeArchiveReleaseMark mark, CancellationToken token)` uses the same admission,
+registered private target, worker and cleanup ownership as ordinary preparation.
+The caller must already have confirmed the original audit and current rights.
+The worker writes ImageDescription in every included classic TIFF directory or
+appends the mark to PDF Keywords, then independently reopens/hashes and reads it
+back. Original documents remain unchanged. This operation supplies no fake audit
+and does not itself enable native archive/UI release.
+
+The PDF metadata adapter uses PDFsharp Core 6.2.4 (MIT, isolated Imaging only,
+no drawing API). Its [reader](https://github.com/empira/PDFsharp/blob/v6.2.4/src/foundation/src/PDFsharp/src/PdfSharp/Pdf.IO/PdfReader.cs)
+loads indirect objects before returning, permitting a rewrite of the exclusively
+owned private stream without another temporary store. Admission is at most 64 MiB
+and 1024 pages inside the existing 512 MiB/five-minute native job. Encrypted,
+signed and interactive-form PDFs are refused before metadata modification.
+Independent PDFium reopen verifies Keywords and original page geometry/count;
+focused native tests additionally compare appearance/layers and source hashes.
+Larger/broader PDFs explicitly refuse this mark capability. TIFF modification
+retains raw tag entries/strip offsets and uses bounded directory buffers.
