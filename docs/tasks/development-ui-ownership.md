@@ -172,3 +172,10 @@ A06-R1/R2 remain active because diff after assignment contains no product/test c
 ## Уточнение пользователя 07.10.2026 11:17 МСК — обязательная проверка после merge
 
 После публикации merge в codex/docview-rewrite координатор выдаёт А MERGE-VAL-02: проверка точного integration SHA, Windows-сборка и прогон тестов объединённого результата. Б ждёт. **Новые рабочие ветки и задания не создавать до успешного завершения проверки А и review отчёта.** FAILED/BLOCKED/пропущенные обязательные проверки не разрешают переход. При ошибках — исправление и проверка обновлённой integration-базы. Предварительные проверки до merge этот этап не заменяют. Подробности в [порядке merge](merge-and-branch-rotation-2026-10-07.md). Текущие A06-R1/R2 и B-UI-05 продолжаются без изменения scope.
+
+
+## Revision 9 — merge candidate / ожидание, 07.10.2026
+А06-R1/R2 закрыты source review; B-UI-05 принят в source/SIMULATED_LAYOUT scope, final native AFTER pending. [Review](../audits/pre-merge-review-2026-10-07.md).
+Candidate c206046d17ea06974bea32bbd89d40ec3561682d сохраняет exact30 B Views/CompletedDialogVisuals и последующие A functionality; screenshot evidence исключены до публикации дерева.
+А получает [MERGE-PRE-02](merge-candidate-validation-2026-10-07.md): clean detached candidate, scoped build/tests, final native AFTER B и owner/child smoke. Это read/test разрешение на B инструменты, не право менять B product. При обнаруженном дефекте — report и адресная передача координатором. Б WAITING_FOR_MERGE;30 Views/helper frozen, общий стенд не занимает. Coordinator docs-only carrier А удерживает candidate как дополнительного parent; product tree в старой A-ветке не заменяется.
+Integration product ref ещё не обновлён. После принятого candidate SUCCESS — merge и обязательная отдельная команда А MERGE-VAL-02 на опубликованный integration SHA с полным suite. Б ждёт. Новые рабочие ветки/этапы только после post-merge SUCCESS/review. Native/high-DPI/legacy/production ограничения не закрыты; no-force/main/deploy/submodule/SQL/schema/browser/B14 gates сохраняются.
