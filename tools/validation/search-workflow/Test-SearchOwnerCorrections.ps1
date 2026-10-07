@@ -133,9 +133,14 @@ function Menu([string]$group,[string]$id){
 }
 . "$tools\validation\combined\Resolve-ScenarioCommand.ps1"
 function OpenWork{
+    Step 'focus and select exact current work row'
+    $row=Find 'Document.1'
+    $row.SetFocus()
+    $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    MainReady
     Step 'invoke actual source menu work command'
     $command=Get-DocViewScenarioCommand $root 'Archive.WorkPlaces' $process.Id
-    if(-not $command.Current.IsEnabled){throw 'Actual work menu command disabled'}
+    Wait {$command.Current.IsEnabled} 'actual current-document work menu command ready'
     $command.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     Dialog 'DocumentWork.Window'
 }
