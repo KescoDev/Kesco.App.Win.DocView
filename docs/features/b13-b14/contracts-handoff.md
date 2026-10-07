@@ -149,3 +149,12 @@ It never calls SubmitAsync, reports a save result or consumes/disposes the borro
 registration. The outer acquisition consumer owns that registration and performs
 the original single submission after the actual review window closes. Ordinary
 save/fax/editor dialog behavior is unchanged; mixed source modes are refused.
+
+For B18's existing registered fax source, additive
+`DocumentSaveDialogServices.CaptureFaxOperationId : Guid?` enables the same
+capture-only review while retaining AcquiredFaxSource and mandatory fax/message
+defaults. It requires a nonempty ID and an existing acquired fax; local capture
+and editor sources cannot be mixed. The outer owner calls FaxSaveWorkflow with
+CapturedRequest after the dialog actually closes, retains the operation for
+recovery and owns its runtime until actual feature-window shutdown. This is a
+composition seam, not a second save engine or a native fax-server capability.
