@@ -58,7 +58,8 @@ try{
     $failure=$_.Exception.GetType().Name
     Save-CompletedDialogGuardJson (Join-Path $artifact 'first-failure.json') ([pscustomobject]@{
         FailureType=$failure;Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];
-        CaseStarted=$context.CaseStarted;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash})
+        AdmissionCode=if(-not $context.Held){'STAND_LEASE_BUSY'}elseif($context.Preflight -and -not $context.Preflight.Reusable){'POST_ACQUIRE_STAND_BUSY'}else{$null};
+        Preflight=$context.Preflight;CaseStarted=$context.CaseStarted;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash})
 }finally{
     if($process -and -not $process.HasExited){
         $forced=$true
