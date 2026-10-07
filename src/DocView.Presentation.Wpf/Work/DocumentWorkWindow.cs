@@ -12,7 +12,7 @@ namespace DocView.Presentation.Wpf;
 
 /// <summary>Passive modeless document lookup/placement view; calls the MVVM controller without database or business logic.</summary>
 /// <remarks>Owns an optional folder-name child window. Closing asynchronously cancels/drains controller and child before unsubscribing.</remarks>
-internal sealed class DocumentWorkWindow : Window
+internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
 {
     private readonly DocumentWorkViewModel controller;
     private readonly ILogger logger;
@@ -21,12 +21,15 @@ internal sealed class DocumentWorkWindow : Window
     private readonly ListBox targets, locations;
     private readonly Button load, add, create;
     private FolderNameWindow? child;
-    private bool closing, allowClose;
+    private bool closing;
+    private readonly SearchWindowShutdown shutdown;
 
     /// <summary>Builds code lookup, read-only current locations and destination/add controls entirely in C#.</summary>
     internal DocumentWorkWindow(DocumentWorkViewModel controller, int? documentId, ILogger? logger = null)
     {
         this.controller = controller; this.logger = logger ?? NullLogger<DocumentWorkViewModel>.Instance; DataContext = controller;
+        shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
+        Closed += (_, _) => shutdown.NotifyClosed();
         Title = "Документ в работе"; Width = 650; Height = 590; MinWidth = 500; MinHeight = 430;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "DocumentWork.Window");
@@ -98,12 +101,26 @@ internal sealed class DocumentWorkWindow : Window
         child.Show(); UpdateState();
     }
     /// <summary>Observes all in-flight work and closes the owned child without blocking the Dispatcher.</summary>
-    protected override async void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        base.OnClosing(e); if (allowClose) return;
-        e.Cancel = true; if (closing) return;
-        closing = true; IsEnabled = false;
-        await controller.DisposeAsync(); child?.Close(); controller.PropertyChanged -= Changed;
-        await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        base.OnClosing(e); if (!e.Cancel) e.Cancel = !shutdown.RequestClose();
+    }
+    /// <summary>The owning search waits for controller drain and actual child/window closure before releasing services.</summary>
+    public Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
+    private async Task CleanupAsync()
+    {
+        closing = true; IsEnabled = false; controller.PropertyChanged -= Changed;
+        await SearchWindowShutdown.DrainAllAsync(() => controller.DisposeAsync().AsTask(),
+            CloseChildAsync);
+    }
+    private async Task CloseChildAsync()
+    {
+        if (child is not { } window) return;
+        await window.FinishAsync();
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void ActualClosed(object? sender, EventArgs args) => closed.TrySetResult();
+        window.Closed += ActualClosed;
+        try { window.Close(); await closed.Task; }
+        finally { window.Closed -= ActualClosed; }
     }
 }

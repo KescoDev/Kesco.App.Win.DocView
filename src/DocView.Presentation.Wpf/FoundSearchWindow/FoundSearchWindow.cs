@@ -14,7 +14,7 @@ namespace DocView.Presentation.Wpf;
 /// catalog pickers and complete document content belong to B09/B10 rather than WPF search event handlers.</remarks>
 internal sealed partial class FoundSearchWindow : Window
 {
-    private readonly TaskCompletionSource closedCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly SearchWindowShutdown shutdown;
     private readonly FoundSearchViewModel controller;
     private readonly Func<DocumentWorkViewModel>? documentWorkFactory;
     private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory;
@@ -43,11 +43,12 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly Button replace, intersect, add, refresh, previous, next, cancel;
     private readonly Button removeFound;
     private readonly Button openFound;
-    private bool closing, allowClose;
+    private bool closing;
     internal FoundSearchWindow(FoundSearchViewModel controller, Func<DocumentWorkViewModel>? documentWorkFactory = null,
         Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory = null)
     {
         this.controller = controller;
+        shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         this.documentWorkFactory = documentWorkFactory;
         this.lookupFactory = lookupFactory;
         Title = "Поиск — Найденные"; Width = 900; Height = 760; MinWidth = 700; MinHeight = 600;
@@ -102,7 +103,7 @@ internal sealed partial class FoundSearchWindow : Window
             results.Columns.Add(new DataGridTextColumn { Header = header, Binding = new Binding(property), Width = property == nameof(FoundDocument.Title) ? new DataGridLength(1, DataGridLengthUnitType.Star) : DataGridLength.Auto });
         layout.Children.Add(results); Content = layout;
         controller.PropertyChanged += Changed;
-        Closed += (_, _) => closedCompletion.TrySetResult();
+        Closed += (_, _) => shutdown.NotifyClosed();
         inputTabs.SelectionChanged += async (_, e) =>
         {
             if (!ReferenceEquals(e.Source, inputTabs)) return;
@@ -264,21 +265,23 @@ internal sealed partial class FoundSearchWindow : Window
         finally { synchronizingXml = false; }
     }
     /// <summary>Cancels and drains the controller before releasing event subscriptions and allowing final close.</summary>
-    protected override async void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
+        base.OnClosing(e); if (!e.Cancel) e.Cancel = !shutdown.RequestClose();
+    }
+    private async Task CleanupAsync()
+    {
         closing = true; IsEnabled = false;
-        foreach (var picker in OwnedWindows.Cast<Window>().OfType<IOwnedLookupWindow>().ToArray()) await picker.CloseOwnedAsync();
-        if (documentOperation is { } child)
-        {
-            await child.DisposeAsync(); RequiresOwnerRefresh |= child.RequiresOwnerRefresh; documentWindow?.Close();
-        }
-        await controller.DisposeAsync(); controller.PropertyChanged -= Changed;
-        // An already drained controller completes synchronously; defer Close until WPF leaves its current closing callback.
-        await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+        controller.PropertyChanged -= Changed;
+        var drains = OwnedWindows.Cast<Window>().OfType<IOwnedLookupWindow>()
+            .Select<IOwnedLookupWindow, Func<Task>>(picker => picker.CloseOwnedAsync).ToList();
+        if (documentOperation is { } child) drains.Add(async () =>
+        { try { await child.DisposeAsync(); } finally { RequiresOwnerRefresh |= child.RequiresOwnerRefresh; } });
+        drains.Add(() => controller.DisposeAsync().AsTask());
+        await SearchWindowShutdown.DrainAllAsync(drains.ToArray());
     }
     /// <summary>Awaited by MainWindow before closing its owner; includes child/controller drain and the actual Closed event.</summary>
-    internal Task CloseOwnedAsync() { if (!closing) Close(); return closedCompletion.Task; }
+    internal Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
     /// <summary>Captures an authorized current-page identity and owns one established document-work child workflow.</summary>
     private Task OpenSelectedDocumentAsync()
     {
@@ -287,9 +290,11 @@ internal sealed partial class FoundSearchWindow : Window
         int documentId = row.DocumentId;
         var operation = documentWorkFactory(); documentOperation = operation;
         var child = new DocumentWorkWindow(operation, documentId) { Owner = this }; documentWindow = child;
-        child.Closed += async (_, _) =>
+        child.Closed += (_, _) =>
         {
-            await operation.DisposeAsync(); RequiresOwnerRefresh |= operation.RequiresOwnerRefresh;
+            // DocumentWorkWindow owns the drain before Closed; repeating it from async-void
+            // would let a cleanup failure escape outside the parent's awaited close protocol.
+            RequiresOwnerRefresh |= operation.RequiresOwnerRefresh;
             documentWindow = null; documentOperation = null; if (!closing) UpdateState();
         };
         child.Show(); UpdateState(); return Task.CompletedTask;
