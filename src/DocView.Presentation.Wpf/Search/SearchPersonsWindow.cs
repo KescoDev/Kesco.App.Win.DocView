@@ -51,7 +51,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         Put(any, 208, 104, 48, 16, "Found.Persons.Any"); Put(every, 208, 128, 48, 16, "Found.Persons.Every");
         Put(status, 8, 288, 266, 14, "Found.Persons.Status"); Put(ok, 122, 304, 75, 23, "Found.Persons.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 202, 304, 75, 23, "Found.Persons.Cancel");
-        list.ItemsSource = controller.Items; TypeSelectionWindow.Virtualize(list); TypeSelectionWindow.Virtualize(hints);
+        list.ItemsSource = controller.Items; TypeSelectionWindow.Virtualize(list); TypeSelectionWindow.Virtualize(hints); CompletedDialogVisuals.RowCaptions(list, nameof(SearchPersonDraftRow.Caption)); CompletedDialogVisuals.RowCaptions(hints, nameof(LookupEntry.Caption));
         popup = new()
         {
             PlacementTarget = input,

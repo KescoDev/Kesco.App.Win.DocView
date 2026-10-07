@@ -33,12 +33,12 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         // State events also cover UI Automation Toggle, which does not raise the pointer Click event.
         // Render suppresses these events while restoring the confirmed server snapshot.
         full.Checked += AccessChanged; full.Unchecked += AccessChanged; full.Indeterminate += AccessChanged;
-        AutomationProperties.SetAutomationId(status, "SharedAccess.Status"); footer.Children.Add(status);
+        CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "SharedAccess.Status"); footer.Children.Add(status);
         var commands = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 5) }; footer.Children.Add(commands);
         add = Button("Добавить…", "SharedAccess.Add", AddAsync); remove = Button("Удалить доступ", "SharedAccess.Remove", RemoveAsync); refresh = Button("Обновить", "SharedAccess.Refresh", controller.LoadAsync);
         foreach (var button in new[] { add, remove, refresh }) commands.Children.Add(button); commands.Children.Add(Button("Закрыть", "SharedAccess.Close", () => { Close(); return Task.CompletedTask; }));
         list.CanUserSortColumns = false; VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(list, new VirtualizationCacheLength(0)); ScrollViewer.SetCanContentScroll(list, true);
-        var nameStyle = new Style(typeof(TextBlock));
+        var nameStyle = new Style(typeof(TextBlock)); CompletedDialogVisuals.FullCaption(nameStyle, nameof(SharedFolderGrant.RecipientName));
         nameStyle.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
         nameStyle.Setters.Add(new Setter(TextBlock.MaxHeightProperty, 40d));
         nameStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));

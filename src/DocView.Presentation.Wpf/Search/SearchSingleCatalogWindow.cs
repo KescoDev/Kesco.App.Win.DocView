@@ -45,7 +45,7 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
         var rowStyle = new Style(typeof(ListBoxItem));
         rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id)) { StringFormat = "Found.SingleCatalog.Item.{0}" }));
-        list.ItemContainerStyle = rowStyle;
+        CompletedDialogVisuals.FullCaption(rowStyle, nameof(LookupEntry.Caption)); list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(list, true);
         Put(status, 8, 114, width - 16, 26, "Found.SingleCatalog.Status");

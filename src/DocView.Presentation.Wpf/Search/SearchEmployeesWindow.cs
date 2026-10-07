@@ -46,7 +46,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
         {
             string suffix = second ? "Second" : "First";
             var list = new ListBox { DisplayMemberPath = nameof(SearchEmployeeDraftRow.Caption), ItemsSource = second ? draft.Second : draft.First };
-            Put(list, 8, y, listWidth, listHeight, "Found.Employees." + suffix); selectedLists.Add(list); TypeSelectionWindow.Virtualize(list);
+            Put(list, 8, y, listWidth, listHeight, "Found.Employees." + suffix); selectedLists.Add(list); TypeSelectionWindow.Virtualize(list); CompletedDialogVisuals.RowCaptions(list, nameof(SearchEmployeeDraftRow.Caption));
             var delete = new Button { Content = "Удалить", IsEnabled = false }; Put(delete, deleteX, deleteY, deleteWidth, 24, "Found.Employees.Delete" + suffix);
             list.SelectionChanged += (_, _) => delete.IsEnabled = list.SelectedItem is SearchEmployeeDraftRow;
             delete.Click += (_, _) => { if (list.SelectedItem is SearchEmployeeDraftRow row) draft.Remove(row, second); };
@@ -62,7 +62,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
             var browse = new Button { Content = draft.TwoLists ? second ? "Сотрудник…" : "От…" : "Поиск…", Width = 72, Height = 23, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top }; block.Children.Add(browse);
             var text = new TextBox { Height = 20, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0), MaxLength = 4000 }; Grid.SetColumn(text, 1); block.Children.Add(text);
             AutomationProperties.SetAutomationId(text, "Found.Employees.Text" + suffix); AutomationProperties.SetAutomationId(browse, "Found.Employees.Browse" + suffix);
-            var hints = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), Width = inputWidth - 80, MaxHeight = 160, MinWidth = 220 }; TypeSelectionWindow.Virtualize(hints);
+            var hints = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), Width = inputWidth - 80, MaxHeight = 160, MinWidth = 220 }; TypeSelectionWindow.Virtualize(hints); CompletedDialogVisuals.RowCaptions(hints, nameof(LookupEntry.Caption));
             var popup = new Popup { PlacementTarget = text, Placement = PlacementMode.Bottom, StaysOpen = false, Child = new Border { Background = SystemColors.WindowBrush, BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1), Child = hints } }; popups.Add(popup);
             AutomationProperties.SetAutomationId(hints, "Found.Employees.Hints" + suffix);
             input.PropertyChanged += (_, _) =>

@@ -63,8 +63,8 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
             modes.Children.Add(radio);
         }
         var footer = new StackPanel(); Grid.SetRow(footer, 2); panel.Children.Add(footer);
-        footer.Children.Add(new TextBlock { Text = $"Совпадающие документы помещаются в «{controller.Caption}». Сохранение не применяет правило к текущим документам.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 6) });
-        AutomationProperties.SetAutomationId(status, "FolderRule.Editor.Status"); Grid.SetRow(status, 4); panel.Children.Add(status);
+        var explanation = new TextBlock { Text = $"Совпадающие документы помещаются в «{controller.Caption}». Сохранение не применяет правило к текущим документам.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 6) }; CompletedDialogVisuals.BoundedText(explanation); footer.Children.Add(explanation);
+        CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderRule.Editor.Status"); Grid.SetRow(status, 4); panel.Children.Add(status);
         var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; Grid.SetRow(buttons, 5); panel.Children.Add(buttons);
         save = Button("Сохранить", "FolderRule.Save", async () =>
         { long version = controller.SavedVersion; await controller.SaveAsync(draft); if (!closing && controller.SavedVersion > version) Close(); });
@@ -78,7 +78,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) };
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinWidth = 24, MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) };
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button;
     }

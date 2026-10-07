@@ -41,7 +41,7 @@ internal sealed class FolderNameWindow : Window
         layout.Children.Add(input);
         layout.Children.Add(new TextBlock { Text = create ? "Название: не более 50 символов." : "Сохраняются первые 50 символов названия.", Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DarkRed, Margin = new Thickness(0, 8, 0, 8) };
-        status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status)));
+        CompletedDialogVisuals.BoundedText(status); status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status)));
         AutomationProperties.SetAutomationId(status, prefix + ".Status"); layout.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         save = new Button { Content = create ? "Создать" : "Сохранить", IsDefault = true, Width = 75, Height = 23, Margin = new Thickness(0, 0, 5, 0) };

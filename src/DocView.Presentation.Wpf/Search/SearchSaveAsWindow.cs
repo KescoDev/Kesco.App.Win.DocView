@@ -36,7 +36,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
         names = new ListBox { DisplayMemberPath = nameof(SavedQuerySummary.Name) }; TypeSelectionWindow.Virtualize(names);
         Place(names, 0, 24, 224, 114, "Found.SaveAs.Names");
         var rowStyle = new Style(typeof(ListBoxItem)); rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,
-            new Binding(nameof(SavedQuerySummary.Id)) { StringFormat = "Found.SaveAs.Query.{0}" })); names.ItemContainerStyle = rowStyle;
+            new Binding(nameof(SavedQuerySummary.Id)) { StringFormat = "Found.SaveAs.Query.{0}" })); CompletedDialogVisuals.FullCaption(rowStyle, nameof(SavedQuerySummary.Name)); names.ItemContainerStyle = rowStyle;
         Place(new TextBlock { Text = "Сохраняемый запрос:" }, 0, 140, 224, 16, "Found.SaveAs.NameLabel");
         name = new TextBox { MaxLength = 300, Text = controller.OpenedQuery?.Name ?? "" }; Place(name, 0, 156, 224, 20, "Found.SaveAs.Name");
         status = new TextBlock { Foreground = Brushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };

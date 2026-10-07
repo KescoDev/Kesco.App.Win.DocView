@@ -83,7 +83,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         rowStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LookupEntry.Caption))));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id))
         { StringFormat = isTypes ? "Found.PrintPicker.Type.{0}" : "Found.PrintPicker.Form.{0}" }));
-        list.ItemContainerStyle = rowStyle;
+        CompletedDialogVisuals.FullCaption(rowStyle, nameof(LookupEntry.Caption)); list.ItemContainerStyle = rowStyle;
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
         var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; list.ContextMenu = menu;
         foreach (int direction in new[] { -1, 1 })

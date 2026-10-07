@@ -30,9 +30,9 @@ internal sealed class FolderDeleteWindow : Window
             Text =
             $"Вы действительно хотите удалить папку «{controller.Name}» со всеми подпапками?\n\nПри этом будет завершена работа со всеми документами в этих папках. Документы и файлы архива сохранятся."
         };
-        AutomationProperties.SetAutomationId(message, "FolderDelete.Message"); layout.Children.Add(message);
+        AutomationProperties.SetAutomationId(message, "FolderDelete.Message"); layout.Children.Add(CompletedDialogVisuals.Prompt(message));
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DarkRed, Margin = new Thickness(0, 12, 0, 12) };
-        AutomationProperties.SetAutomationId(status, "FolderDelete.Status"); layout.Children.Add(status);
+        CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderDelete.Status"); layout.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         Button Button(string caption, string id)
         {

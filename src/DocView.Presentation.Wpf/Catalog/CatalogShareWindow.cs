@@ -26,7 +26,7 @@ internal sealed class CatalogShareWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; DockPanel.SetDock(buttons, Dock.Bottom); panel.Children.Add(buttons);
         apply = new Button { Content = "Да", IsDefault = true, MinWidth = 75, Height = 23, Margin = new Thickness(4) }; cancel = new Button { Content = "Нет", IsCancel = true, MinWidth = 75, Height = 23, Margin = new Thickness(4) };
         AutomationProperties.SetAutomationId(apply, "Catalog.Share.Confirm"); AutomationProperties.SetAutomationId(cancel, "Catalog.Share.Cancel"); buttons.Children.Add(apply); buttons.Children.Add(cancel);
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = $"Предоставить сотруднику {recipient} доступ к текущим документам папки «{folder}»?\nЗащищённые документы исключаются." }; panel.Children.Add(status);
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = $"Предоставить сотруднику {recipient} доступ к текущим документам папки «{folder}»?\nЗащищённые документы исключаются." }; panel.Children.Add(CompletedDialogVisuals.Prompt(status));
         cancel.Click += (_, _) => { controller.CancelShare(); Close(); };
         apply.Click += async (_, _) =>
         { if (writing || !controller.CanConfirmShare) return; writing = true; Update(); try { await controller.ConfirmShareAsync(); status.Text = controller.Status; } finally { writing = false; Close(); } };
