@@ -17,9 +17,21 @@
     "audit/codex-agent-a-remediation",
     "audit/codex-agent-b-b14-output"
   ],
-  "deletion_status": "pending_connector_delete_ref_unavailable",
+  "deletion_status": "deleted_by_user_verified_github_branches",
   "history_policy": "Preserve all listed tips in common new-branch ancestor before deletion; do not copy experimental source/evidence into tree. If a ref advances, preserve latest tip before deleting.",
   "source_attachment_sha256": "83461374b10e3d9be6cfa6b2bcde9c37f10750de33ca3ca2c6779a0748609a72",
   "agent_a_task": "docs/tasks/agent-a-legacy-ie-adapter.md",
-  "agent_b_task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md"
+  "agent_b_task": "docs/tasks/agent-b-post-merge-corrections-2026-10-07.md",
+  "deletion_verification": {
+    "verified_at": "2026-10-07T17:23:49+03:00",
+    "method": "GitHub branches API; exactly five remaining refs",
+    "remaining_refs": [
+      "chore/update-submodule-urls",
+      "codex/agent-a-legacy-ie",
+      "codex/agent-b-merge-fixes",
+      "codex/docview-rewrite",
+      "main"
+    ]
+  },
+  "common_ancestor_sha": "d56550a5382fff38f1bcd7c89706be1f33b63a0b"
 }

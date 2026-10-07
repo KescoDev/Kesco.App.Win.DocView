@@ -189,8 +189,8 @@
   "browser_change_approved": true,
   "old_branches_retained": [],
   "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
-  "branch_rotation_status": "authorized_now_by_user_pending_old_ref_deletion",
-  "updated_at": "2026-10-07T16:49:43+03:00",
+  "branch_rotation_status": "completed_old_refs_deleted_by_user_verified",
+  "updated_at": "2026-10-07T17:23:49+03:00",
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
   "latest_user_direction": "Create separate new branches for B corrections and A legacy IE task; correct supplied IE assignment first; delete old agent branches. This supersedes no-rotation/wait rule, not failed validation result.",
@@ -257,11 +257,23 @@
     "rotation_user_override": "2026-10-07 16:49 explicit new branches and A IE task authorized before validation success; acceptance still required."
   },
   "browser_change_scope": "A-IE-01 opt-in temporary isolated MSHTML adapter only; Chromium default; no production rollout, selector protocol or WebView2 replacement",
-  "old_branches_pending_deletion": [
+  "old_branches_pending_deletion": [],
+  "history_preservation_manifest": "docs/tasks/branch-rotation-legacy-ie-2026-10-07.json",
+  "old_branches_deleted": [
     "codex/agent-a-development",
     "codex/agent-b-legacy-ui",
     "audit/codex-agent-a-remediation",
     "audit/codex-agent-b-b14-output"
   ],
-  "history_preservation_manifest": "docs/tasks/branch-rotation-legacy-ie-2026-10-07.json"
+  "branch_deletion_verification": {
+    "verified_at": "2026-10-07T17:23:49+03:00",
+    "method": "GitHub branches API; exactly five remaining refs",
+    "remaining_refs": [
+      "chore/update-submodule-urls",
+      "codex/agent-a-legacy-ie",
+      "codex/agent-b-merge-fixes",
+      "codex/docview-rewrite",
+      "main"
+    ]
+  }
 }
