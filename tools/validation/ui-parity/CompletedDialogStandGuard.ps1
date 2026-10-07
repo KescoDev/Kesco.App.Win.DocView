@@ -91,7 +91,9 @@ function Save-CompletedDialogGuardJson([string]$Path, $Value) {
     # Atomic replace avoids treating a partially written identity ledger as valid.
     $temporary = $Path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
     [IO.File]::WriteAllText($temporary, ($Value | ConvertTo-Json -Depth 12), [Text.UTF8Encoding]::new($false))
-    if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, $null) }
+    # Windows PowerShell coerces $null to an empty string for this overload;
+    # NullString preserves the actual null backup path required by File.Replace.
+    if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, [System.Management.Automation.Language.NullString]::Value) }
     else { [IO.File]::Move($temporary, $Path) }
 }
 

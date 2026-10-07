@@ -100,10 +100,10 @@ try{
  $references=foreach($dll in Get-ChildItem -LiteralPath $appFolder -Filter '*.dll' | Where-Object {$_.Name -like 'DocView.*' -or $_.Name -like 'Microsoft.Extensions.*'}){
   '<Reference Include="'+[Security.SecurityElement]::Escape($dll.BaseName)+'"><HintPath>'+[Security.SecurityElement]::Escape($dll.FullName)+'</HintPath></Reference>'
  }
- $project='<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><StartupObject>DialogAdaptationGuiProbe</StartupObject><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>DocView.CompletedDialogProbe</AssemblyName></PropertyGroup><ItemGroup>'+
+ $project='<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><UseSharedCompilation>false</UseSharedCompilation><StartupObject>DialogAdaptationGuiProbe</StartupObject><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>DocView.CompletedDialogProbe</AssemblyName></PropertyGroup><ItemGroup>'+
  ($references -join '')+'<Compile Include="'+[Security.SecurityElement]::Escape((Join-Path $PSScriptRoot 'DialogAdaptationLayoutProbe.cs'))+'" /><Compile Include="'+[Security.SecurityElement]::Escape($source)+'" /></ItemGroup></Project>'
  $projectPath=Join-Path $buildFolder 'probe.csproj';[IO.File]::WriteAllText($projectPath,$project)
- & dotnet build $projectPath -c Release --nologo -v minimal > (Join-Path $ArtifactDirectory 'probe-build.log')
+ & dotnet build $projectPath -c Release --nologo -v minimal --disable-build-servers > (Join-Path $ArtifactDirectory 'probe-build.log')
  if($LASTEXITCODE -ne 0){throw 'Probe build failed; see private build receipt'}
  $exe=Join-Path $buildFolder 'bin\Release\net10.0-windows\DocView.CompletedDialogProbe.exe'
  Step 'launch owned synthetic viewer edge host'
