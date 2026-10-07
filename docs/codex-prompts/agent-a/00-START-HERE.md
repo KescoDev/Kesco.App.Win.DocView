@@ -1,5 +1,5 @@
 # Agent A — START HERE
 
-Текущий A-DEV-06 прошёл review candidate 4b3341d1f833817c54f750d2b3ea510b44bc2981: **CHANGES_REQUESTED / GUI_BLOCKED**.
-Выполнить единый [correction A06-R1/R2](../../tasks/agent-a-search-workflow-review-followup.md) по [review](../../audits/agent-a-search-workflow-review-2026-10-07.md): освобождение owner state при ошибке cleanup и наблюдение shutdown outcome обычного DocumentWork close.
-BUI04-A-CLOSE-01 закрыт по source review. После исправления — affected regressions/scoped build; не повторять полный gate и прошлые GUI matrices. Не повторять неизменный stand preflight blocker, не ослаблять guard/ACL. Ownership revision8/exact30 Б неизменны. Нового функционального этапа и передачи Б нет. Handoff/ordinary push только своей ветки, затем review.
+A-DEV-06 evidence checkpoint `1acd232d2c5ded91a351d108cb96aa3bf11ac7e4` записан: connected synthetic search GUI reported PASS на неизменном product `58ff295`, но **A06-R1/R2 не реализованы** — после задания нет product/test diff.
+
+Сейчас выполнить только единый [correction A06-R1/R2](../../tasks/agent-a-search-workflow-review-followup.md) по [checkpoint review](../../audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md): owner state при faulted close и наблюдение DocumentWork shutdown outcome. Добавить focused adapter regressions и scoped build. Не повторять portable1965, connected search GUI или host/focus diagnosis. Ownership revision8/exact30 Б неизменны; нового функционального этапа/READY_FOR_VISUAL/production integration нет. Ordinary push только своей ветки, затем review.
