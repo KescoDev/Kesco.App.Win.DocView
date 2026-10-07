@@ -135,7 +135,7 @@ function Menu([string]$group,[string]$id){
 function OpenWork{
     Step 'focus and select exact current work row'
     $row=Find 'Document.1'
-    $row.SetFocus()
+    (Find 'Archive.Documents').SetFocus()
     $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     MainReady
     Step 'invoke actual source menu work command'

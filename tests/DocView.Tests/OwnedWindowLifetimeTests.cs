@@ -119,4 +119,22 @@ public sealed class OwnedWindowLifetimeTests
         Assert.False(outcome.IsCompleted); Assert.Equal(1, closes);
         child.NotifyClosed(); Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => outcome));
     }
+
+    [Fact]
+    public async Task FailedChildFinishStillReconcilesCapturedEditorOnceAfterClosed()
+    {
+        var failure = new IOException("synthetic child finish failure");
+        int reconciliations = 0; bool refreshRequired = false;
+        OwnedChildWindowClosure? child = null;
+        child = new(() => Task.FromException(failure), () => { }, () =>
+        {
+            Assert.True(child!.Closed.IsCompletedSuccessfully);
+            reconciliations++; refreshRequired = true; return Task.CompletedTask;
+        });
+        var outcome = child.FinishAndCloseAsync();
+        Assert.Equal(0, reconciliations); child.NotifyClosed();
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => outcome));
+        Assert.Same(outcome, child.FinishAndCloseAsync());
+        Assert.True(refreshRequired); Assert.Equal(1, reconciliations);
+    }
 }

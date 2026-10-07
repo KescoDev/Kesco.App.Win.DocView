@@ -96,7 +96,8 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
         if (targets.SelectedItem is not FolderDestination target) return;
         var editor = controller.BeginCreateFolder(target.Key);
         var window = new FolderNameWindow(editor, create: true, logger: logger) { Owner = this }; child = window;
-        var closure = new OwnedChildWindowClosure(window.FinishAsync, window.Close); childClosure = closure;
+        var closure = new OwnedChildWindowClosure(window.FinishAsync, window.Close,
+            () => controller.CompleteCreateFolderAsync(editor)); childClosure = closure;
         window.Closed += ActualClosed;
         void ActualClosed(object? sender, EventArgs args) => closure.NotifyClosed();
         childOutcome = ObserveChildAsync();
@@ -106,7 +107,6 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
             {
                 await closure.Closed;
                 await closure.FinishAndCloseAsync();
-                await controller.CompleteCreateFolderAsync(editor);
                 if (!closing && editor.SavedFolder is { } saved) targets.SelectedItem = controller.Destinations.FirstOrDefault(x => x.Key == saved.Key);
             }
             catch (Exception error) { childFailure = error; }
