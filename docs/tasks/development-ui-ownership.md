@@ -127,3 +127,18 @@ source. Остальные 30 View остаются B-reserved до будуще
 `tools/validation/ui-parity/**`. Нового visual batch нет. А-DEV-05 закрыт в
 source/synthetic-evidence scope; нового функционального этапа А нет.
 LegacyParityVisuals/CommandIcons и production gates неизменны.
+
+
+## Revision 7 — B04-R1 закрыт, 07.10.2026
+
+B guard candidate `d04926889c10ef784ec16b5156b8d311d1d755ea` принят по source review;
+исполнитель сообщил 14/14 focused PASS на `466d6120f6074235daf8d3fc5c2b1565dd058359`.
+Shared lease/GUI/SQL не запускались, исторические visual receipts не
+переаттестованы. B-UI-04 со стороны Б завершён в принятом 96-DPI
+SOURCE_REFERENCE_ONLY scope; нового B batch нет.
+
+30 visual View остаются B-reserved до integration decision без новых edits.
+`SearchDocumentPickerWindow.cs` остаётся FROZEN_PENDING_EXACT_TRANSFER_TO_A:
+ни А, ни Б не меняют его до отдельной передачи принятого B blob. После transfer
+lifecycle BUI04-A-CLOSE-01 принадлежит А. Автоматизация не выполняет production
+source transfer. Оба агента ждут следующего разрешённого назначения.
