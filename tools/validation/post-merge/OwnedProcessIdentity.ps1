@@ -48,6 +48,12 @@ function Invoke-DocViewOwnedProcess {
                 $instance=& $Retain $processId
                 # A reused PID grants no ownership: verify membership of the retained handle.
                 if(-not $job.Contains($instance)){$instance.Dispose();continue}
+                if(-not $instance.IdentityKnown){
+                    if(-not $instance.HasExited){throw 'Live unreadable retained process'}
+                    $departed.Add([pscustomobject]@{Id=$processId;IdentityRetained=$false;Reason='RetainedHandleSignaledAfterIdentityFailure';
+                        ActualExited=$true;Api=$instance.FailedApi;NativeErrorCode=$instance.IdentityErrorCode;RequestedAccess=[DocViewValidation.RetainedProcess]::Access})
+                    $instance.Dispose();continue
+                }
                 if($owned.Count -ge 4096){throw 'Retained process bound exceeded'}
                 $owned.Add($instance)
                 $identities.Add([pscustomobject]@{Id=$instance.Id;StartTimeUtcTicks=$instance.StartTimeUtcTicks;Executable=$instance.Executable;Kind=if($instance.Id -eq $launcher.Id){'Launcher'}else{'Descendant'}})
@@ -93,7 +99,8 @@ function Invoke-DocViewOwnedProcess {
             while($job.ActiveCount -gt 0 -and $cleanup.Elapsed.TotalSeconds -lt 10){Start-Sleep -Milliseconds 50}
             $treeProven=$admitted -and $job.ActiveCount -eq 0
             foreach($instance in $owned){
-                $exited=$instance.HasExited
+                $remaining=[math]::Max(0,10000-[int]$cleanup.ElapsedMilliseconds)
+                $exited=$instance.Wait($remaining)
                 $identity=@($identities|Where-Object {$_.Id -eq $instance.Id -and $_.StartTimeUtcTicks -eq $instance.StartTimeUtcTicks})[0]
                 $observations.Add([pscustomobject]@{Id=$instance.Id;StartTimeUtcTicks=$instance.StartTimeUtcTicks;Kind=$identity.Kind;Exited=$exited;ExitCode=if($exited){$instance.ExitCode}else{$null}})
             }

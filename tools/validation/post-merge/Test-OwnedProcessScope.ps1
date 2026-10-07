@@ -16,6 +16,13 @@ param($Admission,$Mode)
 $w=[Diagnostics.Stopwatch]::StartNew()
 while(-not [IO.File]::Exists($Admission)){if($w.Elapsed.TotalSeconds -gt 10){exit 3};Start-Sleep -Milliseconds 10}
 if($Mode -eq 'Fast'){exit 0}
+if($Mode -eq 'Churn'){
+    for($index=0;$index -lt 100;$index++){
+        $info=[Diagnostics.ProcessStartInfo]::new('cmd.exe','/c exit 0');$info.UseShellExecute=$false;$info.CreateNoWindow=$true
+        $child=[Diagnostics.Process]::Start($info);$child.Dispose()
+    }
+    exit 0
+}
 if($Mode -eq 'Denied'){Start-Sleep -Seconds 20;exit 0}
 $seconds=if($Mode -eq 'Deadline'){20}else{2}
 foreach($duration in @(0,$seconds)){
@@ -42,6 +49,9 @@ function Run([string]$mode,[int]$deadline=10,[scriptblock]$retain={param($proces
 $fast=Run 'Fast'
 Check ($fast.Outcome.Success -and $fast.Outcome.WholeTreeProven -and $fast.Outcome.PipesDrained) 'Fast retained launcher did not exit normally'
 $results.Add([pscustomobject]@{Case='fast-launcher';Passed=$true})
+$churn=Run 'Churn'
+Check ($churn.Outcome.Success -and $churn.Outcome.WholeTreeProven) 'Fast child churn did not prove whole tree'
+$results.Add([pscustomobject]@{Case='one-hundred-native-fast-children';Passed=$true})
 $orphans=Run 'Orphans'
 Check ($orphans.Outcome.Success -and $orphans.Outcome.WholeTreeProven -and $orphans.Milliseconds -ge 2000 -and $orphans.Outcome.PipesDrained) 'Surviving second child or inherited pipes accepted early'
 $results.Add([pscustomobject]@{Case='parent-exits-before-discovery-second-child-and-pipes';Passed=$true})

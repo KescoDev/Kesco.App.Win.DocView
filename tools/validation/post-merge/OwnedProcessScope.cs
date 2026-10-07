@@ -16,6 +16,9 @@ namespace DocViewValidation
         public int Id { get; private set; }
         public long StartTimeUtcTicks { get; private set; }
         public string Executable { get; private set; }
+        public bool IdentityKnown { get; private set; }
+        public string FailedApi { get; private set; }
+        public int IdentityErrorCode { get; private set; }
         internal SafeWaitHandle Handle { get { return handle; } }
         public RetainedProcess(int id)
         {
@@ -32,6 +35,15 @@ namespace DocViewValidation
                 if (!Native.QueryFullProcessImageName(handle, 0, path, ref size)) throw Native.Error("QueryFullProcessImageName", Marshal.GetLastWin32Error(), Access);
                 Executable = path.ToString();
                 if (String.IsNullOrWhiteSpace(Executable)) throw new InvalidOperationException("Empty process identity");
+                IdentityKnown = true;
+            }
+            catch (Win32Exception error)
+            {
+                // An exiting process may lose its image metadata before the retained handle signals.
+                // One finite wait proves actual exit; a live unreadable process still throws unchanged.
+                if (Native.WaitForSingleObject(handle, 1000) != 0) { handle.Dispose(); throw; }
+                FailedApi = error.Data["Api"] as string;
+                IdentityErrorCode = error.NativeErrorCode;
             }
             catch { handle.Dispose(); throw; }
         }
