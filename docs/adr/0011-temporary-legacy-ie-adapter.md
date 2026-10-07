@@ -45,7 +45,9 @@ COM создаётся, получает события и освобождае�
 создания native child сопоставляется с проверенным WPF HWND, затем восстанавливается
 после Dispose. Process/global DPI не меняется. WinForms TopLevel=false необходим:
 одного SetParent в OnHandleCreated оказалось недостаточно. Ready публикуется
-только после повторной проверки сохранённого parent/WS_CHILD после Show.
+только после повторной проверки сохранённого parent/WS_CHILD после Show и
+completion фиксированного внутреннего about:blank. Это единственное исключение
+Navigating на время инициализации; IPC не разрешает about: или HTTP(S) загрузку.
 
 После миграции форм удалить Legacy mapping, project/reference/copy targets,
 compatibility configuration/composition и этот host; Chromium IPC и portable

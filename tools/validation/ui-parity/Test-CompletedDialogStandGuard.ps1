@@ -87,6 +87,7 @@ try {
             Check ($text.Contains('Local\DocView.AgentAB.StandLease') -and -not $text.Contains('Global\DocView.AgentAB.StandLease')) 'NATIVE_WRAPPER_USES_CROSS_SESSION_MUTEX'
             if ($name -like '*Test-NativeTextReachability.ps1') {
                 Check ($text.Contains('Get-DocViewStandProcessFacts -GuiSessionOnly')) 'NATIVE_TEXT_WRAPPER_INSPECTS_FOREIGN_DESKTOP'
+                Check ($text.Contains('$null=Get-CompletedDialogStandSnapshot')) 'NATIVE_TEXT_CURRENT_RUNNER_FAIL_CLOSED_MISSING'
             }
         }
     }

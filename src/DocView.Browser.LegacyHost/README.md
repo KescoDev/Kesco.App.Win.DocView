@@ -16,7 +16,9 @@ There is no script bridge, environment/page-controlled executable, registry setu
 global IE policy change or cache/cookie clearing. WinINet user state can be shared.
 One owned STA disposes COM/events; matching the verified parent's thread DPI context
 precedes child creation. TopLevel=false and post-Show attachment checks preserve
-WS_CHILD ownership. This is fault/lifetime isolation, not a sandbox.
+WS_CHILD ownership. Ready also requires completion of the fixed internal about:blank;
+its narrowly scoped initialization exception grants no IPC navigation permission.
+This is fault/lifetime isolation, not a sandbox.
 
 Configuration/removal/gates: [ADR0011](../../docs/adr/0011-temporary-legacy-ie-adapter.md).
 Evidence: [A handoff](../../docs/features/legacy-ie-adapter/agent-a-handoff.md).

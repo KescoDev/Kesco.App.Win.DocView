@@ -20,13 +20,21 @@ if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::Ordina
 $null=New-Item -ItemType Directory -Path $artifact -Force
 . (Join-Path $tools 'Write-DocViewUiScenarioState.ps1')
 . (Join-Path $tools 'validation/workspace-composition/StandLeaseGuard.ps1')
+. (Join-Path $tools 'validation/ui-parity/CompletedDialogStandGuard.ps1')
 if(-not $ScenarioWorker){
     $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
     $workerScript=$PSCommandPath
     $inventories=[Collections.Generic.List[object]]::new()
     try{
         $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0)}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true}}}
-        $inventory={$facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly);$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
+        $inventory={
+            # The GUI classifier ignores generic shells; retain strict current-session
+            # CommandLine admission before using it, without inspecting foreign desktops.
+            $null=Get-CompletedDialogStandSnapshot
+            $facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly)
+            $inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts})
+            Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts
+        }
         $run={param($case) & (Join-Path $tools 'Invoke-DocViewUiScenario.ps1') -ScriptPath $workerScript -ArtifactDirectory (Join-Path $artifact $case) -TimeoutSeconds 180 -StepTimeoutSeconds 60}
         $proof={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $artifact $case)}
         $null=Invoke-DocViewStandLeaseBatch -Cases @('NativeTextReachability') -Acquire $acquire -Release {$mutex.ReleaseMutex()} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
