@@ -1,0 +1,679 @@
+{
+    "Task":  "MERGE-PRE-02",
+    "Status":  "SUCCESS",
+    "CoordinatorReviewPending":  true,
+    "AssignmentSha":  "2ba13f2eb73f2460bbeab9e76d46778d20ddfe38",
+    "AssignmentIntegrationHead":  "d4cbd41866527f6f110c15cd7c3cb6c13b2c8375",
+    "SourceSha":  "c206046d17ea06974bea32bbd89d40ec3561682d",
+    "TestedSha":  "c206046d17ea06974bea32bbd89d40ec3561682d",
+    "Tree":  "f43729c7e52ccd418e2762b8ecaa0583a542e936",
+    "Parents":  [
+                    "b24003c74b19483adadc3cced2d36a66fd5c527b",
+                    "a0dc45fb5bd3745b615ab24d25960925e564a810",
+                    "5e1e54a6effbdc1d1550bd01af5d3d2465b9f096"
+                ],
+    "CandidateWorktreeClean":  true,
+    "ProductOrTrackedCandidateChanges":  false,
+    "Environment":  {
+                        "WindowsVersion":  "10.0.26200.0",
+                        "Sdk":  "10.0.401",
+                        "SessionId":  2,
+                        "NativeDpis":  [
+                                           96
+                                       ],
+                        "SqlUsed":  false,
+                        "SchemaOrColumnChecks":  false,
+                        "CredentialsPublished":  false
+                    },
+    "Build":  {
+                  "Command":  "dotnet build \"Архив документов.sln\" -c Release -v:q --disable-build-servers /p:UseSharedCompilation=false",
+                  "Warnings":  0,
+                  "Errors":  0,
+                  "NativeExitCode":  0,
+                  "NormalExit":  true,
+                  "ActualExit":  true,
+                  "Pid":  8612,
+                  "DeadlineSeconds":  900,
+                  "ElapsedSeconds":  46.9299738
+              },
+    "Tests":  {
+                  "Command":  "dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release --no-build --no-restore -v:q --blame-hang-timeout 300s --blame-hang-dump-type mini --logger \"trx;LogFileName=mpre02-affected.trx\" --results-directory \"%TEMP%\\docview-mpre02-affected-49d64e79d8cd42eebf10c75efa5a461d\" --filter \"FullyQualifiedName~DocView.Tests.CatalogLookupTests|FullyQualifiedName~DocView.Tests.DocumentTypeLookupTests|FullyQualifiedName~DocView.Tests.DocumentWorkTests|FullyQualifiedName~DocView.Tests.FolderMoveTests|FullyQualifiedName~DocView.Tests.FolderRuleCoordinationTests|FullyQualifiedName~DocView.Tests.FolderRuleTests|FullyQualifiedName~DocView.Tests.OwnedWindowLifetimeTests|FullyQualifiedName~DocView.Tests.SavedQueryTests|FullyQualifiedName~DocView.Tests.SearchWorkflowShutdownTests|FullyQualifiedName~DocView.Tests.SharedFolderCoordinationTests|FullyQualifiedName~DocView.Tests.SourceLookupLifetimeTests|FullyQualifiedName~DocView.Tests.SourceSearchEditorDraftTests|FullyQualifiedName~DocView.Tests.SourceSearchLocalWorkflowTests\" -- RunConfiguration.TreatNoTestsAsError=true RunConfiguration.TestSessionTimeout=1800000",
+                  "Discovered":  165,
+                  "Executed":  165,
+                  "Passed":  165,
+                  "Failed":  0,
+                  "Skipped":  0,
+                  "SkipsCountedFromUnitTestResult":  true,
+                  "AllRequiredCasesMatched":  true,
+                  "Families":  [
+                                   {
+                                       "Family":  "CatalogLookupTests",
+                                       "Discovered":  19,
+                                       "Executed":  19,
+                                       "Passed":  19,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "DocumentTypeLookupTests",
+                                       "Discovered":  17,
+                                       "Executed":  17,
+                                       "Passed":  17,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "DocumentWorkTests",
+                                       "Discovered":  17,
+                                       "Executed":  17,
+                                       "Passed":  17,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "FolderMoveTests",
+                                       "Discovered":  17,
+                                       "Executed":  17,
+                                       "Passed":  17,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "FolderRuleCoordinationTests",
+                                       "Discovered":  7,
+                                       "Executed":  7,
+                                       "Passed":  7,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "FolderRuleTests",
+                                       "Discovered":  13,
+                                       "Executed":  13,
+                                       "Passed":  13,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "OwnedWindowLifetimeTests",
+                                       "Discovered":  11,
+                                       "Executed":  11,
+                                       "Passed":  11,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "SavedQueryTests",
+                                       "Discovered":  11,
+                                       "Executed":  11,
+                                       "Passed":  11,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "SearchWorkflowShutdownTests",
+                                       "Discovered":  8,
+                                       "Executed":  8,
+                                       "Passed":  8,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "SharedFolderCoordinationTests",
+                                       "Discovered":  6,
+                                       "Executed":  6,
+                                       "Passed":  6,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "SourceLookupLifetimeTests",
+                                       "Discovered":  5,
+                                       "Executed":  5,
+                                       "Passed":  5,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "SourceSearchEditorDraftTests",
+                                       "Discovered":  18,
+                                       "Executed":  18,
+                                       "Passed":  18,
+                                       "Skipped":  0
+                                   },
+                                   {
+                                       "Family":  "SourceSearchLocalWorkflowTests",
+                                       "Discovered":  16,
+                                       "Executed":  16,
+                                       "Passed":  16,
+                                       "Skipped":  0
+                                   }
+                               ],
+                  "NativeExitCode":  0,
+                  "NormalExit":  true,
+                  "Pid":  17040,
+                  "OwnTestInstanceAbsent":  true,
+                  "DeadlineSeconds":  900,
+                  "FullUnfiltered":  false,
+                  "SqlOptIn":  false,
+                  "SaveOptIn":  false
+              },
+    "NativeAfter":  {
+                        "ToolSourceSha":  "c206046d17ea06974bea32bbd89d40ec3561682d",
+                        "Command":  "Test-CompletedDialogs-Adaptation.ps1 -Mode after -SourceRepository \u003ccandidate\u003e -BinaryDirectory \u003ccandidate Release\u003e -ArtifactDirectory \u003cfresh TEMP\u003e",
+                        "Phases":  12,
+                        "Passed":  12,
+                        "HoverPhases":  9,
+                        "TooltipPopups":  9,
+                        "NativeFocusAfterTab":  true,
+                        "FullCaptionWrapped":  true,
+                        "PopupFitsWorkArea":  true,
+                        "MaximumPopupWidth":  574,
+                        "ApplicationId":  16296,
+                        "NativeExitCode":  0,
+                        "NormalExit":  true,
+                        "OwnDescendantsAbsent":  true,
+                        "Lease":  {
+                                      "Lease":  "Global\\DocView.AgentAB.StandLease",
+                                      "MutexReturned":  true,
+                                      "Success":  true,
+                                      "ReusableStand":  true,
+                                      "AcquireKind":  "New",
+                                      "ReleasedUtc":  "2026-10-07T09:20:50.9478530Z"
+                                  },
+                        "Fixture":  "HOST_SYNTHETIC_NATIVE_GUI",
+                        "ViewsVisuallyInspected":  12,
+                        "PopupImagesVisuallyInspected":  2,
+                        "Writes":  0,
+                        "OverallDeadlineSeconds":  720,
+                        "StepDeadlineSeconds":  90,
+                        "ProbeBinarySha256":  "F958BD5FD6D0AF575FE1498E61BDA6642BFBF6BD0F80726B81317DCBF65DCF33",
+                        "ProbeAssemblySha256":  "6BF91538D693CF28CD81A6D9D8C547EB9BEB36D20C5F3BD44BDEC08EEE9A6D03"
+                    },
+    "OwnerChild":  {
+                       "ToolSourceSha":  "c206046d17ea06974bea32bbd89d40ec3561682d",
+                       "Command":  "Test-SearchOwnerCorrections.ps1 -ArtifactDirectory \u003cfresh TEMP\u003e",
+                       "Checks":  [
+                                      "membership-close-releases-owner",
+                                      "normal-document-work-close-releases-owner",
+                                      "owner-shutdown-joins-work-and-folder-child"
+                                  ],
+                       "Passed":  3,
+                       "Lease":  {
+                                     "Acquired":  true,
+                                     "CasesStarted":  1,
+                                     "MutexReturned":  true,
+                                     "StandReleaseSuccess":  true,
+                                     "OwnExitProofs":  [
+                                                           {
+                                                               "OwnExitProven":  true,
+                                                               "ProcessStates":  [
+                                                                                     {
+                                                                                         "Kind":  "Application",
+                                                                                         "Id":  7652,
+                                                                                         "ActualInstanceGone":  true,
+                                                                                         "IdentityKnown":  true
+                                                                                     }
+                                                                                 ],
+                                                               "Reason":  "ActualInstancesAbsent"
+                                                           }
+                                                       ],
+                                     "FirstFailureType":  null,
+                                     "CleanupFailureType":  null
+                                 },
+                       "ExitObservations":  {
+                                                "OwnExitProven":  true,
+                                                "Processes":  [
+                                                                  {
+                                                                      "Kind":  "Application",
+                                                                      "Id":  7652,
+                                                                      "Exited":  true,
+                                                                      "ExitCode":  0
+                                                                  }
+                                                              ]
+                                            },
+                       "OverallDeadlineSeconds":  420,
+                       "StepDeadlineSeconds":  60,
+                       "Writes":  false
+                   },
+    "LastLine":  {
+                     "ToolSha":  "4b7b60614ca5eb2e2a1dc18c6e2ae72a8aa2ed67",
+                     "SourceTreeUnchanged":  true,
+                     "IgnoredLaunchSnapshot":  "tools/validation/merge-candidate/bin/native-text",
+                     "ToolHashes":  [
+                                        {
+                                            "File":  "tools/validation/merge-candidate/NativeTextReachabilityProbe.cs",
+                                            "Sha256":  "047bda0c375f11678bef416716d408bc94354a230ac4009c55c36078642294aa"
+                                        },
+                                        {
+                                            "File":  "tools/validation/merge-candidate/Test-NativeTextReachability.ps1",
+                                            "Sha256":  "955cf73f0bf656a69e23831cd4eb3c6743f54b24e648393c49517db83e098ae2"
+                                        }
+                                    ],
+                     "Passed":  2,
+                     "Summary":  {
+                                     "WindowHandle":  1115086,
+                                     "AtEnd":  true,
+                                     "LastLineVisible":  true,
+                                     "VerticalOffset":  412.4499999999997,
+                                     "ScrollableHeight":  412.4499999999997,
+                                     "ViewportHeight":  66.65000000000002,
+                                     "TextBottom":  63.650000000000034,
+                                     "FullCaptionLength":  3116,
+                                     "Route":  "programmatic scroll on actual native View"
+                                 },
+                     "Prompt":  {
+                                    "WindowHandle":  1180622,
+                                    "AtEnd":  true,
+                                    "LastLineVisible":  true,
+                                    "VerticalOffset":  572.9500000000002,
+                                    "ScrollableHeight":  572.9500000000002,
+                                    "ViewportHeight":  70,
+                                    "TextBottom":  62,
+                                    "FullCaptionLength":  3116,
+                                    "Route":  "programmatic scroll on actual native View"
+                                },
+                     "Lease":  {
+                                   "Acquired":  true,
+                                   "CasesStarted":  1,
+                                   "MutexReturned":  true,
+                                   "StandReleaseSuccess":  true,
+                                   "OwnExitProofs":  [
+                                                         {
+                                                             "OwnExitProven":  true,
+                                                             "ProcessStates":  [
+                                                                                   {
+                                                                                       "Kind":  "Application",
+                                                                                       "Id":  14796,
+                                                                                       "ActualInstanceGone":  true,
+                                                                                       "IdentityKnown":  true
+                                                                                   }
+                                                                               ],
+                                                             "Reason":  "ActualInstancesAbsent"
+                                                         }
+                                                     ],
+                                   "FirstFailureType":  null,
+                                   "CleanupFailureType":  null
+                               },
+                     "ExitObservations":  {
+                                              "OwnExitProven":  true,
+                                              "Processes":  [
+                                                                {
+                                                                    "Kind":  "Application",
+                                                                    "Id":  14796,
+                                                                    "Exited":  true,
+                                                                    "ExitCode":  0
+                                                                }
+                                                            ]
+                                          },
+                     "ImagesVisuallyInspected":  2,
+                     "OverallDeadlineSeconds":  180,
+                     "StepDeadlineSeconds":  60,
+                     "KeyboardScrollClaimed":  false,
+                     "NativeDpiParityClaimed":  false,
+                     "Writes":  0,
+                     "FormatFocusedVerified":  true,
+                     "PowerShellParserErrors":  0
+                 },
+    "DriverPreparation":  "Release UIAutomation files copied byte-identically under ignored Debug directory required by unchanged launcher",
+    "BinaryFingerprints":  [
+                               {
+                                   "File":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.exe",
+                                   "Sha256":  "59b01c74a51c6024a8bec9cd1c5049861380d49974e309f7256d423d94986e05"
+                               },
+                               {
+                                   "File":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                   "Sha256":  "fe37556cda8c15a390cc5f01385c440bd2fadafb0099f3b2efc9ab1fd7747be7"
+                               },
+                               {
+                                   "File":  "src/DocView.Presentation.Core/bin/Release/net10.0/DocView.Presentation.Core.dll",
+                                   "Sha256":  "c2dc0c1fdef747948d5feddb3ea40e5db44309f03b0179e0dd6891a996724dcd"
+                               },
+                               {
+                                   "File":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                                   "Sha256":  "e1d5c92bc6d5465c4e5b42f5c22e9b13335233c358f705d4823322484b4d5e73"
+                               },
+                               {
+                                   "File":  "tools/DocView.UiAutomation/bin/Release/net10.0-windows/DocView.UiAutomation.dll",
+                                   "Sha256":  "5897f2e7fe081faf441e359239245204160b07ac3d98f08c718b789970d4f7f8"
+                               }
+                           ],
+    "ArtifactHashes":  [
+                           {
+                               "Scope":  "build",
+                               "ArtifactDirectory":  "docview-mpre02-build-5f881010afa546f7b5a5bc17c02148eb",
+                               "File":  "build-supervisor.json",
+                               "Sha256":  "85cc4b9a9771e3a880362e8fa5f5c262375c05cc2337a9ee561ead9b8aa42f20"
+                           },
+                           {
+                               "Scope":  "build",
+                               "ArtifactDirectory":  "docview-mpre02-build-5f881010afa546f7b5a5bc17c02148eb",
+                               "File":  "build.stdout.txt",
+                               "Sha256":  "a2d26b70c7241e6c3b9e78c3a8e8cd2cab83277b55b161f2f567e5d426726fc8"
+                           },
+                           {
+                               "Scope":  "build",
+                               "ArtifactDirectory":  "docview-mpre02-build-5f881010afa546f7b5a5bc17c02148eb",
+                               "File":  "build.stderr.txt",
+                               "Sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                           },
+                           {
+                               "Scope":  "tests",
+                               "ArtifactDirectory":  "docview-mpre02-affected-49d64e79d8cd42eebf10c75efa5a461d",
+                               "File":  "mpre02-affected.trx",
+                               "Sha256":  "4fe449691dda192e7a95c3870466e1fa93565296fde461bbfb4f2d7f97ee4950"
+                           },
+                           {
+                               "Scope":  "tests",
+                               "ArtifactDirectory":  "docview-mpre02-affected-49d64e79d8cd42eebf10c75efa5a461d",
+                               "File":  "mpre02-affected-supervisor.json",
+                               "Sha256":  "d38ae9e5ed1a623043fbd974b9c33948f4b6948a7787b2b5a6c90816c6da6183"
+                           },
+                           {
+                               "Scope":  "tests",
+                               "ArtifactDirectory":  "docview-mpre02-affected-49d64e79d8cd42eebf10c75efa5a461d",
+                               "File":  "discovery-receipt.json",
+                               "Sha256":  "566f036bd686127eb4a06449178b28b010f7cba3ccc3e46afe7db6c96db9803e"
+                           },
+                           {
+                               "Scope":  "tests",
+                               "ArtifactDirectory":  "docview-mpre02-affected-49d64e79d8cd42eebf10c75efa5a461d",
+                               "File":  "coverage-receipt.json",
+                               "Sha256":  "1c2d6ef33c8a17ac6e9872e87e15b07e248b24ec9c5ddcffb2769768286bc1d9"
+                           },
+                           {
+                               "Scope":  "tests",
+                               "ArtifactDirectory":  "docview-mpre02-affected-49d64e79d8cd42eebf10c75efa5a461d",
+                               "File":  "filter.txt",
+                               "Sha256":  "72115aa8daaa9c428782ff5008dbc02ed2287fafd294916b03879322df7a26d2"
+                           },
+                           {
+                               "Scope":  "native-after",
+                               "ArtifactDirectory":  "docview-mpre02-native-after-429042ea0e5b453289d7c5ecf9789431",
+                               "File":  "result.json",
+                               "Sha256":  "47d030740ad1c4e6a14af16c95bfcc2bc66c7dca65fdd9bc4fad71af670415e5"
+                           },
+                           {
+                               "Scope":  "native-after",
+                               "ArtifactDirectory":  "docview-mpre02-native-after-429042ea0e5b453289d7c5ecf9789431",
+                               "File":  "lease-release.json",
+                               "Sha256":  "ef1ab98c0ac3e20b2438473b2987fb234c4747c5dab72e9e4b5bc788e580b0e2"
+                           },
+                           {
+                               "Scope":  "native-after",
+                               "ArtifactDirectory":  "docview-mpre02-native-after-429042ea0e5b453289d7c5ecf9789431",
+                               "File":  "stand-preflight.json",
+                               "Sha256":  "44118df008f1fb2f56b3421a4b3d9706fb654d79caad2d1de0871dba4eff4ec6"
+                           },
+                           {
+                               "Scope":  "native-after",
+                               "ArtifactDirectory":  "docview-mpre02-native-after-429042ea0e5b453289d7c5ecf9789431",
+                               "File":  "stand-final-inventory.json",
+                               "Sha256":  "cf24a37584ec63f4706b7cb6b1c00aa16de1dd4b2efa49ec072cca3f4c1fc1cf"
+                           },
+                           {
+                               "Scope":  "native-after",
+                               "ArtifactDirectory":  "docview-mpre02-native-after-429042ea0e5b453289d7c5ecf9789431",
+                               "File":  "worker-own-exit-proof.json",
+                               "Sha256":  "e929ff0f05e4b134d51b4879b9f6b0b03743e081420e0e7144705c1b2dd5b282"
+                           },
+                           {
+                               "Scope":  "owner-child",
+                               "ArtifactDirectory":  "docview-mpre02-owner-child-4710edd44fe949d4a77aa94398f31ef4",
+                               "File":  "lease-batch-receipt.json",
+                               "Sha256":  "4806bac537163d13f8cfc17f8b3afe7c922b70ecb4ceeebeadce1344b02f2750"
+                           },
+                           {
+                               "Scope":  "owner-child",
+                               "ArtifactDirectory":  "docview-mpre02-owner-child-4710edd44fe949d4a77aa94398f31ef4",
+                               "File":  "process-inventory.json",
+                               "Sha256":  "18b3cfc76c033b287879e53a3f46919e1d3cbbd6d24072ebeb80ff528e392028"
+                           },
+                           {
+                               "Scope":  "owner-child",
+                               "ArtifactDirectory":  "docview-mpre02-owner-child-4710edd44fe949d4a77aa94398f31ef4",
+                               "File":  "SearchOwnerCorrections/result.json",
+                               "Sha256":  "8676600bd85ad458b17fc87c16d4f18d5f3c3277f9af8741f2c601c9342f0484"
+                           },
+                           {
+                               "Scope":  "owner-child",
+                               "ArtifactDirectory":  "docview-mpre02-owner-child-4710edd44fe949d4a77aa94398f31ef4",
+                               "File":  "SearchOwnerCorrections/owned-exit-observations.json",
+                               "Sha256":  "eb92b8af2ef45e4c6311bde27a4928d7b663e1bb8b0217b9a64bb1126a7aec9c"
+                           },
+                           {
+                               "Scope":  "last-line",
+                               "ArtifactDirectory":  "docview-mpre02-last-line-806d3efe2c5c4f76939e3071d1a4ef97",
+                               "File":  "lease-batch-receipt.json",
+                               "Sha256":  "596e7da866616d3d1a4edce6b935228d554dd7d88e65a9249b089f157e8d6542"
+                           },
+                           {
+                               "Scope":  "last-line",
+                               "ArtifactDirectory":  "docview-mpre02-last-line-806d3efe2c5c4f76939e3071d1a4ef97",
+                               "File":  "process-inventory.json",
+                               "Sha256":  "78dfb0411fd9d1cd3142e9c87af216d3c709d53205576f8fc3af6b4ff8d476d3"
+                           },
+                           {
+                               "Scope":  "last-line",
+                               "ArtifactDirectory":  "docview-mpre02-last-line-806d3efe2c5c4f76939e3071d1a4ef97",
+                               "File":  "NativeTextReachability/result.json",
+                               "Sha256":  "5355e099c93c9aa2c0d15a79dd4e1d5bc38dfc0642a689e5ebcde365bff6dad1"
+                           },
+                           {
+                               "Scope":  "last-line",
+                               "ArtifactDirectory":  "docview-mpre02-last-line-806d3efe2c5c4f76939e3071d1a4ef97",
+                               "File":  "NativeTextReachability/owned-exit-observations.json",
+                               "Sha256":  "16fc01de8699b9dc22e943b286e2d33caef2760f986a1536360e603aed09d328"
+                           },
+                           {
+                               "Scope":  "last-line",
+                               "ArtifactDirectory":  "docview-mpre02-last-line-806d3efe2c5c4f76939e3071d1a4ef97",
+                               "File":  "NativeTextReachability/summary-last-line.json",
+                               "Sha256":  "9006b5c0379b24fec7d3fd01346b73450b34deb2707829a2a30355180b2976b7"
+                           },
+                           {
+                               "Scope":  "last-line",
+                               "ArtifactDirectory":  "docview-mpre02-last-line-806d3efe2c5c4f76939e3071d1a4ef97",
+                               "File":  "NativeTextReachability/prompt-last-line.json",
+                               "Sha256":  "d527128ad5e70cedd081f9dac56ce5dc4b2b707b84d19b1fac7841e854e412dd"
+                           }
+                       ],
+    "PrivateImageHashes":  [
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "catalog-share-long.png",
+                                   "Sha256":  "dab8757ace049469acd0f30123110edee6b9fd1adce0d12af47e5b4ec923f366",
+                                   "Width":  430,
+                                   "Height":  389,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "decision-prompt-long.png",
+                                   "Sha256":  "fcd58c725a5e314aa6f23a3c39193cfd2cc04ff575789df1f96deab969a08ca1",
+                                   "Width":  430,
+                                   "Height":  389,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "decision-review-long.png",
+                                   "Sha256":  "e65f9c9c3f8bd0c81bd92ac36af0ba36e6c0d5f84b01f6573b58d787e9eca0e9",
+                                   "Width":  520,
+                                   "Height":  300,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "document-type-status-popup.png",
+                                   "Sha256":  "e5ded9babe16556a97dfbd9f4cfc7005e1022c87dc8a6f8e1bdf27038eb06f16",
+                                   "Width":  538,
+                                   "Height":  202,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "document-type-status.png",
+                                   "Sha256":  "28b3e11130e57a695f226af7dc1205ba8cefff09f68b16691b11c215d15ee894",
+                                   "Width":  554,
+                                   "Height":  510,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-delete-long-popup.png",
+                                   "Sha256":  "e5ded9babe16556a97dfbd9f4cfc7005e1022c87dc8a6f8e1bdf27038eb06f16",
+                                   "Width":  538,
+                                   "Height":  202,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-delete-long.png",
+                                   "Sha256":  "01f9c7855baf1851a16998efcdaff59d934643bba5e6cb53d47bc8f260ae0bfe",
+                                   "Width":  530,
+                                   "Height":  439,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-move-minimum-popup.png",
+                                   "Sha256":  "5271dea0be7f4493d074d7c4841457b8e30e0fe3be41aad7fc25bacad17aaafb",
+                                   "Width":  574,
+                                   "Height":  90,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-move-minimum.png",
+                                   "Sha256":  "b26c965e49876a36c15dc430f28756f3b3d3e71d31f607de2c5de9cc4fd4a222",
+                                   "Width":  460,
+                                   "Height":  340,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-rule-apply-minimum-popup.png",
+                                   "Sha256":  "e5ded9babe16556a97dfbd9f4cfc7005e1022c87dc8a6f8e1bdf27038eb06f16",
+                                   "Width":  538,
+                                   "Height":  202,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-rule-apply-minimum.png",
+                                   "Sha256":  "c8f65b383f1ba1d57287635556a2063ebe082d498967efc72dd981e4a827973e",
+                                   "Width":  320,
+                                   "Height":  390,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-rule-editor-minimum-popup.png",
+                                   "Sha256":  "9f401bea2284abe5edae40cba0d0b592b7b290146a1d6853db3d7dc1a95c6bf6",
+                                   "Width":  574,
+                                   "Height":  106,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-rule-editor-minimum.png",
+                                   "Sha256":  "41bfb223f4b6929fe41ac34409cdc1e66c37a899de452b2b2bb13d1b967582b8",
+                                   "Width":  630,
+                                   "Height":  460,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-rules-minimum-popup.png",
+                                   "Sha256":  "847257cacfc298680ac5137f58964d7c8f53935585b414d2d81cf052b9b6a91f",
+                                   "Width":  574,
+                                   "Height":  90,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "folder-rules-minimum.png",
+                                   "Sha256":  "9cd36ab223cc9f8cdbbb2d6f33ddbc5e7419acb6b40c2fe0657b73b3b1b91711",
+                                   "Width":  423,
+                                   "Height":  300,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "shared-access-minimum-popup.png",
+                                   "Sha256":  "e5ded9babe16556a97dfbd9f4cfc7005e1022c87dc8a6f8e1bdf27038eb06f16",
+                                   "Width":  538,
+                                   "Height":  202,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "shared-access-minimum.png",
+                                   "Sha256":  "b1013de5dfc82cb95082f9573d6468701149dff186e8a63226c7d5815e0cbd3f",
+                                   "Width":  330,
+                                   "Height":  330,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "source-search-minimum-popup.png",
+                                   "Sha256":  "e5ded9babe16556a97dfbd9f4cfc7005e1022c87dc8a6f8e1bdf27038eb06f16",
+                                   "Width":  538,
+                                   "Height":  202,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "source-search-minimum.png",
+                                   "Sha256":  "2d8587faff1bd19a8508a6130f9eb2e31563affa69d37d59677205bf98fe2a37",
+                                   "Width":  528,
+                                   "Height":  456,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "type-selection-status-popup.png",
+                                   "Sha256":  "e5ded9babe16556a97dfbd9f4cfc7005e1022c87dc8a6f8e1bdf27038eb06f16",
+                                   "Width":  538,
+                                   "Height":  202,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "native-after",
+                                   "File":  "type-selection-status.png",
+                                   "Sha256":  "d36baf14bfe656c0af22a62208fab3ed544d1aa5fd70271f9f07ffb8e5ba261c",
+                                   "Width":  426,
+                                   "Height":  190,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "owner-child",
+                                   "File":  "SearchOwnerCorrections/owned-folder-child.png",
+                                   "Sha256":  "f55ac32fc069d181ea8445d77cfcf9b506e08fa6d08aa27bcad80fc0c876200e",
+                                   "Width":  298,
+                                   "Height":  169,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "last-line",
+                                   "File":  "NativeTextReachability/prompt-last-line.png",
+                                   "Sha256":  "25993b31b9338e6e96080e19c6f9079dccf56e7ea216b1db9bd140ea067593e9",
+                                   "Width":  420,
+                                   "Height":  300,
+                                   "Committed":  false
+                               },
+                               {
+                                   "Scope":  "last-line",
+                                   "File":  "NativeTextReachability/summary-last-line.png",
+                                   "Sha256":  "b8ce19bbad8de5287ec9c1b6889593948f73bf5d34846bfa2d1b6c8941ae70a1",
+                                   "Width":  528,
+                                   "Height":  456,
+                                   "Committed":  false
+                               }
+                           ],
+    "FirstFailure":  null,
+    "GuiSequential":  true,
+    "SharedLeaseAndGuardsChanged":  false,
+    "BWhitelistBlobsMatched":  30,
+    "ResolvedSourceBlobsMatched":  8,
+    "ExcludedPathsVerifiedAbsent":  306,
+    "PngOrEmbeddedEvidenceCommitted":  false,
+    "ReportPath":  "docs/audits/merge-validation-2026-10-07/candidate-agent-a-handoff.md",
+    "ReportShaMethod":  "Commit touching report path, stated in publication response",
+    "PublishedOnlyAgentABranch":  true,
+    "NewBranchesCreated":  false,
+    "SubmodulesChanged":  false,
+    "ProductionParity":  false,
+    "PostMergeFullSuitePerformed":  false,
+    "Next":  "Coordinator review then publish integration; separate MERGE-VAL-02 assignment required"
+}
