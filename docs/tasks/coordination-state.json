@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "phase": "main_development_and_completed_ui_parity",
+  "phase": "finish_current_packages_then_merge_and_rotate",
   "integration_branch": "codex/docview-rewrite",
   "accepted_source_sha": "0e0ffd32f6b63f23e505dedcd62bccdb3afbdf64",
   "compiled_tested_sha": "cc34d2d06d0cb3d44d2f4a8a698b60baafcb0d61",
@@ -110,7 +110,8 @@
       "current_task_source_sha": "58ff295fa9f03894bbc690ddfb5528dd29439559",
       "current_task_tested_sha": "58ff295fa9f03894bbc690ddfb5528dd29439559",
       "current_task_report_sha": "1acd232d2c5ded91a351d108cb96aa3bf11ac7e4",
-      "current_task_runtime_verification": "executor_reported_portable1965_PASS_205_skip_and_connected_synthetic_GUI3_checks_exit0_lease_release_on_product58ff295_not_independently_rerun_private_PNG_unavailable;A06R1_R2_open"
+      "current_task_runtime_verification": "executor_reported_portable1965_PASS_205_skip_and_connected_synthetic_GUI3_checks_exit0_lease_release_on_product58ff295_not_independently_rerun_private_PNG_unavailable;A06R1_R2_open",
+      "after_acceptance": "WAITING_FOR_MERGE_no_new_large_task"
     },
     "B": {
       "task_id": "B-UI-05",
@@ -155,7 +156,8 @@
       "current_guard_review": "docs/audits/agent-b-stand-guard-followup-review-2026-10-07.md",
       "current_guard_source_sha": "466d6120f6074235daf8d3fc5c2b1565dd058359",
       "current_guard_report_sha": "aee4fe97ad368931b08b374358ddff928fe35fa8",
-      "current_guard_publication_sha": "d04926889c10ef784ec16b5156b8d311d1d755ea"
+      "current_guard_publication_sha": "d04926889c10ef784ec16b5156b8d311d1d755ea",
+      "after_acceptance": "WAITING_FOR_MERGE_wait_for_A_no_new_batch"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -166,20 +168,31 @@
     "audit/codex-agent-b-b14-output"
   ],
   "preserved_browser_tip": "7830f87ce5750f0c003acb5b8271d9dd391f4492",
-  "branch_rotation_status": "new_branches_from_common_coordination_commit_old_refs_retained_for_preservation",
-  "updated_at": "2026-10-07",
+  "branch_rotation_status": "pending_merge_new_branches_after_validated_integration",
+  "updated_at": "2026-10-07T11:06:16+03:00",
   "owner": "ChatGPT coordinator",
   "visual_acceptance_rule": "Reviewed equivalent-state legacy/before/after evidence; substantial unexplained panel/button differences block acceptance. Functional GUI PASS alone is insufficient. Source-only reference is not runtime parity.",
-  "latest_user_direction": "2026-10-07 07:50 Europe/Moscow: continue assigning work after acceptance; large coherent batches, proportional verification, no screenshot integration.",
+  "latest_user_direction": "2026-10-07 11:06 Europe/Moscow: no new large A task before merge; B finishes B-UI-05, if accepted waits for A; after both ready merge integration excluding screenshots, create new branches and assign independent tasks under current A-development/B-ready-UI scheme.",
   "last_checkpoint_review": "docs/audits/agent-a-search-evidence-checkpoint-review-2026-10-07.md",
   "last_checkpoint_review_outcome": "ADEV06_evidence_recorded_A06R1_R2_still_open_BUI05_no_new_product_remote",
   "integration_source_note": "accepted_source_sha and compiled_tested_sha above describe unchanged integration production checkpoint; agent A accepted_task_source_sha is branch-local and not merged by this coordination update.",
   "active_transfer": "docs/tasks/search-picker-transfer-2026-10-07.json",
   "validation_policy": "large_functional_batch_targeted_during_development_one_final_full_gate_repeat_only_for_concrete_risk",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "current_batch_coordination": "docs/tasks/development-ui-ownership.md",
-  "active_assignment_outcome": "ADEV06_correction_A06R1_R2_active_BUI05_continues",
-  "estimated_hours_per_agent": 8,
+  "current_batch_coordination": "docs/tasks/merge-and-branch-rotation-2026-10-07.md",
+  "active_assignment_outcome": "ADEV06_corrections_only_BUI05_finish_then_wait_for_merge",
+  "estimated_hours_per_agent": null,
   "shared_stand_review_rule": "preflight_after_every_mutex_acquire_not_only_abandoned_actual_own_exit_before_release_success_no_foreign_process_control",
-  "ownership_revision": 8
+  "ownership_revision": 8,
+  "merge_plan": {
+    "status": "waiting_for_current_packages_and_review",
+    "document": "docs/tasks/merge-and-branch-rotation-2026-10-07.md",
+    "target_branch": "codex/docview-rewrite",
+    "authorized_by_user": true,
+    "no_new_large_tasks_before_merge": true,
+    "require_review_and_combined_validation": true,
+    "exclude_evidence": true,
+    "create_new_agent_branches_from_same_merged_sha": true,
+    "preserve_old_branches": true
+  }
 }
