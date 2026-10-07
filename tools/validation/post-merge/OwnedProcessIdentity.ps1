@@ -15,7 +15,8 @@ function Wait-DocViewPipeDrain {
 function Invoke-DocViewOwnedUiScenario {
     param([Parameter(Mandatory)][string]$ScriptPath,[Parameter(Mandatory)][string]$ArtifactDirectory,
         [int]$TimeoutSeconds=600,[int]$StepTimeoutSeconds=65)
-    $outer=Join-Path $ArtifactDirectory 'supervisor'
+    # The existing UI supervisor requires an empty scenario directory on entry.
+    $outer=$ArtifactDirectory+'-supervisor'
     $null=New-Item -ItemType Directory -Path $outer -Force
     $admission=Join-Path $outer 'admitted'
     $worker=Join-Path $PSScriptRoot 'Invoke-AdmittedUiScenario.ps1'

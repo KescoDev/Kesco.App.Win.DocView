@@ -23,7 +23,7 @@ if(-not $ScenarioWorker){
         $null=New-Item -ItemType Directory -Path $ArtifactDirectory
         $null=Invoke-DocViewStandLeaseBatch -Cases @('Shutdown') -Acquire {try{[pscustomobject]@{Held=$mutex.WaitOne(0)}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true}}} -Release {$mutex.ReleaseMutex()} -GetLiveProcesses {Get-DocViewStandProcessFacts -GuiSessionOnly} -RunCase {param($name)
             Invoke-DocViewOwnedUiScenario -ScriptPath $scriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $name) -TimeoutSeconds 180 -StepTimeoutSeconds 60
-        } -ProveOwnExit {param($name) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory ($name+'/supervisor'))} -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'lease-batch-receipt.json') $receipt}
+        } -ProveOwnExit {param($name) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory ($name+'-supervisor'))} -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'lease-batch-receipt.json') $receipt}
     }finally{$mutex.Dispose();$env:DOCVIEW_SHUTDOWN_PROBE_MODES=$prior;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$priorSource}
     return
 }

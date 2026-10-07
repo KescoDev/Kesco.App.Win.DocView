@@ -42,7 +42,7 @@ if(-not $ScenarioWorker){
             $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
             Invoke-DocViewOwnedUiScenario -ScriptPath $workerScriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
         }
-        $prove={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory ($case+'/supervisor'))}
+        $prove={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $ArtifactDirectory ($case+'-supervisor'))}
         $record={param($receipt) Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'lease-batch-receipt.json') $receipt}
         $null=Invoke-DocViewStandLeaseBatch -Cases $Cases -Acquire $acquire -Release $release -GetLiveProcesses $live -RunCase $run -ProveOwnExit $prove -WriteReceipt $record
     }finally{

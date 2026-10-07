@@ -3,7 +3,7 @@
 MERGE-FIX-B-01: pass `-ExpectedSourceSha <full SHA>` from a clean committed
 worktree. Build the Release WPF application and Debug UI automation driver first.
 The existing scenario supervisor now starts behind private Windows Job admission;
-`<case>/supervisor` records kernel whole-tree exit separately from retained-process
+`<case>-supervisor` records kernel whole-tree exit separately from retained-process
 proof and enforces a finite overall cleanup/pipe drain. The parent alone holds
 Local GUI admission plus Global admission for SQL cases. Existing scenario
 assertions and step deadlines are retained. Historical receipts are unchanged.
