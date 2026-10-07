@@ -155,6 +155,9 @@ try{
     Wait {$null -eq (Find 'SharedMembership.Window')} 'membership actual close';MainReady
     $checks.Add('membership-initial-read-cancel-actual-close')
     CaptureHost 'before owner selection'
+    Step 'focus exact owned owner tree item'
+    (Find 'Folder.1.11').SetFocus()
+    CaptureHost 'after exact owner tree focus'
     Act 'select' 'Folder.1.11';MainReady;CaptureHost 'after owner selection before menu'
     Menu 'Menu.Settings' 'Menu.SharedAccess';Dialog 'SharedAccess.Window'
     Wait {(Find 'SharedAccess.Add' $dialog).Current.IsEnabled} 'owner grant read ready'
@@ -166,6 +169,9 @@ try{
     Wait {$null -eq (Find 'SharedAccess.Window')} 'owner grant actual close';MainReady
     $checks.Add('F06-owner-selection-command-readiness-lookup-cancel')
     CaptureHost 'before owner selection'
+    Step 'focus exact owned owner tree item'
+    (Find 'Folder.1.11').SetFocus()
+    CaptureHost 'after exact owner tree focus'
     Act 'select' 'Folder.1.11';MainReady;CaptureHost 'after owner selection before menu'
     Menu 'Menu.Settings' 'Menu.SharedAccess';Dialog 'SharedAccess.Window'
     Wait {(Find 'SharedAccess.Add' $dialog).Current.IsEnabled} 'reopened owner read ready'
