@@ -143,6 +143,25 @@ internal static class Program
             Require(fax.Receipt!.State == DeliveryState.Unknown && faxEndpoint.Effects == 1 && faxSource.Held == 0, "FaxUnknown");
             Click(faxWindow, "B18.Reconcile"); await UntilAsync(() => !fax.IsBusy && fax.Receipt?.State == DeliveryState.Accepted);
             passed.Add("Fax unsaved/late file/properties spam/fake resend unknown/reconcile/cleanup"); await CloseAsync(faxWindow, "B18.Close");
+            phase = "FaxOut";
+            var outgoingRow = faxRow with { Id = 2, Direction = FaxDirection.Outgoing, Status = -1 };
+            var outgoingEndpoint = new SimulatedDeliveryEndpoint { Behavior = SimulatedDeliveryBehavior.AcceptThenLoseReply };
+            var outgoingSource = new SimulatedFaxWorkspace(7, [outgoingRow], outgoingEndpoint) { FileAvailable = true };
+            var outgoingDelivery = new DeliveryCoordinator(new SimulatedDeliveryAttemptStore());
+            var outgoing = new FaxViewModel(new(outgoingSource, outgoingSource, outgoingDelivery), new(7, 1, FaxDirection.Outgoing, true),
+                new(outgoingDelivery, outgoingSource, outgoingSource), renderer: new SyntheticFeaturePreview());
+            var outgoingWindow = new FaxWindow(outgoing, outgoingDelivery.DisposeAsync) { Owner = owner }; await ShowAsync(outgoingWindow);
+            await UntilAsync(() => !outgoing.IsBusy && outgoing.Page is not null);
+            Find<DataGrid>(outgoingWindow, "B18.Rows").SelectedItem = outgoing.Page!.Items[0];
+            Require(!Find<Button>(outgoingWindow, "B18.Spam").IsEnabled && !Find<Button>(outgoingWindow, "B18.Edit").IsEnabled &&
+                Find<TextBox>(outgoingWindow, "B18.Number").IsEnabled && outgoingRow.CanMarkResend, "FaxOutCapabilities");
+            SetText(outgoingWindow, "B18.Number", "SIMULATOR"); Click(outgoingWindow, "B18.Send");
+            await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Unknown);
+            Click(outgoingWindow, "B18.Send"); await UntilAsync(() => !outgoing.IsBusy);
+            Click(outgoingWindow, "B18.Reconcile"); await UntilAsync(() => !outgoing.IsBusy && outgoing.Receipt?.State == DeliveryState.Accepted);
+            Require(outgoingEndpoint.Effects == 1 && outgoingSource.Held == 0 && outgoingSource.Mutations == 0, "FaxOutNoDuplicateOrPropertyWrite");
+            passed.Add("FaxOut number enabled/incoming properties disabled/one synthetic job/unknown reconciliation");
+            await CloseAsync(outgoingWindow, "B18.Close");
             Require(windows.All(x => !x.IsVisible), "ActualWindowClose"); success = true;
         }
         catch (Exception error) { failure = error.GetType().Name; }
