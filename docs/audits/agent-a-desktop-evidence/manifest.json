@@ -319,6 +319,12 @@
                         "ReviewOnly":  true,
                         "ExcludeFromIntegrationMain":  true,
                         "Sha256":  "0a7e3d0d675e11fb8c85fdf3704aa187271b5931098d1afaa0ec2844ab763172"
+                    },
+                    {
+                        "File":  "a05-v1-checkpoint.json",
+                        "ReviewOnly":  true,
+                        "ExcludeFromIntegrationMain":  true,
+                        "Sha256":  "08055e002710f04e881f042a4dc18604557d81a45cb99bf9c10279e2753d7202"
                     }
                 ],
     "Gaps":  [

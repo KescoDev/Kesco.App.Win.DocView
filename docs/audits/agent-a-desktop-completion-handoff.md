@@ -196,3 +196,49 @@ TEMP failures сохранены без изменений. Повторные 2
 Отдельные original-run binary/per-run tool fingerprints A04/A05 не захвачены:
 это явный gap, текущие файлы не выданы за прежний build receipt.
 Cold/transport, S04/F06, B13/native/browser/production gates остаются открытыми.
+
+## A05-V1 — промежуточный результат, 07.10.2026
+
+**НЕ ЗАВЕРШЕНО: новый GUI proof заблокирован окружением.**
+[Компактный checkpoint](agent-a-desktop-evidence/a05-v1-checkpoint.json)
+содержит исходный спорный материал, офлайн-проверку и фактический отказ lease guard.
+Product/source не изменён: `src` побайтно совпадает по Git diff с
+`0537ec5d647fcf2b95b82360d28251522a28ad6b`; tool/test
+`cecd5558918c985c420023fc09cd8027f3360d1c` / `aad0da33a10f17afde36ee15a0298655e3ce9e17`. Это не новый функциональный этап.
+
+При прямом повторном просмотре **того же** `a05-child-band.png` виден footer
+«Страница 2 из 3», а не3. SHA256 остаётся
+`8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603`.
+Цифра текущей страницы в footer имеет рисунок2 (пиксельный прямоугольник
+x67/y675/7×9 записан текстом в receipt). В основном изображении исходного PNG
+44883 пикселя grid-маркера page2, ни одного маркера page1/page3 при выбранных
+image-only границах. Источник маркера — неизменённый
+`SimulatedContentRenderer.RenderAsync`: G=100/140/180 для страниц1/2/3.
+Таким образом, прежнее утверждение handoff о видимом footer3 было ошибкой
+транскрипции материала. Первое утверждение и исходный PNG сохранены; причина
+не подменяется случайным новым PASS. Product navigation defect не доказан.
+
+Добавлен один `DemoChildConsistency` case в собственный workspace wrapper:
+main3, child1→Next2, одинаковые before/after capture факты combo/selected
+thumbnail/footer/navigation-ready, независимый painted-page marker и точное
+сравнение пикселей historical/current footer. UIA-строка сама по себе не даёт
+PASS. Shared supervisor/driver, guard, deadlines, SQL, production source и31
+View Б не менялись. `Test-PageConsistencyEvidence.ps1`: **3/3 PASS**, PS exit0,
+0.5862957s, только офлайн-reader; это НЕ runtime child acceptance.
+Provenance report SHA исправлен на полный
+`4561fa2924a687cf18a797b13c26636cabc15b37`, bundle hash обновлён.
+
+Фактический narrow запуск остановлен `StandPreflightSurvivors` **до worker и
+DocView**. Mutex acquired/returned=true, casesStarted=0,
+StandReleaseSuccess=false; actual own GUI exits отсутствуют, поскольку процессы
+не запускались. Текущий Nick не elevated; ОС возвращает access-denied при
+запросе владельца/command line трёх PowerShell PID16780/9052/9196. Чужие процессы
+не закрывались, ACL/guard не ослаблены. Пользователю передан запрос перезапустить
+Codex от администратора для определения назначений процессов.
+
+Осталось: после изменения доступа fresh preflight, один подготовленный narrow
+case, synchronized after PNG/hash/факты и сравнение footer с исходным PNG,
+actual own exit/release proof, затем завершённый ответ V1 и review координатора.
+Полная suite/старые GUI matrices/browser/native/production не запускались.
+Evidence остаётся REVIEW-ONLY / EXCLUDE FROM INTEGRATION/MAIN. Опрос GitHub не
+выполняется во время незавершённой задачи.

@@ -1,0 +1,115 @@
+{
+    "ReviewOnly":  true,
+    "ExcludeFromIntegrationMain":  true,
+    "Status":  "INCOMPLETE_ENVIRONMENT_BLOCKER",
+    "CapturedUtc":  "2026-10-07T01:48:48.7470404Z",
+    "CoordinatorBaseSha":  "2a4cf795bdcc5536eed29ad3891cf4402555cd0e",
+    "SourceTreeSha":  "0537ec5d647fcf2b95b82360d28251522a28ad6b",
+    "SourceTreeIdenticalToCurrentCheckout":  true,
+    "ToolSha":  "cecd5558918c985c420023fc09cd8027f3360d1c",
+    "TestSha":  "aad0da33a10f17afde36ee15a0298655e3ce9e17",
+    "Historical":  {
+                       "FooterDigitRegion":  [
+                                                 67,
+                                                 675,
+                                                 7,
+                                                 9
+                                             ],
+                       "ClaimRetained":  "Original handoff/coordinator review transcribed combo2/footer3; those historical documents have not been rewritten",
+                       "CausalFinding":  "Historical footer3 transcription contradicts the preserved PNG: digit2 raster and page2 green grid. Fresh runtime stable-state proof still pending.",
+                       "ManuallyReadFooter":  "Страница 2 из 3",
+                       "FooterDigitThreshold":  "minimum RGB channel \u003c150",
+                       "Sha256":  "8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603",
+                       "FooterDigitRaster":  [
+                                                 " ####  ",
+                                                 "##  ## ",
+                                                 "    ## ",
+                                                 "    ## ",
+                                                 "   ##  ",
+                                                 "  ##   ",
+                                                 " ##    ",
+                                                 "##     ",
+                                                 "###### "
+                                             ],
+                       "Painted":  {
+                                       "Page":  2,
+                                       "MarkerCounts":  [
+                                                            0,
+                                                            44883,
+                                                            0
+                                                        ],
+                                       "PixelWidth":  1000,
+                                       "PixelHeight":  700,
+                                       "Sha256":  "8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603",
+                                       "Region":  [
+                                                      150,
+                                                      130,
+                                                      960,
+                                                      660
+                                                  ]
+                                   },
+                       "ManuallyReadCombo":  2,
+                       "File":  "a05-child-band.png"
+                   },
+    "OfflineRegression":  {
+                              "Success":  true,
+                              "Passed":  3,
+                              "Checks":  [
+                                             "Preserved original main image is exclusively page2, not page3",
+                                             "Absent painted marker cannot pass on UIA metadata",
+                                             "Invalid capture geometry fails instead of examining unrelated pixels"
+                                         ],
+                              "HistoricalPainted":  {
+                                                        "Page":  2,
+                                                        "MarkerCounts":  [
+                                                                             0,
+                                                                             44883,
+                                                                             0
+                                                                         ],
+                                                        "PixelWidth":  1000,
+                                                        "PixelHeight":  700,
+                                                        "Sha256":  "8dd4d380cf6341989987579ca2d6e48557632c27e1555464fc62ecfe34d51603",
+                                                        "Region":  [
+                                                                       150,
+                                                                       130,
+                                                                       960,
+                                                                       660
+                                                                   ]
+                                                    },
+                              "ElapsedSeconds":  0.5862957,
+                              "Scope":  "Offline evidence reader only; GUI proof pending"
+                          },
+    "GuiAttempt":  {
+                       "Lease":  {
+                                     "Acquired":  true,
+                                     "CasesStarted":  0,
+                                     "MutexReturned":  true,
+                                     "StandReleaseSuccess":  false,
+                                     "OwnExitProofs":  [
+
+                                                       ],
+                                     "FirstFailureType":  "RuntimeException",
+                                     "CleanupFailureType":  null
+                                 },
+                       "SynchronizedAfterPng":  null,
+                       "OwnedApplicationStarted":  false,
+                       "Success":  false,
+                       "Reason":  "StandPreflightSurvivors",
+                       "CasesStarted":  0,
+                       "AttemptToolSha":  "aad0da33a10f17afde36ee15a0298655e3ce9e17"
+                   },
+    "Environment":  {
+                        "CurrentPrincipal":  "AIMACHINE\\Nick",
+                        "Elevated":  false,
+                        "UnreadablePowerShellProcessIds":  [
+                                                               16780,
+                                                               9052,
+                                                               9196
+                                                           ],
+                        "Needed":  "Relaunch Codex elevated, then fresh normal inventory/lease acquire; do not kill unknown processes or weaken guard",
+                        "WindowsOwnerQueryReturnCode":  2
+                    },
+    "ProductChanged":  false,
+    "FullSuiteRun":  false,
+    "ProductionParityClaimed":  false
+}
