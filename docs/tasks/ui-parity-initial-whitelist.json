@@ -3,7 +3,7 @@
   "task_id": "B-UI-05",
   "source_sha": "03ff04f38214cc75e20c678111788c7acd4f5d58",
   "owner": "B",
-  "status": "frozen_waiting_for_merge_and_post_merge_validation",
+  "status": "frozen_waiting_for_post_merge_validation",
   "paths": [
     "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
     "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
@@ -67,8 +67,8 @@
     "existing shared test tools",
     "B14/browser/native production roots"
   ],
-  "rule": "B-UI-05 source/SIMULATED_LAYOUT accepted; no further B edits. Exact30 and helper frozen. A may read/test combined candidate under MERGE-PRE-02; product corrections require coordinator scope. Post-merge MERGE-VAL-02 SUCCESS required before new branches.",
-  "revision": 9,
+  "rule": "Merged exact30/helper in 00a1dec5a33d4965c636c0ff0abdc625ad71341b. A may read/test exact integration under MERGE-VAL-02. No B edits/new batches; product corrections require coordinator scope. New working branches only after accepted post-merge SUCCESS.",
+  "revision": 10,
   "priority_task": null,
   "immutable_shared_paths": [
     {
