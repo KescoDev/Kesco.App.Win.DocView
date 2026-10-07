@@ -16,9 +16,10 @@ if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::Ordina
 if((Test-Path -LiteralPath $artifact) -and @(Get-ChildItem -LiteralPath $artifact).Count){throw 'Use fresh empty evidence'}
 $null=New-Item -ItemType Directory -Path $artifact -Force
 $guard=Join-Path $repository 'tools/validation/ui-parity/CompletedDialogStandGuard.ps1'
-$guardCommit='e5e900b341487aa2ff5dfb33573188902b599686'
-$expectedGuardHash='449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5'
-if((Get-FileHash -LiteralPath $guard).Hash -ne $expectedGuardHash){throw 'Pinned session guard changed'}
+. (Join-Path $PSScriptRoot 'PinnedStandGuard.ps1')
+$pin=Assert-LegacyIeGuardPin $repository $guard
+$guardCommit=$pin.Commit
+$expectedGuardHash=$pin.RawSha256
 . $guard
 $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
 $context=[pscustomobject]@{Held=$false;AcquireKind='Normal';Preflight=$null;CaseStarted=$false;CaseSucceeded=$false}
@@ -59,7 +60,7 @@ try{
     Save-CompletedDialogGuardJson (Join-Path $artifact 'first-failure.json') ([pscustomobject]@{
         FailureType=$failure;Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];
         AdmissionCode=if(-not $context.Held){'STAND_LEASE_BUSY'}elseif($context.Preflight -and -not $context.Preflight.Reusable){'POST_ACQUIRE_STAND_BUSY'}else{$null};
-        Preflight=$context.Preflight;CaseStarted=$context.CaseStarted;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash})
+        Preflight=$context.Preflight;CaseStarted=$context.CaseStarted;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;GuardGitBlob=$pin.GitBlob})
 }finally{
     if($process -and -not $process.HasExited){
         $forced=$true
@@ -75,7 +76,7 @@ try{
         Lease='Local\DocView.AgentAB.StandLease';Acquired=$context.Held;MutexReturned=$context.Held;
         Success=$context.CaseSucceeded -and $release.Success -and -not $forced -and -not $failure;
         Proof=$release;ForcedSupervisorCleanup=$forced;FailureType=$failure;
-        ProofKind=$ProofKind;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;SourceSha=(git -C $repository rev-parse HEAD);
+        ProofKind=$ProofKind;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;GuardGitBlob=$pin.GitBlob;SourceSha=(git -C $repository rev-parse HEAD);
         SourceTree=(git -C $repository rev-parse 'HEAD^{tree}');SchemaChecksRun=$false;SqlAccess=$false;ArchiveAccess=$false})
     if($process){$process.Dispose()}
     $mutex.Dispose()

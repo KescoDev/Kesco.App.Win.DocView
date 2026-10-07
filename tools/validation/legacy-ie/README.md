@@ -19,7 +19,9 @@ $hostEvidence=Join-Path $env:TEMP ('docview-ie-host-'+[guid]::NewGuid().ToString
 ./tools/validation/legacy-ie/Invoke-LegacyIeRuntimeProof.ps1 -ProofKind Host -ArtifactDirectory $hostEvidence
 ```
 
-Pinned guard `e5e900b` filters foreign SessionId before runner/CommandLine checks.
+Pinned guard `e5e900b` (canonical Git blob `d2f8c0912d4bde3e2dd7586e306fb7b89a6f76ea`)
+filters foreign SessionId before runner/CommandLine checks. LF/CRLF checkouts share
+the same source pin; receipts additionally retain the actual raw-file SHA256.
 Current-session unreadable runner remains a denial. All GUI-only wrappers use
 Local\DocView.AgentAB.StandLease; shared SQL/archive leases keep their separate
 Global scope. Don't run relevant test runners concurrently in this desktop session.
