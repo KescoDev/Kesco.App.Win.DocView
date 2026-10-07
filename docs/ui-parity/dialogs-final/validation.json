@@ -3,7 +3,7 @@
     "Status":  "COORDINATOR_ACCEPTED_96_DPI_SOURCE_VISUAL_SCOPE; B04-R1_EXECUTOR_READY_FOR_REVIEW; A_CLOSE_OPEN",
     "ProductAndTools":  "651c11c597447a40b71d83008df420515fe89bf0",
     "EvidenceCommit":  "2192fce73b03a1d5ab7afdb2814574dcc4be38af",
-    "Publication":  "PUSHED_VERIFIED_OWN_BRANCH package798b534; details in publication.json",
+    "Publication":  "B04-R1 PUSHED_VERIFIED_OWN_BRANCH; r1/publication.json; earlier visual delivery in publication.json",
     "PollingIntervalMinutes":  15,
     "ScopeRevision":  5,
     "AssignedViews":  31,
@@ -89,6 +89,7 @@
                   "WholeStandAvailabilityCertified":  false,
                   "HistoricalVisualReceiptsNotReclassified":  true,
                   "Handoff":  "r1/handoff.md",
-                  "ReportCommit":  "Resolved by git log -- docs/ui-parity/dialogs-final/r1/handoff.md; publication receipt records exact report SHA"
+                  "ReportCommit":  "aee4fe97ad368931b08b374358ddff928fe35fa8",
+                  "Publication":  "r1/publication.json"
               }
 }
