@@ -117,6 +117,14 @@ function Observe-OwnedProcesses{
   }
  }while($true)
 }
+function Read-OwnedGit([string]$Arguments){
+ $start=[Diagnostics.ProcessStartInfo]::new((Get-Command git.exe).Source,$Arguments)
+ $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
+ $query=[Diagnostics.Process]::Start($start);$null=$query.Handle
+ $output=$query.StandardOutput.ReadToEndAsync();$errorOutput=$query.StandardError.ReadToEndAsync()
+ try{if(-not $query.WaitForExit(10000)){throw 'OWN_GIT_READ_DEADLINE'};if(-not $query.HasExited -or $query.ExitCode -ne 0){throw 'OWN_GIT_READ_FAILED'};return $output.GetAwaiter().GetResult()}
+ finally{if(-not $query.HasExited){$query.Kill();if(-not $query.WaitForExit(5000)){throw 'OWN_GIT_EXIT_UNCONFIRMED'}};$query.Dispose()}
+}
 function Step([string]$Action){$script:version++;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$handle})}
 function Wait([scriptblock]$Condition,[string]$Label){Step $Label;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};if($process -and $process.HasExited){throw 'Probe exited before expected state; see private probe-result.json'};Start-Sleep -Milliseconds 50}while($watch.Elapsed.TotalSeconds -lt 25);throw $Label}
 function Driver([string]$Action,[string]$Id='', [string]$Key='', [string]$Output='', [long]$Window=$handle,[int]$X=0,[int]$Y=0){
@@ -194,7 +202,7 @@ try{
  $files=@('DocView.Presentation.Wpf.exe','DocView.Presentation.Wpf.dll','DocView.Presentation.Core.dll','DocView.Application.dll','DocView.Simulation.dll')
  $fingerprints=foreach($file in $files){[pscustomobject]@{File=$file;Sha256=(Get-FileHash -LiteralPath (Join-Path $appFolder $file) -Algorithm SHA256).Hash}}
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{
-  Success=$true;SourceSha=(& git -C $sourceRepository rev-parse HEAD);TrackedSourceClean=(-not (& git -C $sourceRepository status --porcelain --untracked-files=no));
+  Success=$true;SourceSha=(Read-OwnedGit ('-C "'+$sourceRepository+'" rev-parse HEAD')).Trim();TrackedSourceClean=[string]::IsNullOrWhiteSpace((Read-OwnedGit ('-C "'+$sourceRepository+'" status --porcelain --untracked-files=no')));
   BinaryFingerprints=$fingerprints;ProbeSourceSha256=(Get-FileHash -LiteralPath $source).Hash;FixtureSourceSha256=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'DialogAdaptationLayoutProbe.cs')).Hash;ScriptSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;
   ProbeBinarySha256=(Get-FileHash -LiteralPath $exe).Hash;ProbeAssemblySha256=(Get-FileHash -LiteralPath ([IO.Path]::ChangeExtension($exe,'.dll'))).Hash;Owner=$identity;FinishedUtc=[DateTime]::UtcNow.ToString('o');NativeExitCode=$process.ExitCode;NormalExit=$true;OwnedCleanup='views closed; models disposed; host exited';
   Phases=$phases;NativeTabOrder=@($phases|Where-Object {$_.NativeTabOrder.Count -gt 0}|ForEach-Object {$_.NativeTabOrder});
