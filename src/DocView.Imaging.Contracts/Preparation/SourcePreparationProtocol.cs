@@ -47,7 +47,11 @@ public sealed record NativeEditingPage(int SourcePageIndex, double Width, double
 /// <summary>Bounded metadata batch, final working-copy receipt, or a sanitized terminal error.</summary>
 /// <remarks>Kind is Pages/Ready/Error; only Ready has the SHA256 receipt. Partial Pages never transfer file ownership.</remarks>
 public sealed record SourcePreparationReply(string Kind, int PageCount, long Bytes, string Format,
-    NativeEditingPage[] Pages, string? Sha256 = null, string? Error = null, int Version = 1);
+    NativeEditingPage[] Pages, string? Sha256 = null, string? Error = null, int Version = 1)
+{
+    /// <summary>Exact independently reopened mark on Ready only; null for ordinary preparation and page batches.</summary>
+    public string? ReleaseMark { get; init; }
+}
 
 /// <summary>Framing and allocation limits shared by private preparation host and adapter.</summary>
 public static class SourcePreparationProtocol

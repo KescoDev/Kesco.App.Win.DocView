@@ -34,7 +34,11 @@ public sealed record NativeOutputPage(int Source, NativeEditingPage Page, PageRe
 /// is separate from DB-stamp preparation, authority and B13 server publication.</remarks>
 public sealed record NativeOutputPlan(ImmutableArray<NativeOutputSource> Sources, ImmutableArray<NativeOutputPage> Pages,
     string OutputPath, long MaximumBytes = SourcePreparationProtocol.MaximumSourceBytes, string Format = "PDF",
-    int? SourceCodePage = null, int? FirstSaveUnixSeconds = null);
+    int? SourceCodePage = null, int? FirstSaveUnixSeconds = null)
+{
+    /// <summary>Optional actual audit mark, written/read back before a finished receipt; grants no authority.</summary>
+    public NativeArchiveReleaseMark? ReleaseMark { get; init; }
+}
 
 /// <summary>Physical private preparation evidence after closed-stream reopen, not a server/persistence receipt.</summary>
 /// <remarks>The caller owns the prepared file and must retain cleanup ownership. Structural checks do not

@@ -20,13 +20,25 @@ public sealed partial class ProcessEditingArtifactProvider
         return RunPreparationAsync(ct => PrepareOutputCoreAsync(graph, sources, ct), token, nativeOutput: true);
     }
 
+    /// <summary>Prepares exact included pages and independently verified legacy audit metadata in the existing owned worker.</summary>
+    /// <remarks>Caller already owns actual audit/current authority. This metadata API grants no rights and performs no SQL.
+    /// The ordinary admission, partial-target cleanup and sealed lease ownership apply; original sources remain read-only.</remarks>
+    public Task<IEditingArtifactLease> PrepareMarkedNativeOutputAsync(DocumentEditingSnapshot graph,
+        ImmutableArray<IEditingArtifactLease> sources, NativeArchiveReleaseMark mark, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(graph); ArgumentNullException.ThrowIfNull(mark); mark.Validate();
+        if (sources.IsDefaultOrEmpty || sources.Length > DocumentEditingSession.MaximumArtifacts || graph.Pages.IsDefaultOrEmpty ||
+            graph.Pages.Length > DocumentEditingState.MaximumPages || graph.Revision < 0) throw new ArgumentException("Invalid marked output graph.");
+        return RunPreparationAsync(ct => PrepareOutputCoreAsync(graph, sources, ct, mark), token, nativeOutput: true);
+    }
+
     /// <summary>Runs on the owned preparation task; acquires ordered source readers before worker dispatch and output publication.</summary>
     /// <remarks>Shared preparation admission is one active/eight waiting; render never acquires preparationGate,
     /// so its reader/render gates cannot form a cycle. All multi-source reads use artifact-ID order. Linked source
     /// cancellation drains readers before source deletion. No IO runs under resourcesSync. The provider owns
     /// output cleanup until a sealed lease transfers, and still owns registered cleanup if that lease later fails.</remarks>
     private async Task<IEditingArtifactLease> PrepareOutputCoreAsync(DocumentEditingSnapshot graph,
-        ImmutableArray<IEditingArtifactLease> supplied, CancellationToken token)
+        ImmutableArray<IEditingArtifactLease> supplied, CancellationToken token, NativeArchiveReleaseMark? releaseMark = null)
     {
         token.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(graph.Format)) throw new ArgumentException("Invalid native output format.");
@@ -118,9 +130,10 @@ public sealed partial class ProcessEditingArtifactProvider
                 firstSave = (int)seconds;
             }
             var receipt = await worker.PrepareOutputAsync(new(sourceFacts, pages.MoveToImmutable(), outputPath, budget, format,
-                sourceCodePage, firstSave), linked.Token).ConfigureAwait(false);
+                sourceCodePage, firstSave)
+            { ReleaseMark = releaseMark }, linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();
-            if (receipt.Format != format || receipt.Bytes > budget || receipt.Pages.Length != included.Length)
+            if (receipt.Format != format || receipt.Bytes > budget || receipt.Pages.Length != included.Length || receipt.ReleaseMark != releaseMark?.Value)
                 throw new InvalidDataException("Invalid prepared output receipt.");
             var nativePages = receipt.Pages.Select(page => new EditingPageGeometry(page.Width, page.Height, page.DpiX, page.DpiY,
                 graph.Format == EditingOutputFormat.Pdf ? EditingCoordinateSpace.PdfPoints : EditingCoordinateSpace.Pixels)).ToImmutableArray();

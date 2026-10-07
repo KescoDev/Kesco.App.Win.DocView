@@ -8,7 +8,10 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Infrastructure;
 
 /// <summary>Complete immutable-copy receipt and native metadata, retained privately by the artifact adapter.</summary>
-internal sealed record PreparedEditingSource(long Bytes, string Format, string Sha256, ImmutableArray<NativeEditingPage> Pages);
+internal sealed record PreparedEditingSource(long Bytes, string Format, string Sha256, ImmutableArray<NativeEditingPage> Pages)
+{
+    internal string? ReleaseMark { get; init; }
+}
 
 /// <summary>Stable private error used only to distinguish a missing archive copy from corrupt/unsupported content.</summary>
 internal sealed class SourcePreparationFailureException(string code) : Exception("Source preparation failed.")
@@ -215,7 +218,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             if (reply.Version != 1 || reply.Pages is null) throw new InvalidDataException("Invalid editing protocol version/array.");
             if (reply.Kind == "Error")
             {
-                if (reply.PageCount != 0 || reply.Bytes != 0 || reply.Format != "" || reply.Pages.Length != 0 || reply.Sha256 is not null ||
+                if (reply.PageCount != 0 || reply.Bytes != 0 || reply.Format != "" || reply.Pages.Length != 0 || reply.Sha256 is not null || reply.ReleaseMark is not null ||
                     reply.Error is not ("MissingFile" or "AccessDenied" or "IntegrityViolation" or "Unsupported" or "PreparationFailed"))
                     throw new InvalidDataException("Malformed preparation error.");
                 throw new SourcePreparationFailureException(reply.Error);
@@ -229,9 +232,11 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             {
                 if (reply.Pages.Length != 0 || pages.Count != count || reply.Sha256 is null || reply.Sha256.Length != 64 ||
                     reply.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new InvalidDataException("Incomplete preparation receipt.");
-                return new(bytes, format!, reply.Sha256, pages.ToImmutable());
+                if (reply.ReleaseMark is { } mark && (mark.Length > 64 || !mark.StartsWith("00714D50-", StringComparison.Ordinal) ||
+                    mark.Any(c => c is < ' ' or > '~'))) throw new InvalidDataException("Invalid native mark receipt.");
+                return new(bytes, format!, reply.Sha256, pages.ToImmutable()) { ReleaseMark = reply.ReleaseMark };
             }
-            if (reply.Kind != "Pages" || reply.Sha256 is not null || reply.Pages.Length is < 1 or > SourcePreparationProtocol.BatchPages ||
+            if (reply.Kind != "Pages" || reply.Sha256 is not null || reply.ReleaseMark is not null || reply.Pages.Length is < 1 or > SourcePreparationProtocol.BatchPages ||
                 reply.Pages.Length != Math.Min(SourcePreparationProtocol.BatchPages, count - pages.Count))
                 throw new InvalidDataException("Invalid preparation batch size/order.");
             foreach (var page in reply.Pages)

@@ -216,6 +216,7 @@ internal sealed partial class DocumentSaveStandDesktop
     /// <summary>Joins only actual own views; original deletion capture/observation remain for same-scope runtime reopening.</summary>
     private async Task DrainImageWorkflowViewsAsync()
     {
+        if (archiveReviewWindow is not null) { await archiveReviewWindow.CloseOwnedAsync(); archiveReviewWindow = null; }
         if (targetWindow is not null) { await targetWindow.CloseOwnedAsync(); targetWindow = null; }
         if (deletionWindow is not null) { await deletionWindow.CloseOwnedAsync(); deletionWindow = null; }
     }

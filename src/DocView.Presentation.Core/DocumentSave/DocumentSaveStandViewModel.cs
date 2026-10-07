@@ -71,6 +71,10 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<DocumentImageDeletionResult?> DeleteTargetAsync(CancellationToken token) => throw new NotSupportedException();
     /// <summary>Reopens the original deletion request and observes only exact historical proof, never another mutation.</summary>
     Task<DocumentImageDeletionResult?> RecoverDeletionAsync(DocumentImageDeletionResult original, CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Connected review is available; this never grants an unavailable master mutation capability.</summary>
+    bool CanReviewArchiveMutations => false;
+    /// <summary>Reviews exact selected targets and returns a review-only observation without archive writes.</summary>
+    Task<DocumentArchiveReviewOutcome> ReviewArchiveMutationAsync(DocumentArchiveReviewKind kind, CancellationToken token) => throw new NotSupportedException();
 }
 
 /// <summary>Portable development desktop commands/status and retryable close, independent of WPF and runtime implementations.</summary>

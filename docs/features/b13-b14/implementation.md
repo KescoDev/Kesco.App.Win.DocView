@@ -7,10 +7,10 @@ validation. This is an implementation inventory, not a new parity claim.
 | --- | --- | --- |
 | Save phases and recovery | DocumentSaveCoordinator, private journal/staging, stand boundary, explicit completion, unknown retention | Preserve one dispatch and exact trusted recovery; connect supported entry points without native/simulator identity mixing |
 | New/printed/existing image and subset/remainder/copy | StandDocumentSaveRuntime, current save/rendition/image workflow desktops and acquisition owners | Verify connected paths; reuse rather than rebuild save engine |
-| Archive merge/document/form delete | DocumentMergeRules and choice VM, image deletion service | Full transfer preview/execution and native master contract remain separate; no invented sp_Delete_Документ |
+| Archive merge/document/form delete | Existing merge rules/choice VM and image deletion service | Connected known-metadata/survivor review and distinct captured confirmations; unknown full inventory/master/trigger execution explicitly unavailable |
 | Finished output ownership | ProcessEditingArtifactProvider.Borrow and FinishedDocumentSaveArtifactBorrow | Seam exists; implement technical B14 consumer transfer, no second store/path reopen |
 | Planning/review and local disk transport | OutputSelection/Plan/Review, DiskOutputWorkflow, FinishedDiskOutputArtifact, LocalDiskOutputPublisher | Connect preparation, fresh facts and actual user-facing workflow; retain collision/partial/unknown/quarantine semantics |
-| Native archive release | DocumentReleaseAdmission, exact rights/reason/five-column audit adapters | Fresh full source facts and actual mark bytes must precede archive enablement; positive DTO/ID is not proof |
+| Native archive release | Original release admission/rights/five-target audit and native preparation | Fresh complete image/seal facts, one original audit, TIFF/PDF mark/read-back and finished borrow implemented; configured native composition/runtime acceptance still gated |
 | Options/annotations/stamps | Existing shared editing graph and native worker | Reuse physical output, verify real bytes/reopen; settings remain a separate action |
 | Email/Print/Acquisition/Fax | A owns new B15–B18 consumers/factories | Keep existing producer signatures compatible; integrate only a recorded published A SHA with handoff |
 | Shared startup/menus | Program/MainWindow and save/editor composition now owned by B | Expose supported commands in real composition, with explicit unavailable capabilities |
@@ -59,7 +59,7 @@ deduplicates only identical menu RuntimeIds and uses the exact Edit/Button type.
 No application selector/guard or success threshold was relaxed. Receipt captions
 and enum choices subsequently localized; integration GUI will cover final build.
 
-Remaining: native archive fresh full facts plus real audit/mark, source-backed
+At that checkpoint, remaining work was native archive fresh full facts plus real audit/mark, source-backed
 settings activation (legacy UseParametersToSave=false), full merge/delete master
 contract, A consumer wiring, broader B13 scoped proof and final integration report.
 This checkpoint does not close B13.01/B13.02/B14.01 or assert production parity.
@@ -111,19 +111,19 @@ GUI evidence under unchanged Local session lease and retained-job supervision:
   Actual exit zero, no forced cleanup, lease returned. No SQL or actual transport
   operations. Earlier connected-menu pass remains separately retained.
 
-### Explicit remaining implementation and external gates
+### Gates at the earlier local-output checkpoint (superseded below)
 
-* Native archive release still requires fresh complete source facts and physical
+* Native archive release then required fresh complete source facts and physical
   metadata mark composition after the original audit. The mark contract itself
   **is found**, not an unknown external contract: legacy
   `ImageToSendLogParameters.BuildMark` uses `00714D50-<log:X4>#D-<image:X4>-<employee:X4>`
   for disk (`#E` for email); `ReadWriteDrawExtensions` writes TIFF ImageDescription
-  or appends PDF Keywords. This package does not implement that native writer or
-  enable archive release. A successful local output has no archive audit/mark.
+  or appends PDF Keywords. The later physical-release checkpoint implements the
+  writer and bridge; native activation remains gated. Local output has no archive audit/mark.
 * The held incoming-file stream -> existing B13 registered-source preparation,
   actual capture/requisites review and correlated recovery consumer are implemented
-  and verified below. Native restart authority and recovery selection in the
-  main incoming view remain separate work. Private fax composition is verified
+  and verified below. Main incoming app-restart selection is implemented in the
+  later ordered-batch checkpoint. Native restart authority remains gated. Private fax composition is verified
   below. Native fax authority and print Return still need their actual configured
   source/callback contract as described in A's integration request.
 * Full merge inventory/execution and native document/form delete remain gated by
@@ -136,7 +136,7 @@ GUI evidence under unchanged Local session lease and retained-job supervision:
   Exact accepted commit was merged as `f77fcacf36f566853af4008391eb2218b2a67ced`;
   earlier history is retained. This acceptance does not open native transport gates.
 
-Registry rows retain InProgress. This is a verified implementation checkpoint,
+Registry rows retain InProgress for native acceptance. This earlier verified implementation checkpoint
 not completion of B13/B14 or the final combined integration.
 
 ### Held-file acquisition and cleanup checkpoint — 2026-10-08
@@ -222,3 +222,94 @@ original operation is discovered, remaining actions require explicit approval,
 one canonical image exists, originals remain unchanged, both normal exit codes
 are zero, SqlWrites=0 and StandReleaseSuccess=true. The demo backend is a private
 simulator archive; native master/device authority remains an external gate.
+
+### Physical archive release and inspected UDC producer — final scope
+
+`ArchiveDiskReleaseFacts` independently rereads complete current image metadata,
+source seals and Download/Email/Print rights. For the immutable archive binding,
+EditingRevision must be zero; a live edited graph needs its own current-editor
+revision adapter. The disk source binds one exact plan, runs the original
+five-target Download admission once before preparation, retains admitted/unknown
+audit observations, rechecks after audit, and transfers the actual marked native
+artifact through the existing finished open-stream/hold seam. The disk workflow
+performs another final fresh release review immediately before publication.
+Unknown audit never invents a log ID or retries. No new SQL or employee/time
+column write was introduced. Native activation requires configured original
+origin/rights/audit adapters, authenticated employee and trusted destination.
+
+The source-backed physical value is `00714D50-<log:X4>#D-<image:X4>-<employee:X4>`
+(E for email). TIFF appends a replacement classic IFD chain and ImageDescription
+for every page, preserving raw strip/tile/annotation offsets. PDF appends Keywords
+while preserving existing Unicode Keywords, page boxes/rotation and annotations.
+Both are independently reopened before Ready; only private prepared output is
+changed and its final byte count/hash are recomputed. Actual rendered TIFF/PDF
+pixels, authored notes, page order/crop/rotation and original hashes are verified.
+
+PDF metadata uses **PDFsharp Core 6.2.4 (MIT)**, isolated in Imaging, without
+System.Drawing/WPF/GDI. Its reader eagerly loads indirect objects before return,
+allowing save to the same exclusive owned stream without a second store/file.
+Decision evidence: official tagged [reader source](https://github.com/empira/PDFsharp/blob/v6.2.4/src/foundation/src/PDFsharp/src/PdfSharp/Pdf.IO/PdfReader.cs),
+[package](https://www.nuget.org/packages/PDFsharp/6.2.4), and retained
+[license](../../../licenses/PDFsharp-6.2.4-MIT.txt). PDFium independently checks
+encryption/signatures/interactive forms and refuses them before modification.
+This metadata adapter admits at most 64 MiB and 1024 PDF pages under the existing
+512 MiB/five-minute worker budget; expansion or geometry mismatch refuses release.
+It is bounded parsing, not a streaming claim for arbitrary PDFs. The representative
+two-page 2048×2048 RGB case produces about 24 MiB and preserves readable images.
+Actual retained worker counters are included in the final TRX, rather than inferred
+from process names; this one measurement is not general performance acceptance.
+
+The lock regression exposed cached failed cleanup tasks. ArtifactLease and provider
+close now allow an explicit retry only after the prior task has finished unsuccessfully;
+concurrent releases still share one task. Failure preserves the original resource
+owner and lifetime. Retry after removing the lock deletes only its private prepared
+file, with one audit and publication, no save replay or original/published-file delete.
+
+`HeldUdcSaveRequestFactory` inspects actual held TIFF bytes/page count, borrows the
+sealed snapshot and registers that stream for the original A Return owner/B13 save.
+It never reopens the original name. Legacy MainFormDialog and DocImageDALC establish
+that the optional second filename number is **printed-form ID**, not document type.
+Type zero creates NewImage; positive type captures that exact PrintedForm while
+preserving existing document type. Actor/operation/target/backend/pages/options
+are bound before submission. Duplicate callback shares the original task; changed
+callback conflicts, and current document/property warnings still require review.
+The real printer profile/job/inspected-callback correlation and native restart
+authority remain unavailable; no simulated print activates Native Return.
+
+### Connected merge/document/electronic-data review — final scope
+
+The stand commands now open the existing portable merge choice with a separate
+second catalog chooser. The first selected target stays unchanged. Known images,
+persons and signatures, source survivor preference and explicit description choice
+are shown. Links/memberships/messages/financial/form transfer inventory is labeled
+unknown, never an empty or fabricated preview. Both complete targets are reread
+before and after explicit confirmation. Document and electronic-data deletion use
+distinct captured prompts; absent electronic data cannot become printed-image
+deletion. No/close/cancellation creates no accepted mutation. With valid captures,
+master capability remains an error, not a simulated successful merge or deletion.
+The missing master body and electronic-data trigger's rollback/begin effects are
+exact server gates. The previously verified actual stand image deletion is reused.
+
+`archive-udc-review-final.trx`: **64 PASS, 0 FAIL, 0 SKIP** against the final changed
+code: native mark/read-back, fresh/revoked rights, stale facts, Unknown audit,
+locked cleanup/retry, existing finished borrows, UDC target/form/path/duplicate
+correlation and review cancel/conflict/close. Initial UDC fixtures omitted creation
+normalization/property warning acceptance; they now perform the existing source
+review, without weakening production admission. Initial mark comparison asserted
+ImmutableArray identity; corrected assertions compare actual geometry values.
+The first retained-file cleanup failure is preserved in TEMP alongside its passing
+regression. All receipts stay outside Git; overlapping checkpoint counts are not summed.
+
+Final display-caption/choice verification: `archive-review-final.trx`, **11 PASS,
+0 FAIL,0 SKIP**, adds merge-warning No and explicit two-description selection
+with unchanged source descriptions. No broader native rerun was needed for these
+additional tests/captions. Final connected GUI
+`docview-b-archive-review-070e609ff30d494caa1f7ea8baa88858` passes under the unchanged
+Local lease and retained-job supervisor: known inventory/survivor, document No/Yes,
+absent electronic-data refusal, catalog/source unchanged, main/native exit0,
+whole tree proved, no forced cleanup and StandReleaseSuccess=true. Initial GUI
+failures were harness handle/admission timing and a missing explicit Success field
+in its result format, all retained in TEMP; no product/guard threshold changed.
+Available B-owned assignment scope is ready for coordinator review. Native gates,
+unsupported capabilities and A-owned reconciliation follow-up remain qualified in
+the final handoff; registry rows retain InProgress for native acceptance.

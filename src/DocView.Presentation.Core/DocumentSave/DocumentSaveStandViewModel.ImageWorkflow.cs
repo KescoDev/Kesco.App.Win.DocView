@@ -26,6 +26,7 @@ public sealed partial class DocumentSaveStandViewModel
 
     private void InitializeImageWorkflowCommands()
     {
+        InitializeArchiveReviewCommands();
         ChooseTargetCommand = Command(async ct =>
         { if (await interaction.ChooseTargetAsync(ct)) Status = "Изображение выбрано."; }, () => initialized && interaction.IsAvailable);
         OpenTargetCommand = Command(async ct =>
@@ -92,7 +93,8 @@ public sealed partial class DocumentSaveStandViewModel
             "Исход удаления не подтверждён. Проверьте удаление; новые записи заблокированы.";
     }
     private AsyncUiCommand[] ImageWorkflowCommands =>
-        [ChooseTargetCommand, OpenTargetCommand, SaveAllCommand, ReplaceImageCommand, DeleteImageCommand, RecoverDeletionCommand];
+        [ChooseTargetCommand, OpenTargetCommand, SaveAllCommand, ReplaceImageCommand, DeleteImageCommand, RecoverDeletionCommand,
+            ReviewMergeCommand, ReviewDocumentDeleteCommand, ReviewElectronicFormDeleteCommand];
     private void NotifyImageWorkflowCommands()
     { foreach (var command in ImageWorkflowCommands) if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged); }
     private Task JoinImageWorkflowCommandsAsync() => Task.WhenAll(ImageWorkflowCommands.Select(command => command.ExecutionTask));

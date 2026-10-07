@@ -411,7 +411,14 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         throw new DocumentContentException("Импорт этого формата ещё не подключён. Доступны TIF/PDF/JPEG/PNG/BMP.");
 
     /// <summary>Cancels preparation and observes one shared shutdown, retrying any owned failed cleanup target.</summary>
-    public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= Task.Run(ShutdownAsync)); }
+    public ValueTask DisposeAsync()
+    {
+        lock (shutdownSync)
+        {
+            if (shutdown is null || shutdown.IsCompleted && !shutdown.IsCompletedSuccessfully) shutdown = Task.Run(ShutdownAsync);
+            return new(shutdown);
+        }
+    }
     /// <summary>Stops admission, drains the active preparation, releases guards and cleans only registered private artifacts.</summary>
     private async Task ShutdownAsync()
     {
@@ -429,7 +436,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 catch
                 {
                     // Await the first owned release before one shutdown retry; never race two deletions of this artifact.
-                    try { await ReleaseAsync(lease).ConfigureAwait(false); }
+                    try { await lease.DisposeAsync().ConfigureAwait(false); }
                     catch (Exception error) { failures.Add(error); logger.LogWarning("Editing artifact close failed with {ExceptionType}", error.GetType().Name); }
                 }
             }
@@ -440,8 +447,9 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 catch (Exception error) { failures.Add(error); logger.LogWarning("Editing partial close failed with {ExceptionType}", error.GetType().Name); }
             }
         }
-        finally { preparationGate.Release(); lifetime.Dispose(); }
+        finally { preparationGate.Release(); }
         if (failures.Count > 0) throw new AggregateException("Editing artifact cleanup was incomplete.", failures);
+        lifetime.Dispose();
     }
 
     /// <summary>Owns one local read-share guard and borrows provider cleanup; no native handle or path enters the public lease.</summary>
@@ -455,7 +463,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         // A borrowed render holds this gate through process exit; deletion acquires it only after canceling all readers.
         private readonly SemaphoreSlim readerGate = new(1, 1);
         private bool releasing;
-        // Repeated window/session release awaits the same observed cleanup, never starts duplicate deletion.
+        // Concurrent release awaits the same cleanup; a completed failed attempt permits explicit owned cleanup retry.
         private readonly object releaseSync = new();
         private Task? release;
         public Guid Id { get; }
@@ -495,6 +503,13 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         internal void CompleteRelease() => readers.Dispose();
         internal void ReleaseGuard() => guard.Dispose();
         public ValueTask DisposeAsync()
-        { lock (releaseSync) { releasing = true; return new(release ??= Task.Run(() => owner.ReleaseAsync(this))); } }
+        {
+            lock (releaseSync)
+            {
+                releasing = true;
+                if (release is null || release.IsCompleted && !release.IsCompletedSuccessfully) release = Task.Run(() => owner.ReleaseAsync(this));
+                return new(release);
+            }
+        }
     }
 }
