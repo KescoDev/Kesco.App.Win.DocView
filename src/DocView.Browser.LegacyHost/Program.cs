@@ -63,6 +63,7 @@ internal static class Program
             window = new LegacyOwnerWindow(open);
             window.FormClosed += OwnerClosed;
             window.Show();
+            window.VerifyAttachment();
             Publish(new(BrowserProtocol.Version, open.Id, BrowserState.Ready));
             while (!lifetime.IsCancellationRequested)
             {

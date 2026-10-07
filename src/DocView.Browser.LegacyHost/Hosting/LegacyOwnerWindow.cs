@@ -17,6 +17,9 @@ internal sealed class LegacyOwnerWindow : Form
         ValidateOwner(owner);
         this.owner = owner;
         origins = new(owner.Origins!, StringComparer.Ordinal);
+        // Form.Show otherwise reapplies top-level ownership after OnHandleCreated/SetParent.
+        // WinForms must also know this is a child; setting only the native style is insufficient.
+        TopLevel = false;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         AutoScaleMode = AutoScaleMode.None;
@@ -36,6 +39,14 @@ internal sealed class LegacyOwnerWindow : Form
     }
 
     protected override bool ShowWithoutActivation => true;
+
+    /// <summary>Ready is published only after Form.Show preserves the exact native WS_CHILD parent.</summary>
+    internal void VerifyAttachment()
+    {
+        ValidateOwner(owner);
+        if (GetParent(Handle) != (nint)owner.ParentHandle || (GetWindowLongW(Handle, -16) & 0x40000000) == 0)
+            throw new InvalidOperationException("Legacy child attachment was not preserved.");
+    }
 
     /// <summary>Native ownership is verified again at attachment; a window owner is not a WS_CHILD parent.</summary>
     protected override void OnHandleCreated(EventArgs e)
@@ -123,6 +134,7 @@ internal sealed class LegacyOwnerWindow : Form
     }
 
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr window);
+    [DllImport("user32.dll")] private static extern nint GetParent(nint window);
     [DllImport("user32.dll")] private static extern nint GetWindowDpiAwarenessContext(nint window);
     [DllImport("user32.dll", SetLastError = true)] private static extern nint SetThreadDpiAwarenessContext(nint context);
     [DllImport("user32.dll")]
