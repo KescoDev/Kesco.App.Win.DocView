@@ -1,14 +1,4 @@
 # Agent A — START HERE
 
-A-DEV-05, включая A-DEV-04, принят в ограниченном source/synthetic-evidence scope:
-[review](../../audits/agent-a-desktop-final-review-2026-10-07.md).
-Нового функционального этапа нет.
-
-B04-R1 Б закрыт по source review; B-UI-04 со стороны Б завершён. Не менять
-30 B-reserved View и frozen `SearchDocumentPickerWindow.cs`.
-BUI04-A-CLOSE-01 перейдёт А только после отдельного exact accepted-blob transfer;
-automation product source не переносит.
-
-Production/native/B14/browser gates, LegacyParityVisuals/CommandIcons, shared
-supervisor/ACL неизменны. Сохранить локальную работу, ordinary push только своей
-ветки при необходимости и ждать следующего coordinator assignment.
+Активен [A-DEV-06](../../tasks/agent-a-search-workflow-8h.md): закончить поиск, выбор документа и жизненный цикл окон как единый этап. Начинать после получения origin/codex/agent-a-development и чтения ownership revision8.
+Принятый B blob SearchDocumentPickerWindow уже передан этим назначением; исправить BUI04-A-CLOSE-01 с сохранением визуала. Остальные30 Views — только Б. Выполнить весь пакет без промежуточного ожидания. Точечные проверки в процессе, один итоговый gate. Production/B14/browser не открыты. Handoff и ordinary push только своей ветки.
