@@ -14,7 +14,8 @@ namespace DocView.Presentation.Wpf;
 /// in a private simulator archive; scanner hardware remains unavailable.</remarks>
 internal static class DemoFeatureEntryComposition
 {
-    internal static FeatureEntryPoints Create(ILoggerFactory logging) => new(Mail: Mail, Print: Print, Fax: Fax,
+    internal static FeatureEntryPoints Create(ILoggerFactory logging) => new(Mail: Mail, Print: Print,
+        Fax: owner => new DemoFaxDesktop(owner, logging).CreateWindow(),
         Incoming: owner => new DemoIncomingDesktop(owner, logging).CreateWindow(),
         MailHistory: owner => Label(MailFeatureFactory.CreateHistory(owner, 1, 1, new SimulatedMailConversations())));
 
@@ -34,13 +35,6 @@ internal static class DemoFeatureEntryComposition
         return Label(PrintFeatureFactory.Create(owner, request, new SimulatedDeliveryAttemptStore(),
             new SimulatedPrintPreparation(selection.Items.Select(item => item.CapturedFacts).ToImmutableArray()),
             new SimulatedPrintAdapter(new SimulatedDeliveryEndpoint())));
-    }
-    private static Window Fax(Window owner)
-    {
-        var row = new FaxSummary(1, 1, FaxDirection.Incoming, 0, false, false, false, DateTimeOffset.UnixEpoch,
-            "Тестовый факс", "fixture.tif", "Симулятор", "Симулятор", Guid.NewGuid(), new(true, true, false, false, false));
-        var workspace = new SimulatedFaxWorkspace(1, [row], new SimulatedDeliveryEndpoint());
-        return Label(FaxFeatureFactory.Create(owner, new(1, 1, FaxDirection.Incoming, false), new SimulatedDeliveryAttemptStore(), workspace, workspace));
     }
     private static T Label<T>(T window) where T : Window
     { window.Title = "Тестовый режим — " + window.Title; return window; }

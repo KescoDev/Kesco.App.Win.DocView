@@ -122,6 +122,30 @@ try{
     if((Find 'B17.Import').Current.IsEnabled -or -not (Find 'B17.NewImport').Current.IsEnabled){throw 'Accepted import permits ordinary replay'}
     if((Get-FileHash -LiteralPath $incomingFile).Hash -ne $originalHash){throw 'Incoming original changed'}
     Act 'invoke' 'B17.Close';Wait {(Window 'B17.Incoming') -eq 0} 'incoming view and runtime drained'
+    Menu 'Menu.Goto' 'Menu.GotoFax'
+    Wait {($script:handle=Window 'B18.Faxes') -ne 0} 'fax view opened for B13 save'
+    Wait {(Find 'B18.Status').Current.Name -like '*1*'} 'private fax listed'
+    Step 'select exact fax row'
+    $faxRows=@((Find 'B18.Rows').FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::DataItem)))
+    if($faxRows.Count -ne 1){throw 'Fax row is ambiguous'}
+    $faxRows[0].GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Act 'invoke' 'B18.Save';Wait {(Picker) -ne 0} 'explicit private fax fixture picker opened'
+    $script:handle=Picker;Step 'select private fax fixture'
+    $null=& "$tools\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $script:handle -AutomationId '1148' -ControlType Edit -Text $incomingFile -TimeoutSeconds 8
+    $null=& "$tools\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $script:handle -AutomationId '1' -ControlType Button -TimeoutSeconds 8
+    Wait {($script:handle=Window 'Save.New.Window') -ne 0} 'fax requisites from actual registered source'
+    Wait {(Find 'Save.New.NoNumber').Current.IsEnabled} 'fax requisites initialized'
+    Act 'toggle' 'Save.New.NoNumber';Act 'invoke' 'Save.New.Accept'
+    Wait {(Window 'Save.Warnings.Window') -ne 0} 'fax current warnings opened'
+    $saveHandle=$script:handle;$script:handle=Window 'Save.Warnings.Window';Act 'invoke' 'Save.Warnings.Accept';$script:handle=$saveHandle
+    Wait {-not (Find 'Save.New.Back').Current.IsOffscreen} 'fax requisites captured without dispatch'
+    Act 'invoke' 'Save.New.Accept';Wait {(Window 'Save.New.Window') -eq 0} 'fax capture window closed'
+    $script:handle=Window 'B18.Faxes'
+    Wait {(Find 'B18.Status').Current.Name -eq 'Сохранение в симуляторе подтверждено.'} 'actual B13 fax save confirmed'
+    Act 'invoke' 'B18.Unsaved'
+    Wait {(Find 'B18.Status').Current.Name -like '*0*'} 'confirmed association removes fax from unsaved list'
+    if((Get-FileHash -LiteralPath $incomingFile).Hash -ne $originalHash){throw 'Fax original changed'}
+    Act 'invoke' 'B18.Close';Wait {(Window 'B18.Faxes') -eq 0} 'fax view and B13 runtime actually drained'
     $script:handle=Window 'DocView.MainWindow'
     Step 'open mail child for parent shutdown';(Find 'Menu.Send').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     (Find 'Menu.Email').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -129,7 +153,7 @@ try{
     Act 'close' ''
     Step 'normal main process exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Main process did not exit normally'}
     if((Get-FileHash -LiteralPath $fixture).Hash -ne $originalHash -or (Get-FileHash -LiteralPath $occupied).Hash -ne $occupiedHash){throw 'Original or collision target changed'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;NativeExitCode=$process.ExitCode;MainMenu=$true;ReasonRefused=$true;PublishedFiles=$published.Count;OriginalAndCollisionPreserved=$true;ActualOutputClosed=$true;ActualFeatureCloses=$featureChecks.Count;ActualIncomingB13Save=$true;IncomingReplayDisabled=$true;ParentDrainedMailChild=$true;SimulatedTransports=$true;SqlWrites=0})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;NativeExitCode=$process.ExitCode;MainMenu=$true;ReasonRefused=$true;PublishedFiles=$published.Count;OriginalAndCollisionPreserved=$true;ActualOutputClosed=$true;ActualFeatureCloses=$featureChecks.Count;ActualIncomingB13Save=$true;IncomingReplayDisabled=$true;ActualFaxB13SaveAndAssociation=$true;ParentDrainedMailChild=$true;SimulatedTransports=$true;SqlWrites=0})
 }catch{
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;FailureType=$_.Exception.GetType().Name;Step=$script:version});throw
 }finally{if($process){if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}}

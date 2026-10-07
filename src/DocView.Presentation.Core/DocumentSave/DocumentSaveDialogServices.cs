@@ -17,6 +17,8 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
 {
     /// <summary>Optional capture-only mode; no coordinator submission or synthetic save result is produced by this dialog.</summary>
     public DocumentSaveCaptureSource? CaptureSource { get; init; }
+    /// <summary>Capture-only operation for the registered fax below; its outer owner submits through FaxSaveWorkflow.</summary>
+    public Guid? CaptureFaxOperationId { get; init; }
     /// <summary>Exact registered unmodified fax source for this review; no picker substitution or owned file lease.</summary>
     public AcquiredFaxDocumentSaveSource? AcquiredFaxSource { get; init; }
     /// <summary>Rejects mixed native/simulator composition before any preference, file or provider operation.</summary>
@@ -24,6 +26,8 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
     {
         ArgumentNullException.ThrowIfNull(Types); Template?.Validate(); StandChoices?.Validate();
         AcquiredFaxSource?.Validate();
+        if (CaptureFaxOperationId is { } faxOperation && (faxOperation == Guid.Empty || AcquiredFaxSource is null || CaptureSource is not null))
+            throw new ArgumentException("Invalid requisites-only fax source.");
         if (CaptureSource is { } captured && (captured.OperationId == Guid.Empty || captured.Source?.Selection.Id is not { } id ||
             id == Guid.Empty || !Enum.IsDefined(captured.Format) || AcquiredFaxSource is not null || MessageRequired))
             throw new ArgumentException("Invalid requisites-only source.");

@@ -123,8 +123,9 @@ GUI evidence under unchanged Local session lease and retained-job supervision:
 * The held incoming-file stream -> existing B13 registered-source preparation,
   actual capture/requisites review and correlated recovery consumer are implemented
   and verified below. Native restart authority and recovery selection in the
-  main incoming view remain separate work. Fax association and print Return need
-  their exact B13 capture/receipt as described in A's integration request.
+  main incoming view remain separate work. Private fax composition is verified
+  below. Native fax authority and print Return still need their actual configured
+  source/callback contract as described in A's integration request.
 * Full merge inventory/execution and native document/form delete remain gated by
   original master/server effects; no guessed procedure or extra read/write
   workflow has been added. Existing stand image delete evidence does not cover
@@ -169,3 +170,25 @@ reason/collision checks and feature-window/parent drain also pass, actual exit z
 The demo incoming window owns a private per-window runtime and in-memory delivery
 journal: this GUI proof does **not** establish app-restart recovery selection or
 native archive/device acceptance. Evidence stays under TEMP, outside Git.
+
+### Connected private fax save — 2026-10-08
+
+Main-menu fax composition now uses A's view/model with B's lifecycle owner for
+the original B13 runtime. Explicit fixture selection registers an actual native
+TIFF/PDF source; the existing requisites view captures its fax defaults without
+dispatch. FaxSaveWorkflow then rechecks current row rights/association and calls
+the original coordinator. The operation is retained before the awaited submission;
+an uncertain result opens the existing exact-operation recovery/completion view
+on the next action. No second submission/store or source deletion is introduced.
+The demo list changes to saved only after B13 confirms FaxAssociation; native
+fax IDs/SQL authority are never inferred from fixture integers.
+
+`fax-incoming-composition-final.trx`: **10 PASS, 0 FAIL, 0 SKIP**, including actual
+capture → native preparation → private archive → original association → recovery,
+duplicate/previously saved refusal, source hash, and incoming cleanup regressions.
+Main-menu GUI `docview-b-fax-connected-877cd42ce835438c808726b78403364d` passes both
+incoming and fax save, confirms removal from unsaved fax list, preserves originals,
+and drains child runtimes before actual main exit 0. SqlWrites=0. Release build and
+focused formatting pass. The first compile errors were adapter type/constructor
+assumptions; corrected before the successful tests. Native fax server/device and
+fresh app-restart recovery selection remain separate gates.

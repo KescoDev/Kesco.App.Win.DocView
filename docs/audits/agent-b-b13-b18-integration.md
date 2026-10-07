@@ -50,7 +50,16 @@ Corrections preserve admission, guards and actual-close requirements.
 
 Open implementation and external gates are enumerated in
 [implementation](../features/b13-b14/implementation.md). In particular, native
-archive fresh facts/audit/metadata mark, fax association and Print Return, incoming
+archive fresh facts/audit/metadata mark, native fax authority and Print Return, incoming
 app-restart selection and multifile merge are not accepted by these proofs.
 EWS/UDC/printer/scanner/fax server and original native master/file contracts stay
 gated. No schema/column checks, production writes or cache-default changes.
+
+Later private fax integration: `fax-incoming-composition-final.trx`, 10 pass,
+includes actual B18 FaxSaveWorkflow → B13 association and unchanged originals.
+GUI `docview-b-fax-connected-877cd42ce835438c808726b78403364d` confirms the main-menu
+fax disappears from unsaved rows only after actual B13 save; existing incoming,
+local output and parent drain also pass. NativeExitCode=0,
+ActualFaxB13SaveAndAssociation=true, SqlWrites=0. B's composition uses A's original
+fax view/model and additionally owns/drains the B13 runtime. Public additive
+CaptureFaxOperationId was published before implementation at `67e9893`.

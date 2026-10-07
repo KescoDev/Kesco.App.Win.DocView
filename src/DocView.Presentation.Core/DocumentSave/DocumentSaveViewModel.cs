@@ -48,7 +48,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         this.backend = backend; this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Input = initial ?? throw new ArgumentNullException(nameof(initial));
         this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults)); defaults.Validate(backend);
-        if (defaults.CaptureSource is not null && (editingSource is not null || acquisitionEditingSource is not null))
+        if ((defaults.CaptureSource is not null || defaults.CaptureFaxOperationId is not null) && (editingSource is not null || acquisitionEditingSource is not null))
             throw new ArgumentException("Capture-only review cannot replace an editing source.");
         if (defaults.AcquiredFaxSource is { } acquisition && (editingSource is not null ||
             acquisition.Capture.Facts.Origin != origin || acquisition.Capture.Facts.ActorId != actorId))
@@ -204,7 +204,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         var choice = picked;
         if (!HasSource) return;
         var input = Input; var format = Format; var options = PostSave; var links = Links; var storage = OriginalStorageId;
-        Guid operation = defaults.CaptureSource?.OperationId ?? Guid.NewGuid(); bool submitted = false;
+        Guid operation = defaults.CaptureSource?.OperationId ?? defaults.CaptureFaxOperationId ?? Guid.NewGuid(); bool submitted = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
@@ -236,10 +236,10 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
                 output, links, defaults.AcquiredFaxSource?.Capture.Facts.Fax, warnings)
             { PostSave = options };
             save.Validate();
-            if (defaults.CaptureSource is not null)
+            if (defaults.CaptureSource is not null || defaults.CaptureFaxOperationId is not null)
             {
                 CapturedRequest = save;
-                Set(DocumentSaveDialogState.Captured, "Реквизиты подтверждены. Сохранение продолжится в окне импорта.");
+                Set(DocumentSaveDialogState.Captured, "Реквизиты подтверждены. Сохранение продолжится в исходном окне.");
                 return;
             }
             submittedOperation = operation; submittedRequired = save.Required;
