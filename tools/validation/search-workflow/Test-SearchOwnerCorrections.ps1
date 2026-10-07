@@ -133,9 +133,17 @@ function Menu([string]$group,[string]$id){
 }
 . "$tools\validation\combined\Resolve-ScenarioCommand.ps1"
 function OpenWork{
+    # Closing a child can restore the previously focused folder on this host. Re-enter
+    # the actual synthetic work root and await its row; never reuse a vanished peer.
+    Step 'focus exact work root before current-document command'
+    (Find 'Folder.1.0').SetFocus()
+    Act 'select' 'Folder.1.0'
+    MainReady
+    Wait {$null -ne (Find 'Document.1')} 'current synthetic work row available'
     Step 'focus and select exact current work row'
-    $row=Find 'Document.1'
     (Find 'Archive.Documents').SetFocus()
+    $row=Find 'Document.1'
+    if(-not $row){throw 'Current work row disappeared after owned grid focus'}
     $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     MainReady
     Step 'invoke actual source menu work command'
