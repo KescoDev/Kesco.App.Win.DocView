@@ -79,3 +79,22 @@ refused before borrowing: native audit/mark/form contracts remain separate.
 Partial acquisition returns a refused prepared owner retaining every acquired hold
 for DeliveryCoordinator cleanup; failed release retains the same owner. Preview is
 a borrowed finite native-render port, with no synthetic fallback in these adapters.
+
+## Held incoming-file admission (additive producer contract)
+
+`ProcessEditingArtifactProvider.RegisterHeldImport(FileStream source, string format)`
+returns the existing `EditingImportChoice`. It borrows an already-open, read-only,
+seekable Windows file handle; formats are existing TIF/PDF/JPEG/PNG/BMP identifiers.
+The acquisition owner must retain that stream through the awaited B13 preparation
+and dispose only after its consumer completes. This API never closes that stream,
+reopens its Name/path or grants archive permission. Unconsumed registrations are
+disposed normally and share the existing sixteen-registration bound.
+
+On OpenImportAsync, the adapter duplicates the exact held handle into its own
+deadline/job-limited preparation worker. That worker owns the duplicate, copies
+with the existing 128 KiB bound and inspects actual bytes into the same private
+artifact store/lease/cleanup protocol. Original stream position is not an input
+selection; preparation reads the complete exact held file. The caller must not
+concurrently read or reposition the borrowed handle. Existing path-based picker
+registration and all save consumer signatures remain compatible. Unsupported
+platform/stream/format or malformed native content refuses before dispatch.
