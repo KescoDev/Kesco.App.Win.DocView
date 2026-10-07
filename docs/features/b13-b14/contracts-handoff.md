@@ -172,3 +172,29 @@ leases have the same bounded provider ownership/cleanup. Originals remain borrow
 SingleFileAcquisitionSaveConsumer retains its existing type/API for compatibility
 but supports the bounded batch through this additive registration. Reconciliation
 binds the existing exact ordered acquisition fingerprint and still never reimports.
+
+## Discoverable original recovery after restart
+
+Additive nullable `DocumentSaveRequest.AcquisitionRecoveryEnvelope` and the same
+property on DocumentSaveJournalEntry hold a bounded Windows-current-user protected,
+compressed acquisition capture. Maximum 4096 base64 characters; no plaintext
+filenames, descriptions or contents enter the phase journal. The Infrastructure
+codec authenticates/decompresses with a 128 KiB bound, validates the immutable
+fingerprint and actor, and rejects foreign/corrupt/oversize envelopes before use.
+This envelope is correlation metadata in the original save journal, not another
+save store or an authorization token.
+
+Additive `DocumentSaveJournalEntry.CleanupPending` defaults false for historical
+records. New admitted operations set it before the first durable journal write.
+Completed/Aborted records remain discoverable while it is true. Original owned
+release and a conditional same-terminal-phase journal transition clear it; failure
+retains it. A terminal record is moved to the existing journal's terminal area only
+after cleanup is recorded. ReadPendingAsync includes these cleanup-pending records.
+The immutable acquisition envelope survives all phase/cleanup transitions.
+
+Private incoming composition retains one trusted actor/session scope across window
+and process reopen. Startup discovers original pending records, validates protected
+captures and uses the existing B13 recovery/completion view before admitting new
+input. It does not infer prior effects from a source filename or create a new
+request to reconcile an old operation. Native composition requires its separately
+configured original authority; the private demo scope does not enable native SQL.
