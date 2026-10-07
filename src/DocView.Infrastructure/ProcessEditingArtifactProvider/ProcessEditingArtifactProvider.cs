@@ -54,7 +54,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     // Protects file ownership, retained-byte accounting and unused picker registrations; no IO runs under this lock.
     private readonly object resourcesSync = new();
     private readonly Dictionary<Guid, string> selections = [];
-    private readonly Dictionary<Guid, (FileStream Source, string Format)> heldSelections = [];
+    private readonly Dictionary<Guid, ImmutableArray<(FileStream Source, string Format)>> heldSelections = [];
     private readonly Dictionary<Guid, PrivateArtifactCleanupRequest> targets = [];
     private readonly Dictionary<Guid, ArtifactLease> leases = [];
     private long retainedBytes;
@@ -103,16 +103,23 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     /// <remarks>Caller owns the stream and keeps it open without concurrent reads/seeks through awaited preparation.
     /// Registration consumes the existing sixteen-selection budget and grants no archive or deletion authority.</remarks>
     public EditingImportChoice RegisterHeldImport(FileStream source, string format)
+        => RegisterHeldImports([(source, format)]);
+
+    /// <summary>Registers one ordered all-source import; inspection and native merging finish before any save dispatch.</summary>
+    /// <remarks>Streams are borrowed without pathname reopening. One to sixteen distinct files share existing
+    /// registration/preparation/artifact budgets. The caller holds every source through awaited preparation.</remarks>
+    public EditingImportChoice RegisterHeldImports(ImmutableArray<(FileStream Source, string Format)> sources)
     {
-        ArgumentNullException.ThrowIfNull(source);
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-        if (!source.CanRead || source.CanWrite || !source.CanSeek || !NativeSourceFormat.IsSupported(format))
-            throw new ArgumentException("A supported read-only held file is required.");
+        if (sources.IsDefaultOrEmpty || sources.Length > 16 || sources.Any(value => value.Source is null ||
+            !value.Source.CanRead || value.Source.CanWrite || !value.Source.CanSeek || !NativeSourceFormat.IsSupported(value.Format)) ||
+            sources.Select(value => value.Source).Distinct(ReferenceEqualityComparer.Instance).Count() != sources.Length)
+            throw new ArgumentException("Distinct supported read-only held files required.");
         lock (resourcesSync)
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
             if (selections.Count + heldSelections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
-            var id = Guid.NewGuid(); heldSelections.Add(id, (source, format)); return new(this, id);
+            var id = Guid.NewGuid(); heldSelections.Add(id, sources); return new(this, id);
         }
     }
 
@@ -231,15 +238,15 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         ArgumentNullException.ThrowIfNull(selection);
         return RunPreparationAsync(async ct =>
         {
-            string? path = null; (FileStream Source, string Format)? held = null;
+            string? path = null; ImmutableArray<(FileStream Source, string Format)> held = default;
             lock (resourcesSync)
             {
                 if (heldSelections.Remove(selection.Id, out var capturedHold)) held = capturedHold;
                 else if (selections.Remove(selection.Id, out var captured)) path = captured;
                 else throw new DocumentContentException("Выбор файла импорта больше недоступен.");
             }
-            return held is { } value
-                ? await PrepareOneAsync(string.Empty, value.Format, value.Source.Length, 0, ct, heldSource: value.Source).ConfigureAwait(false)
+            return !held.IsDefault
+                ? await PrepareHeldImportsAsync(held, ct).ConfigureAwait(false)
                 : await PrepareOneAsync(path!, Format(path!), null, 0, ct).ConfigureAwait(false);
         }, token);
     }

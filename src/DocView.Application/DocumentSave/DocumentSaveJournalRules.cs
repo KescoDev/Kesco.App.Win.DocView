@@ -20,7 +20,8 @@ public static class DocumentSaveJournalRules
         bool staged = entry.Phase is DocumentSavePhase.Staged || MayHaveDispatched(entry);
         bool returned = entry.Phase is DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
             DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
-        if (!DocumentSaveAcquisitionCorrelation.Valid(entry.AcquisitionFingerprint) || entry.OperationId == Guid.Empty || entry.Revision < 0 || entry.ActorId <= 0 || entry.ArchiveId <= 0 ||
+        if (!DocumentSaveAcquisitionCorrelation.Valid(entry.AcquisitionFingerprint) || !DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.AcquisitionRecoveryEnvelope) ||
+            entry.AcquisitionRecoveryEnvelope is not null && entry.AcquisitionFingerprint is null || entry.OperationId == Guid.Empty || entry.Revision < 0 || entry.ActorId <= 0 || entry.ArchiveId <= 0 ||
             !Enum.IsDefined(entry.Mode) || !Enum.IsDefined(entry.Phase) || !Enum.IsDefined(entry.Backend) || entry.ExpectedImage is null ||
             entry.TargetDocumentId is <= 0 || entry.TargetImageId is <= 0 ||
             (entry.Mode == DocumentSaveMode.NewDocument ? entry.TargetDocumentId is not null : entry.TargetDocumentId is null) ||
@@ -88,10 +89,15 @@ public static class DocumentSaveJournalRules
             (DocumentSavePhase.ContentConfirmed, DocumentSavePhase.ContentConfirmed) =>
                 next.Completed != before.Completed,
             (DocumentSavePhase.Finalized, DocumentSavePhase.Completed) => true,
+            (DocumentSavePhase.Completed, DocumentSavePhase.Completed) or (DocumentSavePhase.Aborted, DocumentSavePhase.Aborted) =>
+                before.CleanupPending && !next.CleanupPending,
             _ => false
         };
         if (!allowed || before.OperationId != next.OperationId || next.Revision != checked(before.Revision + 1) ||
-            before.AcquisitionFingerprint != next.AcquisitionFingerprint || before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
+            before.AcquisitionFingerprint != next.AcquisitionFingerprint || before.AcquisitionRecoveryEnvelope != next.AcquisitionRecoveryEnvelope ||
+            before.CleanupPending != next.CleanupPending && !(before.CleanupPending && !next.CleanupPending &&
+                before.Phase == next.Phase && next.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted) ||
+            before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
             before.ArchiveId != next.ArchiveId || before.TargetDocumentId != next.TargetDocumentId ||
             before.TargetImageId != next.TargetImageId || before.Required != next.Required ||
             (before.Completed & ~next.Completed) != 0 ||

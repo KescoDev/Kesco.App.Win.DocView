@@ -17,7 +17,10 @@ public sealed partial class DocumentSaveCoordinator
             entry.AcquisitionFingerprint != acquisition.Fingerprint))
             return MissingJournal(operationId) with { Issue = DocumentSaveIssue.Denied };
         if (entry.Phase == DocumentSavePhase.Aborted)
-            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false) };
+        {
+            (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
+            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
+        }
         if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)
             return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
         try
@@ -45,7 +48,7 @@ public sealed partial class DocumentSaveCoordinator
                     entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
                 }
             }
-            bool cleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
             return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
         }
         catch (Exception error)
@@ -54,5 +57,18 @@ public sealed partial class DocumentSaveCoordinator
             return FromEntry(entry, error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed,
                 DocumentSaveOutcome.OutcomeUnknown);
         }
+    }
+
+    /// <summary>Releases original owners first, then durably removes the discovery obligation under the same journal identity.</summary>
+    private async Task<(DocumentSaveJournalEntry Entry, bool CleanupRequired)> ReleaseAndRecordAsync(DocumentSaveJournalEntry entry)
+    {
+        if (!await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false)) return (entry, true);
+        if (!entry.CleanupPending) return (entry, false);
+        try
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            return (await AdvanceAsync(entry, entry with { CleanupPending = false }, deadline.Token).ConfigureAwait(false), false);
+        }
+        catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); return (entry, true); }
     }
 }

@@ -198,3 +198,6 @@ captures and uses the existing B13 recovery/completion view before admitting new
 input. It does not infer prior effects from a source filename or create a new
 request to reconcile an old operation. Native composition requires its separately
 configured original authority; the private demo scope does not enable native SQL.
+The isolated codec follows Microsoft's [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)
+and [CryptUnprotectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata)
+contracts, with current-user scope, forbidden prompts and owned LocalFree cleanup.

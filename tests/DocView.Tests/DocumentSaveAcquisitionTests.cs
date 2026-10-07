@@ -15,10 +15,13 @@ namespace DocView.Tests;
 public sealed class DocumentSaveAcquisitionTests
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public async Task OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(bool lostReply, bool cleanupBlocked)
+    [InlineData(false, false, 1, false)]
+    [InlineData(true, false, 1, false)]
+    [InlineData(false, true, 1, false)]
+    [InlineData(false, false, 2, false)]
+    [InlineData(true, false, 2, false)]
+    [InlineData(false, false, 2, true)]
+    public async Task OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(bool lostReply, bool cleanupBlocked, int files, bool malformedLast)
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var token = limit.Token;
         string scope = Guid.NewGuid().ToString("N"), temporary = Path.GetTempPath();
@@ -29,6 +32,14 @@ public sealed class DocumentSaveAcquisitionTests
         Directory.CreateDirectory(incoming); Directory.CreateDirectory(attempts);
         string path = Path.Combine(incoming, "source.tif"); FixtureCorpus.WriteTiff(path, 64, 96, 2);
         byte[] originalHash = SHA256.HashData(await File.ReadAllBytesAsync(path, token));
+        string secondPath = Path.Combine(incoming, "second.tif");
+        byte[]? secondHash = null;
+        if (files == 2)
+        {
+            if (malformedLast) await File.WriteAllBytesAsync(secondPath, [1, 2, 3, 4], token);
+            else FixtureCorpus.WriteTiff(secondPath, 80, 112, 2);
+            secondHash = SHA256.HashData(await File.ReadAllBytesAsync(secondPath, token));
+        }
         int publications = 0, reviews = 0;
         var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
             Path.Combine(temporary, "docview-editing-" + scope), archive, 1, 1,
@@ -50,8 +61,11 @@ public sealed class DocumentSaveAcquisitionTests
         await using (var source = new DirectoryIncomingFileSource(incoming, IncomingFolderKind.SystemFolder, sourceId))
         await using (var delivery = new DeliveryCoordinator(new FileDeliveryAttemptStore(attempts)))
         {
-            var file = Assert.Single((await source.ListAsync(null, token)).Items);
-            capture = new(Guid.NewGuid(), 1, AcquisitionMode.NewDocument, null, [file]);
+            var listed = (await source.ListAsync(null, token)).Items;
+            Assert.Equal(files, listed.Length);
+            // Captured order intentionally differs from alphabetical directory order.
+            var ordered = listed.OrderBy(file => file.RelativeName == "source.tif" ? 0 : 1).ToImmutableArray();
+            capture = new(Guid.NewGuid(), 1, AcquisitionMode.NewDocument, null, ordered);
             var consumer = new SingleFileAcquisitionSaveConsumer(runtime.Artifacts, runtime.Saves, 1, DocumentSaveBackend.SimulatorArchive,
                 async (request, held, cancellation) =>
                 {
@@ -74,8 +88,25 @@ public sealed class DocumentSaveAcquisitionTests
                 });
             var workflow = new AcquisitionWorkflow(source, consumer, delivery);
             var first = await workflow.ImportAsync(capture, token);
+            if (malformedLast)
+            {
+                Assert.Equal(DeliveryState.NotStarted, first.State); Assert.Equal(0, publications); Assert.Equal(1, reviews);
+                Assert.Equal(first, await workflow.ImportAsync(capture, token));
+                Assert.Equal(originalHash, SHA256.HashData(await File.ReadAllBytesAsync(path, token)));
+                Assert.Equal(secondHash, SHA256.HashData(await File.ReadAllBytesAsync(secondPath, token)));
+                var failedJournal = new ProcessDocumentSaveJournal(options.WorkerExecutable, NullLogger<ProcessDocumentSaveJournal>.Instance, options.JournalRoot);
+                Assert.Equal(DocumentSavePhase.Aborted, (await failedJournal.ReadAsync(capture.IntentId, token))!.Phase);
+                return;
+            }
             Assert.True(first.State == (lostReply || cleanupBlocked ? DeliveryState.Unknown : DeliveryState.Accepted), $"State={first.State}; Issue={first.Issue}; Reviews={reviews}; Publications={publications}; {string.Join(';', diagnostics.Values)}");
             if (cleanupBlocked) Assert.Equal(DeliveryIssue.CleanupFailed, first.Issue);
+            if (cleanupBlocked)
+            {
+                var retainedJournal = new ProcessDocumentSaveJournal(options.WorkerExecutable, NullLogger<ProcessDocumentSaveJournal>.Instance, options.JournalRoot);
+                var pendingCleanup = Assert.Single(await retainedJournal.ReadPendingAsync(16, token));
+                Assert.Equal(capture.IntentId, pendingCleanup.OperationId); Assert.True(pendingCleanup.CleanupPending);
+                Assert.Equal(DocumentSavePhase.Completed, pendingCleanup.Phase);
+            }
             Assert.True(first.IsValidFor(capture.IntentId));
             var repeated = await workflow.ImportAsync(capture, token);
             Assert.Equal(first.State, repeated.State); Assert.Equal(1, reviews); Assert.Equal(1, publications);
@@ -111,6 +142,23 @@ public sealed class DocumentSaveAcquisitionTests
             var entry = await journal.ReadAsync(capture.IntentId, token);
             Assert.Equal(DocumentSaveAcquisitionCorrelation.Fingerprint(capture), entry!.AcquisitionFingerprint);
             Assert.Equal(DocumentSavePhase.Completed, entry.Phase);
+            Assert.False(entry.CleanupPending); Assert.Empty(await journal.ReadPendingAsync(16, token));
+            Assert.NotNull(entry.AcquisitionRecoveryEnvelope);
+            Assert.Equal(DocumentSaveAcquisitionCorrelation.Fingerprint(capture),
+                DocumentSaveAcquisitionCorrelation.Fingerprint(ProtectedAcquisitionCapture.Recover(entry)));
+            Assert.DoesNotContain("source.tif", entry.AcquisitionRecoveryEnvelope);
+            Assert.Throws<DocumentSaveOperationException>(() => ProtectedAcquisitionCapture.Recover(entry with { ActorId = 2 }));
+            Assert.Equal(files * 2, entry.Artifact!.Pages);
+            if (files == 2)
+            {
+                Assert.Equal(secondHash, SHA256.HashData(await File.ReadAllBytesAsync(secondPath, token)));
+                var content = await ((IDocumentContentReader)runtime.Boundary).ReadAsync(runtime.Context, entry.Identities!.DocumentId, token);
+                var image = Assert.Single(content!.Images);
+                var access = (await runtime.EditingAccess.ReadAsync(runtime.Context, image, token)).Access;
+                Assert.NotNull(access);
+                await using var combined = await runtime.Artifacts.OpenSourceAsync(access!, token);
+                Assert.Equal([64, 64, 80, 80], combined.NativePages.Select(page => (int)page.Width).ToArray());
+            }
         }
         using var retained = new FileStream(moved, FileMode.Open, FileAccess.Read, FileShare.None);
         Assert.Equal(originalHash, await SHA256.HashDataAsync(retained, token));

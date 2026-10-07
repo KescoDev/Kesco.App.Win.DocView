@@ -24,4 +24,6 @@ public static class DocumentSaveAcquisitionCorrelation
     }
 
     internal static bool Valid(string? value) => value is null || value.Length == 64 && value.All(char.IsAsciiHexDigit);
+    internal static bool ValidEnvelope(string? value) => value is null || value.Length is > 0 and <= 4096 &&
+        value.All(character => char.IsAsciiLetterOrDigit(character) || character is '+' or '/' or '=');
 }

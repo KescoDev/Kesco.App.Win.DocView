@@ -176,6 +176,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         {
             Backend = DocumentSaveBackend.NativeArchive,
             AcquisitionFingerprint = request.AcquisitionFingerprint,
+            AcquisitionRecoveryEnvelope = request.AcquisitionRecoveryEnvelope,
             ExpectedImage = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } replacement
                 ? new(replacement.Image.PrintedFormId, replacement.Image.OriginalStorageId, false)
                 : new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
@@ -188,6 +189,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             var check = admitted.Check(request);
             entry = entry with { Backend = admitted.Backend };
             if (check != DocumentSaveIssue.None) return FromEntry(entry, check, DocumentSaveOutcome.Rejected);
+            entry = entry with { CleanupPending = true };
             DocumentSaveJournalRules.Validate(entry);
             await journal.WriteAsync(entry, null, token).ConfigureAwait(false); owned = true;
             var artifact = await preparation.PrepareAsync(request, token).ConfigureAwait(false); artifact.Validate();
@@ -263,7 +265,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable,
                     DocumentSaveOutcome.OutcomeUnknown);
             }
-            bool cleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
             ImmutableArray<DocumentSaveIssue> optional;
             try
             {
@@ -331,7 +333,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             if (durable.ActorId != entry.ActorId || durable.Mode != entry.Mode || durable.ArchiveId != entry.ArchiveId ||
                 durable.Identities is not null) throw new InvalidDataException("Owned save journal changed.");
             entry = await AdvanceAsync(durable, durable with { Phase = DocumentSavePhase.Aborted }, deadline.Token).ConfigureAwait(false);
-            cleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            (entry, cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
         }
         catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.JournalUnavailable; }
         return FromEntry(entry, issue, outcome) with { CleanupRequired = cleanupRequired };
@@ -361,7 +363,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         new(entry.OperationId, outcome ?? (entry.Phase is DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed
             ? DocumentSaveOutcome.Committed : entry.Phase == DocumentSavePhase.Aborted ? DocumentSaveOutcome.NotStarted : DocumentSaveOutcome.OutcomeUnknown),
             entry.Phase, entry.Identities, entry.Required, entry.Completed, issue, [])
-        { Backend = entry.Backend };
+        { Backend = entry.Backend, CleanupRequired = entry.CleanupPending };
 
     /// <summary>Reports an absent recovery journal without inferring that a previous operation never dispatched.</summary>
     private static DocumentSaveResult MissingJournal(Guid id) =>

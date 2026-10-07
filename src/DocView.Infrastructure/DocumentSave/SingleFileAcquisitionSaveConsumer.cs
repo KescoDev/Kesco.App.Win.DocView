@@ -5,10 +5,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One exact held incoming file into the existing B13 capture, preparation, save and durable recovery pipeline.</summary>
+/// <summary>One bounded ordered held-file batch into the existing B13 capture, preparation, save and durable recovery pipeline.</summary>
 /// <remarks>All dependencies are borrowed. The trusted review callback resolves the original captured target
-/// context and confirms requisites; it must never dispatch. Multi-file merge remains an explicit unavailable
-/// capability. Source handles are consumed only while A's acquisition owner retains them, never deleted here.</remarks>
+/// context and confirms requisites; it must never dispatch. Every source is prepared before a single B13
+/// dispatch. Handles are consumed while A's acquisition owner retains them, never deleted here.</remarks>
 public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
 {
     private readonly ProcessEditingArtifactProvider provider;
@@ -34,14 +34,20 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
     {
         var fingerprint = DocumentSaveAcquisitionCorrelation.Fingerprint(request);
         if (request.ActorId != actorId) return Refuse(request, DeliveryIssue.Denied);
-        if (request.Files.Length != 1) return Refuse(request, DeliveryIssue.Unavailable);
-        if (sources.IsDefault || sources.Length != 1 || sources[0] is null || sources[0].File != request.Files[0] ||
-            sources[0].Content is not FileStream input || !input.CanRead || input.CanWrite || !input.CanSeek)
-            return Refuse(request, DeliveryIssue.SourceChanged);
-        string? format = NativeSourceFormat.FromPath(request.Files[0].RelativeName);
-        if (format is null) return Refuse(request, DeliveryIssue.Unavailable);
+        if (request.Files.Length > 16) return Refuse(request, DeliveryIssue.Capacity);
+        if (sources.IsDefault || sources.Length != request.Files.Length) return Refuse(request, DeliveryIssue.SourceChanged);
+        var held = ImmutableArray.CreateBuilder<(FileStream Source, string Format)>(sources.Length);
+        for (int index = 0; index < sources.Length; index++)
+        {
+            if (sources[index] is null || sources[index].File != request.Files[index] ||
+                sources[index].Content is not FileStream input || !input.CanRead || input.CanWrite || !input.CanSeek || input.Length != request.Files[index].Length)
+                return Refuse(request, DeliveryIssue.SourceChanged);
+            string? format = NativeSourceFormat.FromPath(request.Files[index].RelativeName);
+            if (format is null) return Refuse(request, DeliveryIssue.Unavailable);
+            held.Add((input, format));
+        }
         token.ThrowIfCancellationRequested();
-        using var registration = provider.RegisterHeldImport(input, format);
+        using var registration = provider.RegisterHeldImports(held.MoveToImmutable());
         var source = new LocalDocumentSaveSource(registration.Selection);
         DocumentSaveRequest? capture;
         try { capture = await review(request, source, token).ConfigureAwait(false); }
@@ -52,7 +58,14 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
             request.Mode == AcquisitionMode.NewDocument && capture.Intent.Mode != DocumentSaveMode.NewDocument ||
             request.Mode == AcquisitionMode.AddToCurrent && (capture.Intent.Mode != DocumentSaveMode.NewImage || capture.Intent.DocumentId != request.Target!.DocumentId))
             return Refuse(request, DeliveryIssue.Invalid);
-        var result = await saves.SubmitAsync(capture with { AcquisitionFingerprint = fingerprint }, token).ConfigureAwait(false);
+        string envelope;
+        try { envelope = ProtectedAcquisitionCapture.Protect(request); }
+        catch (DeliveryRefusalException refusal) { return Refuse(request, refusal.Issue); }
+        var result = await saves.SubmitAsync(capture with
+        {
+            AcquisitionFingerprint = fingerprint,
+            AcquisitionRecoveryEnvelope = envelope
+        }, token).ConfigureAwait(false);
         return Map(request, result);
     }
 

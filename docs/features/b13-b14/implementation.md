@@ -151,8 +151,8 @@ SingleFileAcquisitionSaveConsumer uses the existing requisites view in capture-o
 mode, then submits once through B13. Its immutable acquisition fingerprint binds
 actor, backend, intent and ordered source/target capture in the original journal.
 Reconciliation after owner/runtime restart uses that journal and original probe,
-without reopening source names or creating a second save store. Multi-file merge
-refuses before dispatch. A completed save with retained cleanup reports delivery
+without reopening source names or creating a second save store. The later ordered
+batch checkpoint below replaces the former single-file-only refusal. A completed save with retained cleanup reports delivery
 Unknown/CleanupFailed until original cleanup succeeds; business commit is preserved.
 Ordinary B13 save/completion views also retain reconciliation while cleanup remains.
 
@@ -191,4 +191,34 @@ incoming and fax save, confirms removal from unsaved fax list, preserves origina
 and drains child runtimes before actual main exit 0. SqlWrites=0. Release build and
 focused formatting pass. The first compile errors were adapter type/constructor
 assumptions; corrected before the successful tests. Native fax server/device and
-fresh app-restart recovery selection remain separate gates.
+native fax app-restart recovery selection remain separate gates.
+
+### Ordered batch and incoming app restart — 2026-10-08
+
+The original provider now admits one ordered capture of up to sixteen distinct
+held read-only files, inspects all inputs, and prepares their included pages in
+one bounded native operation before one B13 submission. No input pathname is
+reopened. A malformed second file produces a proven NotStarted result and zero
+publications; success preserves file/page order and all original hashes.
+
+New B13 entries retain bounded current-user DPAPI-protected acquisition metadata
+and immutable capture correlation in the original journal. CleanupPending makes
+completed/aborted operations with retained resources discoverable on restart.
+Only successful original cleanup clears the flag; old journal records remain
+compatible. This adds no second save store or inferred filename identity.
+
+The main incoming window now uses a stable private actor/session scope and the
+existing durable delivery journal. Before listing new input it finds and verifies
+original pending B13 captures, probes their original authority, and opens the
+existing recovery/completion view for unresolved work. A lost reply is never
+replayed as a new import. Unresolved business/resource state still blocks input.
+
+`acquisition-durable-cleanup-final.trx`: **39 PASS, 0 FAIL, 0 SKIP**; six native
+acquisition cases include ordered two-file save/lost reply, malformed second
+source and retained cleanup discovery. Scoped Release build and format/verify
+pass. Actual main-menu GUI `docview-b-incoming-restart-871469255d564262942263e94355fbf0`
+passes across two real processes with the original input name unavailable: the
+original operation is discovered, remaining actions require explicit approval,
+one canonical image exists, originals remain unchanged, both normal exit codes
+are zero, SqlWrites=0 and StandReleaseSuccess=true. The demo backend is a private
+simulator archive; native master/device authority remains an external gate.
