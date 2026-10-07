@@ -13,6 +13,7 @@ worker and known descendant exits, not just the shared supervisor return.
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ArtifactDirectory,[string]$SourceRepository,[string]$BinaryDirectory,[ValidateSet('before','after')][string]$Mode='after',[switch]$ScenarioWorker)
 $ErrorActionPreference='Stop'
+$WarningPreference='SilentlyContinue' # Supervisor failure receipt is retained; no console-color API after own detach.
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $repository=[IO.Path]::GetFullPath((Join-Path $tools '..'))
 . "$PSScriptRoot\CompletedDialogStandGuard.ps1"
@@ -141,8 +142,18 @@ try{
  $project='<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><UseSharedCompilation>false</UseSharedCompilation><StartupObject>DialogAdaptationGuiProbe</StartupObject><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>DocView.CompletedDialogProbe</AssemblyName></PropertyGroup><ItemGroup>'+
  ($references -join '')+'<Compile Include="'+[Security.SecurityElement]::Escape((Join-Path $PSScriptRoot 'DialogAdaptationLayoutProbe.cs'))+'" /><Compile Include="'+[Security.SecurityElement]::Escape($source)+'" /></ItemGroup></Project>'
  $projectPath=Join-Path $buildFolder 'probe.csproj';[IO.File]::WriteAllText($projectPath,$project)
- & dotnet build $projectPath -c Release --nologo -v minimal --disable-build-servers > (Join-Path $ArtifactDirectory 'probe-build.log')
- if($LASTEXITCODE -ne 0){throw 'Probe build failed; see private build receipt'}
+ $compileStart=[Diagnostics.ProcessStartInfo]::new((Get-Command dotnet.exe).Source,('build "'+$projectPath+'" -c Release --nologo -v minimal --disable-build-servers'))
+ $compileStart.UseShellExecute=$false;$compileStart.CreateNoWindow=$true;$compileStart.RedirectStandardOutput=$true;$compileStart.RedirectStandardError=$true
+ $compiler=[Diagnostics.Process]::Start($compileStart);$null=$compiler.Handle
+ $script:known+=Get-CompletedDialogOwnIdentity $compiler.Id 'compiler'
+ Save-CompletedDialogGuardJson $ledgerPath ([pscustomobject]@{Version=1;Known=$script:known})
+ $compileOut=$compiler.StandardOutput.ReadToEndAsync();$compileErr=$compiler.StandardError.ReadToEndAsync()
+ try{
+  if(-not $compiler.WaitForExit(180000)){throw 'OWN_COMPILER_DEADLINE'}
+  [IO.File]::WriteAllText((Join-Path $ArtifactDirectory 'probe-build.log'),$compileOut.GetAwaiter().GetResult())
+  [IO.File]::WriteAllText((Join-Path $ArtifactDirectory 'probe-build.stderr.log'),$compileErr.GetAwaiter().GetResult())
+  if(-not $compiler.HasExited -or $compiler.ExitCode -ne 0){throw 'OWN_COMPILER_FAILED'}
+ }finally{if(-not $compiler.HasExited){$compiler.Kill();if(-not $compiler.WaitForExit(5000)){throw 'OWN_COMPILER_EXIT_UNCONFIRMED'}};$compiler.Dispose()}
  $exe=Join-Path $buildFolder 'bin\Release\net10.0-windows\DocView.CompletedDialogProbe.exe'
  Step 'launch owned synthetic viewer edge host'
  $start=[Diagnostics.ProcessStartInfo]::new($exe,'"'+$ArtifactDirectory+'" '+$env:DOCVIEW_B_UI04_MODE);$start.UseShellExecute=$false;$start.CreateNoWindow=$true
@@ -190,6 +201,9 @@ try{
   Fixture='HOST_SYNTHETIC real views/public ports; no SQL';MatchedLegacyRuntime=$false;VisualInspection='pending';Writes=$result.Writes;Lease='Global\DocView.AgentAB.StandLease';BinarySnapshotOverride=[bool]$env:DOCVIEW_B_UI04_BINARY_DIRECTORY;
   BinarySnapshotSource=if(Test-Path -LiteralPath (Join-Path $appFolder 'capture-source.json')){Get-Content -Raw (Join-Path $appFolder 'capture-source.json')|ConvertFrom-Json}else{$null}
  })
+}catch{
+ Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'first-worker-failure.json') ([pscustomobject]@{Type=$_.Exception.GetType().Name;Code=$_.Exception.Message;Utc=[DateTime]::UtcNow.ToString('o')})
+ throw
 }finally{
  if($process){if(-not $process.HasExited){& taskkill.exe /PID $process.Id /T /F > $null;$null=$process.WaitForExit(5000)}
   if(-not $process.HasExited){throw 'OWN_PROBE_EXIT_NOT_CONFIRMED'}
