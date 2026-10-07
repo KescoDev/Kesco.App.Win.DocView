@@ -16,6 +16,22 @@ $ErrorActionPreference='Stop'
 $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $repository=[IO.Path]::GetFullPath((Join-Path $tools '..'))
 . "$PSScriptRoot\CompletedDialogStandGuard.ps1"
+function Get-AdaptationReadableSnapshot {
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+ do {
+  try {return Get-CompletedDialogStandSnapshot}
+  catch {
+   if($_.Exception.Message -ne 'STAND_INVENTORY_UNREADABLE'){throw}
+   $first=Join-Path $ArtifactDirectory 'first-inventory-wait.json'
+   if(-not (Test-Path -LiteralPath $first)){
+    $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
+    Save-CompletedDialogGuardJson $first ([pscustomobject]@{Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];Utc=[DateTime]::UtcNow.ToString('o');ActionStarted=$false})
+   }
+   if($timer.Elapsed.TotalSeconds -ge 20){throw}
+   Start-Sleep -Milliseconds 200
+  }
+ }while($true)
+}
 if(-not $ScenarioWorker){
  $previous=$env:DOCVIEW_B_UI04_SOURCE_REPOSITORY; $previousBinary=$env:DOCVIEW_B_UI04_BINARY_DIRECTORY; $previousMode=$env:DOCVIEW_B_UI04_MODE; $previousLeaseOwner=$env:DOCVIEW_B_UI04_LEASE_OWNER_ID; $lease=$null
  $context=[pscustomobject]@{Held=$false;AcquireKind='Normal';Preflight=$null;CaseStarted=$false;CaseSucceeded=$false}
@@ -28,7 +44,7 @@ if(-not $ScenarioWorker){
   $env:DOCVIEW_B_UI04_LEASE_OWNER_ID=[string]$PID
   $created=$false; $lease=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease',[ref]$created)
   if($created){$context.AcquireKind='New'}
-  Enter-CompletedDialogStandLease $lease $context
+  Enter-CompletedDialogStandLease $lease $context { Get-AdaptationReadableSnapshot }
   # No GUI or fixture has started before the post-acquire proof. Busy lease/stand
   # returns a denial; the agent can continue source work without holding a UI.
   $context.CaseStarted=$true
@@ -45,7 +61,7 @@ if(-not $ScenarioWorker){
    try{
     $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'stand-preflight.json') ([pscustomobject]@{AcquireKind=$context.AcquireKind;Proof=$context.Preflight})
-    $proof=Get-CompletedDialogReleaseProof (Join-Path $ArtifactDirectory 'known-owned-processes.json') $context
+    $proof=Get-CompletedDialogReleaseProof (Join-Path $ArtifactDirectory 'known-owned-processes.json') $context { Get-AdaptationReadableSnapshot }
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'stand-final-inventory.json') $proof
     if(-not $proof.Reusable){$finalFailure='STAND_NOT_REUSABLE'}
    }catch{
@@ -76,19 +92,29 @@ if($script:known[0].ParentId -ne $leaseOwner.Id){throw 'LEASE_OWNER_NOT_PARENT'}
 $script:known+=$leaseOwner
 Save-CompletedDialogGuardJson $ledgerPath ([pscustomobject]@{Version=1;Known=$script:known})
 function Observe-OwnedProcesses{
- try{$script:known=Update-CompletedDialogKnownProcesses $ledgerPath $script:known}catch{Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'inventory-denial-diagnostic.json') ([pscustomobject]@{Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];FailureType=$_.Exception.GetType().Name;Utc=[DateTime]::UtcNow.ToString('o')});throw}
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+ do {
+  try {$script:known=Update-CompletedDialogKnownProcesses $ledgerPath $script:known;return}
+  catch {
+   if($_.Exception.Message -ne 'STAND_INVENTORY_UNREADABLE'){throw}
+   $first=Join-Path $ArtifactDirectory 'first-inventory-wait.json'
+   if(-not (Test-Path -LiteralPath $first)){Save-CompletedDialogGuardJson $first ([pscustomobject]@{Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];Utc=[DateTime]::UtcNow.ToString('o');ActionStarted=$false})}
+   if($timer.Elapsed.TotalSeconds -ge 20){throw}
+   Start-Sleep -Milliseconds 200
+  }
+ }while($true)
 }
 function Step([string]$Action){$script:version++;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$handle})}
 function Wait([scriptblock]$Condition,[string]$Label){Step $Label;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};if($process -and $process.HasExited){throw 'Probe exited before expected state; see private probe-result.json'};Start-Sleep -Milliseconds 50}while($watch.Elapsed.TotalSeconds -lt 25);throw $Label}
 function Driver([string]$Action,[string]$Id='', [string]$Key='', [string]$Output='', [long]$Window=$handle,[int]$X=0,[int]$Y=0){
  Observe-OwnedProcesses
- $stand=Get-CompletedDialogStandProof (Get-CompletedDialogStandSnapshot) $script:known @($PID,$process.Id,$leaseOwner.Id)
+ $stand=Get-CompletedDialogStandProof (Get-AdaptationReadableSnapshot) $script:known @($PID,$process.Id,$leaseOwner.Id)
  if(-not $stand.Reusable){throw 'GUI_DRIVER_OR_DESCENDANT_CONFLICT'}
  Step "$Action $Id $Key";$arguments=@{Action=$Action;ProcessId=$process.Id;WindowHandle=$Window;TimeoutSeconds=8}
  if($Id){$arguments.AutomationId=$Id};if($Key){$arguments.Key=$Key};if($Output){$arguments.OutputPath=$Output}; if($Action -eq 'move'){$arguments.X=$X;$arguments.Y=$Y}
  $null=& "$tools\Invoke-DocViewUi.ps1" @arguments
  Observe-OwnedProcesses
- $stand=Get-CompletedDialogStandProof (Get-CompletedDialogStandSnapshot) $script:known @($PID,$process.Id,$leaseOwner.Id)
+ $stand=Get-CompletedDialogStandProof (Get-AdaptationReadableSnapshot) $script:known @($PID,$process.Id,$leaseOwner.Id)
  if(-not $stand.Reusable){throw 'GUI_DRIVER_DID_NOT_EXIT_OR_STAND_CONFLICT'}
 }
 try{
@@ -157,7 +183,7 @@ try{
   if(-not $process.HasExited){throw 'OWN_PROBE_EXIT_NOT_CONFIRMED'}
   [IO.File]::WriteAllText((Join-Path $ArtifactDirectory 'probe.stdout.log'),$stdout.GetAwaiter().GetResult());[IO.File]::WriteAllText((Join-Path $ArtifactDirectory 'probe.stderr.log'),$stderr.GetAwaiter().GetResult());$process.Dispose()}
  Observe-OwnedProcesses
- $workerProof=Get-CompletedDialogStandProof (Get-CompletedDialogStandSnapshot) $script:known @($PID,$leaseOwner.Id)
+ $workerProof=Get-CompletedDialogStandProof (Get-AdaptationReadableSnapshot) $script:known @($PID,$leaseOwner.Id)
  Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'worker-own-exit-proof.json') $workerProof
  if(-not $workerProof.Reusable){throw 'OWN_DESCENDANTS_OR_RELEVANT_PROCESSES_REMAIN'}
 }
