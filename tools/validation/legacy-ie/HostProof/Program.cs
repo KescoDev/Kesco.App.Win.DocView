@@ -25,6 +25,7 @@ internal static class Program
     private static int forced;
     private static string? lastPhase, lastCode;
     private static BrowserState? lastState;
+    private static bool mshtmlInHost;
 
     [STAThread]
     private static int Main(string[] args)
@@ -57,6 +58,9 @@ internal static class Program
             await using (var host = new Host(legacy))
             {
                 await host.ExpectAsync(Command(BrowserCommandKind.Open), BrowserState.Ready);
+                mshtmlInHost = host.Process.Modules.Cast<ProcessModule>().Any(module =>
+                    string.Equals(module.ModuleName, "mshtml.dll", StringComparison.OrdinalIgnoreCase));
+                Require(mshtmlInHost, "MshtmlNotLoadedInHost");
                 nint child = FindHostChild(host.Process.Id);
                 Require(child != 0 && GetParent(child) == parent, "ChildNotEmbedded");
                 int style = GetWindowLongW(child, -16);
@@ -151,6 +155,7 @@ internal static class Program
                 LastHostCode = lastCode,
                 ActualDpi = GetDpiForWindow(parent),
                 MainMshtmlLoaded = GetModuleHandleW("mshtml.dll") != 0,
+                MshtmlLoadedInOwnedHost = mshtmlInHost,
                 LegacyBinarySha256 = Hash(legacy),
                 ChromiumBinarySha256 = Hash(chromium),
                 ChromiumRegression = cef,
