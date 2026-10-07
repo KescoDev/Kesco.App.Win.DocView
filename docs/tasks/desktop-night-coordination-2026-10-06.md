@@ -77,3 +77,10 @@ B04-R1 закрыт по source review. B-UI-04 со стороны Б заве�
 SOURCE_REFERENCE_ONLY scope; нового задания Б нет. Picker lifecycle
 BUI04-A-CLOSE-01 остаётся frozen pending exact accepted-blob transfer к А.
 Automation production source не переносит. Ownership revision7; оба агента ждут.
+
+
+## Review A-DEV-06 — 07.10.2026
+
+[Review](../audits/agent-a-search-workflow-review-2026-10-07.md) candidate `4b3341d1f833817c54f750d2b3ea510b44bc2981`, source/tested `58ff295fa9f03894bbc690ddfb5528dd29439559`: BUI04-A-CLOSE-01 закрыт по source review, A-DEV-06 целиком CHANGES_REQUESTED / GUI_BLOCKED.
+А выполняет единый [correction A06-R1/R2](agent-a-search-workflow-review-followup.md): owner-state cleanup при ошибке закрытия и наблюдение DocumentWork shutdown outcome при обычном user-close. После narrow fix только affected regression/scoped build, не повторять полный gate. Reported1965 PASS/205 skipped/14 new included; Windows/SQL/GUI координатором не запускались. GUI остановлен до запуска, новых PNG нет; неизменный preflight blocker не перезапускать и не обходить.
+Ownership revision8/exact30 сохраняются. Б продолжает B-UI-05; новых remote результатов нет, локальная работа неизвестна. Нового отдельного этапа/READY_FOR_VISUAL/production integration нет. Source/evidence не переносились.
