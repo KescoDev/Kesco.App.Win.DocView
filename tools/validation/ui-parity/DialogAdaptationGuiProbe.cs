@@ -33,6 +33,7 @@ internal static class DialogAdaptationGuiProbe
     private const BindingFlags FixtureMembers = BindingFlags.Static | BindingFlags.NonPublic;
     private static readonly Type Fixture = typeof(DialogAdaptationLayoutProbe);
     private static readonly List<object> captures = [];
+    private static Window owner = null!;
     private static string directory = "", current = "startup";
 
     [STAThread]
@@ -40,6 +41,9 @@ internal static class DialogAdaptationGuiProbe
     {
         directory = args[0];
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        owner = new Window { Title = "B-UI-05 HOST_SYNTHETIC owner", Width = 500, Height = 100, Left = 80, Top = 650 };
+        AutomationProperties.SetAutomationId(owner, "BUI05.Owner");
+        owner.Show();
         _ = app.Dispatcher.InvokeAsync(async () => app.Shutdown(await RunAsync(args[1] == "after")));
         return app.Run();
     }
@@ -70,6 +74,7 @@ internal static class DialogAdaptationGuiProbe
                     window = (Window)Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory, "DocView.Presentation.Wpf.dll")).GetType("DocView.Presentation.Wpf.SharedFolderAccessWindow", true)!, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, caption, (Func<string, LookupViewModel>)(text => new(browser, LookupKind.Employee, text))], null)!;
                 }
                 window.SizeToContent = SizeToContent.Manual;
+                window.Owner = owner;
                 window.Width = Math.Max(window.MinWidth, Property<double>(scenario, "Width") + 16);
                 window.Height = Math.Max(window.MinHeight, Property<double>(scenario, "Height") + 39);
                 window.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -146,6 +151,7 @@ internal static class DialogAdaptationGuiProbe
             int writes = (int)Fixture.GetField("mutations", FixtureMembers)!.GetValue(null)!;
             if (writes != 0) throw new InvalidOperationException();
             Json("probe-result.json", new { Success = true, Kind = "HOST_SYNTHETIC_NATIVE_GUI", Writes = writes, SqlUsed = false, Phases = captures });
+            owner.Close();
             return 0;
         }
         catch (Exception error)
