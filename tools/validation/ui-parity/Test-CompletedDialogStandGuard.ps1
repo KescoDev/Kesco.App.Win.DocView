@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Focused B04-R1 regression without DocView UI, SQL, shared lease or existing matrices.
 .DESCRIPTION
@@ -82,7 +82,7 @@ try {
         Check (-not (Get-CompletedDialogStandProof $snapshot).Reusable) 'CURRENT_NATIVE_RUNTIME_ACCEPTED'
     }
     Case 'related-native-wrappers-use-session-local-mutex' {
-        foreach ($name in @('Test-CompletedDialogs.ps1','Test-CompletedDialogs-Adaptation.ps1')) {
+        foreach ($name in @('Test-CompletedDialogs.ps1','Test-CompletedDialogs-Adaptation.ps1','../post-merge/Test-NativeTextReachability.ps1')) {
             $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $name))
             Check ($text.Contains('Local\DocView.AgentAB.StandLease') -and -not $text.Contains('Global\DocView.AgentAB.StandLease')) 'NATIVE_WRAPPER_USES_CROSS_SESSION_MUTEX'
         }

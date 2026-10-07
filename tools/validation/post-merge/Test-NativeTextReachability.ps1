@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Two read-only last-line checks on exact MERGE-VAL-02 product assemblies.
 .DESCRIPTION
@@ -21,7 +21,7 @@ $null=New-Item -ItemType Directory -Path $artifact -Force
 . (Join-Path $tools 'Write-DocViewUiScenarioState.ps1')
 . (Join-Path $tools 'validation/workspace-composition/StandLeaseGuard.ps1')
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
     $workerScript=$PSCommandPath
     $inventories=[Collections.Generic.List[object]]::new()
     try{
