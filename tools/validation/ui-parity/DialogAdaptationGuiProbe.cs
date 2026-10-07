@@ -57,10 +57,7 @@ internal static class DialogAdaptationGuiProbe
             foreach (var scenario in scenarios)
             {
                 current = Property<string>(scenario, "Name");
-                var previous = SynchronizationContext.Current;
                 Window window;
-                try { SynchronizationContext.SetSynchronizationContext(null); window = Property<Func<Window>>(scenario, "Create")(); }
-                finally { SynchronizationContext.SetSynchronizationContext(previous); }
                 // The detached fixture preloads its grant queue without a UI context. A real
                 // window must start that consumer on its owner dispatcher before subscribing.
                 // Recreate through public ports, rather than changing private controller state.
@@ -68,11 +65,32 @@ internal static class DialogAdaptationGuiProbe
                 {
                     var grants = (ISharedGrantStore)Activator.CreateInstance(Fixture.GetNestedType("Grants", BindingFlags.NonPublic)!, true)!;
                     var model = new SharedFolderCommandsViewModel(new SharedFolderService(new SimulatedSharedFolderStore(new SimulatedArchiveReader()), grants, NullLogger<SharedFolderService>.Instance), new WorkFolderKey(1, 11));
-                    ((IList)Fixture.GetField("owned", FixtureMembers)!.GetValue(null)!).Add(model);
+                    Own(model);
                     string caption = (string)Fixture.GetField("LongCaption", FixtureMembers)!.GetValue(null)!;
                     var browser = (CatalogBrowser)Fixture.GetMethod("Browser", FixtureMembers)!.Invoke(null, null)!;
                     window = (Window)Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory, "DocView.Presentation.Wpf.dll")).GetType("DocView.Presentation.Wpf.SharedFolderAccessWindow", true)!, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, caption, (Func<string, LookupViewModel>)(text => new(browser, LookupKind.Employee, text))], null)!;
                 }
+                else if (Property<string>(scenario, "View") == "SourceSearchWindow")
+                {
+                    var adapter = new LegacySearchXmlAdapter();
+                    var model = Own(new FoundSearchViewModel(new FoundSearchService(new SimulatedFoundSearchStore([]), NullLogger<FoundSearchService>.Instance), new SearchXmlAnalyzer(adapter), criteriaEditor: new SearchCriteriaXmlEditor(adapter)));
+                    await model.LoadCriteriaAsync("<Options><Option name='Название' value='Тест'/></Options>");
+                    Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit = (_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null);
+                    Func<Window, FoundSearchViewModel, Task<bool>> save = (_, _) => Task.FromResult(false);
+                    window = NativeView("SourceSearchWindow", model, model.CriteriaDocument!.Xml, edit, save, false, false);
+                    window.GetType().GetMethod("Render", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, null, [typeof(bool)], null)!.Invoke(window, [true]);
+                }
+                else if (Property<string>(scenario, "View") == "FolderRuleApplyWindow")
+                {
+                    var archive = new SimulatedArchiveReader();
+                    var service = new FolderRuleService(archive, archive, archive, NullLogger<FolderRuleService>.Instance);
+                    string caption = (string)Fixture.GetField("LongCaption", FixtureMembers)!.GetValue(null)!;
+                    var model = Own(new FolderRulesViewModel(new WorkFolderKey(1, 11), caption, service, new ArchiveBrowser(archive, NullLogger<ArchiveBrowser>.Instance)));
+                    await service.SaveAsync(new WorkFolderKey(1, 11), new FolderRuleDefinition("Тестовое правило", MessageText: "Тест"), null, default);
+                    await model.LoadAsync(); await model.BeginApplyAsync(model.Items[0]);
+                    window = NativeView("FolderRuleApplyWindow", model);
+                }
+                else window = Property<Func<Window>>(scenario, "Create")();
                 window.SizeToContent = SizeToContent.Manual;
                 window.Owner = owner;
                 window.Width = Math.Max(window.MinWidth, Property<double>(scenario, "Width") + 16);
@@ -162,6 +180,8 @@ internal static class DialogAdaptationGuiProbe
     }
 
     private static T Property<T>(object value, string name) => (T)value.GetType().GetProperty(name)!.GetValue(value)!;
+    private static T Own<T>(T value) where T : class { ((IList)Fixture.GetField("owned", FixtureMembers)!.GetValue(null)!).Add(value); return value; }
+    private static Window NativeView(string name, params object?[] arguments) => (Window)Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory, "DocView.Presentation.Wpf.dll")).GetType("DocView.Presentation.Wpf." + name, true)!, BindingFlags.Instance | BindingFlags.NonPublic, null, arguments, null)!;
     private static IEnumerable<DependencyObject> Walk(DependencyObject root)
     {
         if (root is UIElement { Visibility: not Visibility.Visible }) yield break;
