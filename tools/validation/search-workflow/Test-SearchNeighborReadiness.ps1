@@ -94,7 +94,8 @@ function Menu([string]$group,[string]$id){
         Utc=[DateTime]::UtcNow.ToString('o')
     })
     if(-not $item.Current.IsEnabled){throw 'Captured owner command disabled'}
-    Act 'invoke' $id
+    Step "invoke captured menu $id"
+    $item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 try{
     $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
@@ -112,7 +113,9 @@ try{
     Expand 'SharedFolder.3.301';Wait {$null -ne (Find 'SharedFolder.3.302')} 'full access child available'
     Act 'select' 'SharedFolder.3.302';MainReady
     Expand 'Menu.Document';Wait {$null -ne (Find 'SharedFolder.Add')} 'membership command visible'
-    Act 'invoke' 'SharedFolder.Add';Dialog 'SharedMembership.Window'
+    Step 'invoke captured membership menu'
+    (Find 'SharedFolder.Add').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Dialog 'SharedMembership.Window'
     Wait {(Find 'SharedMembership.Ids' $dialog).Current.IsEnabled} 'membership initial read ready'
     Act 'invoke' 'SharedMembership.Close'
     Wait {$null -eq (Find 'SharedMembership.Window')} 'membership actual close';MainReady
@@ -143,7 +146,7 @@ try{
     $proven=$true
     foreach($instance in $owned){
         try{
-            if(-not $instance.HasExited){$instance.Kill($true)}
+            if(-not $instance.HasExited){$instance.Kill()}
             $observation=Get-DocViewOwnedExitObservation -Owned $instance -Kind $(if($instance.Id -eq $process.Id){'Application'}else{'Decoder'})
             $exits.Add($observation);if(-not $observation.Exited){$proven=$false}
         }catch{$proven=$false}

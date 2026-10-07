@@ -120,7 +120,7 @@ try{
     $proven=$true
     foreach($instance in $owned){
         try{
-            if(-not $instance.HasExited){$instance.Kill($true)}
+            if(-not $instance.HasExited){$instance.Kill()}
             $observation=Get-DocViewOwnedExitObservation -Owned $instance -Kind $(if($instance.Id -eq $process.Id){'Application'}else{'Decoder'})
             $exits.Add($observation);if(-not $observation.Exited){$proven=$false}
         }catch{$proven=$false}
