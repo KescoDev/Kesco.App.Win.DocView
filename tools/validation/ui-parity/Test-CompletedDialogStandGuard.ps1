@@ -85,6 +85,9 @@ try {
         foreach ($name in @('Test-CompletedDialogs.ps1','Test-CompletedDialogs-Adaptation.ps1','../post-merge/Test-NativeTextReachability.ps1')) {
             $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $name))
             Check ($text.Contains('Local\DocView.AgentAB.StandLease') -and -not $text.Contains('Global\DocView.AgentAB.StandLease')) 'NATIVE_WRAPPER_USES_CROSS_SESSION_MUTEX'
+            if ($name -like '*Test-NativeTextReachability.ps1') {
+                Check ($text.Contains('Get-DocViewStandProcessFacts -GuiSessionOnly')) 'NATIVE_TEXT_WRAPPER_INSPECTS_FOREIGN_DESKTOP'
+            }
         }
     }
     Case 'atomic-ledger-three-generations-retained' {

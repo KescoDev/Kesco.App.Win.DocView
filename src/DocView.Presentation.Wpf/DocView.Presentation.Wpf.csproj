@@ -70,4 +70,10 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.Host.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Imaging.Worker.runtimeconfig.json'" />
     </ItemGroup>
   </Target>
+  <!-- Legacy's apphost/deps belong only to the physical sibling folder copied above. -->
+  <Target Name="ExcludeLegacyHostRootPublishAssets" BeforeTargets="_ComputeFilesToBundle" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.exe' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.dll' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.deps.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.runtimeconfig.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.Browser.LegacyHost.pdb'" />
+    </ItemGroup>
+  </Target>
 </Project>

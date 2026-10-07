@@ -26,7 +26,7 @@ if(-not $ScenarioWorker){
     $inventories=[Collections.Generic.List[object]]::new()
     try{
         $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0)}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true}}}
-        $inventory={$facts=@(Get-DocViewStandProcessFacts);$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
+        $inventory={$facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly);$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
         $run={param($case) & (Join-Path $tools 'Invoke-DocViewUiScenario.ps1') -ScriptPath $workerScript -ArtifactDirectory (Join-Path $artifact $case) -TimeoutSeconds 180 -StepTimeoutSeconds 60}
         $proof={param($case) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $artifact $case)}
         $null=Invoke-DocViewStandLeaseBatch -Cases @('NativeTextReachability') -Acquire $acquire -Release {$mutex.ReleaseMutex()} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
