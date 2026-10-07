@@ -5,7 +5,7 @@ Runs the finite B-UI-04 completed-dialog fixture against real assigned Views and
 HOST_SYNTHETIC, no SQL or production settings. Paired source roots are explicit and
 geometry/native DPI are measured; this is not normal application or legacy runtime parity.
 The unchanged independent supervisor owns the worker/probe tree. Only its child is cleaned up.
-Waits for a foreign DocView/GUI driver before starting and checks driver occupancy before each action.
+Denies a conflicting DocView/fixture runner before starting and checks occupancy around each action.
 Builds a private host under ignored checkout bin; artifacts must use a fresh TEMP directory.
 B04-R1: each acquire has a fresh fail-closed inventory; final reuse requires probe,
 worker and known descendant exits, not just the shared supervisor return.
