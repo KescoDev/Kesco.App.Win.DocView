@@ -71,6 +71,24 @@ internal static class DialogAdaptationLayoutProbe
                 root.Measure(size); root.Arrange(new Rect(size)); root.UpdateLayout();
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
                 root.UpdateLayout();
+                bool wrappedRowReachable = true;
+                if (scenario.View == "SourceSearchWindow")
+                {
+                    var summary = Walk(root).OfType<ListBox>().Single(x => AutomationProperties.GetAutomationId(x) == "Found.Summary");
+                    var viewer = Walk(summary).OfType<ScrollViewer>().Single();
+                    var firstRow = summary.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
+                    if (viewer.ActualHeight <= 0 || firstRow is null) wrappedRowReachable = false;
+                    else if (firstRow.ActualHeight > viewer.ActualHeight)
+                    {
+                        viewer.ScrollToEnd();
+                        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                        root.UpdateLayout();
+                        wrappedRowReachable = viewer.VerticalOffset > 0;
+                        viewer.ScrollToHome();
+                        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                        root.UpdateLayout();
+                    }
+                }
                 var commands = Walk(root).OfType<Button>().Where(x => AutomationProperties.GetAutomationId(x).Length > 0).Select(x =>
                 {
                     var bounds = x.TransformToAncestor(root).TransformBounds(new Rect(x.RenderSize));
@@ -94,7 +112,7 @@ internal static class DialogAdaptationLayoutProbe
                     using (var drawing = surface.RenderOpen())
                     {
                         drawing.DrawRectangle(window.Background ?? SystemColors.ControlBrush, null, new Rect(size));
-                        drawing.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(size));
+                        drawing.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(VisualTreeHelper.GetOffset(root), root.RenderSize));
                     }
                     bitmap.Render(surface);
                     // Export one comparable raster per changed layout; higher scales remain explicit simulated checks.
@@ -106,8 +124,8 @@ internal static class DialogAdaptationLayoutProbe
                     if (bitmap.PixelWidth != (int)Math.Ceiling(size.Width * scale) || bitmap.PixelHeight != (int)Math.Ceiling(size.Height * scale)) throw new InvalidOperationException();
                 }
                 bool fullMessages = messages.All(x => x.Bounded && x.FullTooltip);
-                bool fixedLayout = buttonsFit && listsFit && summaryWraps && fullMessages;
-                results.Add(new { scenario.Name, scenario.View, Kind = "SIMULATED_LAYOUT", scenario.Width, scenario.Height, ButtonsFit = buttonsFit, ListsFit = listsFit, SummaryWraps = summaryWraps, NoNativeWindow = noNative, Commands = commands, Lists = listSizes, Grids = gridSizes, Messages = messages, FixedLayout = fixedLayout });
+                bool fixedLayout = buttonsFit && listsFit && summaryWraps && fullMessages && wrappedRowReachable;
+                results.Add(new { scenario.Name, scenario.View, Kind = "SIMULATED_LAYOUT", scenario.Width, scenario.Height, ButtonsFit = buttonsFit, ListsFit = listsFit, SummaryWraps = summaryWraps, WrappedRowReachable = wrappedRowReachable, NoNativeWindow = noNative, Commands = commands, Lists = listSizes, Grids = gridSizes, Messages = messages, FixedLayout = fixedLayout });
                 if (final && !fixedLayout) throw new InvalidOperationException();
             }
             foreach (var resource in Enumerable.Reverse(owned))

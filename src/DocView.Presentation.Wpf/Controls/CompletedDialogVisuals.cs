@@ -44,6 +44,9 @@ internal static class CompletedDialogVisuals
     internal static void WrapRows(ListBox list)
     {
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
+        // A single wrapped row may exceed the viewport. Pixel scrolling exposes its
+        // last line while item scrolling can consider that entire row already visible.
+        VirtualizingPanel.SetScrollUnit(list, ScrollUnit.Pixel);
         var style = new Style(typeof(ListBoxItem), list.ItemContainerStyle);
         style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         list.ItemContainerStyle = style;
