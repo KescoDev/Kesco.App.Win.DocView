@@ -9,7 +9,7 @@ the caller supplies already completed evidence. The receipt never certifies real
 param([Parameter(Mandatory)][string]$RuntimeEvidence,
     [Parameter(Mandatory)][string]$HostEvidence,[Parameter(Mandatory)][string]$GuardEvidence,
     [Parameter(Mandatory)][string]$SessionEvidence,[Parameter(Mandatory)][string]$ContractEvidence,
-    [Parameter(Mandatory)][string]$PublishEvidence)
+    [Parameter(Mandatory)][string]$PublishEvidence,[string]$GuardPinEvidence)
 $ErrorActionPreference='Stop'
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 function PrivatePath([string]$Path){
@@ -57,7 +57,9 @@ foreach($lease in @($runtimeLease,$hostLease)){
 $runtimeLease=$runtimeLease|Select-Object Lease,Acquired,MutexReturned,Success,Proof,ForcedSupervisorCleanup,FailureType,ProofKind,GuardCommit,GuardSha256,SourceSha,SourceTree,SchemaChecksRun,SqlAccess,ArchiveAccess
 $hostLease=$hostLease|Select-Object Lease,Acquired,MutexReturned,Success,Proof,ForcedSupervisorCleanup,FailureType,ProofKind,GuardCommit,GuardSha256,SourceSha,SourceTree,SchemaChecksRun,SqlAccess,ArchiveAccess
 $publish=$publish|Select-Object Success,LegacyPublished,ChromiumPublished,LegacySha256,RootLegacyAssets,ProductionDeployed
-$sourceFiles=@(git -C $repository diff --name-only d56550a HEAD -- src tests tools docs)
+$sourceFiles=@(git -C $repository diff --name-only d56550a HEAD -- src tests tools docs | Where-Object {
+    $_ -notin @('docs/features/legacy-ie-adapter/receipt.json','docs/features/legacy-ie-adapter/agent-a-handoff.md')
+})
 $solutions=@(Get-ChildItem -LiteralPath $repository -Filter '*.sln' -File)
 if($solutions.Count -ne 1){throw 'Exact solution required'}
 $sourceFiles+=@($solutions[0].Name)
@@ -90,12 +92,22 @@ foreach($pair in @(
 $oldFiles=@(foreach($path in @('Kesco.Lib.Win.Win/Web/ExtendedBrowserControl.cs','Kesco.Lib.Win.Document/Controls/DocControl.cs')){
     [pscustomobject]@{Path=$path;Sha256=(Get-FileHash -LiteralPath (Join-Path 'C:/docView_migration/docView_old' $path)).Hash;ReadOnly=$true}
 })
+$pinEvidence=$null
+if($GuardPinEvidence){
+    $pinResult=ReadReceipt $GuardPinEvidence 'pin-result.json'
+    if(-not $pinResult.Success -or -not $pinResult.ModifiedSourceRejected -or
+        $pinResult.CanonicalGitBlob -ne 'd2f8c0912d4bde3e2dd7586e306fb7b89a6f76ea'){throw 'Guard source pin not validated'}
+    $pinEvidence=[ordered]@{Success=$true;CanonicalGitBlob=$pinResult.CanonicalGitBlob;
+        WorkingRaw=$pinResult.WorkingRaw;FreshRootRaw=$pinResult.FreshRootRaw;LfRaw=$pinResult.LfRaw;
+        ModifiedSourceRejected=$true;Gui=$false;Sql=$false;ResultSha256=(EvidenceHash $GuardPinEvidence 'pin-result.json')}
+}
 $receipt=[ordered]@{
     Task='A-IE-01';Agent='A';Branch='codex/agent-a-legacy-ie';Date='2026-10-07';
     Status='CONTROLLED_POC_DELIVERED_REAL_ACTIVATION_BLOCKED';DefaultEngine='Chromium';
     ReportSourceSha=(git -C $repository rev-parse HEAD);ReportSourceTree=(git -C $repository rev-parse 'HEAD^{tree}');
     HashConvention='Raw working-file SHA256 plus canonical Git blob SHA1; final handoff-only files excluded to avoid self-reference';
     ReceiptWriterSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;
+    GuardSourcePin=$pinEvidence;
     Guard=[ordered]@{Passed=$guard.Passed;Failed=$guard.Failed;NativeChildren=$guard.NativeChildren;
         RemainingOwnNativeChildren=$guard.RemainingOwnNativeChildren;ObservedSourceSha=$guard.SourceSha;
         GuardCommit=$runtimeLease.GuardCommit;GuardSha256=$guard.GuardSha256;TestSha256=$guard.TestSha256;
