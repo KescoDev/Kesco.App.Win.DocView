@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "integration_parent": "b1224940733146cb166a91cbbe311966d37605de",
+  "agent_a": "2df2f012d31aff974ca7aea52c233d617920f74e",
+  "agent_b": "438ee5392d9394294ae77020039fe8a1b55f81d8",
+  "guard_priority": "438ee5392d9394294ae77020039fe8a1b55f81d8",
+  "merge_strategy": "B tree plus latest A-only files; five divergent overlaps exact B; helper/evidence writer/README and test reconciled",
+  "overlaps": [
+    {
+      "path": "tools/validation/post-merge/Test-GuardSessionScope.ps1",
+      "chosen": "B",
+      "blob": "82e104722e78730f7b5cadb64dff1f39e222d1fc"
+    },
+    {
+      "path": "tools/validation/post-merge/Test-NativeTextReachability.ps1",
+      "chosen": "B",
+      "blob": "ad9e735526ac5e38dacea07b26c35989618ab8f6"
+    },
+    {
+      "path": "tools/validation/ui-parity/CompletedDialogStandGuard.ps1",
+      "chosen": "B",
+      "blob": "974e976e9e10a3ee3d4c63f3354284cfb416d845"
+    },
+    {
+      "path": "tools/validation/ui-parity/Test-CompletedDialogs-Adaptation.ps1",
+      "chosen": "B",
+      "blob": "77c8140d5995619da2dd92527030b7d1a23ab417"
+    },
+    {
+      "path": "tools/validation/ui-parity/Test-CompletedDialogs.ps1",
+      "chosen": "B",
+      "blob": "4b3c370f1053a497ec6d15f4b0e3bb67fd53a929"
+    }
+  ],
+  "core_guards": [
+    {
+      "path": "tools/validation/ui-parity/CompletedDialogStandGuard.ps1",
+      "blob": "974e976e9e10a3ee3d4c63f3354284cfb416d845"
+    },
+    {
+      "path": "tools/validation/workspace-composition/StandLeaseGuard.ps1",
+      "blob": "8012ceb658a2d445f279dddeae4716f2b10674f1"
+    }
+  ],
+  "adapted_files": [
+    "tools/validation/ui-parity/Test-CompletedDialogStandGuard.ps1",
+    "tools/validation/legacy-ie/PinnedStandGuard.ps1",
+    "tools/validation/legacy-ie/Write-HandoffReceipt.ps1",
+    "tools/validation/legacy-ie/README.md"
+  ],
+  "runtime_validation": "PENDING_AGENT_B",
+  "agent_a_scope": "controlled_POC_legacy_navigation_blocked_not_full_acceptance",
+  "next_packages": {
+    "B": "B13-B14",
+    "A": "B15-B18",
+    "status": "QUEUED_AFTER_ACCEPTED_POST_MERGE_VALIDATION"
+  },
+  "late_agent_a_previous": "5cbdfee81a51cc7e5791acb14da790eb77c9d761"
+}

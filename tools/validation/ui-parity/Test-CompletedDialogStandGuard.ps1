@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Focused B04-R1 regression without DocView UI, SQL, shared lease or existing matrices.
 .DESCRIPTION
@@ -52,6 +52,43 @@ function NativeRows([int[]]$Ids) {
 }
 
 try {
+    Case 'foreign-session-unreadable-runner-is-excluded-before-classification' {
+        $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+        function Get-CimInstance { param($ClassName, $Property, $OperationTimeoutSec, $ErrorAction)
+            [pscustomobject]@{ ProcessId=16001; ParentProcessId=0; SessionId=($session+1); Name='powershell.exe'; CommandLine=$null; CreationDate=[DateTime]::UtcNow }
+        }
+        $snapshot = Get-CompletedDialogStandSnapshot
+        Check ($snapshot.Readable -and @($snapshot.Rows).Count -eq 0) 'FOREIGN_UNREADABLE_RUNNER_NOT_EXCLUDED'
+        Check ((Get-CompletedDialogStandProof $snapshot).Reusable) 'FOREIGN_RUNNER_BLOCKED_CURRENT_STAND'
+    }
+    Case 'current-session-unreadable-runner-still-denies' {
+        $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+        function Get-CimInstance { param($ClassName, $Property, $OperationTimeoutSec, $ErrorAction)
+            [pscustomobject]@{ ProcessId=16002; ParentProcessId=0; SessionId=$session; Name='powershell.exe'; CommandLine=$null; CreationDate=[DateTime]::UtcNow }
+        }
+        $denied = $false
+        try { $null = Get-CompletedDialogStandSnapshot }
+        catch { $denied = $_.Exception.Message -eq 'STAND_INVENTORY_UNREADABLE' -and $_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE' }
+        Check $denied 'CURRENT_UNREADABLE_RUNNER_ACCEPTED'
+    }
+    Case 'foreign-native-runtime-is-excluded-current-runtime-still-conflicts' {
+        $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+        function Get-CimInstance { param($ClassName, $Property, $OperationTimeoutSec, $ErrorAction)
+            [pscustomobject]@{ ProcessId=16003; ParentProcessId=0; SessionId=($session+1); Name='DocView.Presentation.Wpf.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
+            [pscustomobject]@{ ProcessId=16004; ParentProcessId=0; SessionId=$session; Name='DocView.Presentation.Wpf.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
+        }
+        $snapshot = Get-CompletedDialogStandSnapshot
+        Check (@($snapshot.Rows).Count -eq 1 -and $snapshot.Rows[0].Id -eq 16004) 'SESSION_RUNTIME_FILTER_FAILED'
+        Check (-not (Get-CompletedDialogStandProof $snapshot).Reusable) 'CURRENT_NATIVE_RUNTIME_ACCEPTED'
+    }
+    Case 'related-native-wrappers-use-session-local-mutex' {
+        foreach ($name in @('Test-CompletedDialogs.ps1','Test-CompletedDialogs-Adaptation.ps1','../post-merge/Test-NativeTextReachability.ps1')) {
+            $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $name))
+            Check ($text.Contains('Local\DocView.AgentAB.StandLease') -and -not $text.Contains('Global\DocView.AgentAB.StandLease')) 'NATIVE_WRAPPER_USES_CROSS_SESSION_MUTEX'
+            # Classifier behavior is exercised by Test-GuardSessionScope.ps1 against B's
+            # session-scoped classifier; do not require A's superseded double-snapshot wiring.
+        }
+    }
     Case 'atomic-ledger-three-generations-retained' {
         $ledger = Join-Path $ArtifactDirectory 'replacement-ledger.json'
         foreach ($generation in 1..3) {

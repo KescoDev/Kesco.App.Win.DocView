@@ -1,0 +1,614 @@
+{
+    "Task":  "A-IE-01",
+    "Agent":  "A",
+    "Branch":  "codex/agent-a-legacy-ie",
+    "Date":  "2026-10-07",
+    "Status":  "CONTROLLED_POC_DELIVERED_REAL_ACTIVATION_BLOCKED",
+    "DefaultEngine":  "Chromium",
+    "ReportSourceSha":  "94d76665a231e7ebc9722c36dd669a0ce8301483",
+    "ReportSourceTree":  "3d38295e72d3d67119718eb0793a6318f88a406c",
+    "HashConvention":  "Raw working-file SHA256 plus canonical Git blob SHA1; final handoff-only files excluded to avoid self-reference",
+    "ReceiptWriterSha256":  "44DC01E26EA11C1F1F85EBF93CFD47A50689B891864C13D0DE6F276A1E8A0AA7",
+    "GuardSourcePin":  {
+                           "Success":  true,
+                           "CanonicalGitBlob":  "d2f8c0912d4bde3e2dd7586e306fb7b89a6f76ea",
+                           "WorkingRaw":  "449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5",
+                           "FreshRootRaw":  "8A0FE8E5BEFC2EA9077AA446AE181DFD48CBC46E5E0C5BCD068BC33A365E06CB",
+                           "LfRaw":  "7BC1DF4D3425F5ADB09056D43F1A4A60AB71C221400D3B7AEEB0138675C5BA37",
+                           "ModifiedSourceRejected":  true,
+                           "Gui":  false,
+                           "Sql":  false,
+                           "ResultSha256":  "30E3D138CB254D3BE34D9ED4511FA9C5B29A557FA5356A5277F02A0CA35E6C30"
+                       },
+    "Guard":  {
+                  "Passed":  19,
+                  "Failed":  0,
+                  "NativeChildren":  4,
+                  "RemainingOwnNativeChildren":  0,
+                  "ObservedSourceSha":  "8593d366731a78ca7083416b811e2bfce747c710",
+                  "GuardCommit":  "e5e900b341487aa2ff5dfb33573188902b599686",
+                  "GuardSha256":  "449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5",
+                  "TestSha256":  "5400B5D7B31793F7E3531439C62E7DC4A71B00CF36637E29E5591A2692F78D6E",
+                  "ResultSha256":  "11B867E8D9D0CC43989CB53576C63FA365A7EDBD7F94888DAEF4E8A96F15375C",
+                  "Lease":  "Local\\DocView.AgentAB.StandLease",
+                  "ForeignUnreadableRunner":  "IGNORED_BEFORE_CLASSIFICATION",
+                  "CurrentUnreadableRunner":  "DENIED",
+                  "SharedSqlArchiveLease":  "Global scope retained",
+                  "Authorization":  "Latest explicit user instruction overrides B guard read-only scope"
+              },
+    "CrossSession":  {
+                         "Passed":  20,
+                         "Success":  true,
+                         "Mode":  "IsolatedCimNoStandAccess",
+                         "ResultSha256":  "04CE7466CA98A09794B7BA09F518A8E6FCD03D6A0DFCC4D7C0F125DEC939FFD3"
+                     },
+    "Contracts":  {
+                      "Passed":  84,
+                      "Failed":  0,
+                      "Total":  84,
+                      "SourceSha":  "c55546b0fc51b3ec4730e5d1caa7d148764fa87f",
+                      "Filter":  "LegacyBrowserConfigurationTests|DesktopWebSelectionTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|ArchitectureTests",
+                      "TrxSha256":  "AA739E234C30F386E796FC75868EAC551A9AE0F482CC83784565585BDF70EAE4",
+                      "Gui":  false,
+                      "Sql":  false
+                  },
+    "Runtime":  {
+                    "Result":  {
+                                   "Success":  true,
+                                   "NormalExit":  true,
+                                   "NativeExitCode":  0,
+                                   "ActualExit":  true,
+                                   "ForcedCleanup":  false,
+                                   "DeadlineSeconds":  60,
+                                   "FailureType":  null,
+                                   "Proof":  {
+                                                 "RuntimeProofSuccess":  true,
+                                                 "FixedScriptSucceeded":  true,
+                                                 "NumericDocumentModes":  {
+                                                                              "plain":  7,
+                                                                              "mode8":  8,
+                                                                              "mode11":  11
+                                                                          },
+                                                 "ManagedNavigationDenials":  1,
+                                                 "PopupDenials":  1,
+                                                 "NegativeResourceRequests":  {
+                                                                                  "script":  1,
+                                                                                  "css":  1,
+                                                                                  "image":  1,
+                                                                                  "xhr":  1
+                                                                              },
+                                                 "NegativeConnections":  4,
+                                                 "ClientDisconnects":  0,
+                                                 "NegativeMainDocumentCompleted":  false,
+                                                 "NegativeFailureType":  "TimeoutException",
+                                                 "ResourceBoundaryValidated":  false,
+                                                 "RegistryWrites":  false,
+                                                 "ExternalBridge":  false,
+                                                 "MainDocumentCompletionObserved":  3,
+                                                 "ActualDpi":  96,
+                                                 "ProcessArchitecture":  "X64",
+                                                 "Os":  "10.0.26200.0",
+                                                 "Runtime":  "10.0.12",
+                                                 "FailureType":  null
+                                             },
+                                   "BinarySha256":  "1EED776DC59CBF2613D9622B69EFAC6E8989D16091E89AC2C7B587F08542280A"
+                               },
+                    "Lease":  {
+                                  "Lease":  "Local\\DocView.AgentAB.StandLease",
+                                  "Acquired":  true,
+                                  "MutexReturned":  true,
+                                  "Success":  true,
+                                  "Proof":  {
+                                                "Readable":  true,
+                                                "Reusable":  true,
+                                                "Success":  true,
+                                                "ObservedUtc":  "2026-10-07T15:21:01.7602583Z",
+                                                "KnownIdentityCount":  4,
+                                                "RelevantInventory":  [
+
+                                                                      ]
+                                            },
+                                  "ForcedSupervisorCleanup":  false,
+                                  "FailureType":  null,
+                                  "ProofKind":  "Runtime",
+                                  "GuardCommit":  "e5e900b341487aa2ff5dfb33573188902b599686",
+                                  "GuardSha256":  "449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5",
+                                  "SourceSha":  "2782cd5bb3c6885c5a54aeb75f1bd31734df730f",
+                                  "SourceTree":  "0001f5aad9c13590d0215c65135d7f274fa44ebf",
+                                  "SchemaChecksRun":  false,
+                                  "SqlAccess":  false,
+                                  "ArchiveAccess":  false
+                              },
+                    "ArtifactId":  "docview-ie-runtime-final-c80d4bb98930464c939a9260a6ab4d1a",
+                    "ResultSha256":  "E063440820E841751DB2B97378582E9D8527D74179409DA15FDE7E8B60274D3A",
+                    "LeaseSha256":  "0FF3AF997EE4855AC4FCF52ADA9AA1173072AC82D957753ED81854B1CF7E2C7E"
+                },
+    "NativeHost":  {
+                       "Result":  {
+                                      "Success":  true,
+                                      "NormalExit":  true,
+                                      "NativeExitCode":  0,
+                                      "ActualExit":  true,
+                                      "ForcedCleanup":  false,
+                                      "DeadlineSeconds":  60,
+                                      "FailureType":  null,
+                                      "Proof":  {
+                                                    "RuntimeProofSuccess":  true,
+                                                    "Cases":  [
+                                                                  "embedded-style-dpi-resize-focus-minimize-restore-policy-selector-close",
+                                                                  "private-stdin-eof-normal-exit",
+                                                                  "foreign-parent-pid-denied",
+                                                                  "selector-bootstrap-explicitly-denied",
+                                                                  "malformed-oversize-rejected",
+                                                                  "malformed-unknown-field-rejected",
+                                                                  "malformed-partial-header-rejected",
+                                                                  "unchanged-chromium-load-negative-resources-normal-exit"
+                                                              ],
+                                                    "ActualOwnedExits":  [
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  0,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  0,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  1,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  0,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  1,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  1,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  1,
+                                                                                 "ForcedCleanup":  false
+                                                                             },
+                                                                             {
+                                                                                 "NormalExit":  true,
+                                                                                 "NativeExitCode":  0,
+                                                                                 "ForcedCleanup":  false
+                                                                             }
+                                                                         ],
+                                                    "ForcedCleanupCount":  0,
+                                                    "FailureType":  null,
+                                                    "AssertionCode":  null,
+                                                    "LastPhase":  "Close",
+                                                    "LastHostState":  4,
+                                                    "LastHostCode":  null,
+                                                    "ActualDpi":  96,
+                                                    "MainMshtmlLoaded":  false,
+                                                    "MshtmlLoadedInOwnedHost":  true,
+                                                    "LegacyBinarySha256":  "CE1DBDA7BA4C3F560E77F5803F70BFA7FEF7305F0C0B1ECFFF7A3A33BD8E6953",
+                                                    "ChromiumBinarySha256":  "2C4E0E1452E2D3475415393B3084FC91C3BA2605DEF11149921061641AF7E364",
+                                                    "ChromiumRegression":  {
+                                                                               "MainLoads":  2,
+                                                                               "NegativeRequests":  {
+
+                                                                                                    },
+                                                                               "NegativeConnections":  1,
+                                                                               "ClientDisconnects":  2,
+                                                                               "NormalExit":  true
+                                                                           },
+                                                    "ResourceBoundaryValidated":  false,
+                                                    "RealFormValidated":  false,
+                                                    "IwaValidated":  false
+                                                },
+                                      "BinarySha256":  "B37012EBE2D6665C1AF7B7B291D1887D1ED4DDF7B9CE9787480819F32C771B1F"
+                                  },
+                       "Lease":  {
+                                     "Lease":  "Local\\DocView.AgentAB.StandLease",
+                                     "Acquired":  true,
+                                     "MutexReturned":  true,
+                                     "Success":  true,
+                                     "Proof":  {
+                                                   "Readable":  true,
+                                                   "Reusable":  true,
+                                                   "Success":  true,
+                                                   "ObservedUtc":  "2026-10-07T15:27:08.2126812Z",
+                                                   "KnownIdentityCount":  13,
+                                                   "RelevantInventory":  [
+
+                                                                         ]
+                                               },
+                                     "ForcedSupervisorCleanup":  false,
+                                     "FailureType":  null,
+                                     "ProofKind":  "Host",
+                                     "GuardCommit":  "e5e900b341487aa2ff5dfb33573188902b599686",
+                                     "GuardSha256":  "449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5",
+                                     "SourceSha":  "8593d366731a78ca7083416b811e2bfce747c710",
+                                     "SourceTree":  "eb4737a64d060e75554246686b606eb43fe61cb5",
+                                     "SchemaChecksRun":  false,
+                                     "SqlAccess":  false,
+                                     "ArchiveAccess":  false
+                                 },
+                       "ArtifactId":  "docview-ie-host-initialized-3ddd0624f1d342e2ba040260e76c7bd9",
+                       "ResultSha256":  "7EAFECBA6610E86C49A604C2FBF3EC0D754E837C95FDC555A101D7823E7E7274",
+                       "LeaseSha256":  "3F934915693CF8800625020B29574EE43CF10C000C504174AFA6EDB584F1DECB"
+                   },
+    "Publish":  {
+                    "Result":  {
+                                   "Success":  true,
+                                   "LegacyPublished":  true,
+                                   "ChromiumPublished":  true,
+                                   "LegacySha256":  "79CFF536F34BB8CBF05B6BE18C12A6CC1AA40BF2E1E403B27838D081AD32D9A0",
+                                   "RootLegacyAssets":  0,
+                                   "ProductionDeployed":  false
+                               },
+                    "ResultSha256":  "E349BC6D336F5DCB49F35BF49EAF244A71E209766892AF778E4D2F11801EF195",
+                    "Scope":  "Ordinary framework-dependent TEMP layout only; published binary not called native-tested",
+                    "PrivateRuntimeStandPackaging":  "UNVERIFIED",
+                    "ProductionDeployed":  false
+                },
+    "Registry":  {
+                     "Writes":  0,
+                     "RestoreRequired":  false,
+                     "OwnExeEmulationHKCU":  "ABSENT",
+                     "OwnExeEmulationHKLM":  "ABSENT",
+                     "Executables":  [
+                                         "DocView.Browser.LegacyHost.exe",
+                                         "DocView.LegacyIe.RuntimeProof.exe"
+                                     ],
+                     "PolicyWrites":  false,
+                     "GlobalZoneChanges":  false
+                 },
+    "Gates":  {
+                  "ResourceAllowlist":  "BLOCKED_4_CROSS_ORIGIN_GETS",
+                  "RealForm":  "BLOCKED_NO_APPROVED_STAGING",
+                  "Iwa":  "BLOCKED_NO_APPROVED_STAGING",
+                  "LegacyExecutableMode":  "UNMEASURED",
+                  "LegacyHostHttpDocumentMode":  "BLOCKED",
+                  "Dpi96":  "PASS",
+                  "Dpi120And144":  "UNVERIFIED",
+                  "KeyboardTabBack":  "UNVERIFIED",
+                  "NativeComHangCrashOwnerDeathMatrix":  "UNVERIFIED",
+                  "WinInetProfileIsolation":  "NOT_GUARANTEED",
+                  "BrowserIsolation":  "LIFETIME_RESOURCE_NOT_SANDBOX",
+                  "Bridge":  "NOT_CREATED_NO_AUDITED_API",
+                  "RedirectDownloadCustomSchemeMatrix":  "REQUIRED_BEFORE_GATE_OPEN",
+                  "MshtmlInFullProductMainProcess":  "NOT_RUNTIME_MEASURED"
+              },
+    "Safety":  {
+                   "SchemaChecksRun":  false,
+                   "ColumnChecksRun":  false,
+                   "SqlAccess":  false,
+                   "ArchiveAccess":  false,
+                   "LegacyCheckoutWrites":  false,
+                   "CredentialsStorage":  false,
+                   "CertificateBypass":  false,
+                   "IeInstallation":  false,
+                   "WinInetStoreCleared":  false,
+                   "ThirdPartyPlugins":  false,
+                   "SelectorsChanged":  false,
+                   "DbSaveContractsChanged":  false,
+                   "BWindowLifecycleChanged":  false
+               },
+    "SourceFiles":  [
+                        {
+                            "Path":  "docs/adr/0004-chromium-adapter.md",
+                            "Sha256":  "7FCD96A782FF7217EB8C379B1059822C40DFE55496B3D5020E7E3DA36E66DD2A",
+                            "GitBlob":  "d71c14997952d2265e888b58f74d926d40571da4"
+                        },
+                        {
+                            "Path":  "docs/adr/0011-temporary-legacy-ie-adapter.md",
+                            "Sha256":  "3A2C289E07ED754FE1BD7F3F962B860EAC9C213646E395E01ABD1955D20769AE",
+                            "GitBlob":  "877af9e353c75182b7846b0aae5b28d531939517"
+                        },
+                        {
+                            "Path":  "docs/codex-prompts/agent-a/00-START-HERE.md",
+                            "Sha256":  "F3CF71C14D6B362A7AADFE91E4A74E541459AA4B335DE276F51002BF37C91BA4",
+                            "GitBlob":  "4de61954b93ef9d5b2b4b8a71ade0cd22f9129b0"
+                        },
+                        {
+                            "Path":  "docs/codex-prompts/agent-b/00-START-HERE.md",
+                            "Sha256":  "7A3879AA86DEC4C75AB7C2D6BDF0B345D145454C2AF7870240772E9A8ECA2B2A",
+                            "GitBlob":  "fdc4af0efe2bac38c5dd03a4c0ffbab3ce79ccb1"
+                        },
+                        {
+                            "Path":  "docs/tasks/branch-rotation-legacy-ie-2026-10-07.json",
+                            "Sha256":  "2FCA1F949665937AA5077C2091C57598DF27A539CE3FB8039C79040F974EDCE6",
+                            "GitBlob":  "38f7388be9967ba8057062588eb4d4f7ce2957c7"
+                        },
+                        {
+                            "Path":  "docs/tasks/branch-rotation-legacy-ie-2026-10-07.md",
+                            "Sha256":  "647438B5D2D05B4967E4D02990D357162BB2D1F46775056EC8AA4AE7732EE96B",
+                            "GitBlob":  "703a6c7940522142800948b4095ce130c8063ef2"
+                        },
+                        {
+                            "Path":  "docs/tasks/coordination-state.json",
+                            "Sha256":  "3F0C749D203A8174DF977A417B27FE57BBE4D6E915DD645ABCAFC6844492D093",
+                            "GitBlob":  "9d18c2c7b9b6cbd5928f7da461ad48e64f9b5762"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.Contracts/README.md",
+                            "Sha256":  "AB02AC4651601477DDF35822621885CD08351C18869542DC10312A090B827177",
+                            "GitBlob":  "6c5037cf813af780dc2b89238caf60ec2d8f3776"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj",
+                            "Sha256":  "111D1931F41A8CC2899847DE1F44EA31008F99B98B5D7978BC6F60852728C0B5",
+                            "GitBlob":  "dceeb0008b56851745b580167378fe1f1f291b67"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.LegacyHost/Hosting/LegacyOwnerWindow.cs",
+                            "Sha256":  "DC3907E55CD502C6793C4020917789D94B85342853440F5F2CD641CB6AE4BB2C",
+                            "GitBlob":  "2a21e57b90573362de85172aa963f44c740e1b6d"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.LegacyHost/Program.cs",
+                            "Sha256":  "D18944764DA1DEAE312CB56C7263077664A396E85373C1B415528B7012B84C6F",
+                            "GitBlob":  "0d4569889d14476bb6c1051f305a1c0b5e722cb0"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.LegacyHost/README.md",
+                            "Sha256":  "2D79DEA2498527DCD30D3557361D5A9D960774507184832BDA9ED033AF6CBE1B",
+                            "GitBlob":  "9a24af6f924838366d94535c01dcb2ae458a572b"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.LegacyHost/app.manifest",
+                            "Sha256":  "6D702A6B27EAB67DC86E63836682C65C6D557AB1E23BD44E18E3BC3A437DC91C",
+                            "GitBlob":  "91f647c6dfbfde11fb5ff6e3e466bb957697cc59"
+                        },
+                        {
+                            "Path":  "src/DocView.Browser.Wpf/README.md",
+                            "Sha256":  "8EDCCD492DCB380FDE758FE12C905791E6F1E1621E3745669B256E37F84583E1",
+                            "GitBlob":  "255ce97fcf84b2fc8c8704b7d81597814bbaf3f7"
+                        },
+                        {
+                            "Path":  "src/DocView.Infrastructure/Configuration/BrowserCompatibilityConfiguration.cs",
+                            "Sha256":  "A41EACD94E91F03CF1ECBC855BBA9B073EFF473D6BD78CD6FF2DB02CD8C8DD72",
+                            "GitBlob":  "32a6f3ca3f735fefd6839e9ba100e36b956bdf82"
+                        },
+                        {
+                            "Path":  "src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj",
+                            "Sha256":  "A0D4DDFC79658A3ED3FF578A109905802687F2101287D48BD4D9499AC9274C20",
+                            "GitBlob":  "68f7c932c99c6845692bc95113bd103d33e43047"
+                        },
+                        {
+                            "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormBrowserComposition.cs",
+                            "Sha256":  "F7DF3A577D074C52A16F5FFBCE1C2E2EBD1979EEF7ED3E2EB71B1BE88D7AD108",
+                            "GitBlob":  "7d28955ab954a7446814b6ae2400b00c87a9a3d0"
+                        },
+                        {
+                            "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormDisplay.cs",
+                            "Sha256":  "6E081B28AEFE8A6C521E67BE1323626E0B30E19D1CF3E7B031E3F23BE4E99661",
+                            "GitBlob":  "45529a9ec80f882ea92210987d8ad23b594aab95"
+                        },
+                        {
+                            "Path":  "src/DocView.Presentation.Wpf/Program.cs",
+                            "Sha256":  "DFE764D63DD4E75AA3313DF63A0C9C7149C80F8C1B8DDC61DC2F8110E263E9A0",
+                            "GitBlob":  "cf347a3bf536a436c6c2581e860e6ebcc77d2b89"
+                        },
+                        {
+                            "Path":  "tests/DocView.Tests/LegacyBrowserConfigurationTests.cs",
+                            "Sha256":  "6B859CDD491AE3ED34792CBE69B61FC8528D500B780220882DF3F3FFC73EF194",
+                            "GitBlob":  "1449adb486fa0f870832b91927b9944f517c3e3f"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/HostProof/DocView.LegacyIe.HostProof.csproj",
+                            "Sha256":  "1A8BE63ED140E2755F82C381CE38A2280C2BCC3A1ADDA4A2EE39FB910B569FD4",
+                            "GitBlob":  "7e795bc21b760e163e65a3bc081443870c880a10"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/HostProof/Program.cs",
+                            "Sha256":  "672601C560202913EC8E1F07E4FDE846B6EB3C1A5A6FAB5302351BF64EE70F22",
+                            "GitBlob":  "e3d6375949ad0335bc95e8b017626106a5bfc2a9"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/Invoke-LegacyIeRuntimeProof.ps1",
+                            "Sha256":  "8B52D5F4F08F7320AF0CCD2628A35249FC01915812A0301F3BD5EAE9252BF72E",
+                            "GitBlob":  "41ce833381906ed30f9cb2c21353eb6191e88d89"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/PinnedStandGuard.ps1",
+                            "Sha256":  "C89C9016686E4D317C5AD1197B9B621A359F67F8BD4F9A135535348C437A94E8",
+                            "GitBlob":  "b407a3f77eec76ba727e438c105c337a940fd184"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/README.md",
+                            "Sha256":  "84B5AAD2DDD433B37DA33593E6143BE85CA34C5435187178FAC97AD93993BA67",
+                            "GitBlob":  "bb1d9e7f579bc2a3ae8d20b4e256203a77a54926"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/RuntimeProof/DocView.LegacyIe.RuntimeProof.csproj",
+                            "Sha256":  "4C53AC403A72A080B820B302C5D8EFE47CFFD0420B4E1C253CEA1509800E116B",
+                            "GitBlob":  "6e8cc5a63f8c3c010b0e42725902495966304f09"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/RuntimeProof/Program.cs",
+                            "Sha256":  "16AB26FB27C71317B558AF6F96671E1E079F03F8E31BD405B2973BE4AC439615",
+                            "GitBlob":  "f52c45a70b1ca2d351ead3a5d64c96752e3240cb"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/RuntimeProof/RuntimeFixture.cs",
+                            "Sha256":  "C4465F7F43DFB76B0C146FF525603F82F229931B5ADA43E2AAB2CC5731E9A762",
+                            "GitBlob":  "83a3e1190b49d9499b71b76b3da2bee591c29e9a"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/RuntimeProof/app.manifest",
+                            "Sha256":  "06A50009CF35D720C49E69393668CAC704E235D41EEC0C497122D540BCEE9205",
+                            "GitBlob":  "e060f8d7b4eb5e69d219b5c8dee1958fa1e3002f"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/DocView.LegacyIe.RuntimeSupervisor.csproj",
+                            "Sha256":  "CBF7B649E23EE2C11EDF7048CFCA349A7A7F630948EDEF72583A471B29731EAF",
+                            "GitBlob":  "c7a82f56283f86d9222355e274997c06dea1a2f4"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/Program.cs",
+                            "Sha256":  "5E1EF495E0AD9516CEAF8D77B37626412A7626E4082F6A78549C31C13D532236",
+                            "GitBlob":  "0df68b844656b76ec76614ae6823c7c103cc2767"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/Write-HandoffReceipt.ps1",
+                            "Sha256":  "44DC01E26EA11C1F1F85EBF93CFD47A50689B891864C13D0DE6F276A1E8A0AA7",
+                            "GitBlob":  "eff45bdb5ec51320c5e28c08ca0ddaddb706d340"
+                        },
+                        {
+                            "Path":  "tools/validation/post-merge/Test-GuardSessionScope.ps1",
+                            "Sha256":  "73B28B459E3E75AE679E384AA8E02A7E048E313773D1C5765B97D3AF862576C0",
+                            "GitBlob":  "92ba00d4a2e6f426bfc8a263db04a78d330848bf"
+                        },
+                        {
+                            "Path":  "tools/validation/post-merge/Test-NativeTextReachability.ps1",
+                            "Sha256":  "A02DA48CABA6BFE2BE4BA6FB94DB4C89CE8A1541748A0262EC6737A79D6BE886",
+                            "GitBlob":  "6fdb3cdf41443b9c65bd5a0370057863870d1347"
+                        },
+                        {
+                            "Path":  "tools/validation/ui-parity/CompletedDialogStandGuard.ps1",
+                            "Sha256":  "449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5",
+                            "GitBlob":  "d2f8c0912d4bde3e2dd7586e306fb7b89a6f76ea"
+                        },
+                        {
+                            "Path":  "tools/validation/ui-parity/Test-CompletedDialogStandGuard.ps1",
+                            "Sha256":  "5400B5D7B31793F7E3531439C62E7DC4A71B00CF36637E29E5591A2692F78D6E",
+                            "GitBlob":  "3aad1b252d26b648383a31ca728bb3c59e967604"
+                        },
+                        {
+                            "Path":  "tools/validation/ui-parity/Test-CompletedDialogs-Adaptation.ps1",
+                            "Sha256":  "E062B9948D9801D505FE2EDFD788C2BD41B9F643EF96D613E8BCFF92E3470833",
+                            "GitBlob":  "5bfe907fb4a68c5bc483320b39e9f4af3a4da0a3"
+                        },
+                        {
+                            "Path":  "tools/validation/ui-parity/Test-CompletedDialogs.ps1",
+                            "Sha256":  "1949A64BD66B4B6BB1000EEF0ADF2108507CA0BA93DF38EEED66A2CACD028F28",
+                            "GitBlob":  "9c9b741facaf78976462bea55761112de5fb3305"
+                        },
+                        {
+                            "Path":  "Архив документов.sln",
+                            "Sha256":  "B7483FC4C4200E25BC601D1F26B315752B8898C0DBBF952678E1177B8953B871",
+                            "GitBlob":  "5b4b23ccc85a1e98e7c5295e01c6a3ca51b8ab31"
+                        }
+                    ],
+    "Binaries":  [
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.exe",
+                         "Sha256":  "6E3D0E5FAE847695CFAD3047EA7AA988F5274F9EAA26E715FCD631AF33580EAA"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "B6B68BE0EA44A48923BBDD781738FD32C56D624390376E39A65C29D710C3FF5F"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                         "Sha256":  "7C5B4A242528B26F23EEFFE21CD2F95C395ECBE538482EEBF920C992C5922207"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Browser.Contracts.dll",
+                         "Sha256":  "A8BC861DE9CE643C3335C7ED6515BBBFF3680110DD494E06C9ABE6C28F38F7F1"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/LegacyBrowserHost/DocView.Browser.LegacyHost.exe",
+                         "Sha256":  "CE1DBDA7BA4C3F560E77F5803F70BFA7FEF7305F0C0B1ECFFF7A3A33BD8E6953"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/LegacyBrowserHost/DocView.Browser.LegacyHost.dll",
+                         "Sha256":  "9F364D381E337226AC668EECCD159EDF64D6470679E874A7C9FD683F643454DF"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/BrowserHost/DocView.Browser.Host.exe",
+                         "Sha256":  "2C4E0E1452E2D3475415393B3084FC91C3BA2605DEF11149921061641AF7E364"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/BrowserHost/DocView.Browser.Host.dll",
+                         "Sha256":  "FA327D7934C12DC70C270513597FBE6FFAA8994011E13EB1184CF0139CFC8641"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/RuntimeProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.RuntimeProof.exe",
+                         "Sha256":  "1EED776DC59CBF2613D9622B69EFAC6E8989D16091E89AC2C7B587F08542280A"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/RuntimeProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.RuntimeProof.dll",
+                         "Sha256":  "D52C628D93A3806F63AACC3D0B5E386F4832010C3945C8594ABA9DE93CDFD3B3"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/HostProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.HostProof.exe",
+                         "Sha256":  "B37012EBE2D6665C1AF7B7B291D1887D1ED4DDF7B9CE9787480819F32C771B1F"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/HostProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.HostProof.dll",
+                         "Sha256":  "7E5BD427EB28D89FBEFA5639D3CE3238E71D35BA4B3B2A8E588ED6DDEB134924"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/bin/Release/net10.0/win-x64/DocView.LegacyIe.RuntimeSupervisor.exe",
+                         "Sha256":  "1C4AF82D1A295682133E2F4FC3CF8B69D6244EE15C9F795608C46EDDF1FEAE74"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/bin/Release/net10.0/win-x64/DocView.LegacyIe.RuntimeSupervisor.dll",
+                         "Sha256":  "066F3B09A0F7098F4BB21DC8B39D11B99DB2F0F6380E9691444330E89C065340"
+                     }
+                 ],
+    "ReadOnlyLegacyFiles":  [
+                                {
+                                    "Path":  "Kesco.Lib.Win.Win/Web/ExtendedBrowserControl.cs",
+                                    "Sha256":  "B0CBC1700CCDAE925FDDD02A38DDA4523278EBCD8B60A3668E0230F4B77BA071",
+                                    "ReadOnly":  true
+                                },
+                                {
+                                    "Path":  "Kesco.Lib.Win.Document/Controls/DocControl.cs",
+                                    "Sha256":  "0C64A827CA1FA382BC3DD20758F78E9B03BDE68AC58A7F911BA71599C55A0843",
+                                    "ReadOnly":  true
+                                }
+                            ],
+    "FirstFailures":  [
+                          {
+                              "ArtifactId":  "docview-ie-admission-0f72e75809884a4880ea34e8db58e820",
+                              "Status":  "BLOCKED",
+                              "Code":  "RUNNER_COMMAND_LINE_UNREADABLE",
+                              "OriginalPidAndStackRetained":  false
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-runtime-74dd3bb933984d74979cec8987a318d7",
+                              "Status":  "FAILED",
+                              "Code":  "NEGATIVE_MAIN_COMPLETION_TIMEOUT",
+                              "RealResourceGets":  4
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-host-e953322bd7ab497297e3071872bc09c8",
+                              "Status":  "BLOCKED",
+                              "Code":  "CURRENT_SESSION_RUNNERS_BUSY",
+                              "GuiStarted":  false
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-host-8d2d6a961486499187f29acaddf5c9a1",
+                              "Status":  "FAILED",
+                              "Code":  "FIRST_EMBEDDING_FAILURE_UNCLASSIFIED_ASSERTION"
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-host-54f8ac49b0544da0bb777ed99bc5d0c9",
+                              "Status":  "FAILED",
+                              "Code":  "ChildNotEmbedded"
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-host-24db0725975c409cb7d81a0a5444feaf",
+                              "Status":  "FAILED",
+                              "Code":  "FIXTURE_IO_EXCEPTION"
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-host-7c52ee8ebcc4456d9dc0f283e5184d65",
+                              "Status":  "DISCARDED_STALE_BINARY",
+                              "Code":  "PROOF_BUILD_FAILED_MISSING_IO_IMPORT"
+                          },
+                          {
+                              "ArtifactId":  "docview-ie-host-module-088420e3a9e64a11a61f00b6c88c639d",
+                              "Status":  "FAILED",
+                              "Code":  "MshtmlNotLoadedInHost"
+                          }
+                      ]
+}

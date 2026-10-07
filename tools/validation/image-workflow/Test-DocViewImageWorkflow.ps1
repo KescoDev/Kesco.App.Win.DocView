@@ -20,6 +20,7 @@ if(-not $ScenarioWorker){
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 Add-Type -AssemblyName PresentationCore,WindowsBase
 . "$tools\Write-DocViewUiScenarioState.ps1"
+. "$tools\validation\post-merge\OwnedProcessIdentity.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $script:version=0;$script:handle=0;$process=$null
 $children=[Collections.Generic.List[Diagnostics.Process]]::new();$checks=[Collections.Generic.List[string]]::new()
@@ -185,7 +186,7 @@ function ExactSaveRecovery{
     Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'exact recovery actually closed'
 }
 try{
-    if(@(Get-Process DocView.Presentation.Wpf,testhost -ErrorAction SilentlyContinue).Count -ne 0){throw 'Dedicated stand already occupied; concurrent GUI/SQL stage forbidden'}
+    if(@(Get-Process DocView.Presentation.Wpf,testhost -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId }).Count -ne 0){throw 'Dedicated stand already occupied; concurrent GUI/SQL stage forbidden'}
     $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf';$hash=(Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash
     $scope=[guid]::NewGuid().ToString('N');$canonical=@{};$expected=1
     $archiveRoot=if($Unc){'\\localhost\DocViewMigration_SaveSim'}else{'C:\docView_migration\TestArchive\SmbSaveSimulator'}
@@ -282,12 +283,17 @@ try{
     $script:handle=Window 'Save.Stand.Window';Snapshot 'final-current-list';TrackDecoders;Act 'close' ''
     Step 'actual root and owned worker exits'
     if(-not $process.WaitForExit(30000) -or $process.ExitCode -ne 0){throw 'Root failed normal exit'}
-    foreach($child in $children){if(-not $child.WaitForExit(5000) -or $child.ExitCode -ne 0){throw 'Owned decoder failed normal exit'}}
+    $decoderExits=@(foreach($child in $children){
+        $signaled=$child.WaitForExit(5000)
+        [pscustomobject]@{Id=$child.Id;Signaled=$signaled;FrameworkExitCode=if($signaled){$child.ExitCode}else{$null};NativeExitCode=if($signaled){[DocViewValidation.FrameworkProcessExit]::Read($child)}else{$null}}
+    })
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'decoder-exits.json') $decoderExits
+    if(@($decoderExits|Where-Object {-not $_.Signaled -or $_.NativeExitCode -ne 0}).Count){throw 'Owned decoder failed normal exit'}
     if((Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash -ne $hash){throw 'Original source changed'}
     if(@((Catalog).Operations).Count -ne $expected){throw 'Archive publication count differs from explicit accepted actions'}
     foreach($path in $canonical.Keys){if(-not (Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $canonical[$path]){throw 'Historical canonical bytes changed or disappeared'}}
     $checks.Add('source and canonical hashes unchanged; no automatic replay; actual normal root/owned decoder exits')
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$Case;Checks=$checks;Unc=[bool]$Unc;Scope=$scope;ProductionParity=$false;NativeExitCode=$process.ExitCode;OwnedDecoderExitCodes=@($children|ForEach-Object ExitCode)})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;Case=$Case;Checks=$checks;Unc=[bool]$Unc;Scope=$scope;ProductionParity=$false;NativeExitCode=$process.ExitCode;OwnedDecoderExitCodes=@($decoderExits|ForEach-Object NativeExitCode)})
 }catch{
     $failure=$_
     try{if($process -and -not $process.HasExited){$inspection=& "$tools\Invoke-DocViewUi.ps1" -Action inspect -ProcessId $process.Id -WindowHandle $script:handle -TimeoutSeconds 5;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'failure-ui.json') $inspection}}catch{}

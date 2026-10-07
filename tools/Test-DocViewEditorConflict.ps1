@@ -28,13 +28,13 @@ SELECT CASE WHEN CONVERT(nvarchar(128),SERVERPROPERTY('MachineName'))=@Machine
 AND CONVERT(nvarchar(128),SERVERPROPERTY('Edition')) LIKE '%Developer%'
 AND (SELECT COUNT(*) FROM dbo.Документы)=140
 AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
-AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1 AND SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания='DOCVIEW-TEST-v1')
+AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND Login IN('docview.test.operator','docview.test.admin') AND Примечания='DOCVIEW-TEST-v1')
 THEN 1 ELSE 0 END AS Allowed;
 '@ @{Machine=$env:COMPUTERNAME}
     if([int]$guard.Rows[0].Allowed -ne 1){throw 'Expected owned localhost synthetic Developer Edition stand'}
     $rows=Query $Connection @'
 SELECT i.КодИзображенияДокумента AS ImageId,w.КодДокументаВРаботе AS WorkId,i.Размер AS Bytes,d.Описание AS Description
-FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=1 AND w.КодПапкиДокументов IS NULL
+FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=(SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()) AND w.КодПапкиДокументов IS NULL
 JOIN dbo.ИзображенияДокументов i ON i.КодИзображенияДокумента=d.КодИзображенияДокументаОсновного
 JOIN dbo.АрхивыИзображений_ИзображенияДокументов copies ON copies.КодИзображенияДокумента=i.КодИзображенияДокумента
 JOIN dbo.АрхивыИзображений a ON a.КодАрхиваИзображений=copies.КодАрхиваИзображений

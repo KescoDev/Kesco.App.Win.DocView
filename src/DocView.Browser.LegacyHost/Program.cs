@@ -1,0 +1,111 @@
+using System.Threading.Channels;
+using DocView.Browser.Contracts;
+
+namespace DocView.Browser.LegacyHost;
+
+/// <summary>Temporary Windows x64 compatibility host; COM exists only on this process's STA.</summary>
+/// <remarks>Inherited private stdio reuses protocol v1 and the parent's existing job/deadlines. No page data enters
+/// argv or logs. Navigation remains explicitly blocked until the independent resource-boundary gate is established.
+/// This reviewed scaffold can be removed without changing Application/Domain or selector transports.</remarks>
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args is not ["--stdio"]) return 2;
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        using var dispatcher = new Control();
+        dispatcher.CreateControl();
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+        int exit = 1;
+        Task? run = null;
+        EventHandler? initialize = null;
+        initialize = (_, _) =>
+        {
+            Application.Idle -= initialize;
+            run = RunAsync(result => { exit = result; Application.ExitThread(); });
+        };
+        Application.Idle += initialize;
+        try { Application.Run(); return run?.IsCompleted == true ? exit : 1; }
+        catch { return 1; }
+        finally { Application.Idle -= initialize; }
+    }
+
+    /// <summary>Owns one native child and finite input/output transport, including startup EOF and malformed frames.</summary>
+    private static async Task RunAsync(Action<int> finish)
+    {
+        using var lifetime = new CancellationTokenSource();
+        using var input = Console.OpenStandardInput();
+        using var output = Console.OpenStandardOutput();
+        var notices = Channel.CreateBounded<BrowserNotice>(new BoundedChannelOptions(32)
+        { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
+        Task writer = WriteAsync(output, notices.Reader, lifetime);
+        LegacyOwnerWindow? window = null;
+        nint previousDpiContext = 0;
+        int exit = 1;
+        void Publish(BrowserNotice notice) { if (!notices.Writer.TryWrite(notice)) lifetime.Cancel(); }
+        void OwnerClosed(object? sender, FormClosedEventArgs args) => lifetime.Cancel();
+        try
+        {
+            using var startup = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            startup.CancelAfter(TimeSpan.FromSeconds(40));
+            var open = await BrowserProtocol.ReadAsync<BrowserCommand>(input, startup.Token)
+                ?? throw new InvalidDataException("Missing browser owner.");
+            open.Validate();
+            if (open.Kind != BrowserCommandKind.Open) throw new InvalidDataException("Missing legacy Open.");
+            if (open.Bootstrap is not null || open.SelectionReply is not null)
+            {
+                Publish(new(BrowserProtocol.Version, open.Id, BrowserState.Blocked, "LegacySelectionUnsupported"));
+                exit = 0;
+                return;
+            }
+            previousDpiContext = LegacyOwnerWindow.EnterOwnerDpi(open);
+            window = new LegacyOwnerWindow(open);
+            window.FormClosed += OwnerClosed;
+            window.Show();
+            window.VerifyAttachment();
+            await window.InitializeAsync(startup.Token);
+            Publish(new(BrowserProtocol.Version, open.Id, BrowserState.Ready));
+            while (!lifetime.IsCancellationRequested)
+            {
+                var command = await BrowserProtocol.ReadAsync<BrowserCommand>(input, lifetime.Token);
+                if (command is null) break;
+                command.Validate();
+                if (command.Kind == BrowserCommandKind.Close)
+                { Publish(new(BrowserProtocol.Version, command.Id, BrowserState.Closed)); break; }
+                Publish(window.Apply(command));
+            }
+            exit = 0;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException and not StackOverflowException)
+        {
+            string code = "LegacyHostFailure_" + error.GetType().Name;
+            Publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, code[..Math.Min(code.Length, 64)]));
+        }
+        finally
+        {
+            if (window is not null) { window.FormClosed -= OwnerClosed; window.Dispose(); }
+            if (previousDpiContext != 0) LegacyOwnerWindow.RestoreDpi(previousDpiContext);
+            notices.Writer.TryComplete();
+            try { await writer; } catch { exit = 1; }
+            lifetime.Cancel();
+            finish(exit);
+        }
+    }
+
+    /// <summary>One stdout writer; blocked pipes/queue saturation cannot leave an unbounded hidden host.</summary>
+    private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime)
+    {
+        try
+        {
+            await foreach (var notice in notices.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
+            {
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(5));
+                await BrowserProtocol.WriteAsync(output, notice, deadline.Token).ConfigureAwait(false);
+            }
+        }
+        catch { lifetime.Cancel(); throw; }
+    }
+}

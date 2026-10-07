@@ -220,6 +220,7 @@ internal static class Program
         }
         var preview = CreateContentPreview();
         var webForms = WebFormConfiguration.FromEnvironment();
+        ElectronicFormBrowserComposition.Initialize(BrowserCompatibilityConfiguration.FromEnvironment(webForms.AllowedOrigins));
         IElectronicFormReader electronicReader = sqlContent is not null ? sqlContent : simulatedContent!;
         var electronicForms = new ElectronicFormNavigationService(electronicReader, new ElectronicFormNavigationPolicy(),
             logging.CreateLogger<ElectronicFormNavigationService>());

@@ -29,6 +29,7 @@ internal sealed partial class DocumentWindow : Window
     private MessagePane? messagePane;
     private GridSplitter? messageSplitter;
     private Task initial = Task.CompletedTask;
+    private Exception? shutdownFailure;
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
     /// <summary>Main owner supplies display-only principal facts without another directory read or permission grant.</summary>
@@ -65,7 +66,13 @@ internal sealed partial class DocumentWindow : Window
             if (await surface.TryHandlePageNavigationAsync(args)) return;
             if (args.Key == Key.F5 && !closing) { args.Handled = true; await controller.RefreshAsync(); }
         };
-        Closing += OnClosing; Closed += (_, _) => completion.TrySetResult(); Update();
+        Closing += OnClosing;
+        Closed += (_, _) =>
+        {
+            if (shutdownFailure is { } failure) completion.TrySetException(failure);
+            else completion.TrySetResult();
+        };
+        Update();
     }
     internal Task RefreshAsync(CancellationToken token) => closing ? Task.CompletedTask : controller.RefreshAsync(token);
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Update(); UpdateActions(); } }
@@ -112,6 +119,7 @@ internal sealed partial class DocumentWindow : Window
         }
         AutomationProperties.SetAutomationId(splitter, "Document.MessageSplitter"); messageSplitter = splitter; body.Children.Add(messagePane); body.Children.Add(splitter);
     }
+    /// <summary>Joins the single shutdown, including actual Closed before exposing an owned cleanup failure.</summary>
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
     private async void OnClosing(object? sender, CancelEventArgs args)
     {
@@ -124,15 +132,23 @@ internal sealed partial class DocumentWindow : Window
             if (files is not null) try { await files.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await controller.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
-            messagePane?.Dispose();
+            try { messagePane?.Dispose(); } catch (Exception error) { failures.Add(error); }
             try { await initial; } catch (Exception error) { failures.Add(error); }
         }
         finally
         {
             controller.PropertyChanged -= Changed; controller.Preview.PropertyChanged -= Changed;
             if (failures.Count > 0)
-            { logger.LogWarning("Document window cleanup failed in {Count} owned operations", failures.Count); completion.TrySetException(new AggregateException(failures)); }
-            allowClose = true; Close();
+            { logger.LogWarning("Document window cleanup failed in {Count} owned operations", failures.Count); shutdownFailure = new AggregateException(failures); }
+            allowClose = true;
+            // Every cleanup await may complete synchronously. Queue the final framework Close
+            // so the initial cancellable Closing has returned before WPF verifies reentrancy.
+            try { await Dispatcher.InvokeAsync(Close); }
+            catch (Exception error)
+            {
+                logger.LogWarning("Document window final close failed: {ExceptionType}", error.GetType().Name);
+                completion.TrySetException(shutdownFailure is null ? error : new AggregateException(shutdownFailure, error));
+            }
         }
     }
 }

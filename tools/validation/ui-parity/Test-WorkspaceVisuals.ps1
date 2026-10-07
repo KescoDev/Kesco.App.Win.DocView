@@ -119,14 +119,14 @@ SELECT CASE WHEN CONVERT(nvarchar(128),SERVERPROPERTY('MachineName'))=@Machine
 AND CONVERT(nvarchar(128),SERVERPROPERTY('Edition')) LIKE '%Developer%'
 AND (SELECT COUNT(*) FROM dbo.Документы)=140
 AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
-AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1 AND SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания='DOCVIEW-TEST-v1')
+AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND Login IN('docview.test.operator','docview.test.admin') AND Примечания='DOCVIEW-TEST-v1')
 THEN 1 ELSE 0 END
 '@
    $null=$command.Parameters.AddWithValue('Machine',$env:COMPUTERNAME);$allowed=[int]$command.ExecuteScalar();$command.Dispose()
    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'guard.json') ([pscustomobject]@{Allowed=$allowed;ReadOnly=$true;GuardModified=$false})
    if($allowed -ne 1){throw 'Existing synthetic stand guard refused; no application launched'}
    $command=$connection.CreateCommand();$command.CommandTimeout=10
-   $command.CommandText="SELECT w.КодДокументаВРаботе FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=1 AND w.КодПапкиДокументов IS NULL WHERE d.КодДокумента=125 AND d.НомерДокумента='DV-TEST-125'"
+   $command.CommandText="SELECT w.КодДокументаВРаботе FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=(SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()) AND w.КодПапкиДокументов IS NULL WHERE d.КодДокумента=125 AND d.НомерДокумента='DV-TEST-125'"
    $workId=$command.ExecuteScalar();$command.Dispose();if($null -eq $workId -or $workId -is [DBNull]){throw 'Existing fixture unavailable'};$script:row='Document.'+[int]$workId
   }finally{$connection.Dispose()}
  }

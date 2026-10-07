@@ -26,7 +26,7 @@ if(-not $ScenarioWorker){
   $env:DOCVIEW_B_UI04_SOURCE_REPOSITORY=[IO.Path]::GetFullPath($SourceRepository); $env:DOCVIEW_B_UI04_BINARY_DIRECTORY=$BinaryDirectory
   $env:DOCVIEW_B_UI04_MODE=if($DocumentPickerOnly){'picker'}elseif($Supplemental){'supplemental'}else{'dialogs'}
   $env:DOCVIEW_B_UI04_LEASE_OWNER_ID=[string]$PID
-  $created=$false; $lease=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease',[ref]$created)
+  $created=$false; $lease=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease',[ref]$created)
   if($created){$context.AcquireKind='New'}
   Enter-CompletedDialogStandLease $lease $context
   # No GUI or fixture has started before the post-acquire proof. Busy lease/stand
@@ -54,7 +54,7 @@ if(-not $ScenarioWorker){
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'stand-final-inventory.json') $proof
    }finally{
     $lease.ReleaseMutex()
-    Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'lease-release.json') ([pscustomobject]@{Lease='Global\DocView.AgentAB.StandLease';MutexReturned=$true;Success=$proof.Success;ReusableStand=$proof.Reusable;AcquireKind=$context.AcquireKind;ReleasedUtc=[DateTime]::UtcNow.ToString('o')})
+    Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'lease-release.json') ([pscustomobject]@{Lease='Local\DocView.AgentAB.StandLease';MutexReturned=$true;Success=$proof.Success;ReusableStand=$proof.Reusable;AcquireKind=$context.AcquireKind;ReleasedUtc=[DateTime]::UtcNow.ToString('o')})
    }
   }
   if($lease){$lease.Dispose()};$env:DOCVIEW_B_UI04_SOURCE_REPOSITORY=$previous;$env:DOCVIEW_B_UI04_BINARY_DIRECTORY=$previousBinary;$env:DOCVIEW_B_UI04_MODE=$previousMode;$env:DOCVIEW_B_UI04_LEASE_OWNER_ID=$previousLeaseOwner
@@ -147,7 +147,7 @@ try{
   BinaryFingerprints=$fingerprints;ProbeSourceSha256=(Get-FileHash -LiteralPath $source).Hash;ScriptSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;
   ProbeBinarySha256=(Get-FileHash -LiteralPath $exe).Hash;ProbeAssemblySha256=(Get-FileHash -LiteralPath ([IO.Path]::ChangeExtension($exe,'.dll'))).Hash;Owner=$identity;FinishedUtc=[DateTime]::UtcNow.ToString('o');NativeExitCode=$process.ExitCode;NormalExit=$true;OwnedCleanup='views closed; models disposed; host exited';
   Phases=$phases;NativeTabOrder=@($phases|Where-Object {$_.NativeTabOrder.Count -gt 0}|ForEach-Object {$_.NativeTabOrder});
-  Fixture='HOST_SYNTHETIC real views/public ports; no SQL';MatchedLegacyRuntime=$false;VisualInspection='pending';Writes=$result.Writes;Lease='Global\DocView.AgentAB.StandLease';BinarySnapshotOverride=[bool]$env:DOCVIEW_B_UI04_BINARY_DIRECTORY;
+  Fixture='HOST_SYNTHETIC real views/public ports; no SQL';MatchedLegacyRuntime=$false;VisualInspection='pending';Writes=$result.Writes;Lease='Local\DocView.AgentAB.StandLease';BinarySnapshotOverride=[bool]$env:DOCVIEW_B_UI04_BINARY_DIRECTORY;
   BinarySnapshotSource=if(Test-Path -LiteralPath (Join-Path $appFolder 'capture-source.json')){Get-Content -Raw (Join-Path $appFolder 'capture-source.json')|ConvertFrom-Json}else{$null}
  })
 }finally{

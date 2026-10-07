@@ -1,0 +1,79 @@
+using DocView.Browser.Contracts;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Explicit, immutable electronic-form routing. Selectors always retain their separate Chromium path.</summary>
+/// <remarks>Composition reads the bounded environment mapping once. Routing cannot expand the captured origin
+/// allowlist, change engines during redirects, or accept executable paths from a page. Unknown values fail closed.</remarks>
+public sealed class BrowserCompatibilityConfiguration
+{
+    private readonly HashSet<string> allowedOrigins;
+    private readonly Dictionary<string, ElectronicFormBrowserEngine> engines;
+
+    private BrowserCompatibilityConfiguration(HashSet<string> allowedOrigins,
+        Dictionary<string, ElectronicFormBrowserEngine> engines)
+    { this.allowedOrigins = allowedOrigins; this.engines = engines; }
+
+    /// <summary>Reads origin=Chromium or origin=Legacy entries, separated by semicolons; empty means Chromium.</summary>
+    public static BrowserCompatibilityConfiguration FromEnvironment(IReadOnlySet<string> allowedOrigins) =>
+        Parse(Environment.GetEnvironmentVariable("DOCVIEW_WEB_FORM_ENGINES"), allowedOrigins);
+
+    /// <summary>Captures exact scheme/host/port origins without retaining caller-owned mutable collections.</summary>
+    public static BrowserCompatibilityConfiguration Parse(string? mapping, IReadOnlySet<string> allowedOrigins)
+    {
+        ArgumentNullException.ThrowIfNull(allowedOrigins);
+        if (allowedOrigins.Count > 16 || allowedOrigins.Any(x => !BrowserOrigins.IsOrigin(x)) ||
+            mapping?.Length > 8192)
+            throw new InvalidOperationException("Invalid electronic form browser configuration.");
+        var captured = new HashSet<string>(allowedOrigins, StringComparer.Ordinal);
+        var entries = new Dictionary<string, ElectronicFormBrowserEngine>(StringComparer.Ordinal);
+        foreach (string entry in (mapping ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            int separator = entry.LastIndexOf('=');
+            if (separator < 1 || !BrowserOrigins.IsOrigin(entry[..separator]))
+                throw new InvalidOperationException("Invalid electronic form browser mapping.");
+            var engine = entry[(separator + 1)..] switch
+            {
+                "Chromium" => ElectronicFormBrowserEngine.Chromium,
+                "Legacy" => ElectronicFormBrowserEngine.Legacy,
+                _ => throw new InvalidOperationException("Unknown electronic form browser engine.")
+            };
+            if (!entries.TryAdd(entry[..separator], engine) || entries.Count > 16)
+                throw new InvalidOperationException("Duplicate or oversized electronic form browser mapping.");
+        }
+        return new(captured, entries);
+    }
+
+    /// <summary>Rejects disallowed navigation before engine selection, including mappings outside AllowedOrigins.</summary>
+    public ElectronicFormBrowserEngine EngineFor(Uri address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (!BrowserOrigins.Allows(address.AbsoluteUri, allowedOrigins))
+            throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
+        return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Chromium);
+    }
+
+    /// <summary>Chooses only installed sibling host paths from composition's trusted Chromium executable.</summary>
+    /// <remarks>Missing Legacy never silently falls back to Chromium. Selection applies to the initial form only;
+    /// the chosen host is responsible for denying redirects/resources outside its captured origin set.</remarks>
+    public string SelectExecutable(Uri address, string chromiumExecutable)
+    {
+        string chromium = Path.GetFullPath(chromiumExecutable);
+        if (EngineFor(address) == ElectronicFormBrowserEngine.Chromium) return chromium;
+        string installedRoot = Directory.GetParent(Path.GetDirectoryName(chromium)!)?.FullName
+            ?? throw new BrowserProcessException("Некорректная установка встроенного браузера.");
+        string legacy = Path.Combine(installedRoot, "LegacyBrowserHost", "DocView.Browser.LegacyHost.exe");
+        if (!File.Exists(legacy))
+            throw new BrowserProcessException("Временный браузер электронных форм не установлен.");
+        return legacy;
+    }
+}
+
+/// <summary>Infrastructure-only compatibility choice; Domain/Application never consume an engine enum.</summary>
+public enum ElectronicFormBrowserEngine
+{
+    /// <summary>The unchanged default browser and selector engine.</summary>
+    Chromium,
+    /// <summary>The temporary, explicitly mapped owned MSHTML host; runtime/security acceptance is separate.</summary>
+    Legacy
+}

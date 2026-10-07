@@ -1,5 +1,9 @@
 # ADR 0004 — CefSharp/CEF и изолированный браузерный адаптер
 
+Дополнение 07.10.2026: [ADR 0011](0011-temporary-legacy-ie-adapter.md) описывает
+временный opt-in MSHTML POC для document electronic forms. Chromium остаётся
+default/selector engine; реальная Legacy навигация закрыта ресурсным gate.
+
 02.10.2026. Engine выбран пользователем и повторно подтверждён после разрешения
 сравнить Microsoft WebView2. Реализация B10 в работе; runtime/GUI ещё не проверены.
 

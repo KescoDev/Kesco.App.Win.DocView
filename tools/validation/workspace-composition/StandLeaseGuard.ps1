@@ -52,14 +52,18 @@ function Invoke-DocViewStandLeaseBatch {
 
 function Get-DocViewStandProcessFacts {
     [CmdletBinding()]
-    param([int[]]$ExcludeIds=@($PID))
+    param([int[]]$ExcludeIds=@($PID),[int]$SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId,[switch]$GuiSessionOnly)
     # Command lines are used only for classification and never returned, logged or published.
     # Enumeration failures propagate: an unavailable process inventory is not proof of an empty stand.
-    foreach($entry in @(Get-CimInstance Win32_Process -ErrorAction Stop)){
+    foreach($entry in @(Get-CimInstance Win32_Process -OperationTimeoutSec 5 -ErrorAction Stop)){
+        # Independent RDP stands: exclude a known foreign session before reading runner metadata.
+        # GuiSessionOnly remains accepted for older callers; every invocation is now session scoped.
+        if($null -ne $entry.SessionId -and [int]$entry.SessionId -ne $SessionId){continue}
         if($ExcludeIds -contains [int]$entry.ProcessId){continue}
         $runtime=$entry.Name -match '(?i)docview|^testhost\.exe$|^CefSharp\.BrowserSubprocess\.exe$|^sqlcmd\.exe$|^Архив документов\.exe$'
-        $runner=$entry.Name -match '^(?i:powershell|pwsh|dotnet)\.exe$' -and
-            ([string]::IsNullOrEmpty($entry.CommandLine) -or $entry.CommandLine -match '(?i)DocView\.Tests|Invoke-CombinedTests|Invoke-DocViewUiScenario|Test-DocView|tools[\\/]validation[\\/]|(?:Initialize|Prepare|Import)-DocView')
+        $unknownRunner=[string]::IsNullOrWhiteSpace($entry.CommandLine)
+        $runner=$entry.Name -match '^(?i:powershell|pwsh|dotnet|cmd)\.exe$' -and
+            ($unknownRunner -or $entry.CommandLine -match '(?i)DocView\.Tests|DocView\.UiAutomation|WindowDriver|Invoke-CombinedTests|Invoke-DocViewUiScenario|Test-DocView|tools[\\/]validation[\\/]|(?:Initialize|Prepare|Import)-DocView')
         if($runtime -or $runner){[pscustomobject]@{Id=[int]$entry.ProcessId;Name=[string]$entry.Name;Identifiable=([int]$entry.ProcessId -gt 0 -and $null -ne $entry.CreationDate)}}
     }
 }
@@ -95,7 +99,10 @@ function Test-DocViewOwnedCaseExit {
     param([Parameter(Mandatory)][string]$CaseDirectory,[scriptblock]$InspectInstance={param($identity) Get-DocViewOwnedIdentityState $identity})
     $manifestPath=Join-Path $CaseDirectory 'owned-runtime-identities.json'
     if(-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)){return [pscustomobject]@{OwnExitProven=$false;Reason='OwnedIdentityManifestMissing'}}
-    $identities=@(Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8|ConvertFrom-Json)
+    # Windows PowerShell emits a JSON array as one pipeline item. Normalize the
+    # assigned value so every retained process is checked rather than nesting it.
+    $identities=Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8|ConvertFrom-Json
+    $identities=@($identities)
     if(-not $identities.Count){return [pscustomobject]@{OwnExitProven=$false;Reason='OwnedIdentityManifestEmpty'}}
     $observationsPath=Join-Path $CaseDirectory 'owned-exit-observations.json'
     if(-not (Test-Path -LiteralPath $observationsPath -PathType Leaf)){return [pscustomobject]@{OwnExitProven=$false;Reason='OwnedExitObservationsMissing'}}
