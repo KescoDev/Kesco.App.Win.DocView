@@ -1,15 +1,4 @@
 # Agent B — START HERE
 
-B04-R1 проверен и закрыт по source review:
-[review](../../audits/agent-b-stand-guard-followup-review-2026-10-07.md).
-Исполнительская часть B-UI-04 завершена в 96-DPI SOURCE_REFERENCE_ONLY scope.
-14/14 focused guard — executor-reported; shared lease/GUI/SQL не запускались.
-
-Нового задания Б нет. Product `651c11c597447a40b71d83008df420515fe89bf0`,
-evidence `2192fce73b03a1d5ab7afdb2814574dcc4be38af`, 30 reserved View и frozen
-`SearchDocumentPickerWindow.cs` не менять. Lifecycle BUI04-A-CLOSE-01 остаётся
-за А после отдельного exact transfer.
-
-Screenshots/evidence остаются только в B branch. Сохранить локальную работу,
-ordinary push только своей ветки при необходимости и ждать следующего
-coordinator assignment.
+Активен [B-UI-05](../../tasks/agent-b-dialog-adaptation-8h.md): адаптация30 готовых диалогов под размеры, длинные данные и доступный DPI. Начинать после получения origin/codex/agent-b-legacy-ui и чтения revision8 whitelist.
+SearchDocumentPickerWindow передан А, Б его не меняет. Исправлять visual-only, не повторять прежнюю полную GUI matrix. Если native DPI/legacy runtime недоступны, продолжать независимые layout fixes и честно отметить ограничения. Screenshots/evidence только B branch и исключены из integration/main. Handoff и ordinary push только своей ветки.

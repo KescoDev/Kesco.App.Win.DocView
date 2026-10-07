@@ -142,3 +142,9 @@ SOURCE_REFERENCE_ONLY scope; нового B batch нет.
 ни А, ни Б не меняют его до отдельной передачи принятого B blob. После transfer
 lifecycle BUI04-A-CLOSE-01 принадлежит А. Автоматизация не выполняет production
 source transfer. Оба агента ждут следующего разрешённого назначения.
+
+
+## Revision 8 — A-DEV-06 / B-UI-05, 07.10.2026
+Эта запись заменяет ожидание revision7. А выполняет [связный поиск/выбор/закрытие](agent-a-search-workflow-8h.md), Б — [адаптацию 30 готовых диалогов](agent-b-dialog-adaptation-8h.md). Около8 часов каждому, без искусственных тестовых повторов.
+SearchDocumentPickerWindow.cs передан А exact accepted B blob 44797f398f35f81387274460dea12591b4f3d262 из651c11c; manifest search-picker-transfer-2026-10-07.json. А исправляет BUI04-A-CLOSE-01, сохраняя visual diff. Б больше не меняет picker. Остальные30 exact Views снова активны для visual-only Б; А не меняет их и их публичные contracts. B-only helper/инструменты не трогать А; Б не меняет Core/поведение/инструменты А.
+Transfer применяется только к ветке А. В integration обновляются только coordinator documents, product integration/production acceptance не выполняются. LegacyParityVisuals/CommandIcons, B14/browser/DB/shared-stand gates сохраняются. Все screenshots/evidence bundles исключаются из integration/main.
