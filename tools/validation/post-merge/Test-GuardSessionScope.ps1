@@ -63,6 +63,18 @@ foreach($wrapper in @('post-merge/Invoke-PostMergeStandCase.ps1','post-merge/Tes
     $literals=@($ast.FindAll({param($node) $node -is [Management.Automation.Language.StringConstantExpressionAst]},$true)|ForEach-Object Value)
     Check ('Local\DocView.AgentAB.StandLease' -in $literals -and 'Global\DocView.AgentAB.StandLease' -notin $literals) ('session-local lease: '+$wrapper)
 }
+# Exercise the nested image runner's actual occupancy expression, without launching UI.
+$tokens=$null;$errors=$null
+$imageAst=[Management.Automation.Language.Parser]::ParseFile((Join-Path $Repository 'tools/validation/image-workflow/Test-DocViewImageWorkflow.ps1'),[ref]$tokens,[ref]$errors)
+Check ($errors.Count -eq 0) 'image runner syntax'
+$occupancy=$imageAst.Find({param($node) $node -is [Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item1.Extent.Text -like '*Get-Process DocView.Presentation.Wpf,testhost*'},$true)
+Check ($null -ne $occupancy) 'image runner occupancy guard found'
+$condition=[scriptblock]::Create($occupancy.Clauses[0].Item1.Extent.Text)
+function Get-Process {param($Name,$ErrorAction) $script:imageProcesses}
+$script:imageProcesses=@([pscustomobject]@{SessionId=$session+1})
+Check (-not (& $condition)) 'image runner ignores foreign GUI process'
+$script:imageProcesses=@([pscustomobject]@{SessionId=$session})
+Check ([bool](& $condition)) 'image runner refuses current GUI process'
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 function Check-MultipleOwnedManifest {
     $casePath=Join-Path $ArtifactDirectory 'multiple-owned-identities'

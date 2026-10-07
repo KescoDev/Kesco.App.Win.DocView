@@ -74,7 +74,7 @@ SELECT
  CASE WHEN CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) LIKE '%Developer%'
  AND (SELECT COUNT(*) FROM dbo.Документы)=140
  AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
- AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания=N'DOCVIEW-TEST-v1')
+ AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND Login IN('docview.test.operator','docview.test.admin') AND Примечания=N'DOCVIEW-TEST-v1')
  AND NOT EXISTS(SELECT 1 FROM dbo.РегистрацияРассылки) THEN 1 ELSE 0 END;
 '@
         $valid=[int]$command.ExecuteScalar() -eq 1

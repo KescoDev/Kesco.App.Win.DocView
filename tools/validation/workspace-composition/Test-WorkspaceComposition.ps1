@@ -142,11 +142,11 @@ SELECT CASE WHEN CONVERT(nvarchar(128),SERVERPROPERTY('MachineName'))=@Machine
 AND CONVERT(nvarchar(128),SERVERPROPERTY('Edition')) LIKE '%Developer%'
 AND (SELECT COUNT(*) FROM dbo.Документы)=140
 AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%')
-AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1 AND SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания='DOCVIEW-TEST-v1')
+AND EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND Login IN('docview.test.operator','docview.test.admin') AND Примечания='DOCVIEW-TEST-v1')
 THEN 1 ELSE 0 END AS Allowed
 '@ @{Machine=$env:COMPUTERNAME}
         if([int]$guard.Rows[0].Allowed -ne 1){throw 'Existing SQL guard refused; no reseeding/rights override.'}
-        $fixture=Query "SELECT w.КодДокументаВРаботе AS WorkId FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=1 AND w.КодПапкиДокументов IS NULL WHERE d.КодДокумента=125 AND d.НомерДокумента='DV-TEST-125'"
+        $fixture=Query "SELECT w.КодДокументаВРаботе AS WorkId FROM dbo.Документы d JOIN dbo.ДокументыВРаботе w ON w.КодДокумента=d.КодДокумента AND w.КодСотрудника=(SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()) AND w.КодПапкиДокументов IS NULL WHERE d.КодДокумента=125 AND d.НомерДокумента='DV-TEST-125'"
         if($fixture.Rows.Count -ne 1){throw 'Exact existing fixture missing'};$row='Document.'+[int]$fixture.Rows[0].WorkId
         $before=Query 'SELECT * FROM dbo.Документы WHERE КодДокумента=125'
         $start.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$start.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost'
