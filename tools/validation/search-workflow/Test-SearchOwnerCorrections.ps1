@@ -131,6 +131,14 @@ function Menu([string]$group,[string]$id){
     Step "invoke captured menu $id"
     $item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
+. "$tools\validation\combined\Resolve-ScenarioCommand.ps1"
+function OpenWork{
+    Step 'invoke actual source menu work command'
+    $command=Get-DocViewScenarioCommand $root 'Archive.WorkPlaces' $process.Id
+    if(-not $command.Current.IsEnabled){throw 'Actual work menu command disabled'}
+    $command.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Dialog 'DocumentWork.Window'
+}
 try{
     $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
     $start=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$start.UseShellExecute=$false
@@ -156,13 +164,12 @@ try{
     $checks.Add('membership-close-releases-owner')
     Step 'focus exact owned work root';(Find 'Folder.1.0').SetFocus()
     Act 'select' 'Folder.1.0';MainReady;Wait {$null -ne (Find 'Document.1')} 'original work page ready'
-    Act 'select' 'Document.1';Wait {(Find 'Archive.WorkPlaces').Current.IsEnabled} 'current work command ready'
-    Act 'invoke' 'Archive.WorkPlaces';Dialog 'DocumentWork.Window'
+    Act 'select' 'Document.1';MainReady;OpenWork
     Wait {(Find 'DocumentWork.Load' $dialog).Current.IsEnabled} 'document work initial read drained'
     Act 'invoke' 'DocumentWork.Close'
     Wait {$null -eq (Find 'DocumentWork.Window')} 'document work actual normal close';MainReady
     $checks.Add('normal-document-work-close-releases-owner')
-    Act 'invoke' 'Archive.WorkPlaces';Dialog 'DocumentWork.Window'
+    OpenWork
     Wait {$null -ne (Find 'MoveTarget.1.11' $dialog)} 'document work destinations loaded'
     Act 'select' 'MoveTarget.1.11'
     Wait {(Find 'DocumentWork.CreateFolder' $dialog).Current.IsEnabled} 'captured own folder target available'
