@@ -8,12 +8,17 @@ An unavailable inventory/identity is a denial, including after normal/new acquis
 Unknown descendants block reuse but are never eligible for cleanup.
 #>
 function Get-CompletedDialogStandSnapshot {
+    param([int]$SessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId)
     $ErrorActionPreference = 'Stop'
     $denialCategory = 'CIM_READ_FAILED'; $denialProcessId = 0
     try {
         $native = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, SessionId, CreationDate, Name, CommandLine -OperationTimeoutSec 5 -ErrorAction Stop)
         if ($native.Count -eq 0) { $denialCategory = 'EMPTY_INVENTORY'; throw 'Empty native inventory' }
-        $rows = foreach ($item in $native) {
+        $rows = @(foreach ($item in $native) {
+            # Independent GUI stands do not share runners across RDP sessions. Exclude
+            # foreign sessions before classification/CommandLine checks, not after a denial.
+            # Missing session metadata is not authority to exempt a potentially current runner.
+            if ($null -ne $item.SessionId -and [int]$item.SessionId -ne $SessionId) { continue }
             if ($null -eq $item.ProcessId -or $null -eq $item.ParentProcessId -or [string]::IsNullOrWhiteSpace($item.Name)) { $denialCategory = 'MISSING_REQUIRED_ID_OR_NAME'; throw 'Incomplete native inventory' }
             $kind = 'Other'
             if ($item.Name -like 'DocView*' -or $item.Name -like '*WindowDriver*') { $kind = 'StandProcess' }
@@ -27,7 +32,7 @@ function Get-CompletedDialogStandSnapshot {
                 CreatedUtcTicks = if ($item.CreationDate) { $item.CreationDate.ToUniversalTime().Ticks } else { 0L }
                 Kind = $kind
             }
-        }
+        })
         [pscustomobject]@{ Readable = $true; ObservedUtc = [DateTime]::UtcNow.ToString('o'); Rows = @($rows); FixtureCheck = 'exclusive lease and observable DocView/fixture runners; no SQL query' }
     } catch {
         # Fixed categories/PID aid diagnosis of transient inventory denials without

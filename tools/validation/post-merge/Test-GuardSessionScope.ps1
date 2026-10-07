@@ -19,15 +19,16 @@ function Row([string]$name,[int]$sessionId,[string]$command=''){
 function Check([bool]$condition,[string]$name){if(-not $condition){throw $name};$results.Add([pscustomobject]@{Name=$name;Passed=$true})}
 $script:rows=@((Row 'powershell.exe' ($session+1)))
 Check (@(Get-DocViewStandProcessFacts).Count -eq 0) 'A foreign unknown shell does not occupy shared stand'
-Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'Other') 'B foreign unknown shell is retained as unrelated metadata'
+Check (@((Get-CompletedDialogStandSnapshot).Rows).Count -eq 0) 'B foreign unknown shell is excluded before classification'
 $script:rows=@((Row 'powershell.exe' $session))
 Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A current unknown shell blocks'
 Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 0) 'A current generic shell does not establish GUI occupancy'
-Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'Other') 'B current generic shell does not establish GUI occupancy'
+$denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE'}
+Check $denied 'B current unreadable shell remains fail closed'
 $script:rows=@((Row 'DocView.Presentation.Wpf.exe' ($session+1)))
 Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A confirmed foreign runtime blocks shared resources'
 Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 0) 'A foreign GUI runtime does not occupy current desktop'
-Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'Other') 'B foreign GUI runtime does not occupy current desktop'
+Check (@((Get-CompletedDialogStandSnapshot).Rows).Count -eq 0) 'B foreign GUI runtime is excluded from current desktop'
 $script:rows=@((Row 'dotnet.exe' ($session+1) 'dotnet test DocView.Tests'))
 Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A confirmed foreign test runner blocks shared resources'
 Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 0) 'A confirmed foreign runner does not occupy current desktop'
