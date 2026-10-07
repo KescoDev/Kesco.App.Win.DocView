@@ -182,7 +182,7 @@ try{
   $script:handle=[long]$state.WindowHandle;$phases.Add($state)
   Driver 'screenshot' '' '' (Join-Path $ArtifactDirectory ($phase+'.png'))
   foreach($popup in $state.PopupHandles){Driver 'screenshot' '' '' (Join-Path $ArtifactDirectory ($phase+'-popup.png')) ([long]$popup)}
-  if($state.PopupHandles.Count -gt 0){Driver 'move' -X 20 -Y 10}
+  Driver 'move' -X 20 -Y 10 # Dismiss an observed or late hover before the native owner close.
   if($state.DismissPopup){Driver 'key' '' 'ESC'}
   if($state.CloseId -eq 'ESCAPE'){Driver 'key' '' 'ESC'}elseif($state.CloseId -eq 'NATIVE_OWNER'){Driver 'close'}elseif($state.CloseId){Driver 'invoke' $state.CloseId}
   [IO.File]::WriteAllText((Join-Path $ArtifactDirectory ($phase+'.release')),'synthetic phase complete')

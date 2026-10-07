@@ -10,6 +10,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Infrastructure;
+using DocView.Presentation.Core;
+using DocView.Simulation;
+using Microsoft.Extensions.Logging.Abstractions;
 
 /// <summary>Finite native B-UI-05 fixture for the twelve changed layouts, reusing the detached probe's public-port fixtures.</summary>
 /// <remarks>The existing stand guard and independent supervisor own admission and deadlines. This host
@@ -51,6 +57,18 @@ internal static class DialogAdaptationGuiProbe
                 Window window;
                 try { SynchronizationContext.SetSynchronizationContext(null); window = Property<Func<Window>>(scenario, "Create")(); }
                 finally { SynchronizationContext.SetSynchronizationContext(previous); }
+                // The detached fixture preloads its grant queue without a UI context. A real
+                // window must start that consumer on its owner dispatcher before subscribing.
+                // Recreate through public ports, rather than changing private controller state.
+                if (Property<string>(scenario, "View") == "SharedFolderAccessWindow")
+                {
+                    var grants = (ISharedGrantStore)Activator.CreateInstance(Fixture.GetNestedType("Grants", BindingFlags.NonPublic)!, true)!;
+                    var model = new SharedFolderCommandsViewModel(new SharedFolderService(new SimulatedSharedFolderStore(new SimulatedArchiveReader()), grants, NullLogger<SharedFolderService>.Instance), new WorkFolderKey(1, 11));
+                    ((IList)Fixture.GetField("owned", FixtureMembers)!.GetValue(null)!).Add(model);
+                    string caption = (string)Fixture.GetField("LongCaption", FixtureMembers)!.GetValue(null)!;
+                    var browser = (CatalogBrowser)Fixture.GetMethod("Browser", FixtureMembers)!.Invoke(null, null)!;
+                    window = (Window)Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory, "DocView.Presentation.Wpf.dll")).GetType("DocView.Presentation.Wpf.SharedFolderAccessWindow", true)!, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, caption, (Func<string, LookupViewModel>)(text => new(browser, LookupKind.Employee, text))], null)!;
+                }
                 window.SizeToContent = SizeToContent.Manual;
                 window.Width = Math.Max(window.MinWidth, Property<double>(scenario, "Width") + 16);
                 window.Height = Math.Max(window.MinHeight, Property<double>(scenario, "Height") + 39);
@@ -58,6 +76,8 @@ internal static class DialogAdaptationGuiProbe
                 window.Left = 80; window.Top = 80;
                 window.Show(); window.Activate();
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                if (Property<string>(scenario, "View") == "SharedFolderAccessWindow")
+                    await Until(() => Walk((FrameworkElement)window.Content).OfType<Button>().Single(x => AutomationProperties.GetAutomationId(x) == "SharedAccess.Refresh").IsEnabled);
                 var root = (FrameworkElement)window.Content;
                 string stress = (string)Fixture.GetField("Stress", FixtureMembers)!.GetValue(null)!;
                 foreach (var text in Walk(root).OfType<TextBlock>().Where(x => AutomationProperties.GetAutomationId(x).EndsWith(".Status", StringComparison.Ordinal)))
