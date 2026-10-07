@@ -70,6 +70,16 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         return Enqueue(new(operationId, null, token));
     }
 
+    /// <summary>Recovers only a matching original acquisition through the existing durable B13 authority, including after restart.</summary>
+    /// <remarks>Never reopens inputs, reconstructs a save or shares an unvalidated in-flight result.
+    /// Missing historical correlation remains unknown and cannot authorize another import.</remarks>
+    public Task<DocumentSaveResult> RecoverAcquisitionAsync(AcquisitionRequest capture, DocumentSaveBackend backend, CancellationToken token)
+    {
+        if (!Enum.IsDefined(backend)) throw new ArgumentException("Invalid acquisition backend.");
+        var fingerprint = DocumentSaveAcquisitionCorrelation.Fingerprint(capture);
+        return Enqueue(new(capture.IntentId, null, token) { AcquisitionRecovery = new(capture.ActorId, backend, fingerprint) });
+    }
+
     /// <summary>Whether composition supplies an explicitly reviewed missing-group port; native finalizer currently does not.</summary>
     public bool CanContinueCompletion => finalization is IDocumentSaveCompletionContinuation;
 
@@ -93,7 +103,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                     return previous.Completion.Task;
                 }
                 if (!previous.Completion.Task.IsCompleted)
-                    return job.Continuation is null ? previous.Completion.Task : Task.FromResult(Unobserved(job, DocumentSaveIssue.Busy));
+                    return job.Continuation is null && job.AcquisitionRecovery is null ? previous.Completion.Task : Task.FromResult(Unobserved(job, DocumentSaveIssue.Busy));
             }
             if (closing || job.Token.IsCancellationRequested)
                 return Task.FromResult(Unobserved(job, DocumentSaveIssue.Cancelled));
@@ -123,7 +133,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             {
                 result = job.Request is { } request ? await SaveAsync(request, linked.Token).ConfigureAwait(false) :
                     job.Continuation is { } continuation ? await ContinueCompletionCoreAsync(continuation, linked.Token).ConfigureAwait(false) :
-                        await RecoverCoreAsync(job.Id, linked.Token).ConfigureAwait(false);
+                        await RecoverCoreAsync(job.Id, linked.Token, job.AcquisitionRecovery).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -165,6 +175,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             null, null, null, request.Required, DocumentSaveRequiredSteps.None)
         {
             Backend = DocumentSaveBackend.NativeArchive,
+            AcquisitionFingerprint = request.AcquisitionFingerprint,
             ExpectedImage = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } replacement
                 ? new(replacement.Image.PrintedFormId, replacement.Image.OriginalStorageId, false)
                 : new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
@@ -252,7 +263,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable,
                     DocumentSaveOutcome.OutcomeUnknown);
             }
-            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            bool cleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
             ImmutableArray<DocumentSaveIssue> optional;
             try
             {
@@ -265,7 +276,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 DiagnosticFailure(entry.OperationId, entry.Phase, error);
                 optional = [error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed];
             }
-            return FromEntry(entry, DocumentSaveIssue.None) with { FollowUpIssues = optional };
+            return FromEntry(entry, DocumentSaveIssue.None) with { FollowUpIssues = optional, CleanupRequired = cleanupRequired };
         }
         catch (Exception error)
         {
@@ -310,6 +321,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     /// <summary>Records known no-effects completion before deleting any own evidence; failed persistence retains resources.</summary>
     private async Task<DocumentSaveResult> AbortAsync(DocumentSaveJournalEntry entry, DocumentSaveIssue issue, DocumentSaveOutcome outcome)
     {
+        bool cleanupRequired = true;
         try
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -319,21 +331,23 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             if (durable.ActorId != entry.ActorId || durable.Mode != entry.Mode || durable.ArchiveId != entry.ArchiveId ||
                 durable.Identities is not null) throw new InvalidDataException("Owned save journal changed.");
             entry = await AdvanceAsync(durable, durable with { Phase = DocumentSavePhase.Aborted }, deadline.Token).ConfigureAwait(false);
-            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            cleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
         }
         catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.JournalUnavailable; }
-        return FromEntry(entry, issue, outcome);
+        return FromEntry(entry, issue, outcome) with { CleanupRequired = cleanupRequired };
     }
 
     /// <summary>Separately drains/deletes each adapter's own registered files; cleanup failure cannot revoke a confirmed save.</summary>
-    private async Task ReleaseOwnedAsync(Guid operationId)
+    private async Task<bool> ReleaseOwnedAsync(Guid operationId)
     {
+        bool released = true;
         foreach (var release in new Func<CancellationToken, Task>[]
             { token => staging.ReleaseAsync(operationId, token), token => preparation.ReleaseAsync(operationId, token) })
         {
             try { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await release(deadline.Token).ConfigureAwait(false); }
-            catch (Exception error) { DiagnosticFailure(operationId, DocumentSavePhase.Completed, error); }
+            catch (Exception error) { released = false; DiagnosticFailure(operationId, DocumentSavePhase.Completed, error); }
         }
+        return released;
     }
 
     /// <summary>Reports only fixed phase/type diagnostics; sink failure cannot change save ownership or its original result.</summary>
@@ -381,6 +395,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     /// <summary>One bounded queue item; the coordinator owns completion and the caller supplies cancellation only.</summary>
     private sealed record Job(Guid Id, DocumentSaveRequest? Request, CancellationToken Token)
     {
+        internal AcquisitionRecoveryCapture? AcquisitionRecovery { get; init; }
         /// <summary>Explicit user-approved missing-group action; recovery jobs leave this null.</summary>
         internal DocumentSaveCompletionApproval? Continuation { get; init; }
         /// <summary>Monotonic admission instant includes waiting time in the operation deadline.</summary>
@@ -388,4 +403,5 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         /// <summary>Owned asynchronous completion; producers cannot execute continuations inside admission/consumer state.</summary>
         internal TaskCompletionSource<DocumentSaveResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
+    private sealed record AcquisitionRecoveryCapture(int ActorId, DocumentSaveBackend Backend, string Fingerprint);
 }

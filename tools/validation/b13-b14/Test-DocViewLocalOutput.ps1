@@ -31,6 +31,14 @@ function Window([string]$id){
 function Find([string]$id){[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$script:handle).FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id))}
 function Act([string]$action,[string]$id){Step "$action $id";$null=& "$tools\Invoke-DocViewUi.ps1" -Action $action -ProcessId $process.Id -WindowHandle $script:handle -AutomationId $id -TimeoutSeconds 8}
 function Text([string]$id,[string]$value){Step "set $id";$null=& "$tools\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $script:handle -AutomationId $id -Text $value -TimeoutSeconds 8}
+function Menu([string]$group,[string]$id){
+    $script:handle=Window 'DocView.MainWindow';Step ('expand '+$group)
+    (Find $group).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::MenuItem))
+    $entries=@([Windows.Automation.AutomationElement]::FromHandle([IntPtr]$script:handle).FindAll([Windows.Automation.TreeScope]::Descendants,$condition) | Group-Object { $_.GetRuntimeId() -join ':' } | ForEach-Object { $_.Group[0] })
+    if($entries.Count -ne 1 -or -not $entries[0].Current.IsEnabled){throw 'Exact feature menu unavailable'}
+    Step ('invoke '+$id);$entries[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
 function Picker{
     $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))
     $item=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
@@ -38,12 +46,15 @@ function Picker{
 }
 try{
     $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf';$originalHash=(Get-FileHash -LiteralPath $fixture).Hash
+    $incoming=Join-Path $ArtifactDirectory 'incoming';$null=New-Item -ItemType Directory -Path $incoming
+    $incomingFile=Join-Path $incoming 'incoming.pdf';Copy-Item -LiteralPath $fixture -Destination $incomingFile
     $target=Join-Path $ArtifactDirectory 'target';$null=New-Item -ItemType Directory -Path $target
     $occupied=Join-Path $target '00000001.Pdf';[IO.File]::WriteAllText($occupied,'foreign fixture');$occupiedHash=(Get-FileHash -LiteralPath $occupied).Hash
     $info=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe')))
     $info.Arguments='--demo';$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
     $info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false'
+    $info.EnvironmentVariables['DOCVIEW_DEMO_INCOMING_DIRECTORY']=$incoming
     $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks})
     Wait {($script:handle=Window 'DocView.MainWindow') -ne 0} 'main window ready'
@@ -89,6 +100,28 @@ try{
         Wait {($script:handle=Window $feature[2]) -ne 0} ('actual feature opened '+$feature[2])
         Act 'invoke' $feature[3];Wait {(Window $feature[2]) -eq 0} ('actual feature closed '+$feature[2])
     }
+    Menu 'Menu.Folder' 'Menu.DiskFolder'
+    Wait {($script:handle=Window 'B17.Incoming') -ne 0} 'incoming view opened from main menu'
+    Wait {(Find 'B17.Status').Current.Name -eq 'Файлы: 1.'} 'one private incoming file listed'
+    Step 'select exact incoming row'
+    $rows=@((Find 'B17.Files').FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::DataItem)))
+    if($rows.Count -ne 1){throw 'Incoming row is ambiguous'}
+    $rows[0].GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Act 'invoke' 'B17.Import'
+    Wait {($script:handle=Window 'Save.New.Window') -ne 0} 'actual B13 requisites capture opened'
+    Wait {(Find 'Save.New.NoNumber').Current.IsEnabled} 'requisites initialization completed'
+    Act 'toggle' 'Save.New.NoNumber';Step 'select explicit fixture person'
+    $null=& "$tools\Invoke-DocViewUi.ps1" -Action select -ProcessId $process.Id -WindowHandle $script:handle -Name 'Тестовый отправитель' -ControlType ListItem -TimeoutSeconds 8
+    Act 'invoke' 'Save.New.Accept';Wait {(Window 'Save.Warnings.Window') -ne 0} 'current requisites warnings opened'
+    $saveHandle=$script:handle;$script:handle=Window 'Save.Warnings.Window';Act 'invoke' 'Save.Warnings.Accept';$script:handle=$saveHandle
+    Wait {-not (Find 'Save.New.Back').Current.IsOffscreen} 'requisites accepted without saving'
+    if(($pick=Find 'Save.New.PickSource') -and -not $pick.Current.IsOffscreen){throw 'Captured source can be substituted'}
+    Act 'invoke' 'Save.New.Accept';Wait {(Window 'Save.New.Window') -eq 0} 'actual capture window closed before submission receipt'
+    $script:handle=Window 'B17.Incoming'
+    Wait {(Find 'B17.Status').Current.Name -eq 'Приём файлов подтверждён владельцем сохранения.'} 'original B13 save confirmed'
+    if((Find 'B17.Import').Current.IsEnabled -or -not (Find 'B17.NewImport').Current.IsEnabled){throw 'Accepted import permits ordinary replay'}
+    if((Get-FileHash -LiteralPath $incomingFile).Hash -ne $originalHash){throw 'Incoming original changed'}
+    Act 'invoke' 'B17.Close';Wait {(Window 'B17.Incoming') -eq 0} 'incoming view and runtime drained'
     $script:handle=Window 'DocView.MainWindow'
     Step 'open mail child for parent shutdown';(Find 'Menu.Send').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     (Find 'Menu.Email').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -96,7 +129,7 @@ try{
     Act 'close' ''
     Step 'normal main process exit';if(-not $process.WaitForExit(20000) -or $process.ExitCode -ne 0){throw 'Main process did not exit normally'}
     if((Get-FileHash -LiteralPath $fixture).Hash -ne $originalHash -or (Get-FileHash -LiteralPath $occupied).Hash -ne $occupiedHash){throw 'Original or collision target changed'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;NativeExitCode=$process.ExitCode;MainMenu=$true;ReasonRefused=$true;PublishedFiles=$published.Count;OriginalAndCollisionPreserved=$true;ActualOutputClosed=$true;ActualFeatureCloses=$featureChecks.Count;ParentDrainedMailChild=$true;SimulatedTransports=$true;SqlWrites=0})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$true;NativeExitCode=$process.ExitCode;MainMenu=$true;ReasonRefused=$true;PublishedFiles=$published.Count;OriginalAndCollisionPreserved=$true;ActualOutputClosed=$true;ActualFeatureCloses=$featureChecks.Count;ActualIncomingB13Save=$true;IncomingReplayDisabled=$true;ParentDrainedMailChild=$true;SimulatedTransports=$true;SqlWrites=0})
 }catch{
     Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Success=$false;FailureType=$_.Exception.GetType().Name;Step=$script:version});throw
 }finally{if($process){if(-not $process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}}

@@ -122,7 +122,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
 
     /// <summary>Owns one bounded asynchronous producer/response consumer; EOF and actual zero exit confirm the result.</summary>
     private async Task<T> RunAsync<T>(string mode, Func<Stream, CancellationToken, Task> write, Func<Stream, CancellationToken, Task<T>> read,
-        TimeSpan timeout, CancellationToken token)
+        TimeSpan timeout, CancellationToken token, Action<Process>? onStarted = null)
     {
         using var limit = new CancellationTokenSource(timeout); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed";
@@ -143,6 +143,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             linked.Token.ThrowIfCancellationRequested(); started = process.Start();
             if (!started) throw new InvalidOperationException("Editing worker did not start.");
             job = new(process);
+            onStarted?.Invoke(process);
             await write(process.StandardInput.BaseStream, linked.Token).ConfigureAwait(false);
             await process.StandardInput.BaseStream.FlushAsync(linked.Token).ConfigureAwait(false);
             process.StandardInput.Close();

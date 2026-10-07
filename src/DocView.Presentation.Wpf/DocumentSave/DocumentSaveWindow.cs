@@ -55,8 +55,9 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         foreach (var button in new[] { recovery, accept, cancel }) { button.Margin = new Thickness(5, 0, 0, 0); button.Padding = new Thickness(7, 4, 7, 4); actions.Children.Add(button); }
         accept.Click += async (_, _) =>
         {
-            if (model.State == DocumentSaveDialogState.Completed) { Close(); return; }
+            if (model.State is DocumentSaveDialogState.Completed or DocumentSaveDialogState.Captured) { Close(); return; }
             if (model.RequisitesAccepted) await model.SaveCommand.ExecuteAsync(); else await model.ReviewRequisitesCommand.ExecuteAsync();
+            if (model.State == DocumentSaveDialogState.Captured) Close();
         };
         recovery.Command = model.RecoverCommand; footer.Children.Add(status);
         Id(accept, "Accept"); Id(cancel, "Cancel"); Id(recovery, "Recover"); Id(status, "Status");

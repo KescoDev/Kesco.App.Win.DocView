@@ -169,6 +169,8 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
             Set(DocumentSaveDialogState.ReconciliationRequired, "Источник результата не подтверждён."); return;
         }
         Result = result;
+        if (result.CleanupRequired)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Результат сохранения получен. Освобождение рабочих файлов не завершено; повторите проверку."); return; }
         if (result.IsComplete)
         { Set(DocumentSaveDialogState.Completed, result.FollowUpIssues.IsEmpty ? "Изображение сохранено." : "Изображение сохранено. Дополнительные действия завершены не полностью."); return; }
         if (recovering && result.Outcome == DocumentSaveOutcome.NotStarted && result.Phase == DocumentSavePhase.Accepted ||

@@ -54,6 +54,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     // Protects file ownership, retained-byte accounting and unused picker registrations; no IO runs under this lock.
     private readonly object resourcesSync = new();
     private readonly Dictionary<Guid, string> selections = [];
+    private readonly Dictionary<Guid, (FileStream Source, string Format)> heldSelections = [];
     private readonly Dictionary<Guid, PrivateArtifactCleanupRequest> targets = [];
     private readonly Dictionary<Guid, ArtifactLease> leases = [];
     private long retainedBytes;
@@ -92,11 +93,28 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         lock (resourcesSync)
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
-            if (selections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
+            if (selections.Count + heldSelections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
             var id = Guid.NewGuid(); selections.Add(id, Path.GetFullPath(path)); return new(this, id);
         }
     }
-    internal void RemoveSelection(Guid id) { lock (resourcesSync) selections.Remove(id); }
+    internal void RemoveSelection(Guid id) { lock (resourcesSync) { selections.Remove(id); heldSelections.Remove(id); } }
+
+    /// <summary>Registers a borrowed read-only Windows file handle for one native import without reopening a source pathname.</summary>
+    /// <remarks>Caller owns the stream and keeps it open without concurrent reads/seeks through awaited preparation.
+    /// Registration consumes the existing sixteen-selection budget and grants no archive or deletion authority.</remarks>
+    public EditingImportChoice RegisterHeldImport(FileStream source, string format)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        if (!source.CanRead || source.CanWrite || !source.CanSeek || !NativeSourceFormat.IsSupported(format))
+            throw new ArgumentException("A supported read-only held file is required.");
+        lock (resourcesSync)
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+            if (selections.Count + heldSelections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
+            var id = Guid.NewGuid(); heldSelections.Add(id, (source, format)); return new(this, id);
+        }
+    }
 
     /// <inheritdoc />
     public Task<IEditingArtifactLease> OpenSourceAsync(DocumentEditingAccess access, CancellationToken token)
@@ -213,13 +231,16 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         ArgumentNullException.ThrowIfNull(selection);
         return RunPreparationAsync(async ct =>
         {
-            string path;
+            string? path = null; (FileStream Source, string Format)? held = null;
             lock (resourcesSync)
             {
-                if (!selections.Remove(selection.Id, out var captured)) throw new DocumentContentException("Выбор файла импорта больше недоступен.");
-                path = captured;
+                if (heldSelections.Remove(selection.Id, out var capturedHold)) held = capturedHold;
+                else if (selections.Remove(selection.Id, out var captured)) path = captured;
+                else throw new DocumentContentException("Выбор файла импорта больше недоступен.");
             }
-            return await PrepareOneAsync(path, Format(path), null, 0, ct).ConfigureAwait(false);
+            return held is { } value
+                ? await PrepareOneAsync(string.Empty, value.Format, value.Source.Length, 0, ct, heldSource: value.Source).ConfigureAwait(false)
+                : await PrepareOneAsync(path!, Format(path!), null, 0, ct).ConfigureAwait(false);
         }, token);
     }
 
@@ -308,7 +329,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     }
 
     /// <summary>Registers private ownership before dispatch; retains a file only after a complete verified worker receipt.</summary>
-    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token, string? expectedSha256 = null)
+    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token, string? expectedSha256 = null, FileStream? heldSource = null)
     {
         var id = Guid.NewGuid(); var target = new PrivateArtifactCleanupRequest(workspace, id, format);
         string preparedPath = PrivateArtifactCleanupProtocol.Resolve(target); bool transferred = false; FileStream? guard = null;
@@ -319,7 +340,9 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         try
         {
-            var result = await worker.PrepareAsync(new(path, preparedPath, expectedBytes, format, expectedPages), token).ConfigureAwait(false);
+            var result = heldSource is null
+                ? await worker.PrepareAsync(new(path, preparedPath, expectedBytes, format, expectedPages), token).ConfigureAwait(false)
+                : await worker.PrepareHeldAsync(heldSource, preparedPath, format, expectedBytes!.Value, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if (result.Format != format || expectedBytes is { } bytes && result.Bytes != bytes || expectedPages > 0 && result.Pages.Length != expectedPages)
                 throw new InvalidDataException("Inconsistent working-copy receipt.");
@@ -392,7 +415,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         {
             // Stamp decodes have no artifact reader; still observe their process exit before disposing provider lifetime.
             await renderingGate.WaitAsync().ConfigureAwait(false); renderingGate.Release();
-            ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); owned = leases.Values.ToArray(); }
+            ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); heldSelections.Clear(); owned = leases.Values.ToArray(); }
             foreach (var lease in owned)
             {
                 try { await lease.DisposeAsync().ConfigureAwait(false); }

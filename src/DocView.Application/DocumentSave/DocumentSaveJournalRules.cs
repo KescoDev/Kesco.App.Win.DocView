@@ -20,7 +20,7 @@ public static class DocumentSaveJournalRules
         bool staged = entry.Phase is DocumentSavePhase.Staged || MayHaveDispatched(entry);
         bool returned = entry.Phase is DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
             DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
-        if (entry.OperationId == Guid.Empty || entry.Revision < 0 || entry.ActorId <= 0 || entry.ArchiveId <= 0 ||
+        if (!DocumentSaveAcquisitionCorrelation.Valid(entry.AcquisitionFingerprint) || entry.OperationId == Guid.Empty || entry.Revision < 0 || entry.ActorId <= 0 || entry.ArchiveId <= 0 ||
             !Enum.IsDefined(entry.Mode) || !Enum.IsDefined(entry.Phase) || !Enum.IsDefined(entry.Backend) || entry.ExpectedImage is null ||
             entry.TargetDocumentId is <= 0 || entry.TargetImageId is <= 0 ||
             (entry.Mode == DocumentSaveMode.NewDocument ? entry.TargetDocumentId is not null : entry.TargetDocumentId is null) ||
@@ -91,7 +91,7 @@ public static class DocumentSaveJournalRules
             _ => false
         };
         if (!allowed || before.OperationId != next.OperationId || next.Revision != checked(before.Revision + 1) ||
-            before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
+            before.AcquisitionFingerprint != next.AcquisitionFingerprint || before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
             before.ArchiveId != next.ArchiveId || before.TargetDocumentId != next.TargetDocumentId ||
             before.TargetImageId != next.TargetImageId || before.Required != next.Required ||
             (before.Completed & ~next.Completed) != 0 ||

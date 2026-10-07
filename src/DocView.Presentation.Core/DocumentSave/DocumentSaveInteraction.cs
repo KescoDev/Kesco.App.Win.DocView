@@ -48,5 +48,7 @@ public enum DocumentSaveDialogState
     /// <summary>Expected backend, physical content and all required steps are confirmed.</summary>
     Completed,
     /// <summary>Owner cancellation and command/source-registration drain completed.</summary>
-    Closed
+    Closed,
+    /// <summary>Requisites were captured for an outer acquisition owner; no file save was submitted by this dialog.</summary>
+    Captured
 }

@@ -212,6 +212,8 @@ public sealed record DocumentSaveResult(Guid OperationId, DocumentSaveOutcome Ou
     DocumentSaveIdentities? Identities, DocumentSaveRequiredSteps Required, DocumentSaveRequiredSteps Completed,
     DocumentSaveIssue Issue, ImmutableArray<DocumentSaveIssue> FollowUpIssues)
 {
+    /// <summary>Confirmed business outcome does not prove release; true retains the original owner for explicit cleanup/recovery.</summary>
+    public bool CleanupRequired { get; init; }
     /// <summary>Explicit provenance, pinned at admission and preserved in recovery.</summary>
     public DocumentSaveBackend Backend { get; init; }
     /// <summary>All required steps and physical content are confirmed; optional follow-up errors do not undo this fact.</summary>

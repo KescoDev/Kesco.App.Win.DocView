@@ -87,9 +87,9 @@ Shared main-window composition owns up to five optional feature windows and
 awaits actual `Closed` before disposing dependencies. Demo composition connects
 A's mail, print, correspondence and fax factories through real main-menu entries;
 titles explicitly identify the test mode. These use private synthetic transport
-contexts, never native archive IDs. Missing native dependencies and incoming-save
-composition remain disabled. This does not constitute connected acquisition/fax
-save acceptance.
+contexts, never native archive IDs. Missing native dependencies remain disabled.
+The later incoming-file checkpoint below adds actual B13 save composition in the
+private simulator archive; native acquisition/fax save acceptance remains separate.
 
 Current Release WPF/helper build: zero warnings/errors. Focused formatting and
 verification passed for changed Infrastructure/WPF/test C# files. A separate
@@ -121,9 +121,9 @@ GUI evidence under unchanged Local session lease and retained-job supervision:
   or appends PDF Keywords. This package does not implement that native writer or
   enable archive release. A successful local output has no archive audit/mark.
 * The held incoming-file stream -> existing B13 registered-source preparation,
-  actual capture/requisites review and correlated recovery consumer is still
-  implementation work. Reopening `FileStream.Name` or inventing a second save
-  store is not an acceptable substitute. Fax association and print Return need
+  actual capture/requisites review and correlated recovery consumer are implemented
+  and verified below. Native restart authority and recovery selection in the
+  main incoming view remain separate work. Fax association and print Return need
   their exact B13 capture/receipt as described in A's integration request.
 * Full merge inventory/execution and native document/form delete remain gated by
   original master/server effects; no guessed procedure or extra read/write
@@ -131,10 +131,41 @@ GUI evidence under unchanged Local session lease and retained-job supervision:
   these operations.
 * Output preference persistence remains disabled as in legacy's inactive
   `UseParametersToSave`; no dormant SQL settings workflow was revived.
-* A correction `2c02b540d599e7bebb695ae05d3bc891da826570` is published, but no
-  coordinator acceptance is present in the observed refs. Do not merge it as an
-  accepted integration or close the combined handoff yet. Earlier A `b7fa8e1`
-  remains CHANGES_REQUESTED; its existing merge history is retained.
+* Coordinator accepted A correction `2c02b540d599e7bebb695ae05d3bc891da826570`.
+  Exact accepted commit was merged as `f77fcacf36f566853af4008391eb2218b2a67ced`;
+  earlier history is retained. This acceptance does not open native transport gates.
 
 Registry rows retain InProgress. This is a verified implementation checkpoint,
 not completion of B13/B14 or the final combined integration.
+
+### Held-file acquisition and cleanup checkpoint — 2026-10-08
+
+Incoming-file composition borrows the original held FileStream into the existing
+bounded preparation worker. The worker duplicates the exact object handle; async
+handles use ReOpenFile on that held object, never a pathname. Five native TIFF/PDF
+regressions passed, including renamed/replaced paths, sync/async handles, malformed
+bytes, one-shot registration and caller ownership (`held-import-final.trx`).
+
+SingleFileAcquisitionSaveConsumer uses the existing requisites view in capture-only
+mode, then submits once through B13. Its immutable acquisition fingerprint binds
+actor, backend, intent and ordered source/target capture in the original journal.
+Reconciliation after owner/runtime restart uses that journal and original probe,
+without reopening source names or creating a second save store. Multi-file merge
+refuses before dispatch. A completed save with retained cleanup reports delivery
+Unknown/CleanupFailed until original cleanup succeeds; business commit is preserved.
+Ordinary B13 save/completion views also retain reconciliation while cleanup remains.
+
+`b13-cleanup-owner-final.trx`: **39 PASS**, covering save ownership, dispatch,
+desktop recovery and acquisition. Acquisition includes actual capture-only review,
+lost reply, rejected actor/version/backend and a locked staging file released after
+runtime restart; exactly one publication and unchanged source hashes. Earlier
+`accepted-a-b13-bridge.trx`: **151 PASS** for accepted A regressions, delivery bridge,
+held native imports and B13 ownership/recovery; these runs overlap and are not summed.
+
+Main-menu GUI proof `docview-b-incoming-connected-24be7087aa8b412786c1e31aa77f5ac9`
+opens a folder, selects one file, reviews requisites and actually saves through B13.
+Repeat import is disabled after success; original hash is unchanged. Local output
+reason/collision checks and feature-window/parent drain also pass, actual exit zero.
+The demo incoming window owns a private per-window runtime and in-memory delivery
+journal: this GUI proof does **not** establish app-restart recovery selection or
+native archive/device acceptance. Evidence stays under TEMP, outside Git.

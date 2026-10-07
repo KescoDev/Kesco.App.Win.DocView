@@ -1,0 +1,146 @@
+using System.Security.Cryptography;
+using DocView.Application;
+using DocView.Domain;
+using DocView.ImagingFixtures;
+using DocView.Infrastructure;
+using DocView.Presentation.Core;
+using System.Collections.Immutable;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Tests;
+
+/// <summary>Real held native bytes, existing B13 durable store and private archive; no shared fixtures or SQL.</summary>
+[Collection("Decoder processes")]
+public sealed class DocumentSaveAcquisitionTests
+{
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(bool lostReply, bool cleanupBlocked)
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var token = limit.Token;
+        string scope = Guid.NewGuid().ToString("N"), temporary = Path.GetTempPath();
+        string incoming = Path.Combine(temporary, "docview-incoming-" + scope);
+        string attempts = Path.Combine(temporary, "docview-delivery-" + scope);
+        string archive = Path.Combine(temporary, "docview-save-archive-" + scope);
+        using var lockedStage = new StageLock();
+        Directory.CreateDirectory(incoming); Directory.CreateDirectory(attempts);
+        string path = Path.Combine(incoming, "source.tif"); FixtureCorpus.WriteTiff(path, 64, 96, 2);
+        byte[] originalHash = SHA256.HashData(await File.ReadAllBytesAsync(path, token));
+        int publications = 0, reviews = 0;
+        var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
+            Path.Combine(temporary, "docview-editing-" + scope), archive, 1, 1,
+            new(true, [new(1, true, false, [])], [1], [1]), Path.Combine(temporary, "docview-save-simulator-" + scope),
+            Path.Combine(temporary, "docview-save-journal-" + scope), Path.Combine(temporary, "docview-save-artifacts-" + scope))
+        {
+            Fault = (point, _, _) =>
+            {
+                if (point == StandSaveFaultPoint.CatalogPublished)
+                { publications++; if (lostReply) throw new IOException("Injected reply loss."); }
+                if (point == StandSaveFaultPoint.PersonsPublished && cleanupBlocked)
+                    lockedStage.Hold(Directory.GetFiles(Path.Combine(archive, "Temp"), "*.TIF").Single());
+                return Task.CompletedTask;
+            }
+        };
+        AcquisitionRequest capture; using var diagnostics = new SafeDiagnostics();
+        var sourceId = Guid.NewGuid();
+        await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, diagnostics, token))
+        await using (var source = new DirectoryIncomingFileSource(incoming, IncomingFolderKind.SystemFolder, sourceId))
+        await using (var delivery = new DeliveryCoordinator(new FileDeliveryAttemptStore(attempts)))
+        {
+            var file = Assert.Single((await source.ListAsync(null, token)).Items);
+            capture = new(Guid.NewGuid(), 1, AcquisitionMode.NewDocument, null, [file]);
+            var consumer = new SingleFileAcquisitionSaveConsumer(runtime.Artifacts, runtime.Saves, 1, DocumentSaveBackend.SimulatorArchive,
+                async (request, held, cancellation) =>
+                {
+                    reviews++;
+                    var input = new DocumentPropertyDraft(new(1, "", "", new(2026, 10, 5), false, ""), false, true, [1]);
+                    var services = new DocumentSaveDialogServices(runtime.CreationTypes)
+                    { CaptureSource = new(request.IntentId, held, EditingOutputFormat.Tiff) };
+                    await using var model = new DocumentSaveViewModel(runtime.CreationReview, runtime.Saves, new ReviewInteraction(),
+                        1, 1, runtime.Context, DocumentSaveBackend.SimulatorArchive, input, services, NullLogger<DocumentSaveViewModel>.Instance);
+                    await model.LoadDefaultsCommand.ExecuteAsync().WaitAsync(cancellation);
+                    await model.RefreshTypeCommand.ExecuteAsync().WaitAsync(cancellation);
+                    model.UpdateInput(input);
+                    await model.ReviewRequisitesCommand.ExecuteAsync().WaitAsync(cancellation);
+                    Assert.True(model.RequisitesAccepted, model.Status);
+                    await model.SaveCommand.ExecuteAsync().WaitAsync(cancellation);
+                    Assert.Equal(DocumentSaveDialogState.Captured, model.State); Assert.Null(model.Result);
+                    Assert.Equal(0, publications); Assert.NotNull(model.CapturedRequest);
+                    Assert.Equal(request.IntentId, model.CapturedRequest.OperationId); Assert.Equal(held, model.CapturedRequest.Source);
+                    return model.CapturedRequest;
+                });
+            var workflow = new AcquisitionWorkflow(source, consumer, delivery);
+            var first = await workflow.ImportAsync(capture, token);
+            Assert.True(first.State == (lostReply || cleanupBlocked ? DeliveryState.Unknown : DeliveryState.Accepted), $"State={first.State}; Issue={first.Issue}; Reviews={reviews}; Publications={publications}; {string.Join(';', diagnostics.Values)}");
+            if (cleanupBlocked) Assert.Equal(DeliveryIssue.CleanupFailed, first.Issue);
+            Assert.True(first.IsValidFor(capture.IntentId));
+            var repeated = await workflow.ImportAsync(capture, token);
+            Assert.Equal(first.State, repeated.State); Assert.Equal(1, reviews); Assert.Equal(1, publications);
+            lockedStage.Dispose();
+        }
+
+        // Original name becomes unavailable. Restarted recovery must use only the original B13 journal/probe.
+        string moved = path + ".retained"; File.Move(path, moved);
+        await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, NullLoggerFactory.Instance, token))
+        await using (var source = new DirectoryIncomingFileSource(incoming, IncomingFolderKind.SystemFolder, sourceId))
+        await using (var delivery = new DeliveryCoordinator(new FileDeliveryAttemptStore(attempts)))
+        {
+            var consumer = new SingleFileAcquisitionSaveConsumer(runtime.Artifacts, runtime.Saves, 1, DocumentSaveBackend.SimulatorArchive,
+                (_, _, _) => throw new InvalidOperationException("Recovery must not review or import again."));
+            var changed = capture with { Files = [capture.Files[0] with { Version = "changed" }] };
+            Assert.Equal(DeliveryState.Unknown, (await consumer.ReconcileAsync(changed, token)).State);
+            Assert.Equal(DeliveryState.Unknown, (await consumer.ReconcileAsync(capture with { ActorId = 2 }, token)).State);
+            var native = new SingleFileAcquisitionSaveConsumer(runtime.Artifacts, runtime.Saves, 1, DocumentSaveBackend.NativeArchive,
+                (_, _, _) => throw new InvalidOperationException());
+            Assert.Equal(DeliveryState.Unknown, (await native.ReconcileAsync(capture, token)).State);
+            if (lostReply)
+            {
+                Assert.Equal(DeliveryState.Unknown, (await consumer.ReconcileAsync(capture, token)).State);
+                var review = await runtime.Saves.ReadCompletionAsync(capture.IntentId, token);
+                var finished = await runtime.Saves.ContinueCompletionAsync(new(Guid.NewGuid(), review, []), token);
+                Assert.True(finished.IsComplete); Assert.False(finished.CanCheckpointNativeSource);
+            }
+            var recovered = await new AcquisitionWorkflow(source, consumer, delivery).ReconcileAsync(capture, token);
+            Assert.Equal(DeliveryState.Accepted, recovered.State); Assert.Equal(DeliveryIssue.None, recovered.Issue);
+            Assert.True(recovered.IsValidFor(capture.IntentId));
+            Assert.Equal(1, publications); Assert.Equal(1, reviews);
+            var journal = new ProcessDocumentSaveJournal(options.WorkerExecutable, NullLogger<ProcessDocumentSaveJournal>.Instance, options.JournalRoot);
+            var entry = await journal.ReadAsync(capture.IntentId, token);
+            Assert.Equal(DocumentSaveAcquisitionCorrelation.Fingerprint(capture), entry!.AcquisitionFingerprint);
+            Assert.Equal(DocumentSavePhase.Completed, entry.Phase);
+        }
+        using var retained = new FileStream(moved, FileMode.Open, FileAccess.Read, FileShare.None);
+        Assert.Equal(originalHash, await SHA256.HashDataAsync(retained, token));
+        // Private durable catalog/journal/evidence deliberately retained, never committed or recursively erased.
+    }
+
+    private sealed class SafeDiagnostics : ILoggerFactory, ILogger
+    {
+        public List<string> Values { get; } = [];
+        public ILogger CreateLogger(string categoryName) => this;
+        public void AddProvider(ILoggerProvider provider) => throw new NotSupportedException();
+        public void Dispose() { }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel level) => true;
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (id.Id is not (2302 or 2303) || state is not IEnumerable<KeyValuePair<string, object?>> fields) return;
+            lock (Values) foreach (var field in fields)
+                if (field.Value is Enum || field.Key == "ExceptionType") Values.Add($"{field.Key}={field.Value}");
+        }
+    }
+    private sealed class ReviewInteraction : IDocumentSaveInteraction
+    {
+        public Task<DocumentSavePickedSource?> PickSourceAsync(CancellationToken token) => throw new InvalidOperationException("Captured input cannot be substituted.");
+        public Task<bool> ConfirmAsync(ImmutableArray<DocumentPropertyIssue> warnings, CancellationToken token) => Task.FromResult(true);
+    }
+    private sealed class StageLock : IDisposable
+    {
+        private FileStream? stream;
+        public void Hold(string path) => stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        public void Dispose() { stream?.Dispose(); stream = null; }
+    }
+}

@@ -38,8 +38,8 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         if (original is not null && original.OperationId != operationId) throw new ArgumentException("Original save identity differs.");
         this.original = original; Result = original;
-        State = original is null ? DocumentSaveDialogState.Editing : original.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired;
-        Status = original?.IsComplete == true ? "Документ сохранён; обязательные действия завершены." : saves.CanContinueCompletion ? "Проверьте незавершённые действия сохранения." :
+        State = original is null ? DocumentSaveDialogState.Editing : original.IsComplete && !original.CleanupRequired ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired;
+        Status = original?.CleanupRequired == true ? "Проверьте освобождение рабочих файлов сохранения." : original?.IsComplete == true ? "Документ сохранён; обязательные действия завершены." : saves.CanContinueCompletion ? "Проверьте незавершённые действия сохранения." :
             "Доступна проверка результата. Завершение действий для этого провайдера недоступно.";
         ReviewCommand = new((_, token) => ReviewAsync(token), logger, _ => !closing && !IsBusy && saves.CanContinueCompletion);
         ContinueCommand = new((_, token) => ContinueAsync(token), logger, _ => !closing && !IsBusy &&
@@ -190,8 +190,8 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
             Result is { } prior && (prior.Identities is not null && result.Identities != prior.Identities || (result.Completed & prior.Completed) != prior.Completed))
             throw new InvalidDataException("Completion escaped original save provenance.");
         Result = result; Review = null; HasCurrentResult = true;
-        Set(result.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
-            result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
+        Set(result.IsComplete && !result.CleanupRequired ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
+            result.CleanupRequired ? "Проверьте освобождение рабочих файлов сохранения." : result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
                 "Сохранение завершено частично или не подтверждено. Проверьте результат и оставшиеся действия.");
         return true;
     }

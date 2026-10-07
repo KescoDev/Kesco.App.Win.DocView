@@ -28,16 +28,34 @@ public sealed class SourcePreparationDecoder : IDisposable
     public void Prepare(SourcePreparationRequest request, Action<SourcePreparationReply> publish)
     {
         ObjectDisposedException.ThrowIf(disposed, this); SourcePreparationProtocol.Validate(request);
+        using var original = File.Open(request.SourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        PrepareCore(request, original, publish, checkSourceExtension: true);
+    }
+
+    /// <summary>Copies the worker-owned duplicate without reopening the original by filename.</summary>
+    /// <remarks>The host owns the stream. Only the registered private output is created/deleted here;
+    /// native inspection, bounded copying and receipts are identical to path-based preparation.</remarks>
+    public void PrepareHeld(HeldSourcePreparationRequest request, FileStream original, Action<SourcePreparationReply> publish)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); request.Validate();
+        if (!original.CanRead || !original.CanSeek || original.CanWrite) throw new ArgumentException("Read-only held source required.");
+        // SourcePath is unused by the shared core; no original pathname exists in this protocol.
+        var metadata = new SourcePreparationRequest(string.Empty, request.PreparedPath, request.Bytes, request.Format);
+        original.Position = 0;
+        PrepareCore(metadata, original, publish, checkSourceExtension: false);
+    }
+
+    private void PrepareCore(SourcePreparationRequest request, FileStream original, Action<SourcePreparationReply> publish, bool checkSourceExtension)
+    {
         ArgumentNullException.ThrowIfNull(publish); bool created = false;
         try
         {
-            using var original = File.Open(request.SourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             long bytes = original.Length;
             if (bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes || request.ExpectedBytes is { } expected && expected != bytes)
                 throw new FileMetadataMismatchException();
             string format = InspectFormat(original);
             if (request.ExpectedFormat is { } declared && declared != format || !HasExtension(request.PreparedPath, format) ||
-                !HasExtension(request.SourcePath, format)) throw new FileMetadataMismatchException();
+                checkSourceExtension && !HasExtension(request.SourcePath, format)) throw new FileMetadataMismatchException();
             original.Position = 0; string hash;
             Directory.CreateDirectory(Path.GetDirectoryName(request.PreparedPath)!);
             using (var output = new FileStream(request.PreparedPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.SequentialScan))

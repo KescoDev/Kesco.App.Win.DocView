@@ -2,17 +2,20 @@ using System.Collections.Immutable;
 using System.Windows;
 using DocView.Domain;
 using DocView.Simulation;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Explicit --demo shell entries for A's independently simulated transports; never constructed for native startup.</summary>
 /// <remarks>All captures belong to this private synthetic context and never use the active archive selection.
-/// Titles state simulation; no mailbox, printer, fax server, archive write or B13 save callback is supplied.
+/// Titles state simulation; no native mailbox, printer, fax server or archive authority is supplied.
 /// Real finished producer bindings are separately verified and must replace synthetic preparation only with
-/// configured native transport/audit authority. Scanner/folder import remains unavailable until its B13 consumer.</remarks>
+/// configured native transport/audit authority. Folder import uses held-file preparation and actual B13 save
+/// in a private simulator archive; scanner hardware remains unavailable.</remarks>
 internal static class DemoFeatureEntryComposition
 {
-    internal static FeatureEntryPoints Create() => new(Mail: Mail, Print: Print, Fax: Fax,
+    internal static FeatureEntryPoints Create(ILoggerFactory logging) => new(Mail: Mail, Print: Print, Fax: Fax,
+        Incoming: owner => new DemoIncomingDesktop(owner, logging).CreateWindow(),
         MailHistory: owner => Label(MailFeatureFactory.CreateHistory(owner, 1, 1, new SimulatedMailConversations())));
 
     private static Window Mail(Window owner)

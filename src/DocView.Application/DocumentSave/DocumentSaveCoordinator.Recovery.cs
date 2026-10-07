@@ -8,12 +8,16 @@ public sealed partial class DocumentSaveCoordinator
     /// <summary>Probes durable identities and content without reconstructing PII-bearing user input or replaying writes.</summary>
     /// <remarks>Lost new identities require explicit reconciliation outside this API. Missing required metadata/persons
     /// need a fresh current review in a separately assigned finalization action; restart cannot guess those values.</remarks>
-    private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token)
+    private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token, AcquisitionRecoveryCapture? acquisition = null)
     {
         var entry = await journal.ReadAsync(operationId, token).ConfigureAwait(false);
         if (entry is null) return MissingJournal(operationId);
         DocumentSaveJournalRules.Validate(entry);
-        if (entry.Phase == DocumentSavePhase.Aborted) return FromEntry(entry, DocumentSaveIssue.None);
+        if (acquisition is not null && (entry.ActorId != acquisition.ActorId || entry.Backend != acquisition.Backend ||
+            entry.AcquisitionFingerprint != acquisition.Fingerprint))
+            return MissingJournal(operationId) with { Issue = DocumentSaveIssue.Denied };
+        if (entry.Phase == DocumentSavePhase.Aborted)
+            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false) };
         if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)
             return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
         try
@@ -41,8 +45,8 @@ public sealed partial class DocumentSaveCoordinator
                     entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
                 }
             }
-            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
-            return FromEntry(entry, DocumentSaveIssue.None);
+            bool cleanupRequired = !await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
+            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
         }
         catch (Exception error)
         {
