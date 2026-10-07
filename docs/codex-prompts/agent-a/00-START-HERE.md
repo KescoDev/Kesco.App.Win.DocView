@@ -1,11 +1,23 @@
 # Agent A — START HERE
 
-Текущее задание остаётся **A-DEV-05 (включая A-DEV-04)**, ветка `codex/agent-a-development`.
-Пакет опубликован в `3f5109fb3c42ecb6d04c7a6fde50ecf653518859`; [review 07.10.2026](../../audits/agent-a-desktop-review-2026-10-07.md) выполнен по исходникам.
+Текущее задание остаётся **A-DEV-05 (включая A-DEV-04)**, ветка
+`codex/agent-a-development`.
 
-**Выполнить [единый follow-up R1/E1](../../tasks/agent-a-desktop-review-followup.md):** исправить проверку занятости/выхода процессов в собственном validation wrapper и предоставить безопасные доступные материалы уже выполненных прогонов. Это продолжение текущего пакета, не новое функциональное задание. Полный suite2169 и прежние GUI matrices не повторять; focused guard regression и доставка evidence.
+Candidate `ae87bf881f8a32af6e83122bd80bb6aea144917d` проверен:
+[A05-R1 и доставка A05-E1 закрыты](../../audits/agent-a-desktop-followup-review-2026-10-07.md).
+Полная визуальная приёмка не выдана из-за одного реально видимого противоречия
+child combo2/footer3.
 
-[Исходное задание](../../tasks/agent-a-desktop-completion-8h.md) · [общий стенд](../../tasks/desktop-night-coordination-2026-10-06.md) · [ownership revision5](../../tasks/ui-parity-initial-whitelist.json).
-31 View Б и LegacyParityVisuals/CommandIcons неизменны. Новую функциональность/production/native/B14/browser activation не начинать. Product source review не означает runtime/visual acceptance.
+Выполнить [узкий follow-up A05-V1](../../tasks/agent-a-desktop-visual-consistency-followup.md):
+установить причину и доказать согласованность одной стабильной page revision.
+Это correction текущего пакета, не новый функциональный этап. Сохранить первый
+mismatch; не закрывать его случайным PASS и не повторять full2169/старые GUI
+matrices. Product менять только если narrow diagnosis докажет product defect.
 
-Сохранить handoff04, дополнить handoff05 ответом на R1/E1; ordinary push только своей ветки и remote verification. После этого ждать review всего пакета. Не менять coordinator documents.8 часов — ориентир, не повод растягивать проверки.
+[Исходное задание](../../tasks/agent-a-desktop-completion-8h.md) ·
+[общий стенд](../../tasks/desktop-night-coordination-2026-10-06.md) ·
+[ownership revision5](../../tasks/ui-parity-initial-whitelist.json).
+
+31 View Б, LegacyParityVisuals/CommandIcons, shared supervisor/ACL и production
+gates неизменны. Обновить handoff05, ordinary push только своей ветки и remote
+verification, затем ждать review. Coordinator documents самостоятельно не менять.

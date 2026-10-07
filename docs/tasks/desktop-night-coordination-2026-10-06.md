@@ -26,3 +26,20 @@
 [Review A-DEV-05](../audits/agent-a-desktop-review-2026-10-07.md), A05-R1: после **каждого** захвата общего lease (normal/new/abandoned) до нового GUI/fixture проверить, что нет оставшихся/конфликтующих процессов и операций; невозможно подтвердить — отказ без запуска, продолжать независимую работу. Abandoned flag не является устойчивой историей аварии. После каждого case подтвердить actual exits своих процессов до следующего case и объявления release-success. Не игнорировать отрицательные WaitForExit и не подменять выход успешным возвратом supervisor. Не управлять чужими процессами; общий supervisor и ACL неизменны. Каждый агент правит только свой wrapper/tools scope. Уточнение применяется перед следующим запуском; работа Б по31 формам продолжается, новый этап ему не назначен.
 
 А завершил публикацию пакета; [единый follow-up](agent-a-desktop-review-followup.md) требует исправления wrapper и доставки существующего evidence, без повторного full suite. Текущий пакет не принят целиком, новые формы Б не переданы. Ownership revision5 и production gates неизменны.
+
+
+## Follow-up review 07.10.2026 — A05-V1
+
+Candidate А `ae87bf881f8a32af6e83122bd80bb6aea144917d` проверен: A05-R1 закрыт
+по source review, A05-E1 закрыт как доступная доставка (просмотрены12/12 PNG,
+совпали image/JSON/source hashes). Windows/SQL/GUI координатором не запускались.
+Открыт один узкий blocker: child evidence показывает combo2 и footer3 в одном
+кадре после Page2 assertion. [Correction A05-V1](agent-a-desktop-visual-consistency-followup.md)
+требует causal diagnosis и synchronized revision proof без full-suite/старых
+матриц и без случайного retry-to-PASS. До review этого ответа новый функциональный
+этап А не назначен.
+
+Б продолжает B-UI-04 revision5; remote содержит только coordinator sync, новый
+product/handoff не опубликован. Ownership не меняется. Вся
+`docs/audits/agent-a-desktop-evidence/**` review-only и не входит в
+integration/main, как и screenshot bundles Б.
