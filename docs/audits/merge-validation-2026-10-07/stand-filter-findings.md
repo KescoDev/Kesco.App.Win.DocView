@@ -73,3 +73,20 @@ ProcessChurn then completed with normal launcher exit0, no forced cleanup,
 74 retained instances absent, and StandReleaseSuccess=true. Earlier failed
 receipts remain private and unchanged. This is a validation-tool correction,
 not a product or DB change.
+
+The first UNC GUI attempt was interrupted by the external supervisor at a null
+PowerShell PSBase.StartTime for an observed descendant, before completing the
+scenario. Retained owned instances subsequently exited; no UNC PASS was claimed.
+OwnedProcessIdentity.ps1 now reads handle, start time and executable through typed
+.NET getters, preserving native exceptions instead of null adaptation. Live
+unreadable identities still refuse admission/ownership proof. It does not change
+processes, permissions, fixture writes, deadlines or GUI assertions. Exact tools
+and per-case proof are reported separately from the earlier successful full run.
+
+A typed .NET getter churn attempt itself exposed a Win32Exception. A diagnostic
+attempt without a semantic change completed; it is retained as diagnosis rather
+than treated as a correction. The final reader uses GetProcessTimes and
+QueryFullProcessImageName against the same retained process handle, avoiding
+module enumeration/startup adaptation. A fresh kernel-query churn completed
+normally. The original native getter failure lacked a retained error code, so
+its exact native cause is not asserted. Live unreadable state still fails closed.

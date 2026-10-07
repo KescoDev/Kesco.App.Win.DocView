@@ -49,6 +49,14 @@ two identities and refuses a surviving second child even when its launcher exite
 The new 20-case isolated run and actual ProcessChurn run verify this correction;
 the earlier failed receipts remain unchanged.
 
+OwnedProcessIdentity.ps1 reads creation time and executable path from the retained
+process handle using GetProcessTimes and QueryFullProcessImageName. It avoids
+PowerShell getter adaptation and module enumeration while a child loader starts.
+Unreadable live state still fails closed, with typed failure/native error code
+only. The failed UNC attempt and typed-getter churn failure remain in evidence;
+an unchanged diagnostic PASS alone does not resolve either failure. The final
+kernel-query reader is separately exercised before the affected UNC repeat.
+
 Initialize-ChildConsistencySnapshot.ps1 materializes DemoChildConsistency in the
 ignored merge tools snapshot. Its historical a05-child-band.png is extracted as
 binary from c0f174b58d58478f39f3949fb409777784b650d4, SHA256

@@ -20,6 +20,7 @@ $null=New-Item -ItemType Directory -Path $artifact -Force
 $tools=Join-Path $repositoryRoot 'tools'
 . (Join-Path $tools 'Write-DocViewUiScenarioState.ps1')
 . (Join-Path $tools 'validation/workspace-composition/StandLeaseGuard.ps1')
+. (Join-Path $PSScriptRoot 'OwnedProcessIdentity.ps1')
 if($ScenarioWorker){
     try{
         if($Case -eq 'ProcessChurn'){
@@ -99,16 +100,12 @@ try{
         $identities=[Collections.Generic.List[object]]::new()
         $observations=[Collections.Generic.List[object]]::new()
         $transientExits=[Collections.Generic.List[object]]::new()
-        function Register([Diagnostics.Process]$instance,[string]$kind){
-            # Snapshot native properties before publishing a manifest. PowerShell's adapted
-            # Path/StartTime properties can become null when a short-lived child exits.
-            $null=$instance.PSBase.Handle
+        function Register([Diagnostics.Process]$instance,[string]$kind,$snapshot=$null){
+            # Typed getters preserve native getter failures instead of PowerShell's null adaptation.
             $owned.Add($instance)
             try{
-                $started=$instance.PSBase.StartTime
-                $executable=$instance.PSBase.MainModule.FileName
-                if(-not $started -or -not $executable){throw 'Owned process identity incomplete'}
-                $identities.Add([pscustomobject]@{Id=$instance.Id;StartTimeUtcTicks=$started.ToUniversalTime().Ticks;Executable=$executable;Kind=$kind})
+                if(-not $snapshot){$snapshot=[DocViewValidation.OwnedProcessIdentity]::Read($instance)}
+                $identities.Add([pscustomobject]@{Id=$snapshot.Id;StartTimeUtcTicks=$snapshot.StartTimeUtcTicks;Executable=$snapshot.Executable;Kind=$kind})
             }catch{
                 if(-not $instance.PSBase.HasExited){throw}
                 $transientExits.Add([pscustomobject]@{Id=$instance.Id;Kind=$kind;ActualExited=$true;Reason='ExitedBeforeIdentityCapture'})
@@ -129,13 +126,19 @@ try{
                     if(-not $parent.Count){continue}
                     try{$instance=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId)}catch [ArgumentException]{continue}
                     try{
-                        $null=$instance.PSBase.Handle
-                        $started=$instance.PSBase.StartTime
-                        if(-not $started){if($instance.PSBase.HasExited){$instance.Dispose();continue};throw 'Live child start time unavailable'}
+                        $snapshot=[DocViewValidation.OwnedProcessIdentity]::Read($instance)
                         $parentIdentity=@($identities | Where-Object Id -eq $row.ParentProcessId)[0]
-                        if($started.ToUniversalTime().Ticks -lt $parentIdentity.StartTimeUtcTicks){$instance.Dispose();continue}
-                        Register $instance 'Descendant';$knownIds+= $row.ProcessId;$added=$true
-                    }catch{if(-not $instance.PSBase.HasExited){throw};$instance.Dispose()}
+                        if($snapshot.StartTimeUtcTicks -lt $parentIdentity.StartTimeUtcTicks){$instance.Dispose();continue}
+                        Register $instance 'Descendant' $snapshot;$knownIds+= $row.ProcessId;$added=$true
+                    }catch{
+                        $nativeFailure=$_.Exception.InnerException
+                        Write-DocViewScenarioJson (Join-Path $caseDirectory 'identity-read-failure.json') ([pscustomobject]@{
+                            FailureType=$_.Exception.GetType().Name;NativeFailureType=if($nativeFailure){$nativeFailure.GetType().Name}else{$null};
+                            NativeErrorCode=if($nativeFailure -is [ComponentModel.Win32Exception]){$nativeFailure.NativeErrorCode}else{$null};
+                            NativeGetter=if($nativeFailure -and $nativeFailure.StackTrace -match 'MainModule|GetModuleInfos'){'Module'}elseif($nativeFailure -and $nativeFailure.StackTrace -match 'StartTime'){'StartTime'}else{'KernelIdentity'};
+                            ActualExited=$instance.PSBase.HasExited})
+                        if(-not $instance.PSBase.HasExited){throw};$instance.Dispose()
+                    }
                 }
             }while($added)
         }
