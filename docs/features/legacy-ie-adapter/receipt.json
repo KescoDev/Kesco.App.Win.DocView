@@ -5,10 +5,21 @@
     "Date":  "2026-10-07",
     "Status":  "CONTROLLED_POC_DELIVERED_REAL_ACTIVATION_BLOCKED",
     "DefaultEngine":  "Chromium",
-    "ReportSourceSha":  "4851b973671eb63d9af17ffb5749badc8851868e",
-    "ReportSourceTree":  "67c32038c7c2f400fb73b3b521343935cee7e94f",
+    "ReportSourceSha":  "94d76665a231e7ebc9722c36dd669a0ce8301483",
+    "ReportSourceTree":  "3d38295e72d3d67119718eb0793a6318f88a406c",
     "HashConvention":  "Raw working-file SHA256 plus canonical Git blob SHA1; final handoff-only files excluded to avoid self-reference",
-    "ReceiptWriterSha256":  "781D087739DACA530FD283AD2EF3434B57049F47E51E685356E499B847B735FB",
+    "ReceiptWriterSha256":  "44DC01E26EA11C1F1F85EBF93CFD47A50689B891864C13D0DE6F276A1E8A0AA7",
+    "GuardSourcePin":  {
+                           "Success":  true,
+                           "CanonicalGitBlob":  "d2f8c0912d4bde3e2dd7586e306fb7b89a6f76ea",
+                           "WorkingRaw":  "449726C01B0202EB991A32115E6FC761AAF3D4BA09F340A5FC684713DAE888B5",
+                           "FreshRootRaw":  "8A0FE8E5BEFC2EA9077AA446AE181DFD48CBC46E5E0C5BCD068BC33A365E06CB",
+                           "LfRaw":  "7BC1DF4D3425F5ADB09056D43F1A4A60AB71C221400D3B7AEEB0138675C5BA37",
+                           "ModifiedSourceRejected":  true,
+                           "Gui":  false,
+                           "Sql":  false,
+                           "ResultSha256":  "30E3D138CB254D3BE34D9ED4511FA9C5B29A557FA5356A5277F02A0CA35E6C30"
+                       },
     "Guard":  {
                   "Passed":  19,
                   "Failed":  0,
@@ -300,6 +311,31 @@
                             "GitBlob":  "877af9e353c75182b7846b0aae5b28d531939517"
                         },
                         {
+                            "Path":  "docs/codex-prompts/agent-a/00-START-HERE.md",
+                            "Sha256":  "F3CF71C14D6B362A7AADFE91E4A74E541459AA4B335DE276F51002BF37C91BA4",
+                            "GitBlob":  "4de61954b93ef9d5b2b4b8a71ade0cd22f9129b0"
+                        },
+                        {
+                            "Path":  "docs/codex-prompts/agent-b/00-START-HERE.md",
+                            "Sha256":  "7A3879AA86DEC4C75AB7C2D6BDF0B345D145454C2AF7870240772E9A8ECA2B2A",
+                            "GitBlob":  "fdc4af0efe2bac38c5dd03a4c0ffbab3ce79ccb1"
+                        },
+                        {
+                            "Path":  "docs/tasks/branch-rotation-legacy-ie-2026-10-07.json",
+                            "Sha256":  "2FCA1F949665937AA5077C2091C57598DF27A539CE3FB8039C79040F974EDCE6",
+                            "GitBlob":  "38f7388be9967ba8057062588eb4d4f7ce2957c7"
+                        },
+                        {
+                            "Path":  "docs/tasks/branch-rotation-legacy-ie-2026-10-07.md",
+                            "Sha256":  "647438B5D2D05B4967E4D02990D357162BB2D1F46775056EC8AA4AE7732EE96B",
+                            "GitBlob":  "703a6c7940522142800948b4095ce130c8063ef2"
+                        },
+                        {
+                            "Path":  "docs/tasks/coordination-state.json",
+                            "Sha256":  "3F0C749D203A8174DF977A417B27FE57BBE4D6E915DD645ABCAFC6844492D093",
+                            "GitBlob":  "9d18c2c7b9b6cbd5928f7da461ad48e64f9b5762"
+                        },
+                        {
                             "Path":  "src/DocView.Browser.Contracts/README.md",
                             "Sha256":  "AB02AC4651601477DDF35822621885CD08351C18869542DC10312A090B827177",
                             "GitBlob":  "6c5037cf813af780dc2b89238caf60ec2d8f3776"
@@ -376,13 +412,18 @@
                         },
                         {
                             "Path":  "tools/validation/legacy-ie/Invoke-LegacyIeRuntimeProof.ps1",
-                            "Sha256":  "98859A0E02C8889C8690CAE4FAF864AE1CF46B5D784DC16DE1DC58585E0DEDEA",
-                            "GitBlob":  "731fba10936c57d6f74ed9ebb608fc7d6423fcd7"
+                            "Sha256":  "8B52D5F4F08F7320AF0CCD2628A35249FC01915812A0301F3BD5EAE9252BF72E",
+                            "GitBlob":  "41ce833381906ed30f9cb2c21353eb6191e88d89"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/PinnedStandGuard.ps1",
+                            "Sha256":  "C89C9016686E4D317C5AD1197B9B621A359F67F8BD4F9A135535348C437A94E8",
+                            "GitBlob":  "b407a3f77eec76ba727e438c105c337a940fd184"
                         },
                         {
                             "Path":  "tools/validation/legacy-ie/README.md",
-                            "Sha256":  "EC68D8D76979BA18E6D0BDACBF716516EF2290D72E76D6D1359AEDC95C7D1844",
-                            "GitBlob":  "94acec2f801000bc1ae95ef25c4adbc4547a86a8"
+                            "Sha256":  "84B5AAD2DDD433B37DA33593E6143BE85CA34C5435187178FAC97AD93993BA67",
+                            "GitBlob":  "bb1d9e7f579bc2a3ae8d20b4e256203a77a54926"
                         },
                         {
                             "Path":  "tools/validation/legacy-ie/RuntimeProof/DocView.LegacyIe.RuntimeProof.csproj",
@@ -413,6 +454,11 @@
                             "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/Program.cs",
                             "Sha256":  "5E1EF495E0AD9516CEAF8D77B37626412A7626E4082F6A78549C31C13D532236",
                             "GitBlob":  "0df68b844656b76ec76614ae6823c7c103cc2767"
+                        },
+                        {
+                            "Path":  "tools/validation/legacy-ie/Write-HandoffReceipt.ps1",
+                            "Sha256":  "44DC01E26EA11C1F1F85EBF93CFD47A50689B891864C13D0DE6F276A1E8A0AA7",
+                            "GitBlob":  "eff45bdb5ec51320c5e28c08ca0ddaddb706d340"
                         },
                         {
                             "Path":  "tools/validation/post-merge/Test-GuardSessionScope.ps1",

@@ -40,6 +40,12 @@ Local\DocView.AgentAB.StandLease. NativeText дополнительно чита
 перед GUI-only classifier. Global leases для shared SQL/archive сохранены.
 B lifecycle/windows/ThumbnailLane/ViewModels/output roots не менялись.
 
+После root fast-forward проверен source pin в LF/CRLF checkout: сырые SHA256
+различаются, канонический Git blob `d2f8c0912d4bde3e2dd7586e306fb7b89a6f76ea`
+совпадает. Обёртка проверяет этот blob принятого guard `e5e900b`, записывает
+фактический raw hash и отвергает изменённый source. Три варианта прошли read-only
+проверку, изменённый fixture отвергнут; GUI/SQL для этого не запускались.
+
 ## Проверки и точные статусы
 
 | Проверка | Результат | Tested source / evidence |
