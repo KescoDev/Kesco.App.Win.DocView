@@ -71,13 +71,43 @@ function Act([string]$action,[string]$id,[string]$text='',[long]$window=$script:
     Step "$action $id"
     $null=& "$tools\Invoke-DocViewUi.ps1" -Action $action -ProcessId $process.Id -WindowHandle $window -AutomationId $id -Text $text -TimeoutSeconds 8
 }
+# Read-only host/selection observations. No focus or input is changed by capture.
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class DocViewHostObservation {
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int n);
+}
+"@
+$hostObservations=[Collections.Generic.List[object]]::new()
+function CaptureHost([string]$phase){
+    $foreground=[DocViewHostObservation]::GetForegroundWindow();$foregroundId=[uint32]0
+    $null=[DocViewHostObservation]::GetWindowThreadProcessId($foreground,[ref]$foregroundId)
+    $folder=Find 'Folder.1.11';$selected=@()
+    $items=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::TreeItem))
+    foreach($item in $items){
+        $pattern=$null
+        if($item.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern) -and $pattern.Current.IsSelected){$selected+= $item.Current.AutomationId}
+    }
+    $hostObservations.Add([pscustomobject]@{
+        Phase=$phase;Utc=[DateTime]::UtcNow.ToString('o');ForegroundId=$foregroundId
+        ForegroundIsOwned=($foregroundId -eq $process.Id);ForegroundIsMain=($foreground.ToInt64() -eq $main)
+        OwnerFolderSelected=$folder.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+        SelectedTreeIds=$selected;RefreshEnabled=(Find 'Archive.Refresh').Current.IsEnabled
+        AppSession=$process.SessionId;HelperSession=[Diagnostics.Process]::GetCurrentProcess().SessionId
+        RemoteSession=([DocViewHostObservation]::GetSystemMetrics(0x1000) -ne 0)
+    })
+    Write-DocViewScenarioJson (Join-Path $artifact 'host-selection-observations.json') @($hostObservations.ToArray())
+}
 function MainReady{
     $script:handle=$main
     Wait {(Find 'Archive.Refresh').Current.IsEnabled} 'owned main queue ready'
 }
 function Expand([string]$id){
     Step "expand $id"
-    if($id.StartsWith('Menu.')){Act 'focus' $id}
+    if($id.StartsWith('Menu.')){CaptureHost ('before focus '+$id);Act 'focus' $id;CaptureHost ('after focus '+$id)}
     (Find $id).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
 }
 function Menu([string]$group,[string]$id){
@@ -93,7 +123,11 @@ function Menu([string]$group,[string]$id){
         OpenLookup=($null -ne (Find 'Lookup.Window'))
         Utc=[DateTime]::UtcNow.ToString('o')
     })
-    if(-not $item.Current.IsEnabled){throw 'Captured owner command disabled'}
+    if(-not $item.Current.IsEnabled){
+        CaptureHost 'disabled owner command'
+        $null=& "$tools\Invoke-DocViewUi.ps1" -Action screenshot -ProcessId $process.Id -WindowHandle $main -OutputPath (Join-Path $artifact 'owner-command-failure.png') -TimeoutSeconds 8
+        throw 'Captured owner command disabled'
+    }
     Step "invoke captured menu $id"
     $item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
@@ -120,7 +154,8 @@ try{
     Act 'invoke' 'SharedMembership.Close'
     Wait {$null -eq (Find 'SharedMembership.Window')} 'membership actual close';MainReady
     $checks.Add('membership-initial-read-cancel-actual-close')
-    Act 'select' 'Folder.1.11';MainReady
+    CaptureHost 'before owner selection'
+    Act 'select' 'Folder.1.11';MainReady;CaptureHost 'after owner selection before menu'
     Menu 'Menu.Settings' 'Menu.SharedAccess';Dialog 'SharedAccess.Window'
     Wait {(Find 'SharedAccess.Add' $dialog).Current.IsEnabled} 'owner grant read ready'
     Act 'invoke' 'SharedAccess.Add';Dialog 'Lookup.Window'
@@ -130,7 +165,8 @@ try{
     Dialog 'SharedAccess.Window';Act 'invoke' 'SharedAccess.Close'
     Wait {$null -eq (Find 'SharedAccess.Window')} 'owner grant actual close';MainReady
     $checks.Add('F06-owner-selection-command-readiness-lookup-cancel')
-    Act 'select' 'Folder.1.11';MainReady
+    CaptureHost 'before owner selection'
+    Act 'select' 'Folder.1.11';MainReady;CaptureHost 'after owner selection before menu'
     Menu 'Menu.Settings' 'Menu.SharedAccess';Dialog 'SharedAccess.Window'
     Wait {(Find 'SharedAccess.Add' $dialog).Current.IsEnabled} 'reopened owner read ready'
     Act 'invoke' 'SharedAccess.Add';Dialog 'Lookup.Window'
