@@ -38,3 +38,7 @@
 
 ## Текущая фиксация
 На момент этого поручения remote A `f6e7f9ca8f631fb272918f99c2de1fe41cc4dfb9`: A06-R1/R2 ещё открыты; B `d40d9c54fbfa1043d2e9832d1a20c55b13f52ca9`: B-UI-05 ещё без итогового результата; integration `b3ae2a67c5dfa13ce4bccfabd2ddf80866791201`. Этот docs-only commit не выполняет merge и не принимает код.
+
+
+## Checkpoint 07.10.2026 — кандидат подготовлен
+А A06-R1/R2 закрыты source review, Б B-UI-05 принят source/SIMULATED_LAYOUT. Candidate c206046d17ea06974bea32bbd89d40ec3561682d создан без evidence; продуктовая integration пока не опубликована. Активен [MERGE-PRE-02](merge-candidate-validation-2026-10-07.md) для А по пункту5; Б WAITING_FOR_MERGE. После candidate SUCCESS/review выполнить merge, затем обязательно MERGE-VAL-02 полного прогона опубликованного SHA. Branch rotation остаётся заблокированной до post-merge SUCCESS/review.
