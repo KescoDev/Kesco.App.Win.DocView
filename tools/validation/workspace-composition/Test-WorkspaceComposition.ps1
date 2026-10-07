@@ -14,14 +14,25 @@ $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . "$PSScriptRoot\StandLeaseGuard.ps1"
 . "$PSScriptRoot\PageConsistencyEvidence.ps1"
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+    $usesSql=@($Cases|Where-Object {$_ -in @('Sql','SqlChild')}).Count -gt 0
+    $sharedMutex=if($usesSql){[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')}else{$null}
     $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
     $workerScriptPath=$PSCommandPath
     $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
     try{
-        $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0);Abandoned=$false}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true;Abandoned=$true}}}
-        $release={$mutex.ReleaseMutex()}
-        $live={Get-DocViewStandProcessFacts}
+        $acquire={
+            $held=$false;$abandoned=$false
+            try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true;$abandoned=$true}
+            if($held -and $sharedMutex){
+                try{$sharedHeld=$sharedMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$sharedHeld=$true;$abandoned=$true}
+                catch{$mutex.ReleaseMutex();throw}
+                if(-not $sharedHeld){$mutex.ReleaseMutex();$held=$false}
+            }
+            [pscustomobject]@{Held=$held;Abandoned=$abandoned}
+        }
+        $release={try{if($sharedMutex){$sharedMutex.ReleaseMutex()}}finally{$mutex.ReleaseMutex()}}
+        $live={Get-DocViewStandProcessFacts -GuiSessionOnly:(-not $usesSql)}
         $run={param($case)
             $env:DOCVIEW_WORKSPACE_COMPOSITION_CASE=$case
             & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $workerScriptPath -ArtifactDirectory (Join-Path $ArtifactDirectory $case) -TimeoutSeconds 600 -StepTimeoutSeconds 65
@@ -32,6 +43,7 @@ if(-not $ScenarioWorker){
     }finally{
         [Environment]::SetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE',$prior,'Process')
         $mutex.Dispose()
+        if($sharedMutex){$sharedMutex.Dispose()}
     }
     return
 }

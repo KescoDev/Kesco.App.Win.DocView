@@ -17,7 +17,7 @@ $null=New-Item -ItemType Directory -Path $artifact -Force
 . "$tools\Write-DocViewUiScenarioState.ps1"
 . "$PSScriptRoot\..\workspace-composition\StandLeaseGuard.ps1"
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
     $workerScript=$PSCommandPath;$inventories=[Collections.Generic.List[object]]::new()
     try{
         $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0);Abandoned=$false}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true;Abandoned=$true}}}

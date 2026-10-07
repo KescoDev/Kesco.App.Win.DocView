@@ -1,14 +1,15 @@
 ﻿<#
 .SYNOPSIS
-Finite external lease and owned-process harness for unchanged post-merge SQL/GUI runners.
+Finite external lease and owned-process harness for post-merge SQL/GUI runners.
 .DESCRIPTION
-Exact frozen merge only. Fresh fail-closed inventory after acquire; actual retained process
-instances include launcher and observed descendants. No guard/ACL/product/fixture setup changes.
+Exact product merge only, with the separately recorded authorized validation guard overlay.
+Fresh fail-closed inventory after acquire; actual retained process instances include launcher
+and observed descendants. No ACL/product/fixture setup changes.
 Read-only fixture admission precedes SQL tests. Artifacts and raw diagnostics stay in TEMP.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Repository,[Parameter(Mandatory)][string]$ArtifactDirectory,
-    [ValidateSet('FullTests','CombinedGui','ImageFullLocal','ImageFullUnc','ImageLostSave','ImageLostDelete')][string]$Case='FullTests',
+    [ValidateSet('FullTests','CombinedGui','ImageFullLocal','ImageFullUnc','ImageLostSave','ImageLostDelete','ProcessChurn')][string]$Case='FullTests',
     [switch]$ScenarioWorker)
 $ErrorActionPreference='Stop'
 $repositoryRoot=[IO.Path]::GetFullPath($Repository)
@@ -21,7 +22,20 @@ $tools=Join-Path $repositoryRoot 'tools'
 . (Join-Path $tools 'validation/workspace-composition/StandLeaseGuard.ps1')
 if($ScenarioWorker){
     try{
-        if($Case -eq 'FullTests'){
+        if($Case -eq 'ProcessChurn'){
+            $children=[Collections.Generic.List[Diagnostics.Process]]::new()
+            try{
+                for($batch=0;$batch -lt 3;$batch++){
+                    for($index=0;$index -lt 12;$index++){
+                        $childInfo=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),'-NoProfile -NonInteractive -Command "Start-Sleep -Milliseconds 250; exit 0"')
+                        $childInfo.UseShellExecute=$false;$childInfo.CreateNoWindow=$true
+                        $child=[Diagnostics.Process]::Start($childInfo);$null=$child.Handle;$children.Add($child)
+                    }
+                    foreach($child in $children){if(-not $child.WaitForExit(10000) -or $child.ExitCode -ne 0){throw 'Churn child did not exit normally'}}
+                }
+                Write-DocViewScenarioJson (Join-Path $artifact 'process-churn-result.json') ([pscustomobject]@{Success=$true;Children=$children.Count;NormalExit=$true})
+            }finally{foreach($child in $children){if(-not $child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)};$child.Dispose()}}
+        }elseif($Case -eq 'FullTests'){
             & (Join-Path $tools 'validation/combined/Invoke-CombinedTests.ps1') -ArtifactDirectory $artifact -RunName mval02-full -DeadlineSeconds 1860
         }elseif($Case -eq 'CombinedGui'){
             & (Join-Path $tools 'validation/combined/Invoke-CombinedGui.ps1') -ArtifactDirectory $artifact -Only @('ui-self-test','shell','archive-sql','archive-sql-notifications','NativeContent','EditorConflict','SaveRecovery')
@@ -58,11 +72,22 @@ SELECT
         [pscustomobject]@{SqlSyntheticGuard=$true;OriginalPdfSha256=(Get-FileHash -LiteralPath $source).Hash;SetupRun=$false;SchemaChecksRun=$false;Utc=[DateTime]::UtcNow.ToString('o')}
     }finally{$connection.Dispose()}
 }
-$mutex=[Threading.Mutex]::new($false,'Global\DocView.AgentAB.StandLease')
+$imageCase=$Case -like 'Image*'
+$mutex=[Threading.Mutex]::new($false,$(if($imageCase){'Local\DocView.AgentAB.StandLease'}else{'Global\DocView.AgentAB.StandLease'}))
+$desktopMutex=if($Case -eq 'CombinedGui'){[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')}else{$null}
 $inventories=[Collections.Generic.List[object]]::new()
 $scriptPath=$PSCommandPath
 try{
-    $acquire={try{[pscustomobject]@{Held=$mutex.WaitOne(0)}}catch [Threading.AbandonedMutexException]{[pscustomobject]@{Held=$true}}}
+    $acquire={
+        $held=$false
+        try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true}
+        if($held -and $desktopMutex){
+            try{$desktopHeld=$desktopMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$desktopHeld=$true}
+            catch{$mutex.ReleaseMutex();throw}
+            if(-not $desktopHeld){$mutex.ReleaseMutex();$held=$false}
+        }
+        [pscustomobject]@{Held=$held}
+    }
     $inventory={$facts=@(Get-DocViewStandProcessFacts -GuiSessionOnly:($Case -like 'Image*'));$inventories.Add([pscustomobject]@{Utc=[DateTime]::UtcNow.ToString('o');RelevantProcesses=$facts});Write-DocViewScenarioJson (Join-Path $artifact 'process-inventory.json') @($inventories.ToArray());$facts}
     $run={param($name)
         $caseDirectory=Join-Path $artifact $name
@@ -73,10 +98,24 @@ try{
         $owned=[Collections.Generic.List[Diagnostics.Process]]::new()
         $identities=[Collections.Generic.List[object]]::new()
         $observations=[Collections.Generic.List[object]]::new()
+        $transientExits=[Collections.Generic.List[object]]::new()
         function Register([Diagnostics.Process]$instance,[string]$kind){
-            $null=$instance.Handle
+            # Snapshot native properties before publishing a manifest. PowerShell's adapted
+            # Path/StartTime properties can become null when a short-lived child exits.
+            $null=$instance.PSBase.Handle
             $owned.Add($instance)
-            $identities.Add([pscustomobject]@{Id=$instance.Id;StartTimeUtcTicks=$instance.StartTime.ToUniversalTime().Ticks;Executable=$instance.Path;Kind=$kind})
+            try{
+                $started=$instance.PSBase.StartTime
+                $executable=$instance.PSBase.MainModule.FileName
+                if(-not $started -or -not $executable){throw 'Owned process identity incomplete'}
+                $identities.Add([pscustomobject]@{Id=$instance.Id;StartTimeUtcTicks=$started.ToUniversalTime().Ticks;Executable=$executable;Kind=$kind})
+            }catch{
+                if(-not $instance.PSBase.HasExited){throw}
+                $transientExits.Add([pscustomobject]@{Id=$instance.Id;Kind=$kind;ActualExited=$true;Reason='ExitedBeforeIdentityCapture'})
+                $null=$owned.Remove($instance);$instance.Dispose()
+                Write-DocViewScenarioJson (Join-Path $caseDirectory 'transient-child-exits.json') @($transientExits.ToArray())
+                return
+            }
             Write-DocViewScenarioJson (Join-Path $caseDirectory 'owned-runtime-identities.json') @($identities.ToArray())
         }
         function Observe-Descendants{
@@ -88,16 +127,19 @@ try{
                     if($row.ParentProcessId -notin $knownIds -or $row.ProcessId -in $knownIds){continue}
                     $parent=@($owned | Where-Object {$_.Id -eq $row.ParentProcessId -and -not $_.HasExited})
                     if(-not $parent.Count){continue}
-                    $instance=Get-Process -Id $row.ProcessId -ErrorAction SilentlyContinue
-                    if(-not $instance){continue}
+                    try{$instance=[Diagnostics.Process]::GetProcessById([int]$row.ProcessId)}catch [ArgumentException]{continue}
                     try{
-                        if($instance.StartTime.ToUniversalTime().Ticks -lt $parent[0].StartTime.ToUniversalTime().Ticks){$instance.Dispose();continue}
+                        $null=$instance.PSBase.Handle
+                        $started=$instance.PSBase.StartTime
+                        if(-not $started){if($instance.PSBase.HasExited){$instance.Dispose();continue};throw 'Live child start time unavailable'}
+                        $parentIdentity=@($identities | Where-Object Id -eq $row.ParentProcessId)[0]
+                        if($started.ToUniversalTime().Ticks -lt $parentIdentity.StartTimeUtcTicks){$instance.Dispose();continue}
                         Register $instance 'Descendant';$knownIds+= $row.ProcessId;$added=$true
-                    }catch{if(Get-Process -Id $row.ProcessId -ErrorAction SilentlyContinue){throw};$instance.Dispose()}
+                    }catch{if(-not $instance.PSBase.HasExited){throw};$instance.Dispose()}
                 }
             }while($added)
         }
-        $deadline=if($name -eq 'FullTests'){1980}elseif($name -eq 'CombinedGui'){3000}else{720}
+        $deadline=if($name -eq 'FullTests'){1980}elseif($name -eq 'CombinedGui'){3000}elseif($name -eq 'ProcessChurn'){90}else{720}
         $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$scriptPath+'" -ScenarioWorker -Repository "'+$repositoryRoot+'" -ArtifactDirectory "'+$caseDirectory+'" -Case '+$name))
         $start.WorkingDirectory=$repositoryRoot;$start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
         $launcher=$null;$normal=$false;$nativeExit=$null;$stdout=$null;$stderr=$null;$forcedCleanup=$false
@@ -132,5 +174,5 @@ try{
         $outcome
     }
     $proof={param($name) Test-DocViewOwnedCaseExit -CaseDirectory (Join-Path $artifact $name)}
-    $null=Invoke-DocViewStandLeaseBatch -Cases @($Case) -Acquire $acquire -Release {$mutex.ReleaseMutex()} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
-}finally{$mutex.Dispose()}
+    $null=Invoke-DocViewStandLeaseBatch -Cases @($Case) -Acquire $acquire -Release {try{if($desktopMutex){$desktopMutex.ReleaseMutex()}}finally{$mutex.ReleaseMutex()}} -GetLiveProcesses $inventory -RunCase $run -ProveOwnExit $proof -WriteReceipt {param($receipt) Write-DocViewScenarioJson (Join-Path $artifact 'lease-batch-receipt.json') $receipt}
+}finally{$mutex.Dispose();if($desktopMutex){$desktopMutex.Dispose()}}

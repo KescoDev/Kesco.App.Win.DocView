@@ -43,16 +43,33 @@ The user subsequently explicitly authorized fixing the guard and running GUI
 automation, overriding the assignment's guard freeze. The A guard now has an
 explicit GuiSessionOnly mode, selected by the two SQL-free search wrappers.
 Shared-resource mode remains the default and retains confirmed stand processes
-across sessions. An inaccessible generic shell is a conflict only in the current
-or unknown session. The B native GUI inventory retains foreign-session rows for
-ownership graph checks but classifies them as Other. Known identity/descendant
+across sessions. In shared-resource mode an inaccessible generic shell is a
+conflict in the current or unknown session. GUI mode does not treat an
+unattributed generic shell as confirmed desktop occupancy; actual DocView
+runtimes and identifiable automation runners remain conflicts. This also avoids
+the second refusal caused by explorer-launched PowerShell PID 14244 in SessionId
+2, which the user subsequently terminated. The B native GUI inventory retains
+foreign-session rows for ownership graph checks but classifies them as Other.
+Known identity/descendant
 exit checks and the global mutex are unchanged. The B change is delivered as a
 small patch in A's post-merge tools because its original files are absent in A.
 
 Product assemblies remain those built from exact 00a1dec. The validation checkout
 has explicitly recorded guard/search-wrapper modifications; it is no longer a
 fully clean source checkout and must not be described as unmodified automation.
-The regression runs passed 17 existing A cases, 15 cross-session classifier cases
+The regression runs passed 17 existing A cases, 18 cross-session classifier cases
 and 15 existing B cases, with zero remaining B regression children. Fresh GUI
 results will be reported separately. Raw inventories and error records remain
 in private TEMP evidence directories, not in Git.
+
+The resumed external ProcessChurn initially completed normally with 74 retained
+instances, but final identity proof failed with ConvertToFinalInvalidCastException.
+Windows PowerShell emitted the parsed multi-identity JSON array as one pipeline
+item; the array-expression reader then nested it. Normalizing the assigned
+manifest fixes iteration while preserving all identity/exit checks. The isolated
+20-case run includes both success for two absent identities and refusal for a
+surviving second child. Existing A regressions remain 17/17 PASS. A fresh actual
+ProcessChurn then completed with normal launcher exit0, no forced cleanup,
+74 retained instances absent, and StandReleaseSuccess=true. Earlier failed
+receipts remain private and unchanged. This is a validation-tool correction,
+not a product or DB change.
