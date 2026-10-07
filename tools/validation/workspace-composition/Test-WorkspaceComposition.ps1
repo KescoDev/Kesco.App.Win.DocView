@@ -173,6 +173,10 @@ THEN 1 ELSE 0 END AS Allowed
         $beforeCapture=PageFacts;$image=Bounds 'Preview.Page';$viewport=Bounds 'Preview.ImageViewport';$windowBounds=$root.Current.BoundingRectangle
         Capture 'child-page2-consistent'
         $png=Join-Path $ArtifactDirectory ('child-page2-consistent-'+$version+'.png');$afterCapture=PageFacts
+        # Preserve both samples even when the later consistency/pixel check fails; failure cannot erase its causal inputs.
+        Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'capture-observation.json') ([pscustomobject]@{
+            RequestedPage=2;InitialChildPage=1;BeforeCapture=$beforeCapture;AfterCapture=$afterCapture;
+            Screenshot=[IO.Path]::GetFileName($png);CapturedUtc=[DateTime]::UtcNow.ToString('o')})
         if(($beforeCapture|ConvertTo-Json -Compress) -ne ($afterCapture|ConvertTo-Json -Compress)){throw 'Page observation changed across capture'}
         $paint=Get-DocViewSyntheticPaintEvidence -Path $png -Left ([int][math]::Ceiling([math]::Max($image.Left,$viewport.Left)-$windowBounds.Left+4)) -Top ([int][math]::Ceiling([math]::Max($image.Top,$viewport.Top)-$windowBounds.Top+4)) -Right ([int][math]::Floor([math]::Min($image.Right,$viewport.Right)-$windowBounds.Left-4)) -Bottom ([int][math]::Floor([math]::Min($image.Bottom,$viewport.Bottom)-$windowBounds.Top-4))
         if($paint.Page -ne 2 -or $afterCapture.Footer -notmatch '^Страница 2 из 3'){throw 'Painted page and committed navigation disagree'}
