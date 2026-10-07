@@ -234,3 +234,29 @@ Independent PDFium reopen verifies Keywords and original page geometry/count;
 focused native tests additionally compare appearance/layers and source hashes.
 Larger/broader PDFs explicitly refuse this mark capability. TIFF modification
 retains raw tag entries/strip offsets and uses bounded directory buffers.
+
+Additive `ArchiveDiskReleaseFacts(ProcessEditingArtifactProvider provider,
+IDocumentContentReader content, DocumentReleaseAdmission admission,
+DocumentReadContext origin, IReadOnlyDictionary<Guid,
+(DocumentImageMetadata Image, IEditingArtifactLease Lease)> sources)` implements
+IDiskOutputReleaseFacts. Existing exact-origin content reads compare the complete
+captured image record, current catalog availability and the held provider seal;
+independent fresh release rights come from the existing admission primitive.
+No edit permission is substituted for Download, no new SQL query/workflow exists,
+and captured ContentVersion is retained only while all these facts still match.
+
+Additive `AuditedArchiveDiskOutputSource(ProcessEditingArtifactProvider provider,
+DiskOutputRequest request, ArchiveDiskReleaseFacts facts,
+DocumentReleaseAdmission admission, IReadOnlyDictionary<Guid,
+IEditingArtifactLease> sources, int employeeId, string machineName,
+string destinationDirectory)` implements IDiskOutputArtifactSource/IAsyncDisposable.
+It binds one exact bounded archive batch, freshly reviews before the original
+five-target audit, retains its actual admitted/unknown result, rechecks after it,
+prepares/read-backs marked bytes and transfers the existing finished handle/hold.
+The existing DiskOutputWorkflow performs another final fresh review before the
+publisher effect. One acquisition/audit attempt per item: Unknown never receives
+an invented identity or automatic retry. AuditObservations exposes safe original
+typed observations; successful/failed preparation cleanup retains owned leases
+until release/close succeeds. Ports/held original leases are borrowed. Native
+composition still requires actual source origin, configured original SQL adapters,
+authenticated employee and a trusted matching destination registration/directory.
