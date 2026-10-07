@@ -677,14 +677,18 @@ internal sealed partial class MainWindow : Window
     {
         if (!CanOpenDocumentWork || !await workspace.PrepareNavigationAsync() || !CanOpenDocumentWork) return;
         var operation = documentWorkFactory!(shell.WorkEmployeeId!.Value); workViewModel = operation;
-        workWindow = new DocumentWorkWindow(operation, documentId, logger) { Owner = this };
-        workWindow.Closed += async (_, _) =>
-        {
-            await operation.DisposeAsync(); workWindow = null; workViewModel = null;
-            if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
-            UpdateState();
-        };
-        workWindow.Show(); UpdateState();
+        var view = new DocumentWorkWindow(operation, documentId, logger) { Owner = this }; workWindow = view;
+        var lifetime = new OwnedWindowLifetime(() => view.Completion, view.CloseOwnedAsync,
+            () => operation.RequiresOwnerRefresh, refresh =>
+            {
+                ownedWorkRefreshRequired |= refresh;
+                if (ReferenceEquals(workWindow, view)) workWindow = null;
+                if (ReferenceEquals(workViewModel, operation)) workViewModel = null;
+            }, RefreshOwnedWorkAsync, UpdateState);
+        documentWorkLifetime = lifetime; documentWorkObservation = ObserveDocumentWorkAsync(lifetime);
+        try { view.Show(); }
+        catch { await CloseDocumentWorkAsync(lifetime); throw; }
+        UpdateState();
     }
 
     /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
@@ -769,6 +773,7 @@ internal sealed partial class MainWindow : Window
             else if (catalogDialog is DocumentLinksWindow links) await links.CloseOwnedAsync();
             else catalogDialog?.Close();
             logger.LogDebug("Main window notification shutdown completed");
+            if (documentWorkLifetime is { } documentWork) await CloseDocumentWorkAsync(documentWork);
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }

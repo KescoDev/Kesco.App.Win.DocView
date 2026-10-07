@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
@@ -20,6 +22,9 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory;
     private DocumentWorkWindow? documentWindow;
     private DocumentWorkViewModel? documentOperation;
+    private OwnedWindowLifetime? documentWorkLifetime;
+    private Task documentWorkObservation = Task.CompletedTask;
+    private readonly ILogger logger;
     /// <summary>Propagates confirmed/uncertain child work mutations to the owning archive's refresh on close.</summary>
     internal bool RequiresOwnerRefresh { get; private set; }
     private readonly TextBox codes;
@@ -45,9 +50,10 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly Button openFound;
     private bool closing;
     internal FoundSearchWindow(FoundSearchViewModel controller, Func<DocumentWorkViewModel>? documentWorkFactory = null,
-        Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory = null)
+        Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>? lookupFactory = null, ILogger? logger = null)
     {
         this.controller = controller;
+        this.logger = logger ?? NullLogger<FoundSearchWindow>.Instance;
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         this.documentWorkFactory = documentWorkFactory;
         this.lookupFactory = lookupFactory;
@@ -212,7 +218,16 @@ internal sealed partial class FoundSearchWindow : Window
     {
         var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 6, 0) };
         AutomationProperties.SetAutomationId(button, "Found." + id);
-        button.Click += async (_, _) => { if (!closing) await action(); };
+        button.Click += async (_, _) =>
+        {
+            if (closing) return;
+            try { await action(); }
+            catch (Exception error)
+            {
+                logger.LogError("Search presentation action failed: {ExceptionType}", error.GetType().Name);
+                if (!closing) status.Text = "Действие не завершено. Обновите данные.";
+            }
+        };
         return button;
     }
     private void Changed(object? sender, PropertyChangedEventArgs e) => UpdateState();
@@ -273,30 +288,44 @@ internal sealed partial class FoundSearchWindow : Window
     {
         closing = true; IsEnabled = false;
         controller.PropertyChanged -= Changed;
-        var drains = OwnedWindows.Cast<Window>().OfType<IOwnedLookupWindow>()
+        var drains = OwnedWindows.Cast<Window>().Where(window => window is not DocumentWorkWindow).OfType<IOwnedLookupWindow>()
             .Select<IOwnedLookupWindow, Func<Task>>(picker => picker.CloseOwnedAsync).ToList();
-        if (documentOperation is { } child) drains.Add(async () =>
-        { try { await child.DisposeAsync(); } finally { RequiresOwnerRefresh |= child.RequiresOwnerRefresh; } });
+        if (documentWorkLifetime is { } child) drains.Add(async () =>
+        { try { await child.CloseAsync(); } finally { await documentWorkObservation; } });
         drains.Add(() => controller.DisposeAsync().AsTask());
         await SearchWindowShutdown.DrainAllAsync(drains.ToArray());
     }
     /// <summary>Awaited by MainWindow before closing its owner; includes child/controller drain and the actual Closed event.</summary>
     internal Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
     /// <summary>Captures an authorized current-page identity and owns one established document-work child workflow.</summary>
-    private Task OpenSelectedDocumentAsync()
+    private async Task OpenSelectedDocumentAsync()
     {
         if (closing || !controller.CanSearch || documentWindow is not null || documentWorkFactory is null ||
-            results.SelectedItem is not FoundDocument row || !controller.Items.Any(x => x.DocumentId == row.DocumentId)) return Task.CompletedTask;
+            results.SelectedItem is not FoundDocument row || !controller.Items.Any(x => x.DocumentId == row.DocumentId)) return;
         int documentId = row.DocumentId;
         var operation = documentWorkFactory(); documentOperation = operation;
         var child = new DocumentWorkWindow(operation, documentId) { Owner = this }; documentWindow = child;
-        child.Closed += (_, _) =>
+        var lifetime = new OwnedWindowLifetime(() => child.Completion, child.CloseOwnedAsync,
+            () => operation.RequiresOwnerRefresh, refresh =>
+            {
+                RequiresOwnerRefresh |= refresh;
+                if (ReferenceEquals(documentWindow, child)) documentWindow = null;
+                if (ReferenceEquals(documentOperation, operation)) documentOperation = null;
+            }, () => Task.CompletedTask, () => { if (!closing) UpdateState(); });
+        documentWorkLifetime = lifetime; documentWorkObservation = ObserveDocumentWorkAsync(lifetime);
+        try { child.Show(); }
+        catch { try { await lifetime.CloseAsync(); } finally { await documentWorkObservation; } throw; }
+        UpdateState();
+    }
+
+    /// <summary>Observes the retained modeless child's actual-close/drain task even when the user closes it directly.</summary>
+    private async Task ObserveDocumentWorkAsync(OwnedWindowLifetime lifetime)
+    {
+        try { await lifetime.Completion; }
+        catch (Exception error)
         {
-            // DocumentWorkWindow owns the drain before Closed; repeating it from async-void
-            // would let a cleanup failure escape outside the parent's awaited close protocol.
-            RequiresOwnerRefresh |= operation.RequiresOwnerRefresh;
-            documentWindow = null; documentOperation = null; if (!closing) UpdateState();
-        };
-        child.Show(); UpdateState(); return Task.CompletedTask;
+            logger.LogError("Search document work lifetime failed: {ExceptionType}", error.GetType().Name);
+            if (!closing) status.Text = "Не удалось завершить окно документа. Обновите данные.";
+        }
     }
 }

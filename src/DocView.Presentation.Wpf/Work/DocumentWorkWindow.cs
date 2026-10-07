@@ -21,6 +21,9 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
     private readonly ListBox targets, locations;
     private readonly Button load, add, create;
     private FolderNameWindow? child;
+    private OwnedChildWindowClosure? childClosure;
+    private Task childOutcome = Task.CompletedTask;
+    private Exception? childFailure;
     private bool closing;
     private readonly SearchWindowShutdown shutdown;
 
@@ -91,14 +94,30 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
     private void OpenCreate()
     {
         if (targets.SelectedItem is not FolderDestination target) return;
-        var editor = controller.BeginCreateFolder(target.Key); child = new(editor, create: true, logger: logger) { Owner = this };
-        child.Closed += async (_, _) =>
+        var editor = controller.BeginCreateFolder(target.Key);
+        var window = new FolderNameWindow(editor, create: true, logger: logger) { Owner = this }; child = window;
+        var closure = new OwnedChildWindowClosure(window.FinishAsync, window.Close); childClosure = closure;
+        window.Closed += ActualClosed;
+        void ActualClosed(object? sender, EventArgs args) => closure.NotifyClosed();
+        childOutcome = ObserveChildAsync();
+        async Task ObserveChildAsync()
         {
-            child = null; await controller.CompleteCreateFolderAsync(editor);
-            if (!closing && editor.SavedFolder is { } saved) targets.SelectedItem = controller.Destinations.FirstOrDefault(x => x.Key == saved.Key);
-            UpdateState();
-        };
-        child.Show(); UpdateState();
+            try
+            {
+                await closure.Closed;
+                await closure.FinishAndCloseAsync();
+                await controller.CompleteCreateFolderAsync(editor);
+                if (!closing && editor.SavedFolder is { } saved) targets.SelectedItem = controller.Destinations.FirstOrDefault(x => x.Key == saved.Key);
+            }
+            catch (Exception error) { childFailure = error; }
+            finally
+            {
+                window.Closed -= ActualClosed;
+                if (ReferenceEquals(child, window)) { child = null; childClosure = null; }
+                if (!closing) { UpdateState(); if (childFailure is not null) status.Text = "Не удалось завершить окно папки. Обновите данные."; }
+            }
+        }
+        window.Show(); UpdateState();
     }
     /// <summary>Observes all in-flight work and closes the owned child without blocking the Dispatcher.</summary>
     protected override void OnClosing(CancelEventArgs e)
@@ -107,20 +126,16 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
     }
     /// <summary>The owning search waits for controller drain and actual child/window closure before releasing services.</summary>
     public Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
+    /// <summary>Normal user-close and owner-close expose the same actual-close/drain task to the owner observer.</summary>
+    internal Task Completion => shutdown.Completion;
     private async Task CleanupAsync()
     {
         closing = true; IsEnabled = false; controller.PropertyChanged -= Changed;
         await SearchWindowShutdown.DrainAllAsync(() => controller.DisposeAsync().AsTask(),
-            CloseChildAsync);
+            CloseChildAsync, async () => { await childOutcome; if (childFailure is { } failure) throw failure; });
     }
     private async Task CloseChildAsync()
     {
-        if (child is not { } window) return;
-        await window.FinishAsync();
-        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        void ActualClosed(object? sender, EventArgs args) => closed.TrySetResult();
-        window.Closed += ActualClosed;
-        try { window.Close(); await closed.Task; }
-        finally { window.Closed -= ActualClosed; }
+        if (childClosure is { } closure) await closure.FinishAndCloseAsync();
     }
 }
