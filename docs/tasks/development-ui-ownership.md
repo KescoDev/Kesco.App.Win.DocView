@@ -107,3 +107,23 @@ S04/F06/cold-read и BUI-M01 остаются owner backlog; legacy runtime/high
 А завершает оставшийся A-DEV-04 и затем без отдельного ожидания выполняет workspace composition/display contracts W01/W02/W03/W04/W05/M01. Это новое поручение, не приёмка отсутствующего04 результата. Ему возвращены13 workspace/metadata Views с exact B blobs из9df9920 по manifest desktop-night-transfer-2026-10-06.json;9 отличаются от A-базы,4 равны. Б больше их не меняет. Ещё5 readiness-unconfirmed paths (FoundSearch2/Lookup/QueryReview/SharedMembership) выведены из B whitelist и возвращены А без нового product copy.
 Б резервирует31 готовый Catalog/Folders/Search View по exact JSON; разрешён visual-only существующих embedded popup/context menus внутри этих файлов и optional B-only CompletedDialogVisuals helper. Б не расширяет функциональность и не меняет API. А сохраняет эти31 View и влияющие на них public contracts. Остальные workspace Core/startup/splitter supports доступны А, но LegacyParityVisuals и CommandIcons по-прежнему immutable обоим. Frozen shared/global resources и общие supervisors не менять.
 А инструменты image-workflow/** и workspace-composition/**; Б ui-parity/**. Ветки сохраняются.8 часов — ориентир реализации, не искусственное ожидание/тестовые reruns. GUI/SQL fixture последовательно через общий exclusive lease. Screenshots не переносить в A/integration/main; product merge не выполняется.
+
+
+## Revision 6 — review B-UI-04, 07.10.2026
+
+B-UI-04 product `651c11c597447a40b71d83008df420515fe89bf0` и 64 PNG evidence
+прошли coordinator source/visual review в 96-DPI SOURCE_REFERENCE_ONLY scope.
+Девять visual diff в exact31 приняты как локальные visual expressions; product
+integration не выполнена.
+
+`src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs` теперь
+**FROZEN_PENDING_EXACT_TRANSFER_TO_A**. Б не меняет его больше; А не меняет до
+отдельной безопасной передачи принятого B blob. Причина — baseline lifecycle
+finding BUI04-A-CLOSE-01 в `OnClosing`, который должен исправлять А только после
+transfer с сохранением visual diff Б. Эта автоматизация не переносит production
+source. Остальные 30 View остаются B-reserved до будущей integration review.
+
+Текущий активный объём Б — только B04-R1 в собственном
+`tools/validation/ui-parity/**`. Нового visual batch нет. А-DEV-05 закрыт в
+source/synthetic-evidence scope; нового функционального этапа А нет.
+LegacyParityVisuals/CommandIcons и production gates неизменны.

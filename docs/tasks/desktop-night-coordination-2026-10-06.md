@@ -43,3 +43,22 @@ Candidate А `ae87bf881f8a32af6e83122bd80bb6aea144917d` проверен: A05-R1
 product/handoff не опубликован. Ownership не меняется. Вся
 `docs/audits/agent-a-desktop-evidence/**` review-only и не входит в
 integration/main, как и screenshot bundles Б.
+
+
+## Итоговый review текущих публикаций, 07.10.2026
+
+А head `c0f174b58d58478f39f3949fb409777784b650d4`: A05-V1 закрыт. Повторный
+просмотр исходного PNG подтвердил combo2, footer «Страница 2 из 3» и painted
+page2; прежний footer3 был ошибкой чтения координатора. Новый GUI не стартовал
+из-за fail-closed unreadable process inventory и не объявлен PASS. A-DEV-05 принят
+в source/synthetic-evidence scope без production/runtime-independent acceptance;
+нового этапа А нет.
+
+Б head `07b5f5db5b6c06873154e3b5ab02655c080a9dd9`: проверены 9 visual source
+изменений exact31 и все 31 before/after пары (64 PNG, hashes совпали).
+96-DPI SOURCE_REFERENCE_ONLY visual scope принят. Открыты B04-R1 в B wrapper и
+baseline BUI04-A-CLOSE-01. Б выполняет только
+[guard correction](agent-b-completed-dialogs-review-followup.md). Picker frozen
+pending exact accepted-blob transfer к А; automation production source не
+переносит. Ownership revision6. Все236 evidence PNG исключаются из
+integration/main.
