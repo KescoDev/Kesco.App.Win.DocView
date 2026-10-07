@@ -44,10 +44,10 @@ function WaitFile([string]$Path) {
     while (-not (Test-Path -LiteralPath $Path)) { if ($watch.Elapsed.TotalSeconds -gt 10) { throw 'OWN_TEST_CHILD_START_TIMEOUT' }; Start-Sleep -Milliseconds 30 }
 }
 function NativeRows([int[]]$Ids) {
-    $rows = foreach ($id in $Ids) {
+    $rows = @(foreach ($id in $Ids) {
         $native = @(Get-CimInstance Win32_Process -Filter ('ProcessId=' + $id) -Property ProcessId, ParentProcessId, SessionId, CreationDate -OperationTimeoutSec 5 -ErrorAction Stop)
         foreach ($item in $native) { [pscustomobject]@{ Id = [int]$item.ProcessId; ParentId = [int]$item.ParentProcessId; SessionId = [int]$item.SessionId; CreatedUtcTicks = $item.CreationDate.ToUniversalTime().Ticks; Kind = 'Other' } }
-    }
+    })
     return ,@($rows)
 }
 
@@ -162,9 +162,10 @@ try {
         if(-not $child.HasExited){$child.Kill(); if(-not $child.WaitForExit(5000)){throw 'OWN_REGRESSION_CHILD_SURVIVED'}}
     }
     $remaining=@($ownedChildren|Where-Object {-not $_.HasExited}).Count
-    $result=[pscustomobject]@{Task='B04-R1';Passed=@($results|Where-Object Passed).Count;Failed=@($results|Where-Object {-not $_.Passed}).Count;Cases=$results;RemainingOwnNativeChildren=$remaining;NativeChildren=$ownedChildren.Count;Gui=$false;Sql=$false;SharedLeaseUsed=$false;SourceSha=(& git rev-parse HEAD);GuardSha256=(Get-FileHash -LiteralPath "$PSScriptRoot\CompletedDialogStandGuard.ps1").Hash;WrapperSha256=(Get-FileHash -LiteralPath "$PSScriptRoot\Test-CompletedDialogs.ps1").Hash;TestSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;FinishedUtc=[DateTime]::UtcNow.ToString('o')}
+    $finalNativeRows=NativeRows @($ownedChildren|ForEach-Object {$_.Id})
+    $result=[pscustomobject]@{Task='B04-R1';Passed=@($results|Where-Object Passed).Count;Failed=@($results|Where-Object {-not $_.Passed}).Count;Cases=$results;RemainingOwnNativeChildren=$remaining;NativeChildren=$ownedChildren.Count;NativeFinalProcessSlice=@($finalNativeRows);Gui=$false;Sql=$false;SharedLeaseUsed=$false;SourceSha=(& git rev-parse HEAD);GuardSha256=(Get-FileHash -LiteralPath "$PSScriptRoot\CompletedDialogStandGuard.ps1").Hash;WrapperSha256=(Get-FileHash -LiteralPath "$PSScriptRoot\Test-CompletedDialogs.ps1").Hash;TestSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash;FinishedUtc=[DateTime]::UtcNow.ToString('o')}
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'result.json') $result
     foreach($child in $ownedChildren){$child.Dispose()}
 }
 $result|ConvertTo-Json -Depth 7
-if($result.Failed -or $result.RemainingOwnNativeChildren){exit 1}
+if($result.Failed -or $result.RemainingOwnNativeChildren -or $result.NativeFinalProcessSlice.Count){exit 1}
