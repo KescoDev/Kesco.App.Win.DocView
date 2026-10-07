@@ -132,3 +132,10 @@ must not dispatch a save. Unsupported multi-file selections refuse atomically;
 there is no partial batch disguised as a single save. Reconcile calls the
 correlated B13 API and never needs the original file handle. Sources are never
 deleted, and simulator results are never converted to native archive authority.
+
+`DocumentSaveResult.CleanupRequired` is an additive boolean observation, default
+false for existing construction. B13 sets it when either owned preparation or
+staging release fails; a confirmed save remains committed but must not be treated
+as released resources. Recovery retries original cleanup without dispatch.
+The acquisition consumer propagates this as DeliveryIssue.CleanupFailed, including
+proven pre-dispatch refusals, so a new import cannot bypass retained cleanup.
