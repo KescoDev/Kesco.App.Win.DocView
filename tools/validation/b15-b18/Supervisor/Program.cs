@@ -34,9 +34,17 @@ internal static class Program
         bool normal = false, forced = false, actualExit = false;
         int? nativeExit = null; string? failure = null;
         JsonElement? proof = null; Task<string>? outputTask = null; Task? errorTask = null;
+        var binaries = new Dictionary<string, string>(StringComparer.Ordinal);
         using var pipeLifetime = new CancellationTokenSource();
         try
         {
+            foreach (string name in new[] { "DocView.B15B18.GuiProof.dll", "DocView.Domain.dll", "DocView.Application.dll",
+                "DocView.Infrastructure.dll", "DocView.Persistence.SqlServer.dll", "DocView.DataAccess.dll",
+                "DocView.Presentation.Core.dll", "DocView.Presentation.Wpf.dll", "DocView.Simulation.dll", "DocView.Imaging.Contracts.dll" })
+            {
+                using var binary = File.OpenRead(Path.Combine(Path.GetDirectoryName(executable)!, name));
+                binaries.Add(name, Convert.ToHexString(SHA256.HashData(binary)));
+            }
             process = Process.Start(start) ?? throw new InvalidOperationException("Proof launch failed.");
             _ = process.Handle;
             job = new BrowserProcessJob(process);
@@ -79,6 +87,7 @@ internal static class Program
                 DeadlineSeconds = 60,
                 FailureType = failure,
                 Proof = proof,
+                ManagedBinarySha256 = binaries,
                 BinarySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(executable)))
             }));
             process?.Dispose();
