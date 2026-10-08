@@ -1,5 +1,31 @@
 # B13/B14 producer contracts — current package
 
+## Completion native authority (08.10.2026; additive)
+
+Existing save/acquisition/finished-output contracts remain compatible. B is
+adding `INativeDocumentSaveRepository` under Application/DocumentSave with
+`ReadArchiveAsync(archiveId, actorId, token)`, `CheckAsync(request, token)`,
+`DispatchAsync(request, stage, ownedBasename, token)` and
+`ReadCommittedAsync(journalEntry, token)`. Persistence owns exact original SQL
+RPC/read semantics; Infrastructure owns physical staging and independent file
+verification in the existing finite worker/private-artifact ownership system.
+No repository method copies files or creates a second artifact/catalog store.
+
+Native composition supplies the existing `DocumentSaveCoordinator` and existing
+`IDocumentSaveAdmission/Server/Finalization` to consumers with
+`DocumentSaveBackend.NativeArchive`. The existing simulator remains explicit
+demo/test composition. Failed native admission/RPC never selects simulator.
+Current actor/archive eligibility and exact destination revisions are reread;
+uncertain results retain the original journal and prohibit content replay.
+The installed master runtime does not grant native replacement CAS or ordinary
+operator rights. Missing local Net/ACL and external forms remain explicit gates.
+
+A continues through existing save consumers. B owns final shared factory/startup
+wiring after exact A handoff; A must not add its own SQL/image rows or artifact
+store. Native authority cannot be obtained from a standalone receipt or matching
+scalar IDs. The complete phase/evidence matrix is in
+`completion-2026-10-08.md`; implementation/evidence are still in progress.
+
 All existing DocumentSaveRequest/Source/Coordinator, finished borrow, OutputPlan,
 DiskOutputWorkflow and DiskOutputPorts signatures remain unchanged. A continues
 using these existing contracts; Download is never Email/Print authority.
