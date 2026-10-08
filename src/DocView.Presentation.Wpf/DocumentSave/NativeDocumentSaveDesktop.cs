@@ -194,6 +194,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (disposed) return;
         await CloseWindowsAsync();
         if (saves is not null && !queueStopped) { await saves.DisposeAsync(); queueStopped = true; }
+        await ReleaseUdcAsync();
         if (preparation is not null) await preparation.TransferNativeForShutdownAsync(journal!, durable!, CancellationToken.None);
         if (faxSources is not null) await faxSources.DisposeAsync();
         entryCancellation?.Dispose(); disposed = true;

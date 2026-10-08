@@ -396,3 +396,38 @@ build, focused format/verify passed. Native continuation assignment currently
 authorizes the optional port on standalone only; native restart remains read-only
 without original protected requisites and independently proven group authority.
 No new native retry workflow was introduced to hide this remaining contract gate.
+
+### Durable UDC native dispatch/callback/Return connection
+
+The actual submitted Print intent now creates the original target capture through
+DurableUdcPrintAdapter, preserving A's unchanged consumer and original native Print
+rights/audit/isolated driver. FileUdcJobStore protects bounded private metadata with
+current-user DPAPI, records dispatch before driver entry and binds only a real
+observed job. Repeat/lost-response reconciliation queries that original job only.
+Nonce filename must round-trip exactly to the stored actor/doc/image/form intent.
+
+DOCVIEW_NATIVE_UDC_ENABLED=1 explicitly configures the B wrapper in Program, in
+addition to the existing allowed printer and independent submission flag. The
+existing Return callback and original single OutFile startup argument now reach
+NativeDocumentSaveDesktop after authentication. It retains the per-intent lease,
+inspected original TIFF, sealed existing artifact and capture-only native review.
+After review, ReturnStarted is durable before existing UdcReturnWorkflow/B13 Save.
+Restart/duplicate after that barrier only reads exact original B13 journal and
+recovers; a missing journal remains unresolved. No print/save/audit replay,
+printer/profile modification, filename-only authority or original deletion.
+DIV-146 and contracts-handoff document first-form/printed-replacement and missing
+completed-job evidence gates. Real UDC driver/profile/callback acceptance remains
+USER_DEFERRED; source wiring is not a driver acceptance claim.
+
+udc-durable-first.trx19pass; second69pass; final129pass; later focused callback-phase
+run19pass (overlapping counts), all0failed/skipped. Actual Windows DPAPI/per-intent
+sharing, irreversible barriers, exact nonce, original actor/target/job substitution,
+lost response→read-only restart, held TIFF→existing simulator B13 and original
+retention are covered. Added profile-phase diagnostic test records missing worker
+before source open/Save. Numeric sharing32 and actual OperationId reach the common
+safe logger without callback path/queue text. Initial build missing Domain using
+was corrected; no assertion weakening. Release/helpers and format/verify passed.
+Native-print-udc-durability GUI PASS: actual SQL image417 TIFF preview/reopen,
+disabled submit, audit deltas0, source unchanged, parent/child/helper drain and
+private guard release. Real UDC submit is not claimed. Evidence source is working
+tree under5759aab with these changes. Other native branches continue independently.

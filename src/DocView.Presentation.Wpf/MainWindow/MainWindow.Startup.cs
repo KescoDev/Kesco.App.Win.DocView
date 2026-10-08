@@ -36,6 +36,8 @@ internal sealed partial class MainWindow
                 if (closing) return;
                 subscriptions?.RequestReconciliation();
                 if (notificationSource is not null) notificationReceiver = ReceiveNotificationsAsync();
+                if (closing) return;
+                await OpenUdcCallbackAsync();
             });
         }
         finally

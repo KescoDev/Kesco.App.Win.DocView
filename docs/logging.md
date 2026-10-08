@@ -306,3 +306,21 @@ SharingViolation alone cannot identify a foreign process; the application never
 claims an external lock owner or terminates another process. Do not broaden FileShare
 or repeat Save/audit/send to bypass it. Explicit cleanup retries release only retained
 owned resources; read-only verification can resume after the blocker is closed.
+
+### Durable UDC job and Return diagnostics
+
+Events2430/2431 report original UDC capture/dispatch/observed-job persistence,
+read-only reconciliation and retained adapter cleanup under actual submitted
+OperationId. Failure before driver entry is distinct from Unknown after the
+dispatch barrier. A metadata/receipt failure after submission never grants replay.
+Events2432/2433 identify callback phases ValidateCallback, ReadProfile,
+ValidateProfile, ReadJob, ValidateCompletedJob, OpenOriginal, InspectTiff and
+BindVersion, with closed IssueCode and safe actual cause. Original filenames,
+queue names, callback paths, request fingerprints and metadata contents are absent.
+Events2434–2436 identify native Return refusal, admission/recovery and resource
+release; a cleanup failure retains the original owner. Existing common provider,
+Windows sharing classification and original Kesco.Log letter apply unchanged.
+Collect the original operation across job, callback, held source and B13 events.
+Missing-job/completion evidence is not inferred from a TIFF filename or queue
+disappearance. ReturnStarted with no original B13 journal remains unresolved;
+support must not reprint, re-audit or resubmit that intent to conceal the gap.

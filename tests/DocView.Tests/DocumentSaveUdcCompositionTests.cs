@@ -14,6 +14,83 @@ namespace DocView.Tests;
 [Collection("Decoder processes")]
 public sealed class DocumentSaveUdcCompositionTests
 {
+    [Fact]
+    public async Task MissingUdcDriverReportsProfilePhaseAndOriginalIntentBeforeReadingOrSavingCallback()
+    {
+        await using var scope = new Scope(); await scope.InitializeAsync();
+        using var logs = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = logs.Path });
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
+        var callback = scope.Callback(0);
+        var pending = new UdcPrintCapture(callback.IntentId, callback.DocumentId, 1, 0, DateTime.UtcNow,
+            Path.Combine(Path.GetTempPath(), "DocView.exe")).ObserveJob(1, "private-udc-printer", 123);
+        string missing = Path.Combine(scope.InputRoot, "missing-worker.exe");
+        var inspector = new UdcCallbackInspector(new NativePrintProcess(missing), scope.Runtime.Artifacts,
+            Path.Combine(Path.GetTempPath(), "DocView.exe"), logging.CreateLogger<UdcCallbackInspector>());
+        await Assert.ThrowsAsync<DocumentSaveOperationException>(async () => await inspector.InspectAsync(pending,
+            Path.Combine(Path.GetTempPath(), "Documents", pending.FileName), scope.Token));
+        Assert.Equal(1, scope.Publications); Assert.Equal(scope.Hash, Hash(scope.Input)); await sink.DisposeAsync();
+        string line = Assert.Single(logs.Lines, value => value.Contains("UdcCallbackInspectionFailed", StringComparison.Ordinal));
+        using var record = JsonDocument.Parse(line); var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(callback.IntentId.ToString(), fields.GetProperty("OperationId").GetString());
+        Assert.Equal("ReadProfile", fields.GetProperty("Step").GetString());
+        Assert.Equal("Unavailable", fields.GetProperty("IssueCode").GetString());
+        Assert.Equal("Warning", record.RootElement.GetProperty("Level").GetString());
+        Assert.DoesNotContain(pending.FileName, line); Assert.DoesNotContain(pending.Printer, line);
+        Assert.DoesNotContain(scope.InputRoot, line, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DurableReturnBarrierPrecedesOriginalSaveAndSurvivesRestartWithoutAnotherReview(bool cancelReview)
+    {
+        await using var scope = new Scope(); await scope.InitializeAsync();
+        var callback = scope.Callback(0);
+        callback = callback with { FileName = UdcPendingJob.CreateFileName(callback.IntentId, callback.DocumentId, 0) };
+        var initialPrint = Printing.PrintWorkflowTests.Request(); var item = initialPrint.Selection.Items.Single();
+        var print = initialPrint with
+        {
+            IntentId = callback.IntentId,
+            ActorId = callback.ActorId,
+            Selection = initialPrint.Selection with { Items = [item with { CapturedFacts = item.CapturedFacts with { Source = new ArchiveOutputSource(callback.DocumentId, 1) } }] }
+        };
+        string root = Path.Combine(scope.InputRoot, "udc-journal"); Directory.CreateDirectory(root);
+        var store = new FileUdcJobStore(root);
+        var capture = await store.PrepareAsync(print, new(print.IntentId, callback.DocumentId, 1, 0, DateTime.UtcNow,
+            Path.Combine(Path.GetTempPath(), "DocView.exe")), scope.Token);
+        await store.MarkDispatchedAsync(capture, scope.Token); await store.ObserveJobAsync(print.IntentId, callback.ActorId, 123, scope.Token);
+        using var original = new FileStream(scope.Input, FileMode.Open, FileAccess.Read, FileShare.Read);
+        await using var factory = new HeldUdcSaveRequestFactory(scope.Runtime.Artifacts, callback, original,
+            DocumentSaveBackend.SimulatorArchive, (request, source, token) => cancelReview ? Task.FromResult<DocumentSaveRequest?>(null) : scope.ReviewAsync(request, source, token));
+        await using (var lease = await store.AcquireReturnAsync(print.IntentId, callback.ActorId, scope.Token))
+        {
+            await using var workflow = new UdcReturnWorkflow(new UdcReturnAdmissionFactory(factory, lease), scope.Runtime.Saves);
+            if (cancelReview)
+            {
+                await Assert.ThrowsAsync<DocumentSaveOperationException>(() => workflow.ReturnAsync(callback, scope.Token));
+                Assert.False(lease.Capture.ReturnStarted); Assert.Equal(1, scope.Publications);
+            }
+            else
+            {
+                var task = workflow.ReturnAsync(callback, scope.Token); var receipt = await task;
+                Assert.True(receipt.IsComplete); Assert.True(lease.Capture.ReturnStarted);
+                Assert.Same(task, workflow.ReturnAsync(callback, scope.Token));
+                Assert.Equal(2, scope.Publications); Assert.Equal(1, scope.Reviews);
+            }
+        }
+        await factory.DisposeAsync(); Assert.True(original.CanRead);
+        await using var recovered = await new FileUdcJobStore(root).AcquireReturnAsync(print.IntentId, callback.ActorId, scope.Token);
+        Assert.Equal(!cancelReview, recovered.Capture.ReturnStarted);
+        if (!cancelReview)
+        {
+            var receipt = await scope.Runtime.Saves.RecoverAsync(print.IntentId, scope.Token);
+            Assert.True(receipt.IsComplete); Assert.Equal(callback.DocumentId, receipt.Identities!.DocumentId);
+            Assert.Equal(2, scope.Publications); Assert.Equal(1, scope.Reviews);
+        }
+        Assert.Equal(scope.Hash, Hash(scope.Input));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

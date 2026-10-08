@@ -1,6 +1,7 @@
 using DocView.Application;
 using DocView.Domain;
 using DocView.DataAccess;
+using DocView.Infrastructure;
 using Microsoft.Extensions.Logging;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,8 +12,42 @@ internal sealed partial class MainWindow
 {
     private readonly NativeDocumentSaveDesktop? nativeSave;
     private bool nativeSaveBusy;
+    private (Guid Intent, string Path)? udcCallback;
     private readonly TextBlock nativeSaveFeedback = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     internal bool CanRunSaveFollowUps => !closing && IsLoaded;
+
+    /// <summary>Stores the one original startup callback until authenticated workspace initialization completes.</summary>
+    internal void ConfigureUdcCallback(Guid intent, string path)
+    {
+        if (IsLoaded || udcCallback is not null || intent == Guid.Empty || nativeSave is null) throw new InvalidOperationException("UDC callback unavailable.");
+        udcCallback = (intent, path);
+    }
+
+    /// <summary>Owned startup continuation; shows partial/unknown results without replaying the original print or save.</summary>
+    private async Task OpenUdcCallbackAsync()
+    {
+        if (closing || !archiveLoaded || udcCallback is not { } callback || nativeSave is null) return;
+        udcCallback = null; nativeSaveBusy = true; UpdateState();
+        using var correlation = DiagnosticOperationScope.Begin(logger, callback.Intent);
+        try
+        {
+            var result = await nativeSave.ReturnUdcAsync(this, callback.Intent, callback.Path, startupLifetime.Token);
+            nativeSaveFeedback.Text = result.CanCheckpointNativeSource ? "Результат UDC сохранён в архиве." :
+                "Сохранение UDC не подтверждено. Проверьте исходное сохранение через восстановление; повторная отправка не выполнялась.";
+            nativeSaveFeedback.Visibility = Visibility.Visible;
+            if (result.CanCheckpointNativeSource && result.Identities is { } identities)
+                await RefreshSavedNativeAsync(identities, true, startupLifetime.Token);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error)
+        {
+            logger.Log(error is DocumentSaveOperationException ? LogLevel.Warning : LogLevel.Error,
+                new EventId(2434, "UdcReturnStopped"), error, "UDC return {Step} ended with {Outcome}", "Return", "Unconfirmed");
+            nativeSaveFeedback.Text = "Возврат UDC не подтверждён. Проверьте профиль, исходное задание и журнал сохранения.";
+            nativeSaveFeedback.Visibility = Visibility.Visible;
+        }
+        finally { nativeSaveBusy = false; if (!closing) UpdateState(); }
+    }
 
     /// <summary>Owns one native entry under the current captured context; closed failures never select a simulator.</summary>
     private Task OpenNativeSaveAsync() => OpenNativeSaveCoreAsync(false);

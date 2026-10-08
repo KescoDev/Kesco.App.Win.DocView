@@ -338,7 +338,56 @@ Close follows UdcReturnWorkflow drain, retries owned snapshot/hold cleanup, and
 never closes/deletes/moves the caller's original file. There is no second save store.
 Native Return remains disabled without the real successful job/inspected callback
 binding; a picked filename, simulated print receipt or source version is insufficient.
-This in-process producer bridge does not claim native fresh-process UDC recovery.
+The initial in-process producer bridge did not provide native fresh-process UDC
+recovery. The durable composition below now supplies that connection; real UDC v6
+job/profile/callback acceptance remains USER_DEFERRED, not a tested-driver claim.
+
+### Durable actual UDC dispatch and native Return composition
+
+`FileUdcJobStore` persists original `UdcPrintCapture`/actor/printer/request SHA256,
+one-way DispatchStarted, real JobId and one-way ReturnStarted in current-user
+DPAPI metadata. Capacity4096,16KiB plaintext, strict bounded JSON, per-intent exclusive
+local file handle, reparse-ancestor refusal, durable flush before atomic replace.
+No capture eviction, artifact store, SQL table, shared agent mutex or printer write.
+`UdcPendingJob.IsValid` now requires the exact canonical nonce basename;
+`TryReadIntent` only derives an exact protected-journal lookup, never save authority.
+
+`DurableUdcPrintAdapter` supplies an additive B-owned IPrintAdapter/IPrinterCatalog
+wrapper. It captures the actual request created by A's PrintViewModel at Submit,
+not the initial window draft GUID. Before entering the original isolated adapter
+it durably records capture/dispatch. Only actual observed numeric spooler IDs are
+bound; another job/actor/target/form cannot replace them. Restart Reconcile queries
+the original nonce job title without Submit/audit. Close drains retained adapters,
+failed cleanup retains its same owner for explicit retry. A consumer/view files
+are unchanged. Original Print rights, fresh native facts, LogPrint and layout apply.
+
+Native Program enables this wrapper only with DOCVIEW_NATIVE_UDC_ENABLED=1 in
+addition to explicit DOCVIEW_NATIVE_PRINTER. Submission still requires
+DOCVIEW_NATIVE_PRINT_ENABLED=1. No queue/profile/callback settings are rewritten.
+PrintFeatureFactory's existing Return callback now routes an accepted original
+intent to NativeDocumentSaveDesktop. Legacy single quoted OutFile argument also
+routes after authenticated workspace initialization; it cannot use current selection.
+Private metadata root: LocalApplicationData/DocView/NativeUdc/<actual actor>.
+
+Native Return holds the per-intent lease through inspection/review/save/cleanup,
+validates original actor/executable/queue/path and the actual completed job/v6
+profile/held TIFF, and uses fresh explicit DocumentNodeContext(original document)
+reads before/after capture-only native rendition review. Type0 is NewImage; positive
+Type is exact PrintedForm, subject to the existing native capability gates.
+`UdcReturnAdmissionFactory` durably records ReturnStarted after reviewed request
+validation, immediately before original UdcReturnWorkflow→B13 Save. Repeat callback
+or restart with that barrier reads only original actor/backend/doc/form/mode journal
+and calls exact B13 Recover. Missing journal after a barrier remains unresolved;
+no reconstructed request, fallback new document, Print/Save/audit replay or deletion.
+The original callback TIFF survives. Failed source cleanup retains the desktop owner
+and lock until retry; parent close joins it before the shared provider is disposed.
+
+DIV-146 documents this original-job-only capability. Disappeared/completion-unproven
+spooler jobs, external unregistered legacy basenames, printed replacement without
+native authority and real driver/profile behavior remain explicit gates. Numeric
+job alone is submission evidence, not completed-file/save proof. Native UDC v6
+acceptance remains user-deferred; available tests use actual Windows DPAPI/local
+sharing/held TIFF worker and explicit fake spooler/simulator target authority.
 
 ## Connected archive mutation review, before implementation
 
@@ -469,8 +518,9 @@ Additive DocumentFaxSaveFacts.SourceFileName is private read-only change evidenc
 native SQL capture and final admission use the original FileName column. No write.
 Native fax view reuse is functional composition only; FaxWindow layout untouched.
 Pinned operation recovery never recaptures a file or submits Save a second time.
-Native unsaved-fax Mail/telephony producers and durable UDC binding remain separate
-work; these callbacks are not falsely enabled by visibility or a filename.
+Native unsaved-fax Mail/telephony producers remain separate work; those callbacks
+are not falsely enabled by visibility or a filename. Durable UDC binding is now
+connected as described above, with real driver acceptance separately deferred.
 
 Under the user's common logging scope NativePrintProcess adds a final optional
 ILogger<NativePrintProcess> argument; existing callers keep NullLogger behavior.

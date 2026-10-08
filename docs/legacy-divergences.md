@@ -3325,3 +3325,26 @@ MailResend/Send требуют собственных source/transport конт�
 повторная подготовка, отказ чужому capture/изменённой association/имени, cleanup;
 SQL contract tests и сохранённый первый failed receipt. Реальная телефонная и EWS
 приёмка отложена пользователем; на текущем SQL-стенде нет fax-folder/fax fixtures.
+
+## DIV-146 — UDC: исходное задание переживает callback и перезапуск
+
+Источник: MainFormDialog.DocIsPrintedFromUDCHandler разбирает doc/type из имени
+TIFF, проверяет доступность документа и вызывает исходный DocImageInsert; затем
+Return открывает полученный документ. TestPrinter задаёт v6 profile и callback
+с одним OutFile. Старый обработчик не доказывает связь файла с заданием клиента.
+Решение Б по делегированному пользователем выбору DIV: opt-in
+DOCVIEW_NATIVE_UDC_ENABLED=1 использует фактический IntentId отправки, уникальное
+legacy-compatible имя, current-user DPAPI capture до dispatch и реальный spooler
+JobId. Callback/Return принимается только для этого исходного actor/doc/form/job,
+после проверки v6 profile и удерживаемого TIFF; активная UI selection не участвует.
+Внешний незарегистрированный filename не разрешает Save. Профиль не исправляется
+автоматически. Исчезнувшее задание остаётся Unknown до достоверного доказательства.
+Первый Return проходит свежую обычную native B13 review. Перед save admission
+сохраняется необратимый Return barrier; повторный callback/restart выполняет только
+original B13 recovery, без нового Print, audit или Save. Потеря ответа/краш между
+barrier и B13 journal может оставить неизвестный исход, не разрешающий replay.
+Original callback TIFF сохраняется. Локальный capture — приватные metadata, не
+новая SQL таблица или workflow. Права, исходный server-visible save и native gates
+не меняются. Проверка: nonce/actor/target substitution, actual job persistence,
+restart/read-only return, concurrent duplicate refusal и cleanup. Реальный UDC v6
+и callback приёмка отложены пользователем до рабочего стенда с драйвером.

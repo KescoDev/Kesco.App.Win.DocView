@@ -411,7 +411,17 @@ internal static class Program
             {
                 int actor = main!.NativeFeatureActor;
                 bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
-                var adapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
+                var catalogAdapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
+                IPrintAdapter adapter = catalogAdapter;
+                if (Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") == "1")
+                {
+                    if (nativeSave is null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+                    var captures = await NativeDocumentSaveDesktop.OpenUdcStoreAsync(actor, token);
+                    adapter = new DurableUdcPrintAdapter(captures, catalogAdapter, capture =>
+                        new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()),
+                            actor, nativePrinter, enabled, capture), actor, nativePrinter, image.DocumentId, image.ImageId, Environment.ProcessPath!,
+                        logging.CreateLogger<DurableUdcPrintAdapter>());
+                }
                 var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database),
                     new SqlDocumentReleaseReasonProjector(database), new SqlArchiveDownloadAuditWriter(database),
                     logging.CreateLogger<DocumentReleaseAdmission>());
@@ -420,7 +430,7 @@ internal static class Program
                 {
                     preparation = await ArchivePrintPreparation.OpenAsync(editingRuntime!.Artifacts, editingRuntime.Artifacts,
                         editingRuntime.Artifacts, contentReader, propertyService!, admission, origin, image,
-                        new SqlPrintBusinessAudit(database), adapter, actor, Environment.MachineName, enabled, token,
+                        new SqlPrintBusinessAudit(database), (IPrinterCatalog)adapter, actor, Environment.MachineName, enabled, token,
                         logging.CreateLogger<ArchivePrintPreparation>());
                     var request = new PrintRequest(Guid.NewGuid(), actor, nativePrinter, 1, PrintOrientation.Auto,
                         PrintScale.Fit, new(0, 0, 0, 0), true, [], preparation.Selection);
@@ -430,12 +440,15 @@ internal static class Program
                     var journal = new FileDeliveryAttemptStore(journalPath);
                     token.ThrowIfCancellationRequested();
                     var owned = preparation;
-                    return PrintFeatureFactory.Create(owner, request, journal, owned, adapter, releaseAdapter: async () =>
-                    { await adapter.DisposeAsync(); await owned.DisposeAsync(); });
+                    return PrintFeatureFactory.Create(owner, request, journal, owned, adapter,
+                        returnToDocument: adapter is DurableUdcPrintAdapter ? (receipt, cancellation) => nativeSave!.ReturnUdcAsync(owner, receipt.IntentId, null, cancellation) : null,
+                        releaseAdapter: async () =>
+                    { await ((IAsyncDisposable)adapter).DisposeAsync(); if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync(); await owned.DisposeAsync(); });
                 }
                 catch
                 {
-                    await adapter.DisposeAsync();
+                    await ((IAsyncDisposable)adapter).DisposeAsync();
+                    if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync();
                     if (preparation is not null) await preparation.DisposeAsync();
                     throw;
                 }
@@ -475,6 +488,13 @@ internal static class Program
             database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
             database is null ? null : CreateArchiveOutput);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
+        if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase))
+        {
+            if (nativeSave is null || Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") != "1" ||
+                !Path.IsPathFullyQualified(args[0]) || !UdcPendingJob.TryReadIntent(Path.GetFileName(args[0]), out var callbackIntent))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            main.ConfigureUdcCallback(callbackIntent, args[0]);
+        }
         if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>
             nativeSave.ShowNewAsync(owner, editor.ArchiveKey?.Origin, token, editor: editor, selectedOnly: selected));
         if (database is not null) editingRuntime!.ConfigureNativeDownload(async (owner, editor, selected, token) =>

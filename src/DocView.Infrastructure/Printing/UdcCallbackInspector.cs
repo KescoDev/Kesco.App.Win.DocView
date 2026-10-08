@@ -2,16 +2,51 @@ using System.Security.Cryptography;
 using System.Text;
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
 /// <summary>Inspects an actual completed original UDC job and held TIFF before the existing B13 Return workflow.</summary>
 /// <remarks>Caller persists the original pending job capture. Disappearance from spooler is Unknown, not completion.
 /// This inspector performs no save, move or delete, and does not replace B13 fresh target/rights/recovery authority.</remarks>
-public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditingArtifactProvider provider, string callbackExecutable)
+public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditingArtifactProvider provider, string callbackExecutable,
+    ILogger<UdcCallbackInspector>? diagnosticLogger = null)
 {
+    private readonly ILogger logger = diagnosticLogger ?? NullLogger<UdcCallbackInspector>.Instance;
     /// <summary>Returns one retained read-only original after profile, job, folder, TIFF and page validation.</summary>
     public async ValueTask<InspectedUdcOutput> InspectAsync(UdcPendingJob pending, string callbackPath, CancellationToken token)
+    {
+        using var scope = DiagnosticOperationScope.Begin(logger, pending.IntentId);
+        string step = "ValidateCallback";
+        try
+        {
+            var result = await InspectCoreAsync(pending, callbackPath, token, phase => step = phase).ConfigureAwait(false);
+            Trace(step, null);
+            return result;
+        }
+        catch (Exception error)
+        {
+            Trace(step, error);
+            if (error is DocumentSaveOperationException or OperationCanceledException) throw;
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+        }
+    }
+
+    private void Trace(string step, Exception? error)
+    {
+        try
+        {
+            logger.Log(error is null ? LogLevel.Information : error is DocumentSaveOperationException or DeliveryRefusalException or OperationCanceledException ? LogLevel.Warning : LogLevel.Error,
+                new EventId(error is null ? 2432 : 2433, error is null ? "UdcCallbackInspected" : "UdcCallbackInspectionFailed"), error,
+                "UDC callback {Step} ended with {Outcome} and {IssueCode}", step, error is null ? "Prepared" : "Refused",
+                error is DocumentSaveOperationException refusal ? refusal.Issue.ToString() : error is DeliveryRefusalException dependency ? dependency.Issue.ToString() :
+                error is OperationCanceledException ? "Cancelled" : error is null ? "None" : "DependencyFailed");
+        }
+        catch { /* Diagnostics cannot orphan an inspected original handle. */ }
+    }
+
+    private async ValueTask<InspectedUdcOutput> InspectCoreAsync(UdcPendingJob pending, string callbackPath, CancellationToken token, Action<string> phase)
     {
         if (!pending.IsValid() || !Path.IsPathFullyQualified(callbackPath) || callbackPath.StartsWith("\\\\", StringComparison.Ordinal))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
@@ -20,16 +55,21 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
         if (!Path.GetFullPath(callbackPath).Equals(expectedPath, StringComparison.OrdinalIgnoreCase))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(90));
+        phase("ReadProfile");
         var profile = await worker.ExecuteAsync(new("udc-profile", pending.Printer), deadline.Token).ConfigureAwait(false);
+        phase("ValidateProfile");
         if (profile.Issue != DeliveryIssue.None || !MatchesLegacyProfile(profile.UdcProfile, callbackExecutable))
             throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
+        phase("ReadJob");
         var job = await worker.ExecuteAsync(new("udc-status", pending.Printer, pending.IntentId, pending.ActorId,
             JobId: pending.JobId, UdcJobName: Path.GetFileNameWithoutExtension(pending.FileName)), deadline.Token).ConfigureAwait(false);
+        phase("ValidateCompletedJob");
         if (job.Issue != DeliveryIssue.None || !job.Observed || !job.JobCompleted || job.JobId != pending.JobId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         FileStream? original = null;
         try
         {
+            phase("OpenOriginal");
             original = await Task.Run(() =>
             {
                 for (DirectoryInfo? ancestor = new(expectedRoot); ancestor is not null; ancestor = ancestor.Parent)
@@ -39,11 +79,13 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
                     throw new IOException();
                 return new FileStream(expectedPath, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.Asynchronous);
             }, deadline.Token).ConfigureAwait(false);
+            phase("InspectTiff");
             using var registration = provider.RegisterHeldImport(original, "TIF");
             await using var inspected = await provider.OpenImportAsync(registration.Selection, deadline.Token).ConfigureAwait(false);
             if (inspected.PreferredOutput != EditingOutputFormat.Tiff || inspected.NativePages.Length is <= 0 or > DocumentEditingState.MaximumPages)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
             // Same original job/content gives the same callback version after restart; another intent remains separate.
+            phase("BindVersion");
             byte[] identity = SHA256.HashData(Encoding.UTF8.GetBytes(pending.IntentId.ToString("N") + ":" + inspected.Sha256));
             var request = new UdcReturnRequest(pending.IntentId, pending.ActorId, new Guid(identity.AsSpan(0, 16)),
                 pending.FileName, pending.DocumentId, pending.PrintedFormId, inspected.NativePages.Length);
@@ -52,7 +94,6 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
         }
         catch (OperationCanceledException) { throw; }
         catch (DocumentSaveOperationException) { throw; }
-        catch { throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt); }
         finally { if (original is not null) await original.DisposeAsync().ConfigureAwait(false); }
     }
 
