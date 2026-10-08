@@ -1,7 +1,7 @@
 # B13/B14 completion — IN_PROGRESS, later native evidence
 
-Product checkpoint `0a05a32248e85489e9dcf28535c19a220cece1c8`, tree
-`19672cb0c5da9264482e42b7c0f981b7281c48a5`. Final independent A publication
+Product checkpoint `d8f78f352d7989ba889dfd25f1bf48bd4cea7839`, tree
+`8e4c5859bea23ed75f7a2bf63fe31441fbb802f9`. Final independent A publication
 `f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6` is merged in
 `089e100e7db0c10a8dded171ea04798084c3203d` (tree
 `fcec16d9f41d81b27e05eaba0125de242fdcccd9`). Shared wiring is still in progress;
@@ -10,8 +10,7 @@ this supersedes the earlier pending-A and absent-procedure reports.
 The user supplied original sp_IsWorkingTest.sql. Its exact Windows-1251 batches
 were installed in local master, with its original grant to the existing principal.
 SHA256 FB1EDF1D863D1127AEF253846DF90FC0E75F5BF7A04E69552358B2ACFA5ACF79.
-No other schema, server options or invented stub. Original storage 0 remains absent;
-positive Save explicitly selects existing storage 1.
+No other schema, server options or invented stub. The user later authorized synthetic storage 0 on the test SQL server; the original trigger created it, and identity state was restored. Product lookup SQL remains unchanged.
 
 Native PDF Save now has actual committed metadata, canonical server-created file,
 and native reopen. Document37305/image413 was reopened in the editor, one page
@@ -44,10 +43,10 @@ row. These are not hidden or counted as successful native scenarios. Earlier unc
 save operations 4759474e-bc73-4e0e-92dd-2eceedcac504 and
 82eff945-0e8e-4570-ba96-dcc3b3a91af3 retain original evidence; no redispatch/guessed deletion.
 
-Remaining: ordinary non-sysadmin acceptance; TIFF/rendition scenario completion;
+Remaining: ordinary non-sysadmin acceptance; remaining TIFF new-document scenarios;
 conditional replacement/copy/remainder and durable finalization continuation;
 native destructive full-fact/correlation contracts; UNC disk publication; shared
-Email/Print/Fax/UDC and incoming AddToCurrent bindings. Actor so far is Windows SQL
+Email/Print/Fax/UDC bindings. Actor so far is Windows SQL
 sysadmin. Source merge does not establish transport/device or production acceptance.
 
 Evidence under %TEMP%\DocViewCompletionB-20261008: native-editor-download-second,
@@ -67,3 +66,13 @@ failed receipt is preserved, with a separate later-owned-drain.json. No shared l
 The separate DOCVIEW_TEST_SAVE_STAND=1 rendition-worker run passed all four tests
 with zero failures/skips (native-rendition-worker-focused.trx, 3m1s). These exercise
 real imaging workers with the standalone simulator, not native SQL persistence.
+
+Latest checkpoint adds captured-target incoming AddToCurrent. Native GUI import saves
+one exact TIFF to document37306; reopened image417 was edited/exported. Independent
+physical read-back proves one rotated page, correct source-image #D ImageDescription
+and decodable pixels. Source remains unchanged, dirty/Undo survives; both apps and
+owned processes exited. 27 final affected tests passed, zero failures/skips.
+The console-host fix passed21 guard cases. Original failed rendition SQL547 operation
+4c1077ae-2b53-4291-88cf-0fd4d9345a48 is retained without redispatch. This supersedes
+the earlier disconnected-session observation: later session was active, with a
+separate foreground denial preserved. Overall package remains IN_PROGRESS.

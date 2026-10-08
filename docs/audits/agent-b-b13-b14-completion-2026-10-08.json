@@ -1,7 +1,7 @@
 ﻿{
     "Status":  "IN_PROGRESS",
-    "SourceSHA":  "0a05a32248e85489e9dcf28535c19a220cece1c8",
-    "SourceTree":  "19672cb0c5da9264482e42b7c0f981b7281c48a5",
+    "SourceSHA":  "d8f78f352d7989ba889dfd25f1bf48bd4cea7839",
+    "SourceTree":  "8e4c5859bea23ed75f7a2bf63fe31441fbb802f9",
     "ActorClass":  "Windows SQL sysadmin",
     "OrdinaryOperator":  "NOT_VERIFIED",
     "ProductionVerified":  false,
@@ -30,27 +30,28 @@
                  },
     "RetainedSaveOperations":  [
                                    "4759474e-bc73-4e0e-92dd-2eceedcac504",
-                                   "82eff945-0e8e-4570-ba96-dcc3b3a91af3"
+                                   "82eff945-0e8e-4570-ba96-dcc3b3a91af3",
+                                   "4c1077ae-2b53-4291-88cf-0fd4d9345a48"
                                ],
-    "FinalAIntegration":  "EXACT_MERGE_DONE; shared incoming/scanner wired; Mail/Print/Fax/UDC remaining",
+    "FinalAIntegration":  "EXACT_MERGE_DONE; shared incoming NewDocument/AddToCurrent/scanner wired; Mail/Print/Fax/UDC remaining",
     "LastInspectedASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
     "MergeSHA":  "089e100e7db0c10a8dded171ea04798084c3203d",
     "Binaries":  [
                      {
                          "Path":  "DocView.Presentation.Wpf.dll",
-                         "SHA256":  "35A6404DA5E9E7897642217B0474ECA48F17CFDC286B7D3DA68ADE5D33A43AB4"
+                         "SHA256":  "F31C92C445D7BB7A18C2A5D20DDB41A61BC853E7D1E109B200912BC7146FCCF1"
                      },
                      {
                          "Path":  "DocView.Presentation.Wpf.exe",
-                         "SHA256":  "562592498C97546091033749BCCE35D46BA28D8E2FDEA42E86899BBA7B2AD6FC"
+                         "SHA256":  "E5F5B144A5EC4F65C0631F69CFEDBED3D56438FB7663D3185850C6C859C0AF3E"
                      },
                      {
                          "Path":  "ImagingWorker/DocView.Imaging.Worker.dll",
-                         "SHA256":  "855BD42E627B3C708C91D55B8AB47AAB966DC2717A8B948BEBC2C70426ECB64B"
+                         "SHA256":  "94086E5BE9CDAA7F0BE89CEA577E56411A71C70F6A9267207939819276CB298C"
                      },
                      {
                          "Path":  "ImagingWorker/DocView.Imaging.Worker.exe",
-                         "SHA256":  "D8B33DCE7B6C80BBAC2FC3E757A27AAA688F5590F31D7553A53A2EB0B0568B20"
+                         "SHA256":  "74BCED728D7313F2D0434F4CC62CCDCE5BF95309066AA25554380431A48BFA95"
                      }
                  ],
     "UITool":  {
@@ -58,11 +59,11 @@
                    "Path":  "tools/validation/completion-b-2026-10-08/Test-DocViewNativeOutput.ps1"
                },
     "Remainder":  [
-                      "Ordinary non-sysadmin operator and TIFF/native rendition matrix",
+                      "Ordinary non-sysadmin operator; remaining TIFF new-document matrix",
                       "Conditional replace/copy/remainder and durable post-save continuation",
                       "Native merge/delete exact contracts and uncertainty",
                       "UNC disk output capability",
-                      "Shared Mail/Print/Fax/UDC and incoming AddToCurrent wiring"
+                      "Shared Mail/Print/Fax/UDC wiring"
                   ],
     "LaterEvidence":  {
                           "MergedTests":  {
@@ -87,13 +88,28 @@
                                                    "Skipped":  4,
                                                    "Receipt":  "native-rendition-focused.trx"
                                                },
-                          "NativeRenditionUI":  "NOT_VERIFIED: four pre-dispatch menu/focus failures; own RDP session observed disconnected; fourth immediate cleanup proof failed, later exact-identity inventory found zero survivors",
+                          "NativeRenditionUI":  "Business persistence PASS after authorized zero-storage fixture; original full release receipt failed on preexisting launcher conhost. Later incoming-add/editor receipts fully passed; prior failures preserved.",
                           "RenditionWorkerFocused":  {
                                                          "Passed":  4,
                                                          "Failed":  0,
                                                          "Skipped":  0,
                                                          "Receipt":  "native-rendition-worker-focused.trx",
                                                          "Scope":  "Explicit standalone simulator with real imaging worker; not native SQL"
-                                                     }
+                                                     },
+                          "IncomingAddToCurrent":  "PASS: native-incoming-add-first, one TIFF, canonical/source hashes match, all owned processes exited",
+                          "NativeTiffEditorDownload":  "PASS: native-tiff-editor-download-first, image417, one marked rotated page, source unchanged, dirty preserved, owned processes exited",
+                          "NativeTiffFinalTests":  {
+                                                       "Passed":  27,
+                                                       "Failed":  0,
+                                                       "Skipped":  0,
+                                                       "Receipt":  "incoming-add-and-native-tiff-final.trx"
+                                                   },
+                          "ConsoleHostGuardRegression":  {
+                                                             "Passed":  21,
+                                                             "Failed":  0,
+                                                             "Receipt":  "guard-console-host-first",
+                                                             "SharedLock":  false
+                                                         },
+                          "ZeroStorage":  "User-authorized test-server data only; original trigger; identity restored; product lookup SQL unchanged"
                       }
 }

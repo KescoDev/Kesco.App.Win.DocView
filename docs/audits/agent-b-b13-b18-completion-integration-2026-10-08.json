@@ -1,7 +1,7 @@
-{
+﻿{
     "Status":  "EXACT_MERGE_DONE_SHARED_WIRING_IN_PROGRESS",
-    "BSourceSHA":  "0a05a32248e85489e9dcf28535c19a220cece1c8",
-    "BSourceTree":  "19672cb0c5da9264482e42b7c0f981b7281c48a5",
+    "BSourceSHA":  "d8f78f352d7989ba889dfd25f1bf48bd4cea7839",
+    "BSourceTree":  "8e4c5859bea23ed75f7a2bf63fe31441fbb802f9",
     "LastInspectedASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
     "FinalASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
     "MergeSHA":  "089e100e7db0c10a8dded171ea04798084c3203d",
@@ -13,6 +13,8 @@
     "ConnectedStandScope":  [
                                 "Native incoming NewDocument Save",
                                 "Mixed corrupt incoming refusal",
-                                "Native scanner discovery with capture off"
+                                "Native scanner discovery with capture off",
+                                "Native incoming AddToCurrent TIFF Save",
+                                "Native TIFF reopen/editor Download and independent physical TIFF mark"
                             ]
 }
