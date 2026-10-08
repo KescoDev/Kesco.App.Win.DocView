@@ -1,0 +1,1328 @@
+{
+    "Task":  "B-MERGE-R08",
+    "Status":  "COMPLETE_SCOPED_CORRECTIONS",
+    "Utc":  "2026-10-08T08:30:55.5040634Z",
+    "Branch":  "codex/agent-b-b13-b14",
+    "CoordinatorBaseline":  "205e70cca0ba1e9d6a438ef34a0ef701fed65811",
+    "ValidatedCodeAncestor":  "f45a276bb8446b171ce92c3ca2862655c2a6e2c0",
+    "ValidatedTree":  "bd6f51cca844110053e6650345de11382c4a851a",
+    "LatestProductChange":  "13efcb6ed7f01ffefb9b6c81dc4e56ff0c2af43b",
+    "AcceptedAProduct":  "2c02b540d599e7bebb695ae05d3bc891da826570",
+    "ReadOnlyAAudit":  "39393e47112bf3939097eb03508e30407c0de1ab",
+    "MovingAHeadImported":  false,
+    "LaterHandoffChanges":  "Only this MD and JSON; no later code",
+    "Contracts":  [
+                      "DeliveryTerminalEvidence(IntentId,Fingerprint,Authority)",
+                      "DeliveryReconciliation(Receipt,TerminalEvidence)",
+                      "DeliveryAttempt.VerifiedNotStarted/TerminalAuthority",
+                      "IAcquisitionSaveConsumer.RecoveryAuthority/ReconcileWithEvidenceAsync",
+                      "DeliveryCoordinator.ReconcileVerifiedAsync"
+                  ],
+    "Ownership":  "Existing shared/editor/imaging/B13 plus exact temporary M08-R2 whitelist; no extra transfer",
+    "SourceHashes":  [
+                         {
+                             "Path":  "docs/features/b13-b14/contracts-handoff.md",
+                             "Sha256":  "87331FC506A705647AF778775C28D8434EDEDE0A94103DFC3681263CC801D848",
+                             "GitBlob":  "cd9fb849c3ace6ac43e22f72bc4be81fa07463a1"
+                         },
+                         {
+                             "Path":  "src/DocView.Application/Acquisition/AcquisitionWorkflow.cs",
+                             "Sha256":  "20B841B432C5CDB9CAABD7DBA42193A2ECC08284BC94208932E8E16D078FA341",
+                             "GitBlob":  "2a31605e41a766e283db6ded6c68e928401940bd"
+                         },
+                         {
+                             "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+                             "Sha256":  "D8299C4C2B625D3422A2A57FF0E8C9A3C81105FE4B4DF339BEAE016A438760B3",
+                             "GitBlob":  "5fdf649c05ccf11ffbd0f1623ecf6dc467f95ca9"
+                         },
+                         {
+                             "Path":  "src/DocView.Application/Mail/DeliveryPorts.cs",
+                             "Sha256":  "1EF5AAEBA5E93DF8A5BC8BF8B79EA31BF223E7BDBE44DDF52EEB61D88F85C52F",
+                             "GitBlob":  "d17f27aeaab97d3ca714de8e2330a186c21f8bae"
+                         },
+                         {
+                             "Path":  "src/DocView.Imaging/Preparation/SourcePreparationDecoder.cs",
+                             "Sha256":  "B80734C0B59CB4ABA3E8D8A7FDD5188ABBDA75977E45086EFB20D2A1AEEA4D9B",
+                             "GitBlob":  "240207897afc1efea7154b6823f26038e9651943"
+                         },
+                         {
+                             "Path":  "src/DocView.Infrastructure/DocumentSave/SingleFileAcquisitionSaveConsumer.cs",
+                             "Sha256":  "7728D34CEC4CAD92BC1C59D54F42BBF3073C4368CBB3774F03E30CF431113537",
+                             "GitBlob":  "bacbe799eb696073a7ec682aa4498b5e90f3a971"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Core/Acquisition/AcquisitionViewModel.cs",
+                             "Sha256":  "F74C60827AACFCF195CA60750D1FA5C8C8D09A6E9CD04CCF495F973F3581F750",
+                             "GitBlob":  "5b570b86e25a9b1d741490d87a35b27590cbbeee"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/EditorViewportLoadCoordinator.cs",
+                             "Sha256":  "5D022B490478E7FEA8E7A9AE08A07C13AFE9C992ADB1CBCF6128FB6EC7D702C6",
+                             "GitBlob":  "da2e17ca5be4f3bc8ebf71612ef7b3c2756b9743"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/Acquisition/AcquisitionReviewRegressionTests.Terminal.cs",
+                             "Sha256":  "F3A94CEEB1A5B2CB39E2E6810D3B5B35CF7A0FE2CEC39262C2935A7718FA14CB",
+                             "GitBlob":  "87112f2f81fab76a90ce74bdd131ed3031677996"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/Acquisition/AcquisitionReviewRegressionTests.cs",
+                             "Sha256":  "CB258D786B9095AB5A2576A0CCC2D09A81E6E2146826D659B3B8A902086ADDD1",
+                             "GitBlob":  "90fe2168c5fe2668c5619af1f80a4a008d0adbb4"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/DocumentSaveAcquisitionTests.cs",
+                             "Sha256":  "7744040F01BA52EB28372F312972322848A0BA9EBFA8D1BB5C16C82A7707B0B8",
+                             "GitBlob":  "d6045399005eb9fb4eae1e5f8316b420acec02c8"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/DocumentSaveDispatchBoundaryTests.AcquisitionTerminal.cs",
+                             "Sha256":  "2AF2E6CC841DA020235D7A24EA45B0AF88B980783BA3AA523DCB1AFE428571AD",
+                             "GitBlob":  "775f1fbcfeea12067a18a0987bbd060a5ca06c43"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/DocumentSaveDispatchBoundaryTests.cs",
+                             "Sha256":  "605520676F89C8C208EB45CAEC8148AB64E57A9A3D7D6BE975CBC8E596C514E3",
+                             "GitBlob":  "df39f6004da4cbfd47304b2888a4567294ae3c44"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/Editing/DocumentEditorViewModelTests.ViewportRecovery.cs",
+                             "Sha256":  "7A94BE522F2602EA29B13CC48ACB432754E670D5FCC3644872A999811810234F",
+                             "GitBlob":  "e9544588906f9700e5a12a2f0b82a1926bbcc5aa"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/Editing/EditingNativeWorkerTests.PdfPreparation.cs",
+                             "Sha256":  "F09CA717CCF3BE735324D30FB4549808302F2760EC706C7A47A1ADBDA5565CDB",
+                             "GitBlob":  "396110116571cd721e55070060a7b87f9a7a9084"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/Mail/DeliveryTerminalRecoveryTests.cs",
+                             "Sha256":  "94DC26815057F71CF8F06A88D20378C8465EDB168824BADE5A0A4D184C46529F",
+                             "GitBlob":  "20a407f697ed4d9e3dda76b9198b3eaedd6f9bb6"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/DocView.PreMerge.Proof.csproj",
+                             "Sha256":  "92DF512C9985511FC15ABF0FE754A045CFACD2171B13106A4FF522A50977EA39",
+                             "GitBlob":  "05e1d7f936277a7fb4a899e3facfd3c7eceef982"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/Program.cs",
+                             "Sha256":  "D2790321F1EF8407A7A9A440FB05DD34C7840E8DBEF7438DC66BC9416A4A8FDA",
+                             "GitBlob":  "185c8adb36b16b98f0c30687f1ed0673ee200259"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/README.md",
+                             "Sha256":  "05CF03A6D0B7F882DCDED7EC8F178BCFE18DA362FC3E5995BA996FDE440DA0AA",
+                             "GitBlob":  "fb0b00d9a1c8844e0a26ea162ecbcac5519a5e69"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Supervisor/DocView.PreMerge.Supervisor.csproj",
+                             "Sha256":  "C543D8655133F063567BB73D762040162F1D053D868ACAC56AF1DB8325103509",
+                             "GitBlob":  "c13a6b7d498fb8da2464341bc0bb7b2797dbca85"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Supervisor/Program.cs",
+                             "Sha256":  "6DB442FE253B50649F8D11146170DA989DA192D8DE00F8EA119D04DE6AEF21EA",
+                             "GitBlob":  "2a931465a3238bd783a661f268c0b31bcfaea078"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Test-PreMergeCorrections.ps1",
+                             "Sha256":  "F5177BF7047A68F0DBB3C1AEDE8CA61AB8BD0E9DEA76B02353519C627EDFFD95",
+                             "GitBlob":  "679ca61c203822aa1cbd9163d708d3809e1d41a7"
+                         }
+                     ],
+    "BinaryHashes":  [
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Application.dll",
+                             "Sha256":  "87303E0B1E9192A74D41A37480CF8FDD33B89F9477658E9C4B91F829149BB75D"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Browser.Contracts.dll",
+                             "Sha256":  "118EC0928FD83E517F8C26E8F6329CA5E9870E46E4F92199387184F9A16CE884"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Browser.Wpf.dll",
+                             "Sha256":  "E0DD6D2B6521495E578DC31EB9C426DFBE5DE76A6CB6F6AD44A07BD6383422EA"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.DataAccess.dll",
+                             "Sha256":  "A91035EB34C490F54687ADB05FC413B46829FF4DEB2EE62A639720210536249F"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Domain.dll",
+                             "Sha256":  "B6A42C8CBF7EF6682F7502761F4B42A5DD473BCC3EF1FFF9B6229A97B80CCEF9"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Imaging.Contracts.dll",
+                             "Sha256":  "BD68C391DE4039682889FBBA58A41ABD227690FB5214C29326E7BFC56C9A46B9"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                             "Sha256":  "EC63DEA3223112E6489775BC3D1CCE9632EE9842EE82530802D239874EF1512C"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Persistence.SqlServer.dll",
+                             "Sha256":  "1BB27882FE52384093B064DBC2A3F7F24CEB9AEE2223828221EFA2AC65BAE399"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Core.dll",
+                             "Sha256":  "D5265D4F319DC6FF20335E1CFE7594D8FA7E989B06F0A9D6FACAFEE672E82607"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                             "Sha256":  "C81E48B0140EBEADE58D10C411E2A620BEC61CC0A054BA640139D795B4A37066"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Simulation.dll",
+                             "Sha256":  "B396704B56A36A04EDB8C41BC196CCE99F301291B5469C955D93068D7B2AB1A3"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Contracts.dll",
+                             "Sha256":  "BD68C391DE4039682889FBBA58A41ABD227690FB5214C29326E7BFC56C9A46B9"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.dll",
+                             "Sha256":  "B9B52EC86398AE67B3D1661946EDAC67E1F471518C6EF2ABBBD7B6AA5F47DA15"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Rasterization.dll",
+                             "Sha256":  "63345EA1EC97F89E51EF2C2A3DBE81B64F7C9A8ECEB04DD1C3927A8A233C42CF"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.dll",
+                             "Sha256":  "7BA806D5BACF14F959DF54A269E6A026D36A779689CC19B59CF3F355070A8270"
+                         },
+                         {
+                             "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.exe",
+                             "Sha256":  "2AC2EE3511E2288A0B2BC82160EAE602D4545DFF1DB93752037A9DD1593AE7A4"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Application.dll",
+                             "Sha256":  "87303E0B1E9192A74D41A37480CF8FDD33B89F9477658E9C4B91F829149BB75D"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Browser.Contracts.dll",
+                             "Sha256":  "118EC0928FD83E517F8C26E8F6329CA5E9870E46E4F92199387184F9A16CE884"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Browser.Wpf.dll",
+                             "Sha256":  "E0DD6D2B6521495E578DC31EB9C426DFBE5DE76A6CB6F6AD44A07BD6383422EA"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.DataAccess.dll",
+                             "Sha256":  "A91035EB34C490F54687ADB05FC413B46829FF4DEB2EE62A639720210536249F"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Domain.dll",
+                             "Sha256":  "B6A42C8CBF7EF6682F7502761F4B42A5DD473BCC3EF1FFF9B6229A97B80CCEF9"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Imaging.Contracts.dll",
+                             "Sha256":  "BD68C391DE4039682889FBBA58A41ABD227690FB5214C29326E7BFC56C9A46B9"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Imaging.dll",
+                             "Sha256":  "B9B52EC86398AE67B3D1661946EDAC67E1F471518C6EF2ABBBD7B6AA5F47DA15"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Imaging.Rasterization.dll",
+                             "Sha256":  "63345EA1EC97F89E51EF2C2A3DBE81B64F7C9A8ECEB04DD1C3927A8A233C42CF"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.ImagingFixtures.dll",
+                             "Sha256":  "94E9459578BC0F25D327F73D2B9A9871F4BB22D28ED5D77ABE36A2C3A025D872"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                             "Sha256":  "EC63DEA3223112E6489775BC3D1CCE9632EE9842EE82530802D239874EF1512C"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Persistence.SqlServer.dll",
+                             "Sha256":  "1BB27882FE52384093B064DBC2A3F7F24CEB9AEE2223828221EFA2AC65BAE399"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.PreMerge.Proof.dll",
+                             "Sha256":  "576F4D38E79C03C4E8CA02E4F2EBF12F50750B4AAAEED3BC46D2578F5524216B"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Presentation.Core.dll",
+                             "Sha256":  "D5265D4F319DC6FF20335E1CFE7594D8FA7E989B06F0A9D6FACAFEE672E82607"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                             "Sha256":  "C81E48B0140EBEADE58D10C411E2A620BEC61CC0A054BA640139D795B4A37066"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.Simulation.dll",
+                             "Sha256":  "B396704B56A36A04EDB8C41BC196CCE99F301291B5469C955D93068D7B2AB1A3"
+                         },
+                         {
+                             "Path":  "tools/validation/pre-merge/Supervisor/bin/Release/net10.0-windows/DocView.PreMerge.Supervisor.dll",
+                             "Sha256":  "C1A70AF6AED461A470A9DE81BAD9A4BCADCD54568457F27D7C0627A77DB60F8B"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Application.dll",
+                             "Sha256":  "87303E0B1E9192A74D41A37480CF8FDD33B89F9477658E9C4B91F829149BB75D"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Browser.Contracts.dll",
+                             "Sha256":  "118EC0928FD83E517F8C26E8F6329CA5E9870E46E4F92199387184F9A16CE884"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.DataAccess.dll",
+                             "Sha256":  "A91035EB34C490F54687ADB05FC413B46829FF4DEB2EE62A639720210536249F"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Domain.dll",
+                             "Sha256":  "B6A42C8CBF7EF6682F7502761F4B42A5DD473BCC3EF1FFF9B6229A97B80CCEF9"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Imaging.Contracts.dll",
+                             "Sha256":  "BD68C391DE4039682889FBBA58A41ABD227690FB5214C29326E7BFC56C9A46B9"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Imaging.dll",
+                             "Sha256":  "B9B52EC86398AE67B3D1661946EDAC67E1F471518C6EF2ABBBD7B6AA5F47DA15"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Imaging.Rasterization.dll",
+                             "Sha256":  "63345EA1EC97F89E51EF2C2A3DBE81B64F7C9A8ECEB04DD1C3927A8A233C42CF"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.ImagingFixtures.dll",
+                             "Sha256":  "94E9459578BC0F25D327F73D2B9A9871F4BB22D28ED5D77ABE36A2C3A025D872"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Infrastructure.dll",
+                             "Sha256":  "EC63DEA3223112E6489775BC3D1CCE9632EE9842EE82530802D239874EF1512C"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Persistence.SqlServer.dll",
+                             "Sha256":  "1BB27882FE52384093B064DBC2A3F7F24CEB9AEE2223828221EFA2AC65BAE399"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Presentation.Core.dll",
+                             "Sha256":  "D5265D4F319DC6FF20335E1CFE7594D8FA7E989B06F0A9D6FACAFEE672E82607"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.SchemaGuard.dll",
+                             "Sha256":  "6477C7C1F6FB758351F3C968CC7CD639F8A52EE3BC38DCD35EE0D910370D16FF"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Simulation.dll",
+                             "Sha256":  "B396704B56A36A04EDB8C41BC196CCE99F301291B5469C955D93068D7B2AB1A3"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                             "Sha256":  "B6F35CA96ABDF368828BF06312866166DA0D9F3BF4E46940B5D4309FA1627582"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/Worker/DocView.Imaging.Contracts.dll",
+                             "Sha256":  "BD68C391DE4039682889FBBA58A41ABD227690FB5214C29326E7BFC56C9A46B9"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/Worker/DocView.Imaging.dll",
+                             "Sha256":  "B9B52EC86398AE67B3D1661946EDAC67E1F471518C6EF2ABBBD7B6AA5F47DA15"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/Worker/DocView.Imaging.Rasterization.dll",
+                             "Sha256":  "63345EA1EC97F89E51EF2C2A3DBE81B64F7C9A8ECEB04DD1C3927A8A233C42CF"
+                         },
+                         {
+                             "Path":  "tests/DocView.Tests/bin/Release/net10.0/Worker/DocView.Imaging.Worker.dll",
+                             "Sha256":  "7BA806D5BACF14F959DF54A269E6A026D36A779689CC19B59CF3F355070A8270"
+                         }
+                     ],
+    "Checks":  [
+                   {
+                       "Name":  "Final focused unit/native regressions",
+                       "Source":  "f45a276bb8446b171ce92c3ca2862655c2a6e2c0",
+                       "Tree":  "bd6f51cca844110053e6650345de11382c4a851a",
+                       "Trx":  "docview-b-r08-tests/r08-final-source.trx",
+                       "TrxSha256":  "37F7617B3CEC54A1331E83655F65E95F77D9551E19E37892B07250DE3F6C0119",
+                       "Counters":  {
+                                        "Total":  75,
+                                        "Passed":  75,
+                                        "Failed":  0,
+                                        "NotExecuted":  0
+                                    },
+                       "Passed":  [
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScanMetadataUsesEmbeddedDateRatherThanFilesystemDate(name: \"20261007153045123.pdf\", creationYear: 2025, year: 2026, month: 10, day: 7, description: \"\")",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.InvalidRangeInputRetainsSelectionAndExcludedPagesHaveNoRangeOrdinal",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.DuplicateSubmitJoinsOneDispatchAndCannotRetargetTheCapturedAction",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScannerCancellationAfterNPagesAndDisconnectReleaseTransferredStreams",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.NoteMoveIsOneUndoAndAnObsoleteDragCannotCommit",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.LegacyRangeInputClipsAndDeduplicatesWithoutChangingActivePageOrHistory",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 1, malformedLast: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.RapidSelectionThenSizeAndRevisionPublishLatestFrame",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryCoordinatorTests.RealLocalJournalPersistsDispatchBarrierAndRefusesChangedTransition",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryCoordinatorTests.PreparationTimeoutNeverSubmitsAndPartialHoldsRemainOwnedForRetry",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ExplicitCleanupDoesNotTurnUnknownIntoANewImportPermission",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.VerifiedAbortKeepsCleanupDebtUntilExplicitRecoveryThenRequiresNewIntent",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.CancelledAndZeroAreaFragmentsNeverMutateDraftOrCreateHistory",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: True, cleanupBlocked: False, files: 2, malformedLast: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryCoordinatorTests.ConcurrentIntentIsBusyAndCancellationAfterDispatchIsUnknownWithIndependentCleanup",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScanMetadataUsesEmbeddedDateRatherThanFilesystemDate(name: \"_1007153045.tif\", creationYear: 2026, year: 2026, month: 10, day: 7, description: \"\")",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.NoteVisibilityIsLocalAndDoesNotRemoveContentOrAddHistory",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.DefaultProducerRecoveryPreservesUnknownWithoutAnotherImport",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.EditingNativeWorkerTests.PdfPreparationRetainsDistinctBoxesRotationAndSourceSealAcrossReopenedPages",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.AnnotationDialogRejectsInvalidTextAndOnlyAcceptedCommandMutates",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.MalformedScanDateReturnsFallbackInsteadOfInventingScanTime(name: \"_0231153045.tif\")",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.CompletedFrameReturnsAfterCancelledDifferentPageWithoutRefresh",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Fax.FaxSaveGuardTests.AlreadyAssociatedFaxCannotReachB13AndLostSaveIsNotDispatchedTwice",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.EmptyCancelledAndStaleOutputDialogsNeverChangeTheGraph",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.OverflowDuringPausedDrainDeliversRescanWithoutAnyLaterProducerEventAndWaitsWhenEmpty",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.EditingNativeWorkerTests.ImportRenderAndCleanupPreserveOriginalSource(pdf: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.MalformedScanDateReturnsFallbackInsteadOfInventingScanTime(name: \"scan_20261307153045.pdf\")",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryTerminalRecoveryTests.CasFailureRemainsUnknownAndVerifiedAbortSurvivesActualJournalReopenWithoutReplay(throws: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: True)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.TwoViewsShareHistoryButKeepIndependentActivePages",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.ReverseFragmentPreservesPdfFractionsAndCreatesOneUndoOnlyOnCrop",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.MalformedScanDateReturnsFallbackInsteadOfInventingScanTime(name: \"random.pdf\")",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 2, malformedLast: True)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.UnknownImportSurvivesRepeatRefreshPreviewReselectionAndRecoversOnlyOriginalCapture",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryCoordinatorTests.DuplicateAndChangedCaptureDoNotLeakAdmissionOrRepeatPreparation",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.OriginalAbortedB13AuthorityPreservesNoEffectAcrossRepeatedCleanupAndDeliveryRestart",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.RefusalSettlesSameIntentButReturningToPageRetries",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: True, cleanupBlocked: False, files: 1, malformedLast: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.DisposingEmptyWatcherCompletesPendingReaderWithoutPolling",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: True, files: 1, malformedLast: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.ThumbnailViewportLoadsOnlyRequestedIncludedPages",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.PreparedReceiptStatusSurvivesPassiveStatePublicationAndExpiresAfterUndo",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.SignedAddTargetIsRefusedBeforeOpeningAnySourceAndCancellationKeepsOriginal",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.RealDirectoryReadinessDeniesIncompleteLockedAndReplacedVersionsThenHoldsAgainstDelete",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ProvenNotStartedAllowsExplicitCorrectedImportAfterAllPartialHoldsAreReleased",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.CancelledOrObsoleteAnnotationDialogDropsDetachedDraft",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.EditingNativeWorkerTests.IndependentPdfReaderConfirmsOrderCropRotationAndPreservedTextVectorFontResources",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.AcceptedRepeatRequiresExplicitNewActionAndKeepsOriginalSources",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScanMetadataUsesEmbeddedDateRatherThanFilesystemDate(name: \"scan_20261007153045.pdf\", creationYear: 2025, year: 2026, month: 10, day: 7, description: \"scan\")",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.EditingNativeWorkerTests.MalformedPdfRefusesAndCleansPartialBeforeAnotherOrdinaryImport",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.SingleApplyDialogSwitchesOnlyBetweenOriginallyCapturedScopes",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryCoordinatorTests.AcceptedButLostReplyDoesNotSendAgainAcrossCoordinatorRestart",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.AcceptedRecoveryCannotHideRetainedCleanupAndCannotAdmitAnotherSave",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.RejectionAfterPreparationAbortsBeforeDispatchAndReleasesOnlyOwnedArtifacts",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AbortedCleanupRemainsExplicitAndRecoveryRetriesBothOwnersWithoutDispatch",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.ViewportDoesNotRenderBeforeDemandAndCoalescesResizeBurst",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.LeaveDeadlineDoesNotAbandonAcceptedImportOrReleaseItsOwner",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.PartialSourceFailureDoesNotSaveAndReleasesEveryEarlierHold",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.ViewportFailureNeedsExplicitRefreshAndDisposeCancelsPendingRender",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryTerminalRecoveryTests.GenericRefusalMissingWrongCaptureAndUncorrelatedProofCannotEstablishNoEffects",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.NotStartedWithFailedPartialCleanupDoesNotPermitNewIntent",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.SelectionChangeRejectsLatePixelsFromPreviousPage",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.IndependentViewportFrameSurvivesOtherViewportCancellationAndClose",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryTerminalRecoveryTests.CasFailureRemainsUnknownAndVerifiedAbortSurvivesActualJournalReopenWithoutReplay(throws: True)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.LazyDirectoryPagesDoNotDropEqualDateFilesAndWatcherOverflowRequiresRescan",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.EditingNativeWorkerTests.ImportRenderAndCleanupPreserveOriginalSource(pdf: True)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.FragmentClampsOutsideEndpointAndCannotSurvivePageNavigation",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.OutputDialogPreservesCapturedTargetsAndUncheckedValuesAsOneUndo",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.Mail.DeliveryCoordinatorTests.LateCancellationKeepsActualAcceptanceAndMalformedReceiptRemainsUnknown",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.NoteEdgeResizeCommitsOnceAndUndoRestoresExactBounds",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 2, malformedLast: False)",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.NavigationNeverMutatesDraftAndRejectsInvalidPageNumber",
+                                          "Outcome":  "Passed"
+                                      },
+                                      {
+                                          "TestName":  "DocView.Tests.DocumentEditorViewModelTests.GroupDialogUsesCurrentAuthorWithoutChangingPersistedOutputOrHistory",
+                                          "Outcome":  "Passed"
+                                      }
+                                  ]
+                   },
+                   {
+                       "Name":  "Actual WPF pixels, prepared PDF, native cancellation and drain",
+                       "Source":  "f45a276bb8446b171ce92c3ca2862655c2a6e2c0",
+                       "Tree":  "bd6f51cca844110053e6650345de11382c4a851a",
+                       "ArtifactRoot":  "docview-b-r08-final-a543f12dbe534b8986ff401c4eb55247",
+                       "ResultSha256":  "7AC6B53833B97314006781E2B214C38611EE4E328937B51B4F2B5059A86F950B",
+                       "Status":  "PASS",
+                       "Evidence":  [
+                                        {
+                                            "Scenario":  "ExactMegaPdfPreparation",
+                                            "Success":  true,
+                                            "FailureType":  null,
+                                            "Geometry":  [
+                                                             {
+                                                                 "SourcePageIndex":  0,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  1,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  2,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  3,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  4,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  5,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  6,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             },
+                                                             {
+                                                                 "SourcePageIndex":  7,
+                                                                 "Width":  600,
+                                                                 "Height":  800,
+                                                                 "DpiX":  72,
+                                                                 "DpiY":  72,
+                                                                 "Tiff":  null,
+                                                                 "Pdf":  {
+                                                                             "QuarterTurns":  0,
+                                                                             "MediaBox":  {
+                                                                                              "Left":  0,
+                                                                                              "Bottom":  0,
+                                                                                              "Right":  600,
+                                                                                              "Top":  800
+                                                                                          },
+                                                                             "CropBox":  null,
+                                                                             "EffectiveBox":  {
+                                                                                                  "Left":  0,
+                                                                                                  "Bottom":  0,
+                                                                                                  "Right":  600,
+                                                                                                  "Top":  800
+                                                                                              }
+                                                                         },
+                                                                 "Raster":  null
+                                                             }
+                                                         ],
+                                            "PrivateFiles":  0,
+                                            "WorkerDiagnostics":  [
+                                                                      "PeakCommittedBytes=119713792;PeakWorkingSetBytes=144613376;Mode=--prepare-stdio",
+                                                                      "Mode=--prepare-stdio;Outcome=Completed;ElapsedMs=4452",
+                                                                      "Outcome=Prepared;ElapsedMs=4470",
+                                                                      "PeakCommittedBytes=7081984;PeakWorkingSetBytes=28913664;Mode=--delete-private-stdio",
+                                                                      "Mode=--delete-private-stdio;Outcome=Completed;ElapsedMs=173"
+                                                                  ]
+                                        },
+                                        {
+                                            "Scenario":  "Vector1000Pdf",
+                                            "Pages":  1000,
+                                            "First":  {
+                                                          "SourcePageIndex":  0,
+                                                          "Width":  600,
+                                                          "Height":  800,
+                                                          "DpiX":  72,
+                                                          "DpiY":  72,
+                                                          "Tiff":  null,
+                                                          "Pdf":  {
+                                                                      "QuarterTurns":  0,
+                                                                      "MediaBox":  {
+                                                                                       "Left":  0,
+                                                                                       "Bottom":  0,
+                                                                                       "Right":  600,
+                                                                                       "Top":  800
+                                                                                   },
+                                                                      "CropBox":  null,
+                                                                      "EffectiveBox":  {
+                                                                                           "Left":  0,
+                                                                                           "Bottom":  0,
+                                                                                           "Right":  600,
+                                                                                           "Top":  800
+                                                                                       }
+                                                                  },
+                                                          "Raster":  null
+                                                      },
+                                            "Last":  {
+                                                         "SourcePageIndex":  999,
+                                                         "Width":  600,
+                                                         "Height":  800,
+                                                         "DpiX":  72,
+                                                         "DpiY":  72,
+                                                         "Tiff":  null,
+                                                         "Pdf":  {
+                                                                     "QuarterTurns":  0,
+                                                                     "MediaBox":  {
+                                                                                      "Left":  0,
+                                                                                      "Bottom":  0,
+                                                                                      "Right":  600,
+                                                                                      "Top":  800
+                                                                                  },
+                                                                     "CropBox":  null,
+                                                                     "EffectiveBox":  {
+                                                                                          "Left":  0,
+                                                                                          "Bottom":  0,
+                                                                                          "Right":  600,
+                                                                                          "Top":  800
+                                                                                      }
+                                                                 },
+                                                         "Raster":  null
+                                                     }
+                                        },
+                                        {
+                                            "Scenario":  "NativePrepareCancellation",
+                                            "CancellationObserved":  true,
+                                            "PrivateFiles":  0,
+                                            "VectorPrivateFiles":  0
+                                        },
+                                        {
+                                            "Scenario":  "CompletedA-CancelledB-A",
+                                            "Pdf":  false,
+                                            "Cache":  false,
+                                            "FramePresent":  true,
+                                            "Active":  "21366e76-2da0-422c-8489-c42b4e05d95a",
+                                            "FramePage":  "21366e76-2da0-422c-8489-c42b4e05d95a",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                            "Desired":  "Demand { Page = PageKey { Page = 21366e76-2da0-422c-8489-c42b4e05d95a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 21366e76-2da0-422c-8489-c42b4e05d95a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "SixFirstLast20ms",
+                                            "Pdf":  false,
+                                            "Cache":  false,
+                                            "FramePresent":  true,
+                                            "Active":  "21366e76-2da0-422c-8489-c42b4e05d95a",
+                                            "FramePage":  "21366e76-2da0-422c-8489-c42b4e05d95a",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                            "Desired":  "Demand { Page = PageKey { Page = 21366e76-2da0-422c-8489-c42b4e05d95a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 21366e76-2da0-422c-8489-c42b4e05d95a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "CloseDuringNativeDemand",
+                                            "Pdf":  false,
+                                            "Cache":  false,
+                                            "FramePresent":  false,
+                                            "Active":  "fc51e345-700d-4792-93c1-993f80dc29f6",
+                                            "FramePage":  null,
+                                            "FrameRevision":  null,
+                                            "PixelsSha256":  null,
+                                            "Desired":  "Demand { Page = PageKey { Page = fc51e345-700d-4792-93c1-993f80dc29f6, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  "Demand { Page = PageKey { Page = fc51e345-700d-4792-93c1-993f80dc29f6, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 21366e76-2da0-422c-8489-c42b4e05d95a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  true,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "WpfNormalClose",
+                                            "Pdf":  false,
+                                            "Cache":  false,
+                                            "Closing":  4,
+                                            "Closed":  2,
+                                            "PrivateFiles":  0
+                                        },
+                                        {
+                                            "Scenario":  "CompletedA-CancelledB-A",
+                                            "Pdf":  true,
+                                            "Cache":  false,
+                                            "FramePresent":  true,
+                                            "Active":  "f533cb7e-8507-42a0-9729-1d0cd13b482f",
+                                            "FramePage":  "f533cb7e-8507-42a0-9729-1d0cd13b482f",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                            "Desired":  "Demand { Page = PageKey { Page = f533cb7e-8507-42a0-9729-1d0cd13b482f, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = f533cb7e-8507-42a0-9729-1d0cd13b482f, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "SixFirstLast20ms",
+                                            "Pdf":  true,
+                                            "Cache":  false,
+                                            "FramePresent":  true,
+                                            "Active":  "f533cb7e-8507-42a0-9729-1d0cd13b482f",
+                                            "FramePage":  "f533cb7e-8507-42a0-9729-1d0cd13b482f",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                            "Desired":  "Demand { Page = PageKey { Page = f533cb7e-8507-42a0-9729-1d0cd13b482f, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = f533cb7e-8507-42a0-9729-1d0cd13b482f, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "CloseDuringNativeDemand",
+                                            "Pdf":  true,
+                                            "Cache":  false,
+                                            "FramePresent":  false,
+                                            "Active":  "72c4ca09-ad54-4768-a680-e17c227e16bd",
+                                            "FramePage":  null,
+                                            "FrameRevision":  null,
+                                            "PixelsSha256":  null,
+                                            "Desired":  "Demand { Page = PageKey { Page = 72c4ca09-ad54-4768-a680-e17c227e16bd, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  "Demand { Page = PageKey { Page = 72c4ca09-ad54-4768-a680-e17c227e16bd, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = f533cb7e-8507-42a0-9729-1d0cd13b482f, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  true,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "WpfNormalClose",
+                                            "Pdf":  true,
+                                            "Cache":  false,
+                                            "Closing":  4,
+                                            "Closed":  2,
+                                            "PrivateFiles":  0
+                                        },
+                                        {
+                                            "Scenario":  "CompletedA-CancelledB-A",
+                                            "Pdf":  false,
+                                            "Cache":  true,
+                                            "FramePresent":  true,
+                                            "Active":  "5a635252-02c0-4fc5-9e30-1de1a9750185",
+                                            "FramePage":  "5a635252-02c0-4fc5-9e30-1de1a9750185",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                            "Desired":  "Demand { Page = PageKey { Page = 5a635252-02c0-4fc5-9e30-1de1a9750185, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 5a635252-02c0-4fc5-9e30-1de1a9750185, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "SixFirstLast20ms",
+                                            "Pdf":  false,
+                                            "Cache":  true,
+                                            "FramePresent":  true,
+                                            "Active":  "5a635252-02c0-4fc5-9e30-1de1a9750185",
+                                            "FramePage":  "5a635252-02c0-4fc5-9e30-1de1a9750185",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                            "Desired":  "Demand { Page = PageKey { Page = 5a635252-02c0-4fc5-9e30-1de1a9750185, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 5a635252-02c0-4fc5-9e30-1de1a9750185, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "CloseDuringNativeDemand",
+                                            "Pdf":  false,
+                                            "Cache":  true,
+                                            "FramePresent":  false,
+                                            "Active":  "d78ddb9b-6723-433e-a076-8ef2bd242c8a",
+                                            "FramePage":  null,
+                                            "FrameRevision":  null,
+                                            "PixelsSha256":  null,
+                                            "Desired":  "Demand { Page = PageKey { Page = d78ddb9b-6723-433e-a076-8ef2bd242c8a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  "Demand { Page = PageKey { Page = d78ddb9b-6723-433e-a076-8ef2bd242c8a, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 5a635252-02c0-4fc5-9e30-1de1a9750185, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1509, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  true,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "WpfNormalClose",
+                                            "Pdf":  false,
+                                            "Cache":  true,
+                                            "Closing":  4,
+                                            "Closed":  2,
+                                            "PrivateFiles":  0
+                                        },
+                                        {
+                                            "Scenario":  "CompletedA-CancelledB-A",
+                                            "Pdf":  true,
+                                            "Cache":  true,
+                                            "FramePresent":  true,
+                                            "Active":  "5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5",
+                                            "FramePage":  "5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                            "Desired":  "Demand { Page = PageKey { Page = 5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "SixFirstLast20ms",
+                                            "Pdf":  true,
+                                            "Cache":  true,
+                                            "FramePresent":  true,
+                                            "Active":  "5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5",
+                                            "FramePage":  "5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5",
+                                            "FrameRevision":  1,
+                                            "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                            "Desired":  "Demand { Page = PageKey { Page = 5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  null,
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  false,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "CloseDuringNativeDemand",
+                                            "Pdf":  true,
+                                            "Cache":  true,
+                                            "FramePresent":  false,
+                                            "Active":  "d9462a5f-a4f5-4694-91ed-0e9cb6823d83",
+                                            "FramePage":  null,
+                                            "FrameRevision":  null,
+                                            "PixelsSha256":  null,
+                                            "Desired":  "Demand { Page = PageKey { Page = d9462a5f-a4f5-4694-91ed-0e9cb6823d83, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Processing":  "Demand { Page = PageKey { Page = d9462a5f-a4f5-4694-91ed-0e9cb6823d83, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }, Thumbnails = ThumbnailKey { Revision = 1, FilterRevision = 0, Pages = System.Collections.Immutable.ImmutableArray`1[System.Guid], Refresh = 0 } }",
+                                            "Attempted":  null,
+                                            "Published":  "PageKey { Page = 5bf4ac05-7f42-4926-a0c7-ba9b7e93cef5, Revision = 1, FilterRevision = 0, Width = 1006, Height = 1341, Refresh = 0 }",
+                                            "Refused":  null,
+                                            "RenderError":  "",
+                                            "Status":  "",
+                                            "IsRendering":  false,
+                                            "IsWorking":  true,
+                                            "IsClosed":  false
+                                        },
+                                        {
+                                            "Scenario":  "WpfNormalClose",
+                                            "Pdf":  true,
+                                            "Cache":  true,
+                                            "Closing":  4,
+                                            "Closed":  2,
+                                            "PrivateFiles":  0
+                                        }
+                                    ],
+                       "InnerNormalExit":  true,
+                       "InnerExitCode":  0,
+                       "InnerActiveProcesses":  0,
+                       "CapturedNativeExitCodes":  [
+                                                       {
+                                                           "Name":  "0",
+                                                           "Count":  81
+                                                       }
+                                                   ],
+                       "Outer":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  430,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  128,
+                                     "FailureType":  null
+                                 },
+                       "LeaseSummary":  {
+                                            "Acquired":  true,
+                                            "MutexReturned":  true,
+                                            "StandReleaseSuccess":  true
+                                        }
+                   },
+                   {
+                       "Name":  "Original PDF native worker comparison",
+                       "NativeSource":  "205e70cca0ba1e9d6a438ef34a0ef701fed65811",
+                       "CurrentHostAndProofSource":  "13efcb6ed7f01ffefb9b6c81dc4e56ff0c2af43b",
+                       "Composition":  "Current host/proof plus pinned old native worker; not all-old composition",
+                       "OriginalWorkerSha256":  "BE6B7BCB73B06B9D4BD2A24C29824A6A24A08120913C960ADA496EF0993E9D35",
+                       "OriginalImagingSha256":  "21E7D2586A635B75813727716D2C10F3CD9221F1F4CFC11DA4F8F2D4FA5D5EF7",
+                       "ArtifactRoot":  "docview-b-r08-original-pdf-9eac9cbaae1c478983b46eb111b8e55d",
+                       "Status":  "EXPECTED_PRODUCT_FAILURE_REPRODUCED",
+                       "Evidence":  [
+                                        {
+                                            "Scenario":  "ExactMegaPdfPreparation",
+                                            "Success":  false,
+                                            "FailureType":  "DocumentContentException",
+                                            "Geometry":  null,
+                                            "PrivateFiles":  0,
+                                            "WorkerDiagnostics":  [
+                                                                      "PeakCommittedBytes=558612480;PeakWorkingSetBytes=474218496;Mode=--prepare-stdio",
+                                                                      "Mode=--prepare-stdio;Outcome=PreparationFailed;ElapsedMs=4977",
+                                                                      "PeakCommittedBytes=7118848;PeakWorkingSetBytes=28954624;Mode=--delete-private-stdio",
+                                                                      "Mode=--delete-private-stdio;Outcome=Completed;ElapsedMs=197",
+                                                                      "Outcome=PreparationFailed;ElapsedMs=5191"
+                                                                  ]
+                                        }
+                                    ],
+                       "NativeExits":  [
+                                           {
+                                               "Executable":  "DocView.Imaging.Worker.exe",
+                                               "ExitCode":  4,
+                                               "ActualExit":  true
+                                           },
+                                           {
+                                               "Executable":  "DocView.Imaging.Worker.exe",
+                                               "ExitCode":  0,
+                                               "ActualExit":  true
+                                           }
+                                       ]
+                   },
+                   {
+                       "Name":  "Original viewport and PDF reproduction",
+                       "ProductSource":  "205e70cca0ba1e9d6a438ef34a0ef701fed65811",
+                       "ProofProvenance":  "Initial uncommitted diagnostic proof, prior to product edits; retained historical evidence",
+                       "ArtifactRoot":  "docview-b-r08-baseline-121a610f1e754bca9f9bdd611fe97106",
+                       "Status":  "EXPECTED_PRODUCT_FAILURES_REPRODUCED"
+                   }
+               ],
+    "FinalCountPolicy":  "75 final cases; earlier overlapping 63/43 counts are not added",
+    "Bounds":  {
+                   "DecoderMemoryBytes":  536870912,
+                   "DecoderProcesses":  1,
+                   "OuterMemoryBytes":  1073741824,
+                   "OuterProcesses":  16,
+                   "OuterDeadlineSeconds":  400,
+                   "FullPageCacheDefaultEnabled":  false
+               },
+    "MegaCorpus":  {
+                       "Bytes":  877338012,
+                       "Pages":  8,
+                       "ImageWidth":  12000,
+                       "ImageHeight":  16000,
+                       "Sha256":  "175B989B08DE6BB6B02EED95838F0ABC5FEA46FB052777F288C1E3A2C9A3A8B2",
+                       "GitContent":  false
+                   },
+    "Guard":  {
+                  "StandLeaseGuard":  "8012ceb658a2d445f279dddeae4716f2b10674f1",
+                  "CompletedDialogStandGuard":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                  "Mutex":  "Local\\DocView.AgentAB.StandLease"
+              },
+    "Validation":  {
+                       "FocusedFormat":  true,
+                       "FocusedVerify":  true,
+                       "PowerShellAst":  true,
+                       "ReleaseWpfAndProof":  true,
+                       "SupervisorWarning":  "One CS8632 from unchanged linked BrowserProcessJob in nullable-disabled tool",
+                       "FullSuite":  false,
+                       "FullBenchmark":  false,
+                       "SchemaAndColumnChecks":  false,
+                       "ProductionSql":  false,
+                       "ServerVisibleDbPatternsChanged":  false,
+                       "NativeTransportActivation":  false
+                   },
+    "Preservation":  {
+                         "UserHostServiceBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+                         "ExperimentsPreserved":  true
+                     },
+    "RetainedTrials":  [
+                           "Initial Worker instead of ImagingWorker harness path failure; own exit proven",
+                           "Degenerate-box fixture accepted by PDFium; replaced with truncated malformed PDF without product validation change",
+                           "Early cancellation produced no directory; corrected proof waits for actual worker-created copy"
+                       ],
+    "Merge":  "WAIT_COORDINATOR_REVIEW",
+    "ExactFutureMergedShaValidation":  "NOT_RUN_NO_ASSIGNMENT",
+    "ProductionParity":  "NOT_CLAIMED_EXISTING_NATIVE_GATES_RETAINED"
+}
