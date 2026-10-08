@@ -82,7 +82,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
         }
         catch (Exception error)
         {
-            try { logger.LogWarning("Independent copy close failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), error, "Independent copy close failed with {ExceptionType}", error.GetType().Name); } catch { }
             status.SetCurrentValue(TextBlock.TextProperty, "Не удалось закрыть копию. Повторите закрытие.");
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }

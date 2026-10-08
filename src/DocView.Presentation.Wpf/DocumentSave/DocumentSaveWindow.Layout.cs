@@ -52,10 +52,14 @@ internal sealed partial class DocumentSaveWindow
         void Change(ToggleButton toggle, Action<bool> action)
         { toggle.Checked += (_, _) => { if (!changing) action(true); }; toggle.Unchecked += (_, _) => { if (!changing) action(false); }; }
         Change(protection, model.UpdateProtection);
-        // Template/navigation dispatch stays capability-owned; this initial stand form offers no native continuation.
-        template.IsEnabled = false; goTo.IsEnabled = false;
-        Change(original, value => { model.ChooseOriginalStorage(value && storage.SelectedValue is int id ? id : null); Render(); });
-        storage.SelectionChanged += (_, _) => { if (!changing && original.IsChecked == true) model.ChooseOriginalStorage(storage.SelectedValue is int id ? id : null); };
+        Change(work, model.ChooseAddToWork);
+        Change(open, model.ChooseOpenInNewWindow);
+        Change(message, model.ChooseSendMessage);
+        Change(template, model.ChooseRememberTemplate);
+        Change(goTo, model.ChooseOpenSaved);
+        // Zero is the server's no-original sentinel, not a selectable paper-original identity.
+        Change(original, value => { model.ChooseOriginalStorage(value && storage.SelectedValue is int id && id > 0 ? id : null); Render(); });
+        storage.SelectionChanged += (_, _) => { if (!changing && original.IsChecked == true) model.ChooseOriginalStorage(storage.SelectedValue is int id && id > 0 ? id : null); };
         tiff.Checked += (_, _) => { if (!changing) model.ChooseFormat(EditingOutputFormat.Tiff); };
         pdf.Checked += (_, _) => { if (!changing) model.ChooseFormat(EditingOutputFormat.Pdf); };
     }
@@ -102,7 +106,11 @@ internal sealed partial class DocumentSaveWindow
             work.IsChecked = model.PostSave?.Choices.AddToWork == true; open.IsChecked = model.PostSave?.OpenInNewWindow == true;
             message.IsChecked = model.PostSave?.Choices.SendMessage == true;
             template.IsChecked = model.PostSave?.RememberTemplate == true; goTo.IsChecked = model.PostSave?.Choices.OpenSaved == true;
-            work.IsEnabled = open.IsEnabled = message.IsEnabled = goTo.IsEnabled = false;
+            work.IsEnabled = ready && model.CanEdit && model.PostSave is { ContinueOnDesktop: true };
+            open.IsEnabled = ready && model.CanChooseOpenInNewWindow;
+            message.IsEnabled = ready && model.CanChooseSendMessage && model.PostSave is { ContinueOnDesktop: true };
+            goTo.IsEnabled = ready && model.CanChooseOpenSaved && model.PostSave is { ContinueOnDesktop: true };
+            template.IsEnabled = ready && model.CanChooseRememberTemplate;
             message.Visibility = model.PostSave?.Choices.CanChooseMessage == true ? Visibility.Visible : Visibility.Collapsed;
             status.Text = model.Status;
             recovery.Visibility = model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? Visibility.Visible : Visibility.Collapsed;

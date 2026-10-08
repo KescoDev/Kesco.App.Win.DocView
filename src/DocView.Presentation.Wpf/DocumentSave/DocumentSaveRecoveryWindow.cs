@@ -77,7 +77,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         try { await model.DisposeAsync(); await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
         catch (Exception error)
         {
-            try { logger.LogWarning("Recovery view close failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), error, "Recovery view close failed with {ExceptionType}", error.GetType().Name); } catch { }
             status.SetCurrentValue(TextBlock.TextProperty, "Не удалось закрыть проверку. Повторите закрытие.");
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }

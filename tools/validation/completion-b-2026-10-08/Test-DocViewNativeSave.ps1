@@ -122,16 +122,6 @@ function Driver([string]$Action,[string]$Id='', [string]$Text='',[long]$Window=$
     $null=& "$tools\Invoke-DocViewUi.ps1" @arguments
     Observe
 }
-function Snapshot{
-    $table=Sql 'SELECT (SELECT COUNT(*) FROM dbo.Документы) Documents,(SELECT COUNT(*) FROM dbo.ИзображенияДокументов) Images,(SELECT COUNT(*) FROM dbo.logSaveDisk) DownloadAudits,(SELECT COUNT(*) FROM dbo.АрхивыИзображенийЛокальные) LocalMappings;'
-    $row=$table.Rows[0]; return "$($row.Documents)/$($row.Images)/$($row.DownloadAudits)/$($row.LocalMappings)"
-}
-function Files{
-    $root='C:\docView_migration\TestArchive\v1'
-    $entries=@(Get-ChildItem -LiteralPath $root -Recurse -File)
-    if($entries.Count -gt 4096 -or @(Get-ChildItem -LiteralPath $root -Recurse -Force | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}).Count){throw 'FIXTURE_FILES_UNBOUNDED'}
-    return ($entries | Sort-Object FullName | ForEach-Object {$_.FullName.Substring($root.Length)+':'+$_.Length+':'+(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}) -join "`n"
-}
 function Picker{
     $condition=[Windows.Automation.AndCondition]::new([Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))
     $item=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
@@ -148,17 +138,34 @@ SELECT CONVERT(int,SERVERPROPERTY('EngineEdition')) Edition,HOST_NAME() HostName
  (SELECT COUNT(*) FROM dbo.АрхивыИзображенийЛокальные) LocalMappings;
 '@).Rows[0]
     if($guard.Edition -ne 3 -or $guard.Actors -ne 1 -or $guard.Documents -lt 140 -or $guard.Synthetic -ne $guard.Documents -or $guard.LocalMappings -lt 1 -or $guard.HostName -ne $env:COMPUTERNAME){throw 'CURRENT_FIXTURE_GATE_MISMATCH'}
-    $fixture=(Sql @'
+    $format=$env:DOCVIEW_COMPLETION_B_SAVE_FORMAT
+    if([string]::IsNullOrEmpty($format)){$format='PDF'}
+    if($format -cnotin @('PDF','TIF')){throw 'INVALID_NATIVE_SAVE_FIXTURE_FORMAT'}
+    $saveEntry=$env:DOCVIEW_COMPLETION_B_SAVE_ENTRY
+    if([string]::IsNullOrEmpty($saveEntry)){$saveEntry='New'}
+    if($saveEntry -cnotin @('New','EditorSelected')){throw 'INVALID_NATIVE_SAVE_ENTRY'}
+    if($saveEntry -eq 'EditorSelected' -and $format -ne 'TIF'){throw 'EDITOR_PHYSICAL_CASE_REQUIRES_TIFF'}
+    $fixtureTarget=if($saveEntry -eq 'EditorSelected'){' AND w.КодДокумента=37306 '}else{''}
+    $fixture=(Sql (@'
 SELECT TOP(1) w.КодДокументаВРаботе WorkItemId,w.КодДокумента DocumentId,
  dbo.fn_ПраваНаОтправкуДокументаИзАрхива(w.КодДокумента) Rights
 FROM dbo.vwДокументыВРаботеСообщения w JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=w.КодСотрудника
-WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.КодПапкиДокументов IS NULL ORDER BY w.Сообщение DESC,w.КодДокументаВРаботе DESC;
-'@).Rows[0]
+WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.КодПапкиДокументов IS NULL
+'@ + $fixtureTarget + ' ORDER BY w.Сообщение DESC,w.КодДокументаВРаботе DESC;')).Rows[0]
     if($null -eq $fixture -or $fixture.Rights -ne 7){throw 'INDEPENDENT_DOWNLOAD_GATE_MISMATCH'}
     $ip=(Sql 'DECLARE @IPs varchar(160); EXEC master.dbo.sp_GetIP @IPs OUTPUT; SELECT @IPs IPs;').Rows[0].IPs
     if([string]::IsNullOrWhiteSpace($ip)){throw 'ACTUAL_GETIP_EMPTY'}
-    $before=Snapshot; $filesBefore=Files
-    $auditBefore=[int](Sql 'SELECT COUNT(*) N FROM dbo.logSaveDisk;').Rows[0].N
+    $sourceFixtureImage=if($format -eq 'PDF'){413}else{417}
+    $sourceImage=(Sql "SELECT i.КодИзображенияДокумента ImageId,i.Страниц Pages FROM dbo.ИзображенияДокументов i JOIN dbo.Документы d ON d.КодДокумента=i.КодДокумента WHERE d.Описание LIKE N'DOCVIEW-TEST-v1:%' AND i.КодИзображенияДокумента=$sourceFixtureImage AND i.ТипИзображения=N'$format' AND i.Размер>100 AND i.Страниц>0;").Rows[0]
+    if($null -eq $sourceImage){throw 'OWN_VALID_NATIVE_IMAGE_MISSING'}
+    $extension=$format.ToLowerInvariant()
+    $sourcePath=Join-Path 'C:\docView_migration\TestArchive\v1' (('{0:D4}\{1:D8}.{2}' -f [int][Math]::Floor($sourceImage.ImageId/10000),[int]$sourceImage.ImageId,$extension))
+    $sourceFile=Get-Item -LiteralPath $sourcePath
+    if($sourceFile.Length -lt 100){throw 'VALID_SYNTHETIC_SOURCE_MISSING'}
+    $originalHash=(Get-FileHash -LiteralPath $sourcePath).Hash
+    $fixturePath=Join-Path $ArtifactDirectory ('native-source.'+$extension);Copy-Item -LiteralPath $sourcePath -Destination $fixturePath
+    $sourceHash=(Get-FileHash -LiteralPath $fixturePath).Hash
+    $expectedPages=if($saveEntry -eq 'EditorSelected'){1}else{[int]$sourceImage.Pages}
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'native-access-gates.json') ([pscustomobject]@{ActualHostName=$true;WorkstationSubstitution=$false;GetIP=$ip;LocalMappings=$guard.LocalMappings;Mask=7;ActorSysadmin=[bool]$guard.Sysadmin;OrdinaryOperatorAccepted=$false})
     Step 'launch actual native SQL application'
     $start=[Diagnostics.ProcessStartInfo]::new($env:DOCVIEW_TEST_EXECUTABLE);$start.UseShellExecute=$false
@@ -172,7 +179,15 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     Wait {$null -ne (Find "Document.$($fixture.WorkItemId)")} 'actual work document loaded'
     Driver select "Document.$($fixture.WorkItemId)"
     Wait {(Find 'Archive.DocumentCard').Current.Name -like "*#$($fixture.DocumentId)*"} 'actual document selected'
-    Driver key 'Menu.Document' 'DOWN';Wait {$null -ne (Find 'Menu.Save')} 'native save menu ready';Driver invoke 'Menu.Save'
+    if($saveEntry -eq 'EditorSelected'){
+        Wait {$null -ne (Find "Preview.Variant.Image.$sourceFixtureImage")} 'owned TIFF variant available'
+        Driver select "Preview.Variant.Image.$sourceFixtureImage"
+        Wait {(Find 'Preview.Edit').Current.IsEnabled} 'owned TIFF variant authority ready'
+        Driver invoke 'Preview.Edit'
+        Wait {(Find 'Editor.RotateRight') -and (Find 'Editor.RotateRight').Current.IsEnabled} 'original native editor ready'
+        Driver invoke 'Editor.RotateRight';Wait {(Find 'Editor.Undo').Current.IsEnabled} 'original editor dirty'
+        Driver invoke 'Editor.NativeSaveSelected'
+    }else{Driver key 'Menu.Document' 'DOWN';Wait {$null -ne (Find 'Menu.Save')} 'native save menu ready';Driver invoke 'Menu.Save'}
     Wait {$null -ne (Find 'Save.Native.Archive.Window')} 'native archive discovered'
     $archiveWindow=(Find 'Save.Native.Archive.Window').Current.NativeWindowHandle
     Driver invoke 'Save.Native.Archive.Accept' '' $archiveWindow
@@ -191,25 +206,33 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
         Driver invoke 'Save.Warnings.Accept' '' $warning
     }
     Wait { (Find 'Save.New.Back') -and -not (Find 'Save.New.Back').Current.IsOffscreen } 'native requisite review accepted'
-    $sourceFile=Get-ChildItem -LiteralPath 'C:\docView_migration\TestArchive\v1' -Recurse -File -Filter '*.pdf' | Select-Object -First 1
-    if($null -eq $sourceFile -or $sourceFile.Length -lt 100){throw 'VALID_SYNTHETIC_PDF_MISSING'}
-    $fixturePath=Join-Path $ArtifactDirectory 'native-source.pdf';Copy-Item -LiteralPath $sourceFile.FullName -Destination $fixturePath
-    $sourceHash=(Get-FileHash -LiteralPath $fixturePath).Hash
     $marker='DOCVIEW-TEST-v1: B native '+[guid]::NewGuid().ToString('N')
     Driver set-text 'Save.New.Description' $marker $saveWindow
-    Driver toggle 'Save.New.Original' '' $saveWindow
-    Driver key 'Save.New.OriginalStorage' 'HOME' $saveWindow
+    # No paper-original claim: the installed original procedure uses its existing storage-zero sentinel.
+    $paperOriginal=Find 'Save.New.Original'
+    if($paperOriginal.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::On){Driver toggle 'Save.New.Original' '' $saveWindow}
     # This positive save case does not send messages to another person. Preserve
     # the independent follow-up choice explicitly before dispatch.
     $messageChoice=Find 'Save.New.Message'
+    $workChoice=Find 'Save.New.Work'
+    if(-not $workChoice.Current.IsEnabled){throw 'WORK_CHOICE_NOT_CONNECTED'}
+    if($workChoice.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -ne [Windows.Automation.ToggleState]::On){Driver toggle 'Save.New.Work' '' $saveWindow}
+    $messageChoice=Find 'Save.New.Message'
     if($messageChoice.Current.IsEnabled -and $messageChoice.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::On){Driver toggle 'Save.New.Message' '' $saveWindow}
+    $navigateChoice=Find 'Save.New.Navigate'
+    if($navigateChoice.Current.IsEnabled -and $navigateChoice.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::On){Driver toggle 'Save.New.Navigate' '' $saveWindow}
+    $openChoice=Find 'Save.New.Open'
+    if(-not $openChoice.Current.IsEnabled){throw 'OPEN_CHOICE_NOT_CONNECTED'}
+    if($openChoice.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -ne [Windows.Automation.ToggleState]::On){Driver toggle 'Save.New.Open' '' $saveWindow}
 
+    if($saveEntry -eq 'New'){
     Driver invoke 'Save.New.PickSource' '' $saveWindow
     Wait {(Picker) -ne 0} 'owned native source picker'
     $picker=Picker
     $null=& "$tools\Invoke-DocViewUi.ps1" -Action set-text -ProcessId $process.Id -WindowHandle $picker -AutomationId '1148' -ControlType Edit -Text $fixturePath -TimeoutSeconds 8
     $null=& "$tools\Invoke-DocViewUi.ps1" -Action invoke -ProcessId $process.Id -WindowHandle $picker -AutomationId '1' -ControlType Button -TimeoutSeconds 8
     Wait {(Picker) -eq 0} 'source picker closed'
+    }
     Wait {(Find 'Save.New.Accept').Current.IsEnabled} 'save source accepted'
     $previousStatus=(Find 'Save.New.Status').Current.Name
     Driver invoke 'Save.New.Accept' '' $saveWindow
@@ -225,18 +248,59 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'native-save-identities.json') @($rows.Rows | ForEach-Object {[pscustomobject]@{DocumentId=$_.DocumentId}})
     $persisted=$false
     if($rows.Rows.Count -eq 1){
-        $saved=(Sql "SELECT d.КодИзображенияДокументаОсновного ImageId,i.ТипИзображения Format FROM dbo.Документы d JOIN dbo.ИзображенияДокументов i ON i.КодИзображенияДокумента=d.КодИзображенияДокументаОсновного WHERE d.КодДокумента=$($rows.Rows[0].DocumentId)").Rows[0]
-        if($saved -and $saved.Format -eq 'PDF'){
-            $canonical=Join-Path 'C:\docView_migration\TestArchive\v1' (('{0:D4}\{1:D8}.pdf' -f [int][Math]::Floor($saved.ImageId/10000),[int]$saved.ImageId))
-            $persisted=(Test-Path -LiteralPath $canonical) -and (Get-FileHash -LiteralPath $canonical).Hash -eq $sourceHash
+        $saved=(Sql "SELECT d.КодИзображенияДокументаОсновного ImageId,i.ТипИзображения Format,i.Страниц Pages FROM dbo.Документы d JOIN dbo.ИзображенияДокументов i ON i.КодИзображенияДокумента=d.КодИзображенияДокументаОсновного WHERE d.КодДокумента=$($rows.Rows[0].DocumentId)").Rows[0]
+        if($saved -and $saved.Format -eq $format -and $saved.Pages -eq $expectedPages){
+            $canonical=Join-Path 'C:\docView_migration\TestArchive\v1' (('{0:D4}\{1:D8}.{2}' -f [int][Math]::Floor($saved.ImageId/10000),[int]$saved.ImageId,$extension))
+            $persisted=(Test-Path -LiteralPath $canonical) -and $(if($saveEntry -eq 'New'){(Get-FileHash -LiteralPath $canonical).Hash -eq $sourceHash}else{(Get-FileHash -LiteralPath $canonical).Hash -ne $sourceHash})
         }
     }
+    if(-not $persisted){throw 'NATIVE_NEW_DOCUMENT_NOT_CONFIRMED'}
+    $savedDocument=[int]$rows.Rows[0].DocumentId
+    Wait {$null -ne (Find 'Document.Window') -and (Find 'Document.Window').Current.Name -eq "Документ $savedDocument"} 'native saved document window reopened'
+    if($saveEntry -eq 'EditorSelected'){
+        if(-not (Find 'Editor.Undo').Current.IsEnabled){throw 'SAVE_RESET_ORIGINAL_DIRTY_DRAFT'}
+        Driver invoke 'Editor.Undo' '' $script:handle
+        Driver invoke 'Editor.ReturnToPreview' '' $script:handle
+        Wait {$null -eq (Find 'Editor.RotateRight')} 'original editor closed after explicit undo'
+        Add-Type -AssemblyName PresentationCore
+        function TiffFacts([string]$Path){
+            $tiffInputStream=[IO.FileStream]::new($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+            try {
+                $decoder=[Windows.Media.Imaging.TiffBitmapDecoder]::new($tiffInputStream,[Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+                return [pscustomobject]@{Pages=$decoder.Frames.Count;Width=$decoder.Frames[0].PixelWidth;Height=$decoder.Frames[0].PixelHeight}
+            } finally {$tiffInputStream.Dispose()}
+        }
+        $before=TiffFacts $fixturePath;$after=TiffFacts $canonical
+        if($after.Pages -ne 1 -or $after.Width -ne $before.Height -or $after.Height -ne $before.Width){throw 'CAPTURED_SELECTED_ROTATION_NOT_PERSISTED'}
+        Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'native-editor-physical.json') ([pscustomobject]@{Pages=$after.Pages;Width=$after.Width;Height=$after.Height;SourceWidth=$before.Width;SourceHeight=$before.Height;DirtyPreserved=$true;RemainderReplacementAttempted=$false})
+    }
+    $documentWindow=Find 'Document.Window'
+    $childCondition=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'Preview.Edit')
+    Wait {$edit=$documentWindow.FindFirst([Windows.Automation.TreeScope]::Descendants,$childCondition);$edit -and $edit.Current.IsEnabled} 'reopened native image authority ready'
+    Observe
+    Wait {
+        $edit=$documentWindow.FindFirst([Windows.Automation.TreeScope]::Descendants,$childCondition)
+        if(-not $edit -or -not $edit.Current.IsEnabled){return $false}
+        # Native metadata/overlay publications can revoke this read-only command
+        # between IsEnabled and Invoke. Retry only UIA's explicit pre-invoke denial;
+        # no Save/RPC/dispatch or successful invocation is repeated.
+        try {$edit.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();return $true}
+        catch [Windows.Automation.ElementNotEnabledException] {return $false}
+    } 'open exact newly saved native image editor when enabled'
+    Wait {(Find 'Editor.RotateRight') -and (Find 'Editor.RotateRight').Current.IsEnabled} 'actual newly saved native image inspected'
+    $editorWindow=Find 'Editor.Window'
+    if($editorWindow){Driver close '' '' ([long]$editorWindow.Current.NativeWindowHandle)}
+    else{Driver invoke 'Editor.ReturnToPreview' '' ([long]$documentWindow.Current.NativeWindowHandle)}
+    Wait {$null -eq (Find 'Editor.RotateRight')} 'new document editor closed without changes'
+    $work=(Sql "SELECT COUNT(*) N FROM vwДокументыВРаботеСообщения w JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=w.КодСотрудника WHERE e.SID=SUSER_SID() AND w.КодДокумента=$savedDocument AND w.КодПапкиДокументов IS NULL;").Rows[0].N
+    if($work -ne 1){throw 'ORIGINAL_WORK_HANDOFF_NOT_CONFIRMED'}
     if($null -ne (Find 'Save.New.Window')){Driver close '' '' $saveWindow;Wait {$null -eq (Find 'Save.New.Window')} 'native save owned close'}
     Driver close
     if(-not $process.WaitForExit(15000) -or $process.ExitCode -ne 0){throw 'NATIVE_APP_DRAIN_FAILED'}
     Observe
     if((Get-FileHash -LiteralPath $fixturePath).Hash -ne $sourceHash){throw 'SOURCE_MODIFIED'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B native save observation';Success=$true;NativeSaveAttempted=$true;MatchingDocuments=$rows.Rows.Count;NativePersistenceConfirmed=$persisted;SourceUnchanged=$true;AppExited=$true;CompletedAccepted=$false;OrdinaryOperatorAccepted=$false})
+    if((Get-FileHash -LiteralPath $sourcePath).Hash -ne $originalHash){throw 'ORIGINAL_ARCHIVE_SOURCE_MODIFIED'}
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B native new document Save and reopen';Entry=$saveEntry;Format=$format;DocumentId=$savedDocument;ImageId=[int]$saved.ImageId;Pages=[int]$saved.Pages;Success=$true;NativeSaveAttempted=$true;MatchingDocuments=$rows.Rows.Count;NativePersistenceConfirmed=$persisted;SourceUnchanged=$true;OriginalUnchanged=$true;OriginalWorkAdded=$true;NativeReopened=$true;NativeEditorInspected=$true;MessageChoiceOff=$true;AppExited=$true;CompletedAccepted=$true;OrdinaryOperatorAccepted=$false;DirtyPreserved=($saveEntry -eq 'EditorSelected');RemainderReplacementAttempted=$false})
 }catch{
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'first-failure.json') ([pscustomobject]@{Stage=$script:version;FailureType=$_.Exception.GetType().Name;FailureId=$_.FullyQualifiedErrorId;Line=$_.InvocationInfo.ScriptLineNumber;Command=$_.InvocationInfo.MyCommand.Name})
     if($process -and -not $process.HasExited -and $script:handle){

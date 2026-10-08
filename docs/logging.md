@@ -324,3 +324,31 @@ Collect the original operation across job, callback, held source and B13 events.
 Missing-job/completion evidence is not inferred from a TIFF filename or queue
 disappearance. ReturnStarted with no original B13 journal remains unresolved;
 support must not reprint, re-audit or resubmit that intent to conceal the gap.
+
+### Final B13/B14 entry, fax-mail and close coverage
+
+Event2437 retains an actual safe optional UDC navigation cause after confirmed Save;
+the committed receipt is preserved. Events2438/2439 cover fax-mail source capture,
+fresh facts, protected intent/preparation, finished hold and resource-only close.
+Events2440/2441 report established EWS acceptance followed by original fax mark
+outcome/failure; event2442 records the actual dependency cause at ReadCurrent or
+OriginalUpdate before its closed mark state. These events never authorize resend.
+Numeric FaxId is explicitly allowed alongside OperationId/RequestId/ItemId; neither
+fax filename/folder nor addressing or body is allowed.
+
+Event2443 reports OpenSave/OpenRendition/OpenRecovery entry failure. Event2444 records
+local incoming/fax OpenReady kernel sharing/ACL causes before Busy/Unavailable.
+Its operation/source GUID identifies the owned attempt; it cannot identify the
+foreign process holding a lock. The isolated network incoming protocol still has
+closed remote refusal evidence, not an original remote exception stack. Event2445
+covers native fax OpenMail/CloseOriginal failure. CleanupRequired keeps committed
+identities and retains resource owners. Events2446/2447 pass actual B13 owned-window
+close/presentation causes through the same sanitizer; existing operation correlation
+is retained, and no presentation flow or retry policy changes.
+
+Information shows ordinary phases; Warning covers closed expected refusal/retained
+cleanup, Error covers unexpected entry/source/transport causes. Diagnose the first
+failed phase and numeric HResult/Win32 cause, then verify the original journal and
+IDs. A later successful explicit cleanup is not another business dispatch. Actual
+Error emails use the unchanged legacy Kesco.Log XSLT and project-wide safe context;
+SMTP delivery and external EWS remain user-deferred on the current stand.

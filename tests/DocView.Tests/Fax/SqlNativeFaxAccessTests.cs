@@ -38,15 +38,39 @@ public sealed class SqlNativeFaxAccessTests
         Assert.Contains("Direction=@Direction", database.Sql);
     }
 
+    [Theory]
+    [InlineData(true, true, 1, true)]
+    [InlineData(true, true, 2, false)]
+    [InlineData(true, true, 4, false)]
+    [InlineData(true, true, 7, true)]
+    [InlineData(true, false, 7, false)]
+    [InlineData(false, true, 7, false)]
+    public async Task ConfiguredFaxMailUsesOnlyActualUnsavedEmailBitAndCannotBorrowDownloadOrPrint(bool visible, bool configured, int mask, bool allowed)
+    {
+        var database = new ReadOnly { Visible = visible, Mask = mask };
+        var rights = await new SqlNativeFaxAccess(database, configured).ReadAsync(7, 101, FaxDirection.Outgoing, default);
+        Assert.Equal(allowed, rights.MailResend); Assert.False(rights.Send);
+        Assert.Equal(visible && configured ? 1 : 0, database.UnsavedReads);
+    }
+
     private sealed class ReadOnly : IDatabaseExecutor
     {
         internal bool Visible;
         internal string Sql = "";
         internal string Path = System.IO.Path.GetTempPath();
+        internal int Mask, UnsavedReads;
         public Task<IReadOnlyList<T>> QueryAsync<T>(string operationName, string sql, object? parameters, CancellationToken token,
             CommandType commandType = CommandType.Text)
         {
             token.ThrowIfCancellationRequested(); Sql = sql;
+            if (operationName == "Release.Rights")
+            {
+                UnsavedReads++;
+                Assert.Equal("SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива(@КодДокумента) AS Value;", sql);
+                Assert.Null(((Dapper.DynamicParameters)parameters!).Get<int?>("@КодДокумента"));
+                var scalar = Activator.CreateInstance<T>(); typeof(T).GetProperty("Value")!.SetValue(scalar, Mask);
+                return Task.FromResult<IReadOnlyList<T>>([scalar]);
+            }
             if (!Visible) return Task.FromResult<IReadOnlyList<T>>([]);
             object value = operationName == "Fax.Access" ? 101 : Path;
             return Task.FromResult<IReadOnlyList<T>>([(T)value]);

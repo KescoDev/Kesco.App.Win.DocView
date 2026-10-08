@@ -214,7 +214,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     private static string Refusal(DocumentSaveIssue issue) => issue == DocumentSaveIssue.CapabilityUnavailable
         ? "Этот способ сохранения пока недоступен." : issue == DocumentSaveIssue.Denied
         ? "Нет прав для сохранения изображения." : "Условия изменились. Заново откройте сохранение изображения.";
-    private void Failure(Exception error) { try { logger.LogWarning("Rendition save dialog failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    private void Failure(Exception error) { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Rendition save dialog failed with {ExceptionType}", error.GetType().Name); } catch { } }
     private void Set(DocumentSaveDialogState state, string status)
     { if (closing) return; State = state; Status = status; Changed(); }
     private void Changed()

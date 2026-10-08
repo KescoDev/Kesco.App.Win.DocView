@@ -13,7 +13,7 @@ internal static class SafeDiagnosticFields
     {
         "Accepted","Rejected","Count","DocumentCount","MessageCount","VisibleCount","FrameCount","RequestedCount","CompletedCount",
         "Prepared","Dispatched","DroppedCount","WriteFailureCount","FailureCount","Sent","Failed","Suppressed",
-        "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId","LogId","JobId",
+        "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId","LogId","JobId","FaxId",
         "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
         "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs"

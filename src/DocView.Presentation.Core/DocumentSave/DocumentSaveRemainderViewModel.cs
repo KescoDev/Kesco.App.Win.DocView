@@ -237,7 +237,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         catch (Exception error) { Failure(error, "Не удалось проверить вторую операцию. Остаток удерживается."); }
     }
     private void Failure(Exception error, string status)
-    { try { logger.LogWarning("Remainder decision {OperationId} failed with {ExceptionType}", FirstOperationId, error.GetType().Name); } catch { } Status = status; }
+    { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Remainder decision {OperationId} failed with {ExceptionType}", FirstOperationId, error.GetType().Name); } catch { } Status = status; }
     private void Changed()
     { LoadCommand.NotifyCanExecuteChanged(); ApplyCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); CompleteSecondCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();

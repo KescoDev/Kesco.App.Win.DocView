@@ -10,6 +10,37 @@ namespace DocView.Tests;
 public sealed class LoggingTests
 {
     [Fact]
+    public async Task IncomingReadLogsActualSharingCauseBeforeBusyTranslationAndNeverLogsSourceName()
+    {
+        using var directory = new TemporaryLogs(); string source = Path.Combine(directory.Path, "private-incoming-fax.tif");
+        await File.WriteAllBytesAsync(source, [1, 2, 3]); var identity = Guid.NewGuid(); var operation = Guid.NewGuid();
+        await using var sink = new JsonFileLoggerProvider(directory.Path);
+        using var factory = DocViewLoggingComposition.CreateFactory(sink);
+        var logger = factory.CreateLogger<DirectoryIncomingFileSource>();
+        await using var incoming = new DirectoryIncomingFileSource(directory.Path, DocView.Domain.IncomingFolderKind.SystemFolder,
+            identity, TimeSpan.FromMilliseconds(1), logger);
+        using (logger.BeginScope(new Dictionary<string, object?> { ["OperationId"] = operation }))
+        using (var held = new FileStream(source, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var file = (await incoming.FindAsync(Path.GetFileName(source), default))!;
+            Assert.Equal(DocView.Domain.DeliveryIssue.Busy,
+                (await Assert.ThrowsAsync<DocView.Application.DeliveryRefusalException>(async () => await incoming.OpenReadyAsync(file, default))).Issue);
+            await Task.Delay(20);
+            Assert.Equal(DocView.Domain.DeliveryIssue.Busy,
+                (await Assert.ThrowsAsync<DocView.Application.DeliveryRefusalException>(async () => await incoming.OpenReadyAsync(file, default))).Issue);
+        }
+        await sink.DisposeAsync();
+        using var record = JsonDocument.Parse(Assert.Single(directory.Lines, line => line.Contains("Incoming source", StringComparison.Ordinal)));
+        var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(operation, fields.GetProperty("OperationId").GetGuid()); Assert.Equal(identity, fields.GetProperty("ItemId").GetGuid());
+        Assert.Equal("OpenReady", fields.GetProperty("Step").GetString()); Assert.Equal("Busy", fields.GetProperty("Outcome").GetString());
+        Assert.Equal(32, fields.GetProperty("WindowsErrorCode").GetInt32());
+        Assert.Equal("SharingViolation", fields.GetProperty("FileSharingIssue").GetString());
+        Assert.DoesNotContain(source, record.RootElement.GetRawText()); Assert.DoesNotContain("private-incoming-fax", record.RootElement.GetRawText());
+        Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(source));
+    }
+
+    [Fact]
     public async Task ActualWindowsSharingViolationKeepsNumericCauseAndPrivatePathOutOfLogs()
     {
         Assert.True(OperatingSystem.IsWindows());

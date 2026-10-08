@@ -378,13 +378,13 @@ internal static class Program
                     (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
         FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
-            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner).CreateWindow(),
+            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner, logging: logging).CreateWindow(),
                 IncomingAdd: async (owner, origin, documentId, token) =>
                 {
                     int actor = main!.NativeFeatureActor;
                     var target = await nativeSave.CaptureAcquisitionTargetAsync(origin, documentId, actor, token);
                     token.ThrowIfCancellationRequested();
-                    return new NativeIncomingDesktop(incomingRoot, actor, nativeSave, editingRuntime!.Artifacts, owner, target).CreateWindow();
+                    return new NativeIncomingDesktop(incomingRoot, actor, nativeSave, editingRuntime!.Artifacts, owner, target, logging).CreateWindow();
                 }) : null;
         if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
         {
@@ -395,12 +395,14 @@ internal static class Program
         string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");
         string? faxOutSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_OUT_FOLDER_ID");
         int faxIn = NativeFaxFolder(faxInSetting), faxOut = NativeFaxFolder(faxOutSetting);
+        var nativeFaxMail = database is not null && Environment.GetEnvironmentVariable("DOCVIEW_EWS_ENABLED") == "1"
+            ? new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging) : null;
         if (database is not null && nativeSave is not null && (faxIn > 0 || faxOut > 0)) nativeFeatures = (nativeFeatures ?? new()) with
         {
             NativeFaxIncoming = faxIn > 0,
             NativeFaxOutgoing = faxOut > 0,
             NativeFax = (owner, direction, token) => NativeFaxDesktop.CreateAsync(owner, main!.NativeFeatureActor,
-                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token)
+                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token, nativeFaxMail)
         };
         static int NativeFaxFolder(string? setting) => string.IsNullOrWhiteSpace(setting) ? 0 :
             int.TryParse(setting, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int folder) && folder > 0
@@ -441,7 +443,7 @@ internal static class Program
                     token.ThrowIfCancellationRequested();
                     var owned = preparation;
                     return PrintFeatureFactory.Create(owner, request, journal, owned, adapter,
-                        returnToDocument: adapter is DurableUdcPrintAdapter ? (receipt, cancellation) => nativeSave!.ReturnUdcAsync(owner, receipt.IntentId, null, cancellation) : null,
+                        returnToDocument: adapter is DurableUdcPrintAdapter ? (receipt, cancellation) => main!.ReturnUdcAndOpenAsync(owner, receipt.IntentId, null, cancellation) : null,
                         releaseAdapter: async () =>
                     { await ((IAsyncDisposable)adapter).DisposeAsync(); if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync(); await owned.DisposeAsync(); });
                 }

@@ -42,7 +42,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, IReadOnlyList<LookupEntry> storages, bool nativeDirectories = false)
     {
         this.model = model ?? throw new ArgumentNullException(nameof(model));
-        logger = logging.CreateLogger<DocumentSaveWindow>(); ValidateChoices(types); ValidateChoices(persons); ValidateChoices(storages);
+        logger = logging.CreateLogger<DocumentSaveWindow>(); ValidateChoices(types); ValidateChoices(persons); ValidateChoices(storages, allowZero: true);
         if (model.IsSimulator == nativeDirectories) throw new ArgumentException("Directory provenance differs from save backend.", nameof(model));
         Title = "Сохранение документа в архив"; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;
@@ -83,10 +83,10 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     }
 
     /// <summary>Rejects malformed/unbounded fixture lists without assuming native directory authority.</summary>
-    private static void ValidateChoices(IReadOnlyList<LookupEntry> values)
+    private static void ValidateChoices(IReadOnlyList<LookupEntry> values, bool allowZero = false)
     {
         ArgumentNullException.ThrowIfNull(values);
-        if (values.Count > 1024 || values.Any(x => x is null || x.Id <= 0 || string.IsNullOrWhiteSpace(x.Caption)) || values.Select(x => x.Id).Distinct().Count() != values.Count)
+        if (values.Count > 1024 || values.Any(x => x is null || x.Id < 0 || !allowZero && x.Id == 0 || string.IsNullOrWhiteSpace(x.Caption)) || values.Select(x => x.Id).Distinct().Count() != values.Count)
             throw new ArgumentException("Invalid directory choices.");
     }
 

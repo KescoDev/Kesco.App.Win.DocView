@@ -31,6 +31,35 @@ internal sealed class NativeMailDesktop(DocView.DataAccess.SqlDatabaseExecutor d
         new(http, options, audit.CorrelateAsync, (actor, image, selected, token) =>
             new SqlMailConversationCatalog(database).ContainsAsync(actor, image, selected.ConversationId, token), logs.CreateLogger<EwsMailboxClient>());
 
+    /// <summary>Opens a passive fax-source composer; original row/file and unsaved Email authority are supplied by native fax composition.</summary>
+    internal async Task<MailComposeWindow> CreateFaxComposerAsync(Window parent, int actor, FaxSummary fax,
+        IIncomingFileRead original, IFaxWorkspaceStore workspace, CancellationToken token)
+    {
+        var options = Options(actor); string directory = await DirectoryAsync(actor, token);
+        var audit = new FileMailAuditIntentStore(directory, new SqlMailBusinessAudit(database));
+        var source = new NativeFaxMailPreparation(artifacts, workspace, audit, actor, fax, logs.CreateLogger<NativeFaxMailPreparation>());
+        HttpClient? http = null; EwsMailboxClient? client = null;
+        try
+        {
+            await source.InitializeAsync(original, token);
+            http = EwsMailboxOptions.CreateWindowsClient(); client = Client(http, options, audit);
+            var transport = new NativeFaxMailTransport(new DiagnosedMailTransport(client, logs.CreateLogger<DiagnosedMailTransport>()),
+                audit, new SqlFaxMailResendMarker(database, workspace, acceptedOutcomeDivEnabled: true,
+                    logger: logs.CreateLogger<SqlFaxMailResendMarker>()), actor, logs.CreateLogger<NativeFaxMailTransport>());
+            token.ThrowIfCancellationRequested();
+            var ownedClient = client; var ownedHttp = http;
+            return MailFeatureFactory.CreateComposer(parent, actor, [.. options.SenderAddresses.Select(address => new MailRecipient(address, ""))],
+                [], source.Selection, new FileDeliveryAttemptStore(directory), source, transport,
+                releasePreparation: async () => { await source.DisposeAsync(); await ownedClient.DisposeAsync(); ownedHttp.Dispose(); });
+        }
+        catch
+        {
+            try { await source.DisposeAsync(); }
+            finally { try { if (client is not null) await client.DisposeAsync(); } finally { http?.Dispose(); } }
+            throw;
+        }
+    }
+
     internal async Task<Window> CreateComposerAsync(Window parent, DocumentReadContext origin, DocumentImageMetadata image,
         int actor, MailResponseContext? response, CancellationToken token) =>
         await CreateComposerCoreAsync(parent, origin, [image], actor, response, token);

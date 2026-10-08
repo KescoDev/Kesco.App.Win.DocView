@@ -9,7 +9,7 @@ namespace DocView.Persistence.SqlServer;
 /// rely on existing view/RPC permissions and filesystem ACLs. Visibility is not proof that a future write will
 /// succeed. This adapter preserves that envelope; each operation still uses the original SQL/held-file path and
 /// handles actual denial. Telephony/mail resend remain disabled until their independent configured producers exist.</remarks>
-public sealed class SqlNativeFaxAccess(IDatabaseExecutor database) : IFaxOperatorRights
+public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConfigured = false) : IFaxOperatorRights
 {
     private const string Identity = """
         IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
@@ -38,6 +38,13 @@ public sealed class SqlNativeFaxAccess(IDatabaseExecutor database) : IFaxOperato
             WHERE f.КодФакса=@FaxId AND f.Direction=@Direction AND p.Direction=@Direction;
             """, new { ActorId = actorId, FaxId = faxId, Direction = (int)direction }, token).ConfigureAwait(false);
         bool visible = rows.Count == 1 && rows[0] == faxId;
-        return new(visible, visible && direction == FaxDirection.Incoming, visible, false, false);
+        bool email = false;
+        if (visible && mailConfigured)
+        {
+            // Original unsaved-source authority is independent of fax visibility and archive Download.
+            var unsaved = await new SqlDocumentReleaseRightsReader(database).ReadAsync(null, token).ConfigureAwait(false);
+            email = unsaved.Succeeded && unsaved.Value!.CanEmail;
+        }
+        return new(visible, visible && direction == FaxDirection.Incoming, visible, email, false);
     }
 }

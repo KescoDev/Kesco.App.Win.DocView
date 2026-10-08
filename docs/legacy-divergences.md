@@ -3348,3 +3348,27 @@ Original callback TIFF сохраняется. Локальный capture — п
 не меняются. Проверка: nonce/actor/target substitution, actual job persistence,
 restart/read-only return, concurrent duplicate refusal и cleanup. Реальный UDC v6
 и callback приёмка отложены пользователем до рабочего стенда с драйвером.
+
+## DIV-147 — Факс в почту: исходный файл и MarkResend после принятия EWS
+
+Источник: CreateEmailControl.cs 762–795 логирует только `!IsNotFromDB`,
+849–853 запускает FaxOutData.MarkResend и удаление EditedFileName независимо
+от установленного результата асинхронного send. FaxDALC.MarkResend 437–448
+присваивает только Спам=1 для исходного КодФакса при Status=-1. Права для
+несохранённых источников читает исходная fn_ПраваНаОтправкуДокументаИзАрхива(NULL).
+Решение Б по делегированному выбору DIV: отдельный зарегистрированный FaxFolder
+source, fresh SID-visible fax/version/file и независимое unsaved CanEmail,
+существующий immutable imaging owner/finished handles. Для такого локального
+источника нет archive LogEmail/#E и выдуманных archive IDs. Original fax/mail
+intent/actor/version фиксируется current-user DPAPI до send; письмо использует
+существующий EWS consumer и UID. Только matching Accepted receipt разрешает
+исходный условный MarkResend. Unknown/ошибка mark не повторяет письмо, повторный
+reconcile читает тот же UID и исходную привязку. Save/fax status/association не
+изменяются; source и edited originals никогда не удаляются. Только свои временные
+результаты освобождаются после transport drain. Раздельные fresh read и исходный
+UPDATE не выдаются за server CAS. EWS включается явным существующим конфигом,
+sender выбирается из разрешённых, адресат вводится оператором. Это изменение
+момента optional mark, а не новая SQL операция или ранний признак доставки.
+Проверка: настоящие private DPAPI bindings, held TIFF, revoked unsaved rights,
+changed fax, Unknown/Accepted/restart, zero archive audit и оригинал без изменений.
+Реальная EWS и fax-folder приёмка USER_DEFERRED до рабочего тестового домена.

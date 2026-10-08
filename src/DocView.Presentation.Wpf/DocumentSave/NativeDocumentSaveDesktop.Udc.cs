@@ -36,6 +36,8 @@ internal sealed partial class NativeDocumentSaveDesktop
         {
             var logger = logging.CreateLogger<NativeDocumentSaveDesktop>();
             using var scope = DiagnosticOperationScope.Begin(logger, intent);
+            DocumentSaveResult? observed = null;
+            Exception? stopped = null;
             try
             {
                 logger.LogInformation(new EventId(2435, "UdcReturnPhase"), "UDC return {Step} ended with {Outcome}", "Admission", "Started");
@@ -58,22 +60,26 @@ internal sealed partial class NativeDocumentSaveDesktop
                         journalEntry.TargetDocumentId != capture.Target.DocumentId || journalEntry.ExpectedImage.PrintedFormId != (capture.Target.PrintedFormId == 0 ? null : (int?)capture.Target.PrintedFormId) ||
                         journalEntry.Mode != (capture.Target.PrintedFormId == 0 ? DocumentSaveMode.NewImage : DocumentSaveMode.PrintedForm))
                         throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-                    return await saves!.RecoverAsync(intent, ct);
+                    observed = await saves!.RecoverAsync(intent, ct);
                 }
-                if (journalEntry is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-                var worker = new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>());
-                var inspector = new UdcCallbackInspector(worker, editing.Artifacts, Environment.ProcessPath!, logging.CreateLogger<UdcCallbackInspector>());
-                udcOutput = await inspector.InspectAsync(capture.Pending, expected, ct);
-                udcFactory = new HeldUdcSaveRequestFactory(editing.Artifacts, udcOutput.Request, udcOutput.Original,
-                    DocumentSaveBackend.NativeArchive, (callback, source, cancellation) => ReviewUdcAsync(owner, callback, source, cancellation),
-                    logging.CreateLogger<HeldUdcSaveRequestFactory>());
-                udcReturn = new(new UdcReturnAdmissionFactory(udcFactory, udcLease), saves!);
-                return await udcReturn.ReturnAsync(udcOutput.Request, ct);
+                else
+                {
+                    if (journalEntry is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+                    var worker = new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>());
+                    var inspector = new UdcCallbackInspector(worker, editing.Artifacts, Environment.ProcessPath!, logging.CreateLogger<UdcCallbackInspector>());
+                    udcOutput = await inspector.InspectAsync(capture.Pending, expected, ct);
+                    udcFactory = new HeldUdcSaveRequestFactory(editing.Artifacts, udcOutput.Request, udcOutput.Original,
+                        DocumentSaveBackend.NativeArchive, (callback, source, cancellation) => ReviewUdcAsync(owner, callback, source, cancellation),
+                        logging.CreateLogger<HeldUdcSaveRequestFactory>());
+                    udcReturn = new(new UdcReturnAdmissionFactory(udcFactory, udcLease), saves!);
+                    observed = await udcReturn.ReturnAsync(udcOutput.Request, ct);
+                }
             }
             catch (Exception error)
             {
+                stopped = error;
                 logger.Log(error is DocumentSaveOperationException or OperationCanceledException ? LogLevel.Warning : LogLevel.Error,
-                    new EventId(2434, "UdcReturnStopped"), error, "UDC return {Step} ended with {Outcome}", "Return", "Unconfirmed"); throw;
+                    new EventId(2434, "UdcReturnStopped"), error, "UDC return {Step} ended with {Outcome}", "Return", "Unconfirmed");
             }
             finally
             {
@@ -85,9 +91,15 @@ internal sealed partial class NativeDocumentSaveDesktop
                 catch (Exception error)
                 {
                     logger.LogError(new EventId(2436, "UdcReturnCleanupRequired"), error,
-                        "UDC return {Step} ended with {Outcome}", "ReleaseCapture", "CleanupRequired"); throw;
+                        "UDC return {Step} ended with {Outcome}", "ReleaseCapture", "CleanupRequired");
+                    // Cleanup cannot erase an actual Save/recovery receipt or authorize a second dispatch.
+                    // Failed owners remain in their original fields for observed shutdown/retry.
+                    if (observed is not null) observed = observed with { CleanupRequired = true };
+                    else stopped ??= error;
                 }
             }
+            if (stopped is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(stopped).Throw();
+            return observed!;
         }
     }
 

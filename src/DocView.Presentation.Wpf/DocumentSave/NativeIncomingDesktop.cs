@@ -8,6 +8,7 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
 using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -15,7 +16,8 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>No fallback source, source deletion, database identity substitution or unowned initialization.
 /// Stable actor/root scope preserves incoming recovery across reopen; explicit configuration grants no SQL rights.</remarks>
 internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocumentSaveDesktop save,
-    ProcessEditingArtifactProvider artifacts, Window parent, NativeDocumentSaveDesktop.NativeAcquisitionTarget? target = null) : IIncomingFileSource, IAcquisitionSaveConsumer, IDeliveryAttemptStore, IIncomingPreviewRenderer
+    ProcessEditingArtifactProvider artifacts, Window parent, NativeDocumentSaveDesktop.NativeAcquisitionTarget? target = null,
+    ILoggerFactory? logging = null) : IIncomingFileSource, IAcquisitionSaveConsumer, IDeliveryAttemptStore, IIncomingPreviewRenderer
 {
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
@@ -53,7 +55,7 @@ internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocume
                 Directory.CreateDirectory(journalRoot); attempts = new(journalRoot);
                 source = root.StartsWith("\\\\", StringComparison.Ordinal)
                     ? new IsolatedNetworkIncomingFileSource(Environment.ProcessPath!, root, IncomingFolderKind.SystemFolder, identity)
-                    : new DirectoryIncomingFileSource(root, IncomingFolderKind.SystemFolder, identity);
+                    : new DirectoryIncomingFileSource(root, IncomingFolderKind.SystemFolder, identity, logger: logging?.CreateLogger<DirectoryIncomingFileSource>());
             })).WaitAsync(token);
         }
     }

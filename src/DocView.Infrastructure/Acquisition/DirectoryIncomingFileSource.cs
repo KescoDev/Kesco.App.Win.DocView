@@ -6,6 +6,8 @@ using System.Text.Json;
 using System.Threading.Channels;
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
@@ -23,6 +25,7 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
     private readonly string directory;
     private readonly IncomingFolderKind kind;
     private readonly Guid sourceId;
+    private readonly ILogger<DirectoryIncomingFileSource> logger;
     private readonly FileSystemWatcher watcher;
     private readonly SemaphoreSlim io = new(1, 1); // Bounds observed directory/probe pool work to one operation.
     private readonly Channel<IncomingFileChange> changes = Channel.CreateBounded<IncomingFileChange>(new BoundedChannelOptions(256)
@@ -33,14 +36,17 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
     private int rescan, closed;
 
     /// <summary>Registers one actual folder identity and watcher; no shared stand directories are created or mutated.</summary>
-    public DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability = null)
-        : this(directory, kind, sourceId, stability, false) { }
+    public DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability = null,
+        ILogger<DirectoryIncomingFileSource>? logger = null)
+        : this(directory, kind, sourceId, stability, false, logger) { }
 
     // Remote OS calls are admitted only by the separately supervised incoming-file worker in this assembly.
-    internal DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability, bool isolatedNetwork)
+    internal DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability, bool isolatedNetwork,
+        ILogger<DirectoryIncomingFileSource>? logger = null)
     {
         if (!Enum.IsDefined(kind) || sourceId == Guid.Empty) throw new ArgumentException("An incoming source identity is required.");
         this.directory = Path.GetFullPath(directory); this.kind = kind; this.sourceId = sourceId;
+        this.logger = logger ?? NullLogger<DirectoryIncomingFileSource>.Instance;
         if (!isolatedNetwork && (this.directory.StartsWith(@"\\", StringComparison.Ordinal) ||
             OperatingSystem.IsWindows() && new DriveInfo(Path.GetPathRoot(this.directory)!).DriveType != DriveType.Fixed))
             throw new ArgumentException("A local fixed-volume incoming directory is required.");
@@ -108,7 +114,7 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
             if (stream.Length != file.Length || Describe(new FileInfo(path)) != file) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
             var owner = new ReadHold(file, stream); stream = null; return owner;
         }
-        catch (IOException) { throw new DeliveryRefusalException(DeliveryIssue.Busy); }
+        catch (IOException error) { Failure(error, "OpenReady", "Busy"); throw new DeliveryRefusalException(DeliveryIssue.Busy); }
         finally { stream?.Dispose(); }
     }, token);
 
@@ -147,10 +153,21 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
                 try { return action(); }
                 catch (DeliveryRefusalException) { throw; }
                 catch (OperationCanceledException) { throw; }
-                catch { throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
+                catch (Exception error) { Failure(error, "Filesystem", "Unavailable"); throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
             }, token).ConfigureAwait(false);
         }
         finally { io.Release(); }
+    }
+
+    private void Failure(Exception error, string step, string outcome)
+    {
+        try
+        {
+            logger.Log(error is IOException or UnauthorizedAccessException ? LogLevel.Warning : LogLevel.Error,
+            new EventId(2444, "IncomingSourceFileFailure"), error,
+            "Incoming source {ItemId} {Step} ended with {Outcome}", sourceId, step, outcome);
+        }
+        catch { }
     }
 
     private IncomingFile Describe(FileInfo file)

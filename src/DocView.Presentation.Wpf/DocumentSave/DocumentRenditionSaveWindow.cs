@@ -166,7 +166,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         }
         catch (Exception error)
         {
-            try { logger.LogWarning("Rendition window close failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), error, "Rendition window close failed with {ExceptionType}", error.GetType().Name); } catch { }
             status.Text = "Окно не удалось закрыть. Повторите закрытие.";
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }

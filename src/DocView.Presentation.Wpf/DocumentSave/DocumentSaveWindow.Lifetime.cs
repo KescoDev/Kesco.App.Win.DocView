@@ -38,7 +38,7 @@ internal sealed partial class DocumentSaveWindow
         }
         catch (Exception failure)
         {
-            try { logger.LogWarning("Save window close failed with {ExceptionType}", failure.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), failure, "Save window close failed with {ExceptionType}", failure.GetType().Name); } catch { }
             status.Text = "Окно не удалось закрыть. Повторите закрытие после завершения операции.";
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }

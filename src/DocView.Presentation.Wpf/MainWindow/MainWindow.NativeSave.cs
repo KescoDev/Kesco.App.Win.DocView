@@ -31,12 +31,12 @@ internal sealed partial class MainWindow
         using var correlation = DiagnosticOperationScope.Begin(logger, callback.Intent);
         try
         {
-            var result = await nativeSave.ReturnUdcAsync(this, callback.Intent, callback.Path, startupLifetime.Token);
-            nativeSaveFeedback.Text = result.CanCheckpointNativeSource ? "Результат UDC сохранён в архиве." :
+            var result = await ReturnUdcAndOpenAsync(this, callback.Intent, callback.Path, startupLifetime.Token);
+            nativeSaveFeedback.Text = result.CanCheckpointNativeSource ?
+                result.FollowUpIssues.IsDefaultOrEmpty ? "Результат UDC сохранён в архиве." :
+                "Результат UDC сохранён в архиве, но последующее открытие не завершено. Повторять сохранение не требуется." :
                 "Сохранение UDC не подтверждено. Проверьте исходное сохранение через восстановление; повторная отправка не выполнялась.";
             nativeSaveFeedback.Visibility = Visibility.Visible;
-            if (result.CanCheckpointNativeSource && result.Identities is { } identities)
-                await RefreshSavedNativeAsync(identities, true, startupLifetime.Token);
         }
         catch (OperationCanceledException) { }
         catch (Exception error)
@@ -47,6 +47,28 @@ internal sealed partial class MainWindow
             nativeSaveFeedback.Visibility = Visibility.Visible;
         }
         finally { nativeSaveBusy = false; if (!closing) UpdateState(); }
+    }
+
+    /// <summary>Both original callback and Print Return navigate actual confirmed IDs without replacing a committed receipt on an optional UI failure.</summary>
+    /// <remarks>Only the native owner performs Save/recovery. Opening a document cannot authorize another print or Save dispatch.</remarks>
+    internal async Task<DocumentSaveResult> ReturnUdcAndOpenAsync(Window owner, Guid intent, string? callbackPath, CancellationToken token)
+    {
+        var save = nativeSave ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        using var correlation = DiagnosticOperationScope.Begin(logger, intent);
+        var result = await save.ReturnUdcAsync(owner, intent, callbackPath, token);
+        if (!result.CanCheckpointNativeSource || result.Identities is not { } identities) return result;
+        DocumentSaveIssue issue;
+        try { issue = await RefreshSavedNativeAsync(identities, true, token); }
+        catch (Exception error)
+        {
+            issue = error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed;
+            logger.Log(error is OperationCanceledException ? LogLevel.Warning : LogLevel.Error,
+                new EventId(2437, "UdcSavedNavigationStopped"), error,
+                "UDC follow-up {Step} ended with {Outcome}", "OpenSaved", "CommittedNavigationIncomplete");
+        }
+        if (issue == DocumentSaveIssue.None) return result;
+        var issues = result.FollowUpIssues.IsDefault ? System.Collections.Immutable.ImmutableArray<DocumentSaveIssue>.Empty : result.FollowUpIssues;
+        return result with { FollowUpIssues = issues.Add(issue) };
     }
 
     /// <summary>Owns one native entry under the current captured context; closed failures never select a simulator.</summary>
@@ -75,7 +97,9 @@ internal sealed partial class MainWindow
         catch (OperationCanceledException) { }
         catch (Exception error)
         {
-            logger.LogWarning("Native save entry stopped: {ExceptionType}", error.GetType().Name);
+            logger.Log(error is DocumentSaveOperationException or DatabaseFailureException ? LogLevel.Warning : LogLevel.Error,
+                new EventId(2443, "NativeSaveEntryFailure"), error,
+                "Native save entry {Step} ended with {Outcome}", recovery ? "OpenRecovery" : rendition ? "OpenRendition" : "OpenSave", "Refused");
             nativeSaveFeedback.Text = error is DatabaseFailureException { CommitOutcomeUnknown: true } or
                 DatabaseArchiveDiscoveryCapacityException ? "Выбор архива завершился неопределённо. Возможны действия предварительной репликации." :
                 error is DocumentSaveOperationException { Issue: DocumentSaveIssue.Denied } ? "Нет прав на сохранение документа." :

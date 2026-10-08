@@ -115,7 +115,7 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
         catch (OperationCanceledException) { Finish(DocumentArchiveReviewOutcome.Cancelled); }
         catch (Exception error)
         {
-            try { logger.LogWarning("Archive review failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Archive review failed with {ExceptionType}", error.GetType().Name); } catch { }
             Finish(DocumentArchiveReviewOutcome.CapabilityUnavailable);
         }
     }

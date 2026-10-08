@@ -131,7 +131,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
         {
             outcome = "Failed";
             Status = "Не удалось прочитать выбранный документ.";
-            try { logger.LogWarning("Stand target read failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Stand target read failed with {ExceptionType}", error.GetType().Name); } catch { }
         }
         finally
         {

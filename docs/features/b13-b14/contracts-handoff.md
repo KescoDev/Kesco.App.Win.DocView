@@ -518,9 +518,10 @@ Additive DocumentFaxSaveFacts.SourceFileName is private read-only change evidenc
 native SQL capture and final admission use the original FileName column. No write.
 Native fax view reuse is functional composition only; FaxWindow layout untouched.
 Pinned operation recovery never recaptures a file or submits Save a second time.
-Native unsaved-fax Mail/telephony producers remain separate work; those callbacks
-are not falsely enabled by visibility or a filename. Durable UDC binding is now
-connected as described above, with real driver acceptance separately deferred.
+Native unsaved-fax Mail is connected as described below; telephony dispatch still
+requires the original configured job/reconciliation contract. A filename or folder
+visibility cannot enable either transport. Durable UDC binding is connected as
+described above, with real driver acceptance separately deferred.
 
 Under the user's common logging scope NativePrintProcess adds a final optional
 ILogger<NativePrintProcess> argument; existing callers keep NullLogger behavior.
@@ -547,3 +548,47 @@ boolean presentation and raw Status for coloring, not a localized status diction
 No guessed mapping of -1 into a delivery receipt/status was introduced. FaxWindow
 visual metadata remains reserved A; projection/layout follow-up remains separately
 coordinated rather than changing its raw workflow identities or current A view.
+
+## Final available-package handoff, 09.10.2026
+
+Native Save's existing Work/Open/Message/Remember/Navigate choices now reach the
+portable immutable request instead of disabled presentation controls. Open-in-new-
+window is available only with ContinueOnDesktop; disabling Work clears navigation
+and requires the original message choice. Mandatory acquisition message cannot be
+unchecked. Choices freeze after capture/submission. Storage0 is the original
+no-paper-original sentinel, never a positive OriginalStorageId: checking PaperOriginal
+without a positive location still fails validation. SqlCatalogStore.Lookups.cs is
+unchanged; the authorized zero row exists only on the test SQL server.
+
+Both UDC startup callback and Print Return use ReturnUdcAndOpenAsync: confirmed actual
+IDs may refresh/open the saved document. Optional navigation failure appends a safe
+follow-up issue; resource cleanup failure retains owners and sets CleanupRequired on
+an already observed B13 result. Neither failure discards committed IDs or permits a
+second Print/Save. Real UDC v6 callback/job/driver acceptance remains user-deferred.
+
+DIV-147 precedes the native fax-mail producer. NativeFaxMailPreparation borrows an
+actual authorized held FaxFolder read only while capturing into the existing imaging
+provider. It checks current fax identity/version and the original independent
+unsaved Email bit before and after capture/preparation. It creates neither archive
+identity nor LogEmail/#E. FileMailAuditIntentStore adds optional protected Fax metadata
+and CaptureFaxAsync/ReadFaxAsync, binding original mail intent/actor/fax/version
+before send; archive matrix/correlation behavior remains unchanged. NativeFaxMailTransport
+passes the original EWS receipt and marks only matching Accepted outcomes through
+SqlFaxMailResendMarker's original Status=-1 update. Restart reconciliation reads the
+same protected capture and never sends again; mark failure preserves Accepted.
+
+Program/NativeFaxDesktop create the existing A composer only when explicit native
+EWS configuration and independent Email authority exist. Actual Closed completion
+is awaited before releasing the borrowed original; parent close drains child,
+delivery, source holds and preview owners. No original fax file is deleted. Native
+fax folders/rows are absent on this stand, so this code is contract/real-file tested,
+not native fax UI/EWS accepted. A consumer/layout changes are not part of this handoff.
+
+Common-logging additions to A-owned adapter code are final optional logger arguments
+on DirectoryIncomingFileSource and SqlFaxMailResendMarker; original caller behavior,
+SQL statements and protocols are unchanged. Local incoming/fax reads report the
+actual numeric sharing cause before Busy/Unavailable translation. Numeric FaxId is
+an explicit safe diagnostic field; filenames, roots, sender/recipient and body are
+absent. B13 presentation/owned-close failures now pass the actual exception into
+the common safe provider, including original operation IDs where already available.
+No raw exception text enters JSON or the byte-identical legacy Kesco.Log letter.

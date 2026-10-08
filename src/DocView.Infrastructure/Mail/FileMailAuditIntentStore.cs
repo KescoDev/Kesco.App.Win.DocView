@@ -17,7 +17,8 @@ public sealed class FileMailAuditIntentStore
     // Sixteen images × one hundred recipients, only fixed-size IDs/indices. No attachment/body buffering.
     private const int MaximumPlaintextBytes = 512 * 1024;
     private sealed record Entry(Guid IntentId, int ActorId, string Fingerprint, int ExpectedRows,
-        ImmutableArray<MailAuditRow> Rows, bool Complete, string? Conversation = null, string? Item = null, bool Correlated = false);
+        ImmutableArray<MailAuditRow> Rows, bool Complete, string? Conversation = null, string? Item = null, bool Correlated = false,
+        FaxMailResendCapture? Fax = null);
     private readonly string root;
     private readonly IMailBusinessAudit audit;
     private static readonly JsonSerializerOptions Json = new()
@@ -70,6 +71,42 @@ public sealed class FileMailAuditIntentStore
             Write(complete, replace: true);
         }, deadline.Token).ConfigureAwait(false);
         return rows;
+    }
+
+    /// <summary>Persists one original local-fax/mail binding before send, with zero archive audit rows as in legacy IsNotFromDB.</summary>
+    /// <remarks>Only the native fax producer supplies this binding after fresh unsaved Email/source admission.
+    /// Repeated intent fails rather than preparing/sending again. No fax mark or business SQL is performed here.</remarks>
+    public async ValueTask CaptureFaxAsync(MailPreparationRequest request, FaxMailResendCapture capture, CancellationToken token)
+    {
+        if (request is null || !request.Draft.IsValid() || request.Plan.Transport != OutputTransport.Email ||
+            request.Plan.Items.Length != 1 || request.Plan.Items[0].ReviewedFacts.Source is not LocalOutputSource { Provenance: OutputLocalProvenance.FaxFolder } ||
+            capture.MailIntentId != request.Draft.IntentId || capture.ActorId != request.Draft.ActorId || capture.FaxId <= 0 || capture.FaxVersion == Guid.Empty)
+            throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
+        var entry = new Entry(capture.MailIntentId, capture.ActorId, fingerprint, 0, [], true, Fax: capture);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        await RunAsync(() =>
+        {
+            using var exclusive = Lock(entry.IntentId);
+            if (File.Exists(PathFor(entry.IntentId))) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
+            if (Directory.EnumerateFiles(root, "*.audit").Take(4097).Count() >= 4096) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
+            Write(entry, replace: false);
+        }, deadline.Token).ConfigureAwait(false);
+    }
+
+    /// <summary>Reads only the protected original fax binding; no reconstruction from the current selected row.</summary>
+    public async ValueTask<FaxMailResendCapture?> ReadFaxAsync(Guid intent, int actor, CancellationToken token)
+    {
+        if (intent == Guid.Empty || actor <= 0) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        FaxMailResendCapture? capture = null;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        await RunAsync(() =>
+        {
+            using var exclusive = Lock(intent);
+            var entry = Read(intent);
+            if (entry is { Complete: true } && entry.ActorId == actor) capture = entry.Fax;
+        }, deadline.Token).ConfigureAwait(false);
+        return capture;
     }
 
     /// <summary>Resolves original protected audit rows after restart and updates only legacy conversation/item identifiers.</summary>
@@ -178,7 +215,9 @@ public sealed class FileMailAuditIntentStore
     private static void Validate(Entry entry)
     {
         if (entry.IntentId == Guid.Empty || entry.ActorId <= 0 || entry.Fingerprint is not { Length: 64 } || !entry.Fingerprint.All(Uri.IsHexDigit) ||
-            entry.ExpectedRows is < 1 or > 1600 || entry.Rows.IsDefault || (!entry.Complete ? !entry.Rows.IsEmpty : entry.Rows.Length != entry.ExpectedRows) ||
+            entry.ExpectedRows is < 0 or > 1600 || entry.Rows.IsDefault || (!entry.Complete ? !entry.Rows.IsEmpty : entry.Rows.Length != entry.ExpectedRows) ||
+            (entry.Fax is null ? entry.ExpectedRows == 0 : entry.ExpectedRows != 0 || !entry.Complete ||
+                entry.Fax.MailIntentId != entry.IntentId || entry.Fax.ActorId != entry.ActorId || entry.Fax.FaxId <= 0 || entry.Fax.FaxVersion == Guid.Empty) ||
             entry.Rows.Any(row => row is null || row.IntentId != entry.IntentId || row.ActorId != entry.ActorId || row.ItemId == Guid.Empty ||
                 row.LogEmailId <= 0 || row.RecipientIndex is < 0 or >= 100) ||
             entry.Rows.Select(row => (row.ItemId, row.RecipientIndex)).Distinct().Count() != entry.Rows.Length ||

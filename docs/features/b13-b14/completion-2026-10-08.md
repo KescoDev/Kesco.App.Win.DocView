@@ -4,6 +4,43 @@ Initial source `6760f89b72803fbe2da5af1e35f9b6ec46ba0dd2`, product `614c811`.
 This is the implementation ledger, not an acceptance receipt. Per-invocation process ownership,
 cache OFF and schema/column checks OFF remain mandatory.
 
+## Final available-package disposition, 09.10.2026
+
+This table supersedes the chronological checkpoint claims below. Implementation,
+scoped stand verification and production acceptance remain different states. The
+available source/UI integration and its regression package are ready for review;
+B13.01/B13.02/B14.01 remain InProgress where the exact gates below apply.
+
+| Path | Current implementation / verification | Exact remainder |
+| --- | --- | --- |
+| Native new document | Original SQL/master, real Temp/server file, IDs, required completion and captured follow-ups; PDF37310/421 and TIFF37309/420 Save/reopen/actual new editor/normal close PASS | Ordinary non-sysadmin Windows/SQL/ACL acceptance; production environment |
+| Current editor Save | Native all/selected capture reuses original artifact provider; selected rotated TIFF37313/424 is physically one page3200×2400, original2400×3200; dirty state preserved until explicit Undo | Native page-remainder replacement is not enabled; original draft/file retained |
+| New rendition / incoming | Original native new-image boundary and acquired held source; valid/invalid/mixed, NewDocument and AddToCurrent stand receipts already PASS | Printed replacement/copy/in-place mutation need the original full-revision atomic authority required by ADR0007 |
+| Recovery | Original protected intent/journal, exact actor/backend/IDs and independent canonical read; Unknown never redispatches; simulator explicit missing-group continuation is verified | Native continuation port deliberately not implemented under its standalone-only assignment; no durable approved native missing-group/write-proof contract |
+| Merge / image/document/eform delete | Original installed procedure/trigger/helper inventory audited; confirmation and precise capability refusal implemented | Original helper separate connections, effectful Mode0 and post-commit effects do not prove atomic full-facts/operation correlation; no invented replacement workflow |
+| Archive/editor Download | Selected/multiple/related variants, name/reason, editor pages/order/crop/annotations/stamps, real Download log/physical TIFF/PDF mark, collision CopyName/Replace/Skip/Cancel, immutable finished transfer and cleanup | Fixed local NTFS publisher only; explicit UNC refusal. PDF mark prepared output≤64MiB/1024pages; bounded refusal verified, no cache/budget increase |
+| Archive Email / Print | Exact final A pin merged; native producers with independent Email/Print rights and original audits/finished holds; Print catalog/preview/normal close stand PASS, no submission/audit | Actual EWS delivery and print/driver acceptance USER_DEFERRED. Current native Print producer captures full selected archive image; current-editor crop/subset Print is not claimed |
+| Fax source / Mail | Actual SID folder and fax/file authority, held snapshots, original B13 Save/association and pinned recovery; native FaxFolder Mail with protected original binding and Accepted-only legacy mark | Stand has zero authorized fax folders/rows; real native fax UI, mail and server/number acceptance USER_DEFERRED; telephony job receipt/reconcile contract still gated |
+| UDC Return | Durable current-user original job/target/intent binding, dispatch/Return barriers, exact v6 job+callback+held TIFF inspection, native B13 save/recover; committed result survives cleanup/navigation failure | Real UDC v6/PDF24/profile/job acceptance USER_DEFERRED; missing original job/completion evidence refuses, no reprint |
+| Common diagnostics | Original ILogger/compliance/error-letter pipeline; safe phase/stack/HResult/32/33 vs5, original operation identity and retained cleanup; real file-sharing regression | SMTP/external delivery verification USER_DEFERRED; no raw message/path/document/address logging |
+
+No new SQL/schema/options/grants, simulator fallback or common agent lock. Protected
+editing-host user file and experiments remain untouched. Original lookup query text
+is unchanged; Storage0 maps only to the authorized server fixture, not paper-original
+authority. A's moving visual branch is not merged. The final audit reports pin
+source/tree/binaries/tools and retain initial failed receipts separately.
+
+Final affected regression `b-completion-final-available-package.trx`:316 passed,
+0 failed/skipped,8m32s; includes real standalone worker recovery with explicit
+DOCVIEW_TEST_SAVE_STAND=1, not native mutation acceptance. Release WPF and actual
+helpers build0warnings/errors; focused format+verify and PS syntax pass. Final
+`native-editor-selected-save-final` passed on that final built source, with normal
+application exit, original/source hashes unchanged and actual newly saved editor
+inspection. PrivateInvocation, SharedLock=false, MutexReturned=true,
+ReusableStand=true. Earlier37311 UIA transient-disabled failure remains retained;
+the harness retries only a confirmed pre-invoke ElementNotEnabled refusal while
+waiting for the read-only editor entry, never successful Save or another RPC.
+
 ## Observed original save chain
 
 Read legacy `DocImageDALC.DocImageInsert`/`DocImageFileUpdate`,
