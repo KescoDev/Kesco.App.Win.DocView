@@ -144,6 +144,8 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
                 _ => DocumentSaveIssue.DependencyFailed
             };
             outcome = "Refused";
+            if (((uint)error.HResult & 0xFFFF0000u) == 0x80070000u)
+                try { NativeSaveDiagnosticEvents.Failed(logger, operationId, step, error.GetType().Name, error); } catch { }
             try { NativeSaveDiagnosticEvents.Refused(logger, operationId, step, issue); } catch { }
             throw new DocumentSaveOperationException(issue);
         }

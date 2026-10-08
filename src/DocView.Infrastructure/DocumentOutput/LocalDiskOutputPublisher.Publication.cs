@@ -44,6 +44,7 @@ public sealed partial class LocalDiskOutputPublisher
         {
             await gate.WaitAsync(token).ConfigureAwait(false);
             var commitEntered = false;
+            string step = "Admission";
             try
             {
                 if (attempted || released || artifact.Preparation != Preparation) return Failure(DiskOutputIssue.ProtocolViolation);
@@ -53,11 +54,13 @@ public sealed partial class LocalDiskOutputPublisher
                 if (!owner.ReserveBytes(artifact.Length)) return Failure(DiskOutputIssue.CapacityExceeded);
                 reservation = artifact.Length;
                 StagingPath = Path.Combine(Registration.Path, ".docview-output-" + Guid.NewGuid().ToString("N") + ".tmp");
+                step = "OpenStaging";
                 writer = new FileStream(StagingPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read | FileShare.Delete,
                     owner.limits.BufferBytes, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 HasStaging = true;
                 stagingIdentity = WindowsDiskOutputIdentity.Read(writer.SafeFileHandle);
                 await owner.HookAsync(LocalDiskOutputStep.StagingCreated, this, token).ConfigureAwait(false);
+                step = "ReadFinishedSource";
                 var source = await finished.BeginReadAsync(token).ConfigureAwait(false);
                 try
                 {
@@ -76,11 +79,14 @@ public sealed partial class LocalDiskOutputPublisher
                     }
                     if (copied != artifact.Length) return Failure(DiskOutputIssue.ProtocolViolation);
                     digest = hash.GetHashAndReset();
+                    step = "FlushStaging";
                     await writer.FlushAsync(token).ConfigureAwait(false);
                 }
                 finally { finished.EndRead(); }
+                step = "CloseStaging";
                 await writer.DisposeAsync().ConfigureAwait(false); writer = null;
                 // Read-only identity pin allows rename and prevents file-ID reuse until reconciliation/cleanup.
+                step = "PinStaging";
                 identityPin = new FileStream(StagingPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
                     owner.limits.BufferBytes, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 if (WindowsDiskOutputIdentity.Read(identityPin.SafeFileHandle) != stagingIdentity) return Failure(DiskOutputIssue.ProtocolViolation);
@@ -107,6 +113,7 @@ public sealed partial class LocalDiskOutputPublisher
                     var issue = await guard.ReviewAsync(token).ConfigureAwait(false);
                     if (issue != DiskOutputIssue.None) return Failure(issue);
                     await owner.HookAsync(LocalDiskOutputStep.BeforeCommit, this, token, artifact.Length, probe).ConfigureAwait(false);
+                    step = "PublishTarget";
                     token.ThrowIfCancellationRequested();
                     commitEntered = true;
                     try
@@ -140,6 +147,7 @@ public sealed partial class LocalDiskOutputPublisher
             }
             catch (Exception error)
             {
+                owner.FileFailure(Preparation, step, error);
                 if (confirmed is not null) return DiskPublicationOutcome.Published(confirmed);
                 var issue = Classify(error);
                 if (issue == DiskOutputIssue.PublicationUnconfirmed || (commitEntered && issue == DiskOutputIssue.DependencyFailure))
@@ -171,6 +179,7 @@ public sealed partial class LocalDiskOutputPublisher
                     owner.Released(this, reservation); reservation = 0;
                     return true;
                 }
+                catch (Exception error) { owner.FileFailure(Preparation, "ReleasePublication", error); throw; }
                 finally { gate.Release(); }
             }, cancellationToken).ConfigureAwait(false);
         }

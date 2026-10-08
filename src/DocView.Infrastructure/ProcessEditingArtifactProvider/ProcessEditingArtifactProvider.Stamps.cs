@@ -49,7 +49,7 @@ public sealed partial class ProcessEditingArtifactProvider
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, limit.Token);
             using var scope = logger.BeginScope(new Dictionary<string, object>
-            { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation });
+            { ["RequestId"] = Guid.NewGuid(), ["Operation"] = operation });
             try
             {
                 await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;

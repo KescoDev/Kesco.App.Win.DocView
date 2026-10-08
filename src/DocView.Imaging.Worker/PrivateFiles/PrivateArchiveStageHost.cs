@@ -43,10 +43,10 @@ internal static class PrivateArchiveStageHost
         catch (StageConflictException) { reply = new(operation, Guid.Empty, Error: "Conflict"); }
         catch (StageIncompleteException) { reply = new(operation, Guid.Empty, Error: "Incomplete"); }
         catch (StageCapacityException) { reply = new(operation, Guid.Empty, Error: "Capacity"); }
-        catch (UnauthorizedAccessException) { reply = new(operation, Guid.Empty, Error: "AccessDenied"); }
+        catch (UnauthorizedAccessException error) { reply = new(operation, Guid.Empty, Error: "AccessDenied") { FileFailureHResult = WorkerFileFailure.Capture(error) }; }
         catch (Exception error) when (error is ArgumentException or InvalidDataException or JsonException)
         { reply = new(operation, Guid.Empty, Error: "IntegrityViolation"); }
-        catch { reply = new(operation, Guid.Empty, Error: "StageIOFailed"); }
+        catch (Exception error) { reply = new(operation, Guid.Empty, Error: "StageIOFailed") { FileFailureHResult = WorkerFileFailure.Capture(error) }; }
         try
         {
             byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(reply);

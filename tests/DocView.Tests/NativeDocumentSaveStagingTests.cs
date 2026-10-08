@@ -6,6 +6,8 @@ using DocView.Imaging.Contracts;
 using DocView.ImagingFixtures;
 using DocView.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace DocView.Tests;
 
@@ -13,6 +15,32 @@ namespace DocView.Tests;
 [Collection("Decoder processes")]
 public sealed class NativeDocumentSaveStagingTests
 {
+    [Fact]
+    public async Task LockedOwnedStageRetainsWindowsCauseAndReadOnlyVerificationCanResume()
+    {
+        using var logs = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(logs.Path);
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
+        await using var scope = new Scope(logging); await scope.InitializeAsync(false);
+        var stage = await scope.StageAsync();
+        string path = PrivateArchiveStageProtocol.ResolveNative(scope.ArchiveRoot, stage.Token, scope.Descriptor);
+        using (var locked = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var error = await Assert.ThrowsAsync<DocumentSaveOperationException>(() => scope.Staging.VerifyAsync(scope.Entry.OperationId, stage, scope.Token));
+            Assert.Equal(DocumentSaveIssue.DependencyFailed, error.Issue);
+        }
+        await scope.Staging.VerifyAsync(scope.Entry.OperationId, stage, scope.Token);
+        Assert.Equal(0, scope.Repository.Dispatches); Assert.Equal(scope.Artifact.Sha256, Hash(path));
+        Assert.Equal(scope.SourceHash, Hash(scope.Original)); Assert.Equal(scope.ForeignHash, Hash(scope.Foreign));
+        await sink.DisposeAsync();
+        string line = Assert.Single(logs.Lines, value => value.Contains("Native save {OperationId} failed at", StringComparison.Ordinal));
+        using var record = JsonDocument.Parse(line); var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(scope.Entry.OperationId, fields.GetProperty("OperationId").GetGuid());
+        Assert.Equal("VerifyTemp", fields.GetProperty("Step").GetString());
+        Assert.Equal(32, fields.GetProperty("WindowsErrorCode").GetInt32());
+        Assert.DoesNotContain(path, line, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -131,13 +159,13 @@ public sealed class NativeDocumentSaveStagingTests
         internal DocumentSaveJournalEntry Entry { get; private set; } = null!;
         internal DocumentSaveArtifact Artifact { get; private set; } = null!;
         internal PrivateSaveArtifactDescriptor Descriptor => new(Artifact.Token, Artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF", Artifact.Pages, Artifact.Bytes, Artifact.Sha256);
-        internal Scope()
+        internal Scope(ILoggerFactory? logging = null)
         {
             provider = new(Path.Combine(root, "Editing"), worker, new NoLocations(), NullLogger<ProcessEditingArtifactProvider>.Instance);
             durable = new(provider, worker, NullLogger<ProcessDocumentSaveArtifactStore>.Instance, privateRoot);
             journal = new(worker, NullLogger<ProcessDocumentSaveJournal>.Instance, journalRoot);
             Repository = new(new(1, 1, Environment.MachineName, ArchiveRoot, ArchiveRoot, true));
-            Staging = new(Repository, durable, journal, worker, 1, NullLogger<NativeDocumentSaveStaging>.Instance);
+            Staging = new(Repository, durable, journal, worker, 1, logging?.CreateLogger<NativeDocumentSaveStaging>() ?? NullLogger<NativeDocumentSaveStaging>.Instance);
         }
         internal NativeDocumentSaveBoundary Boundary() => new(Repository,
             new(Repository, durable, journal, worker, 1, NullLogger<NativeDocumentSaveStaging>.Instance), 1);

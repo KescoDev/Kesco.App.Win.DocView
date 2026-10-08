@@ -16,7 +16,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
     IDocumentLinkTreeReader? links = null, EditingDownloadPreparation? editing = null,
     DocumentEditingOwnerRegistry? editingOwners = null, ILogger<DiskOutputWorkflow>? logger = null) : IArchiveImageDiskOutput
 {
-    private readonly LocalDiskOutputPublisher publisher = new();
+    private readonly LocalDiskOutputPublisher publisher = new(logger: logger);
     private readonly List<IEditingArtifactLease> originals = [];
     private ImmutableArray<ArchiveDiskOutputChoice> choices;
     private LocalDiskOutputRegistration? destination;

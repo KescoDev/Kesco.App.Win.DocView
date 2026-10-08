@@ -25,7 +25,7 @@ internal static class PrivateArtifactCleanupHost
             File.Delete(target); reply = new(id, true);
         }
         catch (DirectoryNotFoundException) when (id != Guid.Empty) { reply = new(id, true); }
-        catch { reply = new(id, false, "CleanupFailed"); exit = 4; }
+        catch (Exception error) { reply = new(id, false, "CleanupFailed") { FileFailureHResult = WorkerFileFailure.Capture(error) }; exit = 4; }
         try
         {
             byte[] json = JsonSerializer.SerializeToUtf8Bytes(reply); BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);

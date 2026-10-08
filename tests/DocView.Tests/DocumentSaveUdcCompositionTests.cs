@@ -5,6 +5,8 @@ using DocView.Domain;
 using DocView.ImagingFixtures;
 using DocView.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace DocView.Tests;
 
@@ -12,6 +14,40 @@ namespace DocView.Tests;
 [Collection("Decoder processes")]
 public sealed class DocumentSaveUdcCompositionTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UdcReviewFailureRetainsOriginalOperationAndSafeCauseWithoutCallbackPayload(bool knownRefusal)
+    {
+        await using var scope = new Scope(); await scope.InitializeAsync();
+        using var logs = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = logs.Path });
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
+        var capture = scope.Callback(0);
+        using var original = new FileStream(scope.Input, FileMode.Open, FileAccess.Read, FileShare.Read);
+        await using var factory = new HeldUdcSaveRequestFactory(scope.Runtime.Artifacts, capture, original,
+            DocumentSaveBackend.SimulatorArchive, (_, _, _) => Task.FromException<DocumentSaveRequest?>(knownRefusal
+                ? new DocumentSaveOperationException(DocumentSaveIssue.Denied)
+                : new IOException("private-callback-payload", new InvalidOperationException("private-device-secret"))),
+            logging.CreateLogger<HeldUdcSaveRequestFactory>());
+        await Assert.ThrowsAnyAsync<Exception>(() => factory.CreateAsync(capture, scope.Token).AsTask());
+        Assert.Null(factory.CapturedRequest); Assert.Equal(1, scope.Publications);
+        await factory.DisposeAsync(); Assert.True(original.CanRead);
+        await sink.DisposeAsync();
+        string line = Assert.Single(logs.Lines, value => value.Contains("UdcSaveSourceFailure", StringComparison.Ordinal));
+        using var record = JsonDocument.Parse(line);
+        var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(capture.IntentId.ToString(), fields.GetProperty("OperationId").GetString());
+        Assert.Equal("Create", fields.GetProperty("Step").GetString());
+        Assert.Equal(knownRefusal ? "Denied" : "DependencyFailed", fields.GetProperty("IssueCode").GetString());
+        Assert.Equal(knownRefusal ? "Warning" : "Error", record.RootElement.GetProperty("Level").GetString());
+        if (!knownRefusal) { Assert.Contains("IOException", line); Assert.Contains("InvalidOperationException", line); }
+        Assert.DoesNotContain(logs.Lines, value => value.Contains("private-callback-payload", StringComparison.Ordinal) ||
+            value.Contains("private-device-secret", StringComparison.Ordinal) || value.Contains(scope.InputRoot, StringComparison.OrdinalIgnoreCase) ||
+            value.Contains(capture.FileName, StringComparison.Ordinal));
+        Assert.Contains(logs.Lines, value => value.Contains("ReleaseCapture", StringComparison.Ordinal) && value.Contains("Released", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(77)]

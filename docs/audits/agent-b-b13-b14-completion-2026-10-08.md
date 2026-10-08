@@ -163,3 +163,34 @@ private guard MutexReturned=true, ReusableStand=true, SharedLock=false. STAND_RE
 Evidence is private TEMP/DocViewCompletionB-20261008/thumbnail-context-{first,second,third};
 receipts contain source/tool/binary fingerprints and identify working-tree build.
 Overall completion remains IN_PROGRESS; external EWS/equipment remains USER_DEFERRED.
+
+File-sharing diagnostics completion checkpoint (user priority): original Windows
+codes32/33/5 survive nested exceptions and private source/native-output/stage/cleanup
+worker replies. Safe fields identify sharing vs locking vs ACL without messages or
+paths. Finished holds correlate original operation, request and opaque artifact.
+Actual disk publish logs failed step before closed-result conversion. Editing
+prepare/annotations/groups/stamps no longer overwrite parent OperationId; their
+local invocation uses RequestId. Original Kesco.Log letter format remains unchanged.
+FileFailureHResult is additive/error-only, validated, never success/ownership evidence.
+
+file-sharing-final.trx:179pass0fail0skip (focused affected tests only; counts overlap
+previous runs). Real Windows locks cover import, native owned Temp verification,
+owned-copy delete and local Replace. Original/old destination preserved; blocked
+cleanup retains ownership; explicit retry after releasing the blocker succeeds;
+read-only verification performs0 SQL dispatch. Safe cause/stack/redaction and original
+operation correlation verified through the actual JSONL provider. Earlier results:
+UDC19pass; finished hold47pass; common/disk121pass; worker17pass. First worker3-case
+receipt retained:1pass2fail (real OperationId overwrite fixed; test event selector
+corrected). Initial disk-test compile error byte[]/string corrected; no product
+assertions weakened. Release WPF/helpers build0warnings/errors; focusedformat/check
+passed. Protected user blob and original lookup SQL unchanged; experiments untouched.
+
+Supervised native-tiff-sharing-logging PASS: document37306/image417 actual editor
+rotate→selected Download→native TIFF44128bytes, SHA256
+424EF5227247CBB039C6F1EEE24DF29CEDEFB468B12DDA7621B3A47068E04A5A.
+Own reason audit delta1, source unchanged, dirty draft retained then explicitUndo,
+owned window/app exit. No nativeSave dispatch, automatic replay or physical send.
+PrivateInvocation/SharedLock=false/MutexReturned=true/ReusableStand=true;
+STAND_RELEASED. Receipt source is working tree underb06092a with these built changes;
+not a claim of rerunning a future SHA or ordinary non-sysadmin acceptance.
+Full B completion remains IN_PROGRESS. EWS/equipment acceptance is USER_DEFERRED.

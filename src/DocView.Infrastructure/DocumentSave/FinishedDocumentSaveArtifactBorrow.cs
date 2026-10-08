@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
 namespace DocView.Infrastructure;
 
 /// <summary>One-shot transfer of a finished async read handle and the existing source owner's independent reader hold.</summary>
@@ -11,6 +14,9 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
     private readonly FileStream stream;
     private readonly Func<CancellationToken, ValueTask> releaseHold;
     private readonly CancellationToken[] cancellation;
+    private readonly ILogger logger;
+    private readonly Guid diagnosticRequest = Guid.NewGuid();
+    private readonly Guid diagnosticItem;
     // Protects atomic transfer versus cancellation/dispose and the one observed pre-transfer cleanup task.
     private readonly object stateSync = new();
     // Serializes independent hold release/retry, including release attempted by pre-transfer cleanup.
@@ -24,12 +30,15 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
 
     /// <summary>Accepts ownership only after validating the scalar handle contract; caller retains resources on constructor failure.</summary>
     internal FinishedDocumentSaveArtifactBorrow(FileStream stream, long length,
-        Func<CancellationToken, ValueTask> releaseHold, CancellationToken[] cancellation)
+        Func<CancellationToken, ValueTask> releaseHold, CancellationToken[] cancellation, ILogger? logger = null, Guid diagnosticItem = default)
     {
         ArgumentNullException.ThrowIfNull(stream); ArgumentNullException.ThrowIfNull(releaseHold); ArgumentNullException.ThrowIfNull(cancellation);
         if (!stream.IsAsync || !stream.CanRead || stream.CanWrite || !stream.CanSeek || length <= 0)
             throw new ArgumentException("A finished async read-only handle is required.");
         this.stream = stream; this.releaseHold = releaseHold; this.cancellation = cancellation.ToArray(); Length = length;
+        this.logger = logger ?? NullLogger.Instance;
+        this.diagnosticItem = diagnosticItem;
+        Trace("AcquireHold", "Acquired");
         lock (stateSync)
             foreach (var token in this.cancellation)
                 if (token.CanBeCanceled) registrations.Add(token.UnsafeRegister(static state =>
@@ -56,9 +65,9 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
             {
                 T consumer;
                 try { consumer = construct(stream, Length, ReleaseTransferredHoldAsync) ?? throw new InvalidOperationException(); }
-                catch { throw new InvalidOperationException("Finished artifact consumer construction did not complete."); }
+                catch (Exception error) { Trace("ConstructConsumer", "Failed", error); throw new InvalidOperationException("Finished artifact consumer construction did not complete."); }
                 // Cancellation/dispose cannot interleave while this short constructor commits ownership.
-                transferred = true; ForgetRegistrationsUnderLock(); return consumer;
+                transferred = true; ForgetRegistrationsUnderLock(); Trace("Transfer", "Transferred"); return consumer;
             }
             finally
             {
@@ -107,11 +116,12 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         if (!streamReleased)
         {
             try { await stream.DisposeAsync().ConfigureAwait(false); streamReleased = true; }
-            catch { failed = true; }
+            catch (Exception error) { failed = true; Trace("CloseHeldStream", "CleanupRequired", error); }
         }
         try { await ReleaseOwnerHoldAsync(CancellationToken.None).ConfigureAwait(false); }
         catch { failed = true; }
         if (failed) throw new IOException("Finished artifact cleanup is incomplete; retain this owner and retry release.");
+        Trace("ReleaseCapture", "Released");
     }
 
     /// <summary>Releases only the existing owner hold, once; the consumer independently closes its own stream.</summary>
@@ -123,9 +133,9 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         try
         {
             if (holdReleased) return;
-            try { await releaseHold(token).ConfigureAwait(false); holdReleased = true; }
+            try { await releaseHold(token).ConfigureAwait(false); holdReleased = true; Trace("ReleaseHeldArtifact", "Released"); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-            catch { throw new IOException("Finished artifact owner hold was not released."); }
+            catch (Exception error) { Trace("ReleaseHeldArtifact", "CleanupRequired", error); throw new IOException("Finished artifact owner hold was not released."); }
         }
         finally { holdGate.Release(); }
     }
@@ -143,5 +153,17 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
     {
         foreach (var registration in registrations) registration.Unregister();
         registrations.Clear();
+    }
+
+    /// <summary>Correlates even cancellation-driven cleanup to its original acquire event without exposing source handles or paths.</summary>
+    private void Trace(string step, string outcome, Exception? error = null)
+    {
+        try
+        {
+            logger.Log(error is null ? LogLevel.Information : error is OperationCanceledException ? LogLevel.Warning : LogLevel.Error,
+                new EventId(error is null ? 2422 : 2423, error is null ? "FinishedArtifactHoldPhase" : "FinishedArtifactHoldFailure"), error,
+                "Finished artifact hold {RequestId} item {ItemId} {Step} ended with {Outcome}", diagnosticRequest, diagnosticItem, step, outcome);
+        }
+        catch { /* The common sink cannot affect one-shot transfer or cleanup retry. */ }
     }
 }

@@ -6,7 +6,11 @@ namespace DocView.Imaging.Contracts;
 public sealed record PrivateArtifactCleanupRequest(string Workspace, Guid ArtifactId, string Format, int Version = 1);
 
 /// <summary>Cleanup confirmation; absence is an idempotent success, failure retains the parent's ownership.</summary>
-public sealed record PrivateArtifactCleanupReply(Guid ArtifactId, bool Removed, string? Error = null, int Version = 1);
+public sealed record PrivateArtifactCleanupReply(Guid ArtifactId, bool Removed, string? Error = null, int Version = 1)
+{
+    /// <summary>Optional failing Windows HRESULT, with no filename or native error message.</summary>
+    public int? FileFailureHResult { get; init; }
+}
 
 /// <summary>Strict target derivation shared by worker and working-copy adapter.</summary>
 public static class PrivateArtifactCleanupProtocol

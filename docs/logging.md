@@ -271,3 +271,38 @@ No printer/device label, executable/pipe/source path or command payload is logge
 Numeric JobId is an explicitly reviewed spooler identifier; it proves neither
 physical printing nor UDC completion. Existing dispatch/cancel/cleanup semantics
 and bounded isolated STA worker remain unchanged.
+
+### File sharing and finished-resource diagnostics (B, 08.10.2026)
+
+The common sanitizer extracts numeric Windows causes from up to16 nested exceptions:
+`ExceptionHResults`, `WindowsErrorCode`, `WindowsErrorCodes`, and `FileSharingIssue`
+(`SharingViolation`=32 / `LockViolation`=33). Access denied remains code5 and is not
+mislabelled as sharing. Extraction never reads Message/Data/path text. The same safe
+context appears in the unchanged original Kesco.Log error-letter layout.
+
+Events2420/2421 identify UDC held-source inspect/review/release under the original
+intent. Events2422–2424 correlate finished acquire/transfer/stream-close/hold-release
+with internal RequestId and opaque artifact ItemId, even when later cleanup has no
+parent scope. The acquire event retains its original OperationId. A consumer failure
+still exposes only the existing safe public exception; logging does not weaken the
+one-shot transfer, read sharing, immutable seal, or independent cleanup retry.
+
+Event2425 captures actual local disk publication failures before result translation:
+OpenStaging, ReadFinishedSource, FlushStaging, CloseStaging, PinStaging, PublishTarget,
+ReleasePublication. Native/archive and local desktop compositions supply the same
+project logger. OperationId + ItemId identify the attempt without a document filename.
+
+Private source/native-output, archive-stage and owned-cleanup IPC replies carry an
+optional validated numeric HRESULT_FROM_WIN32 only on errors. They carry no remote
+exception message/path/stack and no new success authority. An old absent field stays
+compatible; malformed or success-plus-failure evidence is rejected. Parent events2363,
+2426/2427 preserve sharing/ACL cause before safe UI/refusal translation. These events
+contain the local receiver stack, not a claim of obtaining the worker's original stack.
+Preparation/annotations/groups/stamps use nested RequestId instead of replacing the
+parent Save/Download OperationId. Real ReOpenFile failures retain GetLastWin32Error.
+
+Diagnose by original OperationId, then Step/ItemId/RequestId and numeric cause. A
+SharingViolation alone cannot identify a foreign process; the application never
+claims an external lock owner or terminates another process. Do not broaden FileShare
+or repeat Save/audit/send to bypass it. Explicit cleanup retries release only retained
+owned resources; read-only verification can resume after the blocker is closed.

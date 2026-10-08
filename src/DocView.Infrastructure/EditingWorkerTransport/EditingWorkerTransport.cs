@@ -14,9 +14,11 @@ internal sealed record PreparedEditingSource(long Bytes, string Format, string S
 }
 
 /// <summary>Stable private error used only to distinguish a missing archive copy from corrupt/unsupported content.</summary>
-internal sealed class SourcePreparationFailureException(string code) : Exception("Source preparation failed.")
+internal sealed class SourcePreparationFailureException : Exception
 {
-    internal string Code { get; } = code;
+    internal string Code { get; }
+    internal SourcePreparationFailureException(string code, int? fileFailureHResult = null) : base("Source preparation failed.")
+    { Code = code; if (fileFailureHResult is { } observed) HResult = observed; }
 }
 
 /// <summary>Stable bounded preview failure, without exposing native codec text or the private source filename.</summary>
@@ -112,8 +114,20 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         return RunAsync("--delete-private-stdio", request, async (output, token) =>
         {
             var reply = await ReadAsync<PrivateArtifactCleanupReply>(output, SourcePreparationProtocol.MaximumRequestBytes, token).ConfigureAwait(false);
-            if (reply.Version != 1 || reply.ArtifactId != request.ArtifactId || !reply.Removed || reply.Error is not null)
+            if (reply.Version != 1 || reply.ArtifactId != request.ArtifactId || !WorkerFileFailure.IsValid(reply.FileFailureHResult) ||
+                reply.Error is not (null or "CleanupFailed") || reply.Removed == (reply.Error is not null) || reply.Removed && reply.FileFailureHResult is not null)
                 throw new InvalidDataException("Private cleanup was not confirmed.");
+            if (reply.Error is not null)
+            {
+                var error = new IOException("Private cleanup was not confirmed.", reply.FileFailureHResult ?? unchecked((int)0x80131620));
+                try
+                {
+                    logger.LogError(new EventId(2427, "OwnedArtifactCleanupFailure"), error,
+                    "Owned artifact {ItemId} failed at {Step}", request.ArtifactId, "DeleteOwnedArtifact");
+                }
+                catch { }
+                throw error;
+            }
             return true;
         }, TimeSpan.FromSeconds(5), CancellationToken.None);
     }
@@ -215,13 +229,14 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             SourcePreparationProtocol.BatchPages; message++)
         {
             var reply = await ReadAsync<SourcePreparationReply>(output, SourcePreparationProtocol.MaximumReplyBytes, token).ConfigureAwait(false);
-            if (reply.Version != 1 || reply.Pages is null) throw new InvalidDataException("Invalid editing protocol version/array.");
+            if (reply.Version != 1 || reply.Pages is null || !WorkerFileFailure.IsValid(reply.FileFailureHResult) ||
+                reply.Kind != "Error" && reply.FileFailureHResult is not null) throw new InvalidDataException("Invalid editing protocol version/array.");
             if (reply.Kind == "Error")
             {
                 if (reply.PageCount != 0 || reply.Bytes != 0 || reply.Format != "" || reply.Pages.Length != 0 || reply.Sha256 is not null || reply.ReleaseMark is not null ||
                     reply.Error is not ("MissingFile" or "AccessDenied" or "IntegrityViolation" or "Unsupported" or "PreparationFailed"))
                     throw new InvalidDataException("Malformed preparation error.");
-                throw new SourcePreparationFailureException(reply.Error);
+                throw new SourcePreparationFailureException(reply.Error, reply.FileFailureHResult);
             }
             if (reply.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages || reply.Bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes ||
                 !NativeSourceFormat.IsSupported(reply.Format) || NativeSourceFormat.IsRaster(reply.Format) && reply.PageCount != 1 || reply.Error is not null)

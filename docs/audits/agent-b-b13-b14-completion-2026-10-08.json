@@ -207,5 +207,42 @@
                                                    ],
                                         "ActualCauses":  "Safe stack/HResult before closed issue conversion",
                                         "ExternalAcceptance":  "USER_DEFERRED"
-                                    }
+                                    },
+    "ThumbnailContext":  {
+                             "Source":  "b06092a",
+                             "PortablePassed":  22,
+                             "ActualWpfPhases":  20,
+                             "PrivateGuardReleased":  true,
+                             "Status":  "SCOPED_PASS"
+                         },
+    "FileSharingDiagnostics":  {
+                                   "Status":  "SCOPED_PASS",
+                                   "Source":  "Working tree under b06092a with built changes",
+                                   "Receipt":  "file-sharing-final.trx",
+                                   "Passed":  179,
+                                   "Failed":  0,
+                                   "Skipped":  0,
+                                   "Events":  [
+                                                  2420,
+                                                  2421,
+                                                  2422,
+                                                  2423,
+                                                  2424,
+                                                  2425,
+                                                  2426,
+                                                  2427
+                                              ],
+                                   "WorkerWindowsCodes":  true,
+                                   "OriginalOperationPreserved":  true,
+                                   "RawMessagesOrPaths":  false,
+                                   "Gui":  "native-tiff-sharing-logging",
+                                   "NativeDownload":  true,
+                                   "AuditDelta":  1,
+                                   "OriginalsUnchanged":  true,
+                                   "AutomaticReplay":  false,
+                                   "OwnedExit":  true,
+                                   "PrivateGuardReleased":  true,
+                                   "ExternalAcceptance":  "USER_DEFERRED",
+                                   "FirstWorkerReceipt":  "file-sharing-worker-first.trx: 1 pass / 2 fail retained and corrected"
+                               }
 }

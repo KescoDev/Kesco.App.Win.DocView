@@ -479,3 +479,21 @@ pass the common logger; safe transport/cleanup causes are recorded before existi
 closed refusal/Unknown conversion. Dependency RequestId scope preserves its parent
 OperationId. Post-commit finalization/follow-up diagnostics retain confirmed masks
 and actual safe causes, with no SQL retry or optional-action replay.
+
+B file-sharing diagnostic extension: SourcePreparationReply, PrivateArchiveStageReply
+and PrivateArtifactCleanupReply have optional FileFailureHResult (error-only Windows
+HRESULT, validated by WorkerFileFailure). No success authority/version/backend/DB
+pattern changed. HeldUdcSaveRequestFactory and LocalDiskOutputPublisher accept final
+optional ILogger arguments. Consumer APIs remain compatible; parent operation scope
+now survives nested editing preparation. Original Kesco.Log email XSLT is unchanged.
+
+UI-THUMB-EMPTY is implemented/pushed in b06092a: 22 portable tests +20 real WPF
+synthetic-port phases pass, private guard released. This functional change touches
+shared viewer/editor only, not A's57 reserved views. UI-FAX-DISPLAY source inspection:
+FaxPropertyEdiorControl/PropertiesFaxDialog merely host labels; actual FaxFillClass
+uses local time + ObjectToString (midnight dd.MM.yyyy, otherwise current-culture
+DateTime), archive-association captions from resources. FaxesStyle uses Saved as a
+boolean presentation and raw Status for coloring, not a localized status dictionary.
+No guessed mapping of -1 into a delivery receipt/status was introduced. FaxWindow
+visual metadata remains reserved A; projection/layout follow-up remains separately
+coordinated rather than changing its raw workflow identities or current A view.

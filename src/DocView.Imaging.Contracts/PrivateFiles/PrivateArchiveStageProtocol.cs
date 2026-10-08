@@ -8,7 +8,11 @@ public sealed record PrivateArchiveStageRequest(string PrivateRoot, string Stand
 
 /// <summary>Closed acknowledgement after independent physical verification and a durable ownership record.</summary>
 public sealed record PrivateArchiveStageReply(Guid OperationId, Guid StageToken, bool Sealed = false,
-    bool Removed = false, string? Error = null, int Version = 1);
+    bool Removed = false, string? Error = null, int Version = 1)
+{
+    /// <summary>Optional numeric Windows cause on failure only; never changes stage ownership or commit evidence.</summary>
+    public int? FileFailureHResult { get; init; }
+}
 
 /// <summary>Restricts simulated archive IO to named stand locations and bounded opaque ownership evidence.</summary>
 public static class PrivateArchiveStageProtocol

@@ -1,5 +1,7 @@
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
@@ -17,15 +19,17 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
     private readonly HashSet<DestinationLease> leases = [];
     private bool closing;
     private long reservedBytes;
+    private readonly ILogger logger;
 
     /// <summary>Validates all synchronous options before creating owned pumps; optional test seams never log technical context.</summary>
     /// <remarks>A rejected constructor creates no asynchronous lifetime for a caller that cannot dispose it.
     /// Test options can only shorten the default job deadline and observe this instance's worker lifecycle.</remarks>
     public LocalDiskOutputPublisher(LocalDiskOutputLimits? limits = null,
         Func<LocalDiskOutputStep, LocalDiskOutputHookContext, CancellationToken, ValueTask>? faultHook = null,
-        LocalDiskOutputTestOptions? testOptions = null)
+        LocalDiskOutputTestOptions? testOptions = null, ILogger? logger = null)
     {
         this.limits = limits ?? new(); this.limits.Validate(); hook = faultHook;
+        this.logger = logger ?? NullLogger.Instance;
         testOptions?.Validate();
         executor = new(testOptions);
     }
@@ -191,4 +195,17 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
         IOException when (error.HResult & 0xffff) is 112 or 39 => DiskOutputIssue.DiskFull,
         _ => DiskOutputIssue.DependencyFailure
     };
+
+    /// <summary>Records the actual OS cause before closed-result translation; only fixed phase codes and opaque operation/item IDs.</summary>
+    private void FileFailure(DiskOutputPreparationRequest preparation, string step, Exception error)
+    {
+        try
+        {
+            logger.Log(error is OperationCanceledException or DiskOutputFilesystemException ? LogLevel.Warning : LogLevel.Error,
+                new EventId(2425, "DiskPublicationFileFailure"), error,
+                "Disk publication {OperationId} item {ItemId} failed at {Step} with {IssueCode}",
+                preparation.Request.OperationId, preparation.Item.ReviewedFacts.ItemId, step, Classify(error));
+        }
+        catch { /* Diagnostics never change publication evidence or cleanup ownership. */ }
+    }
 }

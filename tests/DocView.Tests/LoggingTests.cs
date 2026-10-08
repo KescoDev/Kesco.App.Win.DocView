@@ -10,6 +10,50 @@ namespace DocView.Tests;
 public sealed class LoggingTests
 {
     [Fact]
+    public async Task ActualWindowsSharingViolationKeepsNumericCauseAndPrivatePathOutOfLogs()
+    {
+        Assert.True(OperatingSystem.IsWindows());
+        using var directory = new TemporaryLogs();
+        string source = Path.Combine(directory.Path, "private-lock-source.bin"); await File.WriteAllTextAsync(source, "private-document-bytes");
+        await using var sink = new JsonFileLoggerProvider(directory.Path); var log = sink.CreateLogger("FileSharing");
+        var operation = Guid.NewGuid();
+        using (var held = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var failure = Assert.Throws<IOException>(() => { using var blocked = File.OpenRead(source); });
+            Assert.Equal(32, failure.HResult & 0xffff);
+            using (log.BeginScope(new Dictionary<string, object> { ["OperationId"] = operation }))
+                log.LogError(new InvalidOperationException("private-wrapper-message", failure), "File action failed at {Step}", "OpenSource");
+        }
+        using (var reopened = File.OpenRead(source)) Assert.Equal(22, reopened.Length);
+        Assert.Equal("private-document-bytes", await File.ReadAllTextAsync(source));
+        await sink.DisposeAsync();
+        string line = Assert.Single(directory.Lines, value => value.Contains("File action failed", StringComparison.Ordinal));
+        using var record = JsonDocument.Parse(line); var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(operation, fields.GetProperty("OperationId").GetGuid());
+        Assert.Equal("OpenSource", fields.GetProperty("Step").GetString());
+        Assert.Equal(32, fields.GetProperty("WindowsErrorCode").GetInt32());
+        Assert.Equal("SharingViolation", fields.GetProperty("FileSharingIssue").GetString());
+        Assert.Contains("0x80070020", fields.GetProperty("ExceptionHResults").GetString());
+        foreach (string secret in new[] { source, "private-lock-source", "private-wrapper-message", "private-document-bytes" })
+            Assert.DoesNotContain(secret, line, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task LockViolationInsideAggregateRetainsAllNumericCodesWithoutUsingMessages()
+    {
+        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(directory.Path);
+        sink.CreateLogger("FileSharing").LogError(new AggregateException("private-root",
+            new System.ComponentModel.Win32Exception(33, "private-lock"), new UnauthorizedAccessException("private-denial")), "File cleanup failed");
+        await sink.DisposeAsync();
+        using var record = JsonDocument.Parse(Assert.Single(directory.Lines, value => value.Contains("File cleanup failed", StringComparison.Ordinal)));
+        var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(33, fields.GetProperty("WindowsErrorCode").GetInt32());
+        Assert.Equal("33,5", fields.GetProperty("WindowsErrorCodes").GetString());
+        Assert.Equal("LockViolation", fields.GetProperty("FileSharingIssue").GetString());
+        Assert.DoesNotContain("private-", record.RootElement.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task StructuredLogDrainsOnShutdownAndPreservesCorrelationAcrossAwait()
     {
         using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(directory.Path);

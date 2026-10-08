@@ -1,6 +1,8 @@
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace DocView.Tests.DocumentOutput;
 
@@ -44,9 +46,13 @@ public sealed partial class LocalDiskOutputTests
     [Fact]
     public async Task LockedReplacementKeepsOldTargetAndReleasesPreparedOutput()
     {
+        using var logs = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(logs.Path);
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
         await using var files = new FilesystemFixture(); var item = OutputFixtures.Local(); await files.AddAsync(item);
+        byte[] sourceHash = await FilesystemFixture.HashAsync(files.Sources[item.CapturedFacts.ItemId].Path);
         string target = Path.Combine(files.Target, "sample.bin"); await File.WriteAllTextAsync(target, "existing destination");
-        await using var publisher = new LocalDiskOutputPublisher();
+        await using var publisher = new LocalDiskOutputPublisher(logger: logging.CreateLogger<LocalDiskOutputPublisher>());
         await using var registration = await publisher.RegisterDestinationAsync(files.Target, true);
         await using var workflow = new DiskOutputWorkflow(files, publisher, new FakeFacts());
         var baseline = files.Request(registration.Destination, item);
@@ -57,6 +63,17 @@ public sealed partial class LocalDiskOutputTests
             Assert.Contains(result.Items[0].Publication.Issue, new[] { DiskOutputIssue.Locked, DiskOutputIssue.AccessDenied });
         }
         Assert.Equal("existing destination", await File.ReadAllTextAsync(target)); files.AssertClean(publisher);
+        Assert.Equal(sourceHash, await FilesystemFixture.HashAsync(files.Sources[item.CapturedFacts.ItemId].Path));
+        // Explicit new local-only publication after releasing the blocker; this never repeats an archive audit/save/send.
+        var retry = await workflow.ExecuteAsync(new(Guid.NewGuid(), baseline.Plan, baseline.Destination, DiskOutputCollisionIntent.Replace));
+        Assert.Single(retry.PublishedFiles); Assert.Equal(sourceHash, await FilesystemFixture.HashAsync(target)); files.AssertClean(publisher);
+        await sink.DisposeAsync();
+        string line = Assert.Single(logs.Lines, value => value.Contains("DiskPublicationFileFailure", StringComparison.Ordinal));
+        using var record = JsonDocument.Parse(line); var fields = record.RootElement.GetProperty("Properties");
+        Assert.Equal(baseline.OperationId, fields.GetProperty("OperationId").GetGuid());
+        Assert.Equal("PublishTarget", fields.GetProperty("Step").GetString());
+        Assert.Contains(fields.GetProperty("WindowsErrorCode").GetInt32(), new[] { 5, 32, 33 });
+        Assert.DoesNotContain(target, line, StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]
