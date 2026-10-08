@@ -1,54 +1,69 @@
-# Agent B completion checkpoint — IN_PROGRESS
+# B13/B14 completion — IN_PROGRESS, later native evidence
 
-Product source: `6b11f703e149f731c4d6d4e99f51b5a570d820a9`, tree
-`da4d8ca3261d101930d4464215f0b3351a16a833`. This replaces the historical shared-stand
-handoff. By the user's later instruction there is no shared admission, mutex or
-waiting for another agent. Only each invocation's owned identities are checked.
+Product checkpoint `0a05a32248e85489e9dcf28535c19a220cece1c8`, tree
+`19672cb0c5da9264482e42b7c0f981b7281c48a5`. Final independent A publication
+`f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6` is merged in
+`089e100e7db0c10a8dded171ea04798084c3203d` (tree
+`fcec16d9f41d81b27e05eaba0125de242fdcccd9`). Shared wiring is still in progress;
+this supersedes the earlier pending-A and absent-procedure reports.
 
-B13.01 native SQL/archive composition, bounded staging, actual returned IDs,
-independent metadata/file proof and original durable journals are implemented in
-`fd3fd1f` and its predecessors. Save is NOT accepted as completed. User-authorized
-synthetic project/legal-entity card now permits person 1 through the original
-holding view. Two separate UI intents reached original RPC: first error 547
-(default storage 0 absent), then explicit storage 1 reached error 2812 because
-`sp_IsWorkingTest` is absent in Documents and master. No stub, DDL, repair or server
-option changes. Actual IDs alone did not prove committed rows. Both original
-journals/stages remain; no automatic redispatch or deletion of uncertain effects.
-Exact operation IDs and dependencies are in the feature ledger and JSON report.
+The user supplied original sp_IsWorkingTest.sql. Its exact Windows-1251 batches
+were installed in local master, with its original grant to the existing principal.
+SHA256 FB1EDF1D863D1127AEF253846DF90FC0E75F5BF7A04E69552358B2ACFA5ACF79.
+No other schema, server options or invented stub. Original storage 0 remains absent;
+positive Save explicitly selects existing storage 1.
 
-B13.02 native merge/delete and B13 conditional replacement/copy/remainder remain
-unaccepted: exact full-fact mutation/transaction and durable uncertainty contracts
-are not established. Simulator checks do not supply native server authority.
+Native PDF Save now has actual committed metadata, canonical server-created file,
+and native reopen. Document37305/image413 was reopened in the editor, one page
+rotated and exported. Independent PDF read-back confirms one page, correct rotated
+visible dimensions and physical audit Keywords. Dirty/undo survives output, original
+archive bytes remain unchanged. Optional Send follow-up was closed without sending;
+UI correctly reports the saved document with incomplete optional follow-ups.
 
-B14.01 native archive-selected Download now has actual fresh rights, original
-logSaveDisk identity, physical mark/read-back and immutable finished holds.
-Related direct-link expansion and custom names are implemented; related selection
-GUI is still pending. Explicit collision policies CopyName/Replace/Skip/Cancel
-are now implemented and stand-verified. Replace excludes original archive roots;
-unknown UNC aliases deny that capability. Current-editor Download and UNC remain.
-PDF mark limits 64 MiB/1024 pages have explicit refusal tests, not unrestricted parity.
+Native incoming NewDocument uses the same B13 coordinator/artifact provider/journal,
+actual actor and source holds; stable recovery authority exists before lazy startup.
+Native incoming UI produces one marked document and an exact source/canonical hash
+match. A valid PDF plus corrupted TIFF produces zero own document rows; both source
+files survive. Native scanner main-menu discovery uses the actual isolated WIA
+worker: zero devices, capture disabled, no output audit, normal process drain.
+Hardware capture is not verified. DIV-141 precedes scanner activation decisions.
 
-Focused collision regression: 116 passed, zero skipped (`collision-policy-third.trx`).
-First receipt: 4 failures (caller cancellation receipts and File.Replace conflict
-with read-only identity pin); second: one test expected Locked while Windows rename
-returned AccessDenied. Fixes preserve typed denial, old bytes and cleanup. Same-directory
-rename keeps the identity pin; cancellation before/after commit is verified.
-Focused format and verify passed. Actual Release WPF/helper build: 0 warnings/errors.
-No full suite, schema audit or full-page cache activation.
+Download collision policies and related/custom-name implementation remain as in
+6b11f70; 116 focused tests and native four-policy UI passed at that checkpoint.
+Current-editor ownership tests:22 passed, no skipped; physical read-back:1 passed
+per actual editor GUI run. Exact A merge affected tests:146 passed, no skipped.
+Focused format/verify and real Release WPF/helpers builds passed. Native incoming,
+corrupt input, editor and scanner GUI receipts include actual owned-process exit.
+No shared stand admission remains; each invocation owns private process identities.
+No full suite/schema audit/full-page cache activation.
 
-Native UI `native-output-collisions-first`: initial Download plus four explicit
-new intents, all policies passed; original SQL audit delta 5. Skip/Cancel/CopyName
-preserved existing target bytes; two final outputs of 8471 bytes. Selected original
-archive SHA256 unchanged. Replay disabled. Application exited. Final proof at
-2026-10-08T14:31:34Z: 32 known owned identities, none remaining, private mutex returned.
-Actor: Windows SQL sysadmin; ordinary non-sysadmin and production NOT verified.
+First failures remain privately: collision cancellation/pin/assertion issues;
+Save observation initially failed to handle Send, disabled message toggle and finite
+requisite/result waits; incoming harness initially selected no asynchronously loaded
+row. These are not hidden or counted as successful native scenarios. Earlier uncertain
+save operations 4759474e-bc73-4e0e-92dd-2eceedcac504 and
+82eff945-0e8e-4570-ba96-dcc3b3a91af3 retain original evidence; no redispatch/guessed deletion.
 
-The adjacent JSON records exact binary/tool hashes. Tool working copy has mixed
-line endings, Git blob LF, UTF-8 BOM; publication source LF. Private evidence root:
-`%TEMP%\DocViewCompletionB-20261008`. No document bytes/screenshots/raw SQL/logs are
-published. Experiments and protected user editing-host changes remain untouched.
+Remaining: ordinary non-sysadmin acceptance; TIFF/rendition scenario completion;
+conditional replacement/copy/remainder and durable finalization continuation;
+native destructive full-fact/correlation contracts; UNC disk publication; shared
+Email/Print/Fax/UDC and incoming AddToCurrent bindings. Actor so far is Windows SQL
+sysadmin. Source merge does not establish transport/device or production acceptance.
 
-Final A integration is pending. Last inspected A SHA
-`a8db59b1417d6376552a09d6d1b35163fc419093` was source-only ACTIVE, not final handoff;
-it has not been merged. Old accepted A source is not represented as the new package.
-Completion/ProductionVerified remain false; see feature ledger for precise remainders.
+Evidence under %TEMP%\DocViewCompletionB-20261008: native-editor-download-second,
+editor-download-physical-second.trx, native-save-provided-procedure-fifth,
+native-incoming-second, native-incoming-invalid-first, native-scanner-first,
+completion-exact-a-merge-first.trx. Adjacent JSON and feature ledger contain hashes
+and exact scope. Experiments and protected user editing-host file remain untouched.
+
+Additional rendition validation: 37 focused tests passed, four explicit worker-opt-in
+tests skipped in the first run (separate opted-in run recorded below). Native TIFF
+GUI runs first through fourth failed before SQL dispatch while opening the menu.
+The current admin RDP session was observed disconnected; this is a diagnostic fact,
+not proof of the precise UIA failure cause. Fourth immediate release proof found one
+owned survivor; later exact PID/start-time/session inventory found zero. The original
+failed receipt is preserved, with a separate later-owned-drain.json. No shared lock.
+
+The separate DOCVIEW_TEST_SAVE_STAND=1 rendition-worker run passed all four tests
+with zero failures/skips (native-rendition-worker-focused.trx, 3m1s). These exercise
+real imaging workers with the standalone simulator, not native SQL persistence.

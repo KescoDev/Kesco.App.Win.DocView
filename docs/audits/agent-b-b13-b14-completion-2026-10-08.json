@@ -1,11 +1,11 @@
-{
+﻿{
     "Status":  "IN_PROGRESS",
-    "SourceSHA":  "6b11f703e149f731c4d6d4e99f51b5a570d820a9",
-    "SourceTree":  "da4d8ca3261d101930d4464215f0b3351a16a833",
+    "SourceSHA":  "0a05a32248e85489e9dcf28535c19a220cece1c8",
+    "SourceTree":  "19672cb0c5da9264482e42b7c0f981b7281c48a5",
     "ActorClass":  "Windows SQL sysadmin",
     "OrdinaryOperator":  "NOT_VERIFIED",
     "ProductionVerified":  false,
-    "NativeSave":  "BLOCKED: original sp_IsWorkingTest absent; no completed save/reopen",
+    "NativeSave":  "PASS_SCOPED: original supplied procedure installed, native PDF metadata/server file/reopen; optional Send cancelled",
     "NativeDownload":  "PASS",
     "CollisionPolicies":  [
                               "CopyName",
@@ -32,25 +32,25 @@
                                    "4759474e-bc73-4e0e-92dd-2eceedcac504",
                                    "82eff945-0e8e-4570-ba96-dcc3b3a91af3"
                                ],
-    "FinalAIntegration":  "PENDING final published handoff",
-    "LastInspectedASHA":  "a8db59b1417d6376552a09d6d1b35163fc419093",
-    "MergeSHA":  null,
+    "FinalAIntegration":  "EXACT_MERGE_DONE; shared incoming/scanner wired; Mail/Print/Fax/UDC remaining",
+    "LastInspectedASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+    "MergeSHA":  "089e100e7db0c10a8dded171ea04798084c3203d",
     "Binaries":  [
                      {
                          "Path":  "DocView.Presentation.Wpf.dll",
-                         "SHA256":  "7B72310D9D0A300006557603A90CD31D0C09065C1F45B0B7A1C393AE93C41C57"
+                         "SHA256":  "35A6404DA5E9E7897642217B0474ECA48F17CFDC286B7D3DA68ADE5D33A43AB4"
                      },
                      {
                          "Path":  "DocView.Presentation.Wpf.exe",
-                         "SHA256":  "873D1D9163B9B96FAEBE9975CDF48EC6BD97D438115C4BFD98668C8C34B099BD"
+                         "SHA256":  "562592498C97546091033749BCCE35D46BA28D8E2FDEA42E86899BBA7B2AD6FC"
                      },
                      {
                          "Path":  "ImagingWorker/DocView.Imaging.Worker.dll",
-                         "SHA256":  "F8B64F32A31472B36EE6DC53AE3FE35197E2B96D341A860C0045183905FB22B1"
+                         "SHA256":  "855BD42E627B3C708C91D55B8AB47AAB966DC2717A8B948BEBC2C70426ECB64B"
                      },
                      {
                          "Path":  "ImagingWorker/DocView.Imaging.Worker.exe",
-                         "SHA256":  "EDF9FB039738EEAA2F5BE91CD3B36B53ACE72DCD88F48E2CC87C74B57CD2F38B"
+                         "SHA256":  "D8B33DCE7B6C80BBAC2FC3E757A27AAA688F5590F31D7553A53A2EB0B0568B20"
                      }
                  ],
     "UITool":  {
@@ -58,10 +58,42 @@
                    "Path":  "tools/validation/completion-b-2026-10-08/Test-DocViewNativeOutput.ps1"
                },
     "Remainder":  [
-                      "Native Save positive TIFF/PDF/reopen and ordinary operator",
+                      "Ordinary non-sysadmin operator and TIFF/native rendition matrix",
                       "Conditional replace/copy/remainder and durable post-save continuation",
                       "Native merge/delete exact contracts and uncertainty",
-                      "Current-editor Download and UNC capability",
-                      "Final A integration and affected validation"
-                  ]
+                      "UNC disk output capability",
+                      "Shared Mail/Print/Fax/UDC and incoming AddToCurrent wiring"
+                  ],
+    "LaterEvidence":  {
+                          "MergedTests":  {
+                                              "Skipped":  0,
+                                              "Failed":  0,
+                                              "Passed":  146
+                                          },
+                          "EditorTests":  {
+                                              "Skipped":  0,
+                                              "Failed":  0,
+                                              "Passed":  22
+                                          },
+                          "EditorPhysicalPdfReadback":  "PASS, one rotated selected page and physical Keywords",
+                          "EditorNativeUI":  "PASS on native saved document37305/image413",
+                          "NativeIncoming":  "PASS, original and canonical hashes match",
+                          "CorruptMixedIncoming":  "PASS, zero own metadata rows, originals preserved",
+                          "NativeScanner":  "PASS discovery/no devices/helper drain; capture disabled",
+                          "ProvidedProcedureSHA256":  "FB1EDF1D863D1127AEF253846DF90FC0E75F5BF7A04E69552358B2ACFA5ACF79",
+                          "RenditionFocused":  {
+                                                   "Passed":  37,
+                                                   "Failed":  0,
+                                                   "Skipped":  4,
+                                                   "Receipt":  "native-rendition-focused.trx"
+                                               },
+                          "NativeRenditionUI":  "NOT_VERIFIED: four pre-dispatch menu/focus failures; own RDP session observed disconnected; fourth immediate cleanup proof failed, later exact-identity inventory found zero survivors",
+                          "RenditionWorkerFocused":  {
+                                                         "Passed":  4,
+                                                         "Failed":  0,
+                                                         "Skipped":  0,
+                                                         "Receipt":  "native-rendition-worker-focused.trx",
+                                                         "Scope":  "Explicit standalone simulator with real imaging worker; not native SQL"
+                                                     }
+                      }
 }

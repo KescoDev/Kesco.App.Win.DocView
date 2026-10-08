@@ -1,19 +1,25 @@
-# B13–B18 completion integration — PENDING
+# Exact A merge complete; shared B13–B18 wiring IN_PROGRESS
 
-B product checked: `6b11f703e149f731c4d6d4e99f51b5a570d820a9`, tree
-`da4d8ca3261d101930d4464215f0b3351a16a833`.
-Last inspected new A publication: `a8db59b1417d6376552a09d6d1b35163fc419093`.
-Its integration request is ACTIVE/source-only and does not constitute final handoff.
-Final A SHA, merge SHA/tree and combined evidence are not yet available. No merge
-of this moving or non-final package has been performed.
+Final published A `f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6` (independently tested
+source e1e2b2faa1174ce284f2f2f045b46ab362afad4b) was merged without conflicts into B:
+`089e100e7db0c10a8dded171ea04798084c3203d`, tree
+`fcec16d9f41d81b27e05eaba0125de242fdcccd9`. Current shared wiring checkpoint:
+`0a05a32248e85489e9dcf28535c19a220cece1c8`, tree
+`19672cb0c5da9264482e42b7c0f981b7281c48a5`.
 
-B additive native save/output/recovery contracts and collision receipts are in
-`docs/features/b13-b14/contracts-handoff.md`. Native acquisition/fax/UDC wrappers
-and archive Email/Print producers still require the exact final A contracts,
-separate real transport rights/audit and retained finished leases. B does not edit
-A consumers independently. EWS/device/fax endpoint checks are not claimed.
+Affected merged tests:146 passed, zero failed/skipped. Actual Release build passed.
+Connected native incoming -> original B13 new-document Save passed with canonical
+hash proof; mixed corrupted TIFF/PDF refused before metadata. Current-editor Download
+and actual saved PDF reopen passed with independent physical read-back. Main scanner
+chooser/isolated WIA discovery/empty-device refusal passed without capture. Exclusive
+native print/incoming worker modes execute before normal application initialization.
 
-Implemented, stand-verified and blocked B portions are recorded separately in
-`agent-b-b13-b14-completion-2026-10-08.md/.json`. Neither B13–B18 integration nor
-production acceptance is complete. Shared stand waiting has been removed by the
-user; this pending status concerns source integration, not a stand lock.
+Shared archive Email/Print rights/audit/finished producers, fax/UDC and incoming
+AddToCurrent remain. EWS/print/fax/device endpoint acceptance is separately unverified.
+Scanner capture is disabled by default; device selection alone does not create
+production acceptance. No simulator fallback was added to native startup.
+
+See B13/B14 completion report and feature ledger for first failures, original
+integrity, retained uncertainty, actual process exit and exact binary/tool evidence.
+Integrated=true means the exact source merge occurred; StandVerified=false refers
+to the full combined package, not denial of the named successful scoped GUI cases.
