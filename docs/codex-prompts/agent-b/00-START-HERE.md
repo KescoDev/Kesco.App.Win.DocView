@@ -1,11 +1,7 @@
 # Agent B — START HERE
 
-ACTIVE: [B-B13-B14-01](../../tasks/agent-b-b13-b14.md), `codex/agent-b-b13-b14`. MERGE-VAL-03 scoped уже принят; полный suite не назначен.
+**ACTIVE: [B-MERGE-R08](../../tasks/agent-b-pre-merge-corrections-2026-10-08.md)** в существующей codex/agent-b-b13-b14. [Review](../../audits/pre-merge-review-2026-10-08.md) просмотрел ваш handoff `7d1dddd2e0ba2ce3c5853a6e5c6d2c41c760acd1` и аудит А `39393e47112bf3939097eb03508e30407c0de1ab`.
 
-**[Исправления А приняты](../../audits/agent-a-b15-b18-review-fixes-acceptance-2026-10-07.md).** Для локальной интеграции зафиксирован A SHA `2c02b540d599e7bebb695ae05d3bc891da826570`. Обычным merge включить именно его, сохранить прежнюю историю, применить shared wiring и проверить затронутые B13/B14↔B15–B18 стыки. Не ждать завершения нового аудита А и не заменять этот SHA движущимся A HEAD.
+Один пакет: исправить пустой кадр после rapid navigation; закрыть proven NotStarted/cleanup recovery seam; проверить и разобрать bounded mega PDF preparation failure. Consumer whitelist на этот пакет передан Б, А ждёт. Уже принятый product А внутри вашей истории; не объединять moving A HEAD ради fixes.
 
-В частности, подключить additive `IAcquisitionSaveConsumer.ReconcileAsync` к исходной B13 operation/recovery authority, включая restart/window reopen, source ownership и cleanup. Default Unknown и VM-local capture не являются native restart recovery. Не создавать второй save store. Остальные native EWS/UDC/printer/scanner/fax gates не объявлять закрытыми.
-
-А сейчас выполняет [A-IMG-PERF-01](../../tasks/agent-a-document-image-editor-performance-boost-audit.md): read-only аудит существующего editor/worker и новые изолированные measurement files. Б сохраняет существующие product/editor/artifact/worker/Guard/shared файлы. Тяжёлые замеры А и нагрузку Б выполнять последовательно, без изменения общего стенда.
-
-[Порядок локального merge и push](../../tasks/parallel-b13-b18-2026-10-07.md) сохраняется с уточнениями этой приёмки. Push только `HEAD:refs/heads/codex/agent-b-b13-b14`; не main/integration/A. Local/untracked сохранять, Guard438ee53 приоритетен, full-page cache OFF. Только целевые проверки и честные native/stand/simulator ограничения.
+Только focused build/tests/GUI изменённых сценариев, без full suite и performance optimizations. Guard438ee53 unchanged, full-page cache OFF, preserve local/untracked. Push только HEAD:refs/heads/codex/agent-b-b13-b14, затем ждать review. Merge в integration сейчас удержан; после его выполнения проверку exact SHA получит Б.
