@@ -16,8 +16,9 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     public DeliveryReceipt? ImportReceipt { get; private set; }
     /// <summary>One fresh import may start; reselection cannot replace an unresolved capture.</summary>
     public bool CanImport => !IsBusy && CapturedImport is null && !Selected.IsDefaultOrEmpty;
-    /// <summary>Unknown permits only authoritative status lookup of the original save intent.</summary>
-    public bool CanReconcileImport => !IsBusy && ImportReceipt?.State == DeliveryState.Unknown;
+    /// <summary>Unknown or retained cleanup permits only explicit original-owner recovery, never a repeated import.</summary>
+    public bool CanReconcileImport => !IsBusy && ImportReceipt is { } receipt &&
+        (receipt.State == DeliveryState.Unknown || receipt.Issue == DeliveryIssue.CleanupFailed);
     /// <summary>Explicit new action is admitted only after a known outcome and completed source cleanup.</summary>
     public bool CanBeginNewImport => !IsBusy && ImportReceipt is { State: DeliveryState.Accepted or DeliveryState.NotStarted } receipt &&
         receipt.Issue != DeliveryIssue.CleanupFailed;

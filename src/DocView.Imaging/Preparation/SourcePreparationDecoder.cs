@@ -181,17 +181,25 @@ public sealed class SourcePreparationDecoder : IDisposable
         return value;
     }
 
-    /// <summary>Inspects each native PDF page and disposes it immediately, retaining original boxes/rotation rather than pixels.</summary>
+    /// <summary>Inspects strict native boxes/rotation with one document lifetime per page.</summary>
+    /// <remarks>PDFium retains parsed image resources on the document after ClosePage. Closing the document
+    /// bounds cumulative native retention under the unchanged worker quota, including image-heavy sources.
+    /// The caller holds the immutable prepared-file seal throughout; every reopened document must retain
+    /// the exact validated page count. No width/height-only substitute or source rewrite is permitted.</remarks>
     private int InspectPdf(SourcePreparationRequest request, long bytes, Action<SourcePreparationReply> publish)
     {
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
-        var document = fpdfview.FPDF_LoadDocument(request.PreparedPath, null) ?? throw new InvalidDataException("PDF cannot be opened.");
-        try
+        int count;
+        var header = fpdfview.FPDF_LoadDocument(request.PreparedPath, null) ?? throw new InvalidDataException("PDF cannot be opened.");
+        try { count = fpdfview.FPDF_GetPageCount(header); ValidateCount(count, request); }
+        finally { fpdfview.FPDF_CloseDocument(header); }
+        var batch = new List<NativeEditingPage>(SourcePreparationProtocol.BatchPages);
+        for (int index = 0; index < count; index++)
         {
-            int count = fpdfview.FPDF_GetPageCount(document); ValidateCount(count, request);
-            var batch = new List<NativeEditingPage>(SourcePreparationProtocol.BatchPages);
-            for (int index = 0; index < count; index++)
+            var document = fpdfview.FPDF_LoadDocument(request.PreparedPath, null) ?? throw new InvalidDataException("PDF cannot be reopened.");
+            try
             {
+                if (fpdfview.FPDF_GetPageCount(document) != count) throw new FileMetadataMismatchException();
                 var page = fpdfview.FPDF_LoadPage(document, index) ?? throw new InvalidDataException("PDF page missing.");
                 try
                 {
@@ -201,12 +209,12 @@ public sealed class SourcePreparationDecoder : IDisposable
                     batch.Add(new(index, width, height, 72, 72, Pdf: PdfNativeGeometry.Read(page)));
                 }
                 finally { fpdfview.FPDF_ClosePage(page); }
-                if (batch.Count == SourcePreparationProtocol.BatchPages || index == count - 1)
-                { publish(new("Pages", count, bytes, "PDF", batch.ToArray())); batch.Clear(); }
             }
-            return count;
+            finally { fpdfview.FPDF_CloseDocument(document); }
+            if (batch.Count == SourcePreparationProtocol.BatchPages || index == count - 1)
+            { publish(new("Pages", count, bytes, "PDF", batch.ToArray())); batch.Clear(); }
         }
-        finally { fpdfview.FPDF_CloseDocument(document); }
+        return count;
     }
     /// <summary>Rejects empty/unbounded/mismatched sources before retaining any page graph.</summary>
     private static void ValidateCount(int count, SourcePreparationRequest request)

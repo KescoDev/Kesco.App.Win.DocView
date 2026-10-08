@@ -40,6 +40,8 @@ public sealed record AcquisitionRequest(Guid IntentId, int ActorId, AcquisitionM
 /// <summary>B13 integration consumer; preserves its real registration/authority/save result and owns no alternative store.</summary>
 public interface IAcquisitionSaveConsumer
 {
+    /// <summary>Stable producer backend/actor scope for terminal proof; null keeps ordinary queries conservative.</summary>
+    string? RecoveryAuthority => null;
     /// <summary>Rechecks actual target/actor authority, registers exact streams with B13, and saves all selected input.</summary>
     /// <remarks>Unknown/cancel/failure cannot authorize original deletion. Reads all borrows before returning.
     /// Native implementation supplies real EditingImportSelection/DocumentSaveRequest; no synthetic archive IDs.</remarks>
@@ -49,14 +51,26 @@ public interface IAcquisitionSaveConsumer
     /// No second save store is permitted; absence of a result cannot prove that the original import had no effect.</remarks>
     ValueTask<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token) =>
         ValueTask.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed));
+    /// <summary>Opt-in original producer proof; ordinary implementations retain conservative query semantics.</summary>
+    /// <remarks>Only an exact correlated terminal abort permits evidence. Cleanup debt remains observable and
+    /// must be retried through the original owner; this call must never register inputs or submit a save.</remarks>
+    async ValueTask<DeliveryReconciliation> ReconcileWithEvidenceAsync(AcquisitionRequest request, CancellationToken token) =>
+        new(await ReconcileAsync(request, token).ConfigureAwait(false));
 }
 
 /// <summary>Finite all-source acquisition owner with per-intent duplicate protection and captured target semantics.</summary>
 public sealed class AcquisitionWorkflow(IIncomingFileSource source, IAcquisitionSaveConsumer save, DeliveryCoordinator delivery)
 {
     /// <summary>Queries only the original save intent; never reacquires input streams or calls ImportAsync.</summary>
-    public Task<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token) =>
-        delivery.ReconcileAsync(request.IntentId, cancellation => save.ReconcileAsync(request, cancellation), token);
+    public Task<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string fingerprint;
+        try { fingerprint = DocumentSaveAcquisitionCorrelation.Fingerprint(request); }
+        catch (ArgumentException) { return Task.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed)); }
+        return delivery.ReconcileVerifiedAsync(request.IntentId, fingerprint,
+            cancellation => save.ReconcileWithEvidenceAsync(request, cancellation), token, save.RecoveryAuthority);
+    }
     /// <summary>Acquires every ready source before save; failures release prior holds and never submit partial input.</summary>
     public Task<DeliveryReceipt> ImportAsync(AcquisitionRequest request, CancellationToken token)
     {

@@ -57,9 +57,10 @@ public sealed class DocumentSaveAcquisitionTests
         };
         AcquisitionRequest capture; using var diagnostics = new SafeDiagnostics();
         var sourceId = Guid.NewGuid();
+        var deliveryStore = new RecoveryCasStore(new FileDeliveryAttemptStore(attempts));
         await using (var runtime = await StandDocumentSaveRuntime.OpenAsync(options, diagnostics, token))
         await using (var source = new DirectoryIncomingFileSource(incoming, IncomingFolderKind.SystemFolder, sourceId))
-        await using (var delivery = new DeliveryCoordinator(new FileDeliveryAttemptStore(attempts)))
+        await using (var delivery = new DeliveryCoordinator(deliveryStore))
         {
             var listed = (await source.ListAsync(null, token)).Items;
             Assert.Equal(files, listed.Length);
@@ -96,6 +97,24 @@ public sealed class DocumentSaveAcquisitionTests
                 Assert.Equal(secondHash, SHA256.HashData(await File.ReadAllBytesAsync(secondPath, token)));
                 var failedJournal = new ProcessDocumentSaveJournal(options.WorkerExecutable, NullLogger<ProcessDocumentSaveJournal>.Instance, options.JournalRoot);
                 Assert.Equal(DocumentSavePhase.Aborted, (await failedJournal.ReadAsync(capture.IntentId, token))!.Phase);
+                deliveryStore.RejectTerminal = true;
+                Assert.Equal(DeliveryState.Unknown, (await workflow.ReconcileAsync(capture, token)).State);
+                Assert.False((await deliveryStore.ReadAsync(capture.IntentId, token))!.VerifiedNotStarted);
+                deliveryStore.RejectTerminal = false;
+                var terminal = await workflow.ReconcileAsync(capture, token);
+                Assert.Equal(DeliveryState.NotStarted, terminal.State); Assert.Equal(DeliveryIssue.Cancelled, terminal.Issue);
+                Assert.True((await deliveryStore.ReadAsync(capture.IntentId, token))!.VerifiedNotStarted);
+                await using var restarted = new DeliveryCoordinator(new FileDeliveryAttemptStore(attempts));
+                var recovered = await new AcquisitionWorkflow(source, consumer, restarted).ReconcileAsync(capture, token);
+                Assert.Equal(terminal, recovered);
+                Assert.Equal(terminal, await new AcquisitionWorkflow(source, consumer, restarted).ImportAsync(capture, token));
+                foreach (var invalid in new[] { capture with { IntentId = Guid.NewGuid() }, capture with { ActorId = 2 }, capture with { Files = [capture.Files[0] with { Version = "changed" }] } })
+                    Assert.Null((await consumer.ReconcileWithEvidenceAsync(invalid, token)).TerminalEvidence);
+                var wrongBackend = new SingleFileAcquisitionSaveConsumer(runtime.Artifacts, runtime.Saves, 1, DocumentSaveBackend.NativeArchive, (_, _, _) => throw new InvalidOperationException());
+                Assert.Null((await wrongBackend.ReconcileWithEvidenceAsync(capture, token)).TerminalEvidence);
+                Assert.Equal(DeliveryState.Unknown, (await new AcquisitionWorkflow(source, wrongBackend, restarted).ReconcileAsync(capture, token)).State);
+                Assert.Equal(1, reviews); Assert.Equal(0, publications);
+                Assert.False((await failedJournal.ReadAsync(capture.IntentId, token))!.CleanupPending);
                 return;
             }
             Assert.True(first.State == (lostReply || cleanupBlocked ? DeliveryState.Unknown : DeliveryState.Accepted), $"State={first.State}; Issue={first.Issue}; Reviews={reviews}; Publications={publications}; {string.Join(';', diagnostics.Values)}");
@@ -190,5 +209,13 @@ public sealed class DocumentSaveAcquisitionTests
         private FileStream? stream;
         public void Hold(string path) => stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         public void Dispose() { stream?.Dispose(); stream = null; }
+    }
+    private sealed class RecoveryCasStore(IDeliveryAttemptStore inner) : IDeliveryAttemptStore
+    {
+        internal bool RejectTerminal;
+        public ValueTask<DeliveryAttempt?> ReadAsync(Guid id, CancellationToken token) => inner.ReadAsync(id, token);
+        public ValueTask<bool> CreateAsync(DeliveryAttempt value, CancellationToken token) => inner.CreateAsync(value, token);
+        public ValueTask<bool> ReplaceAsync(DeliveryAttempt before, DeliveryAttempt after, CancellationToken token) =>
+            RejectTerminal && after.VerifiedNotStarted ? ValueTask.FromResult(false) : inner.ReplaceAsync(before, after, token);
     }
 }

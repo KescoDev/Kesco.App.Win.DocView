@@ -102,6 +102,53 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         DeliveryReceipt WithCleanup(DeliveryReceipt receipt) => retained is null ? receipt : receipt with { Issue = DeliveryIssue.CleanupFailed };
     }
 
+    /// <summary>Reconciles an exact acquisition capture using opt-in original producer terminal evidence.
+    /// Explicitly retries retained source cleanup; durable CAS failure cannot admit a new user intent.</summary>
+    public async Task<DeliveryReceipt> ReconcileVerifiedAsync(Guid id, string fingerprint,
+        Func<CancellationToken, ValueTask<DeliveryReconciliation>> query, CancellationToken token, string? authority = null)
+    {
+        if (id == Guid.Empty || fingerprint is null || fingerprint.Length != 64 || !fingerprint.All(char.IsAsciiHexDigit))
+            return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
+        if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Busy);
+        using var deadline = new CancellationTokenSource(limit);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
+        try
+        {
+            if (closed) return Unknown();
+            var attempt = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
+            if (attempt is null || attempt.Fingerprint != fingerprint) return Unknown();
+            if (attempt.VerifiedNotStarted && (authority is null || attempt.TerminalAuthority != authority)) return Unknown();
+            if (!attempt.Dispatched)
+            {
+                await ReleaseRetainedAsync().ConfigureAwait(false);
+                return WithCleanup(Previous(attempt));
+            }
+            if (attempt.Receipt is { } terminal && (terminal.State == DeliveryState.Accepted ||
+                attempt.VerifiedNotStarted && terminal.State == DeliveryState.NotStarted && terminal.Issue != DeliveryIssue.CleanupFailed))
+            {
+                await ReleaseRetainedAsync().ConfigureAwait(false);
+                return WithCleanup(terminal);
+            }
+            var observed = await query(linked.Token).ConfigureAwait(false);
+            var receipt = observed.Receipt;
+            bool verified = receipt is { State: DeliveryState.NotStarted } &&
+                observed.TerminalEvidence is { } proof && proof.IntentId == id && proof.Fingerprint == fingerprint &&
+                authority is { Length: > 0 and <= 128 } && proof.Authority == authority && authority.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '-' or '/');
+            if (receipt is null || !receipt.IsValidFor(id) || receipt.State != DeliveryState.Accepted && !verified)
+                return WithCleanup(Unknown(receipt?.Issue == DeliveryIssue.CleanupFailed));
+            if (attempt.VerifiedNotStarted && !verified) return WithCleanup(Unknown(true));
+            if (!await store.ReplaceAsync(attempt, attempt with { Receipt = receipt, VerifiedNotStarted = verified, TerminalAuthority = verified ? authority : null }, linked.Token).ConfigureAwait(false))
+                return WithCleanup(Unknown(receipt.Issue == DeliveryIssue.CleanupFailed));
+            await ReleaseRetainedAsync().ConfigureAwait(false);
+            return WithCleanup(receipt);
+        }
+        catch { return WithCleanup(Unknown()); }
+        finally { gate.Release(); }
+
+        DeliveryReceipt Unknown(bool cleanup = false) => new(id, DeliveryState.Unknown, cleanup ? DeliveryIssue.CleanupFailed : DeliveryIssue.Unconfirmed);
+        DeliveryReceipt WithCleanup(DeliveryReceipt receipt) => retained is null ? receipt : receipt with { Issue = DeliveryIssue.CleanupFailed };
+    }
+
     /// <summary>Retries only incomplete resource release, never dispatch, journal intent or business effects.</summary>
     public async Task<bool> RetryCleanupAsync()
     {

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
 
-public sealed class DocumentSaveDispatchBoundaryTests
+public sealed partial class DocumentSaveDispatchBoundaryTests
 {
     [Fact]
     public async Task AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult()

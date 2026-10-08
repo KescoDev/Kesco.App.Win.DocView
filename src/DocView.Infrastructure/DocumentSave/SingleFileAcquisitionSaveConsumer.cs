@@ -70,12 +70,26 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
     }
 
     /// <inheritdoc />
+    public string RecoveryAuthority => $"b13:{(int)backend}:{actorId}";
+
+    /// <inheritdoc />
     public async ValueTask<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token)
+        => (await ReconcileWithEvidenceAsync(request, token).ConfigureAwait(false)).Receipt;
+
+    /// <inheritdoc />
+    public async ValueTask<DeliveryReconciliation> ReconcileWithEvidenceAsync(AcquisitionRequest request, CancellationToken token)
     {
-        _ = DocumentSaveAcquisitionCorrelation.Fingerprint(request);
+        var fingerprint = DocumentSaveAcquisitionCorrelation.Fingerprint(request);
         // A denied/missing observation cannot establish that an earlier operation had no effects.
-        if (request.ActorId != actorId) return new(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
-        return Map(request, await saves.RecoverAcquisitionAsync(request, backend, token).ConfigureAwait(false));
+        if (request.ActorId != actorId) return new(new(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed));
+        var result = await saves.RecoverAcquisitionAsync(request, backend, token).ConfigureAwait(false);
+        var receipt = Map(request, result);
+        // RecoverAcquisitionAsync checks the original journal's actor/backend/fingerprint before returning its phase.
+        // Only terminal Aborted proves that dispatch never occurred; ordinary pre-admission refusals do not.
+        bool terminal = result.OperationId == request.IntentId && result.Backend == backend &&
+            result.Phase == DocumentSavePhase.Aborted && result.Outcome == DocumentSaveOutcome.NotStarted &&
+            receipt.State == DeliveryState.NotStarted;
+        return new(receipt, terminal ? new(request.IntentId, fingerprint, RecoveryAuthority) : null);
     }
 
     private DeliveryReceipt Map(AcquisitionRequest capture, DocumentSaveResult result)

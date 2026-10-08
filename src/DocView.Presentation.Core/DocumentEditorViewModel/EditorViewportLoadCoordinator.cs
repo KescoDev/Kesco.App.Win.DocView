@@ -22,7 +22,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private CancellationTokenSource? active;
     private Phase phase;
     private Demand? desired, processing;
-    private PageKey? attemptedPage;
+    private PageKey? publishedPage, refusedPage;
     private ThumbnailKey? attemptedThumbnails;
     private ImmutableArray<Guid> visible = [];
     private int width, height;
@@ -69,7 +69,12 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         if (stopping) return;
         var next = Capture();
         bool changed = !Same(desired, next);
-        if (changed) { desired = next; Status = ""; Changed(); }
+        if (changed)
+        {
+            // A refusal settles only this uninterrupted intent. Returning to a page creates new demand.
+            if (desired?.Page != next?.Page) refusedPage = null;
+            desired = next; Status = ""; Changed();
+        }
         if (active is not null && (next is null || editor.IsCommandRunning || processing?.Page != next.Page ||
             phase == Phase.Thumbnails && !Same(processing?.Thumbnails, next.Thumbnails))) active.Cancel();
         if (next is not null && (changed || active is null && Ready && NeedsWork(next))) wakeups.Writer.TryWrite(true);
@@ -84,7 +89,11 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         var thumbnails = new ThumbnailKey(state.Graph.Revision, editor.AnnotationViewRevision, visible, refresh);
         return new(pageKey, thumbnails);
     }
-    private bool NeedsWork(Demand target) => attemptedPage != target.Page || !Same(attemptedThumbnails, target.Thumbnails);
+    private bool NeedsPage(PageKey target) => refusedPage != target && !HasPublishedFrame(target);
+    /// <summary>A past publication is reusable only while its actual current, authorized frame still exists.</summary>
+    private bool HasPublishedFrame(PageKey target) => publishedPage == target &&
+        editor.CurrentRenderedPage is { } frame && frame.Page == target.Page && frame.GraphRevision == target.Revision;
+    private bool NeedsWork(Demand target) => NeedsPage(target.Page) || !Same(attemptedThumbnails, target.Thumbnails);
 
     /// <summary>Owns every returned task; metadata first, active frame before thumbnails, no retry unless demand changed.</summary>
     private async Task ConsumeAsync()
@@ -98,13 +107,13 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                 active = cancellation; processing = target; Changed();
                 try
                 {
-                    if (attemptedPage != target.Page)
+                    if (NeedsPage(target.Page))
                     {
                         phase = Phase.Metadata;
                         if (!await editor.LoadActiveAnnotationsAsync(cancellation.Token))
                         {
                             cancellation.Token.ThrowIfCancellationRequested();
-                            attemptedPage = target.Page; attemptedThumbnails = target.Thumbnails;
+                            refusedPage = target.Page; attemptedThumbnails = target.Thumbnails;
                             Status = "Не удалось загрузить заметки страницы. Повторите загрузку."; continue;
                         }
                         cancellation.Token.ThrowIfCancellationRequested();
@@ -112,7 +121,12 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                         phase = Phase.Page;
                         await editor.LoadActivePageAsync(target.Page.Width, target.Page.Height, cancellation.Token);
                         cancellation.Token.ThrowIfCancellationRequested();
-                        attemptedPage = target.Page;
+                        if (desired?.Page != target.Page || !Ready) continue;
+                        if (editor.CurrentRenderedPage is { } frame && frame.Page == target.Page.Page && frame.GraphRevision == target.Page.Revision)
+                            publishedPage = target.Page;
+                        else if (editor.RenderError.Length > 0)
+                            refusedPage = target.Page; // A real codec/authority refusal waits for new intent or Refresh.
+                        else continue; // Preempted publication is unsettled; never remember it as a refusal.
                     }
                     if (desired is not { } latest || latest.Page != target.Page || !Ready) continue;
                     if (!Same(attemptedThumbnails, latest.Thumbnails))
@@ -127,7 +141,8 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                 catch (Exception error)
                 {
                     // Record the failed demand to prevent PropertyChanged/error callbacks from causing retry spin.
-                    attemptedPage = target.Page; attemptedThumbnails = (processing ?? target).Thumbnails;
+                    if (!cancellation.IsCancellationRequested && desired?.Page == target.Page) refusedPage = target.Page;
+                    attemptedThumbnails = (processing ?? target).Thumbnails;
                     Status = "Не удалось обновить область редактора. Повторите загрузку.";
                     try { logger.LogWarning("Editor viewport {Phase} failed with {ExceptionType}", phase, error.GetType().Name); } catch { }
                 }

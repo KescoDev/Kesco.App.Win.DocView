@@ -315,3 +315,29 @@ rechecked for both targets, then report unavailable master capability. Document
 and electronic-form deletion have distinct captured prompts and no write port.
 The missing master procedure body and form trigger's ambient transaction effects
 remain native gates. No synthetic successful merge/delete receipt is introduced.
+
+## B-MERGE-R08 terminal acquisition recovery, before implementation
+
+Additive `DeliveryTerminalEvidence(IntentId, Fingerprint, Authority)` represents the original
+producer's verified terminal absence of business effects, not a query refusal.
+`DeliveryReconciliation(Receipt, TerminalEvidence = null)` carries that observation.
+`IAcquisitionSaveConsumer.ReconcileWithEvidenceAsync(request, token)` defaults to
+the existing query with no evidence. Only the B13 consumer opts in, after matching
+the original actor/backend/ordered capture against its journal and observing
+`Aborted` with `NotStarted`. Missing, denied, unconfirmed and nonterminal records
+cannot create evidence. Existing mail/print/fax reconciliation stays unchanged.
+
+`IAcquisitionSaveConsumer.RecoveryAuthority` defaults to null (no terminal proof).
+B13 binds its stable private authority key to backend and actor, independently of
+the acquisition fingerprint. Persisted evidence cannot be reused by another backend.
+`DeliveryCoordinator.ReconcileVerifiedAsync(id, fingerprint, query, token, authority)` checks
+the original dispatched delivery capture, validates the correlated evidence, and
+durably CAS-records `DeliveryAttempt.VerifiedNotStarted` (default false) and
+`TerminalAuthority` (default null). CAS refusal
+or storage failure returns Unknown. It never prepares or submits sources. The
+existing delivery journal persists this additive field; no new save store exists.
+A clean verified terminal receipt can be reopened without replay; retained cleanup
+requires another explicit recovery/cleanup action against its original owner.
+Acquisition recovery exposes NotStarted/CleanupFailed for explicit reconciliation,
+blocks new import until cleanup succeeds, and admits a new intent only through
+BeginNewImport. An old intent remains reserved even after terminal refusal.

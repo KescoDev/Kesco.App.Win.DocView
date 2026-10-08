@@ -8,7 +8,7 @@ using DocView.Simulation;
 
 namespace DocView.Tests.Acquisition;
 
-public sealed class AcquisitionReviewRegressionTests
+public sealed partial class AcquisitionReviewRegressionTests
 {
     [Fact]
     public async Task UnknownImportSurvivesRepeatRefreshPreviewReselectionAndRecoversOnlyOriginalCapture()

@@ -19,8 +19,29 @@ public interface IDeliveryAttemptStore
 /// <summary>Journal record bound to a SHA256 immutable request fingerprint; remote receipt remains private.</summary>
 public sealed record DeliveryAttempt(Guid IntentId, string Fingerprint, bool Dispatched, DeliveryReceipt? Receipt)
 {
+    /// <summary>Original producer verified terminal no-effect evidence; old journals default to false.
+    /// CleanupFailed still requires querying the original owner; this flag never permits another dispatch.</summary>
+    public bool VerifiedNotStarted { get; init; }
+    /// <summary>Producer's private backend/actor scope; absent historical evidence cannot authorize terminal recovery.</summary>
+    public string? TerminalAuthority { get; init; }
     /// <summary>Excludes private request fingerprints and external IDs from incidental diagnostics.</summary>
     public override string ToString() => nameof(DeliveryAttempt);
+}
+
+/// <summary>Trusted producer's original journal proof of terminal absence of business effects for the exact capture.</summary>
+/// <remarks>Created only after authoritative correlation and terminal abort. A missing record, rejected query,
+/// timeout, lost response or access refusal is not evidence. Contains no plaintext capture data.</remarks>
+public sealed record DeliveryTerminalEvidence(Guid IntentId, string Fingerprint, string Authority)
+{
+    /// <inheritdoc />
+    public override string ToString() => nameof(DeliveryTerminalEvidence);
+}
+
+/// <summary>Reconciliation observation separating an ordinary receipt from opt-in authoritative terminal proof.</summary>
+public sealed record DeliveryReconciliation(DeliveryReceipt Receipt, DeliveryTerminalEvidence? TerminalEvidence = null)
+{
+    /// <inheritdoc />
+    public override string ToString() => nameof(DeliveryReconciliation);
 }
 
 /// <summary>Completed consumer preparation, retaining its producer's exact source holds until release.</summary>
