@@ -14,7 +14,7 @@ namespace DocView.DataAccess;
 /// SQL Server 2008 R2 query compatibility belongs to the provider; driver interoperability still needs real-server validation.
 /// Inspired by Clayzor.Lib.DALC's execution boundary; no source code is copied from that project.
 /// </remarks>
-public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IBoundedProcedureQueryExecutor, IOriginalCatalogQueryExecutor
+public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IBoundedProcedureQueryExecutor, IOriginalCatalogQueryExecutor, IOriginalArchiveDiscoveryExecutor
 {
     private readonly string connectionString;
     private readonly ILogger<SqlDatabaseExecutor> logger;

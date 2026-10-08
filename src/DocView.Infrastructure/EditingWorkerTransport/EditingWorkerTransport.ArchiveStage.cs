@@ -10,7 +10,19 @@ internal sealed partial class EditingWorkerTransport
     internal Task<PrivateArchiveStageReply> ArchiveStageAsync(PrivateArchiveStageRequest request, CancellationToken token)
     {
         PrivateArchiveStageProtocol.Validate(request);
-        return RunAsync("--private-archive-stage-v1-stdio",
+        return RunArchiveStageAsync(request, token, native: false);
+    }
+
+    /// <summary>Uses the same supervised stage ledger/worker with explicit native catalog scope; never invokes simulator commit.</summary>
+    internal Task<PrivateArchiveStageReply> NativeArchiveStageAsync(PrivateArchiveStageRequest request, CancellationToken token)
+    {
+        PrivateArchiveStageProtocol.ValidateNative(request);
+        return RunArchiveStageAsync(request, token, native: true);
+    }
+
+    private Task<PrivateArchiveStageReply> RunArchiveStageAsync(PrivateArchiveStageRequest request, CancellationToken token, bool native)
+    {
+        return RunAsync(native ? "--native-archive-stage-v1-stdio" : "--private-archive-stage-v1-stdio",
             (input, ct) => WriteRequestAsync(input, request, PrivateArchiveStageProtocol.MaximumMessageBytes, ct),
             async (output, ct) =>
             {

@@ -66,7 +66,9 @@ function Get-CompletedDialogStandProof($Snapshot, [object[]]$Known = @(), [int[]
         $added = $false
         foreach ($row in $rows) {
             if (-not $connected.ContainsKey([int]$row.Id) -and $connected.ContainsKey([int]$row.ParentId)) {
-                if ($row.CreatedUtcTicks -le 0 -or $row.CreatedUtcTicks -lt $connected[[int]$row.ParentId].CreatedUtcTicks) { throw 'OWNERSHIP_UNREADABLE' }
+                if ($row.CreatedUtcTicks -le 0) { throw 'OWNERSHIP_UNREADABLE' }
+                # Parent PID was reused: an older process cannot belong to this invocation.
+                if ($row.CreatedUtcTicks -lt $connected[[int]$row.ParentId].CreatedUtcTicks) { continue }
                 $connected[[int]$row.Id] = $row; $added = $true
             }
         }

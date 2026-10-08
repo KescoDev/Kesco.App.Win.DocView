@@ -355,6 +355,20 @@ internal static class Program
             window = new(outputModel, logging.CreateLogger<LocalImageOutputWindow>()) { Owner = owner };
             return window;
         }
+        ArchiveImageOutputWindow CreateArchiveOutput(System.Windows.Window owner, DocumentReadContext origin, int[] ids, int? image, int actor)
+        {
+            var release = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database!), new SqlDocumentReleaseReasonProjector(database!),
+                new SqlArchiveDownloadAuditWriter(database!), logging.CreateLogger<DocumentReleaseAdmission>());
+            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, release, actor, Environment.MachineName, sqlCatalog);
+            var outputModel = new ArchiveImageDiskOutputViewModel(output, origin, [.. ids], image, logging.CreateLogger<ArchiveImageDiskOutputViewModel>());
+            return new(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>()) { Owner = owner };
+        }
+        var nativeSave = database is null ? null : new NativeDocumentSaveDesktop(database, sqlCatalog!, (ILookupReader)catalogReader,
+            editingRuntime!, logging, actor => new DocumentSaveNativeActions(actor, work, propertyService!,
+                new DocumentSaveDesktopActions(main!, () => main!.CanRunSaveFollowUps,
+                    (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
+                    () => new MailingListViewModel(mailingService), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
+                    (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
@@ -373,8 +387,11 @@ internal static class Program
                 database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry,
                 editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
-            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : null);
+            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : null, nativeSave,
+            database is null ? null : CreateArchiveOutput);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
+        if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>
+            nativeSave.ShowNewAsync(owner, editor.ArchiveKey?.Origin, token, editor: editor, selectedOnly: selected));
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }
 }

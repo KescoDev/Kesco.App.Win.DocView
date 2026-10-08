@@ -25,6 +25,8 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
 
     /// <summary>Only shared editor registry; every editable view and stamp workflow uses this instance.</summary>
     internal DocumentEditingOwnerRegistry Owners { get; }
+    /// <summary>Borrowed original artifact provider; native save drains before this runtime disposes it.</summary>
+    internal ProcessEditingArtifactProvider Artifacts => artifacts;
     /// <summary>Shared metadata/selected-artwork read service for the portable chooser.</summary>
     internal DocumentStampCatalogService Catalog { get; }
     /// <summary>Lazy read-only composition for existing DB layers, independent of physical editing permission.</summary>

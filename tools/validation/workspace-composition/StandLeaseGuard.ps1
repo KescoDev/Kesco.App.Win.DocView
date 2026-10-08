@@ -62,7 +62,8 @@ function Get-DocViewStandProcessFacts {
         $added=$false
         foreach($row in $rows){
             if(-not $owned.ContainsKey([int]$row.ProcessId) -and $owned.ContainsKey([int]$row.ParentProcessId)){
-                if($null -eq $row.CreationDate -or $row.CreationDate -lt $owned[[int]$row.ParentProcessId].CreationDate){throw 'OWN_IDENTITY_UNREADABLE'}
+                if($null -eq $row.CreationDate){throw 'OWN_IDENTITY_UNREADABLE'}
+                if($row.CreationDate -lt $owned[[int]$row.ParentProcessId].CreationDate){continue}
                 $owned[[int]$row.ProcessId]=$row; $added=$true
             }
         }

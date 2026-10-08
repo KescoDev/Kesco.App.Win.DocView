@@ -4,12 +4,33 @@
 
 Existing save/acquisition/finished-output contracts remain compatible. B is
 adding `INativeDocumentSaveRepository` under Application/DocumentSave with
+`DiscoverArchivesAsync(actorId, token)` (the original effectful
+`sp_АрхивыИзображенийЛокальные`, bounded32 rows, no retry),
 `ReadArchiveAsync(archiveId, actorId, token)`, `CheckAsync(request, token)`,
 `DispatchAsync(request, stage, ownedBasename, token)` and
 `ReadCommittedAsync(journalEntry, token)`. Persistence owns exact original SQL
 RPC/read semantics; Infrastructure owns physical staging and independent file
 verification in the existing finite worker/private-artifact ownership system.
 No repository method copies files or creates a second artifact/catalog store.
+Discovery is separate from recovery: it can initiate original preliminary
+replication and is never treated as a read-only probe. `IOriginalArchiveDiscoveryExecutor`
+provides that one bounded RPC in DataAccess and preserves dispatch uncertainty.
+
+`IDurableDocumentSaveArtifactVerifier.VerifyAsync(operationId, artifact, token)`
+is additive to the existing artifact store. Native shutdown uses independent
+private source evidence after the coordinator/views have drained; it does not
+require archive Temp to remain after the original server move. Failed verification
+retains preparation ownership. No archive cleanup or dispatch is authorized by transfer.
+
+`IArchiveImageDiskOutput` / `ArchiveDiskOutputChoice` / `ArchiveDiskOutputInput`
+provide native metadata selection and one owned Download submission. The port
+borrows the existing provider, exposes no source stream/path authority, rereads
+independent Download rights, and uses existing audit/physical mark/workflow.
+`ReadChoicesAsync` is read-only; `ReadRelatedChoicesAsync` explicitly expands direct links of captured documents, returning unchecked choices with their own read origins. `ArchiveDiskOutputInput.Names` optionally captures exact base names by selected choice; empty names keep automatic naming. `RecoverCleanupAsync` cannot repeat an audit or
+publication. A's Email/Print consumers continue through their own existing rights.
+Current public limits:16 explicit documents/images, local fixed NTFS destination,
+copy-name collisions, optional ordered pages for one image and native TIFF/PDF.
+These limits are capabilities, not complete legacy/native output acceptance.
 
 Native composition supplies the existing `DocumentSaveCoordinator` and existing
 `IDocumentSaveAdmission/Server/Finalization` to consumers with
@@ -24,7 +45,9 @@ A continues through existing save consumers. B owns final shared factory/startup
 wiring after exact A handoff; A must not add its own SQL/image rows or artifact
 store. Native authority cannot be obtained from a standalone receipt or matching
 scalar IDs. The complete phase/evidence matrix is in
-`completion-2026-10-08.md`; implementation/evidence are still in progress.
+`completion-2026-10-08.md`; exact checkpoint implementation/evidence and access
+gates are recorded there. Native menus are connected for local new document,
+new image and editor SaveAs; replacement/copy/consumer routes have separate gates.
 
 All existing DocumentSaveRequest/Source/Coordinator, finished borrow, OutputPlan,
 DiskOutputWorkflow and DiskOutputPorts signatures remain unchanged. A continues

@@ -7,10 +7,11 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Filesystem-only stand Temp staging with private durable ownership, independent of codecs and SQL.</summary>
+/// <summary>Filesystem-only explicit native/stand Temp staging with original private durable ownership.</summary>
 /// <remarks>The parent owns finite process deadlines. One shared private-artifact lock reserves source and
 /// ledger until copy/verification closes. Interrupted operations are observed or explicitly cleaned, never replayed.
-/// Only marked test archives are accepted; success is not a document-save or native SQL receipt.</remarks>
+/// Stand mode requires a marked test archive; native mode requires existing configured roots and never writes
+/// a canonical image. Success verifies only physical owned bytes, never SQL or save completion.</remarks>
 internal static class PrivateArchiveStageHost
 {
     private static readonly JsonSerializerOptions Json = new()
@@ -23,7 +24,7 @@ internal static class PrivateArchiveStageHost
     };
 
     /// <summary>Consumes one bounded private command plus EOF and emits no raw exception or filesystem diagnostic.</summary>
-    internal static int Run()
+    internal static int Run(bool native = false)
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         Console.SetError(TextWriter.Null); byte[] prefix = new byte[4]; Guid operation = Guid.Empty;
@@ -34,9 +35,10 @@ internal static class PrivateArchiveStageHost
             if (count is < 1 or > PrivateArchiveStageProtocol.MaximumMessageBytes) return 3;
             byte[] bytes = new byte[count]; input.ReadExactly(bytes);
             var request = JsonSerializer.Deserialize<PrivateArchiveStageRequest>(bytes, Json) ?? throw new InvalidDataException();
-            PrivateArchiveStageProtocol.Validate(request); operation = request.OperationId;
+            if (native) PrivateArchiveStageProtocol.ValidateNative(request); else PrivateArchiveStageProtocol.Validate(request);
+            operation = request.OperationId;
             if (input.ReadByte() != -1) throw new InvalidDataException("Trailing staging command.");
-            reply = Execute(request);
+            reply = Execute(request, native);
         }
         catch (StageConflictException) { reply = new(operation, Guid.Empty, Error: "Conflict"); }
         catch (StageIncompleteException) { reply = new(operation, Guid.Empty, Error: "Incomplete"); }
@@ -55,30 +57,49 @@ internal static class PrivateArchiveStageHost
     }
 
     /// <summary>Binds ownership to the exact configured root before touching its Temp file, including cleanup after restart.</summary>
-    private static PrivateArchiveStageReply Execute(PrivateArchiveStageRequest request)
+    private static PrivateArchiveStageReply Execute(PrivateArchiveStageRequest request, bool native)
     {
         string root = PrivateSaveArtifactProtocol.ValidateRoot(request.PrivateRoot);
-        string stand = PrivateArchiveStageProtocol.ValidateStandRoot(request.StandRoot);
+        string stand = native ? PrivateArchiveStageProtocol.ValidateNativeRoot(request.StandRoot) : PrivateArchiveStageProtocol.ValidateStandRoot(request.StandRoot);
         PrivateOwnedFileScope.Initialize(root, ".docview-save-artifacts", PrivateSaveArtifactProtocol.Marker);
         string lockPath = Path.Combine(root, ".artifact-lock"); PrivateOwnedFileScope.RejectReparse(lockPath);
         using var rootLease = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         string records = Path.Combine(root, "Stages"); PrivateOwnedFileScope.EnsureDirectory(records);
         string recordPath = Path.Combine(records, request.OperationId.ToString("N") + ".json");
         string rootHash = RootFingerprint(stand); var current = ReadRecord(recordPath);
-        if (current is not null && (current.RootSha256 != rootHash || current.ArchiveId != request.ArchiveId ||
+        if (current is not null && (current.Native != native || current.RootSha256 != rootHash || current.ArchiveId != request.ArchiveId ||
             request.Artifact is not null && current.Artifact != request.Artifact)) throw new StageConflictException();
         // An absent ownership record permits no target deletion and need not contact an unavailable share.
         if (request.Action == "Delete" && current is null) return new(request.OperationId, Guid.Empty, Removed: true);
         if (request.Action == "Read" && current is null) throw new StageIncompleteException();
-        using var markerLease = OpenStandMarker(stand);
+        using var markerLease = native ? null : OpenStandMarker(stand);
+        if (native)
+        {
+            PrivateOwnedFileScope.RejectAncestors(stand);
+            if (!Directory.Exists(stand)) throw new StageIncompleteException();
+        }
+        if (request.Action == "Inspect")
+        {
+            if (!native || current is null || current.State != "Sealed" || !current.FileCreated) throw new StageIncompleteException();
+            _ = PrivateSaveArtifactHost.RequireSealedPath(root, request.OperationId, current.Artifact);
+            string saved = PrivateArchiveStageProtocol.ResolveNativeImage(stand, request.ImageId!.Value, current.Artifact);
+            PrivateOwnedFileScope.RejectAncestors(Path.GetDirectoryName(saved)!); PrivateOwnedFileScope.RejectReparse(saved);
+            VerifiedArtifactFiles.Verify(saved, current.Artifact);
+            return new(request.OperationId, current.StageToken, Sealed: true);
+        }
         string temp = Path.Combine(stand, "Temp"); PrivateOwnedFileScope.EnsureDirectory(temp);
         if (current is not null)
         {
-            string existing = PrivateArchiveStageProtocol.Resolve(stand, current.StageToken, current.Artifact);
+            string existing = native ? PrivateArchiveStageProtocol.ResolveNative(stand, current.StageToken, current.Artifact) : PrivateArchiveStageProtocol.Resolve(stand, current.StageToken, current.Artifact);
             PrivateOwnedFileScope.RejectReparse(existing);
             if (request.Action == "Delete")
             {
                 if (!current.FileCreated && (File.Exists(existing) || Directory.Exists(existing))) throw new StageIncompleteException();
+                if (native && File.Exists(existing))
+                {
+                    if (current.State != "Sealed") throw new StageIncompleteException();
+                    VerifiedArtifactFiles.Verify(existing, current.Artifact);
+                }
                 File.Delete(existing); File.Delete(recordPath);
                 return new(request.OperationId, current.StageToken, Removed: true);
             }
@@ -88,9 +109,9 @@ internal static class PrivateArchiveStageHost
         }
         CheckCapacity(records, request.Artifact!);
         string source = PrivateSaveArtifactHost.RequireSealedPath(root, request.OperationId, request.Artifact!);
-        current = new(request.OperationId, request.ArchiveId, rootHash, Guid.NewGuid(), request.Artifact!, "Copying", false);
+        current = new(request.OperationId, request.ArchiveId, rootHash, Guid.NewGuid(), request.Artifact!, "Copying", false, Native: native);
         WriteRecord(recordPath, current, overwrite: false);
-        string destination = PrivateArchiveStageProtocol.Resolve(stand, current.StageToken, current.Artifact);
+        string destination = native ? PrivateArchiveStageProtocol.ResolveNative(stand, current.StageToken, current.Artifact) : PrivateArchiveStageProtocol.Resolve(stand, current.StageToken, current.Artifact);
         PrivateOwnedFileScope.RejectReparse(destination);
         VerifiedArtifactFiles.Copy(source, destination, current.Artifact, () =>
         {
@@ -174,7 +195,7 @@ internal static class PrivateArchiveStageHost
 
     /// <summary>Private non-PII stage ownership; it does not encode or reconstruct a server save command.</summary>
     private sealed record StageRecord(Guid OperationId, int ArchiveId, string RootSha256, Guid StageToken,
-        PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1);
+        PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1, bool Native = false);
 
     /// <summary>Verifies exact sealed staging for immutable stand publication; caller owns the shared artifact lock and stand marker lease.</summary>
     /// <remarks>No re-copy/retry or new lease is acquired. The returned path is borrowed under that caller's
@@ -183,7 +204,7 @@ internal static class PrivateArchiveStageHost
         Guid stageToken, PrivateSaveArtifactDescriptor artifact)
     {
         var record = ReadRecord(Path.Combine(privateRoot, "Stages", operationId.ToString("N") + ".json"));
-        if (record is null || record.OperationId != operationId || record.ArchiveId != archiveId ||
+        if (record is null || record.Native || record.OperationId != operationId || record.ArchiveId != archiveId ||
             record.RootSha256 != RootFingerprint(standRoot) || record.StageToken != stageToken || record.Artifact != artifact ||
             record.State != "Sealed" || !record.FileCreated) throw new InvalidDataException("Unconfirmed stand source ownership.");
         string source = PrivateArchiveStageProtocol.Resolve(standRoot, stageToken, artifact);

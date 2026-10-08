@@ -37,11 +37,146 @@ deletion and printed replacement retain separate source matrices and gates.
 
 ## Implementation / verification ledger
 
-Native SQL/store, worker staging, boundary, actual desktop wiring, mutations,
-archive output and final A integration are in progress. The ordinary non-sysadmin
-operator must be verified separately from the existing sysadmin stand accounts.
-No Native/Stand/Production acceptance is claimed by this initial ledger.
+Native SQL/store, physical worker staging and boundary are implemented:
+`SqlNativeDocumentSaveRepository`, `NativeDocumentSaveStaging`,
+`NativeDocumentSaveBoundary`. Original per-user `ProcessDocumentSaveJournal` and
+`ProcessDocumentSaveArtifactStore` are reused. The worker accepts a separate native
+archive mode and rejects simulator roots; it never publishes canonical files.
+Only original SQL/master moves Temp. Known actual identities are confirmed by
+current authorized metadata/copy membership plus worker SHA256/page evidence.
+Lost/coerced outputs stay Unknown; no title/size/date matching or redispatch.
+
+`NativeDocumentSaveDesktop` borrows `DocumentEditingRuntime`'s actual provider and
+registry. `Menu.Save`, `Menu.NativeRendition`, `Editor.NativeSaveAll/Selected` and
+`Menu.NativeRecovery` are connected. SaveAs captures the actual editor graph before
+discovery; original dirty state remains. Recovery selects the original actor/native
+journal identity and uses existing recovery UI, never discovery or content replay.
+No pending journal is not proof of a save. Durable original completion requisites/
+links/fax capture is still required for native explicit missing-group continuation;
+that button remains disabled. Generic incoming/fax/UDC wiring depends on exact A
+handoff and is not claimed connected by these ordinary local entries.
+
+`Menu.ArchiveImageOutput` captures current selected document IDs and preview variant.
+`ArchiveImageDiskOutput` / portable view / owned window use the existing provider,
+fresh independent Download rights, original logSaveDisk writer, actual audit mark,
+finished borrow and per-file workflow. Metadata load does not audit or acquire bytes.
+User selects variants/order and TIFF/PDF. Current bounded capabilities:16 total
+images,1024 rows per lookup directory, local fixed NTFS, copy-name collision policy.
+Related expansion, active editor graph native output, overwrite/skip review and
+UNC publication remain separate unfinished capabilities; local-folder output is
+not a substitute for archive authority. Independent Email/Print remain A consumers.
+
+### Original mutation inventory and distinct gates
+
+Installed `master.dbo.sp_Delete_Документ` and `master.dbo.sp_Delete` exist and their
+bodies were read, together with original `Deleter.wsc`, image deletion procedure,
+document/image triggers and all three installed electronic-data triggers. The
+old missing-master/body claim is obsolete. Merge's original RPC takes removed ID,
+surviving ID and `@Выполнить` (legacy supplies DbType.Bit); cascade uses survivor−1.
+Same IDs are refused and cannot be success. Printed image and `vwДокументыДанные`
+are distinct deletion targets. Image deletion writes the original deleted-image
+tombstone, commits, then updates document/main state; physical canonical deletion
+is a different operation. Main/signatures/output history remain original guards.
+
+**Mode0 is effectful:** merge deletes direct link-order rows and may delete electronic
+data before calling Deleter, then commits. Deleter also runs `Synch`, which mutates
+the original relation metadata based on `sp_fkeys`, and uses separate integrated
+ADODB connections,20 connection slots and100 statement batches. Current stored
+document relations count0 does not prove no transfer inventory: Synch creates it.
+No diagnostic calls these mutation procedures, including Mode0.
+
+`tДокументыДанные_InsteadofDel` first unlinks bank-client rows/deletes MTR positions,
+then enforces one-form/printed/signature/basis guards; a form-only document causes
+ROLLBACK→BEGIN→master document deletion. `tДокументыДанные_Del` normalizes links and
+person positions and sends original UDP14. Server service identity/bypass is not
+desktop operator authority. No new client column writes, outer transaction, new
+helper calls, trigger repair or SQLService impersonation is introduced.
+
+Native destructive commands remain unavailable: original procedures do not accept
+captured full revision/operation correlation, and their separate helper connections
+and post-commit effects do not establish the existing atomic full-facts/deletion
+proof contract. This is an exact remaining implementation/authority gap, not a
+missing installed runtime. Merge/document/form deletion are not implemented by
+this checkpoint; image deletion's existing simulator does not prove native parity.
+
+### Actual access evidence / bounded capability disposition
+
+Actual Windows-auth actor is the synthetic admin employee 4, a SQL sysadmin.
+The earlier denial case verified the then-current GetIP failure, zero local Net
+mappings and Download mask 4. That evidence is historical, not a current blocker.
+
+After the user's stand configuration update, original master.dbo.sp_GetIP returns
+code 0 and 127.0.0.1 for actual HOST_NAME=AIMACHINE. Archive 1 now has local Net
+mappings 127.0.0 and 192.168.18. Explicit user authorization covered adding test
+application roles 22/25/26 and their assignments to admin; current mask is 7.
+No schema, procedure, or server-option changes were made by B.
+
+The native-output-third actual UI case confirms native archive discovery and one
+archive-selected Download: one output file and one original logSaveDisk audit row,
+with original archive paths/lengths/hashes and document/image counts unchanged.
+Application and owned helpers exited; Local lease returned and fresh inventory
+was empty. Stand handed to A with STAND_RELEASED at 13:21 UTC. This is sysadmin
+smoke, not ordinary-operator acceptance. Actual save dispatch/reopen is still pending.
+See docs/audits/agent-b-b13-b14-completion-2026-10-08.md for the precise receipt.
+
+After stand release, source-only changes add per-image base-name input captured
+immutably with format/pages; empty names retain the existing automatic naming.
+Invalid logical names, short reasons, duplicate/out-of-range pages and excessive
+audit destination length remain editable before submission. Focused regressions
+are prepared; these latest changes have not been built or run while A owns the
+stand. Collision behavior remains CopyName, and UNC/current editor/related-document
+capabilities remain outstanding. Wrapper cleanup now returns the mutex in finally
+even if directory creation or report writing fails, disposes the handle and restores
+environment in nested finally. STAND_RELEASED requires confirmed process exit.
+
+PDF mark capability remains ≤64MiB prepared output and≤1024 pages because PDFsharp's
+Modify reader eagerly materializes indirect objects. The isolated worker remains
+bounded; this change does not raise memory/cache limits. `ArchivePdfMarkBudgetTests`
+checks refusal for a sealed64MiB+1-byte boundary input and valid1025-page PDF before metadata
+rewrite, preserving original/prepared hashes. Existing selected physical TIFF/PDF
+mark tests independently read back ImageDescription/Keywords and native geometry.
+
+Legacy `SendDocumentsFromArchiveDialog.UseParametersToSave` is explicitly false;
+its guarded branches are inactive. This checkpoint does not introduce a new output
+settings SQL workflow. No output-defaults placeholder is counted as missing native work.
+
+Verification: new native worker5 initial cases, native SQL repository7 cases,
+archive presentation3 cases, PDF budget2 cases and native shutdown-transfer2 cases
+pass. The precise final receipt counts/hashes and preserved first failures belong
+in the checkpoint handoff; no full suite or repeated validation baseline was run.
 
 Final handoff will record exact identities, installed procedure hashes, first
 failures, actual owned-process exit, original/foreign integrity and remaining
 access/contracts. A merge will use its exact final published new completion SHA.
+
+### Native save execution after authorized fixture corrections
+
+User authorized completing the synthetic organization: person 1 now references
+synthetic business project 1 and has one current legal-entity card. The original
+vwЛицаХолдингаАктуальные now admits that person. No schema/procedure changes.
+First native UI attempt stopped at requisite validation before dispatch; the
+harness also had a missing-element visibility predicate, corrected explicitly.
+
+The next native UI dispatch returned observed IDs 37301/37301 but SQL error 547
+rolled back metadata. Original RPC defaults missing original storage to 0; the
+stand has storage 1 but no storage 0. That operation was not resubmitted. A separate
+explicit UI attempt with original storage 1 advanced to error 2812: the installed
+image-save procedure calls sp_IsWorkingTest before COMMIT and server move, but the
+object is absent in both Documents and master. master.sp_CreateDocImage exists.
+This exact dependency blocks positive save/reopen. No stub/ALTER/install was made.
+
+Original native journals retain operations 4759474e-bc73-4e0e-92dd-2eceedcac504 and
+82eff945-0e8e-4570-ba96-dcc3b3a91af3 at ServerReturned with actual observed output IDs.
+These IDs do not prove committed rows or a canonical file. Owned sealed Temp/private
+artifacts remain for reconciliation; no automatic retry or guessed cleanup. Source
+PDF stayed unchanged and both actual application trees exited. The observation
+harness reports CompletedAccepted=false; Success means the observation/teardown
+completed, not positive save acceptance.
+
+Shared stand admission has been removed by the user's later explicit instruction
+(commit e2bc823). Checks are per invocation; no waiting for another agent's release.
+Focused private Guard checks: 25+19+17 pass. Affected native seams: 32 pass, 0 skipped.
+Release build: 0 warnings/errors. Related selection now expands direct links only
+on request and retains per-image authorized origin through final release review.
+Linked choices are initially unchecked; further expansion requires another explicit
+selection. Aggregate inventory is bounded; overflow refuses without partial append.

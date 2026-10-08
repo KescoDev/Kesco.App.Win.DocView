@@ -28,15 +28,15 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     private Task? shutdown;
 
     internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
-        ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons)
+        ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, bool nativeDirectories = false)
     {
         target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>();
         bool replacement = model.Captured.Intent.Mode == DocumentSaveMode.ReplaceImage;
         hasMain = !replacement && target.MainImageId is not null;
         if (replacement) main.Visibility = Visibility.Collapsed;
-        if (!model.IsSimulator || model.Captured.DestinationOrigin != target.Origin ||
+        if (model.IsSimulator == nativeDirectories || model.Captured.DestinationOrigin != target.Origin ||
             model.Captured.DestinationBaseline is not { } baseline || !baseline.HasSameRevision(target.Properties))
-            throw new ArgumentException("Rendition view requires its exact captured stand target.");
+            throw new ArgumentException("Rendition view requires its exact captured target and directory provenance.");
         Title = replacement ? "Сохранение изменений изображения" : "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false; Background = SystemColors.ControlBrush; FontSize = 12;

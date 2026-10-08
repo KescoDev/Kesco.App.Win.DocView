@@ -46,7 +46,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private double requestedScrollX, requestedScrollY;
 
     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
-        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null)
+        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null)
     {
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
@@ -58,6 +59,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         // Editing actions belong to the page/thumbnail context menus, as in the source control.
         var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
+        if (nativeSaveAs is not null)
+        {
+            Add(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));
+            Add(output, "Сохранить выбранные страницы…", "Editor.NativeSaveSelected", Local(ct => nativeSaveAs(editor, true, ct), () => editor.CanEdit));
+        }
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
         Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
         output.Children.Add(new TextBlock { Text = "Страница:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });

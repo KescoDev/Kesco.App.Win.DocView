@@ -142,6 +142,46 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
+    /// <summary>Transfers quiescent native preparations to the original durable artifact owner before provider shutdown.</summary>
+    /// <remarks>Composition first drains the coordinator and views. Unknown dispatch requires an exact durable
+    /// journal and independently sealed source. Only temporary leases are released, never archive files, durable
+    /// evidence, dirty state or replay authority. A server move of Temp does not invalidate the private source.
+    /// Remainders need their separate owner and are refused here. Failure retains ownership for explicit retry.</remarks>
+    public async Task TransferNativeForShutdownAsync(IDocumentSaveJournal journal, IDurableDocumentSaveArtifactVerifier durable, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(journal); ArgumentNullException.ThrowIfNull(durable);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        Entry[] retained;
+        lock (sync) retained = entries.Values.Where(entry => entry.Request.DestinationOrigin is not SimulatorDocumentContext &&
+            entry.Request.Source.CapturedEditingBaseline()?.Origin is not SimulatorDocumentContext).ToArray();
+        foreach (var entry in retained)
+        {
+            var request = entry.Request;
+            if (!entry.Execution.IsCompleted || request.Selection.RetainPageRemainder)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            var observed = await journal.ReadAsync(request.OperationId, deadline.Token).ConfigureAwait(false) ??
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+            DocumentSaveJournalRules.Validate(observed);
+            var expected = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } baseline
+                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false)
+                : new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
+                    request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
+            if (observed.Backend != DocumentSaveBackend.NativeArchive || observed.ActorId != request.ActorId ||
+                observed.ArchiveId != request.Intent.ArchiveId || observed.Mode != request.Intent.Mode ||
+                observed.TargetDocumentId != request.Intent.DocumentId || observed.TargetImageId != request.Intent.ImageId ||
+                observed.Required != request.Required || observed.ExpectedImage != expected)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            if (observed.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted))
+            {
+                if (!entry.Completion.Task.IsCompletedSuccessfully || observed.Artifact != await entry.Completion.Task.ConfigureAwait(false))
+                    throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+                await durable.VerifyAsync(request.OperationId, observed.Artifact!, deadline.Token).ConfigureAwait(false);
+            }
+            await ReleaseAsync(request.OperationId, deadline.Token).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Owns local import/native preparation and publishes inspected evidence only after all expected geometry agrees.</summary>
     private async Task PrepareOwnedAsync(Entry entry, CancellationToken token)
     {

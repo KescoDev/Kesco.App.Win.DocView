@@ -23,9 +23,14 @@ public sealed partial class SqlDatabaseExecutor
         return ReadOriginalRowsAsync<T>(operationName, procedureName, parameters, maximumRows, true, token);
     }
 
+    /// <inheritdoc />
+    public Task<IReadOnlyList<T>> DiscoverLocalArchivesAsync<T>(int maximumRows, CancellationToken token)
+        => ReadOriginalRowsAsync<T>("Save.Native.ArchiveDiscovery", "sp_АрхивыИзображенийЛокальные", [], maximumRows, false, token, true);
+
     /// <summary>Owns bounded metadata resources; catalog initialization uncertainty differs from a strictly read-only RPC.</summary>
     private async Task<IReadOnlyList<T>> ReadOriginalRowsAsync<T>(string operationName, string procedureName,
-        ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, bool catalogSettingsEffects, CancellationToken token)
+        ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, bool catalogSettingsEffects, CancellationToken token,
+        bool archiveReplicationEffects = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(operationName); ArgumentException.ThrowIfNullOrWhiteSpace(procedureName);
         if (maximumRows is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumRows));
@@ -65,6 +70,7 @@ public sealed partial class SqlDatabaseExecutor
                     {
                         // Stop oversized metadata without exposing partial rows; original catalog settings effects may remain.
                         try { command.Cancel(); } catch { }
+                        if (archiveReplicationEffects) throw new DatabaseArchiveDiscoveryCapacityException(id);
                         throw new DatabaseResultCapacityException(id, catalogSettingsEffects);
                     }
                     rows.Add(parse(reader));
@@ -74,9 +80,11 @@ public sealed partial class SqlDatabaseExecutor
             deadline.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return rows.AsReadOnly();
         }
         catch (DatabaseResultCapacityException) { outcome = "CapacityExceeded"; throw; }
+        catch (DatabaseArchiveDiscoveryCapacityException) { outcome = "CapacityExceeded"; throw; }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             outcome = "Cancelled";
+            if (archiveReplicationEffects) throw new DatabaseArchiveDiscoveryCanceledException(id, dispatchAttempted, token);
             if (catalogSettingsEffects) throw new DatabaseCatalogReadCanceledException(id, dispatchAttempted, token);
             throw;
         }
@@ -85,6 +93,7 @@ public sealed partial class SqlDatabaseExecutor
             if (token.IsCancellationRequested)
             {
                 outcome = "Cancelled";
+                if (archiveReplicationEffects) throw new DatabaseArchiveDiscoveryCanceledException(id, dispatchAttempted, token);
                 if (catalogSettingsEffects) throw new DatabaseCatalogReadCanceledException(id, dispatchAttempted, token);
                 throw new OperationCanceledException(token);
             }
@@ -92,7 +101,7 @@ public sealed partial class SqlDatabaseExecutor
                 error is SqlException sql ? Classify(sql.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
             try { logger.LogError(error, "Original bounded read failed: {Kind}, type {ExceptionType}", kind, error.GetType().Name); } catch { }
-            throw new DatabaseFailureException(kind, id, catalogSettingsEffects && dispatchAttempted);
+            throw new DatabaseFailureException(kind, id, (catalogSettingsEffects || archiveReplicationEffects) && dispatchAttempted);
         }
         finally
         {

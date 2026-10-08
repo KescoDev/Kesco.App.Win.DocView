@@ -14,13 +14,20 @@ public sealed record NativeDocumentSaveArchive(int ArchiveId, int ActorId, strin
 
 /// <summary>Authorized metadata for an exact observed saved identity; it is not physical-content confirmation.</summary>
 public sealed record NativeDocumentSaveMetadata(NativeDocumentSaveArchive Archive, DocumentImageMetadata Image,
-    int? MainImageId, DocumentPropertySnapshot Properties);
+    int? MainImageId, DocumentPropertySnapshot Properties)
+{
+    /// <summary>Suppresses configured archive locations and image/document captions in incidental diagnostics.</summary>
+    public override string ToString() => nameof(NativeDocumentSaveMetadata);
+}
 
 /// <summary>Original native B13 SQL boundary, separate from filesystem staging/verification and required follow-ups.</summary>
 /// <remarks>Persistence uses DataAccess with finite deadlines and no outer transaction/retry/DDL. Failed RPC preserves
 /// actual output observations as uncertainty. Unknown/lost IDs are never correlated by title, date or file size.</remarks>
 public interface INativeDocumentSaveRepository
 {
+    /// <summary>Explicit save-entry discovery through the original RPC, which can dispatch preliminary replication.
+    /// Never called by recovery/probes. Failure is not a read-only failure and must not trigger automatic retry.</summary>
+    Task<IReadOnlyList<NativeDocumentSaveArchive>> DiscoverArchivesAsync(int actorId, CancellationToken token);
     /// <summary>Reads current actor and original local archive eligibility; never provisions a Net, role or share.</summary>
     Task<NativeDocumentSaveArchive?> ReadArchiveAsync(int archiveId, int actorId, CancellationToken token);
     /// <summary>Rereads rights, requisite and captured revision facts before staging and before one dispatch.</summary>
@@ -30,4 +37,11 @@ public interface INativeDocumentSaveRepository
         string ownedBasename, CancellationToken token);
     /// <summary>Reads only the journal's actual known IDs and current rights; no mutation or fabricated receipt.</summary>
     Task<NativeDocumentSaveMetadata?> ReadCommittedAsync(DocumentSaveJournalEntry entry, CancellationToken token);
+}
+
+/// <summary>Independent durable source evidence retained by the original save artifact owner, not an archive receipt.</summary>
+public interface IDurableDocumentSaveArtifactVerifier
+{
+    /// <summary>Verifies the exact owned artifact after staging, including when the server already moved archive Temp.</summary>
+    Task VerifyAsync(Guid operationId, DocumentSaveArtifact artifact, CancellationToken token);
 }

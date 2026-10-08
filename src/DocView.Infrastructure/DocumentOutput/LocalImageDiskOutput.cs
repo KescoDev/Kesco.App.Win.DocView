@@ -190,7 +190,8 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
         if (closing) { operation.Release(); throw new ObjectDisposedException(nameof(LocalImageDiskOutput)); }
     }
 
-    private static string AutomaticName(string displayName)
+    /// <summary>Shared platform projection for the existing local/archive automatic filename policy.</summary>
+    internal static string AutomaticName(string displayName)
     {
         string stem = Path.GetFileNameWithoutExtension(displayName);
         var invalid = Path.GetInvalidFileNameChars();

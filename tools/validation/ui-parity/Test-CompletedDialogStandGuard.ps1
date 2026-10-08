@@ -163,6 +163,11 @@ try {
         $proof = Get-CompletedDialogStandProof (Snapshot @((Row 15011 15010 200))) @($identity)
         Check (-not $proof.Reusable -and $proof.RelevantInventory[0].Kind -eq 'POTENTIAL_DESCENDANT') 'UNKNOWN_ORPHAN_ACCEPTED'
     }
+    Case 'older-child-of-reused-parent-pid-is-unrelated' {
+        $identity = [pscustomobject]@{Id=15030;ParentId=0;SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId;CreatedUtcTicks=300L}
+        $proof = Get-CompletedDialogStandProof (Snapshot @((Row 15030 0 300),(Row 15031 15030 200 'StandProcess'))) @($identity) @(15030)
+        Check $proof.Reusable 'OLDER_FOREIGN_CHILD_BLOCKED_RUN'
+    }
     Case 'reused-pid-does-not-match-owned-identity' {
         $identity = [pscustomobject]@{ Id=15020; CreatedUtcTicks=100L; SessionId=11; Role='probe' }
         $proof = Get-CompletedDialogStandProof (Snapshot @((Row 15020 0 300))) @($identity)
