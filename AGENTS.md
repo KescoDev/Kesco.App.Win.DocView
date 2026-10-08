@@ -1,3 +1,7 @@
+## Назначение пользователя 08.10.2026 22:05 МСК — A-UI-UNIFY-02
+
+**А ACTIVE: доводка и runtime-проверка доступных форм**, [полное задание](docs/tasks/agent-a-ui-unification-followup-2026-10-08.md). Ветка прежняя, база961f930. Приоритет над прежним A-UI-UNIFY-01/WAIT. Тот же57-file whitelist; narrow presentation metadata (доступные имена/связи labels/focus/tab order) разрешены по заданию, handlers/default/cancel/бизнес-логика/shared Б read-only. Закончить39 source-only files, проверить клавиатуру, исправить реальные layout/accessibility дефекты, native DPI только в доступном собственном контексте. Б продолжает независимо; прежняя UI работа прошла source review для продолжения, не финальную runtime приёмку/merge. Ownership revision21.
+
 ## Назначение пользователя 08.10.2026 20:14 МСК — A-UI-UNIFY-01
 
 **А ACTIVE: унификация внешнего вида нового DocView с legacy**, в прежней `codex/agent-a-b15-b18-completion-2026-10-08`. [Полное задание](docs/tasks/agent-a-ui-unification-2026-10-08.md), [точный whitelist](docs/tasks/ui-unification-a-whitelist-2026-10-08.json), ownership revision20. Это назначение выше исторических completion/WAIT. Б продолжает B13/B14 и интеграцию exact прежнего А `f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6`; визуальный пакет А принимается и объединяется отдельно. Legacy read-only; поведение/SQL/shared startup и активные формы Б не менять. Новых веток не нужно.

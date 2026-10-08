@@ -1,3 +1,9 @@
+# Текущее владение — revision 21
+
+08.10.2026 22:05 МСК: **А ACTIVE A-UI-UNIFY-02**, [доводка и runtime-проверка](agent-a-ui-unification-followup-2026-10-08.md). Б продолжает B-COMPLETE-1314 независимо. Revision20 ниже сохраняет границы57-file whitelist; дополнительно А может исправлять local presentation metadata (Automation Name/LabeledBy/Label.Target/focus/TabIndex) по узким правилам нового задания. Commands/handlers/default/cancel/constructor contracts и функциональная логика не передаются. MailHistory cleanup callback Б сохранить при последующем merge. Старый report961f930 сохранён; source review позволяет продолжить, но не даёт global UI/native acceptance или разрешения на движущийся merge. Новые reports отдельные. Главный редактор и UI-THUMB-EMPTY остаются у Б. Нет общей блокировки стенда.
+
+## Предыдущие границы (действуют с уточнениями выше)
+
 # Текущее владение — revision 20
 
 Поручение пользователя 08.10.2026 20:14 МСК: **А ACTIVE A-UI-UNIFY-01; Б продолжает B-COMPLETE-1314 и функциональную интеграцию.**
