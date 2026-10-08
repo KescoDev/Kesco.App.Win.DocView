@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-08T09:40:00+03:00",
+  "updated_at": "2026-10-08T11:42:06+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "pre_merge_corrections_b_a_wait",
+  "phase": "pre_merge_desktop_recovery_wiring_b_a_wait",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
   "integration_source_tree": "34752a7af1c712e7219aae8be5b126b829325e8e",
@@ -35,16 +35,16 @@
     },
     "B": {
       "status": "CHANGES_REQUESTED",
-      "task_id": "B-MERGE-R08",
+      "task_id": "B-MERGE-R08-R2-WIRING",
       "task": "docs/tasks/agent-b-pre-merge-corrections-2026-10-08.md",
       "expected_handoff": "docs/audits/agent-b-pre-merge-corrections-2026-10-08.md",
       "expected_receipt": "docs/audits/agent-b-pre-merge-corrections-2026-10-08.json",
-      "tested_source_target": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
-      "correction_source": "438ee5392d9394294ae77020039fe8a1b55f81d8",
+      "tested_source_target": "8e149a0fe2ab654db2d76d1f3857b3ba6025574b",
+      "correction_source": "f45a276bb8446b171ce92c3ca2862655c2a6e2c0",
       "next_package": "B13-B14",
       "next_package_status": "CORRECTIONS",
       "task_ids": [
-        "B-MERGE-R08"
+        "B-MERGE-R08-R2-WIRING"
       ],
       "tasks": [
         "docs/tasks/agent-b-pre-merge-corrections-2026-10-08.md"
@@ -61,13 +61,14 @@
       },
       "a_integration_condition": "Accepted A product already integrated in B. Read exact A audit 39393e4; do not merge moving A HEAD for corrections.",
       "a_source_to_merge": "2c02b540d599e7bebb695ae05d3bc891da826570",
-      "completed_source": "7d1dddd2e0ba2ce3c5853a6e5c6d2c41c760acd1"
+      "completed_source": "8e149a0fe2ab654db2d76d1f3857b3ba6025574b",
+      "reviewed_source": "8e149a0fe2ab654db2d76d1f3857b3ba6025574b"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 16,
+  "ownership_revision": 17,
   "merge_plan": {
-    "status": "HELD_PENDING_M08_CORRECTIONS_AND_REVIEW",
+    "status": "HELD_PENDING_M08_R2_DESKTOP_WIRING",
     "published_sha": "e83cb9abffdc8103ef4ddd39bf558238281129d5",
     "published_tree": "34752a7af1c712e7219aae8be5b126b829325e8e",
     "post_merge_validation": {
@@ -93,17 +94,20 @@
       "integration_branch_publication_owner": "coordinator"
     },
     "current_request": {
-      "reviewed_A": "39393e47112bf3939097eb03508e30407c0de1ab",
-      "reviewed_B": "7d1dddd2e0ba2ce3c5853a6e5c6d2c41c760acd1",
-      "integration_head_at_review": "2fd57c3da9f7158a7a038f6d8756425f50e18e8c",
+      "reviewed_A": "063c6ff8affdf775dfa8b641787e7721c2a90bdf",
+      "reviewed_B": "8e149a0fe2ab654db2d76d1f3857b3ba6025574b",
+      "integration_head_at_review": "e812b654984b4ab605d9a3c587e37cd8cae74066",
       "product_merge_published": false,
       "blocking_findings": [
-        "M08-R1",
-        "M08-R2"
+        "M08-R2-WIRING"
       ],
-      "diagnosis": "M08-D1",
+      "diagnosis": "M08-D1_ACCEPTED_SCOPED",
       "post_merge_validation_owner": "B",
-      "new_branches_allowed": false
+      "new_branches_allowed": false,
+      "accepted_scoped": [
+        "M08-R1",
+        "M08-D1"
+      ]
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -151,23 +155,26 @@
     {
       "id": "M08-R1",
       "severity": "P1",
-      "status": "open_source_review",
+      "status": "closed_scoped_source_review_and_agent_focused_evidence",
       "owner": "B",
-      "task": "B-MERGE-R08"
+      "task": "B-MERGE-R08",
+      "closed_source": "f45a276bb8446b171ce92c3ca2862655c2a6e2c0"
     },
     {
       "id": "M08-R2",
       "severity": "P2",
-      "status": "open_source_review",
+      "status": "open_actual_desktop_wrapper_drops_terminal_evidence_and_authority",
       "owner": "B",
-      "task": "B-MERGE-R08"
+      "task": "B-MERGE-R08-R2-WIRING",
+      "reviewed_source": "8e149a0fe2ab654db2d76d1f3857b3ba6025574b"
     },
     {
       "id": "M08-D1",
       "severity": "P2",
-      "status": "diagnosis_required",
+      "status": "closed_scoped_source_review_and_agent_focused_evidence",
       "owner": "B",
-      "task": "B-MERGE-R08"
+      "task": "B-MERGE-R08",
+      "closed_source": "f45a276bb8446b171ce92c3ca2862655c2a6e2c0"
     }
   ],
   "old_branches_deleted": [
@@ -182,7 +189,7 @@
   "validation_policy": "MERGE-VAL-03 affected-only, no FullTests/unfiltered; development packages focused tests and supervised GUI for changed behavior, no automatic full suite",
   "shared_stand_review_rule": "B priority during MERGE-VAL-03; A independent source/simulator work; shared fixture writes serial; Local session Guard priority438ee53; finite owned-process cleanup",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "Both agents pushed. Review and merge if no errors. Review found unresolved navigation and recovery defects; B owns one scoped correction batch, A waits; coordinator product merge held.",
+  "latest_user_direction": "Agent B finished; review and merge if no errors. Repeat review accepted M08-R1/D1 scoped but found actual DemoIncomingDesktop omits new recovery members. One narrow follow-up B-MERGE-R08-R2-WIRING assigned; A waits; product merge held.",
   "audit_ownership": {
     "task": "A-IMG-PERF-01",
     "owner": "A",
