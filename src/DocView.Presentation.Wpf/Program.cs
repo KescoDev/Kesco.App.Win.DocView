@@ -392,6 +392,26 @@ internal static class Program
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>
             nativeSave.ShowNewAsync(owner, editor.ArchiveKey?.Origin, token, editor: editor, selectedOnly: selected));
+        if (database is not null) editingRuntime!.ConfigureNativeDownload(async (owner, editor, selected, token) =>
+        {
+            if (editor.ArchiveKey is not { } key) throw new DocumentContentException("Исходное изображение недоступно.");
+            var access = new DocumentEditingAccessService(propertyService!, contentReader, logging.CreateLogger<DocumentEditingAccessService>());
+            var current = await access.ReadAsync(key.Origin, key.Image, token);
+            if (current.Availability != DocumentEditingAvailability.Available || current.Access is not { } baseline)
+                throw new DocumentContentException("Исходное изображение изменилось или недоступно.");
+            var capture = editor.CaptureArchiveSave(baseline, selected);
+            var preparation = new EditingDownloadPreparation(capture.Source, capture.Selection);
+            var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
+                new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
+            var output = new ArchiveImageDiskOutput(editingRuntime.Artifacts, contentReader, propertyService!, admission,
+                baseline.Properties.ActorId, Environment.MachineName, editing: preparation, editingOwners: editingRuntime.Owners);
+            var outputModel = new ArchiveImageDiskOutputViewModel(output, key.Origin, [key.Image.DocumentId], key.Image.ImageId,
+                logging.CreateLogger<ArchiveImageDiskOutputViewModel>(), allowRelated: false);
+            var window = new ArchiveImageOutputWindow(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>())
+            { Owner = owner, Title = "Выгрузка текущей редакции" };
+            try { await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token); }
+            finally { await window.CloseOwnedAsync(); }
+        });
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }
 }

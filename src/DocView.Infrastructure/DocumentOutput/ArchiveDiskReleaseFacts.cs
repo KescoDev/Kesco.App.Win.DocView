@@ -16,12 +16,14 @@ public sealed class ArchiveDiskReleaseFacts : IDiskOutputReleaseFacts
     private readonly DocumentReadContext origin;
     private readonly ImmutableDictionary<Guid, DocumentReadContext>? origins;
     private readonly ImmutableDictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)> sources;
+    private readonly ImmutableDictionary<Guid, (long Revision, IEditingArtifactLease Lease)>? preparedSources;
 
     /// <summary>Borrows exact existing read ports/source leases; captures immutable full metadata rather than filename/size identity.</summary>
     public ArchiveDiskReleaseFacts(ProcessEditingArtifactProvider provider, IDocumentContentReader content,
         DocumentReleaseAdmission admission, DocumentReadContext origin,
         IReadOnlyDictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)> sources,
-        IReadOnlyDictionary<Guid, DocumentReadContext>? origins = null)
+        IReadOnlyDictionary<Guid, DocumentReadContext>? origins = null,
+        IReadOnlyDictionary<Guid, (long Revision, IEditingArtifactLease Lease)>? preparedSources = null)
     {
         this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
         this.content = content ?? throw new ArgumentNullException(nameof(content));
@@ -38,6 +40,10 @@ public sealed class ArchiveDiskReleaseFacts : IDiskOutputReleaseFacts
             p.Value.Image.Format != (p.Value.Lease.PreferredOutput == EditingOutputFormat.Pdf ? "PDF" : "TIF")))
             throw new ArgumentException("Exact bounded archive captures required.");
         this.sources = sources.ToImmutableDictionary();
+        if (preparedSources is not null && (preparedSources.Count != sources.Count || preparedSources.Any(pair =>
+            !sources.ContainsKey(pair.Key) || pair.Value.Revision < 0 || pair.Value.Lease is null)))
+            throw new ArgumentException("Exact prepared editor sources required.", nameof(preparedSources));
+        this.preparedSources = preparedSources?.ToImmutableDictionary();
     }
 
     /// <inheritdoc />
@@ -60,9 +66,12 @@ public sealed class ArchiveDiskReleaseFacts : IDiskOutputReleaseFacts
             var rights = await admission.ReadRightsAsync(archive.DocumentId, deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
             if (!rights.Succeeded) return rights.Issue == DocumentReleaseIssue.TimedOut ? OutputFactsReadResult.TimedOut() : OutputFactsReadResult.Unavailable();
+            var output = preparedSources is null ? (Revision: 0L, Lease: captured.Lease) : preparedSources[item.ReviewedFacts.ItemId];
+            if (preparedSources is not null)
+                available &= await provider.IsCacheSourceCurrentAsync(output.Lease, deadline.Token).ConfigureAwait(false);
             bool supported = item.ContentKind == OutputContentKind.Paged && item.Artifacts.Length == 1 &&
-                item.Artifacts[0].ArtifactId == captured.Lease.Id && item.Artifacts[0].PageCount == captured.Image.Pages &&
-                item.ReviewedFacts.EditingRevision == 0 && item.Pages.All(page => page.ArtifactId == captured.Lease.Id) &&
+                item.Artifacts[0].ArtifactId == output.Lease.Id && item.Artifacts[0].PageCount == output.Lease.NativePages.Length &&
+                item.ReviewedFacts.EditingRevision == output.Revision && item.Pages.All(page => page.ArtifactId == output.Lease.Id) &&
                 (item.Format != EditingOutputFormat.Pdf || item.Pages.Length <= 1024);
             var value = rights.Value!;
             return OutputFactsReadResult.Completed([item.ReviewedFacts with

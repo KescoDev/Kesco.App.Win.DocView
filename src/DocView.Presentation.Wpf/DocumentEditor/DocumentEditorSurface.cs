@@ -47,7 +47,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
 
     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
         Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null,
-        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null)
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null)
     {
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
@@ -59,6 +60,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         // Editing actions belong to the page/thumbnail context menus, as in the source control.
         var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
+        if (nativeDownload is not null)
+        {
+            Add(output, "Выгрузить текущую редакцию…", "Editor.DownloadAll", Local(ct => nativeDownload(editor, false, ct), () => editor.CanEdit));
+            Add(output, "Выгрузить выбранные страницы…", "Editor.DownloadSelected", Local(ct => nativeDownload(editor, true, ct), () => editor.CanEdit));
+        }
         if (nativeSaveAs is not null)
         {
             Add(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));

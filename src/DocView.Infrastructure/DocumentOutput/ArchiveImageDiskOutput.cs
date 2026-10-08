@@ -10,7 +10,8 @@ namespace DocView.Infrastructure;
 /// images, one submission; no fallback, source overwrite, full-file UI buffering or automatic audit replay.</remarks>
 public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvider provider, IDocumentContentReader content,
     DocumentPropertyService properties, DocumentReleaseAdmission admission, int employeeId, string machineName,
-    IDocumentLinkTreeReader? links = null) : IArchiveImageDiskOutput
+    IDocumentLinkTreeReader? links = null, EditingDownloadPreparation? editing = null,
+    DocumentEditingOwnerRegistry? editingOwners = null) : IArchiveImageDiskOutput
 {
     private readonly LocalDiskOutputPublisher publisher = new();
     private readonly List<IEditingArtifactLease> originals = [];
@@ -45,8 +46,14 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
                     catalog.Images.Select(image => image.ImageId).Distinct().Count() != catalog.Images.Count)
                     throw new DocumentContentException("Не удалось подтвердить список изображений.");
                 if (catalog.Images.Count > 16 - values.Count) throw new DocumentContentException("Выберите не более 16 изображений за одно сохранение.");
-                foreach (var image in catalog.Images) values.Add(new(Guid.NewGuid(), origin, image, catalog.MainImageId, after));
+                foreach (var image in catalog.Images)
+                {
+                    if (editing is not null && (editing.Source.Baseline.Origin != origin || editing.Source.Baseline.Image != image)) continue;
+                    values.Add(new(Guid.NewGuid(), origin, image, catalog.MainImageId, after));
+                }
             }
+            if (editing is not null && (values.Count != 1 || editingOwners is null))
+                throw new DocumentContentException("Редакция изображения недоступна.");
             choices = values.ToImmutable(); return choices;
         }
         finally { operation.Release(); }
@@ -96,6 +103,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             var items = ImmutableArray.CreateBuilder<OutputSelectionItem>();
             var fresh = new Dictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)>();
             var leases = new Dictionary<Guid, IEditingArtifactLease>();
+            var prepared = editing is null ? null : new Dictionary<Guid, (long Revision, IEditingArtifactLease Lease)>();
             foreach (Guid id in input.Selected)
             {
                 var choice = choices.Single(value => value.Id == id);
@@ -109,7 +117,18 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
                     throw new DocumentContentException("Реквизиты выбранного документа изменились.");
                 // The provider uses this as an exact read descriptor, not editing authorization. Download remains separate.
                 var lease = await provider.OpenSourceAsync(new(choice.Origin, choice.Image, choice.Properties), deadline.Token).ConfigureAwait(false);
-                originals.Add(lease); fresh.Add(id, (choice.Image, lease)); leases.Add(id, lease);
+                originals.Add(lease); fresh.Add(id, (choice.Image, lease));
+                long revision = 0;
+                if (editing is not null)
+                {
+                    if (input.Selected.Length != 1 || editing.Source.Baseline.Image != choice.Image ||
+                        !editing.Source.Baseline.Properties.HasSameRevision(currentProperties))
+                        throw new DocumentContentException("Редакция изображения изменилась.");
+                    lease = await editing.PrepareAsync(editingOwners!, deadline.Token).ConfigureAwait(false);
+                    revision = editing.Source.GraphRevision;
+                    prepared!.Add(id, (revision, lease));
+                }
+                leases.Add(id, lease);
                 var pages = Enumerable.Range(0, lease.NativePages.Length).Select(index => new EditingPage(Guid.NewGuid(), lease.Id,
                     index, lease.NativePages[index], new(0), lease.NativePages[index].Bounds)).ToImmutableArray();
                 var selectedPages = input.Pages.IsEmpty ? pages : input.Pages.Select(page => page <= pages.Length ? pages[page - 1] :
@@ -117,8 +136,8 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
                 var targetFormat = input.Format ?? lease.PreferredOutput;
                 bool supported = targetFormat != EditingOutputFormat.Pdf || selectedPages.Length <= 1024;
                 var facts = new OutputItemFacts(id, new ArchiveOutputSource(choice.Image.DocumentId, choice.Image.ImageId), Guid.NewGuid(),
-                    0, true, new(true, rights.Value.CanEmail, rights.Value.CanPrint), new(supported, false, false));
-                var graph = new DocumentEditingSnapshot(0, selectedPages, targetFormat, false, false, false, false);
+                    revision, true, new(true, rights.Value.CanEmail, rights.Value.CanPrint), new(supported, false, false));
+                var graph = new DocumentEditingSnapshot(revision, selectedPages, targetFormat, false, false, false, false);
                 string automatic = LocalImageDiskOutput.AutomaticName(choice.Properties.Values.Name);
                 input.Names.TryGetValue(id, out string? requestedName);
                 items.Add(new(facts, true, new(choice.Properties.Values.Name, requestedName, string.IsNullOrEmpty(requestedName), automatic,
@@ -130,7 +149,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             if (built.Plan is not { } plan) throw new DocumentContentException("Проверьте причину, страницы и параметры сохранения.");
             var request = new DiskOutputRequest(Guid.NewGuid(), plan, destination.Destination, input.Collision);
             var factsReader = new ArchiveDiskReleaseFacts(provider, content, admission, choices.Single(choice => choice.Id == input.Selected[0]).Origin, fresh,
-                choices.Where(choice => input.Selected.Contains(choice.Id)).ToDictionary(choice => choice.Id, choice => choice.Origin));
+                choices.Where(choice => input.Selected.Contains(choice.Id)).ToDictionary(choice => choice.Id, choice => choice.Origin), prepared);
             source = new(provider, request, factsReader, admission, leases, employeeId, machineName, input.Directory);
             workflow = new(source, publisher, factsReader);
             return await workflow.ExecuteAsync(request, deadline.Token).ConfigureAwait(false);
@@ -161,6 +180,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             if (disposed) return;
             if (workflow is not null) await workflow.DisposeAsync().ConfigureAwait(false);
             if (source is not null) await source.DisposeAsync().ConfigureAwait(false);
+            if (editing is not null) await editing.DisposeAsync().ConfigureAwait(false);
             foreach (var lease in originals.ToArray()) { await lease.DisposeAsync().ConfigureAwait(false); originals.Remove(lease); }
             if (destination is not null) await destination.DisposeAsync().ConfigureAwait(false);
             await publisher.DisposeAsync().ConfigureAwait(false); disposed = true;

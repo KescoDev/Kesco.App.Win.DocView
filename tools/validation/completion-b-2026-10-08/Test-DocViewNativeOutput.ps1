@@ -142,7 +142,7 @@ SELECT CONVERT(int,SERVERPROPERTY('EngineEdition')) Edition,HOST_NAME() HostName
  (SELECT COUNT(*) FROM dbo.Документы WHERE Описание LIKE N'DOCVIEW-TEST-v1:%') Synthetic,
  (SELECT COUNT(*) FROM dbo.АрхивыИзображенийЛокальные) LocalMappings;
 '@).Rows[0]
-    if($guard.Edition -ne 3 -or $guard.Actors -ne 1 -or $guard.Documents -ne 140 -or $guard.Synthetic -ne 140 -or $guard.LocalMappings -lt 1 -or $guard.HostName -ne $env:COMPUTERNAME){throw 'CURRENT_FIXTURE_GATE_MISMATCH'}
+    if($guard.Edition -ne 3 -or $guard.Actors -ne 1 -or $guard.Documents -lt 140 -or $guard.Synthetic -ne $guard.Documents -or $guard.LocalMappings -lt 1 -or $guard.HostName -ne $env:COMPUTERNAME){throw 'CURRENT_FIXTURE_GATE_MISMATCH'}
     $fixture=(Sql @'
 SELECT TOP(1) w.КодДокументаВРаботе WorkItemId,w.КодДокумента DocumentId,
  dbo.fn_ПраваНаОтправкуДокументаИзАрхива(w.КодДокумента) Rights

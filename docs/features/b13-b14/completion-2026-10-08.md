@@ -192,3 +192,37 @@ Native UI native-output-collisions-first passed all four policies after initial
 Download: five original audit rows, two final 8471-byte files, selected archive
 source unchanged, no replay, own app/processes exited. Actor remains sysadmin.
 Archive-root overwrite exclusion is implemented; UNC capability remains unavailable.
+
+### Later evidence: supplied procedure and current-editor Download
+
+The user supplied legacy_addons/master/sql/sp_IsWorkingTest.sql to resolve the exact
+Save dependency. Installed its original Windows-1251 batches in local master,
+including its original grant to the already-existing Domain Users principal.
+SHA256 FB1EDF1D863D1127AEF253846DF90FC0E75F5BF7A04E69552358B2ACFA5ACF79.
+No server options, unrelated schema or replacement procedure body were changed.
+The previous missing-procedure gate is now historical.
+
+Native Save now commits real document/image rows and the server creates the canonical
+PDF. The first observation committed synthetic document 37303/image 411; its harness
+timed out at the Send follow-up, not at SQL Save. A later distinct intent committed
+37305; native-save-provided-procedure-fifth observed exactly one new marked document,
+closed Send without sending, preserved source bytes and exited its owned process tree.
+UI says document saved, additional actions incomplete (optional message cancelled).
+CompletedAccepted=false in the observation harness is intentional; this is not a
+claim that all follow-ups or ordinary-operator acceptance passed. First harness
+failures are retained: missing follow-up handling, disabled message toggle, result
+wait/requisite wait. No previous uncertain save was resubmitted.
+
+Current-editor Download now captures the exact draft revision, selected/all included
+pages, annotations/transform decisions through native preparation; immutable output
+survives later graph changes without resetting dirty. Original archive lease/facts
+and independent Download rights remain mandatory. New queue/ownership tests cover
+stale revision, subset geometry, duplicate attempt and cancellation after preparation.
+Focused affected tests: 22 passed, none skipped. Format/verify and Release build passed.
+Native editor GUI reopened saved image 411, rotated a page, downloaded the selection,
+retained undo/dirty, then undid and returned to preview. One original audit, source
+unchanged, actual process exit. Independent PDF read-back: one selected page, swapped
+visible dimensions (quarter turn), physical audit Keywords; 1 test passed, no skip.
+Final A package is now published at f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6;
+its independent tested source is e1e2b2faa1174ce284f2f2f045b46ab362afad4b.
+Exact merge and shared wiring follow this B checkpoint.

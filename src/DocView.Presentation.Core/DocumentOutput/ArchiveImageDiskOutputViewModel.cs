@@ -25,11 +25,11 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
 
     /// <summary>Captures actual origin/selection without starting a read; the owner initializes through Load.</summary>
     public ArchiveImageDiskOutputViewModel(IArchiveImageDiskOutput output, DocumentReadContext origin,
-        ImmutableArray<int> documents, int? selectedImage, ILogger logger)
+        ImmutableArray<int> documents, int? selectedImage, ILogger logger, bool allowRelated = true)
     {
         this.output = output; this.origin = origin; this.documents = documents; this.selectedImage = selectedImage;
         Load = Command(LoadAsync, () => !loaded);
-        Related = Command(RelatedAsync, () => loaded && !submitted);
+        Related = Command(RelatedAsync, () => allowRelated && loaded && !submitted);
         Save = Command(SaveAsync, () => loaded && !submitted && confirmed && !string.IsNullOrWhiteSpace(directory));
         Recover = Command(RecoverAsync, () => submitted);
         Cancel = new((_, _) => { active?.Cancel(); return Task.CompletedTask; }, logger, _ => busy);

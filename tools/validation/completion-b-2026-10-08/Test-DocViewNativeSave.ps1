@@ -16,7 +16,7 @@ if(-not $ScenarioWorker){
         if($created){$context.AcquireKind='New'}
         Enter-CompletedDialogStandLease $lease $context
         $env:DOCVIEW_COMPLETION_B_LEASE_OWNER=[string]$PID; $context.CaseStarted=$true
-        $case=& "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 240 -StepTimeoutSeconds 45
+        $case=& "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 240 -StepTimeoutSeconds 120
         if($case.Success -ne $true){throw 'NATIVE_ACCESS_CASE_FAILED'}
         $context.CaseSucceeded=$true; $case
     }finally{
@@ -97,9 +97,9 @@ function Find([string]$Id){
         [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
     [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
 }
-function Wait([scriptblock]$Condition,[string]$Label){
+function Wait([scriptblock]$Condition,[string]$Label,[int]$Seconds=20){
     Step $Label; $watch=[Diagnostics.Stopwatch]::StartNew()
-    do{if(& $Condition){return};if($process.HasExited){throw 'OWN_APP_EXITED_EARLY'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt 20)
+    do{if(& $Condition){return};if($process.HasExited){throw 'OWN_APP_EXITED_EARLY'};Start-Sleep -Milliseconds 80}while($watch.Elapsed.TotalSeconds -lt $Seconds)
     throw $Label
 }
 function Driver([string]$Action,[string]$Id='', [string]$Text='',[long]$Window=$script:handle){
@@ -185,7 +185,7 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     if($null -eq $person){throw 'NO_NATIVE_FIXTURE_PERSON'}
     $person.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     Driver invoke 'Save.New.Accept' '' $saveWindow
-    Wait {($null -ne (Find 'Save.Warnings.Window')) -or ((Find 'Save.New.Back') -and -not (Find 'Save.New.Back').Current.IsOffscreen)} 'native requisite review'
+    Wait {($null -ne (Find 'Save.Warnings.Window')) -or ((Find 'Save.New.Back') -and -not (Find 'Save.New.Back').Current.IsOffscreen)} 'native requisite review' 60
     if($null -ne (Find 'Save.Warnings.Window')){
         $warning=(Find 'Save.Warnings.Window').Current.NativeWindowHandle
         Driver invoke 'Save.Warnings.Accept' '' $warning
@@ -199,6 +199,10 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     Driver set-text 'Save.New.Description' $marker $saveWindow
     Driver toggle 'Save.New.Original' '' $saveWindow
     Driver key 'Save.New.OriginalStorage' 'HOME' $saveWindow
+    # This positive save case does not send messages to another person. Preserve
+    # the independent follow-up choice explicitly before dispatch.
+    $messageChoice=Find 'Save.New.Message'
+    if($messageChoice.Current.IsEnabled -and $messageChoice.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::On){Driver toggle 'Save.New.Message' '' $saveWindow}
 
     Driver invoke 'Save.New.PickSource' '' $saveWindow
     Wait {(Picker) -ne 0} 'owned native source picker'
@@ -209,17 +213,30 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     Wait {(Find 'Save.New.Accept').Current.IsEnabled} 'save source accepted'
     $previousStatus=(Find 'Save.New.Status').Current.Name
     Driver invoke 'Save.New.Accept' '' $saveWindow
-    Wait { $state=Find 'Save.New.Status'; $null -eq (Find 'Save.New.Window') -or ((Find 'Save.New.Recover').Current.IsEnabled) -or ($state -and $state.Current.Name -ne $previousStatus -and (Find 'Save.New.Accept').Current.IsEnabled) } 'native save result'
+    Wait {
+        $send=Find 'Send.Window'
+        if($send){Driver invoke 'Send.Close' '' $send.Current.NativeWindowHandle;return $false}
+        $state=Find 'Save.New.Status'
+        $null -eq (Find 'Save.New.Window') -or ((Find 'Save.New.Recover').Current.IsEnabled) -or ($state -and $state.Current.Name -ne $previousStatus -and (Find 'Save.New.Accept').Current.IsEnabled)
+    } 'native save result' 90
     $state=Find 'Save.New.Status'
     if($state){ Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'native-save-state.json') ([pscustomobject]@{Status=$state.Current.Name;RecoverEnabled=(Find 'Save.New.Recover').Current.IsEnabled}) }
     $rows=Sql "SELECT КодДокумента DocumentId FROM dbo.Документы WHERE Описание=N'$marker';"
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'native-save-identities.json') @($rows.Rows | ForEach-Object {[pscustomobject]@{DocumentId=$_.DocumentId}})
+    $persisted=$false
+    if($rows.Rows.Count -eq 1){
+        $saved=(Sql "SELECT d.КодИзображенияДокументаОсновного ImageId,i.ТипИзображения Format FROM dbo.Документы d JOIN dbo.ИзображенияДокументов i ON i.КодИзображенияДокумента=d.КодИзображенияДокументаОсновного WHERE d.КодДокумента=$($rows.Rows[0].DocumentId)").Rows[0]
+        if($saved -and $saved.Format -eq 'PDF'){
+            $canonical=Join-Path 'C:\docView_migration\TestArchive\v1' (('{0:D4}\{1:D8}.pdf' -f [int][Math]::Floor($saved.ImageId/10000),[int]$saved.ImageId))
+            $persisted=(Test-Path -LiteralPath $canonical) -and (Get-FileHash -LiteralPath $canonical).Hash -eq $sourceHash
+        }
+    }
     if($null -ne (Find 'Save.New.Window')){Driver close '' '' $saveWindow;Wait {$null -eq (Find 'Save.New.Window')} 'native save owned close'}
     Driver close
     if(-not $process.WaitForExit(15000) -or $process.ExitCode -ne 0){throw 'NATIVE_APP_DRAIN_FAILED'}
     Observe
     if((Get-FileHash -LiteralPath $fixturePath).Hash -ne $sourceHash){throw 'SOURCE_MODIFIED'}
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B native save observation';Success=$true;NativeSaveAttempted=$true;MatchingDocuments=$rows.Rows.Count;SourceUnchanged=$true;AppExited=$true;CompletedAccepted=$false;OrdinaryOperatorAccepted=$false})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B native save observation';Success=$true;NativeSaveAttempted=$true;MatchingDocuments=$rows.Rows.Count;NativePersistenceConfirmed=$persisted;SourceUnchanged=$true;AppExited=$true;CompletedAccepted=$false;OrdinaryOperatorAccepted=$false})
 }catch{
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'first-failure.json') ([pscustomobject]@{Stage=$script:version;FailureType=$_.Exception.GetType().Name;FailureId=$_.FullyQualifiedErrorId;Line=$_.InvocationInfo.ScriptLineNumber;Command=$_.InvocationInfo.MyCommand.Name})
     if($process -and -not $process.HasExited -and $script:handle){

@@ -408,3 +408,13 @@ ExistingFileSkipped; collision Cancel stops later batch items as NotAttempted.
 Caller cancellation keeps its existing per-item Cancelled results. Replace requires
 local NTFS and exclusion of original archive roots; unknown UNC aliases deny it.
 No transport rights or original audit semantics are combined.
+
+Current-editor Download (2026-10-08): EditingDownloadPreparation captures the existing
+draft ID/revision/baseline and DocumentSaveSelection, then transfers one independent
+artifact through the original registry/session queue. It does not dispatch Save,
+reset dirty/checkpoint, grant Download rights or introduce another artifact store.
+ArchiveImageDiskOutput accepts this optional owner/registry; original source seal
+and current archive metadata remain separate from prepared editor bytes. Output
+facts bind the materialized lease and captured revision; original Download audit,
+mark/read-back and finished holds stay unchanged. Related expansion is disabled
+for this single captured editor intent. Cleanup joins preparation before disposing.

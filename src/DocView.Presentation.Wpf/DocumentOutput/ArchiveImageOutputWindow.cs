@@ -75,6 +75,8 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => closed.TrySetResult();
         Loaded += async (_, _) => await model.Load.ExecuteAsync();
     }
+    /// <summary>Completes only after the visible review and its owned output cleanup have actually closed.</summary>
+    internal Task ShowAsync() { Show(); return closed.Task; }
     private static Binding Edit(string name) => new(name) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged };
     private sealed record CollisionChoice(DiskOutputCollisionIntent Value, string Caption);
     private static void Add(Panel panel, string caption, string command)
