@@ -20,7 +20,8 @@ internal static class UdcProfileInspection
             dynamic page = Own(profile.PageSetup), format = Own(profile.FileFormat), output = Own(profile.OutputLocation), callback = Own(profile.PostProcessing);
             var result = new UdcProfileSnapshot(version, Convert.ToInt32(page.ResolutionX), Convert.ToInt32(page.ResolutionY),
                 Convert.ToInt32(format.ActualFormat), Convert.ToString(output.FolderPath)!, Convert.ToString(output.FileName)!,
-                Convert.ToBoolean(output.OverwriteExistingFile), Convert.ToString(callback.CustomAppPath)!, Convert.ToString(callback.CustomAppParameters)!);
+                Convert.ToBoolean(output.OverwriteExistingFile), Convert.ToString(callback.CustomAppPath)!, Convert.ToString(callback.CustomAppParameters)!,
+                Convert.ToInt32(output.Mode), Convert.ToInt32(callback.Mode));
             if (!result.IsValid()) throw new InvalidOperationException("UDC profile unavailable.");
             return result;
         }

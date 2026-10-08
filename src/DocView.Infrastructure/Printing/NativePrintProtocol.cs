@@ -9,7 +9,7 @@ namespace DocView.Infrastructure;
 public sealed record NativePrintCommand(string Operation, string Printer = "", Guid Intent = default, int Actor = 0,
     PrintOrientation Orientation = PrintOrientation.Portrait, short Copies = 1, PrintScale Scale = PrintScale.Fit,
     PrintMargins? Margins = null, PrintSurface? Surface = null, string? Directory = null, int Pages = 0, int JobId = 0,
-    PrintSurface? LandscapeSurface = null)
+    PrintSurface? LandscapeSurface = null, ScannerCapture? Scanner = null, string? UdcJobName = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(NativePrintCommand);
@@ -18,10 +18,24 @@ public sealed record NativePrintCommand(string Operation, string Printer = "", G
 /// <summary>Safe typed worker result; no raw driver exception or document content is returned.</summary>
 public sealed record NativePrintResponse(DeliveryIssue Issue, string[]? Printers = null, PrintSurface? Surface = null,
     int JobId = 0, bool Observed = false, bool CancelRequested = false, UdcProfileSnapshot? UdcProfile = null,
-    NativePrintFailureStage FailureStage = NativePrintFailureStage.None, int FailureHResult = 0);
+    NativePrintFailureStage FailureStage = NativePrintFailureStage.None, int FailureHResult = 0,
+    ScannerDevice[]? Scanners = null, ScannerItem[]? ScannerItems = null, ScannerTransferFile[]? ScannedFiles = null,
+    bool JobCompleted = false);
 
 /// <summary>Bounded worker diagnostic stages; no driver text, paths or document data.</summary>
-public enum NativePrintFailureStage { None, Dispatch, RenderOpen, RenderWrite, RenderTicketCount }
+public enum NativePrintFailureStage
+{
+    /// <summary>No worker failure was reported.</summary>
+    None,
+    /// <summary>Command validation or printer access failed.</summary>
+    Dispatch,
+    /// <summary>Opening the private XPS package failed.</summary>
+    RenderOpen,
+    /// <summary>Page serialization failed.</summary>
+    RenderWrite,
+    /// <summary>The writer did not request exactly one ticket per captured page.</summary>
+    RenderTicketCount
+}
 
 /// <summary>Length-prefixed bounded JSON framing shared with the isolated helper; no stdout protocol or content logs.</summary>
 public static class NativePrintProtocol

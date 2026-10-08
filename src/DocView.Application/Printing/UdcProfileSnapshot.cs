@@ -2,7 +2,8 @@ namespace DocView.Application;
 
 /// <summary>Read-only native UDC v6 profile observation; inspection alone cannot authorize a callback or profile mutation.</summary>
 public sealed record UdcProfileSnapshot(double Version, int ResolutionX, int ResolutionY, int Format,
-    string FolderPattern, string FilePattern, bool Overwrite, string CallbackApplication, string CallbackArguments)
+    string FolderPattern, string FilePattern, bool Overwrite, string CallbackApplication, string CallbackArguments,
+    int LocationMode = -1, int PostProcessingMode = -1)
 {
     /// <summary>Profile strings are private configuration, excluded from diagnostics.</summary>
     public override string ToString() => nameof(UdcProfileSnapshot);

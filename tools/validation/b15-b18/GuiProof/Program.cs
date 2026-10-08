@@ -25,16 +25,20 @@ internal static partial class Program
     private static string root = null!;
     private static bool reviewFixes;
     private static bool completionNative;
+    private static bool completionNetwork;
+    private static bool completionDevices;
 
     [STAThread]
     private static int Main(string[] args)
     {
         if (args.Length == 2 && args[0] == "--native-print-worker") return NativePrintWorker.Run(args[1]);
-        if (args.Length is not (1 or 2) || args.Length == 2 && args[1] is not ("--review-fixes" or "--completion-native") || !Path.GetFullPath(args[0]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) ||
+        if (args.Length is not (1 or 2) || args.Length == 2 && args[1] is not ("--review-fixes" or "--completion-native" or "--completion-network" or "--completion-devices") || !Path.GetFullPath(args[0]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) ||
             !Directory.Exists(args[0]) || Console.ReadLine() != "RUN") return 2;
         root = Path.GetFullPath(args[0]);
         reviewFixes = args.Length == 2 && args[1] == "--review-fixes";
         completionNative = args.Length == 2 && args[1] == "--completion-native";
+        completionNetwork = args.Length == 2 && args[1] == "--completion-network";
+        completionDevices = args.Length == 2 && args[1] == "--completion-devices";
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var owner = new Window { Title = "DocView B15-B18 synthetic proof", Width = 940, Height = 700 };
         Task? run = null; int code = 1;
@@ -48,6 +52,8 @@ internal static partial class Program
         try
         {
             if (completionNative) { await CompletionNativeAsync(owner); success = true; return; }
+            if (completionNetwork) { await CompletionNetworkAsync(); success = true; return; }
+            if (completionDevices) { await CompletionDevicesAsync(owner); success = true; return; }
             if (reviewFixes) { await ReviewFixesAsync(owner); success = true; return; }
             phase = "MailCompose";
             var selection = Selection(OutputTransport.Email, paged: false);
@@ -197,6 +203,9 @@ internal static partial class Program
                 SqlAccess = false,
                 NativeTransport = false,
                 NativeXpsPreparation = completionNative,
+                NativeNetworkSource = completionNetwork,
+                NativeScannerDiscovery = completionDevices,
+                OwnedSyntheticSmbMutation = completionNetwork,
                 SharedFixtureMutation = false,
                 ReviewFixesOnly = reviewFixes
             }));

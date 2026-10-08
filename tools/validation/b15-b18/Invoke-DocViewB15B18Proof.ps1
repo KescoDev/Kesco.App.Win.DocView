@@ -7,9 +7,9 @@ no SQL/archive access. The console supervisor borrows the existing browser job a
 owns a separate native STA. First failures persist; forced cleanup never becomes PASS.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ReviewFixes,[switch]$CompletionNative)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ReviewFixes,[switch]$CompletionNative,[switch]$CompletionNetwork,[switch]$CompletionDevices)
 $ErrorActionPreference='Stop'
-if($ReviewFixes -and $CompletionNative){throw 'Select one scoped proof'}
+if(([int]$ReviewFixes.IsPresent+[int]$CompletionNative.IsPresent+[int]$CompletionNetwork.IsPresent+[int]$CompletionDevices.IsPresent) -gt 1){throw 'Select one scoped proof'}
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase) -or $artifact.Contains('"')){throw 'Private literal TEMP required'}
@@ -35,6 +35,8 @@ try{
     $start=[Diagnostics.ProcessStartInfo]::new($supervisorExe,('"'+$proofExe+'" "'+$artifact+'"'))
     if($ReviewFixes){$start.Arguments+=' --review-fixes'}
     if($CompletionNative){$start.Arguments+=' --completion-native'}
+    if($CompletionNetwork){$start.Arguments+=' --completion-network'}
+    if($CompletionDevices){$start.Arguments+=' --completion-devices'}
     $start.UseShellExecute=$false;$start.CreateNoWindow=$true
     $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
     $process=[Diagnostics.Process]::Start($start);$null=$process.Handle

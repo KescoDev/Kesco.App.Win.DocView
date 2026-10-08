@@ -13,7 +13,7 @@ internal static class Program
 {
     private static async Task<int> Main(string[] args)
     {
-        if (args.Length is not (2 or 3) || args.Length == 3 && args[2] is not ("--review-fixes" or "--completion-native") || Path.GetFileName(args[0]) != "DocView.B15B18.GuiProof.exe" || !Path.GetFullPath(args[1]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) return 2;
+        if (args.Length is not (2 or 3) || args.Length == 3 && args[2] is not ("--review-fixes" or "--completion-native" or "--completion-network" or "--completion-devices") || Path.GetFileName(args[0]) != "DocView.B15B18.GuiProof.exe" || !Path.GetFullPath(args[1]).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) return 2;
         string executable = Path.GetFullPath(args[0]);
         var start = new ProcessStartInfo(executable)
         {

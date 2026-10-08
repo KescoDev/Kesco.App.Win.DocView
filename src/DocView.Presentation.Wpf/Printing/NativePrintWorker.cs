@@ -50,6 +50,7 @@ public static class NativePrintWorker
 
     private static NativePrintResponse Execute(NativePrintCommand command)
     {
+        if (command.Operation.StartsWith("wia-", StringComparison.Ordinal)) return WiaScannerOperations.Execute(command);
         if (command.Operation == "udc-profile")
         {
             if (command.Printer is not { Length: > 0 and <= 512 }) throw new InvalidDataException();
@@ -78,7 +79,14 @@ public static class NativePrintWorker
         if (command.Operation == "surface") return new(DeliveryIssue.None, Surface: Surface(queue, command.Orientation));
         if (command.Intent == Guid.Empty || command.Actor <= 0) throw new InvalidDataException();
         string title = $"DocView:{command.Actor}:{command.Intent:N}";
-        if (command.Operation is "status" or "cancel")
+        if (command.UdcJobName is not null)
+        {
+            if (UdcFileIdentity.Parse(command.UdcJobName + ".tif") is null)
+                throw new InvalidDataException();
+            title = command.UdcJobName;
+        }
+        if (command.Operation == "udc-status" && (command.JobId <= 0 || command.UdcJobName is null)) throw new InvalidDataException();
+        if (command.Operation is "status" or "cancel" or "udc-status")
         {
             int count = 0; NativePrintResponse result = new(DeliveryIssue.Unconfirmed);
             foreach (var item in queue.GetPrintJobInfoCollection())
@@ -86,11 +94,12 @@ public static class NativePrintWorker
                 using (item)
                 {
                     if (++count > 4096) throw new InvalidDataException();
-                    if (item.JobName != title || command.Operation == "cancel" && item.JobIdentifier != command.JobId) continue;
+                    if (item.JobName != title || (command.Operation is "cancel" or "udc-status") && item.JobIdentifier != command.JobId) continue;
                     if (result.Observed) throw new InvalidDataException();
                     bool cancelled = false;
                     if (command.Operation == "cancel") { item.Cancel(); cancelled = true; }
-                    result = new(DeliveryIssue.None, JobId: item.JobIdentifier, Observed: true, CancelRequested: cancelled);
+                    result = new(DeliveryIssue.None, JobId: item.JobIdentifier, Observed: true, CancelRequested: cancelled,
+                        JobCompleted: item.IsCompleted || item.IsPrinted);
                 }
             }
             return result;

@@ -70,14 +70,14 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource
         {
             var result = await ExchangeAsync(new("open", File: file), deadline.Token).ConfigureAwait(false);
             if (result.File != file || result.Key == Guid.Empty || holds.ContainsKey(result.Key))
-                throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
+                throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
             var content = new FileStream(Path.Combine(staging!, result.Key.ToString("N") + ".blob"),
                 FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);
-            if (content.Length != file.Length) { content.Dispose(); throw new DeliveryRefusalException(DeliveryIssue.SourceChanged); }
+            if (content.Length != file.Length) { content.Dispose(); throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
             var held = new ReadHold(this, result.Key, file, content); holds.Add(result.Key, held);
             return held;
         }
-        catch (DeliveryRefusalException refusal) when (refusal.Issue == DeliveryIssue.Busy) { throw; }
+        catch (DeliveryRefusalException refusal) when (refusal.Issue is DeliveryIssue.Busy or DeliveryIssue.SourceChanged) { throw; }
         catch { await TerminateAsync().ConfigureAwait(false); throw; }
         finally { commands.Release(); }
     }
@@ -203,6 +203,23 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource
         try
         {
             if (holds.Count != 0) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
+            if (!failed && process is { HasExited: false })
+            {
+                using var closeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                try
+                {
+                    await NativePrintProtocol.WriteAsync(control!, new IncomingWorkerCommand("close"), closeDeadline.Token).ConfigureAwait(false);
+                    var result = await NativePrintProtocol.ReadAsync<IncomingWorkerResponse>(control!, closeDeadline.Token).ConfigureAwait(false);
+                    if (result.Issue != DeliveryIssue.None) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
+                    await process.WaitForExitAsync(closeDeadline.Token).ConfigureAwait(false);
+                    if (process.ExitCode != 0) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
+                }
+                catch
+                {
+                    await TerminateAsync().ConfigureAwait(false);
+                    throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
+                }
+            }
             await TerminateAsync().ConfigureAwait(false);
             if (eventReader is not null) await eventReader.ConfigureAwait(false);
             notifications.Writer.TryComplete(); control?.Dispose(); events?.Dispose(); process?.Dispose(); process = null;

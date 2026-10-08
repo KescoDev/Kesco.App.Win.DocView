@@ -11,7 +11,7 @@ namespace DocView.Infrastructure;
 /// preparation cannot implement the raster contract accidentally. Job lookup is by original intent title; disappearance
 /// from the queue is Unknown, not proof of printing or permission to send again.</remarks>
 public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int actorId, string printer,
-    bool nativeSubmissionEnabled = false) : IPrintAdapter, IPrinterCatalog, IAsyncDisposable
+    bool nativeSubmissionEnabled = false, UdcPrintCapture? udc = null) : IPrintAdapter, IPrinterCatalog, IAsyncDisposable
 {
     private readonly ConcurrentDictionary<int, Guid> observed = new();
     private readonly SemaphoreSlim preparationGate = new(1, 1);
@@ -52,7 +52,8 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
         var request = preparation.Request;
         if (!nativeSubmissionEnabled || preparation is not IPreparedRasterPrint raster)
             return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
-        if (!request.IsValid() || request.ActorId != actorId || request.Printer != printer || request.Form is not null)
+        if (!request.IsValid() || request.ActorId != actorId || request.Printer != printer
+            || (udc is null ? request.Form is not null : !udc.Matches(request)))
             return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
         if (!await preparationGate.WaitAsync(0, token).ConfigureAwait(false))
             return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Busy);
@@ -75,10 +76,13 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
 
         async ValueTask<DeliveryReceipt> SubmitCoreAsync()
         {
+            if (udc is not null && !UdcCallbackInspector.MatchesLegacyProfile(await ReadUdcProfileAsync(token).ConfigureAwait(false), udc.CallbackExecutable))
+                throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
             var surface = await ReadSurfaceAsync(printer, request.Orientation == PrintOrientation.Auto ? PrintOrientation.Portrait : request.Orientation, token).ConfigureAwait(false);
             var landscape = request.Orientation == PrintOrientation.Auto ? await ReadSurfaceAsync(printer, PrintOrientation.Landscape, token).ConfigureAwait(false) : null;
             var files = await CaptureAsync(raster, surface, landscape, token).ConfigureAwait(false);
-            var command = Command("submit", request, surface, files.Directory, raster.OrderedPageIds.Length) with { LandscapeSurface = landscape };
+            var command = Command("submit", request, surface, files.Directory, raster.OrderedPageIds.Length) with
+            { LandscapeSurface = landscape, UdcJobName = UdcTitle() };
             try
             {
                 var result = await process.ExecuteAsync(command, token).ConfigureAwait(false);
@@ -154,8 +158,8 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
     /// <inheritdoc />
     public async ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actor, CancellationToken token)
     {
-        if (actor != actorId || intentId == Guid.Empty) return new(intentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
-        var result = await process.ExecuteAsync(new("status", printer, intentId, actor), token).ConfigureAwait(false);
+        if (actor != actorId || intentId == Guid.Empty || udc is not null && udc.IntentId != intentId) return new(intentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
+        var result = await process.ExecuteAsync(new("status", printer, intentId, actor, UdcJobName: UdcTitle()), token).ConfigureAwait(false);
         if (result.Issue == DeliveryIssue.None && result.Observed && result.JobId > 0)
         {
             Remember(result.JobId, intentId);
@@ -168,9 +172,11 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
     public async ValueTask<bool> CancelAsync(string jobId, CancellationToken token)
     {
         if (!int.TryParse(jobId, NumberStyles.None, CultureInfo.InvariantCulture, out int id) || !observed.TryGetValue(id, out var intent)) return false;
-        var result = await process.ExecuteAsync(new("cancel", printer, intent, actorId, JobId: id), token).ConfigureAwait(false);
+        var result = await process.ExecuteAsync(new("cancel", printer, intent, actorId, JobId: id, UdcJobName: UdcTitle()), token).ConfigureAwait(false);
         return result.Issue == DeliveryIssue.None && result.JobId == id && result.CancelRequested;
     }
+
+    private string? UdcTitle() => udc is null ? null : Path.GetFileNameWithoutExtension(UdcPendingJob.CreateFileName(udc.IntentId, udc.DocumentId, udc.PrintedFormId));
 
     private void Remember(int job, Guid intent)
     {
