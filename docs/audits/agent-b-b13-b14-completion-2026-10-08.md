@@ -76,3 +76,39 @@ The console-host fix passed21 guard cases. Original failed rendition SQL547 oper
 4c1077ae-2b53-4291-88cf-0fd4d9345a48 is retained without redispatch. This supersedes
 the earlier disconnected-session observation: later session was active, with a
 separate foreground denial preserved. Overall package remains IN_PROGRESS.
+
+### Latest native Print, Email and common diagnostics checkpoint
+
+Product8c20c484f1f9991221f3f6c5e0830d5566258a2e, tree
+355e2daacea6a42413e73cbfb75c2db3ce59f121; prior Print/logging product1da9f3a.
+Coordinator b8de225 merged normally in223b588; fixed A remains f7dd2b0.
+Common project ILogger pipeline carries B13/B14 phase/IDs/cleanup/recovery and
+safe EWS request/HTTP/protocol causes. Error email uses byte-identical original
+Kesco.Lib.Win.Log Letter.xslt (SHA in docs/logging.md), no raw private messages.
+
+Native-print-logging-fourth passed real image417/document37306, isolated actual
+queue catalog, TIFF preview/reopen, disabled-submit refusal and parent/child drain.
+Original unchanged, Print/Download audit deltas0, queue unchanged; owned app/helpers
+exited, private mutex returned, no shared lock. Prior native-print-preview-third
+also passed; first two harness failures retained. Physical print not accepted.
+
+Native composer/history now bind actual selected documents/variant/origin/actor,
+independent Email rights, original LogEmail matrix, #E final-recipient LogID and
+existing finished handles. DPAPI compressed metadata supports1600 original audit
+IDs/restart correlation without INSERT/send replay. Reply/Forward opt-in is DIV-144;
+configured sender without primary-SMTP administration is DIV-143. Functional cleanup
+callback added to MailHistoryWindow, no layout/style change to A's visual whitelist.
+Real EWS/mail/equipment/driver acceptance is USER_DEFERRED by the user to working
+test domain. No real EWS/SMTP message or spooler job submitted on this stand.
+
+Latest native-mail-composition-second.trx:105pass0fail0skip; older86-test suite
+overlaps. Native PDF #D/#E physical metadata/original preserved:2pass0skip
+(native-email-physical-mark.trx). B13/B14 actual common-sink privacy/correlation:
+130pass0fail0skip(b13-b14-logging-final.trx). Focused format/verify and final Release
+WPF/helpers build passed0warnings/errors. Evidence remains private under the existing
+DocViewCompletionB-20261008 root; first maximum-matrix DPAPI refusal also retained.
+
+Overall IN_PROGRESS: native fax/UDC, remaining save branches/continuation,
+merge/document/image/form deletion, UNC publication and ordinary-operator proof
+still need implementation/available validation or precise final contract gates.
+Original lookup/protected user blob preserved; experiments untouched. Work continues.

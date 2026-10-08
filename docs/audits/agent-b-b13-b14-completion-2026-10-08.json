@@ -1,4 +1,4 @@
-﻿{
+{
     "Status":  "IN_PROGRESS",
     "SourceSHA":  "d8f78f352d7989ba889dfd25f1bf48bd4cea7839",
     "SourceTree":  "8e4c5859bea23ed75f7a2bf63fe31441fbb802f9",
@@ -33,7 +33,7 @@
                                    "82eff945-0e8e-4570-ba96-dcc3b3a91af3",
                                    "4c1077ae-2b53-4291-88cf-0fd4d9345a48"
                                ],
-    "FinalAIntegration":  "EXACT_MERGE_DONE; shared incoming NewDocument/AddToCurrent/scanner wired; Mail/Print/Fax/UDC remaining",
+    "FinalAIntegration":  "EXACT_MERGE_DONE; native incoming/scanner/Email/Print connected; Fax/UDC and remaining B13/B14 branches in progress",
     "LastInspectedASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
     "MergeSHA":  "089e100e7db0c10a8dded171ea04798084c3203d",
     "Binaries":  [
@@ -111,5 +111,38 @@
                                                              "SharedLock":  false
                                                          },
                           "ZeroStorage":  "User-authorized test-server data only; original trigger; identity restored; product lookup SQL unchanged"
-                      }
+                      },
+    "BSourceSHA":  "8c20c484f1f9991221f3f6c5e0830d5566258a2e",
+    "BSourceTree":  "355e2daacea6a42413e73cbfb75c2db3ce59f121",
+    "LatestCheckpoint":  {
+                             "Status":  "IN_PROGRESS",
+                             "PrintGui":  "native-print-logging-fourth",
+                             "PrintGuiPassed":  true,
+                             "PhysicalPrintAccepted":  false,
+                             "NativeMailStandAccepted":  false,
+                             "MailCompositionTests":  {
+                                                          "Receipt":  "native-mail-composition-second.trx",
+                                                          "Passed":  105,
+                                                          "Failed":  0,
+                                                          "Skipped":  0
+                                                      },
+                             "PhysicalPdfMarks":  {
+                                                      "Receipt":  "native-email-physical-mark.trx",
+                                                      "Passed":  2,
+                                                      "Failed":  0,
+                                                      "Skipped":  0
+                                                  },
+                             "CommonDiagnostics":  {
+                                                       "Receipt":  "b13-b14-logging-final.trx",
+                                                       "Passed":  130,
+                                                       "Failed":  0,
+                                                       "Skipped":  0
+                                                   },
+                             "ExternalAcceptance":  "USER_DEFERRED: EWS/mail/devices/drivers to working test domain",
+                             "LegacyLetterSHA256":  "B80D4C56DFA1AB0A82C8069D498A27C3191CE9F5DB42D49D471D22E8FF18D32F",
+                             "OwnedPrintExit":  true,
+                             "PrivateMutexReturned":  true,
+                             "SharedLock":  false,
+                             "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+                         }
 }

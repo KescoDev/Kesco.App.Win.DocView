@@ -29,3 +29,13 @@ exported from the editor; independent physical TIFF read-back passed. Both scope
 GUI runs include successful owned-process release. Final affected tests27 passed,
 no skips/failures; console-host regression21 passed. SQL lookup text was restored
 exactly at the user's instruction; the zero-storage fixture is server data only.
+
+Latest shared product8c20c484f1f9991221f3f6c5e0830d5566258a2e connects archive
+Email/Print producers and actual Program/MainWindow factories. Native Print
+preview/catalog/refusal/close passed; real submit disabled. Native Email original
+audit/mark, persisted EWS correlation and owned composer/history close implemented.
+105 affected tests and2 physical PDF mark tests passed; counts overlap earlier suites.
+Common ILogger includes safe EWS request/HTTP/protocol causes and original Kesco.Log
+HTML for all error categories. Real EWS/mail/devices/drivers are user-deferred to
+working test domain, not declared passed. Native fax/UDC and remaining B13/B14
+branches continue; full integration remains IN_PROGRESS.
