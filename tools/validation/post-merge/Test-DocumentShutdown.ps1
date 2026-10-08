@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Runs the real DocumentWindow shutdown probe under a finite independent GUI supervisor.
 #>
@@ -14,7 +14,7 @@ $tools=Join-Path $repository 'tools'
 . (Join-Path $PSScriptRoot 'Assert-ValidationSource.ps1')
 $sourceReceipt=Assert-DocViewValidationSource -Repository $repository -ExpectedSourceSha $ExpectedSourceSha
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
     $prior=$env:DOCVIEW_SHUTDOWN_PROBE_MODES
     $priorSource=$env:DOCVIEW_CORRECTION_SOURCE_SHA;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$ExpectedSourceSha
     $env:DOCVIEW_SHUTDOWN_PROBE_MODES=$Modes

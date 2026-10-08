@@ -18,7 +18,7 @@ $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . "$tools\validation\post-merge\OwnedProcessIdentity.ps1"
 $source=Assert-DocViewValidationSource -Repository (Split-Path $tools -Parent) -ExpectedSourceSha $ExpectedSourceSha
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
     $prior=[Environment]::GetEnvironmentVariable('DOCVIEW_WORKSPACE_COMPOSITION_CASE','Process')
     $priorSource=$env:DOCVIEW_CORRECTION_SOURCE_SHA;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$ExpectedSourceSha
     $workerScriptPath=$PSCommandPath

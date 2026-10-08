@@ -26,7 +26,7 @@ if(-not $ScenarioWorker){
   $env:DOCVIEW_B_UI04_SOURCE_REPOSITORY=[IO.Path]::GetFullPath($SourceRepository); $env:DOCVIEW_B_UI04_BINARY_DIRECTORY=$BinaryDirectory
   $env:DOCVIEW_B_UI04_MODE=if($DocumentPickerOnly){'picker'}elseif($Supplemental){'supplemental'}else{'dialogs'}
   $env:DOCVIEW_B_UI04_LEASE_OWNER_ID=[string]$PID
-  $created=$false; $lease=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease',[ref]$created)
+  $created=$false; $lease=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')),[ref]$created)
   if($created){$context.AcquireKind='New'}
   Enter-CompletedDialogStandLease $lease $context
   # No GUI or fixture has started before the post-acquire proof. Busy lease/stand

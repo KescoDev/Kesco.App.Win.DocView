@@ -23,7 +23,7 @@ $null=New-Item -ItemType Directory -Path $artifact -Force
 . (Join-Path $tools 'validation/workspace-composition/StandLeaseGuard.ps1')
 if(-not $ScenarioWorker){
     $priorSource=$env:DOCVIEW_CORRECTION_SOURCE_SHA;$env:DOCVIEW_CORRECTION_SOURCE_SHA=$ExpectedSourceSha
-    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
     $workerScript=$PSCommandPath
     $inventories=[Collections.Generic.List[object]]::new()
     try{

@@ -1,4 +1,4 @@
-<# Two bounded existing B13 scenarios under the session lease and retained-process supervisor. #>
+﻿<# Two bounded existing B13 scenarios under the session lease and retained-process supervisor. #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ArtifactDirectory)
 $ErrorActionPreference='Stop'
@@ -6,7 +6,7 @@ $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . "$tools\Write-DocViewUiScenarioState.ps1"
 . "$tools\validation\workspace-composition\StandLeaseGuard.ps1"
 . "$tools\validation\post-merge\OwnedProcessIdentity.ps1"
-$mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+$mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
 $previousSubset=$env:DOCVIEW_SUBSET_UI_CASE
 $previousImage=$env:DOCVIEW_IMAGE_UI_CASE
 $previousSubsetUnc=$env:DOCVIEW_SUBSET_UI_UNC

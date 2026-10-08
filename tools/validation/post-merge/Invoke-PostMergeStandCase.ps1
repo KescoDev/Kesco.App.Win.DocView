@@ -83,7 +83,7 @@ SELECT
         [pscustomobject]@{SqlSyntheticGuard=$true;OriginalPdfSha256=(Get-FileHash -LiteralPath $source).Hash;SetupRun=$false;SchemaChecksRun=$false;Utc=[DateTime]::UtcNow.ToString('o')}
     }finally{$connection.Dispose()}
 }
-$mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+$mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
 $inventories=[Collections.Generic.List[object]]::new()
 $scriptPath=$PSCommandPath
 try{

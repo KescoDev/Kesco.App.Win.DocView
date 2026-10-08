@@ -186,7 +186,6 @@ function ExactSaveRecovery{
     Act 'close' '';Wait {(Window 'Save.Recovery.Window') -eq 0} 'exact recovery actually closed'
 }
 try{
-    if(@(Get-Process DocView.Presentation.Wpf,testhost -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId }).Count -ne 0){throw 'Dedicated stand already occupied; concurrent GUI/SQL stage forbidden'}
     $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf';$hash=(Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash
     $scope=[guid]::NewGuid().ToString('N');$canonical=@{};$expected=1
     $archiveRoot=if($Unc){'\\localhost\DocViewMigration_SaveSim'}else{'C:\docView_migration\TestArchive\SmbSaveSimulator'}

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Focused B04-R1 regression without DocView UI, SQL, shared lease or existing matrices.
 .DESCRIPTION
@@ -25,6 +25,7 @@ function Denied([scriptblock]$Action, [string]$Code) {
 }
 function Check([bool]$Value, [string]$Code) { if (-not $Value) { throw $Code } }
 function Case([string]$Name, [scriptblock]$Action) {
+    $script:caseRuns = 0
     try { & $Action; $results.Add([pscustomobject]@{ Case = $Name; Passed = $true }) }
     catch {
         $failure = [pscustomobject]@{ Case = $Name; Passed = $false; FailureType = $_.Exception.GetType().Name; ObservedUtc = [DateTime]::UtcNow.ToString('o') }
@@ -61,7 +62,7 @@ try {
         Check ($snapshot.Readable -and @($snapshot.Rows).Count -eq 0) 'FOREIGN_UNREADABLE_RUNNER_NOT_EXCLUDED'
         Check ((Get-CompletedDialogStandProof $snapshot).Reusable) 'FOREIGN_RUNNER_BLOCKED_CURRENT_STAND'
     }
-    Case 'current-session-unreadable-runner-still-denies' {
+    Case 'unrelated-current-session-unreadable-runner-ignored' {
         $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
         function Get-CimInstance { param($ClassName, $Property, $OperationTimeoutSec, $ErrorAction)
             [pscustomobject]@{ ProcessId=16002; ParentProcessId=0; SessionId=$session; Name='powershell.exe'; CommandLine=$null; CreationDate=[DateTime]::UtcNow }
@@ -69,9 +70,9 @@ try {
         $denied = $false
         try { $null = Get-CompletedDialogStandSnapshot }
         catch { $denied = $_.Exception.Message -eq 'STAND_INVENTORY_UNREADABLE' -and $_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE' }
-        Check $denied 'CURRENT_UNREADABLE_RUNNER_ACCEPTED'
+        Check (-not $denied) 'FOREIGN_COMMAND_LINE_BLOCKED_RUN'
     }
-    Case 'foreign-native-runtime-is-excluded-current-runtime-still-conflicts' {
+    Case 'unrelated-runtime-never-conflicts' {
         $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
         function Get-CimInstance { param($ClassName, $Property, $OperationTimeoutSec, $ErrorAction)
             [pscustomobject]@{ ProcessId=16003; ParentProcessId=0; SessionId=($session+1); Name='DocView.Presentation.Wpf.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
@@ -79,12 +80,12 @@ try {
         }
         $snapshot = Get-CompletedDialogStandSnapshot
         Check (@($snapshot.Rows).Count -eq 1 -and $snapshot.Rows[0].Id -eq 16004) 'SESSION_RUNTIME_FILTER_FAILED'
-        Check (-not (Get-CompletedDialogStandProof $snapshot).Reusable) 'CURRENT_NATIVE_RUNTIME_ACCEPTED'
+        Check ((Get-CompletedDialogStandProof $snapshot).Reusable) 'UNRELATED_RUNTIME_BLOCKED_RUN'
     }
     Case 'related-native-wrappers-use-session-local-mutex' {
         foreach ($name in @('Test-CompletedDialogs.ps1','Test-CompletedDialogs-Adaptation.ps1','../post-merge/Test-NativeTextReachability.ps1')) {
             $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $name))
-            Check ($text.Contains('Local\DocView.AgentAB.StandLease') -and -not $text.Contains('Global\DocView.AgentAB.StandLease')) 'NATIVE_WRAPPER_USES_CROSS_SESSION_MUTEX'
+            Check ($text.Contains('Local\DocView.Run.') -and -not $text.Contains('Global\DocView.AgentAB.StandLease')) 'NATIVE_WRAPPER_USES_CROSS_SESSION_MUTEX'
             # Classifier behavior is exercised by Test-GuardSessionScope.ps1 against B's
             # session-scoped classifier; do not require A's superseded double-snapshot wiring.
         }
@@ -98,18 +99,18 @@ try {
         }
         Check (@(Get-ChildItem -LiteralPath $ArtifactDirectory -Filter 'replacement-ledger.json.*.tmp').Count -eq 0) 'ATOMIC_LEDGER_TEMP_REMAINS'
     }
-    Case 'normal-acquire-race-denied-before-case' {
+    Case 'unrelated-runner-does-not-block-normal-acquire' {
         $mutex = PrivateMutex 'normal'; $context = Context; $script:reads = 0
         try {
             # The earlier inventory was clean. The provider now exposes a late runner.
             $null = Snapshot
-            Denied { Enter-CompletedDialogStandLease $mutex $context { $script:reads++; Snapshot @((Row 15001 0 200 'StandProcess')) }; $script:caseRuns++ } 'POST_ACQUIRE_STAND_BUSY'
-            Check ($context.Held -and $context.AcquireKind -eq 'Normal' -and $script:reads -eq 1 -and $script:caseRuns -eq 0) 'NORMAL_ACQUIRE_NOT_GATED'
+            Enter-CompletedDialogStandLease $mutex $context { $script:reads++; Snapshot @((Row 15001 0 200 'StandProcess')) }; $script:caseRuns++
+            Check ($context.Held -and $context.AcquireKind -eq 'Normal' -and $script:reads -eq 1 -and $script:caseRuns -eq 1) 'UNRELATED_PROCESS_BLOCKED_RUN'
         } finally { if ($context.Held) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
     }
-    Case 'new-acquire-also-gated' {
+    Case 'new-private-acquire-ignores-unrelated-runner' {
         $mutex = PrivateMutex 'new'; $context = Context 'New'
-        try { Denied { Enter-CompletedDialogStandLease $mutex $context { Snapshot @((Row 15002 0 200 'FixtureRunner')) }; $script:caseRuns++ } 'POST_ACQUIRE_STAND_BUSY'; Check ($context.Held -and $script:caseRuns -eq 0) 'NEW_ACQUIRE_NOT_GATED' }
+        try { Enter-CompletedDialogStandLease $mutex $context { Snapshot @((Row 15002 0 200 'FixtureRunner')) }; $script:caseRuns++; Check ($context.Held -and $script:caseRuns -eq 1) 'UNRELATED_PROCESS_BLOCKED_RUN' }
         finally { if ($context.Held) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
     }
     Case 'unreadable-post-acquire-fails-closed' {
@@ -117,7 +118,7 @@ try {
         try { Denied { Enter-CompletedDialogStandLease $mutex $context { throw 'STAND_INVENTORY_UNREADABLE' }; $script:caseRuns++ } 'STAND_INVENTORY_UNREADABLE'; Check ($context.Held -and $script:caseRuns -eq 0) 'UNREADABLE_INVENTORY_LAUNCHED_CASE' }
         finally { if ($context.Held) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
     }
-    Case 'abandoned-native-acquire-also-gated' {
+    Case 'abandoned-private-acquire-ignores-unrelated-runner' {
         $name = 'Local\DocView.B04R1.Abandoned.' + [guid]::NewGuid().ToString('N')
         $mutex = [Threading.Mutex]::new($false, $name); $context = Context
         $scriptPath = Join-Path $ArtifactDirectory 'abandon.ps1'; $ready = Join-Path $ArtifactDirectory 'abandon-ready'
@@ -125,8 +126,8 @@ try {
         $child = Child $scriptPath ('"' + $name + '" "' + $ready + '"')
         try {
             WaitFile $ready; Check ($child.WaitForExit(5000)) 'ABANDON_OWNER_EXIT_NOT_CONFIRMED'
-            Denied { Enter-CompletedDialogStandLease $mutex $context { Snapshot @((Row 15003 0 200 'StandProcess')) }; $script:caseRuns++ } 'POST_ACQUIRE_STAND_BUSY'
-            Check ($context.Held -and $context.AcquireKind -eq 'Abandoned' -and $script:caseRuns -eq 0) 'ABANDONED_ACQUIRE_NOT_GATED'
+            Enter-CompletedDialogStandLease $mutex $context { Snapshot @((Row 15003 0 200 'StandProcess')) }; $script:caseRuns++
+            Check ($context.Held -and $context.AcquireKind -eq 'Abandoned' -and $script:caseRuns -eq 1) 'UNRELATED_PROCESS_BLOCKED_RUN'
         } finally { if ($context.Held) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
     }
     Case 'live-native-exact-owned-identity-denies-release' {

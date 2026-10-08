@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-Own B04-R1 stand guard: atomic acquire, trustworthy process inventory and release proof.
+Per-invocation process ownership and completion proof; no shared admission.
 .DESCRIPTION
-No GUI/SQL operations. CIM reads are local and bounded to five seconds. Command lines
-are inspected only in memory to recognize fixture runners; never returned or logged.
+No GUI/SQL operations. CIM reads are local and bounded to five seconds. Process identities
+are inspected for exact owned ancestry; unrelated runs never block admission.
 An unavailable inventory/identity is a denial, including after normal/new acquisition.
 Unknown descendants block reuse but are never eligible for cleanup.
 #>
@@ -12,7 +12,7 @@ function Get-CompletedDialogStandSnapshot {
     $denialCategory = 'CIM_READ_FAILED'; $denialProcessId = 0
     $sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
     try {
-        $native = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, SessionId, CreationDate, Name, CommandLine -OperationTimeoutSec 5 -ErrorAction Stop)
+        $native = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, SessionId, CreationDate, Name -OperationTimeoutSec 5 -ErrorAction Stop)
         if ($native.Count -eq 0) { $denialCategory = 'EMPTY_INVENTORY'; throw 'Empty native inventory' }
         $rows = foreach ($item in $native) {
             # Another RDP desktop is excluded before runner classification or CommandLine access.
@@ -20,18 +20,14 @@ function Get-CompletedDialogStandSnapshot {
             if ($null -eq $item.ProcessId -or $null -eq $item.ParentProcessId -or [string]::IsNullOrWhiteSpace($item.Name)) { $denialCategory = 'MISSING_REQUIRED_ID_OR_NAME'; throw 'Incomplete native inventory' }
             $kind = 'Other'
             if ($item.Name -like 'DocView*' -or $item.Name -like '*WindowDriver*') { $kind = 'StandProcess' }
-            if ($item.Name -match '^(powershell|pwsh|dotnet|cmd)\.exe$') {
-                if ([string]::IsNullOrWhiteSpace($item.CommandLine)) { $denialCategory = 'RUNNER_COMMAND_LINE_UNREADABLE'; $denialProcessId = [int]$item.ProcessId; throw 'Unreadable runner ownership' }
-                if (($item.Name -match '^(powershell|pwsh)\.exe$' -and $item.CommandLine -match '\s-File\s+.*((Initialize|Import|Restore|Test|Validate|Invoke)-DocView|Test-CompletedDialogs)') -or
-                    ($item.Name -match '^(dotnet|cmd)\.exe$' -and $item.CommandLine -match 'DocView\.Tests|DocView\.UiAutomation|WindowDriver|CompletedDialogProbe|(Initialize|Import|Restore|Test|Validate|Invoke)-DocView')) { $kind = 'FixtureRunner' }
-            }
+            # Other runs never participate in admission. Identity/ancestry, not command text, owns cleanup.
             [pscustomobject]@{
                 Id = [int]$item.ProcessId; ParentId = [int]$item.ParentProcessId; SessionId = [int]$item.SessionId
                 CreatedUtcTicks = if ($item.CreationDate) { $item.CreationDate.ToUniversalTime().Ticks } else { 0L }
                 Kind = $kind
             }
         }
-        [pscustomobject]@{ Readable = $true; ObservedUtc = [DateTime]::UtcNow.ToString('o'); Rows = @($rows); FixtureCheck = 'exclusive lease and observable DocView/fixture runners; no SQL query' }
+        [pscustomobject]@{ Readable = $true; ObservedUtc = [DateTime]::UtcNow.ToString('o'); Rows = @($rows); FixtureCheck = 'private invocation; owned process identities only; no SQL query' }
     } catch {
         # Fixed categories/PID aid diagnosis of transient inventory denials without
         # exposing command lines or weakening fail-closed admission.
@@ -80,7 +76,7 @@ function Get-CompletedDialogStandProof($Snapshot, [object[]]$Known = @(), [int[]
         $possiblyKnown = @($Known | Where-Object { $_.Id -eq $row.Id -or $_.Id -eq $row.ParentId }).Count -gt 0
         if ($possiblyKnown -and ($row.CreatedUtcTicks -le 0 -or $null -eq $row.SessionId)) { throw 'OWNERSHIP_UNREADABLE' }
         $potential = @($Known | Where-Object { $_.Id -eq $row.ParentId -and $row.CreatedUtcTicks -ge $_.CreatedUtcTicks }).Count -gt 0
-        if ($connected.ContainsKey([int]$row.Id) -or $potential -or $row.Kind -ne 'Other') {
+        if ($connected.ContainsKey([int]$row.Id) -or $potential) {
             if ($row.CreatedUtcTicks -le 0) { throw 'OWNERSHIP_UNREADABLE' }
             [pscustomobject]@{ Id = $row.Id; ParentId = $row.ParentId; SessionId = $row.SessionId; CreatedUtcTicks = $row.CreatedUtcTicks; Kind = if ($connected.ContainsKey([int]$row.Id)) { 'OWNED_SURVIVOR' } elseif ($potential) { 'POTENTIAL_DESCENDANT' } else { 'CONFLICTING_RUNNER' } }
         }

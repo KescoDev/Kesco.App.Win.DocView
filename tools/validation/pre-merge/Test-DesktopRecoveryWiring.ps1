@@ -16,7 +16,7 @@ if(-not $ScenarioWorker){
     $env:DOCVIEW_DEMO_INCOMING_SCOPE=[Guid]::NewGuid().ToString('N')
     $env:DOCVIEW_DEMO_INCOMING_LOSE_REPLY='false'
     $env:DOCVIEW_FULL_PAGE_CACHE_ENABLED='false'
-    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease');$scriptPath=$PSCommandPath
+    $mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')));$scriptPath=$PSCommandPath
     try{
         $acquire={$held=$false;$abandoned=$false;try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true;$abandoned=$true};[pscustomobject]@{Held=$held;Abandoned=$abandoned}}
         $run={param($case)

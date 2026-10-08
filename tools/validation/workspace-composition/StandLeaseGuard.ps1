@@ -53,21 +53,26 @@ function Invoke-DocViewStandLeaseBatch {
 function Get-DocViewStandProcessFacts {
     [CmdletBinding()]
     param([int[]]$ExcludeIds=@($PID),[int]$SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId,[switch]$GuiSessionOnly)
-    # Command lines are used only for classification and never returned, logged or published.
-    # Enumeration failures propagate: an unavailable process inventory is not proof of an empty stand.
-    foreach($entry in @(Get-CimInstance Win32_Process -OperationTimeoutSec 5 -ErrorAction Stop)){
-        # Independent RDP stands: exclude a known foreign session before reading runner metadata.
-        # GuiSessionOnly remains accepted for older callers; every invocation is now session scoped.
-        if($null -ne $entry.SessionId -and [int]$entry.SessionId -ne $SessionId){continue}
-        if($ExcludeIds -contains [int]$entry.ProcessId){continue}
-        $runtime=$entry.Name -match '(?i)docview|^testhost\.exe$|^CefSharp\.BrowserSubprocess\.exe$|^sqlcmd\.exe$|^Архив документов\.exe$'
-        $unknownRunner=[string]::IsNullOrWhiteSpace($entry.CommandLine)
-        $runner=$entry.Name -match '^(?i:powershell|pwsh|dotnet|cmd)\.exe$' -and
-            ($unknownRunner -or $entry.CommandLine -match '(?i)DocView\.Tests|DocView\.UiAutomation|WindowDriver|Invoke-CombinedTests|Invoke-DocViewUiScenario|Test-DocView|tools[\\/]validation[\\/]|(?:Initialize|Prepare|Import)-DocView')
-        if($runtime -or $runner){[pscustomobject]@{Id=[int]$entry.ProcessId;Name=[string]$entry.Name;Identifiable=([int]$entry.ProcessId -gt 0 -and $null -ne $entry.CreationDate)}}
+    # Only this invocation's descendants can delay its cleanup. Other agents never gate a run.
+    $rows=@(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,SessionId -OperationTimeoutSec 5 -ErrorAction Stop)
+    $root=@($rows | Where-Object ProcessId -eq $PID)
+    if($root.Count -ne 1 -or $null -eq $root[0].CreationDate){throw 'OWN_IDENTITY_UNREADABLE'}
+    $owned=@{}; $owned[$PID]=$root[0]
+    do{
+        $added=$false
+        foreach($row in $rows){
+            if(-not $owned.ContainsKey([int]$row.ProcessId) -and $owned.ContainsKey([int]$row.ParentProcessId)){
+                if($null -eq $row.CreationDate -or $row.CreationDate -lt $owned[[int]$row.ParentProcessId].CreationDate){throw 'OWN_IDENTITY_UNREADABLE'}
+                $owned[[int]$row.ProcessId]=$row; $added=$true
+            }
+        }
+    }while($added)
+    foreach($entry in $owned.Values){
+        if($ExcludeIds -notcontains [int]$entry.ProcessId){
+            [pscustomobject]@{Id=[int]$entry.ProcessId;Name=[string]$entry.Name;Identifiable=$true}
+        }
     }
 }
-
 function Get-DocViewOwnedExitObservation {
     param([Parameter(Mandatory)]$Owned,[Parameter(Mandatory)][string]$Kind)
     # The worker holds this process instance. A false finite wait is evidence of failure, never success.

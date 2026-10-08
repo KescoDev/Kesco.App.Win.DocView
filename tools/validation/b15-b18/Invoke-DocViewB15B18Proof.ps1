@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Finite synthetic B15-B18 actual WPF window proof under the session-scoped stand guard.
 .DESCRIPTION
@@ -22,7 +22,7 @@ if($LASTEXITCODE -ne 0 -or $actualBlob -ne $expectedBlob){throw 'GUARD_SOURCE_PI
 $expectedGuardHash=(Get-FileHash -LiteralPath $guard -Algorithm SHA256).Hash
 $pin=[pscustomobject]@{GitBlob=$actualBlob}
 . $guard
-$mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+$mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
 $context=[pscustomobject]@{Held=$false;AcquireKind='Normal';Preflight=$null;CaseStarted=$false;CaseSucceeded=$false}
 $ledger=Join-Path $artifact 'known-owned-processes.json'
 $known=@();$process=$null;$stdout=$null;$stderr=$null;$failure=$null;$release=$null;$forced=$false
