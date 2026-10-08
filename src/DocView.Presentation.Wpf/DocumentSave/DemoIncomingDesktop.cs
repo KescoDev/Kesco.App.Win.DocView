@@ -18,6 +18,8 @@ namespace DocView.Presentation.Wpf;
 /// and save decisions are delegated to existing Infrastructure/Application owners.</remarks>
 internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging) : IIncomingFileSource, IAcquisitionSaveConsumer, IIncomingPreviewRenderer, IDeliveryAttemptStore
 {
+    private const int ActorId = 1;
+    private const DocumentSaveBackend Backend = DocumentSaveBackend.SimulatorArchive;
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
     private Task? opening;
@@ -34,7 +36,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
 
     internal IncomingFilesWindow CreateWindow()
     {
-        window = AcquisitionFeatureFactory.Create(parent, this, 1, AcquisitionMode.NewDocument, null, this,
+        window = AcquisitionFeatureFactory.Create(parent, this, ActorId, AcquisitionMode.NewDocument, null, this,
             this, this);
         window.Title = "Тестовый режим — приём файлов в частный архив";
         return window;
@@ -57,7 +59,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
         var configured = PersistentDemoIncomingScope.Open();
         string scope = configured.Scope.ToString("N"), temporary = Path.GetTempPath();
         var options = new StandDocumentSaveRuntimeOptions(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
-            Path.Combine(temporary, "docview-editing-" + scope), Path.Combine(temporary, "docview-save-archive-" + scope), 1, 1,
+            Path.Combine(temporary, "docview-editing-" + scope), Path.Combine(temporary, "docview-save-archive-" + scope), ActorId, 1,
             new(true, [new(1, true, false, [])], [1, 2], [1]), Path.Combine(temporary, "docview-save-simulator-" + scope),
             Path.Combine(temporary, "docview-save-journal-" + scope), Path.Combine(temporary, "docview-save-artifacts-" + scope))
         { Fault = Environment.GetEnvironmentVariable("DOCVIEW_DEMO_INCOMING_LOSE_REPLY") == "true" ? LoseReplyAsync : null };
@@ -66,7 +68,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
         attempts = new(configured.DeliveryRoot);
         string directory = Environment.GetEnvironmentVariable("DOCVIEW_DEMO_INCOMING_DIRECTORY") ?? @"C:\docView_migration\TestArchive\v1\0000";
         source = new DirectoryIncomingFileSource(directory, IncomingFolderKind.SystemFolder, Guid.NewGuid());
-        consumer = new(runtime.Artifacts, runtime.Saves, 1, DocumentSaveBackend.SimulatorArchive,
+        consumer = new(runtime.Artifacts, runtime.Saves, ActorId, Backend,
             (request, held, token) => parent.Dispatcher.InvokeAsync(() => ReviewAsync(request, held, token)).Task.Unwrap());
     }
 
@@ -120,6 +122,15 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
     public async ValueTask<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token)
     { await EnsureAsync(token).ConfigureAwait(false); return await consumer!.ReconcileAsync(request, token).ConfigureAwait(false); }
 
+    /// <inheritdoc />
+    /// <remarks>The workflow reads this before its lazy query starts. This binds the configured
+    /// actor/backend without initialization, IO or a synchronous wait, including after restart.</remarks>
+    public string RecoveryAuthority => $"b13:{(int)Backend}:{ActorId}";
+
+    /// <inheritdoc />
+    public async ValueTask<DeliveryReconciliation> ReconcileWithEvidenceAsync(AcquisitionRequest request, CancellationToken token)
+    { await EnsureAsync(token).ConfigureAwait(false); return await consumer!.ReconcileWithEvidenceAsync(request, token).ConfigureAwait(false); }
+
     async ValueTask<DeliveryAttempt?> IDeliveryAttemptStore.ReadAsync(Guid id, CancellationToken token)
     { await EnsureAsync(token).ConfigureAwait(false); return await attempts!.ReadAsync(id, token).ConfigureAwait(false); }
     async ValueTask<bool> IDeliveryAttemptStore.CreateAsync(DeliveryAttempt attempt, CancellationToken token)
@@ -136,7 +147,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
             var pending = await journal!.ReadPendingAsync(16, token).ConfigureAwait(false);
             foreach (var entry in pending)
             {
-                if (entry.Backend != DocumentSaveBackend.SimulatorArchive || entry.ActorId != 1)
+                if (entry.Backend != Backend || entry.ActorId != ActorId)
                     throw new DeliveryRefusalException(DeliveryIssue.Denied);
                 var capture = ProtectedAcquisitionCapture.Recover(entry);
                 var observed = await runtime!.Saves.RecoverAcquisitionAsync(capture, entry.Backend, token).ConfigureAwait(false);

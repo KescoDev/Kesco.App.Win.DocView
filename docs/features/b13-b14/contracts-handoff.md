@@ -341,3 +341,14 @@ requires another explicit recovery/cleanup action against its original owner.
 Acquisition recovery exposes NotStarted/CleanupFailed for explicit reconciliation,
 blocks new import until cleanup succeeds, and admits a new intent only through
 BeginNewImport. An old intent remains reserved even after terminal refusal.
+
+## B-MERGE-R08-R2-WIRING desktop composition, before implementation
+
+The existing DemoIncomingDesktop wrapper forwards the complete evidence query to
+its original lazy B13 consumer after EnsureAsync, using the unchanged capture and
+cancellation token. Its RecoveryAuthority is available without starting initialization
+and binds the same fixed simulator backend/actor used to construct that consumer.
+No receipt-only query can manufacture terminal evidence. No new public contract,
+producer, store or recovery workflow is introduced. The regression uses the actual
+wrapper and AcquisitionFeatureFactory/window with a private controlled original B13
+admission/cleanup fault; any fixture substitution is identified in its receipt.
