@@ -4,13 +4,17 @@
 
 # DocView — постоянные правила агента
 
+## Приоритет пользователя 08.10.2026 — полностью локальный guard
+
+Общий межсеансовый слот А/Б отменён прямым указанием пользователя. Каждый агент независимо выполняет сборки, тесты, GUI и диагностику в своём checkout/RDP-сеансе под `Local\DocView.AgentAB.StandLease`. Ожидание передачи `STAND_RELEASED` другим агентом не требуется. Чужие SessionId исключаются до классификации runner/проверки CommandLine; недоступная CommandLine своего сеанса по-прежнему означает отказ. Каждый прогон владеет своими процессами, TEMP/evidence и синтетическими данными; чужие процессы/данные не очищать. После прогона явно освобождать свой guard в finally и подтверждать завершение своих процессов. Сообщение об освобождении относится только к своему сеансу, не блокирует другой. Это заменяет все требования общей очереди/Б первым/межсеансовой передачи ниже; ownership исходников и прочие ограничения сохраняются.
+
 ## Активное назначение 08.10.2026 — completion B13–B18
 
 **А ACTIVE A-COMPLETE-1518** в `codex/agent-a-b15-b18-completion-2026-10-08`; **Б ACTIVE B-COMPLETE-1314** в `codex/agent-b-b13-b14-completion-2026-10-08`. MERGE-VAL-04 принят как SUCCESS_SCOPED по source/report review; product `614c811`, report А `d2ae453`. Native/production acceptance не следует из этого результата. [Текущий порядок/приёмка/ownership revision19](docs/tasks/post-validation-b13-b18-rotation-2026-10-08.md), [А](docs/tasks/agent-a-b15-b18-completion-2026-10-08.md), [Б](docs/tasks/agent-b-b13-b14-completion-2026-10-08.md) приоритетны над всеми историческими WAIT/validation-only/старыми ветками ниже.
 
 Общая source/docs база `832a782fad2603dc630c58248a2b74afca669b0f`; обе новые ветки получают одинаковый coordinator task commit поверх неё. Один большой пакет каждому без остановок после подпунктов. Б — native B13/B14/shared/artifact/registry/DIV; А — B15–B18 consumer roots, включая возвращённые Delivery/Acquisition. Б локально merge exact final published **новый** A SHA и подключает shared UI/ports; integration/main — координатор. Ordinary push исполнителя только своей новой ветки. Старые refs сохраняются, local/untracked/user files не трогать.
 
-Installed master/WSC/Kesco_XP подтверждены; Б обязан подключить исходный native SQL/master save, **без simulator в production save flow**. Simulator только explicit demo/tests, не fallback. Server-visible DB patterns, SQL2008R2, no DDL/options/grants/reinstall сохраняются. Б первым занимает общий SQL/archive/Windows стенд, передача А только после STAND_RELEASED; mutations/GUI/builds/diagnostics последовательно. Guard priority438ee53, finite owned-process supervision; cache default OFF/schema checks OFF. Не полный suite/benchmark. Внешние mail/print/fax endpoints и scanner/account mutations требуют конкретного доступа; доступную реализацию закончить, непроверенное не выдавать за завершённый этап.
+Installed master/WSC/Kesco_XP подтверждены; Б обязан подключить исходный native SQL/master save, **без simulator в production save flow**. Simulator только explicit demo/tests, не fallback. Server-visible DB patterns, SQL2008R2, no DDL/options/grants/reinstall сохраняются. Прогоны независимы по RDP-сеансам под Local guard; межсеансовая очередь и ожидание STAND_RELEASED отменены последним указанием пользователя. Guard priority438ee53, finite owned-process supervision; cache default OFF/schema checks OFF. Не полный suite/benchmark. Внешние mail/print/fax endpoints и scanner/account mutations требуют конкретного доступа; доступную реализацию закончить, непроверенное не выдавать за завершённый этап.
 
 
 ## Приоритет пользователя 08.10.2026 12:38 МСК — merge и проверка А

@@ -11,6 +11,8 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     private readonly int actorId;
     private readonly ImmutableArray<MailRecipient> contacts;
     private MailDraft? captured;
+    /// <summary>Explicit authorized original-message capture; a forward includes these original attachments.</summary>
+    public MailResponseContext? ResponseContext { get; }
     /// <summary>Configured sender choices; preparation still rechecks actual mailbox authorization.</summary>
     public ImmutableArray<MailRecipient> Senders { get; }
     /// <summary>Selected sender; changing it cannot mutate an external primary address.</summary>
@@ -25,11 +27,21 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     public OutputSelection Attachments { get; set; }
     /// <summary>Creates a compose owner for one operator and an actual selected attachment capture.</summary>
     public MailComposeViewModel(MailWorkflow workflow, int actorId, ImmutableArray<MailRecipient> senders,
-        ImmutableArray<MailRecipient> contacts, OutputSelection attachments)
+        ImmutableArray<MailRecipient> contacts, OutputSelection attachments, MailResponseContext? response = null)
     {
         if (actorId <= 0 || senders.IsDefaultOrEmpty || contacts.IsDefault) throw new ArgumentException("Compose context is required.");
         this.workflow = workflow; this.actorId = actorId; Senders = senders; this.contacts = contacts;
         Sender = senders[0]; To = string.Join("; ", contacts.Select(x => x.Address)); Attachments = attachments;
+        if (response is not null)
+        {
+            if (!response.IsValid()) throw new ArgumentException("An authorized response context is required.");
+            ResponseContext = response; Subject = (response.Forward ? "FW: " : "RE: ") + response.Selection.Subject;
+            if (!response.Forward)
+            {
+                ImmutableArray<MailRecipient> recipients = response.ReplyTo.IsEmpty && response.Sender is not null ? [response.Sender] : response.ReplyTo;
+                To = string.Join("; ", recipients.Select(x => x.Address));
+            }
+        }
     }
     /// <summary>Freezes a new capture only after explicit send; changing fields after an unknown result cannot silently resend it.</summary>
     public Task SendAsync()
@@ -40,7 +52,8 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
             .Select(address => contacts.FirstOrDefault(x => x.Address.Equals(address, StringComparison.OrdinalIgnoreCase)) ?? new MailRecipient(address, ""))
             .ToImmutableArray();
         if (!Senders.Contains(Sender)) { Status = "Выберите разрешённого отправителя."; Changed(); return Task.CompletedTask; }
-        var draft = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments);
+        var draft = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments,
+            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext);
         if (!draft.IsValid()) { Status = "Проверьте адресатов, тему и вложения."; Changed(); return Task.CompletedTask; }
         captured = draft;
         return RunAsync(async token => Display(await workflow.SendAsync(draft, token), "Почтовый сервер принял письмо."));
@@ -51,7 +64,7 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     /// <summary>Starts a distinct draft only after a known no-send refusal; Unknown/Accepted cannot authorize resend.</summary>
     public void BeginNewDraft()
     {
-        if (IsBusy || Receipt?.State != DeliveryState.NotStarted) return;
+        if (IsBusy || Receipt?.State != DeliveryState.NotStarted || Receipt.Issue == DeliveryIssue.CleanupFailed) return;
         captured = null; Receipt = null; Status = ""; Changed();
     }
 

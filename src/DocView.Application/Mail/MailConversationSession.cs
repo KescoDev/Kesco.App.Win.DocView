@@ -3,7 +3,11 @@ using DocView.Domain;
 namespace DocView.Application;
 
 /// <summary>Owned EWS subscription; closes/drains callbacks without account mutation or hidden sends.</summary>
-public interface IMailConversationSubscription : IAsyncDisposable;
+public interface IMailConversationSubscription : IAsyncDisposable
+{
+    /// <summary>Observed terminal stream/unsubscribe failure; no provider text or automatic send retry.</summary>
+    DeliveryIssue Failure => DeliveryIssue.None;
+}
 
 /// <summary>Lazy current-operator Mails history and subscriptions; no arbitrary mailbox URL is accepted.</summary>
 public interface IMailConversationSource
@@ -15,6 +19,9 @@ public interface IMailConversationSource
     /// ItemId/ConversationId scope. Default refusal keeps older/unconfigured capabilities visibly unavailable.</remarks>
     ValueTask<MailMessage> ReadMessageAsync(int actorId, int imageId, MailConversation selection, CancellationToken token)
         => ValueTask.FromException<MailMessage>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
+    /// <summary>Checks current conversation membership and streams a requested attachment to private caller-owned staging.</summary>
+    ValueTask<long> CopyAttachmentAsync(int actorId, int imageId, MailConversation selection, string attachmentId,
+        Stream destination, CancellationToken token) => ValueTask.FromException<long>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
     /// <summary>Creates one owned subscription; callbacks only invalidate reads and must be short/observed.</summary>
     ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token);
 }
@@ -30,6 +37,8 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
     private bool closed;
     /// <summary>Safe invalidation; UI owns dispatch to its presentation context and coalesces reloads.</summary>
     public event Action? Invalidated;
+    /// <summary>Observed native subscription health, including cleanup refusal; reconnect remains an explicit action.</summary>
+    public DeliveryIssue SubscriptionIssue => subscription?.Failure ?? DeliveryIssue.None;
 
     /// <summary>Loads one bounded page on demand; caller selection changes cancel stale requests.</summary>
     public async ValueTask<MailConversationPage> ReadAsync(int imageId, string? continuation, CancellationToken token)
@@ -72,6 +81,22 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
             value.Attachments.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != value.Attachments.Length)
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         return value;
+    }
+
+    /// <summary>Downloads one explicitly selected attachment with fresh image membership and bounded metadata.</summary>
+    public async ValueTask<long> CopyAttachmentAsync(int imageId, MailConversation selection, string attachmentId,
+        Stream destination, CancellationToken token)
+    {
+        var message = await ReadMessageAsync(imageId, selection, token).ConfigureAwait(false);
+        var attachment = message.Attachments.SingleOrDefault(x => x.Id == attachmentId)
+            ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(TimeSpan.FromSeconds(60));
+        long length = await source.CopyAttachmentAsync(actorId, imageId, selection, attachment.Id, destination, deadline.Token).ConfigureAwait(false);
+        // Bound decoded content independently; the publisher verifies the actual copied byte count before publication.
+        if (length is < 0 or > 104857600) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
+        deadline.Token.ThrowIfCancellationRequested();
+        return length;
     }
 
     private void OnEvent(MailConversationEvent value)

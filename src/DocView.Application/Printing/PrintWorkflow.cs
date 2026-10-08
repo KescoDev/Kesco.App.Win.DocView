@@ -32,6 +32,8 @@ public interface IPrintAdapter
     ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token);
     /// <summary>Requests cancellation of an existing job; false/unsupported does not prove that no page was printed.</summary>
     ValueTask<bool> CancelAsync(string jobId, CancellationToken token);
+    /// <summary>Retries only retained transport staging cleanup; never submits or changes job state.</summary>
+    ValueTask<bool> RetryCleanupAsync(CancellationToken token) => ValueTask.FromResult(true);
 }
 
 /// <summary>Captured print workflow supplementing the existing B14 PrintContractRequired gate with explicit B16 settings.</summary>
@@ -82,6 +84,22 @@ public sealed class PrintWorkflow(DeliveryCoordinator delivery, IPrintPreparatio
     public Task<DeliveryReceipt> ReconcileAsync(Guid id, int actorId, CancellationToken token) => actorId <= 0
         ? Task.FromResult(new DeliveryReceipt(id, DeliveryState.NotStarted, DeliveryIssue.Invalid))
         : delivery.ReconcileAsync(id, cancellation => adapter.ReconcileAsync(id, actorId, cancellation), token);
+
+    /// <summary>Requests cancellation only for an observed accepted job; it never changes the known submission receipt.</summary>
+    public async ValueTask<bool> CancelJobAsync(DeliveryReceipt receipt, CancellationToken token)
+    {
+        if (receipt.State != DeliveryState.Accepted || !receipt.IsValidFor(receipt.IntentId) || receipt.RemoteId is null) return false;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        return await adapter.CancelAsync(receipt.RemoteId, deadline.Token).ConfigureAwait(false);
+    }
+
+    /// <summary>Releases both transport staging and producer holds before a known outcome can admit a new explicit intent.</summary>
+    public async ValueTask<bool> RetryCleanupAsync(CancellationToken token)
+    {
+        bool transportReleased = await adapter.RetryCleanupAsync(token).ConfigureAwait(false);
+        bool sourceReleased = await delivery.RetryCleanupAsync().ConfigureAwait(false);
+        return transportReleased && sourceReleased;
+    }
 
     private async ValueTask<DeliveryIssue> ReviewAsync(PrintRequest request, CancellationToken token)
     {
