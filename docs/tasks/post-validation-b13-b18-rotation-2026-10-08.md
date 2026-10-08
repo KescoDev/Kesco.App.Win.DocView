@@ -1,27 +1,68 @@
-# Переход после MERGE-VAL-04 — поручение 08.10.2026
+# Completion B13–B18 — активный цикл 08.10.2026
 
-**WAIT_FOR_A_VALIDATION_REPORT. Новые ветки пока не созданы.** Пользователь поручил после завершения тестирования А создать каждому агенту новую ветку и задание на завершение B13–B14 / B15–B18. Это разрешение уже дано; дополнительное подтверждение на обычное создание веток и публикацию заданий не требуется.
+Последнее поручение пользователя: проверить законченный MERGE-VAL-04 и после приёмки создать новые ветки/задания. **Проверка принята как SUCCESS_SCOPED; А и Б ACTIVE в новых ветках.** Это заменяет WAIT/validation-only и старые development assignments. Этапы ещё не закрыты.
 
-## Условие и действия координатора
+| Исполнитель | Ветка | Единый пакет |
+| --- | --- | --- |
+| А | `codex/agent-a-b15-b18-completion-2026-10-08` | [A-COMPLETE-1518](agent-a-b15-b18-completion-2026-10-08.md) |
+| Б | `codex/agent-b-b13-b14-completion-2026-10-08` | [B-COMPLETE-1314](agent-b-b13-b14-completion-2026-10-08.md) |
 
-1. Получить в существующей A-ветке `docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md/.json`. Проверить task MERGE-VAL-04, status COMPLETE, tested source `614c81105544afcc5e0be3f496d1f9fed5e5cac0`/tree `8424a63bb255b9d0f075b7df1c7ddfff763a9b6f`, check mapping и фактические evidence. Одного слова «готово» недостаточно. FAILED/BLOCKED не превращать в PASS; убедиться, что независимые проверки завершены, причины и воспроизведения записаны.
-2. Провести review результатов. Зафиксировать исходный merge test outcome отдельно от будущих исправлений. Если source не тот/отчёт неполон — вернуть точное дополнение А, не объявлять тестирование завершённым. Если проверка закончена с ошибками, включить их исправление первым пунктом соответствующего completion package, а не скрывать и не блокировать переход автоматически.
-3. Перенести только reviewed reports/необходимый validation harness в integration с сохранением происхождения (не импортировать случайные product changes старой ветки). Зафиксировать общий product/docs base обеих новых веток. Перед ref mutations проверить свежие heads; обычный FF/merge, никаких force/rewrite.
-4. Создать от одной зафиксированной integration базы **две новые ветки**:
-   - А: `codex/agent-a-b15-b18-completion-2026-10-08`;
-   - Б: `codex/agent-b-b13-b14-completion-2026-10-08`.
-   Если имя уже существует — проверить, было ли оно создано этим переходом; не пересоздавать/перезаписывать чужую ветку. Старые refs сохранить.
-5. Только после review составить и опубликовать **активные пошаговые задания** с exact start SHA и найденными остатками: `docs/tasks/agent-a-b15-b18-completion-2026-10-08.md`, `docs/tasks/agent-b-b13-b14-completion-2026-10-08.md`. Синхронизировать START-HERE/AGENTS/state/ownership в новых ветках и integration. Затем обновить указатели в старых agent branches, чтобы исполнители нашли переход, не теряя local/untracked.
-6. Сообщить пользователю base/branches/task links и честный результат тестирования. Автоматическая проверка этого перехода прекращается после публикации обеих веток/заданий. Новые ветки не означают закрытия этапов или production acceptance.
+## Общая база и приёмка
 
-## Обязательное содержание completion tasks (не ACTIVE сейчас)
+Source/docs base обеих веток — `832a782fad2603dc630c58248a2b74afca669b0f`; tested product `614c81105544afcc5e0be3f496d1f9fed5e5cac0`, tree `8424a63bb255b9d0f075b7df1c7ddfff763a9b6f`. Первый общий completion commit добавляет только задания и координацию поверх этой базы; его exact SHA записан в initial origin refs обеих веток.
 
-**Б — B13/B14.** Начать с его merge findings, затем обновить coverage по всем B13/B14 подпунктам migration-agent-plan. Реальный archive save по original sp_ИзображенияДокументов_InsUpd/master с установленными зависимостями — обязательная работа, не бессрочный missing-master gate. Прочитать действующие SQL/WSC и legacy, сохранить server-visible read/write/parameters/side effects и SQL2008R2 contract. Проверить valid TIFF/PDF, archive temp→server file, metadata/link/person/follow-ups, actor права и ACL без sysadmin, исходные commit/failure boundaries, duplicate/Unknown/restart без replay, save→reopen из UI. Полные merge/document/image/form delete требуют реального inventory/transaction/trigger contract, synthetic owned targets и сохранности чужих данных. B14 — actual archive selection→fresh rights/facts→original Download audit→physical mark→finished lease→disk/UI; collision/partial/cleanup, annotations/stamps/subsets, текущие настройки согласно legacy. Существующий simulator остаётся для controlled faults. Никаких выдуманных adapters/новых таблиц/column writes ради завершения.
+Принят [отчёт А на d2ae453](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/d2ae453431c8bedad8150d62881b4a2010020784/docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md) и [JSON](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/d2ae453431c8bedad8150d62881b4a2010020784/docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.json): COMPLETE/SUCCESS_SCOPED, 148 affected tests, actual desktop recovery, TIFF/PDF/restart/output и feature windows. Координатор проверил source/report/harness diff, не запускал Windows/SQL/GUI независимо. Это не production acceptance и не полный suite. Четыре исходных failures сохранены; причины первого menu observation и конкретного postflight survivor не доказаны. Финальный последовательный прогон прошёл, inventory пуст.
 
-**А — B15–B18.** Завершить B15–B18 по плану и merge findings: B15 EWS2010/2013 compose/history/body/attachments/subscriptions/send-copy UID/ItemId/ConversationId без Graph/SMTP подмены, independent Email rights/audit/mark и no replay; B16 native print/preview/layout/form/UDC Return correlation с B13, Submitted не физическая печать; B17 real folder/scan list/preview/batch/readiness/watcher и new/add-target import через B13, восстановление исходного intent/cleanup; B18 actual configured fax workspace/mutations/rights/late file и B13 save association/B15 resend. Новая master установка сама по себе не даёт EWS credentials, UDC/scanner device или fax-server protocol. Достоверно реализуемые части закончить без остановки на первом external gate; отдельно назвать точный отсутствующий доступ/контракт. Внешние письма/факсы/печать и account mutation не делать без конкретных разрешённых test endpoints.
+Отчёты и четыре исправленных harness сохраняются **на исходном A SHA**, без копирования в integration: автоматическая проверка отклонила такой перенос. Это не причина повторять успешные проверки. Для нужного сценария прочитать exact script из указанного SHA и брать только свой необходимый reviewed harness diff; чужую старую product branch целиком не merge. У menu copy добавлено bounded readiness; subset copy учитывает подтверждённое CleanupRequired сообщение; отдельные wrappers запускают исходные cases, не ослабляя Guard.
 
-**Ownership без пересечения.** Б: DocumentSave/DocumentArchiveMutations/DocumentOutput и связанные producer/artifact/imaging/worker, shared Program/MainWindow/csproj/startup/Guard, registry/DIV. А: Mail/Printing/Acquisition/Fax feature roots и их views/tests/factories. Временная передача delivery/acquisition seam Б для R08 закончена после merge; в новом цикле эта логика у А, B13 wrapper/consumer у Б. Публичные изменения producer Б сначала additive contract note; А использует существующие interfaces, не создаёт второй save/artifact store. Точный shared integration request А подключает Б обычным merge зафиксированного A SHA в своей новой ветке, проверяя только затронутые стыки; integration publish — координатор.
+## Получение ветки
 
-**Критерий завершения.** Для каждого Bxx.yy: source-backed rule→реальный use case→подключённый UI→targeted tests/finite GUI→остаток. Implemented/SimulatorVerified/StandVerified/ProductionVerified не смешивать. Б исправляет единый registry по своим фактам и предложениям А; DIV публикуется до отклонения, не меняет server-visible DB pattern. Сначала вся доступная логика/UI пакета, затем meaningful affected tests, без полного suite/benchmark и без остановок после отдельных подпунктов. Full-size cache OFF; Guard priority438ee53; shared VM/SQL/archive mutations последовательны. После handoff обычный push только своей новой ветки, без force/reset/clean/main.
+Сначала status и сохранность local/untracked; особенно пользовательский DocumentEditingHostService.cs. Не reset/clean/stash чужой работы, не add -A.
+```powershell
+git status --short
+git fetch origin codex/docview-rewrite codex/agent-a-b15-b18-completion-2026-10-08 codex/agent-b-b13-b14-completion-2026-10-08
+# Только А, если локальной ветки/каталога ещё нет:
+git worktree add -b codex/agent-a-b15-b18-completion-2026-10-08 ../docview-a-completion-1008 origin/codex/agent-a-b15-b18-completion-2026-10-08
+# Только Б, если локальной ветки/каталога ещё нет:
+git worktree add -b codex/agent-b-b13-b14-completion-2026-10-08 ../docview-b-completion-1008 origin/codex/agent-b-b13-b14-completion-2026-10-08
+```
+При существующей ветке/каталоге проверить происхождение, не перезаписывать. Каждый выполняет только свою команду, записывает exact HEAD/tree и читает свой START-HERE. Старые refs сохраняются, обычная разработка в них завершена.
 
-Этот файл — инструкция условного перехода координатору, а не разрешение начать разработку до отчёта MERGE-VAL-04.
+## Владение revision 19
+
+| Область | Единственный редактор |
+| --- | --- |
+| **/DocumentSave/**, **/DocumentArchiveMutations/**, **/DocumentOutput/** во всех слоях; producer/artifact/imaging/worker и связанные tests | Б |
+| Program.cs, MainWindow/**, startup/config, csproj/solution/dependencies, сквозная composition, B13 wrappers включая DemoIncomingDesktop/DemoFaxDesktop | Б |
+| **/Mail/**, **/Printing/**, **/Acquisition/**, **/Fax/** в Domain/Application/Infrastructure/Persistence/Presentation.Core/Wpf и tests; свои feature factories/windows | А |
+| DeliveryCoordinator/DeliveryPorts/DeliveryReceipt, AcquisitionWorkflow/ViewModel, их regression tests | А: временная передача Б для R08 завершена |
+| **/Simulation/** feature Mail/Printing/Acquisition/Fax, tools/validation/b15-b18/** и новый tools/validation/completion-a-2026-10-08/** | А |
+| Guard/session/owned-process diagnostics; существующие B13/B14 validation tools, новый tools/validation/completion-b-2026-10-08/** | Б |
+| docs/features/b13-b14/**, docs/audits/agent-b-b13-b14-completion-* | Б |
+| docs/features/b15-b18/**, docs/audits/agent-a-b15-b18-completion-* | А |
+| docs/migration-progress.csv, docs/legacy-divergences.md | Б; А публикует точные предложения в своём integration-request |
+| AGENTS.md, docs/tasks/**, START-HERE, coordination-state | Координатор |
+
+Нераспределённый shared file read-only до точного запроса/передачи владельцем через feature integration-request. Имена функциональных consumer adapters не меняют владельца: FinishedLocalMailPreparation/PrintPreparation внутри DocumentOutput — Б, SingleFileAcquisitionSaveConsumer внутри DocumentSave — Б. Общий Mail/OwnedFeatureWindow — А.
+
+## Контракты и совместная работа
+
+Исходная API база — DocumentSaveRequest/Source/Coordinator, оригинальный journal/recovery/terminal authority, OutputSelection/Plan, DiskOutputPorts и finished-borrow seams. Сначала читать docs/features/b13-b14/contracts-handoff.md и docs/features/b15-b18/integration-request.md; исторические pending пункты сверять с текущим кодом.
+
+Б сохраняет public compatibility; новый API сначала точный additive contract/semantics в contracts-handoff, затем реализация. А работает через существующие interfaces и свои adapters, не создаёт второй archive/save/artifact store. Одно владение exact held stream, bounded release, durable original intent и отсутствие replay при Unknown обязательны. Email/Print имеют собственные rights/audit; Download не даёт им разрешения. B17/B18/UDC Return сохраняют только через B13, не вставляют image rows сами. Backend/authority не подменяются simulator IDs.
+
+А публикует ранний точный integration-request для native factories/config/dependencies/menu/node/IPC hooks, включая файл, сигнатуру, ownership, disposal, prerequisites и проверки. Б применяет shared wiring один раз при обычном локальном merge **зафиксированного опубликованного нового A SHA** в своей новой ветке. Только после готового A handoff, изучив diff; source checkpoint А до этого возможен только по явно описанному shared contract request. Conflicts решать по смыслу, не массовым ours/theirs. Если А ещё работает, Б публикует свой готовый checkpoint и ждёт лишь final integration, не бросает независимый B13/B14 остаток.
+
+А не меняет ветку Б; Б не пишет ветку А/integration. Б после локального объединения проверяет только затронутые стыки и публикует свою ветку. Integration merge/review делает координатор.
+
+## Стенд, ограничения и завершение
+
+Один общий Windows/SQL/archive стенд: GUI, SQL/file mutations, диагностические команды с validation paths и builds/tests — **последовательно**, даже между Windows sessions. Б первым использует native SQL/archive стенд; А в это время делает source work и независимые проверки без общей VM нагрузки. Перед передачей стенда опубликовать STAND_RELEASED в своём handoff с отсутствием owned survivors; без явной передачи второму не запускать общие сценарии. Local Guard — не межсессионная блокировка общих данных. При утрате подтверждения владельца не убивать чужие процессы. Guard priority438ee53: finite independent supervisor, actual owned tree exit/pipes/lease, без ослабления правил/обходов. Изменения диагностики Б минимальные, обоснованные, с targeted proof, не wholesale rewrite.
+
+Full-page cache default OFF; полный schema/column scan OFF; полный suite/benchmark не назначен. Сначала закончить доступную логику/UI пакета, затем meaningful affected tests и конечные GUI, исправить найденное и проверить изменённый участок. Не ждать нового задания после Bxx.yy. Повтор теста — только при конкретной изменённой причине; first failure сохранять.
+
+SQL2008R2 server-visible patterns/процедуры/поля/side effects сохраняются. [Установленная master baseline](local-master-stand-baseline-2026-10-08.md) актуальна; не переустанавливать и не менять DDL/options/grants. Системные изменения/доступ вне прежних полномочий оформлять конкретным остатком. На стенде только owned synthetic rows/files/получатели; никакой проверки на чужих документах или реальных адресатах/номерах. Доступ к production/native implementation не равен разрешению внешнего действия. IE остаётся прежним controlled POC, реальные формы не объявлять работающими.
+
+Оба handoff: exact source/tree/binary/tool hashes (Git blob и checkout SHA256/line endings отдельно), по каждому Bxx.yy source rule→code→connected UI→tests→остаток; PASS/FAIL/BLOCKED/OUT_OF_SCOPE, внешние gates с точным недостающим доступом/контрактом и следующим действием. Implemented/SimulatorVerified/StandVerified/ProductionVerified раздельно. Raw content/screenshots/TRX/private credentials не коммитить, safe summaries только. Б обновляет единый registry по своим фактам и проверенным предложениям А; устаревшие missing-master/recovery blocker формулировки устранить, не закрывая другие gates.
+
+Обычный push только своей новой ветки без force/reset/rebase/main/submodule/tag mutations; при новом coordinator commit fetch/review/обычный merge. После одного полного пакета и handoff ждать review.

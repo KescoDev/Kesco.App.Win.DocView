@@ -1,8 +1,9 @@
 # Agent A — START HERE
 
-**ACTIVE: MERGE-VAL-04 по поручению 08.10.2026 12:38 МСК.**
-Получить актуальное [задание](../../tasks/agent-a-merge-validation-2026-10-08.md) из `codex/docview-rewrite`. Exact tested product `614c81105544afcc5e0be3f496d1f9fed5e5cac0`, tree `8424a63bb255b9d0f075b7df1c7ddfff763a9b6f`; отдельный detached worktree, без новой ветки. Проверить изменения merge и прямые стыки, actual desktop recovery, native TIFF/PDF, B13–B18 composition и точечную [новую SQL baseline](../../tasks/local-master-stand-baseline-2026-10-08.md). Без FullTests/full benchmark/автоматической установки.
+**ACTIVE: A-COMPLETE-1518 — завершить B15–B18.** Рабочая ветка `codex/agent-a-b15-b18-completion-2026-10-08`. Это актуальное назначение вместо прежнего WAIT/merge-validation и старых пакетов.
 
-Product/Guard/SQL definitions read-only; shared stand сейчас у А. Б ждёт. Исторический audit performance сохраняется, production optimization не назначена. Сохранить local/untracked/пользовательский DocumentEditingHostService.cs.
-
-Отчёты `docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md/.json` опубликовать обычным push только в существующую `codex/agent-a-b15-b18`, не в integration. Полное тестирование = результаты всех выбранных проверок или конкретные BLOCKED; не подменять FAIL успехом. После handoff ждать координатора: он создаст две новые ветки и completion tasks по [переходу](../../tasks/post-validation-b13-b18-rotation-2026-10-08.md). Не начинать B15–B18 completion сейчас.
+1. Сохранить local/untracked и пользовательский DocumentEditingHostService.cs; получить свою новую ветку по [общему порядку](../../tasks/post-validation-b13-b18-rotation-2026-10-08.md). В старую ветку больше не push.
+2. Прочитать [полное задание](../../tasks/agent-a-b15-b18-completion-2026-10-08.md), [ownership revision19](../../tasks/development-ui-ownership.md) и AGENTS.md. Общая source/docs база `832a782fad2603dc630c58248a2b74afca669b0f`, product `614c811`; новый общий coordinator commit меняет только задания.
+3. Выполнить весь доступный пакет и исправления за один проход, без остановок после подпунктов; честно отделить внешние gates. Mail/Print/Acquisition/Fax consumer roots принадлежат А; shared wiring/producer API просить у Б точным integration-request. Не ждать окончания Б для независимой работы.
+4. Общий стенд первым использует Б; GUI/SQL/archive/build/diagnostics строго последовательно, передача STAND_RELEASED. Guard438ee53/cache OFF/schema checks OFF; без full suite/performance rerun.
+5. Handoff и обычный push только `HEAD:refs/heads/codex/agent-a-b15-b18-completion-2026-10-08`; затем ждать review. Integration/main/чужую ветку не менять, старые refs не удалять.

@@ -1,5 +1,14 @@
 # DocView — постоянные правила агента
 
+## Активное назначение 08.10.2026 — completion B13–B18
+
+**А ACTIVE A-COMPLETE-1518** в `codex/agent-a-b15-b18-completion-2026-10-08`; **Б ACTIVE B-COMPLETE-1314** в `codex/agent-b-b13-b14-completion-2026-10-08`. MERGE-VAL-04 принят как SUCCESS_SCOPED по source/report review; product `614c811`, report А `d2ae453`. Native/production acceptance не следует из этого результата. [Текущий порядок/приёмка/ownership revision19](docs/tasks/post-validation-b13-b18-rotation-2026-10-08.md), [А](docs/tasks/agent-a-b15-b18-completion-2026-10-08.md), [Б](docs/tasks/agent-b-b13-b14-completion-2026-10-08.md) приоритетны над всеми историческими WAIT/validation-only/старыми ветками ниже.
+
+Общая source/docs база `832a782fad2603dc630c58248a2b74afca669b0f`; обе новые ветки получают одинаковый coordinator task commit поверх неё. Один большой пакет каждому без остановок после подпунктов. Б — native B13/B14/shared/artifact/registry/DIV; А — B15–B18 consumer roots, включая возвращённые Delivery/Acquisition. Б локально merge exact final published **новый** A SHA и подключает shared UI/ports; integration/main — координатор. Ordinary push исполнителя только своей новой ветки. Старые refs сохраняются, local/untracked/user files не трогать.
+
+Installed master/WSC/Kesco_XP подтверждены; Б обязан подключить исходный native SQL/master save, **без simulator в production save flow**. Simulator только explicit demo/tests, не fallback. Server-visible DB patterns, SQL2008R2, no DDL/options/grants/reinstall сохраняются. Б первым занимает общий SQL/archive/Windows стенд, передача А только после STAND_RELEASED; mutations/GUI/builds/diagnostics последовательно. Guard priority438ee53, finite owned-process supervision; cache default OFF/schema checks OFF. Не полный suite/benchmark. Внешние mail/print/fax endpoints и scanner/account mutations требуют конкретного доступа; доступную реализацию закончить, непроверенное не выдавать за завершённый этап.
+
+
 ## Приоритет пользователя 08.10.2026 12:38 МСК — merge и проверка А
 
 **А ACTIVE MERGE-VAL-04; Б WAIT.** Объединённый product source `614c81105544afcc5e0be3f496d1f9fed5e5cac0`, tree `8424a63bb255b9d0f075b7df1c7ddfff763a9b6f`. [Задание А](docs/tasks/agent-a-merge-validation-2026-10-08.md) канонически опубликовано в `codex/docview-rewrite`: проверка только затронутых merge изменений, без полного suite. А тестирует exact source в detached worktree и публикует reports в прежнюю собственную ветку; product/Guard read-only, integration пишет координатор. Это заменяет прежнее назначение post-merge validation Б и все исторические ACTIVE/WAIT/correction batches ниже.
