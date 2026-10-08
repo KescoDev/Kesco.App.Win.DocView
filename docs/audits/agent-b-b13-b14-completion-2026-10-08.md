@@ -1,3 +1,108 @@
+# B-COMPLETE-1314 — available package ready for review, explicit gates
+
+Product `40ac13866865b0b0d39c948e441e8976076897a8`, tree
+`7c58d2cbd60a75a4236051489d5fec0483005f91`, published in
+`codex/agent-b-b13-b14-completion-2026-10-08`. Exact functional A pin
+`f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6` remains integrated by
+`089e100e7db0c10a8dded171ea04798084c3203d`, merge tree
+`fcec16d9f41d81b27e05eaba0125de242fdcccd9`. Moving A visual refs are not merged.
+
+**READY_FOR_REVIEW_WITH_EXPLICIT_GATES.** Available source/UI/logging/integration
+work is published; full B13/B14 and production acceptance are not declared complete.
+Registry B13.01/B13.02/B14.01 and B15–B18 remain `InProgress` for the precisely
+listed gates. This current section supersedes checkpoint remainders below.
+EWS/mail/devices/drivers/real fax acceptance is **USER_DEFERRED** by the user to the
+working test domain. Neither that decision nor sysadmin smoke grants native authority.
+
+## Source → implementation → UI → evidence
+
+| Stage/path | Implemented and connected | Verification / exact remainder |
+| --- | --- | --- |
+| B13.01 new document / rendition | Original installed SQL/master chain, bounded client/artifact→archive Temp→original server move, real IDs and physical verification; native menu/editor/acquisition entry, required finalization and captured optional choices | PDF37310/421, TIFF37309/420 Save→native reopen→actual editor→normal exit PASS. Current actor SQL sysadmin; ordinary operator unverified. Conditional replace/copy/printed replacement retain ADR0007 gate |
+| B13.01 selected editor Save | Existing graph/provider capture, one immutable native prepared TIFF, no simulator fallback or draft checkpoint | Final37313/424: one page3200×2400 from2400×3200 source; dirty retained until explicit Undo, originals unchanged. Native remainder replacement not attempted/enabled |
+| B13.01 recovery | Original protected intent/backend/actor/target journal, exact IDs and canonical read, no automatic redispatch; simulator explicit partial completion is regression verified | Native missing-group continuation remains deliberately outside standalone-only assignment; original approved group/write-proof contract absent. Three older Unknown intents retained, never replayed |
+| B13.02 destructive operations | Original installed master/image/trigger/Deleter inventory, distinct target confirmation/fresh review and closed capability refusal | Full native executable proof absent: effectful Mode0, separate SSPI helper connections and post-commit effects do not establish captured atomic full-facts/operation correlation. No destructive diagnostic or ID no-op counted as success |
+| B14.01 Download | Actual archive selection/multiple/related/variant/names/reason + editor graph/order/crop/annotations/stamps, independent Download rights, original LogID and physical TIFF/PDF mark, immutable finished lease, local collision policies and retained cleanup | Existing native Download/collision/physical read-back receipts PASS. Related GUI proof unverified. Fixed local NTFS only; UNC explicitly refuses; PDF prepared mark≤64MiB/1024pages, bounded refusal verified |
+| B15/B16 shared native Email/Print | Final A consumer pin; original independent rights/audit/#E or print prepared raster and finished holds; real composer/history/main factories | Native Print catalog/preview/reopen/close PASS with submission/audit0. Actual EWS/physical printer/driver acceptance deferred. Current native Print is full selected archive image; editor/subset Print and editor-mail graph not claimed |
+| B17 incoming / WIA | Actual local/UNC source, native NewDocument/AddToCurrent B13, real isolated WIA discovery, source/queue lifetime and read-only recovery | Existing valid/invalid/add-to-current/discovery/owned-close receipts PASS; capture default OFF. Physical scanner and electronic renderer acceptance deferred/gated |
+| B18 fax / mail | Actual SID-visible folder/path/row/file authority, held native source, shared B13 review/association/pinned recovery; independent unsaved Email and protected original fax/mail intent; Accepted-only original Status=-1 mark | Real held-file/DPAPI/restart/no-resend regressions PASS. Inspected stand has0 authorized folders/rows; native fax UI/mail unverified. Original telephony status-only RPC lacks job/reconcile/cancel proof |
+| UDC shared Return | Durable original submitted intent/actor/document/image/form/job, irreversible dispatch/Return barriers, original v6 profile+completed job+held TIFF inspection; actual B13 save/recover and saved-document refresh/open |129 prior UDC affected tests PASS; final316 include its affected regressions. Cleanup/navigation failure preserves actual Save result/IDs. Actual UDCv6/PDF24/profile/job acceptance deferred |
+| Common support diagnostics | One ILogger/.NET Compliance pipeline, safe actual cause/stack/HResult, sharing32/33 distinct from ACL5, actual parent operation and owned cleanup; original Kesco.Log HTML template |316 final affected tests PASS; actual FileShare.None source and immutable TIFF tests. No raw messages/paths/body/addresses. Actual SMTP/external delivery deferred |
+
+Native Save options now reach their existing portable immutable capture instead of
+disabled controls. Work/Open/Message/Remember/Navigate keep original dependent
+choices and mandatory acquisition message. Storage0 is only no-paper-original;
+positive paper-original storage remains mandatory when that flag is checked. The
+user-authorized test-server row exists; `SqlCatalogStore.Lookups.cs` is unchanged
+from `582552b`. Installed original `sp_IsWorkingTest.sql` SHA256 remains
+`FB1EDF1D863D1127AEF253846DF90FC0E75F5BF7A04E69552358B2ACFA5ACF79`.
+
+Metadata COMMIT and canonical server file move are not atomic. Original native
+repository/finalization RPCs and server-owned fields remain unchanged. Destructive
+capabilities are not enabled merely because master/WSC/Kesco_XP are installed;
+their actual source has been inspected. No new client column writes, DDL/options/
+grants/reinstall, server impersonation, simulator fallback or automatic replay.
+
+## Final verification and retained failures
+
+`b-completion-final-available-package.trx`: **316 passed,0 failed,0 skipped**,8m32s.
+Explicit `DOCVIEW_TEST_SAVE_STAND=1` enables private standalone worker/recovery
+tests, not native mutation acceptance. Release WPF and actual imaging/browser/
+legacy helpers build:0warnings/errors. Focused whitespace format+verify and native
+Save PS parser passed. Adjacent JSON records exact test filter, commands and12
+binary/tool/template SHA256 fingerprints plus individual receipt hashes.
+
+Final tests and GUI executed the finalized working-tree code under
+`2a65b205cab7add1e5ec9bc3d12e4d6a45b88d8f`; that code is published as `40ac138`.
+Only documentation changed after the final build. This is not a claim of a later
+post-commit rebuild; fingerprints identify the actual executed binaries. Native
+Save script working-copy line endings are mixed LF/CRLF, parsed/executed successfully;
+Git normalizes LF. Legacy letter and protected user file retain working-copy CRLF.
+
+Final `native-editor-selected-save-final` passed: document37313/image424,
+native persistence/read-back, Work, MessageOFF, exact new Document.Window/editor,
+dirty retained→explicit Undo, no remainder replacement, originals unchanged and
+normal app exit. `PrivateInvocation`, `SharedLock=false`, `MutexReturned=true`,
+`ReusableStand=true`; actual owned survivor count0. **STAND_RELEASED**.
+Earlier successful PDF/TIFF options and UDC Print preview receipts are retained.
+No external send/print/call, foreign kill/file cleanup or global counter assumption.
+
+First receipts remain under `%TEMP%\DocViewCompletionB-20261008`:
+
+- TIFF options first/second persisteddocuments37307 and37308; overall harness failed
+  by closing the wrong editor owner. Corrected to actual separate Editor.Window.
+- PDF first refused before dispatch because harness incorrectly demanded source
+  Storage0. Corrected exact own413 source selection; product lookup SQL unchanged.
+- Selected Save first persisted37311/422 and independent physical rotation passed;
+  later UIA `ElementNotEnabled` at new editor entry failed the whole run. Harness
+  now retries only that explicit pre-invoke refusal while reacquiring read-only
+  readiness; successful Save/RPC is never invoked twice. Second/final receipts PASS.
+- Fax-mail first-runtime:25pass1fail; expected exact FileStream was corrected to
+  assignable finished read subclass. Read-only/length/content assertions remain.
+  Subsequent113 and9 affected tests PASS; counts overlap final316 and older suites.
+- Earlier uncertain Save intents `4759474e-bc73-4e0e-92dd-2eceedcac504`,
+  `82eff945-0e8e-4570-ba96-dcc3b3a91af3`, `4c1077ae-2b53-4291-88cf-0fd4d9345a48`
+  and previous failed cleanup receipts remain untouched; no redispatch/guessed delete.
+
+## Review boundary and remaining gates
+
+Implementable package and exact A functional integration are ready for coordinator
+review. Full acceptance still needs original native mutation full-revision/proof,
+native approved missing-group/remainder authority, ordinary non-sysadmin principal/
+ACL acceptance and actual renderer/telephony job contract. External EWS/equipment
+tests are intentionally deferred by the user. These are exact access/contracts/
+capabilities, not a blanket missing-master claim or a reason to keep shared wiring
+pending. No source repair of lookup SQL or guessing new server workflow is included.
+
+[Producer contracts](../features/b13-b14/contracts-handoff.md),
+[phase/disposition ledger](../features/b13-b14/completion-2026-10-08.md),
+[common diagnostics](../logging.md), [integration report](agent-b-b13-b18-completion-integration-2026-10-08.md).
+DIV-146/147 precede UDC/fax-mail changes. A consumer/layout is unchanged apart from
+the documented additive common-logger seams. Protected user editing-host Git blob
+`abf9a00dd0f61be53ee2f8530d805368d6b83e76` and untracked experiments are preserved.
+
+## Historical evidence — checkpoint statuses/remainders superseded above
+
 # B13/B14 completion — IN_PROGRESS, later native evidence
 
 Product checkpoint `d8f78f352d7989ba889dfd25f1bf48bd4cea7839`, tree
