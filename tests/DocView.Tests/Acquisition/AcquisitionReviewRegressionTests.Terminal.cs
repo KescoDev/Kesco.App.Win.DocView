@@ -9,6 +9,20 @@ namespace DocView.Tests.Acquisition;
 public sealed partial class AcquisitionReviewRegressionTests
 {
     [Fact]
+    public async Task ExplicitCleanupDoesNotTurnUnknownIntoANewImportPermission()
+    {
+        var source = new Source { FailRelease = true }; var save = new NoRecoverySave();
+        await using var delivery = new DeliveryCoordinator(new SimulatedDeliveryAttemptStore());
+        await using var model = new AcquisitionViewModel(source, new(source, save, delivery), 1, AcquisitionMode.NewDocument, null);
+        model.Selected = [source.First]; await model.ImportAsync(); var original = model.CapturedImport;
+        await model.ReconcileImportAsync(); Assert.Equal(DeliveryIssue.CleanupFailed, model.ImportReceipt!.Issue);
+        source.FailRelease = false; await model.ReconcileImportAsync();
+        Assert.Equal(0, source.Held); Assert.Equal(DeliveryState.Unknown, model.ImportReceipt.State);
+        Assert.Equal(DeliveryIssue.Unconfirmed, model.ImportReceipt.Issue);
+        Assert.Same(original, model.CapturedImport); Assert.False(model.CanBeginNewImport); Assert.False(model.CanImport); Assert.Equal(1, save.Calls);
+    }
+
+    [Fact]
     public async Task VerifiedAbortKeepsCleanupDebtUntilExplicitRecoveryThenRequiresNewIntent()
     {
         var source = new Source { FailRelease = true }; var consumer = new TerminalSave();

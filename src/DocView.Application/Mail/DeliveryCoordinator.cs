@@ -118,17 +118,13 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
             var attempt = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
             if (attempt is null || attempt.Fingerprint != fingerprint) return Unknown();
             if (attempt.VerifiedNotStarted && (authority is null || attempt.TerminalAuthority != authority)) return Unknown();
-            if (!attempt.Dispatched)
-            {
-                await ReleaseRetainedAsync().ConfigureAwait(false);
-                return WithCleanup(Previous(attempt));
-            }
+            // Source holds are independent of business uncertainty. This explicit action owns cleanup even
+            // when the original producer can only return Unknown; cleanup never changes that business result.
+            await ReleaseRetainedAsync().ConfigureAwait(false);
+            if (!attempt.Dispatched) return WithCleanup(Previous(attempt));
             if (attempt.Receipt is { } terminal && (terminal.State == DeliveryState.Accepted ||
                 attempt.VerifiedNotStarted && terminal.State == DeliveryState.NotStarted && terminal.Issue != DeliveryIssue.CleanupFailed))
-            {
-                await ReleaseRetainedAsync().ConfigureAwait(false);
                 return WithCleanup(terminal);
-            }
             var observed = await query(linked.Token).ConfigureAwait(false);
             var receipt = observed.Receipt;
             bool verified = receipt is { State: DeliveryState.NotStarted } &&
@@ -139,7 +135,6 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
             if (attempt.VerifiedNotStarted && !verified) return WithCleanup(Unknown(true));
             if (!await store.ReplaceAsync(attempt, attempt with { Receipt = receipt, VerifiedNotStarted = verified, TerminalAuthority = verified ? authority : null }, linked.Token).ConfigureAwait(false))
                 return WithCleanup(Unknown(receipt.Issue == DeliveryIssue.CleanupFailed));
-            await ReleaseRetainedAsync().ConfigureAwait(false);
             return WithCleanup(receipt);
         }
         catch { return WithCleanup(Unknown()); }
