@@ -1,27 +1,27 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-08T13:35:00+03:00",
+  "updated_at": "2026-10-08T20:14:35+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "active_b13_b18_completion",
+  "phase": "a_ui_unification_b_functional_completion",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "614c81105544afcc5e0be3f496d1f9fed5e5cac0",
   "integration_source_tree": "8424a63bb255b9d0f075b7df1c7ddfff763a9b6f",
   "last_review": "docs/tasks/post-validation-b13-b18-rotation-2026-10-08.md",
   "last_review_outcome": "ACCEPTED_SCOPED_MERGE_VAL_04",
-  "guard_priority_sha": "438ee5392d9394294ae77020039fe8a1b55f81d8",
-  "guard_manifest": "docs/tasks/guard-priority-merge-manifest-2026-10-07.json",
+  "guard_priority_sha": null,
+  "guard_manifest": null,
   "agent_a_branch": "codex/agent-a-b15-b18-completion-2026-10-08",
   "agent_b_branch": "codex/agent-b-b13-b14-completion-2026-10-08",
   "agents": {
     "A": {
       "status": "ACTIVE",
-      "task_id": "A-COMPLETE-1518",
-      "task": "docs/tasks/agent-a-b15-b18-completion-2026-10-08.md",
+      "task_id": "A-UI-UNIFY-01",
+      "task": "docs/tasks/agent-a-ui-unification-2026-10-08.md",
       "branch": "codex/agent-a-b15-b18-completion-2026-10-08",
-      "source_base": "832a782fad2603dc630c58248a2b74afca669b0f",
-      "expected_handoff": "docs/audits/agent-a-b15-b18-completion-2026-10-08.md",
-      "expected_receipt": "docs/audits/agent-a-b15-b18-completion-2026-10-08.json",
+      "source_base": "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+      "expected_handoff": "docs/audits/agent-a-ui-unification-2026-10-08.md",
+      "expected_receipt": "docs/audits/agent-a-ui-unification-2026-10-08.json",
       "integration_executor": false
     },
     "B": {
@@ -34,11 +34,11 @@
       "expected_receipt": "docs/audits/agent-b-b13-b14-completion-2026-10-08.json",
       "integration_executor": true,
       "local_merge_destination": "codex/agent-b-b13-b14-completion-2026-10-08",
-      "a_integration_condition": "Exact final published new A completion SHA after handoff review; local merge and shared wiring, affected seams only."
+      "a_integration_condition": "Integrate pinned completed A f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6; UI package separately after review, do not wait for it."
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 19,
+  "ownership_revision": 20,
   "merge_plan": {
     "status": "MERGE_VAL_04_ACCEPTED_SCOPED",
     "published_sha": "614c81105544afcc5e0be3f496d1f9fed5e5cac0",
@@ -180,9 +180,9 @@
   "browser_change_approved": true,
   "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
-  "shared_stand_review_rule": "B first; explicit STAND_RELEASED before A. GUI/SQL/archive/build/diagnostics serial across sessions. Guard438ee53.",
+  "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "08.10.2026: A finished; review and create new branches/tasks B13-B14 for B, B15-B18 for A if no blocker.",
+  "latest_user_direction": "08.10.2026 20:14 MSK: Give idle A UI unification task for new DocView and legacy.",
   "audit_ownership": {
     "task": "A-IMG-PERF-01",
     "owner": "A",
@@ -200,7 +200,7 @@
     "server": "localhost SQL2022 Developer x64",
     "legacy_master_wsc_kesco_xp": "INSTALLED_AND_OBSERVED_BY_A_MERGE_VAL_04",
     "missing_master_blanket_gate": false,
-    "native_product_save": "NOT_YET_CONNECTED_VERIFIED",
+    "native_product_save": "B_REPORTED_NATIVE_ROWS_AND_PDF_CREATED; final integrated acceptance pending",
     "ordinary_operator_and_full_business_workflow": "PENDING",
     "coordinator_live_sql_checked": false,
     "automatic_reinstall": false
@@ -214,5 +214,12 @@
     "status": "COMPLETED_DISABLED",
     "is_enabled": false
   },
-  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/d2ae453431c8bedad8150d62881b4a2010020784/docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md"
+  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/d2ae453431c8bedad8150d62881b4a2010020784/docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md",
+  "ui_unification": {
+    "task": "docs/tasks/agent-a-ui-unification-2026-10-08.md",
+    "whitelist": "docs/tasks/ui-unification-a-whitelist-2026-10-08.json",
+    "legacy_read_only": true,
+    "shared_b_files_read_only": true,
+    "separate_review_merge": true
+  }
 }
