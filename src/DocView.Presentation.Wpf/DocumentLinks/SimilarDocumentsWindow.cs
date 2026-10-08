@@ -40,6 +40,8 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         previous = Action("←", "Properties.Similar.Previous", () => viewModel.LoadCommand.Execute(new SimilarDocumentViewport(viewModel.Mode, Math.Max(0, viewModel.Offset - 100))));
         next = Action("→", "Properties.Similar.Next", () => viewModel.LoadCommand.Execute(new SimilarDocumentViewport(viewModel.Mode, checked(viewModel.Offset + 100))));
         previous.Width = previous.MinWidth = next.Width = next.MinWidth = 28;
+        AutomationProperties.SetName(previous, "Предыдущая страница похожих документов");
+        AutomationProperties.SetName(next, "Следующая страница похожих документов");
         leave = Action("Оставить", "Properties.Similar.Leave", () => Decide(new(SimilarDocumentChoice.KeepOwn)));
         merge = Action("Объединить", "Properties.Similar.Merge", () => Decide(new(SimilarDocumentChoice.Merge, viewModel.SelectedDocumentId)));
         var cancel = Action("Отмена", "Properties.Similar.Cancel", () => Close()); cancel.IsCancel = cancel.IsDefault = true;

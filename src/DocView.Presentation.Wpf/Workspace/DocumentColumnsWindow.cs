@@ -31,7 +31,7 @@ internal sealed class DocumentColumnsWindow : Window
         grid.Columns.Add(new DataGridTextColumn { Header = "Колонка", Binding = new Binding(nameof(DocumentColumnDraft.Caption)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) });
         grid.Columns.Add(new DataGridTextColumn { Header = "Ширина", Binding = new Binding(nameof(DocumentColumnDraft.Width)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, Width = 90 });
         var rows = new Style(typeof(DataGridRow)); rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentColumnDraft.Field)) { StringFormat = "Columns.Row.{0}" })); grid.RowStyle = rows;
-        void Button(string text, string id, Action action) { var button = new Button { Content = text, Margin = new(3), Padding = new(8, 3, 8, 3) }; AutomationProperties.SetAutomationId(button, id); button.Click += (_, _) => action(); footer.Children.Add(button); }
+        void Button(string text, string id, Action action) { var button = new Button { Content = text, Margin = new(3), Padding = new(8, 3, 8, 3) }; AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, text switch { "↑" => "Переместить столбец вверх", "↓" => "Переместить столбец вниз", _ => text }); button.Click += (_, _) => action(); footer.Children.Add(button); }
         Button("↑", "Columns.Up", () => { if (grid.SelectedItem is DocumentColumnDraft row) model.Move(row, -1); });
         Button("↓", "Columns.Down", () => { if (grid.SelectedItem is DocumentColumnDraft row) model.Move(row, 1); });
         Button("По умолчанию", "Columns.Reset", model.Reset);

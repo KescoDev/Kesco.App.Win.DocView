@@ -209,6 +209,8 @@ internal static partial class Launcher
         File.WriteAllText(Path.Combine(directory, "keyboard-evidence.json"), JsonSerializer.Serialize(keyboardEvidence));
         if (verifyNames && peers.Any(x => x.Id.Length > 0 && !x.Id.StartsWith("PART_", StringComparison.Ordinal) && x.Name.Length == 0))
             throw new InvalidDataException("An identified focusable control has no accessible name.");
+        if (verifyNames && peers.Any(x => x.Id.Length > 0 && x.Name is "←" or "→" or "↑" or "↓" or "…" or "..."))
+            throw new InvalidDataException("An identified icon-only action has no purpose in its accessible name.");
         first?.Focus();
     }
 }

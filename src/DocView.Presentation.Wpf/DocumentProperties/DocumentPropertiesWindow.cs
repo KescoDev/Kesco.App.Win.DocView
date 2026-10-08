@@ -63,6 +63,8 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         DockPanel.SetDock(personActions, Dock.Bottom); personPanel.Children.Add(personActions);
         peoplePrevious = new Button { Content = "←", Width = 28, Height = 23 }; AutomationProperties.SetAutomationId(peoplePrevious, "Properties.Persons.Previous"); personActions.Children.Add(peoplePrevious);
         peopleNext = new Button { Content = "→", Width = 28, Height = 23, Margin = new Thickness(3, 0, 6, 0) }; AutomationProperties.SetAutomationId(peopleNext, "Properties.Persons.Next"); personActions.Children.Add(peopleNext);
+        AutomationProperties.SetName(peoplePrevious, "Предыдущая страница лиц документа");
+        AutomationProperties.SetName(peopleNext, "Следующая страница лиц документа");
         personActions.Children.Add(Action("Выбрать…", "Properties.Persons.Choose", nameof(viewModel.ChoosePersonsCommand), 85));
         peoplePrevious.Click += (_, _) => QueuePeople(Math.Max(0, personOffset - 100), true); peopleNext.Click += (_, _) => QueuePeople(checked(personOffset + 100), true);
         personStatus = new TextBlock { TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(personStatus, Dock.Bottom); personPanel.Children.Add(personStatus);
