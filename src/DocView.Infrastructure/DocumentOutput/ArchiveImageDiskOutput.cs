@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using System.Diagnostics;
 
 namespace DocView.Infrastructure;
 
@@ -11,7 +14,7 @@ namespace DocView.Infrastructure;
 public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvider provider, IDocumentContentReader content,
     DocumentPropertyService properties, DocumentReleaseAdmission admission, int employeeId, string machineName,
     IDocumentLinkTreeReader? links = null, EditingDownloadPreparation? editing = null,
-    DocumentEditingOwnerRegistry? editingOwners = null) : IArchiveImageDiskOutput
+    DocumentEditingOwnerRegistry? editingOwners = null, ILogger<DiskOutputWorkflow>? logger = null) : IArchiveImageDiskOutput
 {
     private readonly LocalDiskOutputPublisher publisher = new();
     private readonly List<IEditingArtifactLease> originals = [];
@@ -62,6 +65,10 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
     /// <inheritdoc />
     public async Task<DiskOutputBatchResult> ExecuteAsync(ArchiveDiskOutputInput input, CancellationToken token)
     {
+        Guid operationId = Guid.NewGuid();
+        var diagnostics = logger ?? NullLogger<DiskOutputWorkflow>.Instance;
+        using var correlation = DiagnosticOperationScope.Begin(diagnostics, operationId);
+        var watch = Stopwatch.StartNew(); string outcome = "Failed";
         ArgumentNullException.ThrowIfNull(input);
         if (string.IsNullOrWhiteSpace(input.Reason) || input.Reason.Trim().Length < 2 || string.IsNullOrWhiteSpace(input.Directory) ||
             employeeId <= 0 || string.IsNullOrWhiteSpace(machineName) || machineName.Length > DocumentReleaseAuditRequest.MaximumMachineLength ||
@@ -75,6 +82,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));
         try
         {
+            try { NativeOutputDiagnosticEvents.Stage(diagnostics, operationId, NativeOutputDiagnosticStep.CaptureSource); } catch { }
             ObjectDisposedException.ThrowIf(disposed, this);
             if (submitted || choices.IsDefault || input.Selected.Any(id => !choices.Any(choice => choice.Id == id)))
                 throw new InvalidOperationException("Capture unavailable or already submitted.");
@@ -147,14 +155,26 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             var selection = new OutputSelection(OutputTransport.Download, input.Reason, items.ToImmutable());
             var built = OutputPlanBuilder.Build(selection, selection.Items.Select(item => item.CapturedFacts).ToImmutableArray());
             if (built.Plan is not { } plan) throw new DocumentContentException("Проверьте причину, страницы и параметры сохранения.");
-            var request = new DiskOutputRequest(Guid.NewGuid(), plan, destination.Destination, input.Collision);
+            var request = new DiskOutputRequest(operationId, plan, destination.Destination, input.Collision);
             var factsReader = new ArchiveDiskReleaseFacts(provider, content, admission, choices.Single(choice => choice.Id == input.Selected[0]).Origin, fresh,
                 choices.Where(choice => input.Selected.Contains(choice.Id)).ToDictionary(choice => choice.Id, choice => choice.Origin), prepared);
-            source = new(provider, request, factsReader, admission, leases, employeeId, machineName, input.Directory);
-            workflow = new(source, publisher, factsReader);
-            return await workflow.ExecuteAsync(request, deadline.Token).ConfigureAwait(false);
+            source = new(provider, request, factsReader, admission, leases, employeeId, machineName, input.Directory, diagnostics);
+            workflow = new(source, publisher, factsReader, logger: logger);
+            var result = await workflow.ExecuteAsync(request, deadline.Token).ConfigureAwait(false);
+            outcome = result.Items.Any(item => item.Publication.Status == DiskOutputStatus.Unknown) ? "Unconfirmed" : "Observed";
+            return result;
         }
-        finally { operation.Release(); }
+        catch (OperationCanceledException) { outcome = token.IsCancellationRequested ? "Cancelled" : "TimedOut"; throw; }
+        catch (Exception error)
+        {
+            try { NativeOutputDiagnosticEvents.Failed(diagnostics, operationId, NativeOutputDiagnosticStep.CaptureSource, error.GetType().Name, error); } catch { }
+            throw;
+        }
+        finally
+        {
+            operation.Release();
+            try { NativeOutputDiagnosticEvents.Ended(diagnostics, operationId, NativeOutputDiagnosticStep.CaptureSource, outcome, watch.ElapsedMilliseconds); } catch { }
+        }
     }
 
     /// <inheritdoc />

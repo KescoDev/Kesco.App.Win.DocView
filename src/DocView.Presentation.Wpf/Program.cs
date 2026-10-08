@@ -365,7 +365,8 @@ internal static class Program
         {
             var release = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database!), new SqlDocumentReleaseReasonProjector(database!),
                 new SqlArchiveDownloadAuditWriter(database!), logging.CreateLogger<DocumentReleaseAdmission>());
-            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, release, actor, Environment.MachineName, sqlCatalog);
+            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, release, actor, Environment.MachineName,
+                sqlCatalog, logger: logging.CreateLogger<DiskOutputWorkflow>());
             var outputModel = new ArchiveImageDiskOutputViewModel(output, origin, [.. ids], image, logging.CreateLogger<ArchiveImageDiskOutputViewModel>());
             return new(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>()) { Owner = owner };
         }
@@ -389,6 +390,43 @@ internal static class Program
         {
             Scanner = owner => NativeScannerDesktop.Create(owner, main!.NativeFeatureActor, nativeSave,
                 Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1")
+        };
+        string? nativePrinter = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINTER");
+        if (database is not null && !string.IsNullOrWhiteSpace(nativePrinter)) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            NativePrint = async (owner, origin, image, token) =>
+            {
+                int actor = main!.NativeFeatureActor;
+                bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
+                var adapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!), actor, nativePrinter, enabled);
+                var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database),
+                    new SqlDocumentReleaseReasonProjector(database), new SqlArchiveDownloadAuditWriter(database),
+                    logging.CreateLogger<DocumentReleaseAdmission>());
+                ArchivePrintPreparation? preparation = null;
+                try
+                {
+                    preparation = await ArchivePrintPreparation.OpenAsync(editingRuntime!.Artifacts, editingRuntime.Artifacts,
+                        editingRuntime.Artifacts, contentReader, propertyService!, admission, origin, image,
+                        new SqlPrintBusinessAudit(database), adapter, actor, Environment.MachineName, enabled, token,
+                        logging.CreateLogger<ArchivePrintPreparation>());
+                    var request = new PrintRequest(Guid.NewGuid(), actor, nativePrinter, 1, PrintOrientation.Auto,
+                        PrintScale.Fit, new(0, 0, 0, 0), true, [], preparation.Selection);
+                    string journalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "DocView", "NativePrint", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    await Task.Run(() => Directory.CreateDirectory(journalPath), token);
+                    var journal = new FileDeliveryAttemptStore(journalPath);
+                    token.ThrowIfCancellationRequested();
+                    var owned = preparation;
+                    return PrintFeatureFactory.Create(owner, request, journal, owned, adapter, releaseAdapter: async () =>
+                    { await adapter.DisposeAsync(); await owned.DisposeAsync(); });
+                }
+                catch
+                {
+                    await adapter.DisposeAsync();
+                    if (preparation is not null) await preparation.DisposeAsync();
+                    throw;
+                }
+            }
         };
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
@@ -425,7 +463,8 @@ internal static class Program
             var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
                 new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
             var output = new ArchiveImageDiskOutput(editingRuntime.Artifacts, contentReader, propertyService!, admission,
-                baseline.Properties.ActorId, Environment.MachineName, editing: preparation, editingOwners: editingRuntime.Owners);
+                baseline.Properties.ActorId, Environment.MachineName, editing: preparation, editingOwners: editingRuntime.Owners,
+                logger: logging.CreateLogger<DiskOutputWorkflow>());
             var outputModel = new ArchiveImageDiskOutputViewModel(output, key.Origin, [key.Image.DocumentId], key.Image.ImageId,
                 logging.CreateLogger<ArchiveImageDiskOutputViewModel>(), allowRelated: false);
             var window = new ArchiveImageOutputWindow(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>())

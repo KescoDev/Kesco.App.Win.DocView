@@ -289,3 +289,38 @@ business save, but its original overall cleanup receipt failed. The observed rem
 PID was the launcher's pre-existing conhost; it exits with the launcher. Guard now
 allows only that exact preflight host identity, not changed/reused identities or its
 children. 21 guard checks passed. Later AddToCurrent/editor runs passed full release.
+
+### Native selected-image Print and common diagnostics
+
+The main Send/Print command now captures the selected native archive image and
+opens A's real Print window through an awaited owned construction. Separate Print
+rights and original single-image LogPrint are required; Download authorization or
+LogSaveDisk cannot substitute. Preview is audit-free, uses the same native rendering
+and printer surface, and never submits. Submission requires explicit printer config
+and DOCVIEW_NATIVE_PRINT_ENABLED=1. Unknown submission/audit is not replayed
+(DIV-142). Current producer supports the selected image's full captured page order;
+EForm/template rendering and driver raster beyond the worker budget remain explicit
+capabilities to finish/test, not silently reduced output.
+
+50 focused Printing tests passed initially. Native-print-preview-third and
+native-print-logging-fourth passed real SQL selection of document37306/image417,
+TIFF raster preview, actual isolated printer catalog, disabled-send refusal,
+close/reopen and parent-close/child drain. Source unchanged, Print/Download audit
+deltas0, queue unchanged, own processes exited and private mutex returned.
+First harness failures (localized refusal text/menu readiness) are retained.
+No actual job/physical print accepted. The user deferred real EWS/mail/device/driver
+acceptance to the working test domain; implementation and available stand checks
+continue independently rather than inventing endpoint/hardware evidence.
+
+Common ILogger correlation now spans B13 queued Save/Recover/ContinueCompletion,
+confirmed receipts/native Temp stages, B14 capture/audit/marked bytes/publication,
+per-item skipped outcomes and retained cleanup/recovery. Unexpected errors supply
+safe exception stacks to the existing project-wide provider/mail collector.
+Production error HTML uses byte-identical legacy Kesco.Lib.Win.Log Letter.xslt;
+the SMTP pipeline/rate limits/default disabled stand configuration are unchanged.
+The final affected diagnostics/privacy/lifetime suite passed130, failed0/skipped0;
+focused format/verify and Release WPF/helpers build passed with0warnings/errors.
+Actual native preview JSONL contains the original operation IDs and closed stages.
+See docs/logging.md for event ranges and how to collect complete safe diagnostic
+chains. Logs are not server idempotency or proof of delivery/commit; journal and
+read-only reconciliation remain authoritative after lost responses.

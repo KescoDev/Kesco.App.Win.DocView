@@ -37,6 +37,26 @@ public sealed class ErrorEmailTests
         Assert.Contains("&lt;key&gt;", html); Assert.Contains("&lt;value&gt;", html);
     }
     [Fact]
+    public void SharedErrorLetterUsesLegacyLayoutAndSeparateSafeExceptionBlocks()
+    {
+        var state = SafeLogState.Create(new Dictionary<string, object?> { { "{OriginalFormat}", "Archive save failed" } }, new LoggerExternalScopeProvider(), null);
+        var report = ErrorEmailReport.Capture("DocView.Save", LogLevel.Error, new(2317), state,
+            new InvalidOperationException("secret provider message", new IOException("secret path and credentials")));
+        string html = report.ToHtml();
+        Assert.Contains("font-family: Verdana", html); Assert.Contains("#800000", html); Assert.Contains("#FFFFCC", html);
+        Assert.Contains("id=\"CommonInfo\"", html); Assert.Contains("id=\"trace\"", html); Assert.Contains("class=\"head\"", html);
+        Assert.Equal(2, report.Exceptions.Count); Assert.Contains(nameof(InvalidOperationException), html); Assert.Contains(nameof(IOException), html);
+        Assert.Contains("0x", html); Assert.DoesNotContain("secret", html);
+        Assert.StartsWith("Error [DocView]DocView.Save:", report.Subject);
+    }
+    [Fact]
+    public void LegacySubjectKeeps254CharacterBoundAndCannotInjectMailHeaders()
+    {
+        var report = new ErrorEmailReport(Guid.NewGuid(), DateTimeOffset.UtcNow, "DocView\r\nBcc: bad", LogLevel.Error, 1,
+            new string('A', 1000), new Dictionary<string, string>(), "");
+        Assert.Equal(254, report.Subject.Length); Assert.DoesNotContain('\r', report.Subject); Assert.DoesNotContain('\n', report.Subject);
+    }
+    [Fact]
     public async Task RepeatAndRateWindowsAdvanceOnlyOnEvents()
     {
         var transport = new RecordingTransport(); var clock = new ManualClock(); await using var queue = new ProductionErrorEmailQueue(transport, NullLogger.Instance, clock);

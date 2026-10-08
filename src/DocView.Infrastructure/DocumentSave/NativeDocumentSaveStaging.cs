@@ -2,6 +2,7 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace DocView.Infrastructure;
 
@@ -16,6 +17,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
     private readonly IDocumentSaveJournal journal;
     private readonly EditingWorkerTransport transport;
     private readonly int actorId;
+    private readonly ILogger<NativeDocumentSaveStaging> logger;
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
@@ -28,7 +30,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         this.journal = journal ?? throw new ArgumentNullException(nameof(journal));
         if (actorId <= 0) throw new ArgumentOutOfRangeException(nameof(actorId));
         if (!Path.IsPathFullyQualified(workerExecutable)) throw new ArgumentException("A trusted worker is required.");
-        this.actorId = actorId; transport = new(workerExecutable, logger ?? throw new ArgumentNullException(nameof(logger)));
+        this.actorId = actorId; this.logger = logger ?? throw new ArgumentNullException(nameof(logger)); transport = new(workerExecutable, logger);
     }
 
     /// <inheritdoc />
@@ -45,7 +47,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
             var receipt = await transport.NativeArchiveStageAsync(new(artifacts.PrivateRoot, Root(archive), archiveId,
                 "Copy", operationId, descriptor), ct).ConfigureAwait(false);
             return new DocumentSaveStage(receipt.StageToken, archiveId, artifact);
-        }, token);
+        }, token, operationId, NativeSaveDiagnosticStep.StageTemp);
 
     /// <inheritdoc />
     public Task VerifyAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token) => RunAsync(async ct =>
@@ -59,7 +61,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
             "Read", operationId, Describe(stage.Artifact)), ct).ConfigureAwait(false);
         if (receipt.StageToken != stage.Token) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         return true;
-    }, token);
+    }, token, operationId, NativeSaveDiagnosticStep.VerifyTemp);
 
     /// <summary>Independently reads the real ID-addressed native file and compares its exact bytes with original sealed evidence.</summary>
     /// <remarks>Archive is a fresh authorized SQL observation. Worker checks native ledger kind/root/token and original
@@ -75,7 +77,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
             "Inspect", entry.OperationId, Describe(entry.Artifact), ImageId: entry.Identities.ImageId), ct).ConfigureAwait(false);
         if (receipt.StageToken != entry.StageToken) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         return true;
-    }, token);
+    }, token, entry.OperationId, NativeSaveDiagnosticStep.InspectCanonical);
 
     /// <summary>Deletes only the original owned Temp entry; server canonical files are never cleanup targets.</summary>
     /// <remarks>Current root must match original sealed ledger. Changed/partial native file is retained. SQL loss or
@@ -91,7 +93,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         await transport.NativeArchiveStageAsync(new(artifacts.PrivateRoot, Root(archive), archiveId, "Delete", operationId), ct).ConfigureAwait(false);
         await artifacts.ReleaseAsync(operationId, ct).ConfigureAwait(false);
         return true;
-    }, token);
+    }, token, operationId, NativeSaveDiagnosticStep.ReleaseOwned);
 
     private async Task<DocumentSaveJournalEntry> OriginalEntryAsync(Guid operationId, CancellationToken token)
     {
@@ -115,16 +117,24 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         return new(artifact.Token, artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.Pages, artifact.Bytes, artifact.Sha256);
     }
 
-    private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken token)
+    private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken token,
+        Guid operationId, NativeSaveDiagnosticStep step)
     {
+        using var correlation = DiagnosticOperationScope.Begin(logger, operationId);
+        var watch = Stopwatch.StartNew(); string outcome = "Failed";
+        try { NativeSaveDiagnosticEvents.Started(logger, operationId, step); } catch { }
         if (Interlocked.Increment(ref waiting) > 17) { Interlocked.Decrement(ref waiting); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         bool entered = false;
-        try { await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true; return await operation(linked.Token).ConfigureAwait(false); }
+        try
+        {
+            await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
+            var result = await operation(linked.Token).ConfigureAwait(false); outcome = "Completed"; return result;
+        }
         catch (PrivateArchiveStageException error)
         {
-            throw new DocumentSaveOperationException(error.Code switch
+            var issue = error.Code switch
             {
                 "AccessDenied" => DocumentSaveIssue.Denied,
                 "Conflict" => DocumentSaveIssue.Conflict,
@@ -132,9 +142,24 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
                 "IntegrityViolation" => DocumentSaveIssue.InvalidReceipt,
                 "Incomplete" => DocumentSaveIssue.ReconciliationRequired,
                 _ => DocumentSaveIssue.DependencyFailed
-            });
+            };
+            outcome = "Refused";
+            try { NativeSaveDiagnosticEvents.Refused(logger, operationId, step, issue); } catch { }
+            throw new DocumentSaveOperationException(issue);
         }
-        catch (ArgumentException) { throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable); }
-        finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }
+        catch (ArgumentException) { outcome = "InvalidConfiguration"; throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable); }
+        catch (OperationCanceledException) { outcome = deadline.IsCancellationRequested ? "TimedOut" : "Cancelled"; throw; }
+        catch (DocumentSaveOperationException error)
+        {
+            outcome = "Refused"; try { NativeSaveDiagnosticEvents.Refused(logger, operationId, step, error.Issue); } catch { }
+            throw;
+        }
+        catch (Exception error)
+        { try { NativeSaveDiagnosticEvents.Failed(logger, operationId, step, error.GetType().Name, error); } catch { } throw; }
+        finally
+        {
+            if (entered) gate.Release(); Interlocked.Decrement(ref waiting);
+            try { NativeSaveDiagnosticEvents.Ended(logger, operationId, step, outcome, watch.ElapsedMilliseconds); } catch { }
+        }
     }
 }

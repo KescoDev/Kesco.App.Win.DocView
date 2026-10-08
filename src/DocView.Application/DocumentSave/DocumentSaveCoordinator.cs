@@ -120,10 +120,24 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     {
         await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
         {
+            using var correlation = DiagnosticOperationScope.Begin(logger, job.Id);
+            try
+            {
+                DocumentSaveDiagnosticEvents.Started(logger, job.Id, job.Request is not null ? "Save" :
+                job.Continuation is not null ? "ContinueCompletion" : "Recover", job.Request?.Intent.Mode.ToString() ?? "FromJournal");
+            }
+            catch { }
             var remaining = timeout - Stopwatch.GetElapsedTime(job.AcceptedAt);
             if (remaining <= TimeSpan.Zero)
             {
-                job.Completion.TrySetResult(Unobserved(job, DocumentSaveIssue.TimedOut));
+                var expired = Unobserved(job, DocumentSaveIssue.TimedOut);
+                try
+                {
+                    DocumentSaveDiagnosticEvents.Ended(logger, job.Id, expired.Outcome, expired.Issue,
+                    (long)Stopwatch.GetElapsedTime(job.AcceptedAt).TotalMilliseconds);
+                }
+                catch { }
+                job.Completion.TrySetResult(expired);
                 continue;
             }
             using var deadline = new CancellationTokenSource(remaining);
@@ -316,7 +330,13 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     {
         next = next with { Revision = checked(before.Revision + 1) }; DocumentSaveJournalRules.ValidateTransition(before, next);
         await journal.WriteAsync(next, before.Revision, token).ConfigureAwait(false);
-        try { DocumentSaveDiagnosticEvents.Phase(logger, next.OperationId, next.Phase); } catch { }
+        try
+        {
+            DocumentSaveDiagnosticEvents.Phase(logger, next.OperationId, next.Phase);
+            DocumentSaveDiagnosticEvents.Receipt(logger, next.OperationId, next.Phase, next.ArchiveId,
+                next.Identities?.DocumentId ?? 0, next.Identities?.ImageId ?? 0, (int)next.Completed, (int)next.Required);
+        }
+        catch { }
         return next;
     }
 
@@ -355,7 +375,13 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     /// <summary>Reports only fixed phase/type diagnostics; sink failure cannot change save ownership or its original result.</summary>
     private void DiagnosticFailure(Guid id, DocumentSavePhase phase, Exception error)
     {
-        try { DocumentSaveDiagnosticEvents.Failure(logger, id, phase, error.GetType().Name); } catch { }
+        try
+        {
+            if (error is OperationCanceledException or DocumentSaveOperationException)
+                DocumentSaveDiagnosticEvents.Failure(logger, id, phase, error.GetType().Name, error);
+            else DocumentSaveDiagnosticEvents.Unexpected(logger, id, phase, error.GetType().Name, error);
+        }
+        catch { }
     }
 
     /// <summary>Maps recorded evidence without inventing IDs or completing missing required steps.</summary>

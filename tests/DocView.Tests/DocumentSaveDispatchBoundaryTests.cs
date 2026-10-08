@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using DocView.Application;
 using DocView.Domain;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Tests;
 
@@ -119,15 +120,17 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
     {
         public bool CancelDispatch, HoldDispatch, RejectSecondAdmission, FailRelease;
         public int Dispatches, Preparations, Releases, Finalizations, Admissions;
+        public Action<string>? Observe;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private DocumentSaveJournalEntry? entry;
         private readonly DocumentSaveArtifact artifact = new(Guid.NewGuid(), EditingOutputFormat.Pdf, 1, 128, new string('A', 64));
-        public DocumentSaveCoordinator Coordinator() => new(this, this, this, this, this, this, this, NullLogger<DocumentSaveCoordinator>.Instance);
+        public DocumentSaveCoordinator Coordinator(ILogger<DocumentSaveCoordinator>? logger = null) =>
+            new(this, this, this, this, this, this, this, logger ?? NullLogger<DocumentSaveCoordinator>.Instance);
         public Task<DocumentSaveAdmission> CheckAsync(DocumentSaveRequest request, CancellationToken token)
         { Admissions++; return Task.FromResult(new DocumentSaveAdmission(RejectSecondAdmission && Admissions > 1 ? DocumentSaveIssue.Denied : DocumentSaveIssue.None, true, false, [], DocumentSaveBackend.NativeArchive)); }
         public Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token)
-        { Preparations++; return Task.FromResult(artifact); }
+        { Observe?.Invoke("Prepare"); Preparations++; return Task.FromResult(artifact); }
         public Task ReleaseAsync(Guid operationId, CancellationToken token) { Releases++; if (FailRelease) throw new IOException("Injected cleanup refusal."); return Task.CompletedTask; }
         public Task<DocumentSaveStage> StageAsync(Guid operationId, int archiveId, DocumentSaveArtifact value, CancellationToken token) => Task.FromResult(new DocumentSaveStage(Guid.NewGuid(), archiveId, value));
         public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => Task.FromResult(entry);
@@ -140,6 +143,7 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
         }
         public async Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage, CancellationToken token)
         {
+            Observe?.Invoke("Dispatch");
             Dispatches++; Entered.TrySetResult();
             Assert.Equal(DocumentSavePhase.DispatchIntent, entry!.Phase);
             if (HoldDispatch) await Release.Task;

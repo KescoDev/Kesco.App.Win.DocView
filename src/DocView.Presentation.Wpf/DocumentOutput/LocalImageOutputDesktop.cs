@@ -26,7 +26,7 @@ internal sealed class LocalImageOutputDesktop : ILocalImageDiskOutputInteraction
         artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing", "DiskOutput"),
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
             logging.CreateLogger<ProcessEditingArtifactProvider>());
-        Output = new(artifacts, publisher);
+        Output = new(artifacts, publisher, logging.CreateLogger<DiskOutputWorkflow>());
     }
     public Task<LocalImageDiskOutputImport?> PickSourceAsync(CancellationToken token)
     {

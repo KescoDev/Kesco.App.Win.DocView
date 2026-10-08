@@ -9,4 +9,5 @@ namespace DocView.Presentation.Wpf;
 internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Func<Window, Window>? Print = null,
     Func<Window, Window>? Incoming = null, Func<Window, Window>? Fax = null, Func<Window, Window>? MailHistory = null,
     Func<Window, Window>? Scanner = null,
-    Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? IncomingAdd = null);
+    Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? IncomingAdd = null,
+    Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, CancellationToken, Task<Window>>? NativePrint = null);

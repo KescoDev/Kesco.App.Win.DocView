@@ -228,7 +228,8 @@ internal sealed partial class MainWindow
         Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null ? null : () => OpenFeatureAsync("Fax", featureEntries.Fax));
         Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
         Item(go, "Сканировать с устройства…", "Menu.Scanner", featureEntries?.Scanner is null ? null : () => OpenFeatureAsync("Scanner", featureEntries.Scanner));
-        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print", featureEntries?.Print is null ? null : () => OpenFeatureAsync("Print", featureEntries.Print));
+        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print",
+            featureEntries?.Print is null && featureEntries?.NativePrint is null ? null : OpenNativePrintAsync);
         Item(send, "сообщение сотруднику…", "Archive.SendMessage", OpenSendAsync, sendMessage);
         Item(send, "выделенные документы по эл.почте…", "Menu.Email", featureEntries?.Mail is null ? null : () => OpenFeatureAsync("Mail", featureEntries.Mail));
         Item(send, "переписка по изображению…", "Menu.MailHistory", featureEntries?.MailHistory is null ? null : () => OpenFeatureAsync("MailHistory", featureEntries.MailHistory));

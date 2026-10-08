@@ -127,7 +127,18 @@ Host/Port/Security/From/To. Разрешены `StartTls` (обычно 587) и 
 `DOCVIEW_ERROR_MAIL_PASSWORD`; значения не попадают в JSON/логи. Если оба отсутствуют,
 возможен настроенный оператором TLS relay без аутентификации. Неполная пара — ошибка.
 
-HTML содержит ReportId, UTC, версию, экземпляр/процесс, категорию, уровень,
+HTML формируется исходным `Kesco.Lib.Win.Log/Letter.xslt`, встроенным как
+`DocView.LegacyErrorLetter.xslt`: Verdana, бордовые заголовки, CommonInfo,
+отдельная таблица каждой причины и жёлтые блоки полного стека. Источник —
+`docView_old/Kesco.Lib.Win.Log/Letter.xslt`, SHA-256
+`B80D4C56DFA1AB0A82C8069D498A27C3191CE9F5DB42D49D471D22E8FF18D32F`.
+Subject сохраняет legacy `Error [DocView]component:message` (Critical имеет
+отдельный префикс), удаляет управляющие символы и ограничен 254 символами.
+Применяется только встроенный доверенный XSLT без script/document()/внешнего
+resolver. Это общий формат всех категорий проекта, через существующий provider
+и SMTP transport, без отдельного сборщика B13/B14.
+
+Письмо содержит ReportId, UTC, версию, экземпляр/процесс, категорию, уровень,
 EventId, безопасный шаблон/context и **полные method stacks всех inner exceptions**.
 Каждое значение HTML-encoded; без скриптов, внешних изображений, вложений, документов
 или копий файлов журналов. Raw exception.Message/Data и source file paths исключены:
@@ -135,6 +146,40 @@ EventId, безопасный шаблон/context и **полные method stac
 не усечение стека. Если exception не передан, отчёт явно помечает стек точки
 логирования; места обработки исключений передают объект через общий provider.
 Отчёт более 256 KiB/256 исключений отвергается с локальным предупреждением.
+
+## Корреляция Save и archive output
+
+`DiagnosticOperationScope` в Application переносит исходный `OperationId` через
+await в уже существующий ILogger pipeline. Запись или ошибка sink не меняет
+исход операции и владение cleanup. Поля содержат только проверенные GUID,
+числовые IDs реально подтверждённых объектов и закрытые коды этапов/результатов.
+GUID `ItemId` — идентификатор элемента плана, не EWS ItemId.
+
+| События | Наблюдение |
+| --- | --- |
+| 2301–2303, 2317–2319 | durable Save phase, исход/отказ/неожиданная ошибка, действие Save/Recover/ContinueCompletion, подтверждённые archive/document/image IDs и completion flags |
+| 2340–2347 | Download batch, source/destination preparation, последняя проверка прав, publication, cleanup, результаты каждого элемента включая пропущенные, recovery с исходным OperationId |
+| 2360–2363 | native StageTemp/VerifyTemp/InspectCanonical/ReleaseOwned, длительность/отмена/отказ и безопасная причина |
+| 2370–2374 | native capture, оригинальный Download audit с actual LogId, marked output, Print review/preview/prepare/render и отказ |
+
+Неожиданные исключения передаются общему provider объектом: в локальном журнале
+безопасные type/HResult/method frames; в production письме полная цепочка safe
+method stacks. Raw Message/Data, SQL, адреса/URL, имена, пути, причины выдачи,
+контент документов/писем не записываются даже при Debug.
+
+Для отладки включать `--log-level Information` (при необходимости `Debug`) и
+`--log-directory <absolute local directory>`. Нужна полная цепочка JSONL за
+проблемный запуск, а не последняя строка: отбирать по ApplicationInstanceId,
+ProcessId и OperationId, затем вложенному DatabaseOperationId. Уровень Warning
+скрывает последовательность успешных фаз. Проверять также dropped/write-failure
+счётчики: отсутствие строки при потерях не означает отсутствие действия.
+
+Лог не заменяет durable journal, read-only reconciliation и фактическую проверку
+серверного/файлового результата. После lost reply статус Unknown сохраняется;
+одна строка dispatch не доказывает commit, получение письма или физическую печать.
+Реальные EWS/SMTP и оборудование проверяются в рабочем тестовом домене по решению
+пользователя; здесь выполнены mock transport/privacy tests и native Print preview
+без отправки/изменения бизнес-аудита.
 
 Повтор категории/EventId/шаблона/типа исключения подавляется на 10 минут,
 всего допускается три отчёта в минуту. Обе проверки событийные, без polling/timer.

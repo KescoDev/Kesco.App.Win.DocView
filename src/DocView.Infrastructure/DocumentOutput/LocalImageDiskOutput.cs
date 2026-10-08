@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
@@ -14,6 +15,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
     private sealed record Source(IEditingArtifactLease Lease, OutputSelectionItem Item);
     private readonly ProcessEditingArtifactProvider provider;
     private readonly LocalDiskOutputPublisher publisher;
+    private readonly ILogger<DiskOutputWorkflow>? logger;
     private readonly Dictionary<Guid, Source> sources = [];
     private readonly List<IEditingArtifactLease> outputs = [];
     private readonly SemaphoreSlim operation = new(1, 1);
@@ -24,10 +26,12 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
     private volatile bool closing;
 
     /// <summary>Borrows existing technical owners without opening a path, starting a job or acquiring permission.</summary>
-    public LocalImageDiskOutput(ProcessEditingArtifactProvider provider, LocalDiskOutputPublisher publisher)
+    public LocalImageDiskOutput(ProcessEditingArtifactProvider provider, LocalDiskOutputPublisher publisher,
+        ILogger<DiskOutputWorkflow>? logger = null)
     {
         this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
         this.publisher = publisher ?? throw new ArgumentNullException(nameof(publisher));
+        this.logger = logger;
     }
 
     /// <inheritdoc />
@@ -95,7 +99,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
                     descriptor.Validate(); descriptors.Add(item.ReviewedFacts.ItemId, descriptor);
                 }
                 var finished = new FinishedLocalDiskOutputSource(provider, request, descriptors);
-                workflow = new(finished, publisher, this);
+                workflow = new(finished, publisher, this, logger: logger);
                 lastBatch = await workflow.ExecuteAsync(request, deadline.Token).ConfigureAwait(false);
                 unconfirmed = lastBatch.Items.Any(item => item.Publication.Status == DiskOutputStatus.Unknown);
                 var clean = await CleanupAsync().ConfigureAwait(false);

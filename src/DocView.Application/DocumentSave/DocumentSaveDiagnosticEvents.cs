@@ -16,7 +16,18 @@ internal static partial class DocumentSaveDiagnosticEvents
         DocumentSaveIssue issueCode, long elapsedMs);
     /// <summary>Reports safe dependency type/step only; the owner retains uncertain evidence.</summary>
     [LoggerMessage(2303, LogLevel.Warning, "Archive save {OperationId} dependency failed at {Step}; type {ExceptionType}")]
-    internal static partial void Failure(ILogger logger, Guid operationId, DocumentSavePhase step, string exceptionType);
+    internal static partial void Failure(ILogger logger, Guid operationId, DocumentSavePhase step, string exceptionType, Exception exception);
+
+    /// <summary>Unexpected dependency fault enters the common support queue with safe full exception stacks.</summary>
+    [LoggerMessage(2317, LogLevel.Error, "Archive save {OperationId} failed at {Step}; type {ExceptionType}")]
+    internal static partial void Unexpected(ILogger logger, Guid operationId, DocumentSavePhase step, string exceptionType, Exception exception);
+    /// <summary>Records the invocation kind before dispatch/recovery reads, including queued timeout.</summary>
+    [LoggerMessage(2318, LogLevel.Information, "Archive save {OperationId} started {Action}; mode {Mode}")]
+    internal static partial void Started(ILogger logger, Guid operationId, string action, string mode);
+    /// <summary>Actual confirmed native identities and required/completed groups, without paths/requisites or audit contents.</summary>
+    [LoggerMessage(2319, LogLevel.Information, "Archive save {OperationId} receipt at {Step}; archive {ArchiveId}; document {DocumentId}; image {ImageId}; completed {Completed}; required {RequestedCount}")]
+    internal static partial void Receipt(ILogger logger, Guid operationId, DocumentSavePhase step, int archiveId, int documentId,
+        int imageId, int completed, int requestedCount);
     /// <summary>Reports only closed creation-review outcome and duration, never requisites or selected persons.</summary>
     [LoggerMessage(2304, LogLevel.Information, "New document review {OperationId} ended {Outcome}; elapsed {ElapsedMs} ms")]
     internal static partial void CreationReviewed(ILogger logger, Guid operationId, string outcome, long elapsedMs);
