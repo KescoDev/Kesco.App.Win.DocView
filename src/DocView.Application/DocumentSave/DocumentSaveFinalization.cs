@@ -85,6 +85,7 @@ public sealed class DocumentSaveFinalization(IDocumentSaveFinalizationStore stor
         if (Interlocked.Increment(ref waiting) > 17)
         { Interlocked.Decrement(ref waiting); throw new DocumentSaveFinalizationException(completed, DocumentSaveIssue.Busy); }
         bool entered = false; var watch = Stopwatch.StartNew(); var issue = DocumentSaveIssue.None;
+        using var correlation = DiagnosticOperationScope.Begin(logger, request.OperationId);
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var current = content.Properties;
@@ -119,7 +120,8 @@ public sealed class DocumentSaveFinalization(IDocumentSaveFinalizationStore stor
             issue = error is DocumentSaveOperationException known ? known.Issue :
                 token.IsCancellationRequested ? DocumentSaveIssue.Cancelled : deadline.IsCancellationRequested ?
                 DocumentSaveIssue.TimedOut : error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed;
-            try { DocumentSaveDiagnosticEvents.FinalizationFailure(logger, request.OperationId, completed, error.GetType().Name); } catch { }
+            try { DocumentSaveDiagnosticEvents.FinalizationFailure(logger, request.OperationId, completed, error.GetType().Name, error); } catch { }
+            DocumentSaveDiagnosticEvents.UnexpectedDependency(logger, request.OperationId, "Finalization", error);
             throw new DocumentSaveFinalizationException(completed, issue);
         }
         finally

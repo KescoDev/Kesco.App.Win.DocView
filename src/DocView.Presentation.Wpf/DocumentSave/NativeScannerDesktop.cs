@@ -4,16 +4,17 @@ using System.Windows;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Owns the scanner adapter and lends a completed ordered batch to native B13 review, without source deletion.</summary>
 internal static class NativeScannerDesktop
 {
-    internal static Window Create(Window parent, int actor, NativeDocumentSaveDesktop save, bool captureEnabled)
+    internal static Window Create(Window parent, int actor, NativeDocumentSaveDesktop save, bool captureEnabled, ILoggerFactory? logging = null)
     {
         if (actor <= 0) throw new DeliveryRefusalException(DeliveryIssue.Denied);
-        var adapter = new IsolatedWiaScanner(new NativePrintProcess(Environment.ProcessPath!), captureEnabled);
+        var adapter = new IsolatedWiaScanner(new NativePrintProcess(Environment.ProcessPath!, logging?.CreateLogger<NativePrintProcess>()), captureEnabled);
         ScannerWindow? window = null;
         window = AcquisitionFeatureFactory.CreateScanner(parent, adapter, ReviewAsync, adapter.DisposeAsync);
         return window;

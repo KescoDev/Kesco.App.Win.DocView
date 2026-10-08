@@ -15,6 +15,12 @@ public sealed class DiagnosticOperationScope : IDisposable
         try { return new(logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = operationId })); }
         catch { return new(null); }
     }
+    /// <summary>Adds an internal dependency-request GUID without replacing the parent business OperationId.</summary>
+    public static DiagnosticOperationScope BeginRequest(ILogger logger, Guid requestId)
+    {
+        try { return new(logger.BeginScope(new Dictionary<string, object> { ["RequestId"] = requestId })); }
+        catch { return new(null); }
+    }
     /// <inheritdoc />
     public void Dispose() { try { scope?.Dispose(); } catch { } }
 }

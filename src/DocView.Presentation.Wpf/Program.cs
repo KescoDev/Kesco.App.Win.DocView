@@ -389,7 +389,7 @@ internal static class Program
         if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
         {
             Scanner = owner => NativeScannerDesktop.Create(owner, main!.NativeFeatureActor, nativeSave,
-                Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1")
+                Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1", logging)
         };
         string? nativePrinter = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINTER");
         string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");
@@ -411,7 +411,7 @@ internal static class Program
             {
                 int actor = main!.NativeFeatureActor;
                 bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
-                var adapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!), actor, nativePrinter, enabled);
+                var adapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
                 var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database),
                     new SqlDocumentReleaseReasonProjector(database), new SqlArchiveDownloadAuditWriter(database),
                     logging.CreateLogger<DocumentReleaseAdmission>());

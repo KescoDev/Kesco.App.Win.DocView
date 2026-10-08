@@ -56,6 +56,7 @@ public sealed class DocumentSavePreferencesService(IDocumentSavePreferencesStore
         catch (Exception error)
         {
             try { DocumentSaveDiagnosticEvents.PreferencesFailure(logger, operationId, error.GetType().Name); } catch { }
+            DocumentSaveDiagnosticEvents.UnexpectedDependency(logger, operationId, "Preferences", error);
             throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
         }
         finally

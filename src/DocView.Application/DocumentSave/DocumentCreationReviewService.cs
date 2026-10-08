@@ -130,6 +130,7 @@ public sealed class DocumentCreationReviewService
         catch (Exception error)
         {
             try { DocumentSaveDiagnosticEvents.CreationFailure(logger, operationId, error.GetType().Name); } catch { }
+            DocumentSaveDiagnosticEvents.UnexpectedDependency(logger, operationId, "CreationReview", error);
             throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
         }
         finally

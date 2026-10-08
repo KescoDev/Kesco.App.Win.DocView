@@ -257,3 +257,17 @@ Source names, folder paths, sender/recipient defaults and document hashes are no
 diagnostic fields. CaptureService logs actual unexpected causes before translating
 them to its closed application issue. Information level is sufficient to locate
 capture/preparation/release failure; a phase log does not establish DB commit.
+
+Events2320 and2313/2316 retain safe actual causes for creation/default reads,
+required finalization and optional follow-ups. Unexpected faults enter Error/support
+mail before conversion to closed application issues; expected refusal/cancel stays
+Warning. Confirmed native IDs and completed groups remain on the original receipt.
+
+NativePrintProcess has an additive optional ILogger argument. Production Print/WIA
+composition passes the common factory. Events2410–2413 show internal RequestId,
+original Intent/OperationId, closed driver stage/issue, numeric HRESULT/job ID and
+elapsed time, including actual transport/owned cleanup cause before conversion.
+No printer/device label, executable/pipe/source path or command payload is logged.
+Numeric JobId is an explicitly reviewed spooler identifier; it proves neither
+physical printing nor UDC completion. Existing dispatch/cancel/cleanup semantics
+and bounded isolated STA worker remain unchanged.

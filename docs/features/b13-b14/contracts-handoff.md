@@ -471,3 +471,11 @@ Native fax view reuse is functional composition only; FaxWindow layout untouched
 Pinned operation recovery never recaptures a file or submits Save a second time.
 Native unsaved-fax Mail/telephony producers and durable UDC binding remain separate
 work; these callbacks are not falsely enabled by visibility or a filename.
+
+Under the user's common logging scope NativePrintProcess adds a final optional
+ILogger<NativePrintProcess> argument; existing callers keep NullLogger behavior.
+No A consumer/driver behavior is changed. Program and the B-owned scanner wrapper
+pass the common logger; safe transport/cleanup causes are recorded before existing
+closed refusal/Unknown conversion. Dependency RequestId scope preserves its parent
+OperationId. Post-commit finalization/follow-up diagnostics retain confirmed masks
+and actual safe causes, with no SQL retry or optional-action replay.

@@ -177,5 +177,35 @@
                                 "NativeUiSave":  "NOT_RUN: authorized folder count 0, fax count 0",
                                 "ExternalAcceptance":  "USER_DEFERRED: EWS/mail/telephony/devices/drivers",
                                 "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
-                            }
+                            },
+    "PostCommitDeviceDiagnostics":  {
+                                        "Status":  "IN_PROGRESS",
+                                        "Tests":  {
+                                                      "Receipt":  "native-device-postcommit-final.trx",
+                                                      "Passed":  67,
+                                                      "Failed":  0,
+                                                      "Skipped":  0
+                                                  },
+                                        "Gui":  {
+                                                    "Receipt":  "native-print-logging-fifth",
+                                                    "Pass":  true,
+                                                    "PhysicalSubmission":  false,
+                                                    "AuditDeltas":  0,
+                                                    "OriginalPreserved":  true,
+                                                    "OwnedExit":  true,
+                                                    "PrivateMutexReturned":  true,
+                                                    "SharedLock":  false,
+                                                    "Reusable":  true,
+                                                    "Source":  "Working tree under 2e5837b with built logging changes"
+                                                },
+                                        "Events":  [
+                                                       2320,
+                                                       2410,
+                                                       2411,
+                                                       2412,
+                                                       2413
+                                                   ],
+                                        "ActualCauses":  "Safe stack/HResult before closed issue conversion",
+                                        "ExternalAcceptance":  "USER_DEFERRED"
+                                    }
 }

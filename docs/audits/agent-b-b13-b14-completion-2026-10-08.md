@@ -127,3 +127,16 @@ tests no longer assume a workspace was created. Focused format/verify and Releas
 WPF/helpers build passed0warnings/errors. Read-only stand query: authorized fax
 folder count0, fax count0; no native fax UI/save or telephony PASS is claimed.
 Native fax Mail/telephony/UDC and other remaining B branches still IN_PROGRESS.
+
+Additional common diagnostics: native-device-postcommit-final.trx67pass0fail0skip
+(overlaps60/previous runs). Native finalized-person prefix survives later association
+failure, original confirmed content/IDs retained; unexpected actual cause is safely
+recorded before closed issue translation and expected denial emits no support Error.
+NativePrintProcess/WIA composition now logs actual transport/cleanup cause, driver
+stage/HRESULT/numeric job and dependency RequestId under original business scope.
+Native GUI native-print-logging-fifth PASS with disabled submission, no audit delta,
+original unchanged, actual app/child exit, PrivateInvocation/SharedLock=false,
+MutexReturned=true/ReusableStand=true; STAND_RELEASED. Receipt source is working tree
+under2e5837b with built logging changes, not a final-SHA replay claim. Focused format,
+verify and Release WPF/helpers build passed0warnings/errors. No EWS/SMTP/device send.
+Package remains IN_PROGRESS; external acceptance remains separately USER_DEFERRED.

@@ -381,3 +381,18 @@ WPF/helpers Release build and focused format/verify passed, no warnings/errors.
 Current native SQL stand has no fax folders/rows, so no native fax UI/save receipt
 is claimed. Actual EWS/telephony/device acceptance remains USER_DEFERRED. Package
 stays IN_PROGRESS for the other native branches and specific remaining contracts.
+
+Post-commit/device diagnostics checkpoint: native-device-postcommit-final.trx
+passed67/failed0/skipped0. It includes lost-response/recovery, safe full cause
+stacks/privacy, actual missing-worker launch and confirmed-person prefix followed
+by failed fax association; expected denial does not generate Error/support mail.
+NativePrintProcess transport/cleanup causes no longer disappear in closed-result
+translation. Native selected Print preview rerun native-print-logging-fifth PASS:
+actual catalog/raster/reopen and parent close, audit deltas0, originals unchanged,
+actual owned exit and reusable private mutex release. Physical submit disabled.
+Source for this receipt is the working tree under2e5837b with the exact built
+logging changes, not an assertion of testing a later committed SHA. Release/helper
+build, focused format/verify passed. Native continuation assignment currently
+authorizes the optional port on standalone only; native restart remains read-only
+without original protected requisites and independently proven group authority.
+No new native retry workflow was introduced to hide this remaining contract gate.
