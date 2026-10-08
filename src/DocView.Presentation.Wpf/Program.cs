@@ -392,6 +392,19 @@ internal static class Program
                 Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1")
         };
         string? nativePrinter = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINTER");
+        string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");
+        string? faxOutSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_OUT_FOLDER_ID");
+        int faxIn = NativeFaxFolder(faxInSetting), faxOut = NativeFaxFolder(faxOutSetting);
+        if (database is not null && nativeSave is not null && (faxIn > 0 || faxOut > 0)) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            NativeFaxIncoming = faxIn > 0,
+            NativeFaxOutgoing = faxOut > 0,
+            NativeFax = (owner, direction, token) => NativeFaxDesktop.CreateAsync(owner, main!.NativeFeatureActor,
+                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token)
+        };
+        static int NativeFaxFolder(string? setting) => string.IsNullOrWhiteSpace(setting) ? 0 :
+            int.TryParse(setting, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int folder) && folder > 0
+                ? folder : throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         if (database is not null && !string.IsNullOrWhiteSpace(nativePrinter)) nativeFeatures = (nativeFeatures ?? new()) with
         {
             NativePrint = async (owner, origin, image, token) =>

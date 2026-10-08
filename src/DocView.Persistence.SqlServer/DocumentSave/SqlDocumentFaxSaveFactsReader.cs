@@ -31,7 +31,7 @@ public sealed class SqlDocumentFaxSaveFactsReader(IDatabaseExecutor database) : 
                   WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
                 SELECT TOP(2) f.КодФакса AS FaxId,f.КодПапкиФаксов AS FolderId,f.Direction,
                   f.ВремяКонцаПередачи AS TransferEndedAt,f.АдресОтправителя AS SenderAddress,
-                  i.КодИзображенияДокумента AS AssociatedImageId
+                  i.КодИзображенияДокумента AS AssociatedImageId,f.FileName AS SourceFileName
                 FROM vwФаксы f LEFT JOIN Факсы_ИзображенияДокументов i ON i.КодФакса=f.КодФакса
                 WHERE f.КодФакса=@ID;
                 """, new { ID = fax.FaxId, ActorId = actorId }, token).ConfigureAwait(false);
@@ -76,11 +76,12 @@ public sealed class SqlDocumentFaxSaveFactsReader(IDatabaseExecutor database) : 
     private static DocumentFaxSaveFacts Create(DocumentReadContext origin, int actorId, DocumentSaveFax fax,
         FaxRow row, string address, PersonRow? sender, PersonRow? recipient) =>
         new(origin, actorId, fax, row.FolderId, row.TransferEndedAt, row.AssociatedImageId, address,
-            sender?.PersonId ?? 0, sender?.Name ?? string.Empty, recipient?.PersonId ?? 0, recipient?.Name ?? string.Empty);
+            sender?.PersonId ?? 0, sender?.Name ?? string.Empty, recipient?.PersonId ?? 0, recipient?.Name ?? string.Empty)
+        { SourceFileName = row.SourceFileName ?? "" };
 
     /// <summary>Minimal original row; file names and transport metadata are not content authority.</summary>
     private sealed record FaxRow(int FaxId, int FolderId, int Direction, DateTime? TransferEndedAt,
-        string? SenderAddress, int? AssociatedImageId);
+        string? SenderAddress, int? AssociatedImageId, string? SourceFileName);
 
     /// <summary>Private person defaults for the editable requisites draft; not diagnostics or journal data.</summary>
     private sealed record PersonRow(int PersonId, string? Name);

@@ -452,3 +452,22 @@ By the user's project-wide logging instruction EwsMailboxClient also has a final
 optional ILogger argument; default NullLogger preserves existing callers/protocol.
 Typed HTTP/protocol/stream failure events feed the common provider. No consumer
 business flow, SQL pattern, retry policy or SOAP payload contract is changed.
+
+Native fax shared integration now binds Program/MainWindow incoming/outgoing menu
+to actual SqlNativeFaxAccess/SqlFaxWorkspaceStore and DirectoryFaxFileLocator.
+Configure DOCVIEW_FAX_IN_FOLDER_ID / DOCVIEW_FAX_OUT_FOLDER_ID with actual positive
+IDs from the authorized original view. Roots come only from that view, including
+SID-dependent roles21/102 for incoming; filesystem and actual SQL write ACLs remain
+independent. No sysadmin-derived grant or fabricated fax/archive identity.
+NativeDocumentSaveDesktop owns NativeFaxSourceRegistry through save-queue shutdown
+and durable transfer. It borrows original reads only during capture; its immutable
+finished-hold denies write/delete and must not reacquire its already held reader.
+Common capture-only save review retains mandatory message/defaults/transfer date;
+FaxSaveWorkflow submits the original request, original SQL association finalizes it.
+Acquisition facts remain FaxAcquisitionContext; saved document origin is native Work.
+Additive DocumentFaxSaveFacts.SourceFileName is private read-only change evidence;
+native SQL capture and final admission use the original FileName column. No write.
+Native fax view reuse is functional composition only; FaxWindow layout untouched.
+Pinned operation recovery never recaptures a file or submits Save a second time.
+Native unsaved-fax Mail/telephony producers and durable UDC binding remain separate
+work; these callbacks are not falsely enabled by visibility or a filename.

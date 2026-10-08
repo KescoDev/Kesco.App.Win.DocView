@@ -29,6 +29,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     private DocumentSavePreparation? preparation;
     private ProcessDocumentSaveJournal? journal;
     private ProcessDocumentSaveArtifactStore? durable;
+    private NativeFaxSourceRegistry? faxSources;
     private int actorId;
     private CancellationTokenSource? entryCancellation;
     private Task? entry;
@@ -125,7 +126,8 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         durable = new(editing.Artifacts, worker, logging.CreateLogger<ProcessDocumentSaveArtifactStore>());
         var staging = new NativeDocumentSaveStaging(repository, durable, journal, worker, currentActor, logging.CreateLogger<NativeDocumentSaveStaging>());
         boundary = new NativeDocumentSaveBoundary(repository, staging, currentActor);
-        preparation = new(editing.Artifacts, editing.Artifacts, logging.CreateLogger<DocumentSavePreparation>(), editing.Owners);
+        faxSources = new(editing.Artifacts, new SqlDocumentFaxSaveFactsReader(database), currentActor, logging.CreateLogger<NativeFaxSourceRegistry>());
+        preparation = new(editing.Artifacts, editing.Artifacts, logging.CreateLogger<DocumentSavePreparation>(), editing.Owners, faxSources: faxSources);
         var finalization = new DocumentSaveFinalization(new SqlDocumentSaveFinalizationStore(database, database), logging.CreateLogger<DocumentSaveFinalization>());
         var followups = new DocumentSaveFollowUps(templates, preferences, actions(currentActor), logging.CreateLogger<DocumentSaveFollowUps>());
         saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>());
@@ -193,6 +195,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         await CloseWindowsAsync();
         if (saves is not null && !queueStopped) { await saves.DisposeAsync(); queueStopped = true; }
         if (preparation is not null) await preparation.TransferNativeForShutdownAsync(journal!, durable!, CancellationToken.None);
+        if (faxSources is not null) await faxSources.DisposeAsync();
         entryCancellation?.Dispose(); disposed = true;
     }
 }

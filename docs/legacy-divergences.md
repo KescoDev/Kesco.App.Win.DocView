@@ -3303,3 +3303,25 @@ LogEmail контракт; Unknown не разрешает resend. Без это
 отключена. Это не утверждение о parity неиспользуемого legacy handler.
 Проверка: существующие A EWS response tests плюс B capture/composition ownership;
 реальные ответ/пересылка проверяются в рабочем тестовом домене.
+
+## DIV-145 — Native fax capture и отказ от повторного Save после неопределённого результата
+
+Источник: SaveFaxInComponent/SaveFaxOutComponent → SaveFaxComponent → общий Save;
+FaxFolderDALC читает vwПапкиФаксов.Путь, FaxDALC — настоящий FileName/Direction.
+Установленное vwПапкиФаксов ограничивает входящие папки ролями 21/102 и лицом,
+исходящие остаются видимыми по исходному контракту. Это не гарантия права SQL DML:
+оно по-прежнему проверяется сервером при исходном действии.
+Решение Б по делегированному пользователем выбору DIV: захватывать открытый файл
+в существующий immutable imaging owner и перепроверять исходную строку/привязку
+до и после capture/preparation и перед RPC. После начала Save сохранять исходный
+OperationId: повторный клик выполняет только recovery, без нового Save/копирования.
+Раздельные reads не выдаются за server claim/CAS. SQL schema, процедуры, целевые
+записи и fax-association INSERT не меняются; дополнительные записи состояния нет.
+Настройка папки — действительный ID view, путь не угадывается по имени/серверу.
+SourceFileName — приватное read-only поле capture, в логах отсутствует.
+MailResend/Send требуют собственных source/transport контрактов; их отсутствие
+не разрешает ранний resend mark или отправку по выдуманному адресу/номеру.
+Проверка: actual held TIFF/PDF, закрытие оригинального handle и замена pathname,
+повторная подготовка, отказ чужому capture/изменённой association/имени, cleanup;
+SQL contract tests и сохранённый первый failed receipt. Реальная телефонная и EWS
+приёмка отложена пользователем; на текущем SQL-стенде нет fax-folder/fax fixtures.

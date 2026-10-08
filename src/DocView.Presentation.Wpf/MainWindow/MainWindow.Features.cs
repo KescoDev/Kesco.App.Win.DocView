@@ -10,6 +10,9 @@ internal sealed partial class MainWindow
         throw new InvalidOperationException("Authenticated actor unavailable.");
     private readonly Dictionary<string, (Window View, Task Closed)> featureWindows = [];
     private readonly Dictionary<string, Task> featureConstructions = [];
+    private Task OpenNativeFaxAsync(DocView.Domain.FaxDirection direction) => featureEntries?.NativeFax is not { } factory
+        ? OpenFeatureAsync("Fax", featureEntries?.Fax)
+        : OpenCapturedFeatureAsync("Fax" + direction, token => factory(this, direction, token));
     private Task OpenIncomingAddAsync()
     {
         if (closing || featureEntries?.IncomingAdd is not { } factory ||

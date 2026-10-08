@@ -363,3 +363,21 @@ document/attachment/body/address data. The first maximum-matrix failure receipt
 is preserved; no SQL replay was introduced. Native worker PDF mark verification
 passed2 cases (#D/#E, existing Keywords and original preserved). Latest affected
 Release WPF/helpers build and focused format/verify passed, no warnings/errors.
+## Native fax composition checkpoint, 08.10.2026
+
+Actual incoming/outgoing folder menu factories now resolve SID-visible SQL folder
+paths and actual rows, open held local/UNC files, and use common B13 capture-only
+review/Save/FaxAssociation. No telephony, fabricated ID, source deletion or simulator
+fallback. SourceFileName and association are freshly compared before dispatch;
+separate reads do not grant server CAS. Repeated uncertain saves recover the pinned
+operation; root shutdown releases snapshots after save-queue/durable handoff.
+29 focused cases passed0fail0skip (native-fax-second.trx), including actual TIFF/PDF
+held capture/repeated source preparation, substituted authority/association/name,
+partial cleanup, original SQL admission and legacy SID-view access envelope.
+First21-case receipt is retained:17pass4fail, two self-reader deadlocks corrected by
+checking the continuously held finished handle; two test assertions corrected for
+an uncreated workspace after early denial. No guards or SQL patterns weakened.
+WPF/helpers Release build and focused format/verify passed, no warnings/errors.
+Current native SQL stand has no fax folders/rows, so no native fax UI/save receipt
+is claimed. Actual EWS/telephony/device acceptance remains USER_DEFERRED. Package
+stays IN_PROGRESS for the other native branches and specific remaining contracts.

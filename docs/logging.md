@@ -247,3 +247,13 @@ bounded lazy visuals, source hashes unchanged. Подробные artifacts и �
 asynchronous test readiness: [assignment](features/logging-assignment.md).
 Реальная SMTP-доставка и production эксплуатация не проверены. Ранняя stand
 single-file/private-runtime публикация не заменяет production acceptance B20.
+### Native fax source diagnostics
+
+Events2400/2401 observe Capture/OpenPreparedSource/ReleaseCapture with closed outcome,
+elapsed time and internal capture RequestId. During B13 preparation the original
+save OperationId scope remains intact. Actual dependency exceptions enter the same
+safe stack/error-letter pipeline; expected refusal/cancellation is Warning.
+Source names, folder paths, sender/recipient defaults and document hashes are not
+diagnostic fields. CaptureService logs actual unexpected causes before translating
+them to its closed application issue. Information level is sufficient to locate
+capture/preparation/release failure; a phase log does not establish DB commit.

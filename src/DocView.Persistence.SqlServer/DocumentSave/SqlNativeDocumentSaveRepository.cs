@@ -75,6 +75,16 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         // ADR0007: separate client reads do not establish original-procedure CAS across legacy writers.
         if (request.Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage)
             return Refuse(DocumentSaveIssue.CapabilityUnavailable);
+        if (request.Source.CapturedAcquisition() is { } acquisition)
+        {
+            // Same original row/default query as capture: association can change during the review or codec work.
+            // A separate fresh read is not a server claim/CAS; finalization still checks the actual association.
+            var captured = acquisition.Capture.Facts;
+            var current = await new SqlDocumentFaxSaveFactsReader(database).ReadAsync(captured.Origin,
+                request.ActorId, captured.Fax, token).ConfigureAwait(false);
+            if (current is null) return Refuse(DocumentSaveIssue.Denied);
+            if (current.AssociatedImageId is not null || current != captured) return Refuse(DocumentSaveIssue.Conflict);
+        }
         var archive = await ReadArchiveAsync(request.Intent.ArchiveId, request.ActorId, token).ConfigureAwait(false);
         if (archive is null) return Refuse(DocumentSaveIssue.Denied);
         if (!archive.LocalNetworkMatched) return Refuse(DocumentSaveIssue.CapabilityUnavailable);

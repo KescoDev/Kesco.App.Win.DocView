@@ -225,7 +225,8 @@ internal sealed partial class MainWindow
         Item(go, "к найденным документам", "Menu.GotoFound", () => OwnEmployeeId is { } employee ? workspace.ShowFoundAsync(employee) : Task.CompletedTask);
         Item(go, "в архив документов", "Menu.GotoCatalog", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId));
         Item(go, "Назад", "Catalog.Back", workspace.BackAsync);
-        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null ? null : () => OpenFeatureAsync("Fax", featureEntries.Fax));
+        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null && featureEntries?.NativeFaxIncoming != true ? null : () => OpenNativeFaxAsync(FaxDirection.Incoming));
+        Item(go, "к исходящим факсам", "Menu.GotoFaxOut", featureEntries?.NativeFaxOutgoing != true ? null : () => OpenNativeFaxAsync(FaxDirection.Outgoing));
         Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
         Item(go, "Сканировать с устройства…", "Menu.Scanner", featureEntries?.Scanner is null ? null : () => OpenFeatureAsync("Scanner", featureEntries.Scanner));
         var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print",

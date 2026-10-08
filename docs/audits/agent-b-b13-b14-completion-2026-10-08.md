@@ -112,3 +112,18 @@ Overall IN_PROGRESS: native fax/UDC, remaining save branches/continuation,
 merge/document/image/form deletion, UNC publication and ordinary-operator proof
 still need implementation/available validation or precise final contract gates.
 Original lookup/protected user blob preserved; experiments untouched. Work continues.
+
+Native fax checkpoint: configured incoming/outgoing main-menu factories now bind
+actual SID-visible folder path, SQL workspace and held file to common capture-only
+review, FaxSaveWorkflow and original B13 finalization/association. Work origin for
+the saved document is separate from FaxAcquisitionContext source authority.
+Fresh SourceFileName/association guard precedes native archive RPC. Duplicate/lost
+results use the pinned original operation without recapture/resubmit. Native source
+phase events2400/2401 preserve original B13 scope and safe actual dependency cause.
+native-fax-second.trx:29pass0fail0skip; actual TIFF/PDF held snapshots survive original
+handle close/pathname replacement and are released independently. First21-case
+receipt retained (17pass4fail): held-reader reentrancy corrected and early-refusal
+tests no longer assume a workspace was created. Focused format/verify and Release
+WPF/helpers build passed0warnings/errors. Read-only stand query: authorized fax
+folder count0, fax count0; no native fax UI/save or telephony PASS is claimed.
+Native fax Mail/telephony/UDC and other remaining B branches still IN_PROGRESS.
